@@ -30,7 +30,6 @@ const server=http.createServer((req,res)=>{
       cards:document.querySelectorAll('a.py-ep').length,
       episodeLinks:Array.from(document.querySelectorAll('a.py-ep')).filter(a=>/\.html$/.test(a.getAttribute('href')||'')).length,
       hero:!!document.getElementById('pyHero'),
-      studio:document.querySelectorAll('a[href*="python-mod-studio.html"]').length,
       prog:!!document.getElementById('pyProgText'),
       badge:!!document.getElementById('pyProgBadge'),
       cheat:!!document.querySelector('a[href*="python-cheatsheet.html"]'),
@@ -40,7 +39,6 @@ const server=http.createServer((req,res)=>{
     check('hub lists all 7 episodes',hub.cards>=7,'cards '+hub.cards);
     check('hub links the episode pages',hub.episodeLinks>=7,'links '+hub.episodeLinks);
     check('hub has the live scene hero',hub.hero);
-    check('hub links the Python Mod Studio',hub.studio>=2,'links '+hub.studio);
     check('hub has the progress dashboard',hub.prog&&hub.badge);
     check('hub links the cheat sheet',hub.cheat);
     check('hub has no dashes',hub.dashes===0,'dashes '+hub.dashes);

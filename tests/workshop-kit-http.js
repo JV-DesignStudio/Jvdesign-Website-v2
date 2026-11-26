@@ -45,7 +45,7 @@ const server = http.createServer((req, res) => {
       return r.abort();
     });
 
-    await page.goto(base + '/workshops/blender-animation-workshop.html', { waitUntil: 'load' });
+    await page.goto(base + '/workshops/python-catch-workshop.html', { waitUntil: 'load' });
     await page.waitForSelector('.ws-kit', { timeout: 8000 }).catch(() => {});
     const tabs = await page.$$eval('.ws-kit-tab', (els) => els.map((b) => ({ text: b.textContent.trim(), track: b.dataset.track })));
     check('engine workshop shows four tracks', tabs.length === 4, JSON.stringify(tabs));
@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
 
     await clickTab('browser');
     const frame = await page.$eval('.ws-kit-frame iframe', (f) => f.getAttribute('src')).catch(() => '');
-    check('browser track mounts the studio', /blender-mod-studio\.html/.test(frame) && /kit=embed/.test(frame), frame);
+    check('browser track mounts the studio', /python-studio\.html/.test(frame) && /kit=embed/.test(frame), frame);
     check('browser track hides the engine steps', await page.$eval('body', (b) => b.classList.contains('ws-kit-hide-engine')));
 
     await clickTab('engine');

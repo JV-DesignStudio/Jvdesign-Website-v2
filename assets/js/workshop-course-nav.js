@@ -47,6 +47,70 @@
     return '/workshops/' + id + '.html';
   }
 
+  function idFromHref(href) {
+    var clean = String(href || '').split('#')[0].split('?')[0];
+    var last = clean.split('/').pop() || '';
+    return last.replace(/\.html?$/i, '');
+  }
+
+  /* One progress read for the whole hub. playerProfile is authoritative for
+     finished workshops; per-workshop keys carry partial step progress. */
+  var progressCache = null;
+  function progressMap() {
+    if (progressCache) return progressCache;
+    var done = {}, started = {};
+    try {
+      if (window.playerProfile && window.playerProfile.state &&
+          Array.isArray(window.playerProfile.state.completedWorkshops)) {
+        window.playerProfile.state.completedWorkshops.forEach(function (id) { done[id] = true; });
+      }
+      var keyMap = window.WORKSHOP_KEY_TO_ID || {};
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf('jvds-') !== 0) continue;
+        if (key === 'jvds_profile' || key === 'jvds_last_workshop' ||
+            key === 'jvds_last_course_step' || key === 'jvds_daily_streak' ||
+            key === 'jvds_step_fails' || key === 'jvds_last_activity') continue;
+        if (key.indexOf('jvds_game') === 0 || /-canvas$/.test(key)) continue;
+        var rec = null;
+        try { rec = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { rec = null; }
+        if (!rec || !Array.isArray(rec.completed) || typeof rec.total !== 'number' || rec.total <= 0) continue;
+        var id = keyMap[key] || key.replace(/^jvds-/, '').replace(/-v\d+$/, '');
+        if (!id) continue;
+        if (rec.completed.length >= rec.total) {
+          done[id] = true;
+          delete started[id];
+        } else if (rec.completed.length > 0) {
+          var prev = started[id];
+          if (!prev || rec.completed.length > prev.steps) {
+            started[id] = { steps: rec.completed.length, total: rec.total };
+          }
+        }
+      }
+    } catch (e) { /* private mode: fall back to the empty map */ }
+    progressCache = { done: done, started: started };
+    return progressCache;
+  }
+
+  function stateFor(id) {
+    var map = progressMap();
+    if (map.done[id]) return { state: 'done' };
+    if (map.started[id]) {
+      return { state: 'progress', steps: map.started[id].steps, total: map.started[id].total };
+    }
+    return { state: 'new' };
+  }
+
+  function courseStatus(course) {
+    var map = progressMap();
+    var doneCount = 0, nextSlug = null;
+    (course.steps || []).forEach(function (step) {
+      if (map.done[step.slug]) doneCount++;
+      else if (!nextSlug) nextSlug = step.slug;
+    });
+    return { done: doneCount, total: (course.steps || []).length, next: nextSlug };
+  }
+
   function safeResume() {
     var raw;
     try {
@@ -173,20 +237,77 @@
       container.replaceChildren();
       return;
     }
-    var resumeId = resumePath ? resumePath.split('/').pop().replace(/\.html?$/i, '') : '';
+    var resumeId = resumePath ? idFromHref(resumePath) : '';
     var frag = document.createDocumentFragment();
     courses.forEach(function (course) {
       var match = findStep([course], resumeId);
+      var status = courseStatus(course);
       var card = el('a', 'learn-course-card');
-      card.href = match ? resumePath : hrefFor(course.steps[0].slug);
+      card.href = match ? resumePath : (status.next ? hrefFor(status.next) : hrefFor(course.steps[0].slug));
       card.appendChild(el('span', 'learn-course-name', course.name));
-      card.appendChild(el('span', 'learn-course-meta', match
-        ? 'Step ' + (match.index + 1) + ' of ' + course.steps.length + ' \u00b7 continue'
-        : course.steps.length + ' step' + (course.steps.length === 1 ? '' : 's')));
+      var meta;
+      if (status.total && status.done === status.total) {
+        meta = '\u2713 Done \u00b7 ' + status.total + ' step' + (status.total === 1 ? '' : 's');
+      } else if (status.done) {
+        meta = status.done + ' of ' + status.total + ' done';
+      } else {
+        meta = status.total + ' step' + (status.total === 1 ? '' : 's');
+      }
+      if (match) meta = 'Step ' + (match.index + 1) + ' of ' + status.total + ' \u00b7 continue';
+      card.appendChild(el('span', 'learn-course-meta', meta));
       if (match) card.classList.add('is-current');
+      else if (status.done === status.total) card.classList.add('is-done');
       frag.appendChild(card);
     });
     container.replaceChildren(frag);
+  }
+
+  function decorateCatalogue() {
+    var cards = document.querySelectorAll('.course-card');
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.querySelector('.ws-progress-badge')) return;
+      var state = stateFor(idFromHref(card.getAttribute('href')));
+      if (state.state === 'new') return;
+      var isDone = state.state === 'done';
+      var badge = el('span', 'ws-progress-badge ws-progress-badge--' + state.state,
+        isDone ? '\u2713 Done' : '\u25B6 In progress');
+      badge.style.cssText = 'position:absolute;top:8px;right:8px;z-index:6;font-size:.62rem;' +
+        'font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;pointer-events:none;' +
+        (isDone
+          ? 'background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#15803d;'
+          : 'background:rgba(112,163,167,.18);border:1px solid rgba(112,163,167,.55);color:#3f6a6d;');
+      card.style.position = 'relative';
+      card.appendChild(badge);
+    });
+  }
+
+  function updateHero(courses) {
+    var cta = document.getElementById('wlPrimaryCta');
+    if (!cta) return;
+    var label = cta.querySelector('[data-wl-cta-label]') || cta.querySelector('span');
+    var path = safeResume();
+    if (path) {
+      var match = findStep(courses, idFromHref(path));
+      var title = match ? match.steps[match.index].title : idFromHref(path).replace(/[-_]/g, ' ');
+      var prefix = 'Continue: ';
+      // Finished the saved step? Point at the next one instead of sending the
+      // learner back to work they have already done.
+      if (match && stateFor(idFromHref(path)).state === 'done' && match.index < match.steps.length - 1) {
+        var next = match.steps[match.index + 1];
+        path = hrefFor(next.slug);
+        title = next.title;
+        prefix = 'Up next: ';
+      }
+      cta.href = path;
+      if (label) label.textContent = prefix + shortLabel(title);
+      cta.setAttribute('aria-label', prefix + title);
+      return;
+    }
+    if (Object.keys(progressMap().done).length) {
+      cta.href = '#workshop-finder';
+      if (label) label.textContent = 'Pick your next workshop';
+      cta.setAttribute('aria-label', 'Pick your next workshop');
+    }
   }
 
   function initHub(courses) {
@@ -203,6 +324,10 @@
       if (findStep(courses, slug())) remember();
       renderNav(courses);
       initHub(courses);
+      if (HUB_SLUGS[slug()]) {
+        decorateCatalogue();
+        updateHero(courses);
+      }
     });
   }
 

@@ -73,11 +73,6 @@ const OVERRIDES = {
     finish: 'a working set of GDScript scripts you understand',
     extend: 'writing one small script without copying the example'
   },
-  'godot-mod-studio': {
-    project: 'Godot Studio',
-    finish: 'a real project file you can open in Godot',
-    extend: 'adding one feature of your own before you download'
-  },
   'build-a-game-15-min': {
     finish: 'a playable Dot Smash game you can show someone',
     extend: 'changing the speed, target or score rule'
@@ -115,7 +110,6 @@ function isPublic(url) {
 
 function kindOf(id) {
   if (/cheatsheet/.test(id)) return 'cheatsheet';
-  if (/-mod-studio$/.test(id)) return 'mod-studio';
   if (/-studio$/.test(id)) return 'studio';
   if (/^my-first-/.test(id)) return 'series';
   if (/world-workshop$/.test(id)) return 'series-hub';
@@ -161,7 +155,7 @@ function finishFor(entry, kind) {
   if (/debug|troubleshoot|fix-it|check/.test(id)) return 'a project that runs without errors';
   if (/design|share/.test(id)) return 'a finished project you can share';
   if (kind === 'cheatsheet') return 'a printable cheat sheet you can keep on your desk';
-  if (kind === 'mod-studio' || kind === 'studio') return 'a real project file you can open in ' + (EDITOR[engine] || engine || 'your game engine');
+  if (kind === 'studio') return 'a real project file you can open in ' + (EDITOR[engine] || engine || 'your game engine');
   if (kind === 'series') {
     const ref = (id + ' ' + (entry.title || '')).toLowerCase();
     if (/3d print|tinkercad|fidget/.test(ref)) return 'a 3D model that is ready to print';
@@ -196,7 +190,7 @@ function extendFor(id, kind, entry) {
   if (/setup|starter-files|starter/.test(id)) return 'using it as the starting point for your own project';
   if (/debug|troubleshoot|fix-it|check/.test(id)) return 'breaking it on purpose and fixing it again';
   if (kind === 'cheatsheet') return 'adding your own shortcuts or snippets for the parts you use most';
-  if (kind === 'mod-studio' || kind === 'studio') return 'adding one feature of your own before you download';
+  if (kind === 'studio') return 'adding one feature of your own before you download';
   if (kind === 'series') {
     const ref = (id + ' ' + ((entry && entry.title) || '')).toLowerCase();
     if (/3d print|tinkercad|fidget/.test(ref)) return 'adding one more shape or detail to your print';

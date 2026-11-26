@@ -20,10 +20,8 @@
     'castle-builder': 'building',
     'fairy-tale-builder': 'building',
     'phone-stand-builder': 'print3d',
-    'tinkercad-mod-studio': 'print3d',
     'voxel-studio': 'studio',
-    'world-builder-3d': 'studio',
-    'blender-mod-studio': 'studio'
+    'world-builder-3d': 'studio'
   };
 
   var cards = [].slice.call(document.querySelectorAll('.builders-grid > .bcard'));

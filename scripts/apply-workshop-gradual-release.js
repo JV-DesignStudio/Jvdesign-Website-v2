@@ -72,19 +72,30 @@ function stripBlock(html) {
   const start = html.indexOf(START);
   const end = html.indexOf(END);
   if (start < 0 || end < start) return html;
-  let before = html.slice(0, start);
-  let after = html.slice(end + END.length);
-  if (before.endsWith('\n')) before = before.slice(0, -1);
-  if (after.startsWith('\n')) after = after.slice(1);
-  return before + after;
+  const before = html.slice(0, start).replace(/\n+$/, '');
+  const after = html.slice(end + END.length).replace(/^\n+/, '');
+  return before + '\n\n' + after;
 }
 
 function insertAfterOutcome(html, want) {
-  const marker = '<!-- WS-OUTCOME:END -->';
-  const at = html.indexOf(marker);
-  if (at < 0) return null;
-  const cut = at + marker.length;
-  return html.slice(0, cut) + '\n\n' + want + html.slice(cut);
+  // The outcome panel is the preferred home, but outcome blocks are no longer
+  // injected on every page. Fall back to the recovery block, then the
+  // next-step block and finally the footer, so the five moves still land on
+  // every published tutorial.
+  for (const marker of ['<!-- WS-OUTCOME:END -->', '<!-- WS-STUCK:END -->']) {
+    const at = html.indexOf(marker);
+    if (at < 0) continue;
+    const cut = at + marker.length;
+    const after = html.slice(cut).replace(/^\n+/, '');
+    return html.slice(0, cut) + '\n\n' + want + '\n\n' + after;
+  }
+  for (const marker of ['<!-- WS-NEXT:START -->', '<!-- BUILD:footer-content -->', '<footer', '</body>']) {
+    const at = html.toLowerCase().indexOf(marker.toLowerCase());
+    if (at < 0) continue;
+    const before = html.slice(0, at).replace(/\n+$/, '');
+    return before + '\n\n' + want + '\n\n' + html.slice(at);
+  }
+  return null;
 }
 
 function apply(options) {

@@ -22,9 +22,6 @@ const MARK = 'A1366:family-nav';
 const FAMILIES = {
   studio: [
     'scratch-studio', 'python-studio', 'pico8-studio', 'unity-studio', 'unreal-studio',
-    'cpp-mod-studio', 'python-mod-studio', 'godot-mod-studio', 'minecraft-mod-studio',
-    'roblox-mod-studio', 'mugen-mod-studio', 'openrct2-mod-studio', 'stardew-mod-studio',
-    'terraria-mod-studio',
   ],
   cheatsheet: [
     'scratch-cheatsheet', 'python-cheatsheet', 'js-cheatsheet', 'cpp-cheatsheet',

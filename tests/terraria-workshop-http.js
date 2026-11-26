@@ -32,14 +32,12 @@ const server=http.createServer((req,res)=>{
     // Hub
     await page.goto(base+'/workshops/terraria-world-workshop.html',{waitUntil:'load'});
     const hub=await page.evaluate(()=>({
-      studioLinks:document.querySelectorAll('a[href*="terraria-mod-studio.html"]').length,
       episodes:document.querySelectorAll('a[href*="terraria-world-ep"]').length,
       hero:!!document.getElementById('twHero'),
       prog:!!document.getElementById('twProgText'),
       dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
       sw:document.documentElement.scrollWidth
     }));
-    check('hub links to the World Studio',hub.studioLinks>=2,'links '+hub.studioLinks);
     check('hub lists the episode links',hub.episodes>=12,'links '+hub.episodes);
     check('hub has the living-world hero',hub.hero);
     check('hub has the progress dashboard',hub.prog);

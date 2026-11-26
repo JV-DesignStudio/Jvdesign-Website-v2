@@ -120,16 +120,41 @@ async function browserChecks() {
 
     await open('/workshops/js-breakout-workshop.html');
     await nav();
-    await open('/workshops/learn.html');
+    await open('/pages/workshop.html');
     await page.waitForSelector('.learn-resume-card', { timeout: 8000 });
     const hub = await page.evaluate(() => ({
       resume: document.querySelector('.learn-resume-card').getAttribute('href'),
       cards: document.querySelectorAll('.learn-course-card').length,
       sub: (document.querySelector('.learn-resume-sub') || {}).textContent,
+      hero: (document.getElementById('wlPrimaryCta') || {}).getAttribute
+        ? document.getElementById('wlPrimaryCta').getAttribute('href')
+        : null,
+      heroText: (document.querySelector('#wlPrimaryCta [data-wl-cta-label]') || {}).textContent,
     }));
     assert.equal(hub.resume, '/workshops/js-breakout-workshop.html');
     assert.ok(hub.cards >= 20, 'course map should list at least 20 courses, found ' + hub.cards);
     assert.ok(/Episode 3/.test(hub.sub || ''), 'resume card names the saved step, got ' + hub.sub);
+    assert.equal(hub.hero, '/workshops/js-breakout-workshop.html', 'hero continues the saved step');
+    assert.ok(/Episode 3/.test(hub.heroText || ''), 'hero names the saved step, got ' + hub.heroText);
+
+    await page.evaluate(() => localStorage.setItem(
+      'jvds-js-breakout-v2',
+      JSON.stringify({ version: 1, completed: [1, 2, 3, 4, 5, 6], total: 6, xp: 120 })
+    ));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.learn-course-card', { timeout: 8000 });
+    const after = await page.evaluate(() => {
+      const card = document.querySelector('.course-card[href*="js-breakout-workshop"]');
+      const badge = card && card.querySelector('.ws-progress-badge');
+      return {
+        badge: badge ? badge.textContent : null,
+        hero: (document.getElementById('wlPrimaryCta') || {}).getAttribute
+          ? document.getElementById('wlPrimaryCta').getAttribute('href')
+          : null,
+      };
+    });
+    assert.ok(/Done/.test(after.badge || ''), 'completed card shows a Done badge, got ' + after.badge);
+    assert.equal(after.hero, '/workshops/js-snake-workshop.html', 'hero moves to the next episode after a finished step');
     await assertNoOverflow('learn hub');
 
     console.log('PASS browser: middle/first/last step links, learn resume, course map, 1440/390 clean');

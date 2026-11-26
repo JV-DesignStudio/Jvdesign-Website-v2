@@ -48,7 +48,7 @@ const HUB_FILES = new Set([
   // Workshop redirect pages (all moved to 3D Builder or Godot Lab)
   // 3d-builder.html is catalogued via preset URLs in tools.json
   '3d-builder.html',
-  'castle-builder.html', 'fairy-tale-builder.html', 'godot-mod-studio.html',
+  'castle-builder.html', 'fairy-tale-builder.html',
   'phone-stand-builder.html', 'pirate-cannon-builder.html', 'pirate-ship-builder.html',
   'race-car-builder.html', 'robot-builder.html', 'rocket-builder.html',
   'space-station-builder.html', 'steampunk-airship-builder.html', 'submarine-builder.html',

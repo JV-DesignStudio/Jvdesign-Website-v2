@@ -161,14 +161,14 @@ execFileSync(process.execPath, ['scripts/generate-workshop-catalogue.js', '--che
         };
       });
       assert.ok(/Blender/i.test(banner.text), 'banner names the install');
-      assert.ok(/\/workshops\/blender-mod-studio\.html$/.test(banner.href), 'banner links to the browser studio');
+      assert.ok(/\/pages\/workshop\.html\?works-here=1$/.test(banner.href), 'banner points at browser-only workshops');
       assert.ok(banner.overflow <= 2, 'banner fits 390px (' + banner.overflow + ')');
       assert.deepEqual(errors, [], 'no errors on the install page');
       await page.close();
     }
 
     {
-      const { page, errors } = await open('/workshops/blender-mod-studio.html');
+      const { page, errors } = await open('/workshops/python-studio.html');
       await new Promise((r) => setTimeout(r, 1200));
       assert.equal(await page.$('#jvds-needs-banner'), null, 'browser studio has no install banner');
       assert.deepEqual(errors, [], 'no errors on the browser studio page');

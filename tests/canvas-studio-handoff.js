@@ -22,7 +22,7 @@ let STUDIO;
 try { STUDIO = JSON.parse(m[1]); } catch (e) { check('CANVAS_STUDIO_MAP parses as JSON', false, e.message); process.exit(1); }
 const keys = Object.keys(STUDIO);
 check('CANVAS_STUDIO_MAP parses', true, keys.length + ' entries');
-check('covers at least 64 canvases', keys.length >= 64, 'count ' + keys.length);
+check('covers at least 31 canvases', keys.length >= 31, 'count ' + keys.length);
 
 const STUDIOS = new Set();
 const missingCanvas = [], missingStudio = [];
@@ -35,8 +35,8 @@ for (const k of keys) {
 }
 check('every mapped canvas file exists', missingCanvas.length === 0, missingCanvas.join(', '));
 check('every mapped studio file exists', missingStudio.length === 0, missingStudio.join(', '));
-check('covers C++, Godot, Python, Scratch, PICO-8, Defold, Java, GameMaker and GDevelop studios',
-  ['cpp-mod-studio.html', 'godot-lab/', 'python-mod-studio.html', 'scratch-studio.html', 'pico8-studio.html', 'defold-mod-studio.html', 'java-mod-studio.html', 'gml-mod-studio.html', 'gdevelop-mod-studio.html'].every((s) => STUDIOS.has(s)),
+check('covers Godot, Python, Scratch and PICO-8 studios',
+  ['godot-lab/', 'python-studio.html', 'scratch-studio.html', 'pico8-studio.html'].every((s) => STUDIOS.has(s)),
   [...STUDIOS].join(', '));
 
 // --- Runtime: the hand-off actually renders on the page ---
@@ -50,16 +50,8 @@ const server = http.createServer((req, res) => {
 });
 
 const WITH_STUDIO = [
-  ['cpp-pong-canvas.html', 'cpp-mod-studio.html'],
-  ['godot-racing-canvas.html', 'godot-lab/'],
-  ['python-catch-canvas.html', 'python-mod-studio.html'],
   ['scratch-pong-canvas.html', 'scratch-studio.html'],
-  ['pico8-snake-canvas.html', 'pico8-studio.html'],
-  ['my-first-scratch-game-canvas.html', 'scratch-studio.html'],
-  ['defold-snake-canvas.html', 'defold-mod-studio.html'],
-  ['java-pong-canvas.html', 'java-mod-studio.html'],
-  ['gml-pong-canvas.html', 'gml-mod-studio.html'],
-  ['gdevelop-pong-canvas.html', 'gdevelop-mod-studio.html']
+  ['my-first-scratch-game-canvas.html', 'scratch-studio.html']
 ];
 const NO_STUDIO = [];
 
@@ -96,7 +88,7 @@ const NO_STUDIO = [];
     }
 
     // Layout on a studio canvas at both breakpoints
-    await page.goto(base + '/workshops/cpp-pong-canvas.html', { waitUntil: 'load' });
+    await page.goto(base + '/workshops/scratch-pong-canvas.html', { waitUntil: 'load' });
     const desk = await page.evaluate(() => document.documentElement.scrollWidth);
     check('1440px no overflow', desk <= 1442, desk + '');
     await page.setViewport({ width: 390, height: 844, isMobile: true });

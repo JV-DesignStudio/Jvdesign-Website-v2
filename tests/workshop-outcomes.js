@@ -15,7 +15,6 @@ const PAGES = [
   'workshops/cpp-tower-defence-builder.html',
   'workshops/blender-cheatsheet.html',
   'workshops/minecraft-world-workshop.html',
-  'workshops/blender-mod-studio.html',
   'workshops/my-first-browser-game.html'
 ];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };

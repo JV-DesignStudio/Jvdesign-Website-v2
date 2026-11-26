@@ -92,7 +92,7 @@ function loadCourses() {
 // - browser: runs in the browser with nothing to install
 // - install: needs a free desktop engine or tool installed first
 // - account: runs in the browser but needs a login (a barrier on school PCs)
-// Browser studios (ids ending -studio / -mod-studio) are always browser.
+// Browser studios (ids ending -studio) are always browser.
 // content/workshops.json can override any entry with an explicit "needs" field.
 const BROWSER_ENGINES = new Set(['Scratch', 'JavaScript', 'General', 'TinkerCAD']);
 function needsFor(entry, isStudio) {

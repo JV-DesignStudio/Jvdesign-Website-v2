@@ -125,7 +125,7 @@ function build() {
 
     // During
     const cheat = links.find((l) => /cheatsheet/i.test(l.href) && internalHref(l.href, slug));
-    const studio = links.find((l) => /(?:mod-studio|-studio)\.html/i.test(l.href) && internalHref(l.href, slug));
+    const studio = links.find((l) => /-studio\.html/i.test(l.href) && internalHref(l.href, slug));
     let during;
     if (cheat) {
       during = {
@@ -189,9 +189,9 @@ function build() {
     data[slug] = { before, during, after, next };
   }
 
-  // Keep any curated key that is not in the catalogue (character-design).
-  for (const [key, value] of Object.entries(curated)) {
-    if (!data[key]) data[key] = value;
+  // Keep only allowlisted curated keys that are not in the catalogue (character-design).
+  for (const key of Object.keys(curated)) {
+    if (!data[key] && CURATED.has(key)) data[key] = curated[key];
   }
 
   const sorted = {};

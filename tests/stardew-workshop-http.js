@@ -32,14 +32,12 @@ const server=http.createServer((req,res)=>{
     // Hub
     await page.goto(base+'/workshops/stardew-world-workshop.html',{waitUntil:'load'});
     const hub=await page.evaluate(()=>({
-      studioLinks:document.querySelectorAll('a[href*="stardew-mod-studio.html"]').length,
       episodes:document.querySelectorAll('a[href*="stardew-world-ep"]').length,
       hero:!!document.getElementById('sdHero'),
       prog:!!document.getElementById('sdProgText'),
       dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
       sw:document.documentElement.scrollWidth
     }));
-    check('hub links to the Mod Studio',hub.studioLinks>=2,'links '+hub.studioLinks);
     check('hub lists the episode links',hub.episodes>=10,'links '+hub.episodes);
     check('hub has the living-world hero',hub.hero);
     check('hub has the progress dashboard',hub.prog);

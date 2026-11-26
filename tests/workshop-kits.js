@@ -1,6 +1,7 @@
 // workshop-kits.js - A2622
-// Every workshop must have a browser track, an engine track where it needs one,
-// and three "make it yours" prompts. Run: node tests/workshop-kits.js
+// Every workshop must have a browser track or be an honest install-only kit,
+// an engine track where it needs one, and three "make it yours" prompts.
+// Run: node tests/workshop-kits.js
 const fs = require('fs');
 const path = require('path');
 
@@ -30,7 +31,11 @@ const badUrl = [];
 for (const w of workshops) {
   const k = byId.get(w.id);
   if (!k) continue;
-  if (!k.browser || !k.browser.url) { noBrowser.push(w.id); continue; }
+  if (!k.browser || !k.browser.url) {
+    if (k.needs !== 'install') noBrowser.push(w.id + ' has no browser track');
+    else if (!k.engineTrack) badEngine.push(w.id + ' install-only without an engine track');
+    continue;
+  }
   if (k.needs === 'install') {
     if (!k.engineTrack) badEngine.push(w.id + ' missing engine track');
     if (k.browser.self) badEngine.push(w.id + ' engine workshop claims to be browser-native');
@@ -44,7 +49,7 @@ for (const w of workshops) {
   if ((k.remix || []).some((r) => !r.title || !r.body || r.title.length < 3)) badRemix.push(w.id + ' has an empty prompt');
 }
 
-ok('every workshop has a browser track', noBrowser.length === 0, noBrowser.slice(0, 5).join(', '));
+ok('every workshop has a browser track or is install-only', noBrowser.length === 0, noBrowser.slice(0, 5).join(', '));
 ok('engine and browser tracks are assigned correctly', badEngine.length === 0, badEngine.slice(0, 5).join('; '));
 ok('browser track files exist on disk', badUrl.length === 0, badUrl.slice(0, 5).join('; '));
 ok('every kit has three remix prompts', badRemix.length === 0, badRemix.slice(0, 5).join('; '));
