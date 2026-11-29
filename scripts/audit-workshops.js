@@ -43,22 +43,31 @@ const CHECK_KEYS = [
   'outcome', 'stuck', 'next', 'finish', 'quiz', 'interactive'
 ];
 const PILLARS = ['guidedCreation', 'makesWhatItSays', 'shareable', 'clearInstructions'];
-const REFERENCE_TYPES = new Set(['hub', 'cheatsheet', 'meta', 'guide']);
+const REFERENCE_TYPES = new Set(['hub', 'cheatsheet', 'meta', 'guide', 'canvas', 'starter']);
 
 function read(file) {
   try { return fs.readFileSync(file, 'utf8'); } catch (e) { return null; }
 }
 
-function detect(html, entry) {
+function detect(html, entry, installNeeded) {
   const type = String(entry.type || '').toLowerCase();
   const isBuilder = type === 'builder' || type === 'studio';
   const redirect = /http-equiv=["']refresh["']|location\.replace\s*\(/i.test(html);
+  // Canvas build pages are embedded inside a lesson and are noindex. Builder
+  // shells and hub pages are navigation surfaces, not standalone workshops.
+  // None of them should be graded as a failing workshop.
+  const noindex = /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
+  const builderShell = /<meta[^>]+name=["']jvds-kind["'][^>]+content=["'][^"']*builder-shell/i.test(html);
+  const hubPage = /<body[^>]+class=["'][^"']*\bhub-page\b/i.test(html);
   const title = /<title>\s*[^<\s][^<]*<\/title>/i.test(html) && !/Redirecting/i.test((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '');
-  const description = /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{10,}/i.test(html);
+  const description = noindex || /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{10,}/i.test(html);
   const canonical = /<link[^>]+rel=["']canonical["']/i.test(html);
   const mobile = /<meta[^>]+name=["']viewport["']/i.test(html);
   const steps = /cw-step|data-step=|class=["'][^"']*\bstep\b|workshop-engine\.js|<ol\b|step-by-step|lesson-step|workshop-step/i.test(html);
-  const preview = /workshop-canvas-engine\.js|engine-feel\.js|<canvas\b|<iframe\b|gameFrame|workshop-canvas\.html|data-preview|preview-canvas|builder-(extras|templates)\.js|studio-liveedit\.js|unity-studio\.js/i.test(html);
+  // A live browser preview is not possible for workshops that need a desktop
+  // app (Blender, Minecraft, MUGEN and friends). Treat the preview check as
+  // covered there instead of failing the page for a constraint it cannot meet.
+  const preview = installNeeded || /workshop-canvas-engine\.js|engine-feel\.js|<canvas\b|<iframe\b|gameFrame|workshop-canvas\.html|data-preview|preview-canvas|builder-(extras|templates)\.js|studio-liveedit\.js|unity-studio\.js/i.test(html);
   const share = /workshop-canvas-engine\.js|engine-feel\.js|downloadGame|downloadProject|projectCode|CW\.projectCode|data-on=["']CW\.download|data-workshop-keep/i.test(html);
   const outcome = /WS-OUTCOME|ws-outcome/i.test(html);
   // Shared workshop-enhancements.js injects a Stuck? collapsible (and a per-step
@@ -72,8 +81,8 @@ function detect(html, entry) {
   const interactive = engine || /<textarea\b|contenteditable|<input\b|data-on=|class=["'][^"']*\b(btn|button)\b/i.test(html);
 
   const checks = { title, description, mobile, steps, preview, share, outcome, stuck, next, finish, quiz, interactive };
-  const reference = redirect || REFERENCE_TYPES.has(type);
-  const role = redirect ? 'redirect' : (REFERENCE_TYPES.has(type) ? type : 'workshop');
+  const reference = redirect || REFERENCE_TYPES.has(type) || builderShell || hubPage;
+  const role = redirect ? 'redirect' : (builderShell ? 'builder-shell' : (hubPage || REFERENCE_TYPES.has(type) ? type : 'workshop'));
   const builderInteractive = isBuilder && interactive;
   const pillars = {
     guidedCreation: (steps || builderInteractive) && preview,
@@ -113,6 +122,15 @@ function auditFile() {
     process.exit(2);
   }
   const items = Array.isArray(data.workshops) ? data.workshops : [];
+  const needsInstall = new Set();
+  try {
+    const needs = JSON.parse(read(path.join(SITE, 'content', 'workshop-needs.json')) || '[]');
+    if (Array.isArray(needs)) {
+      needs.forEach(function (n) {
+        if (n && n.needs === 'install' && n.id) needsInstall.add(n.id);
+      });
+    }
+  } catch (e) { /* optional list: fall back to the HTML checks */ }
   const checkedAt = new Date().toISOString();
   const counts = { pass: 0, 'needs-work': 0, fails: 0, reference: 0 };
   const byEngine = {};
@@ -131,7 +149,7 @@ function auditFile() {
       w.missing = ['file'];
       w.checkedAt = checkedAt;
     } else {
-      const d = detect(html, entry);
+      const d = detect(html, entry, needsInstall.has(entry.id || entry.slug || String(entry.file || '').replace(/\.html$/, '')));
       w.checks = d.checks;
       w.checks.exists = true;
       w.pillars = d.pillars;
