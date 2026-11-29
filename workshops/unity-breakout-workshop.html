@@ -145,8 +145,54 @@
 <script src="/assets/js/breadcrumb-inject.js" defer></script>
 <!-- /BUILD:breadcrumb -->
 
+<style>
+.series-minimap{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sm-dot{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);font-size:.72rem;font-weight:700;text-decoration:none;transition:border-color .2s,background .2s}
+.sm-dot:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.18)}
+.sm-dot.sm-done{background:rgba(78,180,138,.2);border-color:rgba(78,180,138,.55);color:#6ee7b7}
+.sm-dot.sm-current{background:rgba(255,119,0,.25);border-color:rgba(255,119,0,.7);color:#ff9944;box-shadow:0 0 8px rgba(255,119,0,.35);cursor:default}
+.sm-all{font-size:.72rem;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.8);margin-left:4px;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.07)}
+.sm-all:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)}
+.step-insights{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}
+.step-insight{border-radius:8px;overflow:hidden}
+.step-insight summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;list-style:none;user-select:none;font-size:.85rem;font-weight:600}
+.step-insight summary::-webkit-details-marker{display:none}
+.step-insight summary .si-icon{font-size:1rem;flex-shrink:0}
+.step-insight summary .si-label{flex:1}
+.step-insight summary::after{content:"›";font-size:1.1rem;opacity:.6;transition:transform .2s}
+.step-insight[open] summary::after{transform:rotate(90deg)}
+.step-insight p{margin:0;padding:8px 12px 11px 36px;font-size:.83rem;line-height:1.6}
+.step-insight--why{border:1px solid rgba(77,217,224,.22);background:rgba(77,217,224,.05)}
+.step-insight--why summary{color:#4dd9e0}
+.step-insight--mistake{border:1px solid rgba(255,209,102,.22);background:rgba(255,209,102,.05)}
+.step-insight--mistake summary{color:#ffd166}
+.five-moves-tick{position:absolute;right:0;top:50%;transform:translateY(-50%);background:transparent;border:2px solid rgba(255,255,255,.25);border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;line-height:1;padding:0;transition:border-color .2s,background .2s}
+.five-moves-tick:hover{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
+.five-moves-tick--done{border-color:rgba(78,180,138,.5);background:rgba(78,180,138,.12)}
+.share-build-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.share-build-btn{background:var(--accent,#ff7700);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit}
+.share-build-btn:hover{opacity:.88}
+.share-build-btn--sm{padding:7px 14px;font-size:.82rem}
+.share-build-gallery{color:var(--accent,#ff7700);font-weight:700;text-decoration:none;font-size:.88rem;align-self:center}
+.share-build-gallery:hover{text-decoration:underline}
+.share-card-out{margin:12px 0;padding:14px;border:1px solid rgba(255,119,0,.25);border-radius:10px;background:rgba(255,119,0,.06)}
+.share-card-hint{margin:0 0 8px;font-size:.82rem;color:rgba(255,255,255,.7)}
+.share-card-text{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;font-size:.82rem;padding:8px;resize:none;font-family:inherit;box-sizing:border-box}
+.share-card-text:focus{outline:1px solid rgba(255,119,0,.5)}
+</style>
 <div class="series-strip wsi2-strip-gradient-linear-gradient-90d">
-  <span>🔷 My First Unity Game · Episode 3 of 8 · <a href="my-first-unity-game.html" class="wsi-link-white">See All Episodes</a></span>
+  <span class="series-strip-label">🔷 My First Unity Game</span>
+  <nav class="series-minimap" aria-label="Series episodes">
+    <a href="unity-pong-workshop.html" class="sm-dot sm-done" title="Ep 1: Pong" aria-label="Episode 1: Pong (complete)">1</a>
+    <a href="unity-2d-platformer.html" class="sm-dot sm-done" title="Ep 2: 2D Platformer" aria-label="Episode 2: 2D Platformer (complete)">2</a>
+    <span class="sm-dot sm-current" title="Ep 3: Breakout" aria-label="Episode 3: Breakout (current)" aria-current="step">3</span>
+    <a href="unity-top-down-shooter.html" class="sm-dot" title="Ep 4: Top-Down Shooter">4</a>
+    <a href="unity-3d-platformer.html" class="sm-dot" title="Ep 5: 3D Platformer">5</a>
+    <a href="unity-action-rpg-workshop.html" class="sm-dot" title="Ep 6: Action RPG">6</a>
+    <a href="unity-ui-workshop.html" class="sm-dot" title="Ep 7: UI Systems">7</a>
+    <a href="unity-multiplayer-workshop.html" class="sm-dot" title="Ep 8: Multiplayer">8</a>
+    <a href="my-first-unity-game.html" class="series-strip-link sm-all">All Episodes →</a>
+  </nav>
 </div>
 
 <section class="hero" id="main-content">
@@ -712,6 +758,15 @@ public class GameManager : MonoBehaviour
       <div class="final-stat"><div class="stat-val" id="finalStreak">0</div><div class="stat-label">Best Streak</div></div>
       <div class="final-stat"><div class="stat-val" id="finalAccuracy">0%</div><div class="stat-label">Accuracy</div></div>
     </div>
+    <div class="share-build-row">
+      <button id="shareCardBtn" class="share-build-btn" type="button">🎉 Share your build</button>
+      <a href="/pages/gallery.html" class="share-build-gallery">📸 Post to the Community Gallery →</a>
+    </div>
+    <div id="shareCardOut" class="share-card-out" hidden>
+      <p class="share-card-hint">Copy this and share it anywhere:</p>
+      <textarea id="shareCardText" class="share-card-text" readonly rows="3"></textarea>
+      <button id="shareCardCopy" class="share-build-btn share-build-btn--sm" type="button">Copy</button>
+    </div>
     <a href="unity-top-down-shooter.html" class="wsi2-display-inline-flex-align-items-ce-3">Episode 4: Top-Down Shooter →</a><br>
     <a href="my-progress.html" class="wsi2-display-inline-flex-align-items-ce">⭐ View My Progress &amp; Certificates</a>
     <div class="support-prompt">
@@ -908,5 +963,6 @@ public class GameManager : MonoBehaviour
 </nav>
 <script defer src="workshop-evidence.js"></script>
 <script defer src="workshop-keep-card.js"></script>
+<script src="unity-breakout-workshop-extras.js"></script>
 </body>
 </html>
