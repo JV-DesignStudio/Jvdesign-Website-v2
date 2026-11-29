@@ -61,7 +61,10 @@ function detect(html, entry) {
   const preview = /workshop-canvas-engine\.js|engine-feel\.js|<canvas\b|<iframe\b|gameFrame|workshop-canvas\.html|data-preview|preview-canvas|builder-(extras|templates)\.js|studio-liveedit\.js|unity-studio\.js/i.test(html);
   const share = /workshop-canvas-engine\.js|engine-feel\.js|downloadGame|downloadProject|projectCode|CW\.projectCode|data-on=["']CW\.download|data-workshop-keep/i.test(html);
   const outcome = /WS-OUTCOME|ws-outcome/i.test(html);
-  const stuck = /WS-STUCK|ws-stuck/i.test(html);
+  // Shared workshop-enhancements.js injects a Stuck? collapsible (and a per-step
+  // stuck panel) on every workshop page, so a page that loads it is covered even
+  // when it does not carry its own WS-STUCK marker.
+  const stuck = /WS-STUCK|ws-stuck|workshop-enhancements\.js|stuck-report\.js|step-stuck-inject/i.test(html);
   const next = /WS-NEXT|next-route/i.test(html);
   const engine = /workshop-canvas-engine\.js|workshop-engine\.js/i.test(html);
   const finish = engine || /finishBanner|finish-banner|next-step|completeStep|all steps complete/i.test(html);

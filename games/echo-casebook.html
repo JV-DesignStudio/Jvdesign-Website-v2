@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P3Kmxpg05tTGh1qSgL6GrpUQkkAFciuH1kpaZ3h2ezs=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-W6WucpVZG5g7N9dyRfRm8dxO5tP5Z5FbVthX4Rohl14=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
 <script src="../assets/js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Echo's Casebook | JVDS Arcade</title>
@@ -19,10 +19,10 @@
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../logo.png" type="image/png">
 <script defer src="../analytics-loader.js"></script>
-<script defer src="../game-system-score.js"></script>
-<script defer src="../game-system-save.js"></script>
-<script defer src="../game-system.js"></script>
-<script defer src="../audio-effects.js"></script>
+<script src="../game-system-score.js"></script>
+<script src="../game-system-save.js"></script>
+<script src="../game-system.js"></script>
+<script src="../audio-effects.js"></script>
 <link rel="stylesheet" href="../game-system.css?v=18">
 <link rel="stylesheet" href="../story-run.css">
 <link rel="stylesheet" href="../style-mascots.css">
@@ -70,6 +70,10 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
 .overlay .stats small{color:#94a3b8;font-size:12px}
 .hidden{display:none}
 .streak{color:#fbbf24;font-size:14px;font-weight:700;text-align:center}
+button.suspect,button.clue{font:inherit;color:inherit;width:100%;appearance:none;-webkit-appearance:none}
+button.suspect{display:block;margin:0}
+button.clue{display:block;text-align:left;cursor:pointer}
+.suspect:focus-visible,.clue:focus-visible,.btn:focus-visible,.btn-ghost:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -91,6 +95,7 @@ body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-s
     <h1>🔎 Echo's Casebook</h1>
     <p>Solve mystery cases by reading clues and eliminating suspects. Each case gives you 4 clues and 4 suspects. Read carefully, eliminate the innocent, and accuse the guilty one.</p>
     <p style="font-size:13px;color:#64748b">Tap suspects to eliminate. Hit Accuse when you are sure. Wrong accusations cost a life.</p>
+    <p style="font-size:13px;color:#94a3b8">Tip: a clue that says the culprit does not do something clears one innocent suspect. Cross out the ones you can clear, then accuse whoever is left.</p>
     <button class="btn" id="playBtn">Open Casebook</button>
     <button class="btn-ghost" data-go="../arcade.html">Back to Games</button>
   </div>
@@ -123,7 +128,7 @@ const storyRun = window.__storyRun = window.StoryRun ? new StoryRun({
   onRestart:function(){ startGame(); }
 }) : null;
 
-let score = 0, caseNum = 0, streak = 0, lives = 3, currentCase = null, timer = 30, timerInterval = null;
+let score = 0, caseNum = 0, streak = 0, lives = 3, currentCase = null, timer = 30, timerMax = 30, timerInterval = null;
 let best = (sys ? GameSystem.getBestScore('echo-casebook') : 0) || 0;
 let running = false;
 
@@ -137,11 +142,24 @@ const times = ['morning','afternoon','evening','midnight','dawn','dusk'];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+function culpritClause(trait) {
+  if (trait.startsWith('wears ')) return 'does not wear ' + trait.slice(6);
+  if (trait.startsWith('has ')) return 'does not have ' + trait.slice(4);
+  if (trait.startsWith('is ')) return 'is not ' + trait.slice(3);
+  if (trait.startsWith('lives ')) return 'does not live ' + trait.slice(6);
+  if (trait.startsWith('carries ')) return 'does not carry ' + trait.slice(8);
+  if (trait.startsWith('smells ')) return 'does not smell ' + trait.slice(7);
+  return 'does not appear ' + trait;
+}
+
 function generateCase() {
   const indices = shuffle([...Array(names.length).keys()]).slice(0, 4);
+  // Give all four suspects two unique traits. A clue then points at exactly one
+  // innocent suspect and can never also match the culprit.
+  const traitPool = shuffle([...traits]);
   const suspects = indices.map((i, idx) => ({
     name: names[i], emoji: emojis[i],
-    traits: shuffle([...traits]).slice(0, 2),
+    traits: traitPool.slice(idx * 2, idx * 2 + 2),
     eliminated: false, accused: false
   }));
 
@@ -151,17 +169,17 @@ function generateCase() {
   const location = pick(locations);
   const time = pick(times);
 
-  const guiltyTraits = suspects[guilty].traits;
   const clues = [];
 
   clues.push({ text: 'The ' + item + ' went missing from ' + location + ' in the ' + time + '.', type: 'scene' });
 
   innocent.forEach(i => {
-    const trait = suspects[i].traits[0];
+    const trait = suspects[i].traits[Math.floor(Math.random() * 2)];
     clues.push({
-      text: 'The culprit does not ' + (trait.startsWith('has') || trait.startsWith('is') || trait.startsWith('lives') || trait.startsWith('smells') || trait.startsWith('carries') ? trait : (trait.startsWith('wears') ? trait : 'appear ' + trait)) + '.',
+      text: 'The culprit ' + culpritClause(trait) + '.',
       type: 'eliminate',
-      clears: i
+      clears: i,
+      trait: trait
     });
   });
 
@@ -184,7 +202,7 @@ function renderCase() {
     if (c.revealed[i]) {
       html += '<div class="clue revealed">🔍 ' + clue.text + '</div>';
     } else {
-        html += '<div class="clue hidden" data-on="window._revealClue" data-on-arg="' + i + '" data-on-num data-on-plain>🔒 Tap to reveal clue ' + (i+1) + '</div>';
+        html += '<button type="button" class="clue hidden" aria-label="Reveal clue ' + (i+1) + '" data-on="window._revealClue" data-on-arg="' + i + '" data-on-num data-on-plain>🔒 Tap to reveal clue ' + (i+1) + '</button>';
     }
   });
   html += '</div>';
@@ -192,18 +210,18 @@ function renderCase() {
   html += '<div class="suspects">';
   c.suspects.forEach((s, i) => {
     const cls = s.eliminated ? 'suspect eliminated' : 'suspect';
-    html += '<div class="' + cls + '" data-on="window._suspectAction" data-on-arg="' + i + '" data-on-num data-on-plain>';
-    html += '<span class="emoji">' + s.emoji + '</span>';
+    html += '<button type="button" class="' + cls + '" aria-label="Suspect ' + s.name + ': ' + s.traits.join(', ') + '" data-on="window._suspectAction" data-on-arg="' + i + '" data-on-num data-on-plain>';
+    html += '<span class="emoji" aria-hidden="true">' + s.emoji + '</span>';
     html += '<span class="name">' + s.name + '</span>';
     html += '<span class="trait">' + s.traits.join(' · ') + '</span>';
-    html += '</div>';
+    html += '</button>';
   });
   html += '</div>';
 
   html += '<div class="actions">';
   html += '<button class="btn btn-accuse" data-on="window._accuseMode" data-on-plain>⚖️ Accuse</button>';
   html += '</div>';
-  html += '<div class="feedback hidden" id="caseFeedback"></div>';
+  html += '<div class="feedback hidden" id="caseFeedback" role="status" aria-live="polite"></div>';
   if (streak > 1) html += '<div class="streak">🔥 ' + streak + ' case streak!</div>';
 
   area.innerHTML = html;
@@ -235,29 +253,35 @@ window._accuseMode = function() {
   if (fb) { fb.classList.remove('hidden'); fb.className = 'feedback'; fb.textContent = 'Tap the suspect you want to accuse!'; }
 };
 
+function showFeedback(kind, text) {
+  const fb = $('caseFeedback');
+  if (fb) { fb.className = 'feedback ' + kind; fb.textContent = text; }
+}
+
 function accuse(i) {
   accuseActive = false;
   clearInterval(timerInterval);
-  const fb = $('caseFeedback');
+  const correct = i === currentCase.guilty;
 
-  if (i === currentCase.guilty) {
+  if (correct) {
     const timeBonus = Math.ceil(timer * 10);
     const caseScore = 200 + timeBonus + streak * 50;
     score += caseScore;
     streak++;
-    if (fb) { fb.className = 'feedback correct'; fb.textContent = '✅ Correct! The ' + currentCase.suspects[i].name + ' did it! +' + caseScore; }
+    showFeedback('correct', '✅ Correct! The ' + currentCase.suspects[i].name + ' did it! +' + caseScore);
     try { audio?.playSuccess?.(); } catch(e) {}
     setTimeout(nextCase, 1800);
   } else {
     lives--;
     streak = 0;
     currentCase.suspects[i].eliminated = true;
-    if (fb) { fb.className = 'feedback wrong'; fb.textContent = '❌ Wrong! The ' + currentCase.suspects[i].name + ' is innocent.'; }
     try { audio?.playError?.(); } catch(e) {}
     if (lives <= 0) {
+      showFeedback('wrong', '❌ Wrong! The ' + currentCase.suspects[i].name + ' is innocent. No chances left.');
       setTimeout(endGame, 1200);
     } else {
       renderCase();
+      showFeedback('wrong', '❌ Wrong! The ' + currentCase.suspects[i].name + ' is innocent. ' + lives + (lives === 1 ? ' chance' : ' chances') + ' left.');
     }
   }
   hud();
@@ -265,7 +289,8 @@ function accuse(i) {
 
 function nextCase() {
   caseNum++;
-  timer = Math.max(15, 32 - caseNum * 1.5);
+  timerMax = Math.max(15, 32 - caseNum * 1.5);
+  timer = timerMax;
   currentCase = generateCase();
   accuseActive = false;
   startTimer();
@@ -279,15 +304,16 @@ function startTimer() {
     timer -= .5;
     const fill = $('timerFill');
     const text = $('timerText');
-    if (fill) fill.style.width = Math.max(0, (timer / (32 - caseNum * 1.5)) * 100) + '%';
+    if (fill) fill.style.width = Math.max(0, (timer / timerMax) * 100) + '%';
     if (text) text.textContent = Math.ceil(Math.max(0, timer)) + 's';
     if (timer <= 0) {
       clearInterval(timerInterval);
       lives--;
       streak = 0;
+      try { audio?.playError?.(); } catch(e) {}
       hud();
       if (lives <= 0) endGame();
-      else { const fb = $('caseFeedback'); if(fb){fb.className='feedback wrong';fb.textContent='⏰ Time ran out!'} setTimeout(nextCase, 1200); }
+      else { showFeedback('wrong', '⏰ Time ran out! ' + lives + (lives === 1 ? ' chance' : ' chances') + ' left.'); setTimeout(nextCase, 1200); }
     }
   }, 500);
 }
@@ -303,7 +329,17 @@ function hud() {
 // Read-only answer key for the automated smoke test (mirrors window.__emberSmash).
 // Players still read the clues; the test uses this so it accuses deterministically.
 window.__echoCasebook = {
-  answer: function () { return currentCase ? currentCase.suspects[currentCase.guilty].name : ''; }
+  answer: function () { return currentCase ? currentCase.suspects[currentCase.guilty].name : ''; },
+  info: function () {
+    if (!currentCase) return null;
+    return {
+      guilty: currentCase.guilty,
+      suspects: currentCase.suspects.map(function (s) { return { name: s.name, traits: s.traits.slice() }; }),
+      clues: currentCase.clues.map(function (c) {
+        return { text: c.text, clears: typeof c.clears === 'number' ? c.clears : null, trait: c.trait || null };
+      })
+    };
+  }
 };
 
 function startGame() {
@@ -338,6 +374,10 @@ $('soundBtn').onclick = function() {
   if (audio) audio.setMasterVolume(on ? 0 : .5);
   $('soundBtn').textContent = on ? '🔇' : '🔊';
 };
+
+const soundOn = localStorage.getItem('soundEnabled') !== 'false';
+if (audio) audio.setMasterVolume(soundOn ? .5 : 0);
+$('soundBtn').textContent = soundOn ? '🔊' : '🔇';
 
 hud();
 })();

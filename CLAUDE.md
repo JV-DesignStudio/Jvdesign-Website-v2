@@ -1,6 +1,4 @@
-# CLAUDE.md , JVDesignStudio (Read Before Touching Code)
-
-> Claude Code auto-loads this file. This is a mirror of `AGENTS.md` , the canonical instructions. If you edited `AGENTS.md`, this was synced.
+# CLAUDE.md  -  JVDesignStudio (Read Before Touching Code)
 
 ## 1) What JVDS Is For
 
@@ -19,7 +17,7 @@
 
 | View | Path |
 |---|---|
-| **Private Studio Board (canonical)** | `F:/Website/studio-workspace/board/index.html` + `F:/Website/studio-workspace/tasks.json` (57 tasks) , **outside public Git** |
+| **Private Studio Board (canonical)** | `F:/Website/studio-workspace/board/index.html` + `F:/Website/studio-workspace/tasks.json`  -  **outside public Git** |
 | **Public mirror** | `pages/dev-board.html` (`noindex`) |
 | **KPIs** | `board-data.json` |
 

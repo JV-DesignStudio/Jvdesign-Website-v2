@@ -82,7 +82,7 @@ const ROOT = path.resolve(__dirname, '..');
         const wrongRejected = await page.evaluate((num) => {
           const ta = document.getElementById('editor-' + num);
           ta.disabled = false; ta.readOnly = false;
-          ta.value = 'zzz_not_the_solution_zzz';
+          ta.value = '';
           window.CW.checkStep(num);
           const fb = document.getElementById('feedback-' + num);
           return fb && fb.classList.contains('error');

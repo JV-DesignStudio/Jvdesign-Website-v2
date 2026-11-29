@@ -84,6 +84,22 @@ const clickSuspect = (name) => {
 
       const start = await page.evaluate(SNAP);
       ok(vp.name + ': four clues and four suspects on the board', start.clues === 4 && start.suspects === 4, start.clues + '/' + start.suspects);
+      const fairness = await page.evaluate(() => window.__echoCasebook.info());
+      const eliminate = fairness.clues.filter((c) => c.clears !== null);
+      const clears = eliminate.map((c) => c.clears).sort();
+      const innocents = [0, 1, 2, 3].filter((i) => i !== fairness.guilty).sort();
+      ok(vp.name + ': every eliminating clue clears an innocent, never the culprit', eliminate.length === 3 && eliminate.every((c) => c.clears !== fairness.guilty), JSON.stringify(clears));
+      ok(vp.name + ': the clues clear exactly the three innocents', clears.join(',') === innocents.join(','), clears.join(',') + ' vs ' + innocents.join(','));
+      ok(vp.name + ': a clue trait never sits on the culprit', eliminate.every((c) => !fairness.suspects[fairness.guilty].traits.includes(c.trait)), JSON.stringify(fairness.suspects[fairness.guilty].traits));
+      ok(vp.name + ': clue grammar is correct', eliminate.every((c) => !/does not (wears|has|lives|carries|smells|is|be)\b|\bis not not\b/.test(c.text)), eliminate.map((c) => c.text).join(' | '));
+      const controlTags = await page.evaluate(() => ({
+        suspects: [...document.querySelectorAll('.suspect')].every((el) => el.tagName === 'BUTTON'),
+        clues: [...document.querySelectorAll('.clue.hidden')].every((el) => el.tagName === 'BUTTON')
+      }));
+      ok(vp.name + ': suspects and hidden clues are real buttons', controlTags.suspects && controlTags.clues);
+      await page.evaluate(() => document.getElementById('soundBtn').click());
+      const muted = await page.evaluate(() => ({ stored: localStorage.getItem('soundEnabled'), label: document.getElementById('soundBtn').textContent }));
+      ok(vp.name + ': mute is saved to storage', muted.stored === 'false' && /🔇/.test(muted.label), JSON.stringify(muted));
       ok(vp.name + ': the case starts with one clue open', start.revealed === 1, String(start.revealed));
       ok(vp.name + ': nothing eliminated yet', start.eliminated === 0);
       ok(vp.name + ': score and streak start at zero', start.score === '0' && start.streak === '0', start.score + '/' + start.streak);
@@ -99,6 +115,23 @@ const clickSuspect = (name) => {
       }
       const open = await page.evaluate(SNAP);
       ok(vp.name + ': tapping reveals every clue', open.revealed === 4, String(open.revealed));
+
+      // Keyboard path: focus an innocent suspect and eliminate it with Enter.
+      const kbTarget = await page.evaluate(() => {
+        const answer = window.__echoCasebook.answer();
+        const s = [...document.querySelectorAll('.suspect')].find((x) => x.querySelector('.name').textContent !== answer);
+        if (!s) return null;
+        s.focus();
+        return { name: s.querySelector('.name').textContent, focused: document.activeElement === s };
+      });
+      ok(vp.name + ': a suspect can take keyboard focus', !!kbTarget && kbTarget.focused, kbTarget ? kbTarget.name : 'none');
+      await page.keyboard.press('Enter');
+      await sleep(250);
+      const kbDone = await page.evaluate((name) => {
+        const s = [...document.querySelectorAll('.suspect')].find((x) => x.querySelector('.name').textContent === name);
+        return !!s && s.classList.contains('eliminated');
+      }, kbTarget.name);
+      ok(vp.name + ': Enter eliminates the focused suspect', kbDone);
 
       // Eliminate the three innocents, then accuse the guilty one.
       const answer = await page.evaluate(() => (window.__echoCasebook || {}).answer && window.__echoCasebook.answer());
@@ -156,6 +189,10 @@ const clickSuspect = (name) => {
       ok(vp.name + ': replay reopens case 1 with three chances',
         replay.caseNum === '1' && replay.score === '0' && replay.lives === 3 && replay.eliminated === 0 && !replay.modal,
         JSON.stringify({ c: replay.caseNum, s: replay.score, l: replay.lives }));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#soundBtn', { timeout: 10000 });
+      const afterReload = await page.evaluate(() => ({ stored: localStorage.getItem('soundEnabled'), label: document.getElementById('soundBtn').textContent }));
+      ok(vp.name + ': mute survives a reload', afterReload.stored === 'false' && /🔇/.test(afterReload.label), JSON.stringify(afterReload));
       ok(vp.name + ': no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
       await page.close();
     }

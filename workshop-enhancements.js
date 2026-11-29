@@ -1105,6 +1105,7 @@
   loadScript('/assets/js/workshop-hud.js');
   loadScript('/workshops/keep-progress.js');
   loadScript('/assets/js/workshop-course-nav.js');
+  loadScript('/assets/js/workshop-coach.js');
   loadScript('/assets/js/workshop-recommend.js');
   loadScript('/assets/js/workshop-kit.js');
   if (/\/workshops\/[^/]+\.html$/i.test(window.location.pathname)) {

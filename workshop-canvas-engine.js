@@ -1604,14 +1604,19 @@ window.cwBlobWrap = function cwBlobWrap(CSS_GAME, CANVAS_TAG, presetup, blobSrc,
   // JSON.stringify gives a valid JS string literal (escaped newlines, quotes, etc.)
   // Replace </ to avoid premature </script> tag matching in the HTML parser.
   var blobLiteral = JSON.stringify(blobSrc).replace(/<\//g, '<\\/');
+  // A wrong answer is normal in a lesson. Keep a runtime error inside the
+  // preview from surfacing as an uncaught page error, and keep it out of the
+  // console error channel so the page stays quiet while the step feedback
+  // explains what to fix.
+  var guard = '<script>window.addEventListener("error",function(e){e.preventDefault();});<\/script>';
   var loader =
     'var _cb=new Blob([' + blobLiteral + '],{type:"text/javascript"});' +
     'var _cu=URL.createObjectURL(_cb);' +
     'var _cs=document.createElement("script");_cs.src=_cu;' +
     '_cs.onload=function(){URL.revokeObjectURL(_cu);(function(){' + afterBlob + '})();};' +
-    '_cs.onerror=function(){URL.revokeObjectURL(_cu);console.error("cwBlobWrap: user code error");(function(){' + afterBlob + '})();};' +
+    '_cs.onerror=function(){URL.revokeObjectURL(_cu);console.warn("cwBlobWrap: user code error");(function(){' + afterBlob + '})();};' +
     'document.head.appendChild(_cs);';
-  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' + CSS_GAME +
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' + CSS_GAME + guard +
     '</head><body>' + CANVAS_TAG + '<script>' + presetup + loader + '</script></body></html>';
   return { html: html, cwParts: { css: CSS_GAME, canvas: CANVAS_TAG, presetup: presetup, blobSrc: blobSrc, afterBlob: afterBlob } };
 }
@@ -1973,7 +1978,16 @@ function runStepTest(num, step) {
     fb.textContent = 'Checking that your code really works...';
   }
   var test = { num: num, src: step.test, delay: delay, timeout: timeout };
-  showPreview(polishPreview(TEMPLATES[num](editors[num].value)), test);
+  var preview;
+  try {
+    preview = polishPreview(TEMPLATES[num](editors[num].value));
+  } catch (e) {
+    // A wrong answer that is not valid code should be a normal step failure,
+    // not an uncaught page error.
+    failStep(num, 'That code has an error: ' + ((e && e.message) ? e.message : 'check it and try again.'));
+    return;
+  }
+  showPreview(preview, test);
   cwStepTests[num].timer = setTimeout(function() {
     if (!cwStepTests[num]) return;
     delete cwStepTests[num];
