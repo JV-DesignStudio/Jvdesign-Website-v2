@@ -62,7 +62,8 @@
 // offline on a school network after one online visit.
 // v66 - A3168: refresh the precached style-mascots.css so the moved Lumo
 // companion and readable tip bubble reach returning visitors.
-const CACHE='jvds-v66';
+// v67 - A3197: precache Echo's Casebook and Pip's Bakery Rush now they are in the arcade.
+const CACHE='jvds-v67';
 const CORE=[
   '/',
   '/offline.html',
@@ -223,6 +224,9 @@ const CORE=[
   '/style-game-pips-cozy-cove.css',
   '/assets/js/inline/games-pips-cozy-cove.js',
   '/assets/game-thumbs/pips-cozy-cove.webp',
+  '/games/echo-casebook.html',
+  '/games/pips-bakery-empire.html',
+  '/style-game-pips-bakery-empire.css',
   '/story-run.js',
   '/story-run.css',
   '/game-system.js',

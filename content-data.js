@@ -4369,6 +4369,32 @@ window.JVDS_CONTENT = {
       "age": "Ages 8-14",
       "character": null,
       "url": "/games/call_of_the_cards.html"
+    },
+    {
+      "id": "echo-casebook",
+      "title": "Echo's Casebook",
+      "tag": "Deduction · Mystery",
+      "emoji": "🔎",
+      "category": "Puzzle",
+      "bg": "linear-gradient(135deg,#0f172a,#0d9488)",
+      "desc": "A short mystery you solve by reading clues and clearing the innocent. Four suspects, four clues and one chance to accuse the right one before time runs out.",
+      "kids": true,
+      "age": "Ages 8-14",
+      "character": "Echo",
+      "url": "/games/echo-casebook.html"
+    },
+    {
+      "id": "pips-bakery-empire",
+      "title": "Pip's Bakery Rush",
+      "tag": "Bakery · Time management",
+      "emoji": "🥐",
+      "category": "Cozy",
+      "bg": "linear-gradient(135deg,#3a1a0a,#c98a2e)",
+      "desc": "Run Pip's bakery through a busy shift: take orders, prep dough, watch the ovens, decorate bakes and serve before the queue loses patience.",
+      "kids": true,
+      "age": "Ages 8-14",
+      "character": "Pip",
+      "url": "/games/pips-bakery-empire.html"
     }
   ],
   "tools": [
@@ -5588,9 +5614,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-11-29T12:38:02.000Z",
+    "generated": "2026-11-29T15:34:15.000Z",
     "workshops": 272,
-    "games": 16,
+    "games": 18,
     "tools": 51,
     "books": 5,
     "engines": {

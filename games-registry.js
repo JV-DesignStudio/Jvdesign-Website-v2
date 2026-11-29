@@ -401,6 +401,54 @@
     "learning": "Planning · Resource choices · Reading a board",
     "learnHref": "/workshops/my-first-browser-game.html",
     "learnLabel": "Build a card game in the browser"
+  },
+  {
+    "id": "echo-casebook",
+    "thumb": "assets/game-thumbs/echo-casebook.webp",
+    "cat": "Puzzle",
+    "file": "echo-casebook.html",
+    "title": "Echo's Casebook",
+    "tag": "Deduction · Mystery",
+    "emoji": "🔎",
+    "bg": "linear-gradient(135deg,#0f172a,#0d9488)",
+    "kids": true,
+    "desc": "A short mystery you solve by reading clues and clearing the innocent. Four suspects, four clues and one chance to accuse the right one before time runs out.",
+    "difficulty": "Easy to learn",
+    "session": "3-5 min",
+    "controls": "Tap or click clues to reveal them, tap suspects to clear them, then accuse the culprit",
+    "storyHook": "Echo has a stack of unsolved cases and every clue has to count.",
+    "character": "Echo",
+    "objective": "Read the clues, clear the innocent suspects and accuse the culprit.",
+    "finishLine": "The casebook closes with your best score saved and a fresh case waiting.",
+    "arcadeSession": "3-5 min",
+    "age": "Ages 8-14",
+    "learning": "Deduction · Reading clues · Logic",
+    "learnHref": "/workshops/my-first-browser-game.html",
+    "learnLabel": "Build a mystery game in the browser"
+  },
+  {
+    "id": "pips-bakery-empire",
+    "thumb": "assets/game-thumbs/bakery-empire.webp",
+    "cat": "Cozy",
+    "file": "pips-bakery-empire.html",
+    "title": "Pip's Bakery Rush",
+    "tag": "Bakery · Time management",
+    "emoji": "🥐",
+    "bg": "linear-gradient(135deg,#3a1a0a,#c98a2e)",
+    "kids": true,
+    "desc": "Run Pip's bakery through a busy shift: take orders, prep dough, watch the ovens, decorate bakes and serve before the queue loses patience.",
+    "difficulty": "Medium",
+    "session": "3-5 min",
+    "controls": "Tap a customer, then prep, bake, decorate and serve their order",
+    "storyHook": "Pip's bakery has a queue at the door and the morning orders are already up.",
+    "character": "Pip",
+    "objective": "Serve the morning queue and hit the shift goals before time runs out.",
+    "finishLine": "The shift ends with your coins, stars and best day saved for next time.",
+    "arcadeSession": "3-5 min",
+    "age": "Ages 8-14",
+    "learning": "Planning · Timing · Resource choices",
+    "learnHref": "/workshops/scratch-clicker-workshop.html",
+    "learnLabel": "Build a service game in Scratch"
   }
 ];
 
@@ -429,6 +477,8 @@ window.JVDS_GAME_QUALITY = {
   "lumo-hive": "READY",
   "lumo-firefly": "READY",
   "pips-cozy-cove": "BETA",
+  "echo-casebook": "BETA",
+  "pips-bakery-empire": "BETA",
   "call-of-cards": "EXPERIMENT"
 };
 /* ── Release test records (A1956) ─────────────────────────────────────────
