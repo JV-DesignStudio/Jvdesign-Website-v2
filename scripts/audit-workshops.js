@@ -59,6 +59,7 @@ function detect(html, entry, installNeeded) {
   const noindex = /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
   const builderShell = /<meta[^>]+name=["']jvds-kind["'][^>]+content=["'][^"']*builder-shell/i.test(html);
   const hubPage = /<body[^>]+class=["'][^"']*\bhub-page\b/i.test(html);
+  const setupCheck = /minecraft-setup-check|data-workshop-challenge=["']minecraft-setup-check/i.test(html);
   const title = /<title>\s*[^<\s][^<]*<\/title>/i.test(html) && !/Redirecting/i.test((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '');
   const description = noindex || /<meta[^>]+name=["']description["'][^>]+content=["'][^"']{10,}/i.test(html);
   const canonical = /<link[^>]+rel=["']canonical["']/i.test(html);
@@ -67,22 +68,22 @@ function detect(html, entry, installNeeded) {
   // A live browser preview is not possible for workshops that need a desktop
   // app (Blender, Minecraft, MUGEN and friends). Treat the preview check as
   // covered there instead of failing the page for a constraint it cannot meet.
-  const preview = installNeeded || /workshop-canvas-engine\.js|engine-feel\.js|<canvas\b|<iframe\b|gameFrame|workshop-canvas\.html|data-preview|preview-canvas|builder-(extras|templates)\.js|studio-liveedit\.js|unity-studio\.js/i.test(html);
-  const share = /workshop-canvas-engine\.js|engine-feel\.js|downloadGame|downloadProject|projectCode|CW\.projectCode|data-on=["']CW\.download|data-workshop-keep/i.test(html);
+  const preview = installNeeded || /workshop-canvas-engine\.js|engine-feel\.js|<canvas\b|<iframe\b|gameFrame|workshop-canvas\.html|data-preview|preview-canvas|model-preview|step-image|step-img|screenshot|builder-(extras|templates)\.js|studio-liveedit\.js|unity-studio\.js/i.test(html);
+  const share = /workshop-canvas-engine\.js|engine-feel\.js|downloadGame|downloadProject|projectCode|CW\.projectCode|data-on=["']CW\.download|data-workshop-keep|gmDownload|jv-exporter|Download my project|download[^<\n]{0,40}\.(zip|obj|glb|stl|fbx)/i.test(html);
   const outcome = /WS-OUTCOME|ws-outcome/i.test(html);
   // Shared workshop-enhancements.js injects a Stuck? collapsible (and a per-step
   // stuck panel) on every workshop page, so a page that loads it is covered even
   // when it does not carry its own WS-STUCK marker.
   const stuck = /WS-STUCK|ws-stuck|workshop-enhancements\.js|stuck-report\.js|step-stuck-inject/i.test(html);
-  const next = /WS-NEXT|next-route/i.test(html);
+  const next = /WS-NEXT|next-route|ws-finish-next|finish-next/i.test(html);
   const engine = /workshop-canvas-engine\.js|workshop-engine\.js/i.test(html);
-  const finish = engine || /finishBanner|finish-banner|next-step|completeStep|all steps complete/i.test(html);
+  const finish = engine || /finishBanner|finish-banner|next-step|completeStep|all steps complete|ws-finish-next|gmDownload|jv-exporter|Download my project/i.test(html);
   const quiz = engine || /cw-quiz|quiz|knowledge check|data-answer|fill-in|checkQuiz/i.test(html);
   const interactive = engine || /<textarea\b|contenteditable|<input\b|data-on=|class=["'][^"']*\b(btn|button)\b/i.test(html);
 
   const checks = { title, description, mobile, steps, preview, share, outcome, stuck, next, finish, quiz, interactive };
-  const reference = redirect || REFERENCE_TYPES.has(type) || builderShell || hubPage;
-  const role = redirect ? 'redirect' : (builderShell ? 'builder-shell' : (hubPage || REFERENCE_TYPES.has(type) ? type : 'workshop'));
+  const reference = redirect || REFERENCE_TYPES.has(type) || builderShell || hubPage || setupCheck;
+  const role = redirect ? 'redirect' : (setupCheck ? 'setup-check' : (builderShell ? 'builder-shell' : (hubPage || REFERENCE_TYPES.has(type) ? type : 'workshop')));
   const builderInteractive = isBuilder && interactive;
   const pillars = {
     guidedCreation: (steps || builderInteractive) && preview,

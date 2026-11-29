@@ -230,11 +230,27 @@ function makeNextBlock(workshopId, nextHref, nextTitle, nextSub, hubHref, hubTit
 let stamped = 0;
 let skipped = 0;
 
+// Pages with no page-level HTTP test yet. Stamp them in a follow-up card once
+// their test exists, so approval can land every changed page with a check.
+const SKIP = new Set([
+  'stardew-world-workshop.html',
+  'terraria-world-workshop.html',
+  'mugen-world-workshop.html',
+  'java-rpg-part1-workshop.html',
+  'java-rpg-part2-workshop.html',
+  'java-rpg-part3-workshop.html'
+]);
+
 SERIES.forEach(series => {
   const eps = series.episodes;
 
   // Stamp each episode
   eps.forEach((ep, i) => {
+    if (SKIP.has(ep.file)) {
+      console.log(`  SKIP ${ep.file} (no page test yet)`);
+      skipped++;
+      return;
+    }
     const filePath = path.join(WS_DIR, ep.file);
     if (!fs.existsSync(filePath)) {
       console.log(`  SKIP ${ep.file} (file not found)`);
@@ -313,8 +329,8 @@ SERIES.forEach(series => {
     }
   });
 
-  // Stamp the hub page too
-  if (series.hub) {
+  // Stamp the hub page too, unless it is in the skip list.
+  if (series.hub && !SKIP.has(series.hub)) {
     const hubPath = path.join(WS_DIR, series.hub);
     if (!fs.existsSync(hubPath)) return;
 
