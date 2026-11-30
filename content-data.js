@@ -3132,6 +3132,20 @@ window.JVDS_CONTENT = {
       "url": "/workshops/roblox-simulator-canvas.html"
     },
     {
+      "id": "roblox-smoothie-shop-canvas",
+      "title": "Roblox Smoothie Squad Build Canvas",
+      "desc": "",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/learn.webp",
+      "url": "/workshops/roblox-smoothie-shop-canvas.html"
+    },
+    {
       "id": "roblox-tycoon-canvas",
       "title": "Roblox Tycoon Build Canvas",
       "desc": "",
@@ -3190,6 +3204,20 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-sim-lockdown-3-workshop.html"
+    },
+    {
+      "id": "roblox-smoothie-shop-workshop",
+      "title": "Smoothie Squad: Build a Shop Game in Roblox Studio",
+      "desc": "Build a Roblox smoothie shop where the ingredients you add to the blender decide which smoothie you make. Serve customers, earn cash and buy upgrades. Free beginner workshop, ages 10+.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#ec4899",
+      "cover": "/og/my-first-roblox-studio-game.webp",
+      "url": "/workshops/roblox-smoothie-shop-workshop.html"
     },
     {
       "id": "roblox-battle-workshop",
@@ -5614,8 +5642,8 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-11-29T15:34:15.000Z",
-    "workshops": 272,
+    "generated": "2026-11-30T13:40:24.000Z",
+    "workshops": 274,
     "games": 18,
     "tools": 51,
     "books": 5,
@@ -5634,7 +5662,7 @@ window.JVDS_CONTENT = {
       "OpenRCT2": 12,
       "PICO-8": 7,
       "Python": 10,
-      "Roblox": 25,
+      "Roblox": 27,
       "Scratch": 8,
       "Stardew Valley": 14,
       "Terraria": 14,
