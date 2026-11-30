@@ -13,6 +13,7 @@
   var result = document.getElementById('chooserResult');
   var hint = document.getElementById('chooserHint');
   var closeBtn = document.getElementById('chooserClose');
+  var chooserTitle = document.getElementById('chooserTitle');
 
   var PICKS = {
     art: {
@@ -91,6 +92,7 @@
 
     form.hidden = true;
     result.hidden = false;
+    if (chooserTitle) chooserTitle.textContent = 'Here\'s your tool';
     link.focus();
   }
 
@@ -99,6 +101,7 @@
     form.hidden = false;
     result.hidden = true;
     if (hint) hint.textContent = '';
+    if (chooserTitle) chooserTitle.textContent = 'Find the right tool in three questions';
     focusFirst();
   }
 
@@ -128,7 +131,10 @@
     setOpen(panel.hidden);
   });
 
-  if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    setOpen(false);
+    try { localStorage.setItem('jvds_chooser_seen', '1'); } catch (e) {}
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !panel.hidden) {
@@ -136,4 +142,16 @@
       setOpen(false);
     }
   });
+
+  // Auto-open the chooser for first-time visitors; collapse it once they have
+  // dismissed it or skipped it, so repeat visitors are not interrupted.
+  try {
+    if (!localStorage.getItem('jvds_chooser_seen')) {
+      setOpen(true);
+    }
+  } catch (e) {}
+
+  form.addEventListener('submit', function () {
+    try { localStorage.setItem('jvds_chooser_seen', '1'); } catch (e) {}
+  }, { capture: true });
 })();
