@@ -83,7 +83,7 @@ for (const ep of EPISODES) {
   if (ep.engine === 'steps') {
     // renderStep must be a function declaration on window (not module-scoped)
     if (!html.includes('function renderStep')) {
-      fails.push('STEPS engine: function renderStep not found in page — monkey-patch will silently fail');
+      fails.push('STEPS engine: function renderStep not found in page - monkey-patch will silently fail');
     }
     // extras.js must reference window.renderStep
     const extrasPath = path.join(WORKSHOPS, extrasName);
@@ -92,7 +92,7 @@ for (const ep of EPISODES) {
       if (!extras.includes('window.renderStep')) {
         fails.push('extras.js: window.renderStep monkey-patch not found');
       }
-      // Count INSIGHTS keys — should match step count
+      // Count INSIGHTS keys - should match step count
       const insightKeys = (extras.match(/^\s+\d+:\s*\{/gm) || []).length;
       if (insightKeys !== ep.steps) {
         fails.push(`extras.js: INSIGHTS has ${insightKeys} entries, expected ${ep.steps}`);

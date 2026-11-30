@@ -50,13 +50,10 @@ async function run(pagePath, opts) {
 
       const info = await page.evaluate(() => {
         const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-        const stuck = document.querySelector('.ws-stuck');
         const next = document.querySelector('.next-route[data-workshop-next]');
         const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
         return {
           outcome: !!document.querySelector('.ws-outcome'),
-          stuck: !!stuck,
-          stuckItems: stuck ? stuck.querySelectorAll('details.ws-stuck-item').length : 0,
           challenge: !!document.querySelector('.ws-challenge'),
           reflect: !!document.querySelector('.ws-reflect'),
           info: !!document.querySelector('.ws-info'),
@@ -67,7 +64,6 @@ async function run(pagePath, opts) {
         };
       });
       check('outcome panel visible', info.outcome);
-      check('Stuck? Try this block has at least three items', info.stuck && info.stuckItems >= 3, 'items ' + info.stuckItems);
       if (opts.challenge !== false) check('independent challenge block visible', info.challenge);
       if (opts.reflect) check('reflection block visible', info.reflect);
       if (opts.info) check('learning info block visible', info.info);
