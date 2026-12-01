@@ -87,11 +87,19 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/jav
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => window.CW && window.CW_CONFIG, { timeout: 8000 });
-    const skip = await page.evaluate(() => {
+    await page.evaluate(() => {
       const step = window.CW_CONFIG.steps.find((s) => s.num === 1);
       const ta = document.getElementById('editor-1');
       ta.disabled = false; ta.readOnly = false; ta.value = step.solution;
       window.CW.checkStep(1);
+    });
+    // checkStep runs the code in the preview iframe and settles asynchronously,
+    // so wait for the result instead of reading the "checking" placeholder.
+    await page.waitForFunction(() => {
+      const fb = document.getElementById('feedback-1');
+      return fb && !/Checking/.test(fb.textContent) && fb.textContent.trim().length > 0;
+    }, { timeout: 8000 });
+    const skip = await page.evaluate(() => {
       const fb = document.getElementById('feedback-1');
       return { text: fb.textContent, success: fb.classList.contains('success') };
     });

@@ -587,6 +587,23 @@ var LIVE_CSS = '<style id="cw-live-style">' +
   '.cw-paste-nudge-answer{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:inherit;resize:vertical;min-height:52px}' +
   '.cw-paste-nudge-actions{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}' +
   '.cw-paste-nudge-fb{font-size:.8rem;color:#ffb020}' +
+  '.cw-review{margin:0 0 16px;padding:14px 16px;border-radius:12px;background:rgba(156,207,210,.08);border:1px solid rgba(156,207,210,.3)}' +
+  '.cw-review-head{font-family:Fredoka,cursive;font-size:.98rem;color:#9ccfd2;margin:0 0 4px}' +
+  '.cw-review-intro{font-size:.82rem;color:rgba(232,234,242,.72);line-height:1.45;margin:0 0 12px}' +
+  '.cw-review-item{padding:11px 12px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);margin-bottom:9px}' +
+  '.cw-review-item:last-child{margin-bottom:0}' +
+  '.cw-review-q{font-size:.86rem;color:#e8eaf2;line-height:1.5;margin:0 0 9px;font-weight:600}' +
+  '.cw-review-opts{display:grid;gap:7px;margin-bottom:6px}' +
+  '.cw-review-opt{text-align:left;padding:8px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8eaf2;font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer}' +
+  '.cw-review-opt:hover{border-color:#9ccfd2}' +
+  '.cw-review-opt.correct{border-color:#4ade80;background:rgba(74,222,128,.18);cursor:default}' +
+  '.cw-review-opt.wrong{border-color:#ff7b93;background:rgba(255,84,112,.16)}' +
+  '.cw-review-opt.good{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,.1);justify-self:start}' +
+  '.cw-review-fill{font-size:.84rem;color:#e8eaf2;line-height:1.55;margin:0 0 9px}' +
+  '.cw-review-ans{color:#4ade80;border-bottom:1px dashed rgba(74,222,128,.6);padding:0 2px}' +
+  '.cw-review-fb{font-size:.8rem;line-height:1.4;min-height:1.1em;margin:6px 0 0}' +
+  '.cw-review-fb.ok{color:#4ade80}' +
+  '.cw-review-fb.no{color:#ffb020}' +
   '</style>';
 function ensureLiveStyle() {
   try { if (!document.getElementById('cw-live-style') && document.head) document.head.insertAdjacentHTML('beforeend', LIVE_CSS); } catch (e) {}
@@ -1503,6 +1520,7 @@ function renderSteps() {
   });
   if (stepImageMap) injectStepImages(stepImageMap);
   injectPrototypeChip();
+  mountReviewBlock();
 }
 
 var BLANK_PLACEHOLDER = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
@@ -2292,6 +2310,7 @@ function checkQuiz(num) {
     fb.className = 'cw-quiz-fb fail';
     fb.textContent = 'Not quite - try again!';
     recordStepFail(num, 'quiz', step.title);
+    cwReviewRecordQuiz(step, quizSelected[num]);
     var opts = document.querySelectorAll('#quiz-opts-' + num + ' .cw-quiz-opt');
     opts.forEach(function(el, i) {
       if (i === quizSelected[num]) el.className = 'cw-quiz-opt wrong';
@@ -2302,17 +2321,22 @@ function checkQuiz(num) {
 function checkFills(num) {
   var step = STEPS.find(function(s) { return s.num === num; });
   var allCorrect = true;
+  var wrongAnswers = [];
   step.fills.answers.forEach(function(ans, i) {
     var input = document.getElementById('fill-' + num + '-' + i);
     if (input.value.trim().toLowerCase() === ans.toLowerCase()) {
       input.className = 'cw-fill-blank correct';
     } else {
       input.className = 'cw-fill-blank wrong';
+      wrongAnswers.push(input.value.trim() || '(blank)');
       allCorrect = false;
     }
   });
   var fb = document.getElementById('fills-fb-' + num);
-  if (!allCorrect) recordStepFail(num, 'fill', step.title);
+  if (!allCorrect) {
+    recordStepFail(num, 'fill', step.title);
+    cwReviewRecordFill(step, wrongAnswers);
+  }
   fb.textContent = allCorrect ? '✓ All correct!' : 'Some blanks need fixing.';
   fb.style.color = allCorrect ? '#4ade80' : '#ff7b93';
 }
@@ -2392,7 +2416,8 @@ window.CW = {
   getPassport: buildPassport,
   importPassport: function(p) { try { return bringPassportForward(p); } catch(e) { return 0; } },
   projectCode: function() { try { return encodeProject(buildPassport()); } catch(e) { return ''; } },
-  importCode: function(code) { var p = decodeProject(code); return p ? bringPassportForward(p) : -1; }
+  importCode: function(code) { var p = decodeProject(code); return p ? bringPassportForward(p) : -1; },
+  reviewInfo: function() { return { series: CW_REVIEW_SERIES, lesson: CW_REVIEW_LESSON, key: CW_REVIEW_KEY }; }
 };
 
 /* A1526:canvas-progress: thin-shell build-alongs carry no shared header, so
@@ -2690,6 +2715,199 @@ function mountVersionNotice() {
   note.setAttribute('role', 'status');
   note.textContent = versionNotice;
   panel.insertBefore(note, panel.firstChild);
+}
+
+/* ── A2286: spaced review of missed questions ──
+   Quizzes and fills are one-shot, so a learner who got a question wrong never
+   meets it again. We keep every wrong answer for this series on the device and,
+   at the start of the next lesson in the same series, resurface up to two of
+   them as gentle recall cards. Quiz cards clear when re-answered correctly; a
+   fill card shows the answer and clears when the learner says they have it.
+   localStorage only, keyed by series, so nothing crosses into other courses. */
+
+/* Derive the review series and lesson from the page name without touching the
+   passport keys. Real build-alongs are named like cpp-tower-part2-workshop or
+   godot-racing-workshop-2, so strip the page suffixes first, then read a
+   trailing -partN, -pN or -N as the lesson number. */
+var CW_REVIEW_SERIES = (function () {
+  var f = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '').toLowerCase();
+  f = f.replace(/-canvas/ig, '').replace(/-workshop/ig, '');
+  var m = f.match(/-part(\d+)$/i) || f.match(/-p(\d+)$/i) || f.match(/-(\d+)$/i);
+  return m ? f.slice(0, m.index) : f;
+})();
+var CW_REVIEW_LESSON = (function () {
+  var f = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '').toLowerCase();
+  f = f.replace(/-canvas/ig, '').replace(/-workshop/ig, '');
+  var m = f.match(/-part(\d+)$/i) || f.match(/-p(\d+)$/i) || f.match(/-(\d+)$/i);
+  return m ? Number(m[1]) : 1;
+})();
+var CW_REVIEW_KEY = 'jvds.review.' + CW_REVIEW_SERIES;
+var CW_REVIEW_MAX = 20;
+
+function cwReadReview() {
+  try {
+    var arr = JSON.parse(localStorage.getItem(CW_REVIEW_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function cwWriteReview(arr) {
+  try { localStorage.setItem(CW_REVIEW_KEY, JSON.stringify(arr.slice(-CW_REVIEW_MAX))); } catch (e) {}
+}
+
+function cwAddReview(item) {
+  if (!item || !item.id) return;
+  var arr = cwReadReview().filter(function (x) { return x && x.id !== item.id; });
+  arr.push(item);
+  cwWriteReview(arr);
+}
+
+function cwClearReview(id) {
+  var arr = cwReadReview().filter(function (x) { return x && x.id !== id; });
+  cwWriteReview(arr);
+}
+
+function cwReviewRecordQuiz(step, chosen) {
+  if (!step || !step.quiz || !step.quiz.options) return;
+  cwAddReview({
+    id: 'q' + step.num + '-l' + CW_REVIEW_LESSON,
+    type: 'quiz',
+    lesson: CW_REVIEW_LESSON,
+    step: step.num,
+    question: step.quiz.question,
+    options: step.quiz.options.slice(),
+    correct: step.quiz.correct,
+    chosen: chosen,
+    ts: Date.now()
+  });
+}
+
+function cwReviewRecordFill(step, wrongAnswers) {
+  if (!step || !step.fills || !wrongAnswers || !wrongAnswers.length) return;
+  cwAddReview({
+    id: 'f' + step.num + '-l' + CW_REVIEW_LESSON,
+    type: 'fill',
+    lesson: CW_REVIEW_LESSON,
+    step: step.num,
+    question: step.fills.text || 'Fill in the blanks.',
+    options: [],
+    correct: (step.fills.answers || []).slice(),
+    chosen: wrongAnswers.slice(),
+    ts: Date.now()
+  });
+}
+
+function cwReviewDue() {
+  return cwReadReview()
+    .filter(function (x) { return x && x.lesson < CW_REVIEW_LESSON; })
+    .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); })
+    .slice(0, 2);
+}
+
+function cwReviewFillHtml(item) {
+  var answers = Array.isArray(item.correct) ? item.correct : [];
+  var parts = String(item.question || '').split('___');
+  var html = '';
+  var ai = 0;
+  for (var i = 0; i < parts.length; i++) {
+    html += escapeHtml(parts[i]);
+    if (i < parts.length - 1) {
+      html += '<strong class="cw-review-ans">' + escapeHtml(answers[ai++] || '') + '</strong>';
+    }
+  }
+  return html;
+}
+
+function cwReviewCard(item, wrap) {
+  var card = document.createElement('div');
+  card.className = 'cw-review-item';
+
+  var q = document.createElement('p');
+  q.className = 'cw-review-q';
+  q.textContent = item.question;
+  card.appendChild(q);
+
+  var fb = document.createElement('p');
+  fb.className = 'cw-review-fb';
+  fb.setAttribute('role', 'status');
+  fb.setAttribute('aria-live', 'polite');
+
+  function clearCard(msg) {
+    fb.className = 'cw-review-fb ok';
+    fb.textContent = msg;
+    cwClearReview(item.id);
+    setTimeout(function () {
+      if (card.parentNode) card.parentNode.removeChild(card);
+      if (wrap && !wrap.querySelector('.cw-review-item')) wrap.remove();
+    }, 750);
+  }
+
+  if (item.type === 'quiz' && item.options && item.options.length) {
+    var opts = document.createElement('div');
+    opts.className = 'cw-review-opts';
+    item.options.forEach(function (text, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cw-review-opt';
+      b.textContent = text;
+      b.addEventListener('click', function () {
+        if (i === item.correct) {
+          b.className = 'cw-review-opt correct';
+          opts.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          clearCard('✓ That is it. Remembered.');
+        } else {
+          b.className = 'cw-review-opt wrong';
+          fb.className = 'cw-review-fb no';
+          fb.textContent = 'Not quite, try once more.';
+        }
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+  } else {
+    var sent = document.createElement('p');
+    sent.className = 'cw-review-fill';
+    sent.innerHTML = cwReviewFillHtml(item);
+    card.appendChild(sent);
+    var got = document.createElement('button');
+    got.type = 'button';
+    got.className = 'cw-review-opt good';
+    got.textContent = 'I have got it';
+    got.addEventListener('click', function () {
+      got.disabled = true;
+      clearCard('Nice. On you go.');
+    });
+    card.appendChild(got);
+  }
+
+  card.appendChild(fb);
+  return card;
+}
+
+function mountReviewBlock() {
+  var panel = document.getElementById('stepsPanel');
+  if (!panel) return;
+  var existing = panel.querySelector('.cw-review');
+  if (existing) existing.remove();
+  var due = cwReviewDue();
+  if (!due.length) return;
+
+  var wrap = document.createElement('section');
+  wrap.className = 'cw-review';
+  wrap.setAttribute('aria-label', 'Remember this from last lesson');
+
+  var head = document.createElement('p');
+  head.className = 'cw-review-head';
+  head.innerHTML = '🧠 <strong>Remember this?</strong>';
+  wrap.appendChild(head);
+
+  var intro = document.createElement('p');
+  intro.className = 'cw-review-intro';
+  intro.textContent = 'A couple of questions caught you last lesson. Try them again, then carry on.';
+  wrap.appendChild(intro);
+
+  due.forEach(function (item) { wrap.appendChild(cwReviewCard(item, wrap)); });
+  panel.insertBefore(wrap, panel.firstChild);
 }
 
 /* A3103: expected-result images captured by scripts/capture-workshop-steps.js.
