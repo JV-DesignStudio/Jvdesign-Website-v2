@@ -24,7 +24,7 @@ const PAGES = {
   'cpp-game-tutorial.html':             { href: '/workshops/engine-cpp.html',           label: 'Open all C++ workshops',     engine: 'C++' },
   'how-to-make-a-game-for-kids.html':   { href: '/workshops/start-here.html',           label: 'Find your first workshop',   engine: null },
   'coding-for-kids.html':               { href: '/workshops/start-here.html',           label: 'Find your first workshop',   engine: null },
-  'make-a-game-on-a-school-chromebook.html': { href: '/workshops/start-here.html',      label: 'Find a no-install workshop', engine: null },
+  'make-a-game-on-a-locked-down-computer.html': { href: '/workshops/start-here.html',      label: 'Find a no-install workshop', engine: null },
   'best-free-game-making-tools-for-kids.html': { href: '/create',                       label: 'Open all free tools',        engine: null },
 };
 

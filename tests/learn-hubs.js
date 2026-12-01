@@ -10,7 +10,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++;
 const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 const slugs = [
   'scratch-for-kids',
-  'make-a-game-on-a-school-chromebook',
+  'make-a-game-on-a-locked-down-computer',
   'godot-for-beginners',
   'roblox-studio-beginner-tutorials',
   'python-games-for-kids',
