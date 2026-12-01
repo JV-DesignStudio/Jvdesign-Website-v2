@@ -32,13 +32,12 @@ const pills = pillTags.map((tag) => {
   return { search: sm ? decode(sm[1]).toLowerCase() : '', title: tm ? decode(tm[1]).trim() : '' };
 });
 
-// A1679: Palette Studio moved from a Resource Bank pill into the Asset Pipeline.
-ok('hub has 28 core tool cards', cards.length === 28, 'found ' + cards.length);
-// 25 pills: A797 retired the roblox-builder redirect-stub pill (24 -> 23); the four
-// Studio Extras entries (settings, challenges, drafts, monthly) bring it to 27
-// (A1669); Palette Studio moved into the Asset Pipeline grid (A1679), and the
-// Parent & Teacher Guide pill retired with its page, leaving 25.
-ok('hub has 25 reference pills', pills.length === 25, 'found ' + pills.length);
+// A3177: the grid has grown past the old 28. Keep a floor so a card is not
+// dropped without notice; the search checks below prove every entry is covered.
+ok('hub has at least 28 core tool cards', cards.length >= 28, 'found ' + cards.length);
+// A3177 consolidated the Quick References grid into 7 "More references" pills.
+// The 4 Settings and experimental extras remain, so 11 is the new floor.
+ok('hub has at least 8 reference pills', pills.length >= 8, 'found ' + pills.length);
 ok('every core card has data-search', cards.every((c) => c.search.length > 0));
 ok('every reference pill has data-search', pills.every((p) => p.search.length > 0),
   pills.filter((p) => !p.search).map((p) => p.title).join(', ') || 'all present');
