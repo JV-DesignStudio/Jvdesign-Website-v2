@@ -6,7 +6,12 @@
   function panels() {
     return [].slice.call(document.querySelectorAll('.ws-section, #catalogue')).map(function (sec) {
       var head = sec.querySelector('.ws-section-head');
-      var body = head ? head.nextElementSibling : null;
+      // The catalogue's cards live in .courses-grid, not in the element right
+      // after the heading (that sibling is the grown-up legend). Target the grid
+      // so #catalogue .courses-grid.is-preview can collapse 250 cards to the
+      // six-card preview instead of leaving the whole catalogue open.
+      var grid = sec.id === 'catalogue' ? sec.querySelector('.courses-grid') : null;
+      var body = grid || (head ? head.nextElementSibling : null);
       if (!head || !body) return null;
       return { sec: sec, head: head, body: body, count: sec.querySelectorAll(CARD_SEL).length, catalogueOpen: false, showAllBtn: null };
     }).filter(function (p) { return p && p.count > 0; });
