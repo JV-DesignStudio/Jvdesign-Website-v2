@@ -236,7 +236,6 @@
     "id": "critter-whack",
     "thumb": "assets/game-thumbs/critter-whack.webp",
     "cat": "Family Activity",
-    "classroom": true,
     "file": "critter-whack.html",
     "title": "Critter Whack: Ranger Sort",
     "tag": "Reaction · Sorting",
@@ -462,7 +461,7 @@
    Test records (date + checklist pass) live in JVDS_GAME_TESTS below.
    Change a label here (one line) and it shows on the arcade cabinet automatically. */
 window.JVDS_GAME_QUALITY = {
-  "rustfall": "BETA",
+  "rustfall": "READY",
   "echo-flight": "READY",
   "nova-siege": "READY",
   "arcane-citadel": "READY",
@@ -498,7 +497,8 @@ window.JVDS_GAME_TESTS = {
   "crossy-crew":     { testDate: "2026-10-30", version: "f38b7585", checklist: "PASS" },
   "stardust-snake":  { testDate: "2026-10-30", version: "f38b7585", checklist: "PASS" },
   "lumo-hive":       { testDate: "2026-11-10", version: "a2920", checklist: "PASS" },
-  "lumo-firefly":    { testDate: "2026-11-10", version: "a2920", checklist: "PASS" }
+  "lumo-firefly":    { testDate: "2026-11-10", version: "a2920", checklist: "PASS" },
+  "rustfall":        { testDate: "2026-12-01", version: "c0d8bb35", checklist: "PASS" }
 };
 (function () {
   var labels = window.JVDS_GAME_QUALITY || {};
