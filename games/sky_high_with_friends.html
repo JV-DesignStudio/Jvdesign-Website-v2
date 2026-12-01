@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ayRZRHQ1ra14c7zBLjB9teSPybALd3vsT/oT1267O0g=' 'sha256-StlTyEJc0pcVy4BT5N67NfbNlMIt5FS0tsPozsd5Gdg=' 'sha256-G6OiOiwglzbCkWYDImKtqVZ/XNqyrgc2tFKERlgaSeA=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ayRZRHQ1ra14c7zBLjB9teSPybALd3vsT/oT1267O0g=' 'sha256-gQ691hmWjRsBYMoAG08TltoPnXMp3z5jdDboSjVWRUo=' 'sha256-G6OiOiwglzbCkWYDImKtqVZ/XNqyrgc2tFKERlgaSeA=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://sky-high-scores.jvdesignstudio.workers.dev; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
 <meta name="description" content="Play Sky High With Friends, a fun free browser game by JVDesignStudio.">
 <link rel="icon" href="../logo.png" type="image/png">
 <meta name="theme-color" content="#BC4749">
@@ -1105,6 +1105,32 @@
 
 /* ══════════════════════════════════════════════════════════ */
 
+/* ── Leaderboard / nickname prompt ── */
+.nick-input {
+  width: 100%; background: rgba(255,255,255,0.08); border: 1px solid var(--ui-stroke);
+  border-radius: 10px; color: var(--ui-text); font-family: 'Fredoka', sans-serif;
+  font-size: 16px; font-weight: 600; padding: 12px 14px; outline: none;
+  text-align: center; margin-top: 4px; box-sizing: border-box;
+}
+.nick-input:focus { border-color: var(--accent); }
+.lb-list { display: flex; flex-direction: column; gap: 6px; max-height: 310px; overflow-y: auto; padding-right: 2px; }
+.lb-list::-webkit-scrollbar { width: 4px; }
+.lb-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+.lb-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--ui-stroke);
+  border-radius: 10px; padding: 10px 12px; font-size: 14px;
+}
+.lb-row.me { border-color: var(--accent); background: rgba(255,210,63,0.08); }
+.lb-rank { font-size: 13px; font-weight: 800; width: 26px; text-align: center; color: var(--accent); flex-shrink: 0; }
+.lb-name { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { font-size: 13px; color: var(--accent-3); font-weight: 700; flex-shrink: 0; }
+.lb-myrank { text-align: center; font-size: 13px; padding: 10px 0 0; opacity: 0.7; }
+.lb-join { text-align: center; padding: 12px 0 0; border-top: 1px solid var(--ui-stroke); margin-top: 10px; }
+.lb-loading { text-align: center; padding: 24px; opacity: 0.5; font-size: 14px; }
+.lb-empty { text-align: center; padding: 20px; opacity: 0.5; font-size: 14px; }
+.lb-week { text-align: center; font-size: 11px; opacity: 0.5; margin-bottom: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -1231,6 +1257,39 @@
     <div class="wheel-reward" id="wheel-reward"></div>
   </div>
 </div>
+
+<!-- ===== NICKNAME PROMPT ===== -->
+<div class="overlay hidden" id="nickname-prompt">
+  <div class="panel" style="max-width:340px">
+    <h2>🏆 Weekly Board</h2>
+    <p id="nick-prompt-msg">You made the weekly leaderboard! Enter a name to show up on it.</p>
+    <input type="text" id="nickname-input" class="nick-input" placeholder="Your name" maxlength="20" autocomplete="off" spellcheck="false">
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn" id="nick-save-btn">Save &amp; Submit</button>
+      <button class="btn secondary" id="nick-skip-btn">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LEADERBOARD PANEL ===== -->
+<div class="overlay hidden" id="leaderboard-panel">
+  <div class="panel shop-panel" style="max-width:420px">
+    <div class="shop-header">
+      <h1>🏆 Weekly Board</h1>
+    </div>
+    <div class="lb-week" id="lb-week-label"></div>
+    <div id="lb-list" class="lb-list"></div>
+    <div id="lb-myrank" class="lb-myrank hidden"></div>
+    <div id="lb-join" class="lb-join hidden">
+      <p style="font-size:13px;opacity:0.7;margin-bottom:10px">Set a name to compete on the board.</p>
+      <button class="btn" style="font-size:13px;padding:10px 20px" id="lb-setname-btn">Set My Name</button>
+    </div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn secondary" id="lb-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
 <div id="wrap">
   <canvas id="game" width="420" height="700" role="img" aria-label="Sky High With Friends game. Tilt your device to steer your character upward."></canvas>
 </div>
@@ -1456,6 +1515,11 @@
     <div class="setting-row hidden" id="tilt-row">
       <span class="setting-label">Tilt Calibration</span>
       <button class="toggle-btn" id="tilt-recal-btn">Recalibrate</button>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Board Name: <span id="settings-nick-label" style="color:var(--accent);font-weight:800">Not set</span></span>
+      <button class="toggle-btn" id="settings-nick-btn">Change</button>
     </div>
 
     <div class="setting-row">
@@ -1710,6 +1774,8 @@ function defaultSave() {
     settings: { sound: true, music: true, controls: 'tilt', haptics: true, shake: true, particles: true, ghost: true, notifications: true },
     firstPlayTs: Date.now(),
     tutorialDone: false,
+    deviceId: null,
+    nickname: null,
   };
 }
 
@@ -1738,6 +1804,180 @@ function loadSave() {
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
   catch (e) { console.warn('Save failed', e); }
+}
+
+/* ══════════════════════════════════════════════════
+   WEEKLY LEADERBOARD
+   ══════════════════════════════════════════════════ */
+const LEADERBOARD_URL = 'https://sky-high-scores.jvdesignstudio.workers.dev';
+
+function lbDeviceId() {
+  if (save.deviceId) return save.deviceId;
+  save.deviceId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+  persist();
+  return save.deviceId;
+}
+
+function lbWeekLabel(seed) {
+  // seed = YYYYWW, e.g. 202649 → "Week 49, 2026"
+  const yr = Math.floor(seed / 100);
+  const wk = seed % 100;
+  return `Week ${wk}, ${yr}`;
+}
+
+function lbSubmit(weekSeed, heightM) {
+  if (!save.nickname) return Promise.resolve(null);
+  return fetch(LEADERBOARD_URL + '/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ weekSeed, heightM, deviceId: lbDeviceId(), name: save.nickname }),
+  }).then(r => r.json()).catch(() => null);
+}
+
+function lbFetch(weekSeed) {
+  return fetch(`${LEADERBOARD_URL}/scores?week=${weekSeed}&deviceId=${encodeURIComponent(lbDeviceId())}`)
+    .then(r => r.json()).catch(() => null);
+}
+
+/* Show nickname prompt.
+   fromSettings = true → no skip, pre-fill current name, allow empty to opt-out */
+function showNicknamePrompt(fromSettings) {
+  const overlay = document.getElementById('nickname-prompt');
+  const input   = document.getElementById('nickname-input');
+  const msg     = document.getElementById('nick-prompt-msg');
+  const skipBtn = document.getElementById('nick-skip-btn');
+
+  input.value = (save.nickname && save.nickname !== '') ? save.nickname : '';
+
+  if (fromSettings) {
+    msg.textContent = 'Change your leaderboard name. Leave blank to remove yourself from the board.';
+    skipBtn.textContent = 'Cancel';
+  } else {
+    msg.textContent = 'You made the weekly leaderboard! Enter a name to show up on it.';
+    skipBtn.textContent = 'Skip';
+  }
+
+  overlay.classList.remove('hidden');
+  setTimeout(() => input.focus(), 80);
+
+  function onSave() {
+    const name = input.value.replace(/[\x00-\x1f<>&"]/g, '').trim().slice(0, 20);
+    overlay.classList.add('hidden');
+    if (fromSettings && name === '') {
+      save.nickname = '';
+      persist();
+      updateSettingsNickLabel();
+      return;
+    }
+    if (!name) return; // empty on first-time prompt: treat as cancel
+    save.nickname = name;
+    persist();
+    updateSettingsNickLabel();
+    // Submit current week's best if we have one
+    const ws = weeklySeed();
+    const best = (save.weeklyBest && save.weeklyBest.seed === ws) ? save.weeklyBest.best : 0;
+    if (best > 0) {
+      lbSubmit(ws, best).then(result => {
+        if (result && result.rank) showToast(`🏆 You're #${result.rank} of ${result.total} this week!`);
+      });
+    }
+  }
+
+  function onSkip() {
+    overlay.classList.add('hidden');
+    if (!fromSettings) {
+      save.nickname = ''; // opted out - won't be asked again
+      persist();
+    }
+  }
+
+  // Replace listeners each time to avoid stacking
+  const saveBtn = document.getElementById('nick-save-btn');
+  const newSave = saveBtn.cloneNode(true);
+  const newSkip = skipBtn.cloneNode(true);
+  saveBtn.replaceWith(newSave);
+  skipBtn.replaceWith(newSkip);
+  document.getElementById('nick-save-btn').addEventListener('click', () => { SFX.click(); onSave(); });
+  document.getElementById('nick-skip-btn').addEventListener('click', () => { SFX.click(); onSkip(); });
+  document.getElementById('nickname-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { SFX.click(); onSave(); }
+  });
+}
+
+function updateSettingsNickLabel() {
+  const el = document.getElementById('settings-nick-label');
+  if (!el) return;
+  if (!save.nickname) el.textContent = 'Not set';
+  else if (save.nickname === '') el.textContent = 'Not participating';
+  else el.textContent = save.nickname;
+}
+
+function showLeaderboard() {
+  SFX.click();
+  const panel   = document.getElementById('leaderboard-panel');
+  const list    = document.getElementById('lb-list');
+  const myRank  = document.getElementById('lb-myrank');
+  const joinDiv = document.getElementById('lb-join');
+  const weekLbl = document.getElementById('lb-week-label');
+
+  weekLbl.textContent = lbWeekLabel(weeklySeed());
+  list.innerHTML   = '<div class="lb-loading">Loading…</div>';
+  myRank.classList.add('hidden');
+  joinDiv.classList.add('hidden');
+  panel.classList.remove('hidden');
+
+  lbFetch(weeklySeed()).then(data => {
+    list.innerHTML = '';
+
+    if (!data || !data.scores) {
+      list.innerHTML = '<div class="lb-empty">Could not load board - check your connection.</div>';
+      return;
+    }
+
+    if (data.scores.length === 0) {
+      list.innerHTML = '<div class="lb-empty">No scores yet this week - be the first!</div>';
+    } else {
+      const medals = ['🥇', '🥈', '🥉'];
+      for (const s of data.scores) {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (s.isMe ? ' me' : '');
+        const rankStr = s.rank <= 3 ? medals[s.rank - 1] : `#${s.rank}`;
+        row.innerHTML =
+          `<span class="lb-rank">${rankStr}</span>` +
+          `<span class="lb-name">${s.name.replace(/</g, '&lt;')}${s.isMe ? ' (you)' : ''}</span>` +
+          `<span class="lb-score">${s.heightM}m</span>`;
+        list.appendChild(row);
+      }
+    }
+
+    if (data.myRank && data.myRank > 10) {
+      myRank.textContent = `Your rank: #${data.myRank} of ${data.total}`;
+      myRank.classList.remove('hidden');
+    }
+
+    if (!save.nickname) {
+      joinDiv.classList.remove('hidden');
+    }
+  });
+}
+
+/* Called at end of a weekly run if it's a new weekly best */
+function triggerLeaderboardFlow(heightM) {
+  if (save.nickname === null) {
+    // First time: ask for a name after a short delay so game-over panel settles
+    setTimeout(() => showNicknamePrompt(false), 600);
+  } else if (save.nickname !== '') {
+    // Auto-submit silently, toast the rank
+    lbSubmit(weeklySeed(), heightM).then(result => {
+      if (result && result.rank) {
+        setTimeout(() => showToast(`🏆 You're #${result.rank} of ${result.total} this week!`), 800);
+      }
+    });
+  }
+  // nickname === '' means opted out - do nothing
 }
 
 /* ---------- Sound system ----------
@@ -5697,7 +5937,13 @@ function die() {
   // Record death telemetry (local ring buffer only)
   if (typeof SkyTelemetry !== 'undefined') SkyTelemetry.recordDeath();
 
+  // Show/hide boards button based on game mode
+  document.getElementById('boards-btn').classList.toggle('hidden', !state.weekly);
+
   document.getElementById('gameover').classList.remove('hidden');
+
+  // Leaderboard: submit score after a weekly new best
+  if (state.weekly && isNewBest) triggerLeaderboardFlow(state.heightM);
 
   const messages = [];
   if (levelUp) { messages.push(`⭐ Level ${levelUp}!`); setTimeout(() => SFX.levelUp(), 600); }
@@ -6197,9 +6443,7 @@ document.getElementById('pause-btn').addEventListener('click', pauseGame);
 document.getElementById('resume-btn').addEventListener('click', resumeGame);
 document.getElementById('pz-restart-btn').addEventListener('click', () => startGame(state.weekly));
 document.getElementById('pz-quit-btn').addEventListener('click', quitToMenu);
-document.getElementById('pz-leaderboard-btn').addEventListener('click', ()=>{
-  showToast('Leaderboards are coming in a future update');
-});
+document.getElementById('pz-leaderboard-btn').addEventListener('click', showLeaderboard);
 document.getElementById('pause-sound-toggle').addEventListener('click', toggleSound);
 document.getElementById('pause-music-toggle').addEventListener('click', () => {
   initAudio();
@@ -6371,6 +6615,7 @@ function openSettings() {
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('settings').classList.remove('hidden');
   document.getElementById('tilt-row').classList.toggle('hidden', !tilt.enabled);
+  updateSettingsNickLabel();
   refreshSettings();
 }
 function closeSettings() {
@@ -6498,9 +6743,18 @@ document.getElementById('ach-back-btn').addEventListener('click', closeAchieveme
 document.getElementById('missions-btn').addEventListener('click', openMissions);
 document.getElementById('missions-back-btn').addEventListener('click', closeMissions);
 
-document.getElementById('boards-btn').addEventListener('click', () => {
+document.getElementById('boards-btn').addEventListener('click', showLeaderboard);
+document.getElementById('lb-close-btn').addEventListener('click', () => {
   SFX.click();
-  showToast('Leaderboards are coming in a future update');
+  document.getElementById('leaderboard-panel').classList.add('hidden');
+});
+document.getElementById('lb-setname-btn').addEventListener('click', () => {
+  document.getElementById('leaderboard-panel').classList.add('hidden');
+  showNicknamePrompt(false);
+});
+document.getElementById('settings-nick-btn').addEventListener('click', () => {
+  document.getElementById('settings').classList.add('hidden');
+  showNicknamePrompt(true);
 });
 
 /* Fullscreen: the canvas backs the entire viewport. W/H become the CSS
