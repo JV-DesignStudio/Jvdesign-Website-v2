@@ -35,7 +35,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-WESjGIM+Hz9l/0Yds7UajRb7GY8ubz68o6DBPhQoUWg=' 'sha256-U4rETMJm35Jl9PLgz0KLq4okGfybmIcyRULx66ZBm8A=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-WESjGIM+Hz9l/0Yds7UajRb7GY8ubz68o6DBPhQoUWg=' 'sha256-VMEsuOqKtHpagtSRVNQNWzXs4SXOJew69MEFsu+BPEc=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -281,6 +281,7 @@
     <div id="canvas-wrap">
       <canvas id="level-canvas" style="touch-action:none;"></canvas>
       <canvas id="cursor-canvas" style="position:absolute;top:0;left:0;pointer-events:none;image-rendering:pixelated;"></canvas>
+      <canvas id="ghost-canvas"  style="position:absolute;top:0;left:0;pointer-events:none;z-index:11;image-rendering:pixelated;"></canvas>
       <canvas id="path-canvas"   style="position:absolute;top:0;left:0;pointer-events:none;z-index:12;image-rendering:pixelated;"></canvas>
     </div>
     <div id="vp-marker"></div>
@@ -668,7 +669,7 @@ let snapshot=null,selRect=null,clipboard=null;
 let enemyPaths={},pendingPath=[],tileProps={};
 let stamps=[],activeStamp=null;
 let tilesetImage=null,tilesetCols=0,tilesetRows=0;
-let canvas,cursorCanvas,pathCanvas,ctx,cursorCtx,pathCtx;
+let canvas,cursorCanvas,pathCanvas,ghostCanvas,ctx,cursorCtx,pathCtx,ghostCtx;
 let spaceHeld=false;
 let longPressTimer=null,autosaveTimer=null;
 let lastCursorCell={x:-1,y:-1};
@@ -683,9 +684,11 @@ function init(){
   canvas=document.getElementById('level-canvas');
   cursorCanvas=document.getElementById('cursor-canvas');
   pathCanvas=document.getElementById('path-canvas');
+  ghostCanvas=document.getElementById('ghost-canvas');
   ctx=canvas.getContext('2d');
   cursorCtx=cursorCanvas.getContext('2d');
   pathCtx=pathCanvas.getContext('2d');
+  ghostCtx=ghostCanvas?ghostCanvas.getContext('2d'):null;
   initLayerData();buildTileCatTabs();buildTilePalette('all');buildSizeButtons();
   buildThemeGrid();renderLayerList();autoZoom();resizeCanvases();addDefaultTerrain();
   setupEvents();renderSaveSlots();loadStamps();renderStamps();
@@ -736,7 +739,7 @@ function autoZoom(){
 function resetView(){autoZoom();resizeCanvases();renderAll();updateViewportMarker();}
 function resizeCanvases(){
   const pw=gridW*TILE_SIZE*zoomLevel,ph=gridH*TILE_SIZE*zoomLevel;
-  [canvas,cursorCanvas,pathCanvas].forEach(c=>{if(!c)return;window.HiDPI?HiDPI.fit(c,pw,ph):(c.width=pw,c.height=ph,c.style.width=pw+'px',c.style.height=ph+'px');});
+  [canvas,cursorCanvas,pathCanvas,ghostCanvas].forEach(c=>{if(!c)return;window.HiDPI?HiDPI.fit(c,pw,ph):(c.width=pw,c.height=ph,c.style.width=pw+'px',c.style.height=ph+'px');});
 }
 function changeZoom(dir){
   const steps=[1,2,3,4,6,8,12,16];let i=steps.findIndex(s=>s>=zoomLevel-0.001);if(i<0)i=steps.length-1;
@@ -791,7 +794,65 @@ function renderAll(){
     ctx.strokeRect(kbCursor.x*TS*zoomLevel+1,kbCursor.y*TS*zoomLevel+1,ks,ks);
     ctx.restore();
   }
+  startGhosts();
 }
+
+// ---- A2696: required-entity ghost guides ------------------------------------
+// Every playable level needs a Player (start, id 21) and a Flag (goal, id 22).
+// While one is missing, paint a pulsing semi-transparent ghost on its own
+// overlay canvas. Ghosts are never written into layer data, so they cannot leak
+// into a saved level or an export, and they vanish the moment the real tile is
+// placed on any layer.
+let _ldGhostRaf=0;
+function _ldCountTile(id){
+  let n=0;
+  try{for(let li=0;li<layers.length;li++){const d=layers[li].data;for(let i=0;i<d.length;i++){if(d[i]===id)n++;}}}catch(e){}
+  return n;
+}
+function ldMissingRequired(){
+  const out=[];
+  if(!_ldCountTile(21)) out.push({id:21,label:'Start',name:'Player',x:2,y:Math.max(0,gridH-3)});
+  if(!_ldCountTile(22)) out.push({id:22,label:'Goal',name:'Flag',x:Math.max(0,gridW-3),y:Math.max(0,gridH-3)});
+  return out;
+}
+function renderGhosts(){
+  if(!ghostCtx) return;
+  const pw=gridW*TS*zoomLevel,ph=gridH*TS*zoomLevel;
+  ghostCtx.clearRect(0,0,pw,ph);
+  const missing=ldMissingRequired();
+  if(!missing.length) return;
+  const phase=(Math.sin(performance.now()/450)+1)/2;
+  const a=0.28+0.22*phase;
+  const sz=TS*zoomLevel;
+  missing.forEach(m=>{
+    const px=m.x*sz,py=m.y*sz;
+    ghostCtx.save();
+    ghostCtx.globalAlpha=a;
+    ghostCtx.fillStyle='#66dc8c';
+    ghostCtx.fillRect(px+2,py+2,sz-4,sz-4);
+    ghostCtx.globalAlpha=Math.min(1,a+0.3);
+    ghostCtx.strokeStyle='#66dc8c';
+    ghostCtx.lineWidth=Math.max(1.5,sz*0.06);
+    ghostCtx.setLineDash([Math.max(4,sz*0.18),Math.max(3,sz*0.12)]);
+    ghostCtx.strokeRect(px+2,py+2,sz-4,sz-4);
+    ghostCtx.setLineDash([]);
+    ghostCtx.font='700 '+Math.max(9,Math.round(sz*0.28))+'px Inter,system-ui,sans-serif';
+    ghostCtx.textAlign='center';ghostCtx.textBaseline='middle';
+    ghostCtx.globalAlpha=Math.min(1,a+0.4);
+    ghostCtx.fillStyle='#ffffff';
+    ghostCtx.fillText(m.label.toUpperCase(),px+sz/2,py+sz/2);
+    ghostCtx.restore();
+  });
+}
+function ghostTick(){
+  const missing=ldMissingRequired();
+  renderGhosts();
+  if(missing.length){_ldGhostRaf=requestAnimationFrame(ghostTick);}
+  else {_ldGhostRaf=0;}
+}
+function startGhosts(){ if(!_ldGhostRaf && typeof requestAnimationFrame==='function') _ldGhostRaf=requestAnimationFrame(ghostTick); }
+window.LDGhosts={missing:ldMissingRequired,render:renderGhosts,count:_ldCountTile,dims:()=>({w:gridW,h:gridH}),
+  clearTile:function(id){layers.forEach(l=>{for(let i=0;i<l.data.length;i++){if(l.data[i]===id)l.data[i]=0;}});}};
 function drawTile(x,y,tileId){
   const tile=getTile(tileId);if(!tile||tileId===0)return;
   const px=x*TS*zoomLevel,py=y*TS*zoomLevel,sz=TS*zoomLevel;
