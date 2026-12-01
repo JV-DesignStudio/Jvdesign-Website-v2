@@ -38,7 +38,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C+RE36Ci85E9YgHMnDtIv83Ec76lMPkhoDHv63Hg0QU=' 'sha256-JtPcMYCQocHiVlU513O68c13uG3Q4UtXz0vyeQes1sY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C+RE36Ci85E9YgHMnDtIv83Ec76lMPkhoDHv63Hg0QU=' 'sha256-+6DK2HrNtQsh/g0eQ8vsfB5KSatWvv7TKfb1tjgFUWw=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -256,10 +256,6 @@
     </div>
     <p class="arc-filter-count" id="arcFilterCount" role="status" aria-live="polite"></p>
     <div class="arc-grid" id="grid"></div>
-    <div id="classroomSection" class="arc-classroom" hidden>
-      <h2>&#128218; Family Activities</h2>
-      <div class="arc-grid" id="classroomGrid"></div>
-    </div>
     <div class="arc-empty-filter" id="arcEmpty" hidden>
       <p>No games match those filters.</p>
       <button type="button" id="arcEmptyClear">Clear filters</button>
@@ -339,8 +335,7 @@
   }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function games() { return (window.JVDS_GAMES || []).filter(function(g){ return !g.classroom && String(g.quality || '').toUpperCase() !== 'HIDDEN'; }); }
-  function classroomGames() { return (window.JVDS_GAMES || []).filter(function(g){ return !!g.classroom; }); }
+  function games() { return (window.JVDS_GAMES || []).filter(function(g){ return String(g.quality || '').toUpperCase() !== 'HIDDEN'; }); }
 
   // Some games save under a different id than their registry id.
   var SAVE_ID_ALIAS = {
@@ -911,29 +906,6 @@
     if (c) c.addEventListener('click', hideIos);
   }
 
-  function renderClassroomGrid() {
-    var section = document.getElementById('classroomSection');
-    var el = document.getElementById('classroomGrid');
-    var list = classroomGames();
-    if (!section || !el || !list.length) return;
-    section.hidden = false;
-    el.innerHTML = list.map(function (g) {
-      var emoji = esc(g.emoji || '📚');
-      var art = g.thumb ? '<img loading="lazy" decoding="async" src="' + encodeURI(g.thumb) + '" alt="" data-fallback-hide>' : '';
-      return '<div class="cab-cell">' +
-        '<a class="cab" href="games/' + encodeURI(g.file) + '" aria-label="Play ' + esc(g.title) + '">' +
-        '<div class="cab-art"><div class="cab-emoji">' + emoji + '</div>' + art + '</div>' +
-        '<div class="cab-fade"></div>' +
-        '<div class="cab-body">' +
-          '<div class="cab-meta"><span class="cab-pill cab-q cab-q--ready">READY</span>' + (g.session ? '<span class="cab-pill">' + esc(g.session) + '</span>' : '') + (g.character ? '<span class="cab-pill cab-guide">Guide: ' + esc(g.character) + '</span>' : '') + '</div>' +
-          '<h3 class="cab-title">' + esc(g.title) + '</h3>' +
-          '<p class="cab-tag">' + esc(g.tag || '') + '</p>' +
-          (g.desc ? '<p class="cab-learn">' + esc(g.desc) + '</p>' : '') +
-          '<span class="cab-play" aria-hidden="true">&#9654; Play</span>' +
-        '</div></a></div>';
-    }).join('');
-  }
-
   function renderXpBar() {
     var wrap = document.getElementById('arcXpBarWrap');
     var fill = document.getElementById('arcXpBarFill');
@@ -958,9 +930,9 @@
     if (!el) return;
     var list = window.JVDS_GAMES || [];
     var pool = list.filter(function (g) {
-      return String(g.quality || '').toUpperCase() === 'READY' && !g.classroom;
+      return String(g.quality || '').toUpperCase() === 'READY';
     });
-    if (!pool.length) pool = list.filter(function (g) { return !g.classroom; });
+    if (!pool.length) pool = list;
     if (!pool.length) return;
     // A2802: rotate the pick by day instead of always showing Arcane Citadel.
     // Stable within a day so a reload does not reshuffle the page.
@@ -1007,7 +979,6 @@
     wireInstall();
     wireOffline();
     wireIosHint();
-    renderClassroomGrid();
     wireSurprise();
     trackPlays();
   }
