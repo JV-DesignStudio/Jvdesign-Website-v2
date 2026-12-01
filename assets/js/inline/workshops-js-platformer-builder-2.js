@@ -84,8 +84,7 @@ window.CW_CONFIG = {
     1: function(u) {
       return wrap(
         SETUP_BASIC + PLAYER_OBJ +
-        'try{' + u + '}catch(e){}' +
-        'function loop(){player.vy+=gravity;player.y+=player.vy;if(player.y+player.h>370){player.y=370-player.h;player.vy=0;player.onGround=true}' +
+        'function loop(){try{' + u + '}catch(e){}' +
         DRAW_BG + DRAW_PLAYER +
         'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
       );
@@ -184,6 +183,8 @@ window.CW_CONFIG = {
       starter: '// Apply gravity each frame\n// Step 1: velocity increases by gravity\nplayer.vy += ___;\n\n// Step 2: position changes by velocity\nplayer.y += ___;\n\n// Step 3: stop at ground (y = 370 is ground top)\nif (player.y + player.h > 370) {\n  player.y = 370 - player.h;\n  player.vy = 0;\n}',
       solution: 'player.vy += gravity;\nplayer.y += player.vy;\nif (player.y + player.h > 370) {\n  player.y = 370 - player.h;\n  player.vy = 0;\n}',
       checks: ['gravity', 'player.vy', 'player.y'],
+      test: 'player.y=300;player.vy=0;loop();loop();done(player.y>300.2&&player.vy>0,"the player did not fall with gravity");',
+      testDelay: 60,
       height: 180,
       fills: {
         text: 'Gravity increases the ___ each frame. When the player touches the ground, ___ is set to zero.',
@@ -224,6 +225,8 @@ window.CW_CONFIG = {
       starter: '// Read keys and move player\nif (keys["ArrowLeft"] || keys["KeyA"])\n  player.vx = -moveSpeed;\nelse if (keys["ArrowRight"] || keys["KeyD"])\n  player.vx = ___;\nelse\n  player.vx = 0;\n\n// Jump when on ground\nif ((keys["ArrowUp"] || keys["KeyW"] || keys["Space"]) && player.___) {\n  player.vy = ___;\n}',
       solution: 'if (keys["ArrowLeft"] || keys["KeyA"])\n  player.vx = -moveSpeed;\nelse if (keys["ArrowRight"] || keys["KeyD"])\n  player.vx = moveSpeed;\nelse\n  player.vx = 0;\n\nif ((keys["ArrowUp"] || keys["KeyW"] || keys["Space"]) && player.onGround) {\n  player.vy = jumpForce;\n}',
       checks: ['keys[', 'onground', 'jumpforce'],
+      test: 'for(var k in keys)delete keys[k];keys["ArrowRight"]=true;player.onGround=true;player.vx=0;player.vy=0;player.y=300;loop();var moved=player.vx===moveSpeed;for(var k2 in keys)delete keys[k2];keys["ArrowUp"]=true;player.onGround=true;player.vy=0;player.y=300;loop();done(moved&&player.vy<0&&player.onGround===false,"right movement or the ground jump did not work");',
+      testDelay: 60,
       height: 210,
       fills: {
         text: 'The keys object tracks which keys are currently ___. Jumping only works when ___ is true.',
@@ -264,6 +267,8 @@ window.CW_CONFIG = {
       starter: '// Check each platform for landing\nplayer.onGround = false;\nfor (const p of platforms) {\n  // Is the player overlapping this platform?\n  if (player.x + player.w > p.x &&\n      player.x < p.x + p.w &&\n      player.y + player.h > p.y &&\n      player.y + player.h < p.y + p.h &&\n      player.vy >= 0) {\n    player.y = p.y - player.___;\n    player.vy = ___;\n    player.onGround = ___;\n  }\n}',
       solution: 'player.onGround = false;\nfor (const p of platforms) {\n  if (player.x + player.w > p.x &&\n      player.x < p.x + p.w &&\n      player.y + player.h > p.y &&\n      player.y + player.h < p.y + p.h &&\n      player.vy >= 0) {\n    player.y = p.y - player.h;\n    player.vy = 0;\n    player.onGround = true;\n  }\n}',
       checks: ['platforms', 'player.y', 'onground'],
+      test: 'for(var k in keys)delete keys[k];player.x=120;player.y=250;player.vx=0;player.vy=0;loop();done(player.y===248&&player.vy===0&&player.onGround===true,"the player did not land on the platform");',
+      testDelay: 60,
       height: 260,
       fills: {
         text: 'The collision checks four edges for ___. The player only lands when falling ___ (vy >= 0).',
@@ -304,6 +309,8 @@ window.CW_CONFIG = {
       starter: '// Check each coin for collection\nfor (const c of coins) {\n  if (!c.collected &&\n      player.x + player.w > c.x - c.r &&\n      player.x < c.x + c.r &&\n      player.y + player.h > c.y - c.r &&\n      player.y < c.y + c.r) {\n    c.___ = true;\n    ___++;\n  }\n}',
       solution: 'for (const c of coins) {\n  if (!c.collected &&\n      player.x + player.w > c.x - c.r &&\n      player.x < c.x + c.r &&\n      player.y + player.h > c.y - c.r &&\n      player.y < c.y + c.r) {\n    c.collected = true;\n    score++;\n  }\n}',
       checks: ['coins', 'score', 'collected'],
+      test: 'for(var k in keys)delete keys[k];var c=coins[0];c.collected=false;score=0;player.x=130;player.y=240;player.vx=0;player.vy=0;loop();done(c.collected===true&&score>=1,"touching a coin did not collect it or score");',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'A coin disappears by setting ___ to true. The overlap test compares the player rectangle against the coin ___.',
@@ -344,6 +351,8 @@ window.CW_CONFIG = {
       starter: '// Move each enemy back and forth\nfor (const e of enemies) {\n  e.x += e.___;\n  if (e.x <= e.minX || e.x + e.w >= e.maxX)\n    e.speed *= -1;\n}\n\n// Check if player touches an enemy\nif (invuln > 0) invuln -= 1/60;\nfor (const e of enemies) {\n  if (invuln <= 0 &&\n      player.x + player.w > e.x &&\n      player.x < e.x + e.w &&\n      player.y + player.h > e.y &&\n      player.y < e.y + e.h) {\n    ___--;\n    invuln = 1.5;\n    player.vy = -6;\n  }\n}',
       solution: 'for (const e of enemies) {\n  e.x += e.speed;\n  if (e.x <= e.minX || e.x + e.w >= e.maxX)\n    e.speed *= -1;\n}\n\nif (invuln > 0) invuln -= 1/60;\nfor (const e of enemies) {\n  if (invuln <= 0 &&\n      player.x + player.w > e.x &&\n      player.x < e.x + e.w &&\n      player.y + player.h > e.y &&\n      player.y < e.y + e.h) {\n    health--;\n    invuln = 1.5;\n    player.vy = -6;\n  }\n}',
       checks: ['enemies', 'health', 'speed'],
+      test: 'var e=enemies[0];e.x=150;e.y=260;e.speed=1;loop();var patrolled=e.x>150;e.x=player.x;e.y=player.y;health=3;invuln=0;player.vy=0;loop();done(patrolled&&health===2&&invuln>0,"enemies did not patrol or take a heart on contact");',
+      testDelay: 60,
       height: 320,
       fills: {
         text: 'Enemies reverse direction by multiplying speed by ___. Invulnerability prevents taking damage every ___.',
@@ -384,6 +393,8 @@ window.CW_CONFIG = {
       starter: '// Camera follows the player\ncamera = player.x - 200;\n\n// Do not scroll past the start\nif (camera < 0) camera = ___;\n\n// Do not scroll past the end\nif (camera > ___) camera = 600;',
       solution: 'camera = player.x - 200;\nif (camera < 0) camera = 0;\nif (camera > 600) camera = 600;',
       checks: ['camera', 'player.x', '200'],
+      test: 'for(var k in keys)delete keys[k];player.x=500;loop();var mid=camera===300;player.x=0;loop();var lo=camera===0;player.x=1000;loop();done(mid&&lo&&camera===600,"the camera did not follow the player or clamp at the level edges");',
+      testDelay: 60,
       height: 140,
       fills: {
         text: 'The camera is a horizontal ___ applied with ctx.translate. Clamping stops it scrolling past the level ___.',

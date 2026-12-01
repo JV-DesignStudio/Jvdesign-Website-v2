@@ -112,7 +112,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       return wbWrap(
         
         SETUP + CATCHER_VARS + KEYS,
-        cppToJs(u),
+        'window.cwStep=function(){' + cppToJs(u) + '};',
+        'if(window.cwStep)cwStep();' +
         'function loop(){' +
         MOVE_CATCHER +
         DRAW_BG + DRAW_GROUND + DRAW_CATCHER +
@@ -223,6 +224,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Set the catcher\'s starting position\nint catcherX = ___;\nint catcherWidth = ___;\nint catcherHeight = 16;\n\n// Apply to the engine variables\ncx = catcherX;\ncw = catcherWidth;',
       solution: '// Set the catcher\'s starting position\nint catcherX = 270;\nint catcherWidth = 60;\nint catcherHeight = 16;\n\n// Apply to the engine variables\ncx = catcherX;\ncw = catcherWidth;',
       checks: ['270', '60', 'cx', 'cw'],
+      test: 'cx=0;cw=0;window.cwStep&&cwStep();done(cx===270&&cw===60,"the catcher starting position was not set");',
+      testDelay: 60,
       height: 180,
       fills: {
         text: 'The catcher starts at x = ___ to appear centred. Its width of ___ pixels gives enough room to catch falling objects.',
@@ -264,6 +267,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Move catcher with arrow keys\nif (leftHeld)  cx -= ___;\nif (rightHeld) cx += ___;\n\n// Keep the catcher on screen\ncx = std::max(0, std::min(___, cx));',
       solution: '// Move catcher with arrow keys\nif (leftHeld)  cx -= cSpeed;\nif (rightHeld) cx += cSpeed;\n\n// Keep the catcher on screen\ncx = std::max(0, std::min(540, cx));',
       checks: ['leftheld', 'rightheld', 'cspeed', '540'],
+      test: 'cx=270;leftHeld=true;rightHeld=false;cwStep();var left=cx===264;leftHeld=false;cx=270;rightHeld=true;cwStep();done(left&&cx===276,"the arrow keys did not move the catcher");',
+      testDelay: 60,
       height: 170,
       fills: {
         text: 'The catcher moves ___ pixels per frame. Clamping to 540 stops it leaving the ___ edge of the screen.',
@@ -305,6 +310,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Tick the spawn timer\nstarTimer++;\nif (starTimer >= ___) {\n    starTimer = 0;\n    // Spawn a new star at random x\n    stars.push({x: Math.random() * 580 + 10,\n                y: -10, r: 8});\n}\n\n// Move all stars downward\nfor (int i = stars.length - 1; i >= 0; i--) {\n    stars[i].y += ___;\n}',
       solution: '// Tick the spawn timer\nstarTimer++;\nif (starTimer >= starInterval) {\n    starTimer = 0;\n    // Spawn a new star at random x\n    stars.push({x: Math.random() * 580 + 10,\n                y: -10, r: 8});\n}\n\n// Move all stars downward\nfor (int i = stars.length - 1; i >= 0; i--) {\n    stars[i].y += starSpeed;\n}',
       checks: ['startimer', 'starinterval', 'starspeed', 'push'],
+      test: 'stars=[];starTimer=39;starInterval=40;starSpeed=3;cwStep();var spawned=stars.length===1&&starTimer===0;stars=[{x:100,y:100,r:8}];cwStep();done(spawned&&stars[0].y===103,"the spawn timer or falling stars did not work");',
+      testDelay: 60,
       height: 280,
       fills: {
         text: 'A new star spawns every ___ frames. Each star falls at ___ pixels per frame.',
@@ -346,6 +353,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Check each star\nfor (int i = stars.length - 1; i >= 0; i--) {\n    // Caught by the catcher?\n    if (stars[i].y + stars[i].r >= 364 &&\n        stars[i].x >= cx &&\n        stars[i].x <= cx + ___) {\n        ___++;\n        stars.splice(i, 1);\n    }\n    // Fell off the bottom?\n    else if (stars[i].y > 410) {\n        ___--;\n        stars.splice(i, 1);\n    }\n}',
       solution: '// Check each star\nfor (int i = stars.length - 1; i >= 0; i--) {\n    // Caught by the catcher?\n    if (stars[i].y + stars[i].r >= 364 &&\n        stars[i].x >= cx &&\n        stars[i].x <= cx + cw) {\n        score++;\n        stars.splice(i, 1);\n    }\n    // Fell off the bottom?\n    else if (stars[i].y > 410) {\n        lives--;\n        stars.splice(i, 1);\n    }\n}',
       checks: ['score', 'lives', 'cw', 'splice'],
+      test: 'score=0;lives=3;cx=270;cw=60;stars=[{x:270,y:360,r:8}];cwStep();var caught=score===1&&stars.length===0;stars=[{x:100,y:411,r:8}];lives=3;cwStep();done(caught&&lives===2&&stars.length===0,"catching or missing a star did not update score and lives");',
+      testDelay: 60,
       height: 320,
       fills: {
         text: 'A star is caught when it overlaps the catcher\'s ___ pixels of width. Missing a star costs one ___.',
@@ -387,6 +396,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Check for game over\nif (___ <= 0) {\n    gameState = "___";\n}\n\n// Speed up spawns as score grows\nif (score > 0 && score % 10 == 0) {\n    starInterval = std::max(___, starInterval - 1);\n}',
       solution: '// Check for game over\nif (lives <= 0) {\n    gameState = "over";\n}\n\n// Speed up spawns as score grows\nif (score > 0 && score % 10 == 0) {\n    starInterval = std::max(15, starInterval - 1);\n}',
       checks: ['lives', 'over', 'starinterval', '15'],
+      test: 'lives=0;gameState="play";cwStep();var over=gameState==="over";score=10;starInterval=40;cwStep();done(over&&starInterval===39,"game over or the speed-up did not work");',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'The game ends when lives drop to ___. Reducing starInterval makes stars spawn ___, increasing difficulty.',
@@ -428,6 +439,8 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       starter: '// Track the high score\nif (score > ___) {\n    ___ = score;\n}\n\n// Gradually increase falling speed\nstarSpeed = 3 + score / ___;\n\n// Cap the speed so it stays playable\nstarSpeed = std::min(___, starSpeed);',
       solution: '// Track the high score\nif (score > highScore) {\n    highScore = score;\n}\n\n// Gradually increase falling speed\nstarSpeed = 3 + score / 10;\n\n// Cap the speed so it stays playable\nstarSpeed = std::min(8, starSpeed);',
       checks: ['highscore', 'starspeed', '10', '8'],
+      test: 'score=12;highScore=0;cwStep();var hi=highScore===12&&Math.abs(starSpeed-4.2)<1e-9;score=100;cwStep();done(hi&&starSpeed===8,"the high score or speed ramp did not update");',
+      testDelay: 60,
       height: 240,
       fills: {
         text: 'The high score remembers the best ___ across games. Dividing score by 10 means speed increases every ___ catches.',

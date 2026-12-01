@@ -120,11 +120,12 @@ window.CW_CONFIG = {
     1: function(u) {
       return wrap(
         SETUP_BASIC + PLAYER_OBJ + KEYS_HANDLER + PLATFORMS_DATA +
-        'try{' + u + '}catch(e){}' +
         'function loop(){' +
-        BASIC_PHYSICS + PLATFORM_COLLIDE + GROUND_CHECK + BASIC_JUMP +
+        'try{' + u + '}catch(e){}' +
+        PLATFORM_COLLIDE + GROUND_CHECK + BASIC_JUMP +
         DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER + DRAW_PLAYER_EYES +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
+        '}' +
+        'loop();'
       );
     },
     2: function(u) {
@@ -213,6 +214,8 @@ window.CW_CONFIG = {
       starter: '// The game loop runs every frame\n// Step 1: gravity pulls the player down\nplayer.vy += gravity;\n\n// Step 2: read arrow keys for movement\nplayer.vx = 0;\nif (keys["ArrowLeft"]) {\n  player.vx = -moveSpeed;\n}\nif (keys["ArrowRight"]) {\n  player.vx = ___;\n}\n\n// Step 3: update position\nplayer.x += player.vx;\nplayer.y += player.___;',
       solution: 'player.vy += gravity;\n\nplayer.vx = 0;\nif (keys["ArrowLeft"]) {\n  player.vx = -moveSpeed;\n}\nif (keys["ArrowRight"]) {\n  player.vx = moveSpeed;\n}\n\nplayer.x += player.vx;\nplayer.y += player.vy;\n\nrequestAnimationFrame(loop);',
       checks: ['gravity', 'player', 'requestanimationframe'],
+      test: 'for(var k in keys)delete keys[k];player.x=100;player.y=300;player.vx=0;player.vy=0;loop();loop();done(player.y>300.2&&player.vy>0,"the player did not fall with gravity");',
+      testDelay: 60,
       height: 260,
       fills: {
         text: 'Each frame, ___ increases the downward velocity. The ___ function schedules the next frame.',
@@ -251,6 +254,8 @@ window.CW_CONFIG = {
       starter: '// Detect a fresh key press (not held)\nvar justPressed = keys["ArrowUp"] && !player._lastUp;\nplayer._lastUp = !!keys["ArrowUp"];\n\n// Jump if we have jumps remaining\nif (justPressed && player.jumpsLeft > ___) {\n  player.vy = jumpForce;\n  player.___--;\n  player.onGround = false;\n}',
       solution: 'var justPressed = keys["ArrowUp"] && !player._lastUp;\nplayer._lastUp = !!keys["ArrowUp"];\n\nif (justPressed && player.jumpsLeft > 0) {\n  player.vy = jumpForce;\n  player.jumpsLeft--;\n  player.onGround = false;\n}',
       checks: ['jumpsleft', 'jump', 'onground'],
+      test: 'for(var k in keys)delete keys[k];player.onGround=true;player.jumpsLeft=2;player.vy=0;player._lastUp=false;player.y=300;keys["ArrowUp"]=true;loop();done(player.jumpsLeft===1&&player.vy===jumpForce,"the double-jump handler did not fire on a ground jump");',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'The counter ___ starts at 2 and decreases each jump. Landing resets it so you can jump again.',
@@ -289,6 +294,8 @@ window.CW_CONFIG = {
       starter: '// Check each wall for contact\nvar onWall = 0; // -1 = left wall, 1 = right wall\nfor (var i = 0; i < walls.length; i++) {\n  var wl = walls[i];\n  if (player.x + player.w > wl.x && player.x < wl.x + wl.w &&\n      player.y + player.h > wl.y && player.y < wl.y + wl.h) {\n    // Which side?\n    if (player.x < wl.x) onWall = -1;\n    else onWall = 1;\n    // Slide: slow the fall\n    if (player.vy > 0) player.vy *= ___;\n  }\n}\n// Wall jump: push away from the wall\nvar justPressed = keys["ArrowUp"] && !player._lastWallUp;\nplayer._lastWallUp = !!keys["ArrowUp"];\nif (justPressed && onWall !== 0 && !player.onGround) {\n  player.vy = jumpForce;\n  player.vx = onWall * -___;\n}',
       solution: 'var onWall = 0;\nfor (var i = 0; i < walls.length; i++) {\n  var wl = walls[i];\n  if (player.x + player.w > wl.x && player.x < wl.x + wl.w &&\n      player.y + player.h > wl.y && player.y < wl.y + wl.h) {\n    if (player.x < wl.x) onWall = -1;\n    else onWall = 1;\n    if (player.vy > 0) player.vy *= 0.4;\n  }\n}\nvar justPressed = keys["ArrowUp"] && !player._lastWallUp;\nplayer._lastWallUp = !!keys["ArrowUp"];\nif (justPressed && onWall !== 0 && !player.onGround) {\n  player.vy = jumpForce;\n  player.vx = onWall * -5;\n}',
       checks: ['wall', 'player.vy', 'onwall'],
+      test: 'for(var k in keys)delete keys[k];keys["ArrowUp"]=true;player.x=170;player.y=200;player.vx=0;player.vy=5;player.onGround=false;player._lastWallUp=false;loop();done(player.vy===jumpForce&&player.vx===5,"the wall jump did not fire with the expected push off the wall");',
+      testDelay: 60,
       height: 320,
       fills: {
         text: 'Multiplying vy by a small number like 0.4 creates a ___  effect. The wall jump pushes the player in the ___ direction from the wall.',
@@ -327,6 +334,8 @@ window.CW_CONFIG = {
       starter: '// Draw each parallax layer\nfor (var i = 0; i < layers.length; i++) {\n  var layer = layers[i];\n  ctx.fillStyle = layer.color;\n  var offset = camX * layer.___;\n  for (var j = 0; j < layer.shapes.length; j++) {\n    var s = layer.shapes[j];\n    ctx.fillRect(s.x - offset, s.y, s.w, s.h);\n  }\n}',
       solution: 'for (var i = 0; i < layers.length; i++) {\n  var layer = layers[i];\n  ctx.fillStyle = layer.color;\n  var offset = camX * layer.speed;\n  for (var j = 0; j < layer.shapes.length; j++) {\n    var s = layer.shapes[j];\n    ctx.fillRect(s.x - offset, s.y, s.w, s.h);\n  }\n}',
       checks: ['layer', 'camx', 'speed'],
+      test: 'var recs=[];var o=ctx.fillRect.bind(ctx);ctx.fillRect=function(a,b,c,d){recs.push([a,b,c,d]);return o.apply(ctx,arguments)};player.x=400;loop();done(recs.some(function(r){return r[0]===20})&&recs.every(function(r){return isFinite(r[0])&&isFinite(r[1])}),"the parallax layers were not drawn with the camera offset");',
+      testDelay: 60,
       height: 210,
       fills: {
         text: 'Far layers use a small ___ multiplier so they barely move. This is called ___ scrolling.',
@@ -365,6 +374,8 @@ window.CW_CONFIG = {
       starter: '// Parse the level strings into game objects\nfor (var r = 0; r < levelStr.length; r++) {\n  for (var c = 0; c < levelStr[r].length; c++) {\n    var ch = levelStr[r].charAt(c);\n    if (ch === "#") {\n      tiles.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });\n    } else if (ch === "C") {\n      coins.push({ x: c * TILE + 8, y: r * ___ + 8, w: 16, h: 16, got: false });\n    } else if (ch === "E") {\n      enemies.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, vx: 1, alive: true });\n    }\n  }\n}',
       solution: 'for (var r = 0; r < levelStr.length; r++) {\n  for (var c = 0; c < levelStr[r].length; c++) {\n    var ch = levelStr[r].charAt(c);\n    if (ch === "#") {\n      tiles.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });\n    } else if (ch === "C") {\n      coins.push({ x: c * TILE + 8, y: r * TILE + 8, w: 16, h: 16, got: false });\n    } else if (ch === "E") {\n      enemies.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, vx: 1, alive: true });\n    }\n  }\n}',
       checks: ['charat', 'tile', 'levelstr'],
+      test: 'done(tiles.length>0&&coins.length>0&&enemies.length>0,"the level text did not create tiles, coins and enemies");',
+      testDelay: 60,
       height: 290,
       fills: {
         text: 'The function ___ reads one character from a string. Multiplying row and column by ___ converts grid positions to pixels.',
@@ -403,6 +414,8 @@ window.CW_CONFIG = {
       starter: '// Stomp enemies from above\nfor (var i = 0; i < enemies.length; i++) {\n  var en = enemies[i];\n  if (en.alive && player.x + player.w > en.x && player.x < en.x + en.w &&\n      player.y + player.h > en.y && player.y + player.h < en.y + 16 &&\n      player.vy > 0) {\n    en.___ = false;\n    player.vy = -8; // bounce\n  }\n}\n// Timer countdown\nvar now = Date.now();\ntimer -= (now - lastTime) / 1000;\nlastTime = now;\nif (timer <= 0) { timer = 0; gameOver = true; }\n// Check win\nvar allGot = true;\nfor (var i = 0; i < coins.length; i++) {\n  if (!coins[i].got) allGot = false;\n}\nif (allGot && coins.length > 0) {\n  gameOver = true;\n  ___ = true;\n}',
       solution: 'for (var i = 0; i < enemies.length; i++) {\n  var en = enemies[i];\n  if (en.alive && player.x + player.w > en.x && player.x < en.x + en.w &&\n      player.y + player.h > en.y && player.y + player.h < en.y + 16 &&\n      player.vy > 0) {\n    en.alive = false;\n    player.vy = -8;\n  }\n}\nvar now = Date.now();\ntimer -= (now - lastTime) / 1000;\nlastTime = now;\nif (timer <= 0) { timer = 0; gameOver = true; }\nvar allGot = true;\nfor (var i = 0; i < coins.length; i++) {\n  if (!coins[i].got) allGot = false;\n}\nif (allGot && coins.length > 0) {\n  gameOver = true;\n  won = true;\n}',
       checks: ['player.vy', 'timer', 'enemies'],
+      test: 'var en=enemies[0];en.alive=true;en.x=player.x;en.y=player.y+24;player.vy=3;player.onGround=false;loop();var stomped=en.alive===false&&player.vy<0;for(var i=0;i<coins.length;i++)coins[i].got=true;gameOver=false;won=false;timer=60;lastTime=Date.now();loop();done(stomped&&gameOver===true&&won===true,"stomping an enemy or finishing all coins did not work");',
+      testDelay: 60,
       height: 380,
       fills: {
         text: 'Landing on an enemy with ___ > 0 means the player is falling. Real-time timers use ___ instead of frame counting.',

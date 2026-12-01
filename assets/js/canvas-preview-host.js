@@ -2,6 +2,29 @@
   'use strict';
   var stage = document.getElementById('cw-stage');
 
+  // A2267: the stage is sandboxed with allow-scripts only, which gives it an
+  // opaque origin and makes window.localStorage throw. Steps that teach saving
+  // (best score, high score) still need somewhere to write inside the preview.
+  // Give the stage a private, in-memory store when real storage is unavailable.
+  // This never reaches the workshop page storage or cookies.
+  var STORAGE_SHIM = '(function(){' +
+    'try{window.localStorage.setItem("__jvds","1");window.localStorage.removeItem("__jvds");return;}catch(e){}' +
+    'var m={};function k(x){return String(x)}' +
+    'var s={getItem:function(x){x=k(x);return Object.prototype.hasOwnProperty.call(m,x)?m[x]:null},' +
+    'setItem:function(x,v){m[k(x)]=String(v)},removeItem:function(x){delete m[k(x)]},clear:function(){m={}},' +
+    'key:function(i){var ks=Object.keys(m);return i>=0&&i<ks.length?ks[i]:null},' +
+    'get length(){return Object.keys(m).length}};' +
+    'try{Object.defineProperty(window,"localStorage",{configurable:true,value:s});}catch(_){try{window.localStorage=s}catch(__){}}' +
+    '})();';
+
+  function injectStorageShim(html) {
+    if (html.indexOf('__jvdsStorageShim') !== -1) return html;
+    var src = '<script>/*__jvdsStorageShim*/' + STORAGE_SHIM.replace(/<\//g, '<\\/') + '<\/script>';
+    if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, function (m) { return m + src; });
+    if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, function (m) { return m + src; });
+    return src + html;
+  }
+
   // A2264: an optional executable test runs after the learner's code has
   // loaded, inside this same sandboxed stage. The test body gets a done()
   // callback and must call done(true|false, detail); a timeout fails it.
@@ -95,10 +118,10 @@
     if (e.data.cwParts) {
       var cfg = e.data.cwParts;
       if (e.data.cwTest) cfg.cwTest = e.data.cwTest;
-      stage.srcdoc = buildStage(cfg);
+      stage.srcdoc = injectStorageShim(buildStage(cfg));
     } else if (typeof e.data.cwPreview === 'string') {
       var html = e.data.cwTest ? injectTest(e.data.cwPreview, e.data.cwTest) : e.data.cwPreview;
-      stage.srcdoc = injectCapture(html);
+      stage.srcdoc = injectStorageShim(injectCapture(html));
     } else if (e.data.cwCapture) {
       try { stage.contentWindow.postMessage({ cwCapture: true }, '*'); } catch (err) {}
     } else if (e.data.cwCaptureResult) {

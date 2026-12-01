@@ -213,7 +213,7 @@ window.CW_CONFIG = {
       starter: '// Listen for arrow keys, push direction into inputQueue\ndocument.addEventListener("keydown", function(e) {\n  const map = {\n    ArrowUp:    {x: 0, y:-1},\n    ArrowDown:  {x: 0, y: 1},\n    ArrowLeft:  {x:-1, y: 0},\n    ArrowRight: {x: 1, y: 0}\n  };\n  // if this key is in the map, queue it\n  \n});',
       solution: 'document.addEventListener("keydown", function(e) {\n  const map = {\n    ArrowUp:    {x: 0, y:-1},\n    ArrowDown:  {x: 0, y: 1},\n    ArrowLeft:  {x:-1, y: 0},\n    ArrowRight: {x: 1, y: 0}\n  };\n  if (map[e.key]) inputQueue.push(map[e.key]);\n});',
       checks: ['addeventlistener', 'keydown', 'inputqueue.push'],
-      test: 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft"}));loop(lastTick+200);done(dir.x===1&&dir.y===0&&(typeof dead==="undefined"||!dead),"a reverse keypress changed direction or killed the snake");',
+      test: 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown"}));loop(lastTick+200);var turned=dir.x===0&&dir.y===1;document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp"}));loop(lastTick+200);done(turned&&dir.x===0&&dir.y===1,"a queued turn was not applied or a reverse turn was accepted");',
       testDelay: 60,
       height: 200,
       quiz: {
@@ -325,6 +325,7 @@ window.CW_CONFIG = {
       starter: '// Your turn  -  write the touch handlers from scratch.',
       solution: 'let touchStart = null;\ncanvas.addEventListener("touchstart", function(e) {\n  touchStart = {x: e.touches[0].clientX, y: e.touches[0].clientY};\n  e.preventDefault();\n});\ncanvas.addEventListener("touchend", function(e) {\n  if (!touchStart) return;\n  const dx = e.changedTouches[0].clientX - touchStart.x;\n  const dy = e.changedTouches[0].clientY - touchStart.y;\n  if (Math.abs(dx) > Math.abs(dy))\n    inputQueue.push({x: dx > 0 ? 1 : -1, y: 0});\n  else\n    inputQueue.push({x: 0, y: dy > 0 ? 1 : -1});\n  touchStart = null;\n});',
       checks: ['touchstart', 'touchend', 'inputqueue.push'],
+      test: 'function fire(type,props){var ev=new Event(type);Object.keys(props).forEach(function(k){Object.defineProperty(ev,k,{value:props[k]})});canvas.dispatchEvent(ev);}fire("touchstart",{touches:[{clientX:100,clientY:100}],preventDefault:function(){}});fire("touchend",{changedTouches:[{clientX:100,clientY:20}]});var last=inputQueue[inputQueue.length-1];done(inputQueue.length>0&&last&&last.x===0&&last.y===-1,"a swipe up did not queue an upward direction");',
       height: 240,
       fills: {
         text: "A swipe's direction comes from comparing ___ against abs(dy). Touch input pushes into the same input ___.",
@@ -363,6 +364,7 @@ window.CW_CONFIG = {
       starter: '// Your turn  -  draw the gradient body from scratch.',
       solution: 'snake.forEach(function(c, i) {\n  const light = 55 - Math.min(35, i * 1.5);\n  ctx.fillStyle = "hsl(155, 70%, " + light + "%)";\n  ctx.fillRect(c.x*CELL+1, c.y*CELL+1, CELL-2, CELL-2);\n});',
       checks: ['hsl', 'foreach', 'fillrect'],
+      test: 'var d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"fillStyle"),vals=[];Object.defineProperty(ctx,"fillStyle",{configurable:true,get:function(){return d.get.call(ctx)},set:function(v){vals.push(String(v));d.set.call(ctx,v)}});snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];try{draw(0)}catch(e){}done(vals.filter(function(v){return /hsl/i.test(v)}).length>=2,"the body was not drawn with a per-segment hsl gradient");',
       height: 120,
       quiz: {
         question: 'HSL colour beats hex for the gradient because -',

@@ -18,8 +18,22 @@ function pyToJs(code) {
     .replace(/\.append\s*\(/g, '.push(')
     .replace(/\blen\s*\(([^)]*)\)/g, '($1).length')
     .replace(/\brandom\.randint\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, '(Math.floor(Math.random()*($2-$1+1))+$1)')
-    .replace(/\bself\./g, 'this.');
-  return window.CWTranspileGDScript ? window.CWTranspileGDScript(pre) : pre;
+    .replace(/\bself\./g, 'this.')
+    .replace(/([A-Za-z0-9_."'\[\]]+)\s+if\s+([^,\n]+?)\s+else\s+([-A-Za-z0-9_."'\[\]]+)/g, '$2 ? $1 : $3');
+  pre = joinBrackets(pre);
+  var out = window.CWTranspileGDScript ? window.CWTranspileGDScript(pre) : pre;
+  return out.replace(/Math\.Math\./g, 'Math.');
+}
+function joinBrackets(s) {
+  var out = '', depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '[' || ch === '{' || ch === '(') depth++;
+    else if (ch === ']' || ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === '\n' && depth > 0) { out += ' '; continue; }
+    out += ch;
+  }
+  return out;
 }
 /* ===================================================
    IFRAME BUILDING BLOCKS (My First Python Game)
@@ -97,7 +111,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       return wbWrap(
         
         SETUP + CATCHER_VARS + SPEED_VAR + KEYS,
-        pyToJs(u),
+        'window.cwStep=function(){' + pyToJs(u) + '};',
+        'if(window.cwStep)cwStep();' +
         'function loop(){' +
         MOVE_CATCHER +
         DRAW_BG + DRAW_CATCHER +
@@ -205,6 +220,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Set the catcher starting position\ncx = ___\ncy = ___\ncw = 80\nch = 20',
       solution: '# Set the catcher starting position\ncx = 260\ncy = 370\ncw = 80\nch = 20',
       checks: ['260', '370', '80', '20'],
+      test: 'cx=0;cy=0;cw=80;ch=20;window.cwStep&&cwStep();done(cx===260&&cy===370&&cw===80&&ch===20,"the catcher starting position was not set");',
+      testDelay: 60,
       height: 120,
       fills: {
         text: 'The catcher starts at x = ___ so it appears centred. It sits at y = ___ near the bottom of the screen.',
@@ -246,6 +263,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Move with arrow keys\nif leftHeld:\n    cx -= ___\nif rightHeld:\n    cx += ___\n\n# Stay on screen\ncx = max(0, min(___ - cw, cx))',
       solution: '# Move with arrow keys\nif leftHeld:\n    cx -= speed\nif rightHeld:\n    cx += speed\n\n# Stay on screen\ncx = max(0, min(600 - cw, cx))',
       checks: ['leftheld', 'rightheld', 'speed', '600'],
+      test: 'cx=260;leftHeld=true;rightHeld=false;cwStep();var left=cx===255;leftHeld=false;cx=260;rightHeld=true;cwStep();done(left&&cx===265,"the arrow keys did not move the catcher");',
+      testDelay: 60,
       height: 180,
       fills: {
         text: 'The catcher moves ___ pixels per frame. Clamping to 600 - cw stops it leaving the ___ side.',
@@ -287,6 +306,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Move the star down\nsy += ___\n\n# Reset when off screen\nif sy > ___:\n    sx = random.randint(20, 560)\n    sy = -10',
       solution: '# Move the star down\nsy += starSpeed\n\n# Reset when off screen\nif sy > 410:\n    sx = random.randint(20, 560)\n    sy = -10',
       checks: ['starspeed', '410', 'randint'],
+      test: 'sy=100;starSpeed=3;cwStep();var fell=sy===103;sy=411;cwStep();done(fell&&sy===-10,"the star did not fall or reset off screen");',
+      testDelay: 60,
       height: 160,
       fills: {
         text: 'The star falls ___ pixels each frame. It resets when it passes y = ___ at the bottom.',
@@ -328,6 +349,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Did the star hit the catcher?\nif sy + sr >= ___ and sx >= ___ and sx <= cx + cw:\n    score += 1\n    resetStar()',
       solution: '# Did the star hit the catcher?\nif sy + sr >= cy and sx >= cx and sx <= cx + cw:\n    score += 1\n    resetStar()',
       checks: ['score', 'resetstar', 'cy', 'cx'],
+      test: 'score=0;cx=260;cy=370;cw=80;sr=10;sx=300;sy=365;cwStep();done(score===1&&sy===-10,"a caught star did not score or reset");',
+      testDelay: 60,
       height: 120,
       fills: {
         text: 'The star is caught when its y position reaches the catcher at y = ___. Each catch adds ___ to the score.',
@@ -369,6 +392,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Draw the score\nctx.fillStyle = "___"\nctx.font = "bold 22px monospace"\nctx.fillText("Score: " + str(score), 16, 32)\n\n# Congratulations at 10!\nif score >= ___:\n    ctx.fillStyle = "#facc15"\n    ctx.fillText("Amazing!", 250, 200)',
       solution: '# Draw the score\nctx.fillStyle = "#fff"\nctx.font = "bold 22px monospace"\nctx.fillText("Score: " + str(score), 16, 32)\n\n# Congratulations at 10!\nif score >= 10:\n    ctx.fillStyle = "#facc15"\n    ctx.fillText("Amazing!", 250, 200)',
       checks: ['filltext', 'score', '10', 'fff'],
+      test: 'var seen=[];var o=ctx.fillText.bind(ctx);ctx.fillText=function(t,x,y){seen.push(String(t));return o(t,x,y)};score=1;cwStep();var basic=seen.indexOf("Score: 1")>-1;seen=[];score=10;cwStep();done(basic&&seen.indexOf("Amazing!")>-1,"the score or congratulation text was not drawn");',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'The score is drawn in ___ colour. A congratulations appears when the player catches ___ stars.',
@@ -410,6 +435,8 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       starter: '# Make it yours! Change any values you like\nspeed = ___\nstarSpeed = ___\ncw = ___',
       solution: '# Make it yours! Change any values you like\nspeed = 7\nstarSpeed = 4\ncw = 100',
       checks: ['speed', 'starspeed', 'cw'],
+      test: 'var s0=speed,t0=starSpeed,c0=cw;cwStep();done(typeof speed==="number"&&speed>0&&typeof starSpeed==="number"&&starSpeed>0&&typeof cw==="number"&&cw>0&&(speed!==s0||starSpeed!==t0||cw!==c0),"the make-it-yours values were not applied");',
+      testDelay: 60,
       height: 100,
       fills: {
         text: 'Increasing speed makes the catcher move ___. A bigger cw makes catching ___.',

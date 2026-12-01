@@ -162,7 +162,10 @@ window.CW_CONFIG = {
         MOUSE_HANDLER +
         'function loop(){' +
         BALL_MOVE + WALL_BOUNCE + PADDLE_BOUNCE +
-        'try{' + u + '}catch(e){}' +
+        'for(var i=0;i<bricks.length;i++){var b=bricks[i];if(!b.alive)continue;' +
+        'if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){' +
+        'b.alive=false;ball.vy=-ball.vy;score+=10;' +
+        'try{' + u + '}catch(e){}}}' +
         PARTICLE_UPDATE +
         'if(ball.y-ball.r>500){ball.x=200;ball.y=460;ball.vx=3;ball.vy=-3;}' +
         DRAW_BG + DRAW_BRICKS + DRAW_PADDLE + DRAW_BALL + PARTICLE_DRAW +
@@ -212,6 +215,8 @@ window.CW_CONFIG = {
       starter: '// Make the paddle follow the mouse\ncanvas.addEventListener("mousemove", function(e) {\n  // Get the canvas position on the page\n  var rect = canvas.getBoundingClientRect();\n  // Set paddle x to mouse position, centred on paddle\n  paddle.x = e.clientX - rect.left - paddle.w / 2;\n  // Clamp: keep paddle inside canvas\n  if (paddle.x < 0) paddle.x = 0;\n  if (paddle.x > 400 - paddle.w) paddle.x = ___;\n});',
       solution: 'canvas.addEventListener("mousemove", function(e) {\n  var rect = canvas.getBoundingClientRect();\n  paddle.x = e.clientX - rect.left - paddle.w / 2;\n  if (paddle.x < 0) paddle.x = 0;\n  if (paddle.x > 400 - paddle.w) paddle.x = 400 - paddle.w;\n});',
       checks: ['mousemove', 'getboundingclientrect', 'paddle'],
+      test: 'var rect=canvas.getBoundingClientRect();canvas.dispatchEvent(new MouseEvent("mousemove",{clientX:100}));var expect=Math.max(0,Math.min(400-paddle.w,100-rect.left-paddle.w/2));var a=paddle.x;canvas.dispatchEvent(new MouseEvent("mousemove",{clientX:1000}));done(a===expect&&paddle.x===400-paddle.w,"the paddle did not follow the mouse or clamp to the edge");',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'The ___ event fires whenever the pointer moves. To convert page coordinates to canvas coordinates, call canvas.___().',
@@ -250,6 +255,8 @@ window.CW_CONFIG = {
       starter: '// Bounce off left wall\nif (ball.x - ball.r < 0) {\n  ball.x = ball.r;\n  ball.vx = -ball.vx;\n}\n// Bounce off right wall\nif (ball.x + ball.r > 400) {\n  ball.x = 400 - ball.r;\n  ball.vx = ___;\n}\n// Bounce off top wall\nif (ball.y - ball.r < 0) {\n  ball.y = ball.r;\n  ball.vy = ___;\n}',
       solution: 'if (ball.x - ball.r < 0) {\n  ball.x = ball.r;\n  ball.vx = -ball.vx;\n}\nif (ball.x + ball.r > 400) {\n  ball.x = 400 - ball.r;\n  ball.vx = -ball.vx;\n}\nif (ball.y - ball.r < 0) {\n  ball.y = ball.r;\n  ball.vy = -ball.vy;\n}',
       checks: ['ball.vx', 'ball.vy', 'ball.x'],
+      test: 'ball.x=5;ball.y=100;ball.vx=-3;ball.vy=0;loop();var left=ball.vx>0&&ball.x===ball.r;ball.x=397;ball.y=100;ball.vx=3;ball.vy=0;loop();var right=ball.vx<0&&ball.x===400-ball.r;ball.x=200;ball.y=5;ball.vx=1;ball.vy=-3;loop();var top=ball.vy>0&&ball.y===ball.r;done(left&&right&&top,"the ball did not bounce off the left, right and top walls");',
+      testDelay: 60,
       height: 230,
       fills: {
         text: 'Reversing a velocity means multiplying it by ___. The ball bounces off ___ walls (left, right and top).',
@@ -288,6 +295,8 @@ window.CW_CONFIG = {
       starter: '// Check if ball reached paddle height and is within paddle width\nif (ball.y + ball.r >= paddle.y &&\n    ball.y - ball.r <= paddle.y + paddle.h &&\n    ball.x >= paddle.x &&\n    ball.x <= paddle.x + paddle.w) {\n  // Bounce upward\n  ball.vy = -Math.abs(ball.vy);\n  // Spin: -1 at left edge, 0 at centre, +1 at right edge\n  var hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);\n  ball.vx = hit * ___;\n  // Push ball above paddle to avoid sticking\n  ball.y = paddle.y - ball.r;\n}',
       solution: 'if (ball.y + ball.r >= paddle.y &&\n    ball.y - ball.r <= paddle.y + paddle.h &&\n    ball.x >= paddle.x &&\n    ball.x <= paddle.x + paddle.w) {\n  ball.vy = -Math.abs(ball.vy);\n  var hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);\n  ball.vx = hit * 5;\n  ball.y = paddle.y - ball.r;\n}',
       checks: ['paddle', 'ball.vy', 'ball.vx'],
+      test: 'paddle.x=160;ball.x=200;ball.y=470;ball.vx=0;ball.vy=3;loop();var up=ball.vy<0;ball.x=170;ball.y=470;ball.vx=0;ball.vy=3;loop();done(up&&ball.vy<0&&ball.vx<0,"the ball did not rebound off the paddle with edge spin");',
+      testDelay: 60,
       height: 250,
       fills: {
         text: 'The hit variable ranges from ___ (left edge) to +1 (right edge). Multiplying it by 5 sets the ball\'s horizontal ___.',
@@ -326,6 +335,8 @@ window.CW_CONFIG = {
       starter: '// Check every brick for collision\nfor (var i = 0; i < bricks.length; i++) {\n  var b = bricks[i];\n  if (!b.alive) continue;\n  // Ball overlaps brick?\n  if (ball.x + ball.r > b.x &&\n      ball.x - ball.r < b.x + b.w &&\n      ball.y + ball.r > b.y &&\n      ball.y - ball.r < b.y + b.h) {\n    b.___ = false;\n    ball.vy = -ball.vy;\n    score += 10;\n  }\n}',
       solution: 'for (var i = 0; i < bricks.length; i++) {\n  var b = bricks[i];\n  if (!b.alive) continue;\n  if (ball.x + ball.r > b.x &&\n      ball.x - ball.r < b.x + b.w &&\n      ball.y + ball.r > b.y &&\n      ball.y - ball.r < b.y + b.h) {\n    b.alive = false;\n    ball.vy = -ball.vy;\n    score += 10;\n  }\n}',
       checks: ['bricks', 'alive', 'ball.vy'],
+      test: 'var br=bricks[0];br.alive=true;score=0;ball.x=br.x+br.w/2;ball.y=br.y+br.h/2;ball.vx=0;ball.vy=3;loop();done(br.alive===false&&score>=10&&ball.vy<0,"a brick was not destroyed or scored");',
+      testDelay: 60,
       height: 260,
       fills: {
         text: 'Each brick\'s ___ property controls whether it draws and collides. The neon glow uses ctx.___ on the canvas context.',
@@ -364,6 +375,8 @@ window.CW_CONFIG = {
       starter: '// When a brick is destroyed, spawn particles\n// (This code goes right after b.alive = false)\nfor (var p = 0; p < 8; p++) {\n  particles.push({\n    x: b.x + b.w / 2,\n    y: b.y + b.h / 2,\n    vx: (Math.random() - 0.5) * 4,\n    vy: (Math.random() - 0.5) * 4,\n    life: ___,\n    color: b.color\n  });\n}',
       solution: 'for (var p = 0; p < 8; p++) {\n  particles.push({\n    x: b.x + b.w / 2,\n    y: b.y + b.h / 2,\n    vx: (Math.random() - 0.5) * 4,\n    vy: (Math.random() - 0.5) * 4,\n    life: 30,\n    color: b.color\n  });\n}',
       checks: ['particles', 'push', 'random'],
+      test: 'var br=bricks[0];br.alive=true;particles=[];score=0;ball.x=br.x+br.w/2;ball.y=br.y+br.h/2;ball.vx=0;ball.vy=3;loop();done(particles.length>=8&&br.alive===false,"destroying a brick did not spawn particles");',
+      testDelay: 60,
       height: 220,
       fills: {
         text: '<code>Math.random() - 0.5</code> gives a number between ___ and 0.5, creating random directions. Particles fade using a ___ counter.',
@@ -402,6 +415,8 @@ window.CW_CONFIG = {
       starter: '// Ball fell off the bottom\nif (ball.y - ball.r > 500) {\n  lives--;\n  if (lives <= 0) {\n    dead = true;\n  } else {\n    ball.x = 200;\n    ball.y = 460;\n    ball.vx = 3 * ((Math.random() > 0.5) ? 1 : -1);\n    ball.vy = -3 - ___;\n  }\n}\n// Check if all bricks are destroyed\nvar allDead = true;\nfor (var i = 0; i < bricks.length; i++)\n  if (bricks[i].alive) allDead = false;\nif (allDead) {\n  level++;\n  if (level > 3) {\n    won = true;\n  } else {\n    for (var i = 0; i < bricks.length; i++) bricks[i].___ = true;\n    ball.x = 200;\n    ball.y = 460;\n    ball.vx = 3 * ((Math.random() > 0.5) ? 1 : -1);\n    ball.vy = -3 - level;\n  }\n}',
       solution: 'if (ball.y - ball.r > 500) {\n  lives--;\n  if (lives <= 0) {\n    dead = true;\n  } else {\n    ball.x = 200;\n    ball.y = 460;\n    ball.vx = 3 * ((Math.random() > 0.5) ? 1 : -1);\n    ball.vy = -3 - level;\n  }\n}\nvar allDead = true;\nfor (var i = 0; i < bricks.length; i++)\n  if (bricks[i].alive) allDead = false;\nif (allDead) {\n  level++;\n  if (level > 3) {\n    won = true;\n  } else {\n    for (var i = 0; i < bricks.length; i++) bricks[i].alive = true;\n    ball.x = 200;\n    ball.y = 460;\n    ball.vx = 3 * ((Math.random() > 0.5) ? 1 : -1);\n    ball.vy = -3 - level;\n  }\n}',
       checks: ['lives', 'level', 'dead'],
+      test: 'lives=1;dead=false;won=false;ball.x=200;ball.y=510;ball.vx=0;ball.vy=0;loop();var died=dead===true;for(var i=0;i<bricks.length;i++)bricks[i].alive=false;level=1;lives=3;dead=false;won=false;ball.x=200;ball.y=460;ball.vx=0;ball.vy=0;loop();done(died&&level===2&&bricks[0].alive===true,"losing a life or clearing a level did not work");',
+      testDelay: 60,
       height: 400,
       fills: {
         text: 'The ball speeds up each level because vy is set to <code>-3 - ___</code>. After level 3 the game sets ___ to true.',

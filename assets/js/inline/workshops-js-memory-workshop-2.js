@@ -228,6 +228,9 @@ window.CW_CONFIG = {
       starter: '// The grid element and deck array are ready\nvar grid = document.getElementById("grid");\n\n// Loop through each emoji in the deck\ndeck.forEach(function(emoji, i) {\n  // Create a card div\n  var card = document.createElement("div");\n  card.className = "card";\n  card.dataset.index = i;\n  card.dataset.emoji = emoji;\n  // Fill the card with a front and back face\n  card.innerHTML = \'<div class="back">?</div>\'\n    + \'<div class="front">\' + emoji + \'</div>\';\n  // Add the card to the grid\n  grid.appendChild(card);\n});',
       solution: 'var grid = document.getElementById("grid");\ndeck.forEach(function(emoji, i) {\n  var card = document.createElement("div");\n  card.className = "card";\n  card.dataset.index = i;\n  card.dataset.emoji = emoji;\n  card.innerHTML = \'<div class="back">?</div>\'\n    + \'<div class="front">\' + emoji + \'</div>\';\n  grid.appendChild(card);\n});',
       checks: ['createelement', 'appendchild', 'innerhtml'],
+      test: 'done(document.querySelectorAll(".card").length===16&&!!document.querySelector(".card .front"),"the grid does not have 16 cards with a front face");',
+      testWrong: 'var grid=document.getElementById("grid");',
+      testDelay: 60,
       height: 240,
       fills: {
         text: 'New elements are built with document.___(). Each card is placed on the board with grid.___().',
@@ -266,6 +269,9 @@ window.CW_CONFIG = {
       starter: '// Fisher-Yates shuffle\nfunction shuffle(arr) {\n  for (var i = arr.length - 1; i > 0; i--) {\n    // Pick a random index from 0 to i\n    var j = Math.floor(Math.random() * (i + 1));\n    // Swap arr[i] and arr[j]\n    var temp = arr[i];\n    arr[i] = arr[j];\n    arr[j] = temp;\n  }\n  return arr;\n}\n\n// Shuffle the deck before building cards\nvar deck = emojis.concat(emojis);\nshuffle(deck);',
       solution: 'function shuffle(arr) {\n  for (var i = arr.length - 1; i > 0; i--) {\n    var j = Math.floor(Math.random() * (i + 1));\n    var temp = arr[i];\n    arr[i] = arr[j];\n    arr[j] = temp;\n  }\n  return arr;\n}\nvar deck = emojis.concat(emojis);\nshuffle(deck);',
       checks: ['math.random', 'math.floor', 'length'],
+      test: 'var changed=false;for(var n=0;n<30&&!changed;n++){var a=[1,2,3,4,5,6,7,8,9,10];shuffle(a);if(a.join()!=="1,2,3,4,5,6,7,8,9,10")changed=true;}done(changed,"the shuffle produced the same order every time");',
+      testWrong: 'function shuffle(arr){return arr}var deck=emojis.concat(emojis);shuffle(deck);',
+      testDelay: 60,
       height: 260,
       fills: {
         text: 'The random index is chosen with Math.___(Math.___() * (i + 1)). The loop walks ___ through the array.',
@@ -304,6 +310,9 @@ window.CW_CONFIG = {
       starter: '// When a card is clicked, flip it\ncard.classList.add("flipped");',
       solution: 'card.classList.add("flipped");',
       checks: ['classlist', 'flipped', 'add'],
+      test: 'var card=document.querySelector(".card");card.dispatchEvent(new MouseEvent("click",{bubbles:true}));setTimeout(function(){done(card.classList.contains("flipped"),"clicking a card did not flip it");},80);',
+      testWrong: 'card.classList.add("selected");',
+      testDelay: 60,
       height: 80,
       fills: {
         text: 'The flip is triggered by adding the ___ class. CSS ___: rotateY(180deg) does the 3D rotation.',
@@ -342,6 +351,9 @@ window.CW_CONFIG = {
       starter: '// a and b are the two flipped cards\nif (a.dataset.emoji === b.dataset.emoji) {\n  // They match - mark them\n  a.classList.add("matched");\n  b.classList.add("matched");\n  matchedPairs++;\n  updatePairs();\n  flippedCards = [];\n  locked = false;\n  checkWin();\n} else {\n  // No match - flip back after a delay\n  setTimeout(function() {\n    a.classList.remove("flipped");\n    b.classList.remove("flipped");\n    flippedCards = [];\n    locked = false;\n  }, 800);\n}',
       solution: 'if (a.dataset.emoji === b.dataset.emoji) {\n  a.classList.add("matched");\n  b.classList.add("matched");\n  matchedPairs++;\n  updatePairs();\n  flippedCards = [];\n  locked = false;\n  checkWin();\n} else {\n  setTimeout(function() {\n    a.classList.remove("flipped");\n    b.classList.remove("flipped");\n    flippedCards = [];\n    locked = false;\n  }, 800);\n}',
       checks: ['settimeout', 'matched', 'classlist'],
+      test: 'var cards=[].slice.call(document.querySelectorAll(".card")),by={};cards.forEach(function(c){(by[c.dataset.emoji]=by[c.dataset.emoji]||[]).push(c)});var emos=Object.keys(by),m=by[emos[0]];m[0].dispatchEvent(new MouseEvent("click",{bubbles:true}));m[1].dispatchEvent(new MouseEvent("click",{bubbles:true}));setTimeout(function(){var matched=m[0].classList.contains("matched")&&m[1].classList.contains("matched"),a=by[emos[1]][0],b=by[emos[2]][0];a.dispatchEvent(new MouseEvent("click",{bubbles:true}));b.dispatchEvent(new MouseEvent("click",{bubbles:true}));setTimeout(function(){done(matched&&!a.classList.contains("matched")&&!b.classList.contains("matched")&&!a.classList.contains("flipped")&&!b.classList.contains("flipped"),"a matching pair was not kept or a wrong pair was not flipped back");},950);},60);',
+      testWrong: 'a.classList.add("matched");b.classList.add("matched");matchedPairs++;updatePairs();flippedCards=[];locked=false;checkWin();',
+      testTimeout: 2600,
       height: 280,
       fills: {
         text: 'Matched cards keep the ___ class. Non-matches flip back after a delay using ___.',
@@ -380,6 +392,9 @@ window.CW_CONFIG = {
       starter: '// Track moves and time\nvar moves = 0;\nvar timerStarted = false;\nvar timerVal = 0;\nvar timerInterval = null;\n\nfunction startTimer() {\n  if (!timerStarted) {\n    timerStarted = true;\n    timerInterval = setInterval(function() {\n      timerVal++;\n      document.getElementById("timer").textContent = timerVal;\n    }, 1000);\n  }\n}\n\nfunction updateMoves() {\n  moves++;\n  document.getElementById("moveCount").textContent = moves;\n}\n\nfunction updatePairs() {\n  document.getElementById("pairCount").textContent = matchedPairs;\n}',
       solution: 'var moves = 0;\nvar timerStarted = false;\nvar timerVal = 0;\nvar timerInterval = null;\n\nfunction startTimer() {\n  if (!timerStarted) {\n    timerStarted = true;\n    timerInterval = setInterval(function() {\n      timerVal++;\n      document.getElementById("timer").textContent = timerVal;\n    }, 1000);\n  }\n}\n\nfunction updateMoves() {\n  moves++;\n  document.getElementById("moveCount").textContent = moves;\n}\n\nfunction updatePairs() {\n  document.getElementById("pairCount").textContent = matchedPairs;\n}',
       checks: ['moves', 'timer', 'pairs'],
+      test: 'var m0=moves;updateMoves();var moved=moves===m0+1&&document.getElementById("moveCount").textContent===String(moves);startTimer();setTimeout(function(){done(moved&&timerVal>=1&&document.getElementById("timer").textContent===String(timerVal),"the move counter or timer did not update");},1150);',
+      testWrong: 'var moves=0;var timerStarted=false;var timerVal=0;var timerInterval=null;function startTimer(){}function updateMoves(){}function updatePairs(){}',
+      testTimeout: 2600,
       height: 340,
       fills: {
         text: 'The timer ticks using ___. The game is won when ___ equals totalPairs.',
@@ -418,6 +433,9 @@ window.CW_CONFIG = {
       starter: '// Save and display best score\nvar bestKey = "memoryBest";\nvar prevBest = localStorage.getItem(bestKey);\n\nif (!prevBest || moves < Number(prevBest)) {\n  localStorage.setItem(bestKey, moves);\n  document.getElementById("bestMsg").textContent =\n    "New best score!";\n} else {\n  document.getElementById("bestMsg").textContent =\n    "Best: " + prevBest + " moves";\n}',
       solution: 'var bestKey = "memoryBest";\nvar prevBest = localStorage.getItem(bestKey);\nif (!prevBest || moves < Number(prevBest)) {\n  localStorage.setItem(bestKey, moves);\n  document.getElementById("bestMsg").textContent = "New best score!";\n} else {\n  document.getElementById("bestMsg").textContent = "Best: " + prevBest + " moves";\n}',
       checks: ['localstorage', 'best', 'setitem'],
+      test: 'done(localStorage.getItem("memoryBest")==="0"&&/New best score/.test(document.getElementById("bestMsg").textContent),"the best score was not saved or shown");',
+      testWrong: 'var bestKey="memoryBest";document.getElementById("bestMsg").textContent="Best: 0 moves";',
+      testDelay: 60,
       height: 200,
       fills: {
         text: 'Scores persist across sessions with ___. A lower move count means a ___ score.',
