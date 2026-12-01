@@ -499,6 +499,25 @@ function transpileGDScript(src, opts) {
 }
 window.CWTranspileGDScript = transpileGDScript;
 
+/* A3202: shared Lua fixer for the PICO-8 and Defold build-alongs. Runs after
+   each engine's own pre-processing: Lua tables become JS objects/arrays,
+   `local` (already turned into `let`) becomes a plain assignment so a step does
+   not redeclare a scaffold variable, and math.* maps to Math.*. */
+function cwLuaTablesFix(code) {
+  return String(code == null ? '' : code)
+    .replace(/(=\s*|\(\s*|,\s*|\[\s*|return\s+)\{\s*\}/g, '$1[]')
+    .replace(/\{\s*([A-Za-z_]\w*)\s*=(?!=)/g, '{$1:')
+    .replace(/,\s*([A-Za-z_]\w*)\s*=(?!=)/g, ', $1:')
+    .replace(/\[\s*([A-Za-z_]\w*)\s*=(?!=)/g, '[$1:');
+}
+function cwLuaFix(code) {
+  var out = String(code == null ? '' : code)
+    .replace(/\bmath\./g, 'Math.')
+    .replace(/\blet\s+/g, '');
+  return cwLuaTablesFix(out);
+}
+window.CWLuaFix = cwLuaFix;
+
 /* ── LIVE "WHAT YOUR CODE DID" LAYER ──
    Purely additive. Names the current step over the canvas and, as the learner
    types, shows a live line under the editor naming what the step still needs.
@@ -1184,12 +1203,12 @@ function injectPrototypeChip() {
   var panel = document.getElementById('stepsPanel');
   if (!panel || !hasEngineSteps()) return;
   var name = engineName();
-  var chip = document.createElement('p');
-  chip.className = 'cw-proto-chip';
-  chip.setAttribute('role', 'note');
-  chip.innerHTML = '🧪 <strong>Browser prototype</strong>  -  same logic as ' +
+  var protoChip = document.createElement('p');
+  protoChip.className = 'cw-proto-chip';
+  protoChip.setAttribute('role', 'note');
+  protoChip.innerHTML = '🧪 <strong>Browser prototype</strong>  -  same logic as ' +
     escapeHtml(name) + ', runs in your browser. Engine guide unlocks when you finish.';
-  panel.insertBefore(chip, panel.firstChild);
+  panel.insertBefore(protoChip, panel.firstChild);
 }
 
 /* Inject a consolidated "Now build in [Engine]" guide into the finish banner
@@ -1544,7 +1563,7 @@ function withArtKit(html) {
 function polishPreview(val) {
   if (val && val.cwParts) {
     var p = val.cwParts;
-    var needsArt = (p.presetup + p.afterBlob).indexOf('CWArt') !== -1;
+    var needsArt = (p.presetup + p.blobSrc + p.afterBlob).indexOf('CWArt') !== -1;
     return {
       cwParts: {
         css: PREVIEW_CSS + p.css,
@@ -1557,8 +1576,11 @@ function polishPreview(val) {
       }
     };
   }
-  return injectHead(withArtKit(injectBody(val, FX_OVERLAY)), PREVIEW_CSS);
+  return injectHead(withArtKit(injectBody(val, FX_OVERLAY)), PREVIEW_CSS + '<script>' + CW_LANG_HELPERS + '<\/script>');
 }
+// Exposed so build-along audits render through the same polish/art-kit path the
+// learner sees (A3202).
+window.polishPreview = polishPreview;
 
 function hasUnfilled(code) {
   return /\?{2,}|_{3,}/.test(code);
@@ -1600,6 +1622,10 @@ function hasUnfilled(code) {
  * occurrence in the per-workshop canvas JS files with the cwBlobWrap pattern.
  * See workshops-cpp-breakout-canvas-1.js for the reference implementation.
  * ─────────────────────────────────────────────────────────────────────────── */
+var CW_LANG_HELPERS = 'window.math=Math;window.abs=Math.abs;window.min=Math.min;window.max=Math.max;'
+  + 'window.len=function(a){return (a&&a.length!=null)?a.length:0;};'
+  + 'window.range=function(a,b,c){var o=[];if(b==null){b=a;a=0;}c=c||1;for(var i=a;i<b;i+=c)o.push(i);return o;};'
+  + 'window.random={randint:function(a,b){return Math.floor(Math.random()*(b-a+1))+a;},randrange:function(a,b){return Math.floor(Math.random()*(b-a))+a;},random:function(){return Math.random();},uniform:function(a,b){return a+Math.random()*(b-a);},choice:function(a){return a[Math.floor(Math.random()*a.length)];}};';
 window.cwBlobWrap = function cwBlobWrap(CSS_GAME, CANVAS_TAG, presetup, blobSrc, afterBlob) {
   // JSON.stringify gives a valid JS string literal (escaped newlines, quotes, etc.)
   // Replace </ to avoid premature </script> tag matching in the HTML parser.
@@ -1616,9 +1642,13 @@ window.cwBlobWrap = function cwBlobWrap(CSS_GAME, CANVAS_TAG, presetup, blobSrc,
     '_cs.onload=function(){URL.revokeObjectURL(_cu);(function(){' + afterBlob + '})();};' +
     '_cs.onerror=function(){URL.revokeObjectURL(_cu);console.warn("cwBlobWrap: user code error");(function(){' + afterBlob + '})();};' +
     'document.head.appendChild(_cs);';
+  // A3202: shared language helpers so a step written in the real language's
+  // style (range(), random.randint(), math.floor(), min/max/abs/len) still runs
+  // in the preview even when the engine's transpiler leaves the name intact.
+  var setup = CW_LANG_HELPERS + presetup;
   var html = '<!DOCTYPE html><html><head><meta charset="UTF-8">' + CSS_GAME + guard +
-    '</head><body>' + CANVAS_TAG + '<script>' + presetup + loader + '</script></body></html>';
-  return { html: html, cwParts: { css: CSS_GAME, canvas: CANVAS_TAG, presetup: presetup, blobSrc: blobSrc, afterBlob: afterBlob } };
+    '</head><body>' + CANVAS_TAG + '<script>' + setup + loader + '</script></body></html>';
+  return { html: html, cwParts: { css: CSS_GAME, canvas: CANVAS_TAG, presetup: setup, blobSrc: blobSrc, afterBlob: afterBlob } };
 }
 
 /* The live preview runs inside assets/canvas-preview.html, a separate host
@@ -2777,6 +2807,55 @@ maybeShowResume();
     var skip = document.querySelector('.skip-link');
     if (skip && skip.parentNode) skip.parentNode.insertBefore(bar, skip.nextSibling);
     else document.body.insertBefore(bar, document.body.firstChild);
+  }catch(e){}
+})();
+
+/* A3202: install-engine canvases are simulations, not the real engine. Say so
+   plainly and point at the real steps instead of implying the learner's engine
+   code runs here. Browser-native engines (JS/Python/Scratch/Roblox) are exempt. */
+(function(){
+  try{
+    if(document.querySelector('.cw-sim-notice')) return;
+    var cfgSteps = (window.CW_CONFIG && window.CW_CONFIG.steps) || [];
+    var name = '';
+    for (var i = 0; i < cfgSteps.length; i++) {
+      if (cfgSteps[i].engine && cfgSteps[i].engine.name) { name = cfgSteps[i].engine.name; break; }
+    }
+    if (!name || /javascript|python|scratch|roblox|browser|html|canvas/i.test(name)) return;
+    var here = (location.pathname.split('/').pop() || '').toLowerCase();
+    var guide = (window.CANVAS_GUIDE_MAP || {})[here];
+    var box = document.createElement('div');
+    box.className = 'cw-sim-notice';
+    box.setAttribute('role', 'note');
+    box.style.cssText = 'max-width:820px;margin:0 auto 14px;padding:10px 14px;border-radius:10px;'
+      + 'background:var(--gold-lt,#faf1e0);border:1.5px solid var(--gold,#c98a2e);'
+      + 'color:var(--charcoal,#1a1208);font-size:.88rem;line-height:1.5';
+    box.innerHTML = '<strong>Simulation preview.</strong> This canvas is a simplified preview, not '
+      + name + '. Build the real project in ' + name + ' by following the workshop steps.'
+      + (guide ? ' <a href="/workshops/' + guide + '">Open the full workshop</a>.' : ' <a href="/workshop">Browse the workshops</a>.');
+    var host = document.querySelector('.cw-header') || document.querySelector('.cw-layout') || document.getElementById('stepsPanel');
+    if (host && host.parentNode) host.parentNode.insertBefore(box, host);
+    // Link the generated finished build when one exists for this canvas or its
+    // workshop (demos are named <canvas>.html or <workshop>.html under /workshops/demos/).
+    (function(){
+      var cands = [];
+      if (here) cands.push(here);
+      if (guide && guide !== here) cands.push(guide);
+      function next(){
+        if (!cands.length) return;
+        var url = '/workshops/demos/' + cands.shift();
+        fetch(url, { method: 'HEAD' }).then(function(r){
+          if (r && r.ok) {
+            var a = document.createElement('a');
+            a.href = url;
+            a.textContent = ' Play the finished build \u2192';
+            a.style.fontWeight = '700';
+            box.appendChild(a);
+          } else { next(); }
+        }).catch(next);
+      }
+      next();
+    })();
   }catch(e){}
 })();
 

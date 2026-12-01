@@ -47,6 +47,17 @@ const BUILDERS = (() => {
 })();
 const BUILDER_IDS = new Set(BUILDERS.map(b => b.id));
 
+// Preserve explicit per-card overrides that page scraping cannot infer, such as
+// "legacyOverride" on a new workshop that targets a legacy engine. Without this
+// a content rebuild silently drops the flag and check-engine-surface fails.
+const EXISTING_WORKSHOPS = (() => {
+  try { return JSON.parse(read(path.join(OUT, 'workshops.json'))) || []; }
+  catch { return []; }
+})();
+const EXISTING_LEGACY = new Set(
+  EXISTING_WORKSHOPS.filter(w => w && w.legacyOverride).map(w => w.id)
+);
+
 // A1582: canvas build-alongs (workshops/*-canvas.html) are the in-page version of
 // the same project as their guide workshop, so they should carry that project's
 // age instead of the generic 10+ default. The site already links each canvas to
@@ -147,7 +158,7 @@ function generateWorkshops() {
 
     // Extract step count from workshop engine config
     let steps = 0;
-    const stepMatch = html.match(/WORKSHOP_TOTAL\s*=\s*(\d+)/);
+    const stepMatch = html.match(/WORKSHOP_TOTAL\s*=\s*(\d+)/) || html.match(/data-workshop-total="(\d+)"/);
     if (stepMatch) steps = parseInt(stepMatch[1], 10);
 
     // Determine tags from title and desc
@@ -198,7 +209,8 @@ function generateWorkshops() {
       cover: cover,
       url: `/workshops/${rel}`,
       ...(needs ? { needs } : {}),
-      ...(alternative ? { alternative: { title: alternativeTitle || 'the browser studio', url: alternative } } : {})
+      ...(alternative ? { alternative: { title: alternativeTitle || 'the browser studio', url: alternative } } : {}),
+      ...(EXISTING_LEGACY.has(slug) ? { legacyOverride: true } : {})
     });
 
     if (!engines[engine]) engines[engine] = 0;

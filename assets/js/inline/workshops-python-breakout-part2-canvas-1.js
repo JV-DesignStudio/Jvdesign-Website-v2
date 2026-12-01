@@ -10,19 +10,30 @@ function wbWrap(presetup, blobSrc, afterBlob) {
    syntax runs in the canvas iframe)
    =================================================== */
 function pyToJs(code) {
-  return code
+  var pre = String(code)
+    .replace(/\bdef\s+(\w+)\s*\(([^)]*)\)\s*:/g, 'func $1($2):')
     .replace(/\bTrue\b/g, 'true')
     .replace(/\bFalse\b/g, 'false')
     .replace(/\bNone\b/g, 'null')
-    .replace(/\bprint\s*\(/g, 'console.log(')
-    .replace(/\belif\b/g, 'else if')
-    .replace(/\band\b/g, '&&')
-    .replace(/\bor\b/g, '||')
-    .replace(/\bnot\b/g, '!')
-    .replace(/\blen\s*\(/g, '(')
     .replace(/\.append\s*\(/g, '.push(')
+    .replace(/\blen\s*\(([^)]*)\)/g, '($1).length')
     .replace(/\brandom\.randint\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, '(Math.floor(Math.random()*($2-$1+1))+$1)')
-    .replace(/#.*$/gm, '');
+    .replace(/\bself\./g, 'this.')
+    .replace(/([A-Za-z0-9_."'\[\]]+)\s+if\s+([^,\n]+?)\s+else\s+([-A-Za-z0-9_."'\[\]]+)/g, '$2 ? $1 : $3');
+  pre = joinBrackets(pre);
+  var out = window.CWTranspileGDScript ? window.CWTranspileGDScript(pre) : pre;
+  return out.replace(/Math\.Math\./g, 'Math.');
+}
+function joinBrackets(s) {
+  var out = '', depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '[' || ch === '{' || ch === '(') depth++;
+    else if (ch === ']' || ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === '\n' && depth > 0) { out += ' '; continue; }
+    out += ch;
+  }
+  return out;
 }
 
 /* ===================================================
@@ -163,8 +174,8 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
         SETUP + PAD_VARS + BALL_VARS + BRICK_COLORS + BRICK_INIT +
         SCORE_VARS + STATE_VARS + POWERUP_VARS + KEYS +
         'function spawnPowerup(bx,by){var types=[{type:"wide",color:"#4ade80"},{type:"slow",color:"#60a5fa"},{type:"life",color:"#f472b6"},{type:"multi",color:"#fb923c"}];if(Math.random()<0.2){var t=types[Math.floor(Math.random()*4)];powerups.push({x:bx,y:by,type:t.type,color:t.color})}}' +
-        'function catchPowerup(p){if(p.type==="wide"){padW=padBase*2;wideTimer=300}else if(p.type==="slow"){slowTimer=180}else if(p.type==="life"){lives++}}',
-        'window.cwStep=function(){' + pyToJs(u) + '};',
+        'function catchPowerup(p){if(p.type==="wide"){padW=padBase*2;wideTimer=300}else if(p.type==="slow"){slowTimer=180}else if(p.type==="life"){lives++}window.__cwP=p;if(window.cwStep)window.cwStep();window.__cwP=null}',
+        'window.cwStep=function(){var p=window.__cwP;if(!p)return;' + pyToJs(u) + '};',
         'function loop(){' +
         'if(gameState==="play"){' +
         PAD_MOVE + BALL_MOVE + PAD_HIT +
@@ -188,11 +199,11 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
         SCORE_VARS + STATE_VARS + POWERUP_VARS + KEYS +
         'function spawnPowerup(bx,by){var types=[{type:"wide",color:"#4ade80"},{type:"slow",color:"#60a5fa"},{type:"life",color:"#f472b6"},{type:"multi",color:"#fb923c"}];if(Math.random()<0.2){var t=types[Math.floor(Math.random()*4)];powerups.push({x:bx,y:by,type:t.type,color:t.color})}}' +
         'function catchPowerup(p){if(p.type==="wide"){padW=padBase*2;wideTimer=300}else if(p.type==="slow"){slowTimer=180}else if(p.type==="life"){lives++}else if(p.type==="multi"){var ob=balls[0];if(ob){balls.push({x:ob.x,y:ob.y,vx:ob.vx+1,vy:ob.vy});balls.push({x:ob.x,y:ob.y,vx:ob.vx-1,vy:ob.vy})}}}',
-        'window.cwStep=function(){' + pyToJs(u) + '};',
+        'window.cwStep=function(){var b=window.__cwB;if(!b)return;' + pyToJs(u) + '};',
         'function loop(){' +
         'if(gameState==="play"){' +
         PAD_MOVE + BALL_MOVE + PAD_HIT +
-        'for(var i=0;i<balls.length;i++){var bl=balls[i];for(var j=0;j<bricks.length;j++){var b=bricks[j];if(b.alive&&bl.x+bs>b.x&&bl.x<b.x+b.w&&bl.y+bs>b.y&&bl.y<b.y+b.h){b.hp--;if(b.hp<=0){b.alive=false;score+=10;spawnPowerup(b.x+b.w/2,b.y)}bl.vy=-bl.vy;break}}}' +
+        'for(var i=0;i<balls.length;i++){var bl=balls[i];for(var j=0;j<bricks.length;j++){var b=bricks[j];if(b.alive&&bl.x+bs>b.x&&bl.x<b.x+b.w&&bl.y+bs>b.y&&bl.y<b.y+b.h){var _wa=b.alive;window.__cwB=b;if(window.cwStep)window.cwStep();window.__cwB=null;if(_wa&&!b.alive)spawnPowerup(b.x+b.w/2,b.y);bl.vy=-bl.vy;break}}}' +
         BALL_LOST + POWERUP_FALL +
         'for(var i=powerups.length-1;i>=0;i--){var p=powerups[i];if(p.y+8>=padY&&p.y-8<=padY+padH&&p.x>=padX&&p.x<=padX+padW){catchPowerup(p);powerups.splice(i,1)}}' +
         TIMER_TICK +
@@ -209,7 +220,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       return wbWrap(
         
         SETUP + PAD_VARS + BALL_VARS + BRICK_COLORS +
-        'var bricks=[];var levels=[[8,8,8,8,8],[7,8,7,8,7],[6,8,6,8,6]];var level=1;' +
+        'var bricks=[];var levels=[[8,8,8,8,8],[7,8,7,8,7],[6,8,6,8,6]];' +
         'function buildLevel(pattern){bricks=[];for(var r=0;r<pattern.length;r++)for(var c=0;c<pattern[r];c++){bricks.push({x:c*75+12,y:r*28+40,w:70,h:24,hp:(r<2?2:1),color:brickColors[r%5],alive:true})}}buildLevel(levels[0]);' +
         SCORE_VARS + STATE_VARS + POWERUP_VARS + KEYS +
         'function spawnPowerup(bx,by){var types=[{type:"wide",color:"#4ade80"},{type:"slow",color:"#60a5fa"},{type:"life",color:"#f472b6"},{type:"multi",color:"#fb923c"}];if(Math.random()<0.2){var t=types[Math.floor(Math.random()*4)];powerups.push({x:bx,y:by,type:t.type,color:t.color})}}' +
@@ -238,18 +249,18 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       return wbWrap(
         
         SETUP + PAD_VARS + BALL_VARS + BRICK_COLORS +
-        'var bricks=[];var levels=[[8,8,8,8,8],[7,8,7,8,7],[6,8,6,8,6]];var level=1;' +
+        'var bricks=[];var levels=[[8,8,8,8,8],[7,8,7,8,7],[6,8,6,8,6]];' +
         'function buildLevel(pattern){bricks=[];for(var r=0;r<pattern.length;r++)for(var c=0;c<pattern[r];c++){bricks.push({x:c*75+12,y:r*28+40,w:70,h:24,hp:(r<2?2:1),color:brickColors[r%5],alive:true})}}buildLevel(levels[0]);' +
         SCORE_VARS + STATE_VARS + POWERUP_VARS + SHAKE_VARS + PARTICLES + KEYS +
         'function spawnPowerup(bx,by){var types=[{type:"wide",color:"#4ade80"},{type:"slow",color:"#60a5fa"},{type:"life",color:"#f472b6"},{type:"multi",color:"#fb923c"}];if(Math.random()<0.2){var t=types[Math.floor(Math.random()*4)];powerups.push({x:bx,y:by,type:t.type,color:t.color})}}' +
         'function catchPowerup(p){if(p.type==="wide"){padW=padBase*2;wideTimer=300}else if(p.type==="slow"){slowTimer=180}else if(p.type==="life"){lives++}else if(p.type==="multi"){var ob=balls[0];if(ob){balls.push({x:ob.x,y:ob.y,vx:ob.vx+1,vy:ob.vy});balls.push({x:ob.x,y:ob.y,vx:ob.vx-1,vy:ob.vy})}}}' +
         'function spawnParticles(px,py,col){for(var i=0;i<6;i++){particles.push({x:px,y:py,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4,life:20,maxLife:20,color:col})}}' +
         'function checkNextLevel(){var alive=0;for(var i=0;i<bricks.length;i++)if(bricks[i].alive)alive++;if(alive===0){level++;var idx=(level-1)%levels.length;buildLevel(levels[idx]);balls=[{x:292,y:300,vx:3,vy:-3}];powerups=[];particles=[]}}',
-        'window.cwStep=function(){' + pyToJs(u) + '};',
+        'window.cwStep=function(){var p=window.__cwP;if(!p)return;var bx=p.x,by=p.y,bcolor=p.color;' + pyToJs(u) + '};',
         'function loop(){' +
         'if(gameState==="play"){' +
         PAD_MOVE + BALL_MOVE + PAD_HIT +
-        'for(var i=0;i<balls.length;i++){var bl=balls[i];for(var j=0;j<bricks.length;j++){var b=bricks[j];if(b.alive&&bl.x+bs>b.x&&bl.x<b.x+b.w&&bl.y+bs>b.y&&bl.y<b.y+b.h){b.hp--;if(b.hp<=0){b.alive=false;score+=10;spawnPowerup(b.x+b.w/2,b.y);spawnParticles(b.x+b.w/2,b.y+b.h/2,b.color);shakeFrames=5}bl.vy=-bl.vy;break}}}' +
+        'for(var i=0;i<balls.length;i++){var bl=balls[i];for(var j=0;j<bricks.length;j++){var b=bricks[j];if(b.alive&&bl.x+bs>b.x&&bl.x<b.x+b.w&&bl.y+bs>b.y&&bl.y<b.y+b.h){b.hp--;if(b.hp<=0){b.alive=false;score+=10;spawnPowerup(b.x+b.w/2,b.y);window.__cwP={x:b.x+b.w/2,y:b.y+b.h/2,color:b.color};if(window.cwStep)window.cwStep();window.__cwP=null}bl.vy=-bl.vy;break}}}' +
         BALL_LOST + POWERUP_FALL +
         'for(var i=powerups.length-1;i>=0;i--){var p=powerups[i];if(p.y+8>=padY&&p.y-8<=padY+padH&&p.x>=padX&&p.x<=padX+padW){catchPowerup(p);powerups.splice(i,1)}}' +
         TIMER_TICK + PARTICLE_UPDATE +
@@ -292,8 +303,8 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
         'Each power-up is a dict with x, y, type, and color pushed into the <code>powerups</code> list'
       ],
       challenge: '🐍 Write the power-up spawn logic that runs when a brick breaks:',
-      starter: '# Spawn a power-up 20% of the time\nif random.randint(1, 5) == ___:\n    ptype = "wide"\n    pcolor = "___"\n    powerups.append({"x": bx, "y": by, "type": ptype, "color": pcolor})',
-      solution: '# Spawn a power-up 20% of the time\nif random.randint(1, 5) == 1:\n    ptype = "wide"\n    pcolor = "#4ade80"\n    powerups.append({"x": bx, "y": by, "type": ptype, "color": pcolor})',
+      starter: '# Spawn a power-up 20% of the time\nif random.randint(1, 5) == ___:\n    ptype = "wide"\n    pcolor = "___"\n    powerups.append({"x": balls[0]["x"], "y": balls[0]["y"], "type": ptype, "color": pcolor})',
+      solution: '# Spawn a power-up 20% of the time\nif random.randint(1, 5) == 1:\n    ptype = "wide"\n    pcolor = "#4ade80"\n    powerups.append({"x": balls[0]["x"], "y": balls[0]["y"], "type": ptype, "color": pcolor})',
       checks: ['randint', 'powerups', 'append', 'wide'],
       height: 140,
       fills: {
