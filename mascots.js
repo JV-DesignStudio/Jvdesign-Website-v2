@@ -504,3 +504,66 @@ function renderCharacterQuotes(host){
   host.innerHTML='';
   q.lines.forEach(line=> host.appendChild(quoteCard(host.getAttribute('data-quote-character'), line)));
 }
+
+/* A2556: persisted companion picker on the Create hub. Reuses the existing
+   guide choice (jvds_guide) so the companion on workshop pages and the studio
+   picker stay in sync across reloads and pages. Additive: it only mounts on the
+   Create hero and never alters other pages. */
+function initCompanionPicker(){
+  if (document.getElementById('companionPicker')) return;
+  var hero = document.querySelector('.page-hero.ember-create-hero');
+  if (!hero || !hero.parentNode) return;
+  var crew = ['stardust','lumo','ember','pip','echo'];
+  var cur = getGuide() || 'stardust';
+  if (crew.indexOf(cur) === -1) cur = 'stardust';
+
+  var sec = document.createElement('section');
+  sec.className = 'companion-picker';
+  sec.id = 'companionPicker';
+  sec.setAttribute('aria-labelledby','companionPickerTitle');
+
+  var h = document.createElement('h2');
+  h.className = 'companion-picker__title';
+  h.id = 'companionPickerTitle';
+  h.textContent = 'Pick your companion';
+
+  var p = document.createElement('p');
+  p.className = 'companion-picker__hint';
+  p.textContent = 'They travel with you on workshop pages. You can change this any time.';
+
+  var row = document.createElement('div');
+  row.className = 'companion-options';
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label','Choose your companion');
+
+  crew.forEach(function(id){
+    var cfg = MASCOT_CFG[id];
+    if (!cfg) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'companion-option';
+    b.setAttribute('data-guide', id);
+    b.setAttribute('aria-pressed', id === cur ? 'true' : 'false');
+    var img = document.createElement('img');
+    img.src = cfg.img; img.alt = ''; img.width = 44; img.height = 44;
+    img.loading = 'lazy'; img.decoding = 'async';
+    var name = document.createElement('span');
+    name.className = 'companion-option__name';
+    name.textContent = cfg.name;
+    b.appendChild(img); b.appendChild(name);
+    b.addEventListener('click', function(){
+      setGuide(id);
+      Array.prototype.forEach.call(row.querySelectorAll('.companion-option'), function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+    });
+    row.appendChild(b);
+  });
+
+  sec.appendChild(h); sec.appendChild(p); sec.appendChild(row);
+  hero.parentNode.insertBefore(sec, hero.nextSibling);
+}
+(function(){
+  function start(){ try{ initCompanionPicker(); }catch(e){} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
