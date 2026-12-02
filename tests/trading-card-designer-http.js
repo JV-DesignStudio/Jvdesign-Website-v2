@@ -106,9 +106,11 @@ let failures = 0;
     const origURL = URL.createObjectURL;
     URL.createObjectURL = ()=>'blob:mock';
     window.exportDeck();
-    URL.createObjectURL = origURL;
-    document.createElement = origCreate;
-    return {filename};
+    return new Promise(resolve=>setTimeout(()=>{
+      URL.createObjectURL = origURL;
+      document.createElement = origCreate;
+      resolve({filename});
+    },200));
   });
   check('exportDeck downloads JSON file', deckExport.filename.endsWith('.json'), deckExport.filename);
 
@@ -142,6 +144,56 @@ let failures = 0;
     setTimeout(()=>{ document.createElement=origCreate; URL.createObjectURL=origURL; resolve({filename}); }, 3000);
   }));
   check('exportSheet downloads PNG file', sheetExport.filename.includes('sheet'), sheetExport.filename);
+
+  // Test exact-size print export with bleed
+  const printExport = await page.evaluate(()=>new Promise(resolve=>{
+    const origCreate = document.createElement.bind(document);
+    let filename = '';
+    document.createElement = function(tag){
+      const el = origCreate(tag);
+      if(tag === 'a') { el.click = ()=>{ filename = el.download; document.createElement=origCreate; URL.createObjectURL=origURL; resolve({filename}); }; }
+      return el;
+    };
+    const origURL = URL.createObjectURL;
+    URL.createObjectURL = ()=>'blob:mock';
+    window.exportPrint();
+    setTimeout(()=>{ document.createElement=origCreate; URL.createObjectURL=origURL; resolve({filename}); }, 3000);
+  }));
+  check('exportPrint downloads a card-size PNG', /mm/.test(printExport.filename), printExport.filename);
+
+  // Tabletop Studio deck file
+  const tabletop = await page.evaluate(()=>{
+    const origCreate = document.createElement.bind(document);
+    let filename = '';
+    document.createElement = function(tag){
+      const el = origCreate(tag);
+      if(tag === 'a') { el.click = ()=>{ filename = el.download; }; }
+      return el;
+    };
+    const origURL = URL.createObjectURL;
+    URL.createObjectURL = ()=>'blob:mock';
+    window.exportTabletop();
+    URL.createObjectURL = origURL;
+    document.createElement = origCreate;
+    return {filename};
+  });
+  check('exportTabletop downloads a deck file', /tabletop.*\.json$/.test(tabletop.filename), tabletop.filename);
+
+  // Rules sheet
+  const rulesExport = await page.evaluate(()=>new Promise(resolve=>{
+    const origCreate = document.createElement.bind(document);
+    let filename = '';
+    document.createElement = function(tag){
+      const el = origCreate(tag);
+      if(tag === 'a') { el.click = ()=>{ filename = el.download; document.createElement=origCreate; URL.createObjectURL=origURL; resolve({filename}); }; }
+      return el;
+    };
+    const origURL = URL.createObjectURL;
+    URL.createObjectURL = ()=>'blob:mock';
+    window.downloadRules();
+    setTimeout(()=>{ document.createElement=origCreate; URL.createObjectURL=origURL; resolve({filename}); }, 3000);
+  }));
+  check('downloadRules downloads a rules sheet', /rules/.test(rulesExport.filename), rulesExport.filename);
 
   // Mobile viewport
   await page.setViewport({width:390,height:844,isMobile:true});

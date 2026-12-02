@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-a8rFUVXhp9B+zzrif2r09w9YED4U/0A29DaT6Yoyz8U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-2qAhcqM6pQbWahC7ipeEb4AndBzi6LTm2sVOmdr+Uqo=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -220,6 +220,7 @@
   <button type="button" class="type-btn" id="artFitBtn" data-on="toggleArtFit" data-on-plain>Fit: Fill</button>
   <button type="button" class="type-btn" data-on="removeArtBackground" data-on-plain>Remove BG</button>
   <button type="button" class="type-btn" data-on="usePixelArt" data-on-plain>My pixel art</button>
+  <button type="button" class="type-btn" data-on="useCharacterArt" data-on-plain>My character</button>
  </div>
  <div class="sticker-row" id="stickerRow"></div>
  <div class="art-hint">Drag the card to move art. Scroll or pinch to zoom.</div>
@@ -335,10 +336,22 @@
  <option value="4">Print &middot; 1600&times;2240</option>
  </select>
  </div>
+ <label class="check-row"><input type="checkbox" id="transparentPng"> Transparent PNG (no card background)</label>
  <button class="exp-btn exp-png" data-on="exportPNG" data-on-plain>🎮 Download PNG</button>
  <button class="exp-btn exp-hd" data-on="exportHD" data-on-plain id="exportHDBtn">🖨️ Print HD (300 DPI)</button>
+ <div class="field"><label for="printSize">Print Card Size</label>
+ <select id="printSize">
+  <option value="poker" selected>Poker &middot; 63 &times; 88 mm</option>
+  <option value="mini">Mini &middot; 44 &times; 67 mm</option>
+  <option value="tarot">Tarot &middot; 70 &times; 120 mm</option>
+ </select>
+ </div>
+ <label class="check-row"><input type="checkbox" id="printBleed" checked> Add 3mm bleed + crop marks</label>
+ <button class="exp-btn exp-hd" data-on="exportPrint" data-on-plain>📐 Print exact card size</button>
  <button class="exp-btn exp-load" data-on="exportSheet" data-on-plain>🎴 Print Sheet • 9-Up</button>
+ <label class="check-row"><input type="checkbox" id="sheetBacks"> Mix card backs into the sheet</label>
  <button class="exp-btn exp-load" data-on="copyShareLink" data-on-plain>🎮 Copy Share Link</button>
+ <button class="exp-btn exp-load" data-on="showQR" data-on-plain>🔗 QR Code</button>
  </div>
 
  <div class="ctrl-section" data-cat="export">
@@ -348,9 +361,15 @@
  <button class="exp-btn exp-load" style="margin-bottom:0;" data-on="newCard" data-on-plain>✨ New</button>
  </div>
  <div id="libraryList"></div>
+ <div class="field-warn" id="storageWarn" hidden>Storage is full. Export your deck to keep your cards, or remove some saved cards.</div>
  <div class="lib-actions" style="margin-top:8px;margin-bottom:0;">
  <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.68rem;" data-on="exportDeck" data-on-plain>🎮 Export Deck</button>
  <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.68rem;" data-on="importDeck" data-on-plain>🎮 Import Deck</button>
+ </div>
+ <div class="lib-actions wrap" style="margin-top:8px;margin-bottom:0;">
+ <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="makeSet" data-on-plain>🎴 Make set of 9</button>
+ <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="exportTabletop" data-on-plain>🎲 To Tabletop Studio</button>
+ <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="downloadRules" data-on-plain>📜 Rules sheet</button>
  </div>
  </div>
  </div>
@@ -385,9 +404,22 @@
  </div>
 </div>
 
+<div id="qrModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+ <div class="modal" style="text-align:center;">
+  <h2 id="qrTitle">Scan this card</h2>
+  <p style="font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:12px;">Point a phone camera at the code to open this card on another device.</p>
+  <img id="qrImg" alt="QR code for this card" width="220" height="220" style="width:220px;height:220px;max-width:100%;image-rendering:pixelated;background:#fff;border:1px solid var(--border2);border-radius:10px;padding:6px;">
+  <div class="modal-btns">
+   <button class="m-ok" data-on="downloadQR" data-on-plain>Download QR</button>
+   <button class="m-cancel" data-on="closeQR" data-on-plain>Close</button>
+  </div>
+ </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="../hidpi-canvas.js"></script>
+<script src="../qrcode-generator.js"></script>
 <script>
 function id(x){return document.getElementById(x);}
 function clickArtUpload(){id('artInput').click();}
@@ -429,6 +461,7 @@ let customRarity={label:'Custom',color:'#f472b6',stars:3};
 let showHP=true,showType=true,showInfo=true,showFlavour=true,showFooter=true;
 let cardFrame='none',foilStyle='rainbow',cardBackText='',backPattern='dots';
 let artFit='fill';
+let transparentExport=false;
 let artImage=null;
 var stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}];
 let infoMode='stats';
@@ -741,6 +774,25 @@ function usePixelArt(){
   im.onerror=()=>toast('Could not load the pixel art');
   im.src=url;
 }
+function useCharacterArt(){
+  let url=null;
+  const keys=['jvds_character','jvds_char','jvds_sprite_player','jvds_quest_sprite'];
+  for(const k of keys){
+    try{
+      const raw=localStorage.getItem(k);if(!raw)continue;
+      if(raw.indexOf('data:image')===0){url=raw;break;}
+      const j=JSON.parse(raw);
+      if(j&&j.dataUrl){url=j.dataUrl;break;}
+      if(j&&j.image){url=j.image;break;}
+      if(j&&j.sprite&&j.sprite.dataUrl){url=j.sprite.dataUrl;break;}
+    }catch(e){}
+  }
+  if(!url)return toast('Make a character in Pixel Character Studio first');
+  const im=new Image();
+  im.onload=()=>{artImage=im;artDataUrl=url;render();toast('Character art added');};
+  im.onerror=()=>toast('Could not load the character art');
+  im.src=url;
+}
 
 const artZone=id('artUploadZone');artZone.addEventListener('dragover',e=>{e.preventDefault();artZone.style.borderColor='var(--accent)';});
 artZone.addEventListener('dragleave',()=>{artZone.style.borderColor='';});
@@ -842,15 +894,36 @@ if(window.HiDPI){
   HiDPI.scale(ctx);
 }
 
-// Drag and zoom the artwork directly on the preview.
+// Drag, two-finger pinch and wheel zoom the artwork directly on the preview.
 (function(){
-  let drag=null;
+  const pointers=new Map();
+  let drag=null,pinch=null;
+  function spread(){
+    const p=Array.from(pointers.values());
+    return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  }
   canvas.addEventListener('pointerdown',e=>{
     if(!artImage)return;
-    drag={x:e.clientX,y:e.clientY,ox:+id('artXOff').value,oy:+id('artY').value};
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    if(pointers.size===1){
+      drag={x:e.clientX,y:e.clientY,ox:+id('artXOff').value,oy:+id('artY').value};
+      pinch=null;
+    }else if(pointers.size===2){
+      pinch={d:Math.max(1,spread()),scale:Math.max(0.3,Math.min(2,+id('artScale').value))};
+      drag=null;
+    }
   });
   canvas.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>=2&&pinch){
+      const v=Math.max(0.3,Math.min(2,pinch.scale*(spread()/pinch.d)));
+      id('artScale').value=v.toFixed(2);
+      id('vArtScale').textContent=v.toFixed(2);
+      render();
+      return;
+    }
     if(!drag)return;
     const r=canvas.getBoundingClientRect();
     const dx=(e.clientX-drag.x)*(CW/Math.max(1,r.width));
@@ -861,7 +934,15 @@ if(window.HiDPI){
     id('vArtY').textContent=id('artY').value;
     render();
   });
-  const end=()=>{drag=null;};
+  function end(e){
+    pointers.delete(e.pointerId);
+    if(pointers.size<2)pinch=null;
+    if(pointers.size===0){drag=null;}
+    else if(pointers.size===1){
+      const p=Array.from(pointers.values())[0];
+      drag={x:p.x,y:p.y,ox:+id('artXOff').value,oy:+id('artY').value};
+    }
+  }
   canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
   canvas.addEventListener('wheel',e=>{
     if(!artImage)return;
@@ -893,19 +974,21 @@ function render(targetCtx){
   const artYOffset=+id('artY').value;
 
   // -- CARD BACKGROUND --
-  const bgGrad=c.createLinearGradient(0,0,CW,CH);
-  bgGrad.addColorStop(0,lighten(cardColor,20));
-  bgGrad.addColorStop(.5,cardColor);
-  bgGrad.addColorStop(1,darken(cardColor,20));
-  roundRect(c,4,4,CW-8,CH-8,corner-2,bgGrad);
+  if(!transparentExport){
+    const bgGrad=c.createLinearGradient(0,0,CW,CH);
+    bgGrad.addColorStop(0,lighten(cardColor,20));
+    bgGrad.addColorStop(.5,cardColor);
+    bgGrad.addColorStop(1,darken(cardColor,20));
+    roundRect(c,4,4,CW-8,CH-8,corner-2,bgGrad);
 
-  // Texture overlay
-  c.save();
-  c.globalAlpha=.06;
-  for(let y=0;y<CH;y+=4)for(let x=0;x<CW;x+=4){
-    if((x+y)%8===0){c.fillStyle='#fff';c.fillRect(x,y,1,1);}
+    // Texture overlay
+    c.save();
+    c.globalAlpha=.06;
+    for(let y=0;y<CH;y+=4)for(let x=0;x<CW;x+=4){
+      if((x+y)%8===0){c.fillStyle='#fff';c.fillRect(x,y,1,1);}
+    }
+    c.restore();
   }
-  c.restore();
 
   // -- BORDER --
   const borderGrad=c.createLinearGradient(0,0,CW,CH);
@@ -976,13 +1059,15 @@ function render(targetCtx){
   c.beginPath();roundRectPath(c,artX,artY,artW,artH,10);
   c.clip();
   // art bg gradient
-  const artBg=c.createLinearGradient(artX,artY,artX+artW,artY+artH);
-  artBg.addColorStop(0,darken(cardColor,10));artBg.addColorStop(1,lighten(cardColor,15));
-  c.fillStyle=artBg;c.fillRect(artX,artY,artW,artH);
-  // decorative circles
-  c.fillStyle='rgba(255,255,255,.04)';
-  c.beginPath();c.arc(artX+artW*.3,artY+artH*.5,artH*.7,0,Math.PI*2);c.fill();
-  c.beginPath();c.arc(artX+artW*.8,artY+artH*.2,artH*.4,0,Math.PI*2);c.fill();
+  if(!transparentExport){
+    const artBg=c.createLinearGradient(artX,artY,artX+artW,artY+artH);
+    artBg.addColorStop(0,darken(cardColor,10));artBg.addColorStop(1,lighten(cardColor,15));
+    c.fillStyle=artBg;c.fillRect(artX,artY,artW,artH);
+    // decorative circles
+    c.fillStyle='rgba(255,255,255,.04)';
+    c.beginPath();c.arc(artX+artW*.3,artY+artH*.5,artH*.7,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(artX+artW*.8,artY+artH*.2,artH*.4,0,Math.PI*2);c.fill();
+  }
 
   const artXOff=id('artXOff')?+id('artXOff').value:0;
   const artBr=id('artBright')?+id('artBright').value:100;
@@ -1317,6 +1402,23 @@ function applyCardData(d){
   render();
 }
 
+// -- INDEXEDDB (art offload) --
+const DB_NAME='jvds_trading_card_db', DB_STORE='art';
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error('no idb'));
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>{ try{ r.result.createObjectStore(DB_STORE); }catch(e){} };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+function idbPut(key,val){ return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,'readwrite'); tx.objectStore(DB_STORE).put(val,key); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); })); }
+function idbGet(key){ return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,'readonly'); const rq=tx.objectStore(DB_STORE).get(key); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); })); }
+function idbDel(key){ return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction(DB_STORE,'readwrite'); tx.objectStore(DB_STORE).delete(key); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); })).catch(()=>{}); }
+function showStorageWarn(msg){ const el=id('storageWarn'); if(el){ el.hidden=false; el.textContent=msg; } toast(msg); }
+function hideStorageWarn(){ const el=id('storageWarn'); if(el) el.hidden=true; }
+
 // -- AUTOSAVE --
 const AUTO_KEY='jvds_trading_card_autosave';
 let autoT=null,autosaveReady=false;
@@ -1324,7 +1426,13 @@ function scheduleAutosave(){
   if(!autosaveReady)return;
   clearTimeout(autoT);
   autoT=setTimeout(()=>{
-    try{localStorage.setItem(AUTO_KEY,JSON.stringify(collectCardData()));}catch(e){}
+    const data=collectCardData();
+    const art=data.art; data.art=null;
+    const store=art?idbPut('auto',art):idbDel('auto');
+    store.catch(()=>{ data.art=art; }).then(()=>{
+      try{ localStorage.setItem(AUTO_KEY,JSON.stringify(data)); hideStorageWarn(); }
+      catch(e){ showStorageWarn('Storage is full. Export your card or deck to keep it.'); }
+    });
   },500);
 }
 
@@ -1348,28 +1456,70 @@ function saveToLibrary(){
   const lib=getLibrary();
   const name=prompt('Card name:',id('cardName').value||'Card '+(lib.length+1));
   if(!name) return;
-  const entry={name:name.trim(),ts:Date.now(),thumb:null,data:collectCardData()};
-  entry.thumb=makeThumb();
-  lib.unshift(entry);
-  try{
-    setLibrary(lib);toast('🎮 Saved to library');
-  }catch(e){
-    // Storage full • retry without artwork/thumb
-    lib[0].data.art=null;lib[0].thumb=null;
-    try{setLibrary(lib);toast('Saved (without artwork • storage full)');}
-    catch(e2){toast('Storage full • export your deck as JSON');}
-  }
+  const data=collectCardData();
+  const art=data.art; data.art=null;
+  const ts=Date.now();
+  const entry={name:name.trim(),ts,thumb:makeThumb(),data,artKey:art?('lib_'+ts):null};
+  const persist=()=>{
+    lib.unshift(entry);
+    try{ setLibrary(lib); hideStorageWarn(); toast('Saved to library'); }
+    catch(e){
+      try{ entry.thumb=null; localStorage.setItem(LIB_KEY,JSON.stringify(lib)); renderLibrary(); showStorageWarn('Storage is full. Export your deck to keep your cards.'); }
+      catch(e2){ showStorageWarn('Storage is full. Export your deck to keep your cards.'); }
+    }
+  };
+  if(art){ idbPut(entry.artKey,art).then(persist).catch(()=>{ data.art=art; entry.artKey=null; persist(); }); }
+  else persist();
 }
 function loadFromLibrary(i){
   const e=getLibrary()[i];
   if(!e) return;
-  applyCardData(e.data);
-  toast('Loaded: '+e.name);
+  if(e.data.art||!e.artKey){ applyCardData(e.data); toast('Loaded: '+e.name); return; }
+  idbGet(e.artKey).then(art=>{
+    const d=Object.assign({},e.data);
+    if(art) d.art=art;
+    applyCardData(d); toast('Loaded: '+e.name);
+  }).catch(()=>{ applyCardData(e.data); toast('Loaded: '+e.name+' (artwork unavailable)'); });
 }
 function deleteFromLibrary(i){
   const e=getLibrary()[i];if(!e) return;
   if(!confirm(`Delete "${e.name}" from the library?`)) return;
-  const lib=getLibrary();lib.splice(i,1);setLibrary(lib);toast('Card deleted');
+  const lib=getLibrary();lib.splice(i,1);setLibrary(lib);
+  if(e.artKey) idbDel(e.artKey);
+  toast('Card deleted');
+}
+function storeCard(data,name,thumb){
+  const art=data.art; data.art=null;
+  const ts=Date.now()+Math.floor(Math.random()*1000);
+  const entry={name:String(name||'Card').slice(0,32),ts,thumb:thumb||null,data,artKey:art?('lib_'+ts):null};
+  const push=()=>{
+    const lib=getLibrary();lib.unshift(entry);
+    try{ setLibrary(lib); }
+    catch(e){ entry.thumb=null; try{ localStorage.setItem(LIB_KEY,JSON.stringify(lib)); renderLibrary(); }catch(e2){} return false; }
+    return true;
+  };
+  if(art) return idbPut(entry.artKey,art).then(push).catch(()=>{data.art=art;entry.artKey=null;return push();});
+  return Promise.resolve(push());
+}
+function makeSet(){
+  const base=collectCardData();
+  const thumb=makeThumb();
+  const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
+  const ladder=['common','uncommon','rare','epic','legendary','mythic','rare','epic','legendary'];
+  const jobs=[];
+  for(let i=0;i<9;i++){
+    const d=JSON.parse(JSON.stringify(base));
+    d.cardName=(String(base.cardName||'Card').replace(/\s+[IVX]+$/,'')+' '+roman[i]).slice(0,24);
+    d.cardRarity=ladder[i%ladder.length];
+    const mul=0.55+i*0.06;
+    d.stats=(base.stats||[]).map(s=>({name:s.name,val:Math.max(10,Math.min(99,Math.round((+s.val||50)*mul+Math.random()*15)))}));
+    if(base.abilities&&base.abilities.length){
+      d.abilities=[base.abilities[i%base.abilities.length]];
+    }
+    jobs.push(storeCard(d,d.cardName,thumb));
+  }
+  Promise.all(jobs).then(()=>{ renderLibrary(); toast('Made a set of 9 cards'); })
+    .catch(()=>{ renderLibrary(); toast('Set made, but some cards could not be saved'); });
 }
 function renderLibrary(){
   const el=id('libraryList');if(!el) return;
@@ -1470,15 +1620,39 @@ function expandShare(p){
     abilities:Array.isArray(p.mv)?p.mv.map(a=>({icon:a.i||'⚔️',name:a.n||'Move',dmg:+a.d||0,desc:a.x||''})):undefined,
     art:null};
 }
-function copyShareLink(){
+function buildShareUrl(){
   const packed=packShare(collectCardData());
   const b64=btoa(unescape(encodeURIComponent(JSON.stringify(packed)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  const url=location.origin+location.pathname+'#card='+b64;
-  history.replaceState(null,'','#card='+b64);
+  return location.origin+location.pathname+'#card='+b64;
+}
+function copyShareLink(){
+  const url=buildShareUrl();
+  history.replaceState(null,'',url.slice(url.indexOf('#')));
   const msg='Share link copied. Artwork stays on this device.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(()=>toast(msg)).catch(()=>prompt('Copy this link:',url));
   } else prompt('Copy this link:',url);
+}
+function showQR(){
+  const img=id('qrImg');
+  const url=buildShareUrl();
+  try{
+    const qr=qrcode(0,'M');
+    qr.addData(url);
+    qr.make();
+    img.src=qr.createDataURL(6,8);
+    img.alt='QR code for this card';
+  }catch(e){
+    img.removeAttribute('src');
+    img.alt='QR code could not be made';
+  }
+  const m=id('qrModal');if(m)m.classList.add('open');
+}
+function closeQR(){const m=id('qrModal');if(m)m.classList.remove('open');}
+function downloadQR(){
+  const img=id('qrImg');
+  if(!img||!img.src)return toast('QR code not ready');
+  const a=document.createElement('a');a.href=img.src;a.download='card_qr.png';a.click();
 }
 function decodeShareHash(){
   const m=location.hash.match(/#card=([A-Za-z0-9\-_]+)/);
@@ -1662,12 +1836,26 @@ function downloadCanvas(cv,name){
 }
 function exportPNG(){
   const s=Math.max(1,+id('pngScale').value||1);
-  downloadCanvas(renderScaled(s),`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${s>1?'_'+s+'x':''}.png`);
-  toast('PNG downloaded!');
+  const transparent=!!(id('transparentPng')&&id('transparentPng').checked);
+  transparentExport=transparent;
+  const cv=renderScaled(s);
+  transparentExport=false;
+  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${s>1?'_'+s+'x':''}.png`);
+  toast(transparent?'Transparent PNG downloaded!':'PNG downloaded!');
+}
+function renderBackScaled(scale){
+  const oc=document.createElement('canvas');
+  oc.width=CW*scale;oc.height=CH*scale;
+  const octx=oc.getContext('2d');
+  octx.setTransform(scale,0,0,scale,0,0);
+  renderBack(octx);
+  return oc;
 }
 function exportSheet(){
   // A4 @96dpi, 3×3 grid with cut guides
-  const card=renderScaled(2);
+  const front=renderScaled(2);
+  const mix=!!(id('sheetBacks')&&id('sheetBacks').checked);
+  const back=mix?renderBackScaled(2):null;
   const sheet=document.createElement('canvas');
   sheet.width=794;sheet.height=1123;
   const sc=sheet.getContext('2d');
@@ -1675,7 +1863,8 @@ function exportSheet(){
   const m=20,g=10,cw=Math.floor((sheet.width-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
   for(let r=0;r<3;r++)for(let col=0;col<3;col++){
     const x=m+col*(cw+g),y=m+r*(chh+g);
-    sc.drawImage(card,x,y,cw,chh);
+    const img=(mix&&((r*3+col)%2===1))?back:front;
+    sc.drawImage(img,x,y,cw,chh);
     sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=1;
     sc.strokeRect(x+.5,y+.5,cw-1,chh-1);
   }
@@ -1683,14 +1872,113 @@ function exportSheet(){
   toast('Print sheet downloaded!');
 }
 
+const PRINT_SIZES={poker:[63,88],mini:[44,67],tarot:[70,120]};
+function exportPrint(){
+  const size=PRINT_SIZES[(id('printSize')&&id('printSize').value)||'poker']||PRINT_SIZES.poker;
+  const bleed=id('printBleed')&&id('printBleed').checked?3:0;
+  const mm=v=>Math.round(v*300/25.4);
+  const trimW=mm(size[0]),trimH=mm(size[1]),b=mm(bleed);
+  const W=trimW+b*2,H=trimH+b*2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cx=cv.getContext('2d');
+  cx.fillStyle=cardColor;cx.fillRect(0,0,W,H);
+  const card=renderScaled(3);
+  const scale=Math.max(W/card.width,H/card.height);
+  const dw=card.width*scale,dh=card.height*scale;
+  cx.drawImage(card,(W-dw)/2,(H-dh)/2,dw,dh);
+  if(b>0){
+    cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=2;
+    const x0=b,y0=b,x1=W-b,y1=H-b,len=mm(4),gap=mm(1.5);
+    [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy])=>{
+      cx.beginPath();cx.moveTo(x+gap*sx,y);cx.lineTo(x+(gap+len)*sx,y);cx.stroke();
+      cx.beginPath();cx.moveTo(x,y+gap*sy);cx.lineTo(x,y+(gap+len)*sy);cx.stroke();
+    });
+  }
+  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}_${size[0]}x${size[1]}mm${bleed?'_bleed':''}.png`);
+  toast('Print-size PNG downloaded!');
+}
+
 // -- DECK IMPORT / EXPORT --
 function exportDeck(){
-  const payload={app:'jvdesign-trading-cards',version:2,exported:new Date().toISOString(),
-    cards:getLibrary().map(e=>({name:e.name,data:e.data}))};
+  const lib=getLibrary();
+  Promise.all(lib.map(e=>{
+    if(e.artKey&&(!e.data||!e.data.art)){
+      return idbGet(e.artKey).then(art=>{const d=Object.assign({},e.data);if(art)d.art=art;return {name:e.name,data:d};}).catch(()=>({name:e.name,data:e.data}));
+    }
+    return Promise.resolve({name:e.name,data:e.data});
+  })).then(cards=>{
+    const payload={app:'jvdesign-trading-cards',version:2,exported:new Date().toISOString(),cards};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='trading_card_deck.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    toast('Deck exported!');
+  });
+}
+function buildTabletopDeck(){
+  const lib=getLibrary();
+  let cards=(lib.length?lib.map(e=>({name:e.name,data:e.data||{}})):[{name:id('cardName').value||'Card',data:collectCardData()}]).slice(0,20);
+  const custom=cards.map((c,i)=>{
+    const d=c.data||{};
+    const move=(d.abilities&&d.abilities[0])||null;
+    const text=(move?(move.name+(move.desc?' - '+move.desc:'')):(d.cardFlavour||'')).slice(0,60);
+    return {
+      id:'card-'+i,
+      name:String(c.name||d.cardName||'Card').slice(0,24),
+      text:text,
+      icon:String(d.artEmoji||'🎴').slice(0,4),
+      color:(d.customRarity&&/^#[0-9a-f]{3,8}$/i.test(d.customRarity.color))?d.customRarity.color:'#BC4749'
+    };
+  });
+  return {
+    app:'jvdesign-trading-cards',version:2,
+    name:String((id('cardBackText')&&id('cardBackText').value)||'Trading card deck').slice(0,40),
+    cols:12,rows:9,shape:'square',
+    tiles:new Array(108).fill('grass'),
+    customCards:custom,
+    deck:custom.map(c=>({c:c.id})),
+    rules:'Each player starts with 20 HP. Draw a card, play one move, then pass. Subtract damage from HP. First to 0 HP loses.'
+  };
+}
+function exportTabletop(){
+  const payload=buildTabletopDeck();
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='trading_card_deck.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  toast('Deck exported!');
+  a.download='trading_cards_tabletop.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('Tabletop deck file downloaded');
+}
+function wrapDraw(c,text,x,y,maxW,lh){
+  const words=String(text).split(/\s+/);let line='';
+  words.forEach(w=>{
+    const t=line?line+' '+w:w;
+    if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w;}
+    else line=t;
+  });
+  if(line){c.fillText(line,x,y);y+=lh;}
+  return y;
+}
+function downloadRules(){
+  const W=800,H=1000;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  c.fillStyle='#14101f';c.fillRect(0,0,W,H);
+  c.strokeStyle='#f59e0b';c.lineWidth=6;c.strokeRect(20,20,W-40,H-40);
+  c.fillStyle='#f59e0b';c.font='bold 46px Fredoka, cursive';c.textAlign='center';c.fillText('How to play',W/2,105);
+  const set=(id('cardBackText')&&id('cardBackText').value)||(id('cardSeries')&&id('cardSeries').value)||'Trading Cards';
+  c.fillStyle='#fff';c.font='24px Inter, sans-serif';c.fillText(set,W/2,150);
+  c.textAlign='left';c.font='20px Inter, sans-serif';c.fillStyle='#e8ddd0';
+  const rules=[
+    'Set up: each player starts with 20 HP. Shuffle your decks and draw 3 cards.',
+    'On your turn: draw a card, play one card, then use one move from it.',
+    'Moves: subtract the move damage from your opponent. If a card has no damage, describe what it does and agree on the effect.',
+    'Rarity: common cards are simple. Epic, legendary and mythic cards can have stronger moves.',
+    'Winning: the first player to drop their opponent to 0 HP wins. If both reach 0, the highest Speed stat wins.',
+    'Make it yours: invent new types, rarities and moves. The best games are the ones you change.'
+  ];
+  let y=220;
+  rules.forEach(r=>{ y=wrapDraw(c,r,80,y,W-160,30)+32; if(y>H-90) return; });
+  c.textAlign='center';c.fillStyle='#8b93a0';c.font='16px Inter, sans-serif';c.fillText('Made with JVDesignStudio',W/2,H-60);
+  downloadCanvas(cv,'card_rules.png');
+  toast('Rules sheet downloaded');
 }
 function importDeck(){
   const inp=document.createElement('input');
@@ -1703,13 +1991,19 @@ function importDeck(){
         const j=JSON.parse(rd.result);
         const cards=Array.isArray(j)?j:(j.cards||(j.cardName!==undefined?[j]:[]));
         if(!cards.length) return toast('No cards found in file');
-        const lib=getLibrary();
-        cards.forEach(cd=>{
-          const d=cd.data||cd;
-          lib.unshift({name:cd.name||d.cardName||'Imported card',ts:Date.now(),thumb:null,data:d});
+        const pending=cards.map((cd,i)=>{
+          const d=Object.assign({},cd.data||cd);
+          const art=d.art;d.art=null;
+          const ts=Date.now()+i;
+          const entry={name:cd.name||d.cardName||'Imported card',ts,thumb:null,data:d,artKey:art?('lib_'+ts):null};
+          return art?idbPut(entry.artKey,art).then(()=>entry).catch(()=>{d.art=art;entry.artKey=null;return entry;}):Promise.resolve(entry);
         });
-        setLibrary(lib);
-        toast(`Imported ${cards.length} card${cards.length>1?'s':''}!`);
+        Promise.all(pending).then(entries=>{
+          const lib=getLibrary();
+          entries.forEach(e=>lib.unshift(e));
+          try{ setLibrary(lib); hideStorageWarn(); toast(`Imported ${cards.length} card${cards.length>1?'s':''}!`); }
+          catch(e){ showStorageWarn('Storage is full. Export your deck to keep your cards.'); }
+        });
       }catch{toast('Invalid deck file');}
     };
     rd.readAsText(f);
@@ -1733,7 +2027,10 @@ if(sharedCard){
 } else {
   try{
     const auto=JSON.parse(localStorage.getItem(AUTO_KEY));
-    if(auto) applyCardData(auto);
+    if(auto){
+      if(auto.art){ applyCardData(auto); }
+      else { idbGet('auto').then(art=>{ if(art)auto.art=art; applyCardData(auto); }).catch(()=>applyCardData(auto)); }
+    }
   }catch{}
 }
 render();
@@ -1743,10 +2040,12 @@ maybeShowTradingWelcome();
 // overlay click + Esc + ? to reopen
 const _twm=id('tradingWelcomeModal');
 if(_twm) _twm.addEventListener('click',e=>{ if(e.target===_twm) closeTradingWelcome(); });
+const _qrm=id('qrModal');
+if(_qrm) _qrm.addEventListener('click',e=>{ if(e.target===_qrm) closeQR(); });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();cardUndo();return;}
   if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();cardRedo();return;}
-  if(e.key==='Escape'){ const o=document.querySelector('.modal-overlay.open'); if(o && o.id==='tradingWelcomeModal'){ closeTradingWelcome(); e.preventDefault(); } }
+  if(e.key==='Escape'){ const o=document.querySelector('.modal-overlay.open'); if(o){ if(o.id==='tradingWelcomeModal')closeTradingWelcome(); else if(o.id==='qrModal')closeQR(); e.preventDefault(); } }
   else if(e.key==='?' && !e.ctrlKey && !e.metaKey){
     const tag=(e.target.tagName||'').toLowerCase();
     if(tag==='input'||tag==='textarea'||tag==='select') return;
