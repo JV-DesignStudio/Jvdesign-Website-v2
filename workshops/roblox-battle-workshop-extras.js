@@ -4,34 +4,34 @@
   var INSIGHTS = {
     1: {
       why: 'The arena is a symmetrical flat Part with identical spawn pads for each team. Symmetry is critical for fairness  -  if one side has height advantage, the team that spawns there will almost always win. Using <strong>SpawnLocation.TeamColor</strong> ensures each team spawns on its correct side.',
-      mistake: 'Making the arena too large. In a Roblox battle game, players who can't see enemies feel bored, not tense. Keep the arena at most 100×100 studs  -  close enough that players encounter each other within 10 seconds of spawning.'
+      mistake: 'Making the arena too large. In a Roblox battle game, players who can\u0027t see enemies feel bored, not tense. Keep the arena at most 100×100 studs  -  close enough that players encounter each other within 10 seconds of spawning.'
     },
     2: {
       why: 'Kill leaderboard uses <code>player.leaderstats.Kills</code> (IntValue) and <code>player.leaderstats.Deaths</code> (IntValue) created in a ServerScript on <code>PlayerAdded</code>. The Roblox engine automatically shows leaderstats in the built-in scoreboard. Sorting by Kills gives a natural kill-feed ranking.',
-      mistake: 'Using a custom SurfaceGui scoreboard and skipping leaderstats. The custom scoreboard is extra work and doesn't appear in the standard leaderboard. Use the built-in leaderstats system first  -  it is free, automatic and familiar to Roblox players.'
+      mistake: 'Using a custom SurfaceGui scoreboard and skipping leaderstats. The custom scoreboard is extra work and doesn\u0027t appear in the standard leaderboard. Use the built-in leaderstats system first  -  it is free, automatic and familiar to Roblox players.'
     },
     3: {
       why: 'Giving players a sword uses <strong>StarterPack</strong> (a folder in Explorer). Any Tool placed in StarterPack is automatically given to every player on spawn. The standard Roblox Sword model (Classic Sword from the Toolbox) is well-balanced and includes handle animations.',
-      mistake: 'Putting the sword Tool directly in Workspace. Players who die don't get the sword back on respawn because StarterPack is not in the loop. Only Tools in StarterPack (or cloned into the player's Backpack from a Script on PlayerAdded) are restored on respawn.'
+      mistake: 'Putting the sword Tool directly in Workspace. Players who die don\u0027t get the sword back on respawn because StarterPack is not in the loop. Only Tools in StarterPack (or cloned into the player\u0027s Backpack from a Script on PlayerAdded) are restored on respawn.'
     },
     4: {
       why: 'Track kills by listening to <code>Humanoid.Died</code> on each character. When it fires, check the last attacker stored in a <code>player.leaderstats</code> value and increment their Kills. Increment Deaths on the dying player. Store the last attacker reference in a dictionary keyed by player name, updated on every sword hit.',
-      mistake: 'Only incrementing kills when health reaches 0. By the time Humanoid.Died fires, the last hit's attacker reference may already be cleared. Store the attacker on every damage event (the sword's Handle.Touched Script), not only on death.'
+      mistake: 'Only incrementing kills when health reaches 0. By the time Humanoid.Died fires, the last hit\u0027s attacker reference may already be cleared. Store the attacker on every damage event (the sword\u0027s Handle.Touched Script), not only on death.'
     },
     5: {
       why: 'Auto respawn uses a <strong>Script</strong> that listens to <code>character.Humanoid.Died</code>, waits 3 seconds (<code>task.wait(3)</code>), then calls <code>player:LoadCharacter()</code> to spawn a fresh character. Setting <code>Players.RespawnTime = 0</code> in the Players service and using a custom respawn script gives you full control over respawn timing.',
-      mistake: 'Using <code>Players.RespawnTime = 3</code> in Properties and relying on the default respawn. The default respawn teleports the player to a random SpawnLocation  -  which may be the enemy's spawn. A custom respawn script can ensure the player always returns to their team's SpawnLocation.'
+      mistake: 'Using <code>Players.RespawnTime = 3</code> in Properties and relying on the default respawn. The default respawn teleports the player to a random SpawnLocation  -  which may be the enemy\u0027s spawn. A custom respawn script can ensure the player always returns to their team\u0027s SpawnLocation.'
     },
     6: {
-      why: 'The weapon shop is a <strong>Part</strong> with a ProximityPrompt. When triggered, a client-side ScreenGui opens showing available upgrades (sword → spear → axe). The buy button fires a <code>RemoteEvent</code> to the server, which validates the purchase (enough coins), deducts coins and clones the new weapon into the player's Backpack (removing the old one first).',
+      why: 'The weapon shop is a <strong>Part</strong> with a ProximityPrompt. When triggered, a client-side ScreenGui opens showing available upgrades (sword → spear → axe). The buy button fires a <code>RemoteEvent</code> to the server, which validates the purchase (enough coins), deducts coins and clones the new weapon into the player\u0027s Backpack (removing the old one first).',
       mistake: 'Swapping weapons directly in a LocalScript. LocalScript changes to the Backpack are replicated but can be overridden by the server. All Backpack modifications should go through a RemoteEvent → ServerScript to ensure they are authoritative and anti-cheat safe.'
     },
     7: {
-      why: 'Health bar GUI uses a <strong>Frame</strong> with a nested Frame whose <code>Size.X.Scale</code> equals <code>Humanoid.Health / Humanoid.MaxHealth</code>. A <strong>LocalScript</strong> listens to <code>Humanoid.HealthChanged</code> and tweens the inner Frame's width for smooth animation. Colour the inner Frame red when health is below 25%.',
-      mistake: 'Using a TextLabel to show health as text ('100/100') instead of a visual bar. Text numbers require reading; a visual bar is processed instantly. Use both  -  a bar for immediate feedback and a number for precision.'
+      why: 'Health bar GUI uses a <strong>Frame</strong> with a nested Frame whose <code>Size.X.Scale</code> equals <code>Humanoid.Health / Humanoid.MaxHealth</code>. A <strong>LocalScript</strong> listens to <code>Humanoid.HealthChanged</code> and tweens the inner Frame\u0027s width for smooth animation. Colour the inner Frame red when health is below 25%.',
+      mistake: 'Using a TextLabel to show health as text (\u0027100/100\u0027) instead of a visual bar. Text numbers require reading; a visual bar is processed instantly. Use both  -  a bar for immediate feedback and a number for precision.'
     },
     8: {
-      why: 'Kill announcements use a <strong>RemoteEvent</strong> fired to all clients (<code>RemoteEvent:FireAllClients(killer, victim)</code>). A LocalScript appends a line to a TextLabel in a ScreenGui with 'KillerName eliminated VictimName'. Lines older than 5 seconds are removed by a cleanup loop. Using a ScrollingFrame keeps the feed from overflowing.',
+      why: 'Kill announcements use a <strong>RemoteEvent</strong> fired to all clients (<code>RemoteEvent:FireAllClients(killer, victim)</code>). A LocalScript appends a line to a TextLabel in a ScreenGui with \u0027KillerName eliminated VictimName\u0027. Lines older than 5 seconds are removed by a cleanup loop. Using a ScrollingFrame keeps the feed from overflowing.',
       mistake: 'Sending kill announcements as chat messages. The Roblox chat is global and persistent  -  mixing kill events with player chat creates noise. Use a dedicated on-screen feed that auto-clears so it stays legible during intense fights.'
     },
     9: {

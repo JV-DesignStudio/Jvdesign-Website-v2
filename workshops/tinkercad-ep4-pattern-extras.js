@@ -7,15 +7,15 @@
       mistake: 'Opening TinkerCAD and experimenting before having a plan. Freeform exploration works for art projects but not for precision design. For a patterned object that must print well, knowing your shapes and dimensions ahead of time produces better results in less time.'
     },
     2: {
-      why: 'A custom outline shape is built from TinkerCAD's <strong>Box</strong> and <strong>Cylinder</strong> shapes combined. For a rounded rectangle: start with a Box, then place a Cylinder at each corner (same height, with radius = rounding amount) and Group all shapes. The result is a smooth-cornered outline with precise dimensions.',
+      why: 'A custom outline shape is built from TinkerCAD\u0027s <strong>Box</strong> and <strong>Cylinder</strong> shapes combined. For a rounded rectangle: start with a Box, then place a Cylinder at each corner (same height, with radius = rounding amount) and Group all shapes. The result is a smooth-cornered outline with precise dimensions.',
       mistake: 'Trying to draw a custom shape with the <strong>Scribble</strong> tool. Scribble creates freehand SVG-like paths that are hard to control precisely and often create non-watertight meshes. Use primitive shapes (Box + Cylinder) combined via Boolean union for clean, printable outlines.'
     },
     3: {
-      why: 'TinkerCAD's <strong>Ruler</strong> tool (press R) snaps your cursor to exact millimetre grid positions. Enabling it shows coordinates as you drag, making it easy to place shapes at precise offsets from each other. For a repeating pattern, the Ruler is essential for consistent spacing.',
+      why: 'TinkerCAD\u0027s <strong>Ruler</strong> tool (press R) snaps your cursor to exact millimetre grid positions. Enabling it shows coordinates as you drag, making it easy to place shapes at precise offsets from each other. For a repeating pattern, the Ruler is essential for consistent spacing.',
       mistake: 'Moving shapes by dragging without the Ruler. Free-drag placement looks approximate in the editor but becomes obviously uneven when printed. For any repeating pattern, type exact coordinate values or use the Ruler to snap to defined positions.'
     },
     4: {
-      why: 'Bubbles in a pattern follow a grid. Place one bubble, duplicate it, move it one pitch to the right, duplicate again, etc. After completing row 1, group the row and duplicate the group downward. This group-and-duplicate workflow is TinkerCAD's most powerful repetition technique.',
+      why: 'Bubbles in a pattern follow a grid. Place one bubble, duplicate it, move it one pitch to the right, duplicate again, etc. After completing row 1, group the row and duplicate the group downward. This group-and-duplicate workflow is TinkerCAD\u0027s most powerful repetition technique.',
       mistake: 'Placing each bubble manually without duplicating from a master. 20 bubbles placed one-by-one with manually typed coordinates takes 20× longer than duplicating a row group 5 times. Use the duplicate-and-drag pattern religiously.'
     },
     5: {
@@ -31,15 +31,15 @@
       mistake: 'Adding decorative detail to the bottom face. The bottom face is the first layer printed  -  it is pressed against the bed and often has the highest surface quality. Decorative detail on the bottom face can get crushed by the first-layer squish. Put decoration on the top face.'
     },
     8: {
-      why: 'TinkerCAD's colour selector changes the preview colour only. For a physical colour-themed object, design for one filament colour and use post-print painting, or use a slicer colour-change plugin at a specific layer height for a two-tone effect. Decide whether colour is in the design or in the printing process.',
+      why: 'TinkerCAD\u0027s colour selector changes the preview colour only. For a physical colour-themed object, design for one filament colour and use post-print painting, or use a slicer colour-change plugin at a specific layer height for a two-tone effect. Decide whether colour is in the design or in the printing process.',
       mistake: 'Designing separate parts for each colour and expecting the slicer to colour-match them. Without a multi-material printer, the slicer prints everything in the loaded filament. Plan for one-filament printing unless your printer has multi-material capability.'
     },
     9: {
-      why: 'Wall thickness minimum is 1.2 mm for structural walls (3 × 0.4 mm nozzle width) and 0.8 mm for decorative detail. Overhangs beyond 45° need supports, which add print time and leave marks. TinkerCAD's <strong>Top View</strong> and <strong>Side View</strong> help identify walls that might be too thin or overhangs that might need supports.',
+      why: 'Wall thickness minimum is 1.2 mm for structural walls (3 × 0.4 mm nozzle width) and 0.8 mm for decorative detail. Overhangs beyond 45° need supports, which add print time and leave marks. TinkerCAD\u0027s <strong>Top View</strong> and <strong>Side View</strong> help identify walls that might be too thin or overhangs that might need supports.',
       mistake: 'Ignoring wall thickness until after exporting. Thin walls that look fine in TinkerCAD (which renders everything solid) become holes in the actual print. Check wall thickness before exporting and add material anywhere that falls below 1.2 mm.'
     },
     10: {
-      why: 'TinkerCAD designs can be shared via a public link  -  no account needed to view. Click the design name, choose 'Share', and copy the view link. Recipients can inspect the 3D model in their browser. For collaboration, 'Copy and Tinker' lets others edit their own copy of your design.',
+      why: 'TinkerCAD designs can be shared via a public link  -  no account needed to view. Click the design name, choose \u0027Share\u0027, and copy the view link. Recipients can inspect the 3D model in their browser. For collaboration, \u0027Copy and Tinker\u0027 lets others edit their own copy of your design.',
       mistake: 'Sharing the TinkerCAD edit link (the full URL in your browser bar). The edit link gives full editing access to your design  -  anyone with it can modify your work. Always share via the official Share dialog which generates a read-only view link.'
     },
   };

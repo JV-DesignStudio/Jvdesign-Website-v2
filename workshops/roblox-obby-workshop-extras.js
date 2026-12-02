@@ -15,19 +15,19 @@
       mistake: 'Making the first section too hard. Players who fail in the first 30 seconds quit. The opening 3 - 5 platforms should be impossible to miss  -  save the challenge for section 2 onwards.'
     },
     4: {
-      why: 'A kill brick is just a Part with a <strong>Script</strong> that fires on <code>Touched</code>. When a character touches it, the script calls <code>character:FindFirstChild('Humanoid').Health = 0</code>. Setting the Part's <strong>Material</strong> to Neon and colour to orange or red signals danger visually before the player even reads a label.',
+      why: 'A kill brick is just a Part with a <strong>Script</strong> that fires on <code>Touched</code>. When a character touches it, the script calls <code>character:FindFirstChild(\u0027Humanoid\u0027).Health = 0</code>. Setting the Part\u0027s <strong>Material</strong> to Neon and colour to orange or red signals danger visually before the player even reads a label.',
       mistake: 'Forgetting to check that the touched object is actually a player character. The <code>Touched</code> event fires for ANY Part that touches the brick  -  including other bricks when they fall. Always check for <code>Humanoid</code> before dealing damage.'
     },
     5: {
-      why: 'Moving platforms use a <strong>Script</strong> with a <code>while true do</code> loop that tweens the Part's CFrame back and forth using <code>TweenService:Create</code>. Setting <code>Part.Anchored = true</code> and moving by CFrame (not physics) keeps the motion perfectly predictable. Players can then time their jumps consistently.',
+      why: 'Moving platforms use a <strong>Script</strong> with a <code>while true do</code> loop that tweens the Part\u0027s CFrame back and forth using <code>TweenService:Create</code>. Setting <code>Part.Anchored = true</code> and moving by CFrame (not physics) keeps the motion perfectly predictable. Players can then time their jumps consistently.',
       mistake: 'Moving the platform with BodyPosition or a physics constraint instead of CFrame tween. Physics-based movement jiggles and drifts over time. For predictable timing that learners can practice, always tween the CFrame directly on an Anchored Part.'
     },
     6: {
       why: 'A jump pad launches the player by setting <code>Humanoid.JumpPower</code> temporarily, or by directly adding an upward impulse to the <strong>HumanoidRootPart</strong> via <code>:ApplyImpulse</code>. Using a <code>Touched</code> event with a <code>debounce</code> (a boolean that blocks re-firing for 1 second) prevents the pad from firing multiple times in one jump.',
-      mistake: 'Applying the jump force from a LocalScript. The force runs only on the jumping player's client  -  if you later add anti-cheat or remote mechanics, server-side forces are more robust. Use a Script in the Part and apply the impulse server-side.'
+      mistake: 'Applying the jump force from a LocalScript. The force runs only on the jumping player\u0027s client  -  if you later add anti-cheat or remote mechanics, server-side forces are more robust. Use a Script in the Part and apply the impulse server-side.'
     },
     7: {
-      why: 'The finish checkpoint uses a <strong>Script</strong> with <code>Touched</code> that fires a <code>RemoteEvent</code> to the client, triggering a win screen GUI. Using Roblox's built-in <strong>Checkpoint</strong> (a SpawnLocation set to <code>Neutral</code>) lets players respawn at the finish area instead of the start if they quit and rejoin.',
+      why: 'The finish checkpoint uses a <strong>Script</strong> with <code>Touched</code> that fires a <code>RemoteEvent</code> to the client, triggering a win screen GUI. Using Roblox\u0027s built-in <strong>Checkpoint</strong> (a SpawnLocation set to <code>Neutral</code>) lets players respawn at the finish area instead of the start if they quit and rejoin.',
       mistake: 'Using a plain ProximityPrompt for the finish instead of a Touched event. ProximityPrompts require the player to press a key  -  if they just run through, nothing happens. Touched fires automatically, which is the right feel for an obby finish line.'
     },
     8: {

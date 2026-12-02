@@ -3,8 +3,8 @@
   'use strict';
   var INSIGHTS = {
     1: {
-      why: 'Starting a new design in TinkerCAD gives you a fresh workplane. Using a descriptive name ('Pop-It Sensory Toy') rather than the default 'Design 1' means you can find it in your projects list later. TinkerCAD auto-saves every change  -  you never need to press Save manually.',
-      mistake: 'Naming the design only at the end. TinkerCAD auto-saves with the current name  -  if the browser crashes while it's called 'Design 1', you'll struggle to identify it among other unnamed projects.'
+      why: 'Starting a new design in TinkerCAD gives you a fresh workplane. Using a descriptive name (\u0027Pop-It Sensory Toy\u0027) rather than the default \u0027Design 1\u0027 means you can find it in your projects list later. TinkerCAD auto-saves every change  -  you never need to press Save manually.',
+      mistake: 'Naming the design only at the end. TinkerCAD auto-saves with the current name  -  if the browser crashes while it\u0027s called \u0027Design 1\u0027, you\u0027ll struggle to identify it among other unnamed projects.'
     },
     2: {
       why: 'The base plate is a flat <strong>Box</strong> shape. For a 4×3 bubble grid with 12 mm bubbles and 2 mm gaps, the base should be approximately 60 mm × 46 mm × 2 mm. Getting the base size right now prevents needing to rescale later when the bubbles are aligned.',
@@ -27,11 +27,11 @@
       mistake: 'Changing bubbles to holes before positioning them. Once a shape is set to Hole, it becomes slightly transparent and harder to see. Keep bubbles as solid shapes, position them all, then switch them all to Hole in one selection before grouping.'
     },
     7: {
-      why: 'Use TinkerCAD's <strong>Align</strong> tool (top toolbar) to snap all bubble holes to the exact vertical centre of the base plate (Align → Y axis → middle). Without alignment, some bubbles may protrude above the base or not go deep enough  -  both cause print failures.',
+      why: 'Use TinkerCAD\u0027s <strong>Align</strong> tool (top toolbar) to snap all bubble holes to the exact vertical centre of the base plate (Align → Y axis → middle). Without alignment, some bubbles may protrude above the base or not go deep enough  -  both cause print failures.',
       mistake: 'Grouping before aligning. Once grouped, the align tool treats the whole group as one object. Align individual components first, then group.'
     },
     8: {
-      why: 'Grouping with Ctrl+G (all selected: base + all bubble holes) cuts the holes. The result is a base plate with dome-shaped impressions on top. Run TinkerCAD's <strong>View from Top</strong> check to confirm all holes are circular and evenly spaced before exporting.',
+      why: 'Grouping with Ctrl+G (all selected: base + all bubble holes) cuts the holes. The result is a base plate with dome-shaped impressions on top. Run TinkerCAD\u0027s <strong>View from Top</strong> check to confirm all holes are circular and evenly spaced before exporting.',
       mistake: 'Only grouping some shapes. If you accidentally miss selecting one bubble hole before grouping, it stays as a floating solid sphere on top of the design. Always use Ctrl+A to select all before grouping to avoid missed holes.'
     },
     9: {
@@ -39,11 +39,11 @@
       mistake: 'Making the border rim too tall. A rim taller than the bubbles looks odd and prevents the bubbles from being pressed. The rim height should match the base plate thickness, not extend above the bubble height.'
     },
     10: {
-      why: 'Adding your name uses the <strong>Text</strong> shape in TinkerCAD's shape library. Set the depth to 0.4 mm (one print layer) for raised text, or convert to Hole for engraved text. The font 'Multilanguage' works well for legibility at small sizes.',
+      why: 'Adding your name uses the <strong>Text</strong> shape in TinkerCAD\u0027s shape library. Set the depth to 0.4 mm (one print layer) for raised text, or convert to Hole for engraved text. The font \u0027Multilanguage\u0027 works well for legibility at small sizes.',
       mistake: 'Using a very small font size on a keychain-sized object. Text smaller than 4 mm height becomes illegible after printing because the nozzle cannot trace the letterforms accurately. Keep text at 5 mm height minimum.'
     },
     11: {
-      why: 'TPU (Thermoplastic Polyurethane) is a flexible filament that makes the pop-it actually poppable. Its Shore hardness rating (95A is fairly firm, 85A is very flexible) affects how satisfying the pop feels. Standard PLA will print the same shape but won't flex  -  it will crack under pressure.',
+      why: 'TPU (Thermoplastic Polyurethane) is a flexible filament that makes the pop-it actually poppable. Its Shore hardness rating (95A is fairly firm, 85A is very flexible) affects how satisfying the pop feels. Standard PLA will print the same shape but won\u0027t flex  -  it will crack under pressure.',
       mistake: 'Printing a pop-it in PLA. PLA is rigid  -  the bubbles will not flex and will snap instead of pop. This is the most common beginner mistake. Use TPU filament or choose a printing service that offers flexible materials.'
     },
   };

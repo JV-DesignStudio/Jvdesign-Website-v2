@@ -11,15 +11,15 @@
       mistake: 'Using too many Neon colours at once. When every Part is a different glowing colour, the scene looks like random noise. Pick two or three accent colours and use them consistently across the whole level.'
     },
     3: {
-      why: 'Data Shards are small floating Parts with a <strong>ClickDetector</strong> and a Script that fires a <code>RemoteEvent</code> when clicked. Storing the shard count in <code>player.leaderstats.Shards</code> (an IntValue) means the built-in leaderboard shows each player's progress automatically.',
-      mistake: 'Using <code>ClickDetector.MouseClick:Connect</code> inside a LocalScript. The shard count will only update on the clicking player's client  -  it won't save or be visible to other players. Put the shard increment logic in a Script on the server.'
+      why: 'Data Shards are small floating Parts with a <strong>ClickDetector</strong> and a Script that fires a <code>RemoteEvent</code> when clicked. Storing the shard count in <code>player.leaderstats.Shards</code> (an IntValue) means the built-in leaderboard shows each player\u0027s progress automatically.',
+      mistake: 'Using <code>ClickDetector.MouseClick:Connect</code> inside a LocalScript. The shard count will only update on the clicking player\u0027s client  -  it won\u0027t save or be visible to other players. Put the shard increment logic in a Script on the server.'
     },
     4: {
-      why: 'Self-destructing platforms use a <strong>Script</strong> that starts a timer when <code>Touched</code> fires. After 1 - 2 seconds (<code>task.wait(1.5)</code>), the Part's <code>Transparency</code> tweens to 1 and then it is destroyed. Cloning the Part from ReplicatedStorage and re-spawning it after a few seconds keeps the section replayable.',
+      why: 'Self-destructing platforms use a <strong>Script</strong> that starts a timer when <code>Touched</code> fires. After 1 - 2 seconds (<code>task.wait(1.5)</code>), the Part\u0027s <code>Transparency</code> tweens to 1 and then it is destroyed. Cloning the Part from ReplicatedStorage and re-spawning it after a few seconds keeps the section replayable.',
       mistake: 'Destroying the Part immediately on touch. The player has no reaction time and the destruction feels unfair. A short delay (1 - 2 seconds) of flashing before destruction is the standard design pattern  -  it telegraphs the event and gives skilled players a chance to dash off.'
     },
     5: {
-      why: 'The Corruption Zone is a region (a large transparent Part with <code>CanCollide = false</code>) that triggers a persistent screen effect when entered. Using a <strong>Part.Touched</strong> → RemoteEvent → LocalScript to toggle a <strong>ColorCorrectionEffect</strong> inside the player's Camera creates the in-zone visual.',
+      why: 'The Corruption Zone is a region (a large transparent Part with <code>CanCollide = false</code>) that triggers a persistent screen effect when entered. Using a <strong>Part.Touched</strong> → RemoteEvent → LocalScript to toggle a <strong>ColorCorrectionEffect</strong> inside the player\u0027s Camera creates the in-zone visual.',
       mistake: 'Applying the corruption effect globally (to Lighting) instead of per-player (Camera). If you change Lighting, all players see the effect even outside the zone. For player-specific effects, always use an effect inside <code>workspace.CurrentCamera</code> from a LocalScript.'
     },
     6: {
@@ -31,7 +31,7 @@
       mistake: 'Using a <code>SurfaceGui</code> on a Part in front of the camera instead of a ScreenGui. SurfaceGuis are attached to world-space Parts and move with the camera only if you parent them to the HumanoidRootPart  -  which is fragile. ScreenGui is always screen-aligned, which is what you want.'
     },
     8: {
-      why: 'A speed timer uses a <strong>os.clock()</strong> timestamp stored when the player reaches the start, and a subtraction when they reach the finish. Displaying it as a TextLabel in a ScreenGui with <code>:format('%.2f', elapsed)</code> shows two decimal places. Storing the best time in a DataStore lets it persist between sessions.',
+      why: 'A speed timer uses a <strong>os.clock()</strong> timestamp stored when the player reaches the start, and a subtraction when they reach the finish. Displaying it as a TextLabel in a ScreenGui with <code>:format(\u0027%.2f\u0027, elapsed)</code> shows two decimal places. Storing the best time in a DataStore lets it persist between sessions.',
       mistake: 'Starting the timer on the server instead of the client. Server-side timers add network latency to the reading and can jitter. For a display-only speedrun timer, record the start time on the server for anti-cheat but update the display label from a LocalScript using <code>os.clock()</code>.'
     },
   };

@@ -7,11 +7,11 @@
       mistake: 'Jumping straight into building without a world map. When you add the collapse mechanic in step 4, you will need to know exactly where World 1 ends and World 2 begins. A rough sketch (even on paper) saves significant rework.'
     },
     2: {
-      why: 'Each world is a <strong>Model</strong> (World1, World2, World3) containing all its platforms. Using <code>CollectionService:AddTag(part, 'World1')</code> on each Part in a world makes it easy to destroy all parts of that world at once using <code>CollectionService:GetTagged('World1')</code> and looping the results.',
-      mistake: 'Putting all three worlds in a flat list in Workspace with no grouping. When the collapse logic runs, it needs to destroy 'World 1 only'. Without grouping (a Model or CollectionService tag), the script has no reliable way to identify which parts belong to which world.'
+      why: 'Each world is a <strong>Model</strong> (World1, World2, World3) containing all its platforms. Using <code>CollectionService:AddTag(part, \u0027World1\u0027)</code> on each Part in a world makes it easy to destroy all parts of that world at once using <code>CollectionService:GetTagged(\u0027World1\u0027)</code> and looping the results.',
+      mistake: 'Putting all three worlds in a flat list in Workspace with no grouping. When the collapse logic runs, it needs to destroy \u0027World 1 only\u0027. Without grouping (a Model or CollectionService tag), the script has no reliable way to identify which parts belong to which world.'
     },
     3: {
-      why: 'Coins use a <strong>Script</strong> with <code>Part.Touched</code> → check Humanoid → add to leaderstats → destroy Part. Relics (rarer pickups) can store a higher value in an Attribute (<code>Part:SetAttribute('Value', 10)</code>), so the same collection script works for both by reading the attribute value.',
+      why: 'Coins use a <strong>Script</strong> with <code>Part.Touched</code> → check Humanoid → add to leaderstats → destroy Part. Relics (rarer pickups) can store a higher value in an Attribute (<code>Part:SetAttribute(\u0027Value\u0027, 10)</code>), so the same collection script works for both by reading the attribute value.',
       mistake: 'Using coin-specific variable names in the script (<code>coinValue = 1</code> hard-coded). When you add relics worth 10, you must write a second script. Use an Attribute on the Part to store the value  -  one generic collection script then handles all pickup types.'
     },
     4: {
@@ -23,15 +23,15 @@
       mistake: 'Using <code>BasePart.Transparency</code> animation without also setting <code>CanCollide = false</code> at the right moment. If CanCollide stays true while Transparency reaches 1, the platform is invisible but still solid  -  the player stands on air. Set CanCollide = false at the same time Transparency reaches 1.'
     },
     6: {
-      why: 'Enemies are <strong>Models</strong> with a Humanoid, HumanoidRootPart and a patrol Script that tweens between two waypoints using CFrame. When a player enters the enemy's detection radius (<code>(playerPos - enemyPos).Magnitude < 15</code>), the enemy changes direction toward the player for a few seconds then resumes patrol.',
-      mistake: 'Giving enemies direct control over the player's Humanoid (setting Health = 0 immediately on contact). This feels instant and unfair. Instead, trigger a knockback effect and brief invincibility window  -  the standard action-game approach that makes contact feel impactful without being frustrating.'
+      why: 'Enemies are <strong>Models</strong> with a Humanoid, HumanoidRootPart and a patrol Script that tweens between two waypoints using CFrame. When a player enters the enemy\u0027s detection radius (<code>(playerPos - enemyPos).Magnitude < 15</code>), the enemy changes direction toward the player for a few seconds then resumes patrol.',
+      mistake: 'Giving enemies direct control over the player\u0027s Humanoid (setting Health = 0 immediately on contact). This feels instant and unfair. Instead, trigger a knockback effect and brief invincibility window  -  the standard action-game approach that makes contact feel impactful without being frustrating.'
     },
     7: {
       why: 'Power-ups are <strong>Parts</strong> with a <code>Touched</code> Script that apply a timed effect. Boost sets <code>Humanoid.WalkSpeed = 32</code> for 5 seconds then resets. Trampoline increases jump power. Pause Time uses a <code>RemoteEvent</code> to pause all enemy and collapsing-platform Scripts for 3 seconds. Each has a cooldown (a BoolValue flag).',
       mistake: 'Applying power-ups directly from a LocalScript. LocalScript changes to WalkSpeed or JumpPower are overridden by the server in multiplayer  -  other players still see the character moving at the default speed. Apply movement stat changes from a Script on the server.'
     },
     8: {
-      why: 'Timer UI is a <strong>TextLabel</strong> in a ScreenGui updated from a <strong>LocalScript</strong> every frame via <code>RunService.RenderStepped</code>. Glitch effects are achieved by randomly offsetting the TextLabel position by ±3 pixels every 0.1 seconds using a tweened UIStroke. The same glitch effect can be applied to the whole screen's ColorCorrectionEffect.',
+      why: 'Timer UI is a <strong>TextLabel</strong> in a ScreenGui updated from a <strong>LocalScript</strong> every frame via <code>RunService.RenderStepped</code>. Glitch effects are achieved by randomly offsetting the TextLabel position by ±3 pixels every 0.1 seconds using a tweened UIStroke. The same glitch effect can be applied to the whole screen\u0027s ColorCorrectionEffect.',
       mistake: 'Using <code>while true do task.wait(1) end</code> in a LocalScript to update the timer. This gives 1-second resolution and misses rendering frames. For smooth countdown timers, use <code>RunService.Heartbeat</code> and subtract elapsed time each frame.'
     },
     9: {

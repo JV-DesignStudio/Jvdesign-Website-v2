@@ -15,11 +15,11 @@
       mistake: 'Placing the keyring hole too close to the edge (less than 2 mm wall thickness). Keychains experience constant pulling force through the ring hole. A 1 mm wall will crack within days. Keep at least 3 mm of material around the hole in all directions.'
     },
     4: {
-      why: 'TinkerCAD's <strong>Text</strong> shape (in the shape library) creates 3D text from a string input. Set depth to 0.8 - 1.2 mm for raised text, or convert to Hole for engraved text. Use a sans-serif font (the default 'Arial' works well) for clarity at small sizes. Set letter height to at least 5 mm.',
+      why: 'TinkerCAD\u0027s <strong>Text</strong> shape (in the shape library) creates 3D text from a string input. Set depth to 0.8 - 1.2 mm for raised text, or convert to Hole for engraved text. Use a sans-serif font (the default \u0027Arial\u0027 works well) for clarity at small sizes. Set letter height to at least 5 mm.',
       mistake: 'Using a decorative font at small sizes. Cursive or ornate fonts at 4 - 5 mm letter height become unreadable after printing because the nozzle cannot trace the complex curves. Use simple fonts (Arial, Multilanguage) for text under 8 mm height.'
     },
     5: {
-      why: 'After placing text, use TinkerCAD's <strong>Align</strong> tool to centre it horizontally on the keychain. Then position it vertically to leave balanced margins above and below. Using Align → Center X on both the text and the keychain body ensures perfect horizontal centering in one click.',
+      why: 'After placing text, use TinkerCAD\u0027s <strong>Align</strong> tool to centre it horizontally on the keychain. Then position it vertically to leave balanced margins above and below. Using Align → Center X on both the text and the keychain body ensures perfect horizontal centering in one click.',
       mistake: 'Centering text by eye. Text that looks centered in a perspective view is often slightly off. Use the Align tool (top toolbar) to snap the text to exact center  -  it takes 2 seconds and is always precise.'
     },
     6: {
@@ -27,12 +27,12 @@
       mistake: 'Using very shallow raised text (under 0.4 mm). One print layer (0.2 mm) of raised text may not adhere to the layer below after surface contact wear  -  the text rubs off. Keep raised text at least 0.6 mm height (3 print layers).'
     },
     7: {
-      why: 'Group the keychain base and text before exporting. In TinkerCAD, solid shapes and Holes that are not grouped cannot be exported correctly  -  ungrouped elements are treated as separate objects in the STL. After grouping, the colour swatch for the group becomes your design's display colour.',
+      why: 'Group the keychain base and text before exporting. In TinkerCAD, solid shapes and Holes that are not grouped cannot be exported correctly  -  ungrouped elements are treated as separate objects in the STL. After grouping, the colour swatch for the group becomes your design\u0027s display colour.',
       mistake: 'Exporting without grouping. TinkerCAD STL export exports grouped models as one watertight mesh. Ungrouped, the base and text are two separate STLs in the export  -  most slicers will treat them as separate objects and may print them at separate locations.'
     },
     8: {
       why: 'Layer height affects surface quality and print time. For a keychain: 0.2 mm layer height balances quality and speed. 0.1 mm gives smoother curves (better for text and organic shapes) at 2× the print time. 0.3 mm is fast but text edges look stepped. Set layer height based on how much time you have and how much surface quality matters.',
-      mistake: 'Using the same layer height for every project. A keychain with fine text benefits from 0.1 mm layers; a large structural bracket is fine at 0.3 mm. Match layer height to the project's detail level.'
+      mistake: 'Using the same layer height for every project. A keychain with fine text benefits from 0.1 mm layers; a large structural bracket is fine at 0.3 mm. Match layer height to the project\u0027s detail level.'
     },
   };
 
