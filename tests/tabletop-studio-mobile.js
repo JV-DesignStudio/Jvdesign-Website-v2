@@ -177,6 +177,35 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const share = await page.evaluate(() => (document.getElementById('ttShareCode') || {}).value || '');
     check('share code is generated', /^TT(3|4)-/.test(share), String(share).slice(0, 24) + '...');
 
+    // Share sheet: the header Share button builds the real board link and draws
+    // a QR from the local library, with no CDN request.
+    await page.evaluate(() => document.getElementById('ttSyncBtn').click());
+    await wait(900);
+    const shareSheet = await page.evaluate(() => {
+      const modal = document.getElementById('ttQrModal');
+      const canvas = document.getElementById('ttQrCanvas');
+      const url = (document.getElementById('ttQrUrl') || {}).textContent || '';
+      return {
+        open: !!(modal && !modal.hidden),
+        title: (document.getElementById('ttQrTitle') || {}).textContent || '',
+        link: /[?&]board=TT[34]-/.test(url),
+        qr: !!(canvas && !canvas.hidden && canvas.width > 0 && canvas.height > 0),
+        qrLib: typeof window.qrcode !== 'undefined',
+        native: !!document.getElementById('ttShareNative'),
+        cdn: !!document.querySelector('script[src*="jsdelivr"]'),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    });
+    check('header Share opens the share sheet', shareSheet.open && /Share this board/i.test(shareSheet.title), JSON.stringify(shareSheet));
+    check('share sheet builds the real board link', shareSheet.link, shareSheet.link ? 'board link present' : 'no board link');
+    check('share sheet draws a QR from the local library', shareSheet.qrLib && shareSheet.qr && !shareSheet.cdn, JSON.stringify({ lib: shareSheet.qrLib, qr: shareSheet.qr, cdn: shareSheet.cdn }));
+    check('share sheet offers Copy link and Share', shareSheet.native, String(shareSheet.native));
+    check('share sheet fits at 390', shareSheet.overflow <= 2, 'overflow=' + shareSheet.overflow);
+    await page.evaluate(() => document.getElementById('ttQrClose').click());
+    await wait(250);
+    const shareClosed = await page.evaluate(() => document.getElementById('ttQrModal').hidden);
+    check('share sheet closes', shareClosed);
+
     check('no browser errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 
     // Mobile export preview and take-home pack.

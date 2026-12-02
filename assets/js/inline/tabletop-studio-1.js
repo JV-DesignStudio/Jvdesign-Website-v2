@@ -372,6 +372,9 @@
   var qrCanvas = document.getElementById('ttQrCanvas');
   var qrUrlEl = document.getElementById('ttQrUrl');
   var qrCopyUrl = document.getElementById('ttQrCopyUrl');
+  var shareNativeBtn = document.getElementById('ttShareNative');
+  var shareNameEl = document.getElementById('ttShareName');
+  var shareNoteEl = document.getElementById('ttShareNote');
   var syncBtn = document.getElementById('ttSyncBtn');
   var undoStrip = document.getElementById('ttUndoStrip');
   var statBlock = document.getElementById('ttStatBlock');
@@ -389,8 +392,7 @@
   var tapPickTarget = null;
   var turnTimerInterval = null;
   var turnTimerLeft = 0;
-  var syncChannel = null;
-  var syncEnabled = false;
+  var shareLink = '';
   var undoThumbs = [];
   var combatDefenderToken = null;
   var emptyDismissed = false;
@@ -6823,12 +6825,70 @@
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
 
+  function shareSnapshot() {
+    var payload = boardPayload();
+    delete payload.savedAt;
+    delete payload.mode;
+    delete payload.terrain;
+    delete payload.brush;
+    delete payload.tool;
+    delete payload.snap;
+    delete payload.selectedId;
+    if (!payload.meta || !payload.meta.some(Boolean)) delete payload.meta;
+    if (!payload.path || !payload.path.length) delete payload.path;
+    if (!payload.links || !payload.links.length) delete payload.links;
+    if (!payload.branches || !payload.branches.length) delete payload.branches;
+    if (!payload.homeCells || !payload.homeCells.length) delete payload.homeCells;
+    if (!payload.homeLanes || !payload.homeLanes.length) delete payload.homeLanes;
+    if (!payload.safeCells || !payload.safeCells.length) delete payload.safeCells;
+    if (!payload.tokens || !payload.tokens.length) delete payload.tokens;
+    if (!payload.customCards || !payload.customCards.length) delete payload.customCards;
+    if (!payload.customPieces || !payload.customPieces.length) delete payload.customPieces;
+    if (!payload.decks || !payload.decks.length) delete payload.decks;
+    if (!payload.rules) delete payload.rules;
+    if (!payload.bg) delete payload.bg;
+    if (!payload.bgColor) delete payload.bgColor;
+    if (!payload.winner) delete payload.winner;
+    if (!payload.turn || payload.turn === 1) delete payload.turn;
+    if (!payload.round || payload.round === 1) delete payload.round;
+    if (payload.deckStandard !== false) delete payload.deckStandard;
+    if (payload.rollMode === 'dice') delete payload.rollMode;
+    if (payload.dieMode === 'numbers') delete payload.dieMode;
+    if (payload.dieSides === 6) delete payload.dieSides;
+    if (payload.dieCount === 1) delete payload.dieCount;
+    if (!payload.playtest || (!payload.playtest.on && !(payload.playtest.log && payload.playtest.log.length))) {
+      delete payload.playtest;
+    }
+    return payload;
+  }
+
   function encodeShareCode() {
-    var json = JSON.stringify(boardPayload());
+    var json = JSON.stringify(shareSnapshot());
     return gzipShareCode(json).then(function (compressed) {
       if (compressed) return 'TT4-' + compressed;
       return 'TT3-' + btoa(unescape(encodeURIComponent(json)));
     });
+  }
+
+  function buildShareLink() {
+    return encodeShareCode().then(function (code) {
+      return location.origin + location.pathname + '?board=' + encodeURIComponent(code);
+    });
+  }
+
+  function copyText(text, okMessage, failMessage) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () {
+        toast(okMessage);
+        announce(okMessage);
+      }).catch(function () {
+        toast(failMessage);
+        announce(failMessage);
+      });
+    }
+    toast(failMessage);
+    announce(failMessage);
+    return Promise.resolve();
   }
 
   function decodeShareCode(text) {
@@ -6868,19 +6928,106 @@
     });
   }
 
-  function copyBoardLink() {
-    encodeShareCode().then(function (code) {
-      var url = location.href.split('?')[0] + '?board=' + encodeURIComponent(code);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () {
-          toast('Board link copied!');
-          announce('Board link copied to the clipboard.');
-        }).catch(function () {
-          toast('Could not copy. Code: ' + code);
-        });
-      } else {
-        toast('Copy the URL: ' + url);
+  function renderShareQr(url) {
+    if (!qrCanvas) return;
+    if (typeof qrcode === 'undefined') {
+      qrCanvas.hidden = true;
+      if (shareNoteEl) shareNoteEl.textContent = 'Copy the link instead. The QR code is not available right now.';
+      return;
+    }
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      var n = qr.getModuleCount();
+      var cell = Math.max(2, Math.floor(220 / n));
+      var size = cell * n + 16;
+      qrCanvas.width = size;
+      qrCanvas.height = size;
+      var ctx = qrCanvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#000';
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect(8 + c * cell, 8 + r * cell, cell, cell);
+        }
       }
+      qrCanvas.hidden = false;
+      if (shareNoteEl) shareNoteEl.textContent = 'A link keeps a copy of the board as it is now. Make a new link after you change it.';
+    } catch (err) {
+      qrCanvas.hidden = true;
+      if (shareNoteEl) shareNoteEl.textContent = 'This board is too big for a QR code. Copy the link instead.';
+    }
+  }
+
+  function openShareModal() {
+    if (!qrModal) return;
+    shareLink = '';
+    if (shareNameEl) shareNameEl.textContent = S.name || 'My board';
+    if (qrUrlEl) qrUrlEl.textContent = 'Making your link...';
+    if (qrCanvas) qrCanvas.hidden = true;
+    if (shareNoteEl) shareNoteEl.textContent = 'A link keeps a copy of the board as it is now. Make a new link after you change it.';
+    qrModal.hidden = false;
+    document.body.classList.add('tt-modal-open');
+    try { qrClose.focus({ preventScroll: true }); } catch (err) { qrClose.focus(); }
+    announce('Share sheet opened.');
+    buildShareLink().then(function (url) {
+      shareLink = url;
+      if (qrUrlEl) qrUrlEl.textContent = url;
+      renderShareQr(url);
+    }).catch(function () {
+      if (qrUrlEl) qrUrlEl.textContent = 'Could not make a link for this board.';
+      if (shareNoteEl) shareNoteEl.textContent = 'Try Save, then share again.';
+    });
+  }
+
+  function closeShareModal() {
+    if (!qrModal || qrModal.hidden) return;
+    qrModal.hidden = true;
+    document.body.classList.remove('tt-modal-open');
+    if (syncBtn) {
+      try { syncBtn.focus({ preventScroll: true }); } catch (err) { syncBtn.focus(); }
+    }
+  }
+
+  function copyBoardLink() {
+    if (shareLink) {
+      copyText(shareLink, 'Board link copied.', 'Could not copy. Select the link and copy it.');
+      return;
+    }
+    buildShareLink().then(function (url) {
+      shareLink = url;
+      copyText(url, 'Board link copied.', 'Could not copy. Select the link and copy it.');
+    }).catch(function () {
+      toast('Could not make a link for this board.');
+    });
+  }
+
+  function copyShareLink() {
+    copyBoardLink();
+  }
+
+  function doNativeShare(url) {
+    if (navigator.share) {
+      navigator.share({
+        title: S.name || 'My Tabletop Studio board',
+        text: 'Play and change my board on JVDesignStudio.',
+        url: url
+      }).catch(function () { /* the learner closed the share sheet */ });
+      return;
+    }
+    copyText(url, 'Board link copied.', 'Could not copy. Select the link and copy it.');
+  }
+
+  function nativeShareBoard() {
+    if (shareLink) {
+      doNativeShare(shareLink);
+      return;
+    }
+    buildShareLink().then(function (url) {
+      shareLink = url;
+      doNativeShare(url);
     }).catch(function () {
       toast('Could not make a link for this board.');
     });
@@ -8134,41 +8281,6 @@
     }
   }
 
-  function showQrModal() {
-    var url = window.location.href;
-    if (qrUrlEl) qrUrlEl.textContent = url;
-    if (qrModal) qrModal.hidden = false;
-    if (!qrCanvas) return;
-    function renderQr(QRCode) {
-      var qr = QRCode(0, 'M');
-      qr.addData(url);
-      qr.make();
-      var cells = qr.modules;
-      var n = cells.length;
-      var size = Math.min(240, Math.floor(240 / n) * n);
-      var cell = size / n;
-      qrCanvas.width = size + 16;
-      qrCanvas.height = size + 16;
-      var qctx = qrCanvas.getContext('2d');
-      qctx.fillStyle = '#fff';
-      qctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
-      qctx.fillStyle = '#000';
-      for (var r = 0; r < n; r++) {
-        for (var c = 0; c < n; c++) {
-          if (cells[r][c]) qctx.fillRect(8 + c * cell, 8 + r * cell, cell, cell);
-        }
-      }
-    }
-    if (window.qrcode) {
-      renderQr(window.qrcode);
-    } else {
-      var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
-      sc.onload = function () { if (window.qrcode) renderQr(window.qrcode); };
-      document.head.appendChild(sc);
-    }
-  }
-
   function showCombatModal() {
     var attacker = tokenById(S.selectedId);
     if (!attacker || attacker.type !== 'piece') return;
@@ -8811,7 +8923,7 @@
   }
 
   function openModalElement() {
-    var ids = ['ttPlayPreview', 'ttStorage', 'ttTableEditor', 'ttBoardList', 'ttVersions', 'ttHelp', 'ttTilePanel', 'ttWin', 'ttChoice'];
+    var ids = ['ttPlayPreview', 'ttStorage', 'ttTableEditor', 'ttBoardList', 'ttVersions', 'ttHelp', 'ttTilePanel', 'ttWin', 'ttChoice', 'ttQrModal'];
     for (var i = 0; i < ids.length; i++) {
       var element = document.getElementById(ids[i]);
       if (element && !element.hidden) return element;
@@ -8828,6 +8940,7 @@
     if (id === 'ttVersions') return closeVersions();
     if (id === 'ttTableEditor') return closeTableEditor();
     if (id === 'ttStorage') return closeStorage();
+    if (id === 'ttQrModal') return closeShareModal();
     if (id === 'ttPlayPreview') {
       if (advancedApi && advancedApi.closePlayPreview) return advancedApi.closePlayPreview();
       var modal = document.getElementById('ttPlayPreview');
@@ -8926,6 +9039,12 @@
     if (shareCopyBtn) shareCopyBtn.addEventListener('click', copyShareCode);
     if (shareLoadBtn) shareLoadBtn.addEventListener('click', loadShareCode);
     if (copyLinkBtn) copyLinkBtn.addEventListener('click', copyBoardLink);
+    if (syncBtn) syncBtn.addEventListener('click', openShareModal);
+    if (qrBtn) qrBtn.addEventListener('click', openShareModal);
+    if (qrClose) qrClose.addEventListener('click', closeShareModal);
+    if (qrBackdrop) qrBackdrop.addEventListener('click', closeShareModal);
+    if (qrCopyUrl) qrCopyUrl.addEventListener('click', copyShareLink);
+    if (shareNativeBtn) shareNativeBtn.addEventListener('click', nativeShareBoard);
 
     if (customTerrainAddBtn) customTerrainAddBtn.addEventListener('click', function () {
       var color = customTerrainColorInput ? customTerrainColorInput.value : '#ff9999';

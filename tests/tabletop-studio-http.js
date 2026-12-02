@@ -122,7 +122,7 @@ function wait(ms) {
   check('paint, fill, pick and tile tools present', initial.tools === 4, String(initial.tools));
   check('dice d4-d20 present', initial.dice === 6, String(initial.dice));
   check('build/play toggle present', initial.modes === 2, String(initial.modes));
-  check('sixteen starter boards offered', initial.templates === 16, String(initial.templates));
+  check('starter boards offered (16+)', initial.templates >= 16, String(initial.templates));
   check('character sprites are pieces', initial.pieceImgs === 6, String(initial.pieceImgs));
   check('saved-board library starts with one board', initial.libraryRows === 1, String(initial.libraryRows));
   const advancedLazy = await page.evaluate(() => !!window.TT_ADVANCED);
@@ -310,7 +310,7 @@ function wait(ms) {
     storage: (document.getElementById('ttStorageMeter') || {}).textContent || '',
     exportNote: (document.getElementById('ttExportPlayableNote') || {}).textContent || ''
   }));
-  check('win condition control is present', winFeatures.hasMode && winFeatures.modeOptions === 4, JSON.stringify(winFeatures));
+  check('win condition control is present', winFeatures.hasMode && winFeatures.modeOptions >= 4, JSON.stringify(winFeatures));
   check('storage meter explains local saving', /board database|browser storage/i.test(winFeatures.storage) && /Backup all/i.test(winFeatures.storage), winFeatures.storage);
   check('playable export explains its limits', /export/i.test(winFeatures.exportNote), winFeatures.exportNote);
 

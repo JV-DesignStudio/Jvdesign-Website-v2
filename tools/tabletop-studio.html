@@ -44,8 +44,9 @@
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="/style-mascots.css">
 <link rel="stylesheet" href="/ember-guide.css">
-<link rel="stylesheet" href="../style-tool-tabletop-studio.css?v=3">
-<noscript><link rel="stylesheet" href="../style-tool-tabletop-studio.css?v=3"></noscript>
+<link rel="stylesheet" href="../style-tool-tabletop-studio.css?v=4">
+<noscript><link rel="stylesheet" href="../style-tool-tabletop-studio.css?v=4"></noscript>
+<script defer src="../qrcode-generator.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tabletop Studio","applicationCategory":"DesignApplication","operatingSystem":"Any (browser-based)","url":"https://jvdesignstudio.co.uk/tools/tabletop-studio.html","description":"A free browser tabletop game maker: paint a board, place pieces, draw cards, roll dice and play.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"creator":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"}}
 </script>
@@ -130,7 +131,7 @@
     <div class="tt-head-tools">
       <button type="button" id="ttSimpleToggle" class="tt-btn tt-btn--quiet" aria-pressed="true" title="Switch between simple and advanced tools">Simple mode</button>
       <button type="button" id="ttTapMode" class="tt-btn tt-btn--quiet" aria-pressed="false" title="Tap to pick up and place pieces - better on touchscreens">👆 Tap mode</button>
-      <button type="button" id="ttSyncBtn" class="tt-btn tt-btn--quiet" aria-pressed="false" title="Share board live with other tabs on this device">🔗 Sync</button>
+      <button type="button" id="ttSyncBtn" class="tt-btn tt-btn--quiet" title="Send this board to a friend">🔗 Share</button>
       <div class="tt-mode" role="group" aria-label="Build or play">
         <button type="button" class="tt-mode-btn" data-mode="build" aria-pressed="true">🔨 Build</button>
         <button type="button" class="tt-mode-btn" data-mode="play" aria-pressed="false">🎲 Play</button>
@@ -688,6 +689,7 @@
         <button type="button" class="tt-btn tt-btn--quiet tt-sidebar-toggle" id="ttSidebarOpen" aria-expanded="false" aria-controls="ttSidebar">☰ Toolbox</button>
         <p class="tt-status" id="ttStatus">Build mode: paint a tile to start.</p>
         <p class="tt-save-state" id="ttSaved">Not saved yet</p>
+        <span class="tt-live-chip" id="ttLiveChip" hidden aria-live="polite"></span>
         <span class="tt-view-hint" id="ttViewHint" aria-live="polite"></span>
         <button type="button" id="ttFocusBoard" class="tt-btn tt-btn--quiet tt-focus-btn" aria-pressed="false">Focus board</button>
       </div>
@@ -980,13 +982,30 @@
     <div class="tt-modal-backdrop" id="ttQrBackdrop"></div>
     <section class="tt-modal-card" role="dialog" aria-modal="true" aria-labelledby="ttQrTitle">
       <div class="tt-modal-head">
+        <img src="/assets/mascots/ember-badge.webp" alt="" width="38" height="38" loading="lazy">
         <h2 id="ttQrTitle">Share this board</h2>
-        <button type="button" class="tt-icon-btn" id="ttQrClose" aria-label="Close QR code">&#x2715;</button>
+        <button type="button" class="tt-icon-btn" id="ttQrClose" aria-label="Close share">&#x2715;</button>
       </div>
       <div class="tt-modal-body" style="text-align:center">
-        <canvas id="ttQrCanvas" width="200" height="200" style="display:block;margin:0 auto 12px;image-rendering:pixelated"></canvas>
+        <p class="tt-help" id="ttShareIntro">Send this link to a friend. They get a copy they can play and change. No account needed.</p>
+        <p id="ttShareName" style="font-weight:800;margin:2px 0 10px"></p>
+        <canvas id="ttQrCanvas" width="200" height="200" hidden style="display:block;margin:0 auto 12px;image-rendering:pixelated;max-width:100%"></canvas>
         <p class="tt-help" id="ttQrUrl" style="word-break:break-all;font-size:.78rem"></p>
-        <button type="button" id="ttQrCopyUrl" class="tt-btn tt-btn--secondary">Copy link</button>
+        <div class="tt-row" style="justify-content:center;flex-wrap:wrap;gap:8px">
+          <button type="button" id="ttQrCopyUrl" class="tt-btn tt-btn--secondary">Copy link</button>
+          <button type="button" id="ttShareNative" class="tt-btn tt-btn--primary">Share…</button>
+        </div>
+        <p class="tt-help" id="ttShareNote">A link keeps a copy of the board as it is now. Make a new link after you change it.</p>
+        <div class="tt-room" id="ttRoom" hidden>
+          <hr style="border:0;border-top:1px solid var(--line-soft);margin:12px 0 10px">
+          <p class="tt-help" style="margin-bottom:6px"><strong>Play together</strong></p>
+          <p class="tt-help" id="ttRoomNote">Start a live room and the same link keeps everyone on the same board. No account needed.</p>
+          <div class="tt-row" style="justify-content:center;flex-wrap:wrap;gap:8px">
+            <button type="button" id="ttRoomStart" class="tt-btn tt-btn--primary">Start live room</button>
+            <button type="button" id="ttRoomLeave" class="tt-btn tt-btn--quiet" hidden>Leave room</button>
+          </div>
+          <p class="tt-help" id="ttRoomStatus" aria-live="polite"></p>
+        </div>
       </div>
     </section>
   </div>
