@@ -1423,7 +1423,7 @@ window.JVDS_CONTENT = {
       "tags": [
         "tycoon"
       ],
-      "steps": 6,
+      "steps": 7,
       "themeColor": "#c98a2e",
       "cover": "/og/learn.webp",
       "url": "/workshops/godot-autoclicker-workshop.html",
@@ -2166,7 +2166,7 @@ window.JVDS_CONTENT = {
     {
       "id": "minecraft-world-workshop",
       "title": "Minecraft World Workshop",
-      "desc": "A free step-by-step Minecraft workshop series: design a crafting recipe and a datapack in your browser, then take it further with Fabric mods. Ages 10+, school-computer friendly.",
+      "desc": "A free step-by-step Minecraft workshop series: design a crafting recipe and a datapack in your browser, then take it further with Fabric mods. Ages 10+, shared-computer friendly.",
       "engine": "Minecraft",
       "difficulty": "beginner",
       "ageRange": "10-14",
@@ -2574,7 +2574,7 @@ window.JVDS_CONTENT = {
     {
       "id": "openrct2-world-workshop",
       "title": "OpenRCT2 World Workshop",
-      "desc": "A free OpenRCT2 modding series: get set up, then add custom shops and items with Python and write real plugins in JavaScript. Ages 10+, school-computer friendly.",
+      "desc": "A free OpenRCT2 modding series: get set up, then add custom shops and items with Python and write real plugins in JavaScript. Ages 10+, shared-computer friendly.",
       "engine": "OpenRCT2",
       "difficulty": "beginner",
       "ageRange": "10-14",
@@ -3141,9 +3141,10 @@ window.JVDS_CONTENT = {
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#BC4749",
+      "themeColor": "#ec4899",
       "cover": "og/learn.webp",
-      "url": "/workshops/roblox-smoothie-shop-canvas.html"
+      "url": "/workshops/roblox-smoothie-shop-canvas.html",
+      "legacyOverride": true
     },
     {
       "id": "roblox-tycoon-canvas",
@@ -3214,10 +3215,11 @@ window.JVDS_CONTENT = {
       "ageRange": "10-14",
       "type": "workshop",
       "tags": [],
-      "steps": 6,
+      "steps": 12,
       "themeColor": "#ec4899",
       "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-smoothie-shop-workshop.html"
+      "url": "/workshops/roblox-smoothie-shop-workshop.html",
+      "legacyOverride": true
     },
     {
       "id": "roblox-battle-workshop",
@@ -3338,7 +3340,7 @@ window.JVDS_CONTENT = {
     {
       "id": "scratch-studio",
       "title": "Scratch Studio: Build a Scratch Game in Your Browser",
-      "desc": "A free browser studio for the Scratch workshops. Pick a game (Catch, Clicker, Quiz), set up the sprites and values, play it live, then export a real .sb3 project file you can open in Scratch. No install, works on a school computer. Ages 6+.",
+      "desc": "A free browser studio for the Scratch workshops. Pick a game (Catch, Clicker, Quiz), set up the sprites and values, play it live, then export a real .sb3 project file you can open in Scratch. No install, works on a shared computer. Ages 6+.",
       "engine": "Scratch",
       "difficulty": "beginner",
       "ageRange": "7-9",
@@ -5642,7 +5644,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-11-30T13:40:24.000Z",
+    "generated": "2026-12-01T16:58:04.000Z",
     "workshops": 274,
     "games": 18,
     "tools": 51,

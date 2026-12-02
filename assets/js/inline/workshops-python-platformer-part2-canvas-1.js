@@ -10,19 +10,30 @@ function wbWrap(presetup, blobSrc, afterBlob) {
    syntax runs in the canvas iframe)
    =================================================== */
 function pyToJs(code) {
-  return code
+  var pre = String(code)
+    .replace(/\bdef\s+(\w+)\s*\(([^)]*)\)\s*:/g, 'func $1($2):')
     .replace(/\bTrue\b/g, 'true')
     .replace(/\bFalse\b/g, 'false')
     .replace(/\bNone\b/g, 'null')
-    .replace(/\bprint\s*\(/g, 'console.log(')
-    .replace(/\belif\b/g, 'else if')
-    .replace(/\band\b/g, '&&')
-    .replace(/\bor\b/g, '||')
-    .replace(/\bnot\b/g, '!')
-    .replace(/\blen\s*\(/g, '(')
     .replace(/\.append\s*\(/g, '.push(')
+    .replace(/\blen\s*\(([^)]*)\)/g, '($1).length')
     .replace(/\brandom\.randint\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, '(Math.floor(Math.random()*($2-$1+1))+$1)')
-    .replace(/#.*$/gm, '');
+    .replace(/\bself\./g, 'this.')
+    .replace(/([A-Za-z0-9_."'\[\]]+)\s+if\s+([^,\n]+?)\s+else\s+([-A-Za-z0-9_."'\[\]]+)/g, '$2 ? $1 : $3');
+  pre = joinBrackets(pre);
+  var out = window.CWTranspileGDScript ? window.CWTranspileGDScript(pre) : pre;
+  return out.replace(/Math\.Math\./g, 'Math.');
+}
+function joinBrackets(s) {
+  var out = '', depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '[' || ch === '{' || ch === '(') depth++;
+    else if (ch === ']' || ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === '\n' && depth > 0) { out += ' '; continue; }
+    out += ch;
+  }
+  return out;
 }
 
 /* ===================================================

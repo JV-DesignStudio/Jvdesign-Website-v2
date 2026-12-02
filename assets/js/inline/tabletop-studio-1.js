@@ -1020,6 +1020,7 @@
   }
 
   function downloadBlob(blob, filename) {
+    trackMilestone('export');
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;
@@ -5670,9 +5671,11 @@
   }
 
   function trackMilestone(name) {
-    if (milestones[name]) return;
-    milestones[name] = true;
+    if (name in milestones) return;
     var elapsed = Date.now() - bootAt;
+    // A3066: store the elapsed time (ms), not just a flag, so a playtest can
+    // compare the tool's own timings with what the observer wrote down.
+    milestones[name] = elapsed;
     try {
       if (window.ToolAnalytics) ToolAnalytics.event('tabletop_milestone', name + ':' + elapsed);
     } catch (err) { /* analytics is optional */ }

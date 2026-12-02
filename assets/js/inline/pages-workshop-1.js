@@ -64,6 +64,14 @@
         li.appendChild(badge); li.appendChild(link);
         ol.appendChild(li);
       });
+      if (path.primer) {
+        var primer = document.createElement('a');
+        primer.href = '../workshops/' + path.primer.href + '.html';
+        primer.className = 'ws-path-primer';
+        primer.textContent = '🌐 ' + path.primer.label + ' →';
+        card.appendChild(primer);
+      }
+
       card.appendChild(ol);
 
       var foot = document.createElement('div');

@@ -1,0 +1,264 @@
+<!DOCTYPE html><html><head>
+<title>Finished build: roblox-smoothie-shop-canvas</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><style>
+body{display:flex;flex-direction:column;align-items:center;background:#1a0b2e;padding:8px;margin:0;font-family:system-ui,sans-serif;color:#ffe6f2;gap:6px;overflow:hidden}
+canvas{background:#12061c;border:2px solid #4a1a3a;border-radius:10px;touch-action:none;max-width:100%}
+.row{display:flex;gap:8px;align-items:center;font-size:.8rem;flex-wrap:wrap;justify-content:center}
+.btn{background:#3a1a4a;border:1px solid #6b2a6b;color:#ffe6f2;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:.75rem;transition:background .2s}
+.btn:hover{background:#4a2a5a}
+b{color:#f472b6}
+details{font-size:.72rem;max-width:520px;text-align:left;color:#ffd9ec;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 8px}
+summary{cursor:pointer;font-weight:700;color:#f472b6}
+#recipeList div,#achievementList div{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+</style></head><body><div class="row"><span>Cash: <b id="cash">$0</b></span><span>Served: <b id="served">0</b></span><span>Tip: <b id="tip">+$0</b></span><span>Shift: <b id="shift">2:00</b></span><span>Queue: <b id="queue">3</b></span></div>
+<canvas id="game" width="600" height="400"></canvas>
+<div class="row" id="ingredients"></div>
+<div class="row"><button class="btn" id="orderBtn">Take Order</button><button class="btn" id="blendBtn">Blend Smoothie</button><button class="btn" id="upgradeBtn">Tip +$5 ($50)</button><button class="btn" id="luckyBtn">Lucky x2 ($150)</button></div>
+<div class="row"><span>Job: <select id="jobSelect"><option>Cashier</option><option>Blender</option><option>Fruit Fetcher</option><option>Cleaner</option></select></span><button class="btn" id="restockBtn">Restock Fruit</button><button class="btn" id="cleanBtn">Clean Spill</button></div>
+<details id="recipeBook"><summary>Recipe book</summary><div id="recipeList"></div></details>
+<details id="achievementBook"><summary>Achievements</summary><div id="achievementList"></div></details><script>
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+var W=600,H=400;
+var cash=0,tipBonus=0,served=0;
+var mix=[];
+var currentOrder=null;
+var sparkles=[];
+var recipes=[
+  {name:"Berry Blast",price:15,ingredients:["Strawberry","Banana","Milk"]},
+  {name:"Mango Sunrise",price:18,ingredients:["Mango","Orange","Milk"]},
+  {name:"Green Glow",price:20,ingredients:["Kiwi","Banana","Strawberry"]},
+  {name:"Tropical Twist",price:22,ingredients:["Mango","Orange","Kiwi"]},
+  {name:"Blue Lagoon",price:24,ingredients:["Blueberry","Coconut","Lime"]},
+  {name:"Sunset Cooler",price:26,ingredients:["Mango","Lime","Coconut"]},
+  {name:"Pineapple Punch",price:20,ingredients:["Pineapple","Orange","Lime"]},
+  {name:"Peach Melba",price:22,ingredients:["Peach","Raspberry","Milk"]},
+  {name:"Raspberry Ripple",price:18,ingredients:["Raspberry","Banana","Milk"]},
+  {name:"Island Dream",price:28,ingredients:["Pineapple","Coconut","Peach"]},
+  {name:"Sunrise Smoothie",price:18,ingredients:["Banana","Mango","Orange"]},
+  {name:"Berry Banana",price:20,ingredients:["Blueberry","Banana","Strawberry"]},
+  {name:"Peach Paradise",price:24,ingredients:["Peach","Pineapple","Orange"]},
+  {name:"Coco Lime Cooler",price:20,ingredients:["Coconut","Lime","Milk"]}
+];
+var INGREDIENTS=["Strawberry","Banana","Mango","Blueberry","Coconut","Pineapple","Orange","Kiwi","Milk","Lime","Peach","Raspberry"];
+var special=recipes[Math.floor(Math.random()*recipes.length)];
+var combo=0;
+var lucky=false;
+var job="Cashier";
+var specialMade=false;
+var MILESTONES=[5,10,25,50];
+var MILESTONE_BONUS=[25,50,100,200];
+var milestoneIndex=0;
+var milestoneMsg="",milestoneUntil=0;
+var SHIFT_TIME=120,shiftTime=SHIFT_TIME,shiftServed=0,shiftCash=0,running=true;
+var MAX_QUEUE=5,queue=3;
+var shiftMsg="",shiftUntil=0;
+var achievements=[
+  {id:"first",label:"First Pour",unlocked:false},
+  {id:"combo3",label:"Combo x3",unlocked:false},
+  {id:"special",label:"Special Star",unlocked:false},
+  {id:"ten",label:"Ten Served",unlocked:false},
+  {id:"milestone",label:"Milestone Master",unlocked:false},
+  {id:"spender",label:"Big Spender",unlocked:false}
+];
+function pad2(n){return n<10?"0"+n:""+n;}
+function updateHUD(){
+  var c=document.getElementById("cash"); if(c)c.textContent="$"+cash;
+  var s=document.getElementById("served"); if(s)s.textContent=served;
+  var t=document.getElementById("tip"); if(t)t.textContent="+$"+tipBonus;
+  var sh=document.getElementById("shift"); if(sh)sh.textContent=Math.floor(shiftTime/60)+":"+pad2(shiftTime%60);
+  var q=document.getElementById("queue"); if(q)q.textContent=queue;
+}
+function findRecipe(list){
+  var wanted=list.slice().sort();
+  for(var i=0;i<recipes.length;i++){
+    var target=recipes[i].ingredients.slice().sort();
+    if(target.length!==wanted.length)continue;
+    var same=true;
+    for(var j=0;j<target.length;j++){if(target[j]!==wanted[j]){same=false;break;}}
+    if(same)return recipes[i];
+  }
+  return null;
+}
+function makeOrder(){if(!running)return;if(queue<=0)return;queue--;currentOrder=recipes[Math.floor(Math.random()*recipes.length)];if(job==="Cashier"){cash+=3;shiftCash+=3;}updateHUD();}
+function checkMilestone(){
+  if(milestoneIndex<MILESTONES.length&&served>=MILESTONES[milestoneIndex]){
+    cash=cash+MILESTONE_BONUS[milestoneIndex];
+    shiftCash=shiftCash+MILESTONE_BONUS[milestoneIndex];
+    milestoneMsg="Milestone! +$"+MILESTONE_BONUS[milestoneIndex];
+    milestoneUntil=Date.now()+2500;
+    milestoneIndex++;
+  }
+}
+function unlock(id){
+  for(var i=0;i<achievements.length;i++){
+    if(achievements[i].id===id&&!achievements[i].unlocked){achievements[i].unlocked=true;updateAchievements();}
+  }
+}
+function checkAchievements(){
+  if(served>=1)unlock("first");
+  if(combo>=3)unlock("combo3");
+  if(specialMade)unlock("special");
+  if(served>=10)unlock("ten");
+  if(milestoneIndex>=3)unlock("milestone");
+  if(tipBonus>0)unlock("spender");
+}
+function buyLucky(){if(lucky||cash<150)return;cash-=150;lucky=true;updateHUD();}
+function restock(){if(job!=="Fruit Fetcher")return;cash+=6;shiftCash+=6;updateHUD();}
+function clean(){if(job!=="Cleaner")return;cash+=6;shiftCash+=6;updateHUD();}
+function drawBase(){
+  CWArt.bg(ctx,W,H,"#2a1040","#12061c");
+  ctx.fillStyle="rgba(255,255,255,.05)";ctx.fillRect(0,H-90,W,90);
+}
+function drawOrderBubble(){
+  if(!currentOrder)return;
+  var text=(typeof orderText==="function")?orderText(currentOrder):currentOrder.name;
+  ctx.save();ctx.fillStyle="rgba(255,255,255,.95)";CWArt.roundRect(ctx,W/2-170,26,340,66,14);ctx.fill();ctx.restore();
+  ctx.fillStyle="#3b0764";ctx.font="bold 16px system-ui";ctx.textAlign="center";
+  ctx.fillText(text,W/2,66,320);
+}
+function drawMix(){
+  ctx.fillStyle="rgba(255,255,255,.85)";ctx.font="bold 13px system-ui";ctx.textAlign="center";
+  var text=mix.length?("Blender: "+mix.join(" + ")):"Blender: empty";
+  ctx.fillText(text,W/2,H-18,W-40);
+}
+function drawCashHUD(){
+  ctx.fillStyle="rgba(244,114,182,.95)";ctx.font="bold 18px system-ui";ctx.textAlign="left";
+  ctx.fillText("$"+cash,14,26);
+  ctx.fillStyle="rgba(255,255,255,.5)";ctx.font="11px system-ui";
+  ctx.fillText("Served: "+served+"  Tip +$"+tipBonus+"  Combo x"+combo+(lucky?"  Lucky":""),14,44);
+  if(Date.now()<milestoneUntil){ctx.fillStyle="rgba(255,209,102,.95)";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText(milestoneMsg,W/2,H-42);}
+  if(Date.now()<shiftUntil){ctx.fillStyle="rgba(255,209,102,.95)";ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.fillText(shiftMsg,W/2,H/2);}
+}
+function drawSparkles(){
+  for(var i=sparkles.length-1;i>=0;i--){var p=sparkles[i];p.x+=p.vx;p.y+=p.vy;p.life--;
+    if(p.life<=0){sparkles.splice(i,1);continue;}
+    ctx.save();ctx.globalAlpha=p.life/p.maxLife;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);ctx.restore();}
+}
+var ingWrap=document.getElementById("ingredients");
+if(ingWrap){
+  INGREDIENTS.forEach(function(name){
+    var b=document.createElement("button");
+    b.className="btn";
+    b.textContent=name;
+    b.onclick=function(){if(running&&typeof addIngredient==="function")addIngredient(name);};
+    ingWrap.appendChild(b);
+  });
+}
+var recipeList=document.getElementById("recipeList");
+if(recipeList){
+  recipes.forEach(function(r){
+    var d=document.createElement("div");
+    d.textContent=r.name+" ("+r.ingredients.join(" + ")+") $"+r.price+(r===special?"  [x2 special]":"");
+    recipeList.appendChild(d);
+  });
+}
+function updateAchievements(){
+  var wrap=document.getElementById("achievementList");
+  if(!wrap)return;
+  wrap.innerHTML="";
+  achievements.forEach(function(a){
+    var d=document.createElement("div");
+    d.textContent=(a.unlocked?"✓ ":"· ")+a.label;
+    wrap.appendChild(d);
+  });
+}
+updateAchievements();
+var ob=document.getElementById("orderBtn");if(ob)ob.onclick=function(){if(running&&typeof makeOrder==="function")makeOrder();};
+var bb=document.getElementById("blendBtn");if(bb)bb.onclick=function(){if(running&&typeof blend==="function")blend();};
+var ub=document.getElementById("upgradeBtn");if(ub)ub.onclick=function(){if(typeof buyUpgrade==="function")buyUpgrade();};
+var lb=document.getElementById("luckyBtn");if(lb)lb.onclick=function(){buyLucky();};
+var js=document.getElementById("jobSelect");if(js){js.value=job;js.onchange=function(){job=js.value;};}
+var rb=document.getElementById("restockBtn");if(rb)rb.onclick=restock;
+var cb=document.getElementById("cleanBtn");if(cb)cb.onclick=clean;
+setInterval(function(){if(running&&queue<MAX_QUEUE){queue++;updateHUD();}},6000);
+setInterval(function(){
+  if(!running)return;
+  shiftTime--;
+  if(shiftTime<=0){
+    running=false;
+    shiftMsg="Shift over! Served "+shiftServed+"  Earned $"+shiftCash;
+    shiftUntil=Date.now()+6000;
+    setTimeout(function(){
+      shiftTime=SHIFT_TIME;shiftServed=0;shiftCash=0;queue=3;running=true;currentOrder=null;mix=[];combo=0;updateHUD();
+    },6000);
+  }
+  updateHUD();
+},1000);
+
+function drawShop(){
+  ctx.save();ctx.fillStyle="#ec4899";CWArt.roundRect(ctx,120,H-165,360,85,14);ctx.fill();ctx.restore();
+  ctx.save();ctx.fillStyle="rgba(255,255,255,.14)";CWArt.roundRect(ctx,120,H-165,360,12,6);ctx.fill();ctx.restore();
+  ctx.font="54px serif";ctx.textAlign="center";ctx.fillText("🧑",W/2,H-170);
+  ctx.font="bold 12px system-ui";ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillText("SMOOTHIE COUNTER",W/2,H-98);
+}
+
+function orderText(order){return order.name+" · "+order.ingredients.join(" + ");}
+
+function addIngredient(name){
+  if(mix.indexOf(name)!==-1)return;
+  mix.push(name);
+  updateHUD();
+}
+
+function blend(){
+  if(mix.length===0)return;
+  var recipe=findRecipe(mix);
+  var earned=5;
+  if(recipe){
+    var base=recipe.price;
+    if(recipe.name===special.name){base=base*2;specialMade=true;}
+    earned=base+tipBonus;
+    if(currentOrder&&currentOrder.name===recipe.name){
+      combo++;
+      earned=earned+10+Math.min(combo,5)*5;
+      currentOrder=null;
+      makeOrder();
+    }else{
+      combo=0;
+    }
+  }else{
+    combo=0;
+  }
+  if(lucky&&Math.random()<0.25)earned=earned*2;
+  if(job==="Blender")earned=earned+3;
+  cash=cash+earned;
+  served++;
+  shiftServed++;
+  shiftCash=shiftCash+earned;
+  checkMilestone();
+  checkAchievements();
+  mix=[];
+  updateHUD();
+  if(typeof spawnSparkles==="function")spawnSparkles(W/2,H-120,"#f472b6");
+}
+
+function buyUpgrade(){if(cash<50)return;cash-=50;tipBonus+=5;updateHUD();}
+var _cb=new Blob(["function spawnSparkles(x, y, color) {\n  for (var i = 0; i < 8; i++) {\n    sparkles.push({\n      x: x, y: y,\n      vx: (Math.random() - 0.5) * 4,\n      vy: (Math.random() - 0.5) * 4 - 1,\n      life: 20 + Math.random() * 15,\n      maxLife: 35,\n      size: 2 + Math.random() * 3,\n      color: color\n    });\n  }\n}"],{type:"text/javascript"});var _cu=URL.createObjectURL(_cb);var _cs=document.createElement("script");_cs.src=_cu;_cs.onload=function(){URL.revokeObjectURL(_cu);(function(){
+updateHUD();
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  drawBase();
+  if(typeof drawShop==="function")drawShop();
+  drawOrderBubble();
+  drawMix();
+  drawCashHUD();
+  drawSparkles();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();};_cs.onerror=function(){URL.revokeObjectURL(_cu);(function(){
+updateHUD();
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  drawBase();
+  if(typeof drawShop==="function")drawShop();
+  drawOrderBubble();
+  drawMix();
+  drawCashHUD();
+  drawSparkles();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();};document.head.appendChild(_cs);</script></body></html>

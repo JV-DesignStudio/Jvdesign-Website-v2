@@ -6,6 +6,160 @@
 
 const POSTS = [
     {
+        id: 656,
+        date: '19 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot Lab: load and play every starter project',
+        excerpt: 'Godot Lab now has a playable starter for every template, so learners can press play before changing any code.',
+        image: '/assets/devlog/2026-11-19-a3112.webp',
+        content: 'Open a starter, hit play and see it run in the browser. Each template is ready to tweak, with Lumo pointing at the part worth changing first.'
+    },
+
+    {
+        id: 655,
+        date: '20 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Traffic Dash is now in Godot Lab',
+        excerpt: 'A new Traffic Dash project waits in Godot Lab, ready to open, play and change.',
+        image: '/assets/devlog/2026-11-20-workshops-godot-lab-index-html.webp',
+        content: 'Load it, press play and dodge the traffic, then look at how it works. It is a friendly next project once you know your way around a scene.'
+    },
+
+    {
+        id: 654,
+        date: '20 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Browser workshops that grow with you',
+        excerpt: 'JavaScript now has a builder-level path, so learners can keep going after their first game.',
+        image: '/assets/devlog/2026-11-20-workshops-js-builder-second-level-html.webp',
+        content: 'Start with the basics, then take on a second level that builds a bigger game step by step. Everything runs in the browser with no setup.'
+    },
+
+    {
+        id: 653,
+        date: '20 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot workshops for builders and creators',
+        excerpt: 'New Godot briefs fill the gap between a first scene and a finished game, with a clear step up.',
+        image: '/assets/devlog/2026-11-20-workshops-godot-creator-brief-html.webp',
+        content: 'The earlier workshops get you moving; these show what to build next. Lumo explains each new idea once, then hands you something small to try.'
+    },
+
+    {
+        id: 652,
+        date: '20 November 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'The site now speaks to parents and children first',
+        excerpt: 'Pages are written for families rather than classrooms, so it is clearer who the studio is for.',
+        image: '/assets/devlog/2026-11-20-pages-trust-html.webp',
+        content: 'The trust page explains plainly what is saved, where it stays and why there is no account to make. Stardust keeps the welcome warm and easy to follow.'
+    },
+
+    {
+        id: 651,
+        date: '20 November 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'The homepage points straight at your first creation',
+        excerpt: 'The home hero now leads with one clear button, so the first thing you see is how to start making something.',
+        image: '/assets/devlog/2026-11-20-a3131.webp',
+        content: 'No long menu to read first. The main button takes you into a tool where you can make something small and real within a few minutes.'
+    },
+
+    {
+        id: 650,
+        date: '20 November 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'A newsletter sign-up that works when the form is blocked',
+        excerpt: 'Parents can still join the newsletter on school computers, even when the sign-up form cannot load.',
+        image: '/assets/devlog/2026-11-20-a3133.webp',
+        content: 'If the form is blocked, a direct link opens it in a new tab. Grown-ups can follow new tools, workshops and books without installing anything.'
+    },
+
+    {
+        id: 649,
+        date: '26 November 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'More games are now in the arcade',
+        excerpt: 'Fifteen finished games that were hidden are now on the arcade shelf, with honest Ready and Beta labels.',
+        image: '/assets/devlog/2026-11-26-pages-press-html.webp',
+        content: 'Browse a much bigger shelf, from quick clickers to longer adventures. Each game says how finished it is, so you know what to expect before you play.'
+    },
+
+    {
+        id: 648,
+        date: '26 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'The workshop hub remembers where you stopped',
+        excerpt: 'The workshop hub now shows a course map, progress badges and one clear next step.',
+        image: '/assets/devlog/2026-11-26-pages-workshop-html.webp',
+        content: 'Your saved place is waiting when you come back, with Done and In progress marks on each course. The main button picks up right where you left off.'
+    },
+
+    {
+        id: 647,
+        date: '20 November 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Lap Pad: a first drawing tool for ages 5 to 6',
+        excerpt: 'Ember built a Lap Pad with two big doors and a simple pad, and nothing to install.',
+        image: '/assets/devlog/2026-11-20-tools-lap-pad-html.webp',
+        content: 'Pick a door and start drawing or stamping straight away. Big buttons, calm screens and saving on the device make it easy for little hands.'
+    },
+
+    {
+        id: 646,
+        date: '27 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Lumo helps when a quiz answer is wrong',
+        excerpt: 'Get a question wrong and a friendly ladder nudges you, then removes one wrong option, then narrows the choice to two.',
+        image: '/assets/devlog/2026-11-27-a3187.webp',
+        content: 'At the end of the lesson a short recall check asks three questions and saves your score. No account, no pressure, and you can try again as often as you like.'
+    },
+
+    {
+        id: 645,
+        date: '29 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'A Stuck? panel on every first-game workshop',
+        excerpt: 'When a step will not work, the new Stuck? panel lists the usual causes and the fix for each.',
+        image: '/assets/devlog/2026-11-29-workshops-my-first-scratch-game-html.webp',
+        content: 'It sits at the end of the workshop with four common symptoms, so you can find your way out without leaving the page. Lumo wrote them in plain words.'
+    },
+
+    {
+        id: 644,
+        date: '29 November 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Echo\'s Casebook and Pip\'s Bakery Rush join the arcade',
+        excerpt: 'Two tested games are now easy to find and play, with no download and no account.',
+        image: '/assets/devlog/2026-11-29-games-echo-casebook-html.webp',
+        content: 'Solve a short mystery in Echo\'s Casebook, or keep up with a busy bakery morning in Pip\'s Bakery Rush. Both are marked Beta while they get their last polish.'
+    },
+
+    {
+        id: 643,
+        date: '30 November 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Smoothie Squad: build a Roblox job-shop game',
+        excerpt: 'A new Roblox workshop where you take smoothie orders, blend and serve customers, and buy upgrades.',
+        image: '/assets/devlog/2026-11-30-workshops-roblox-smoothie-shop-workshop-html.webp',
+        content: 'Add fruit to the blender and the mix picks the smoothie you serve, with fourteen recipes, a daily special and combo streaks. Follow twelve steps, then download the place and play it.'
+    },
+
+    {
         id: 642,
         date: '13 November 2026',
         tag: 'tools',

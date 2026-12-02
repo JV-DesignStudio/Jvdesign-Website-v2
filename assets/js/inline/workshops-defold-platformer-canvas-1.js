@@ -8,7 +8,18 @@ function wbWrap(presetup, blobSrc, afterBlob) {
 /* ===================================================
    Defold Lua-to-JS transpiler
    =================================================== */
-function defoldToJs(code) {
+function defoldToJs(code){
+  var _o = defoldToJsBase(code)
+    .replace(/\bnot\s+/g, '!')
+    .replace(/\band\b/g, '&&')
+    .replace(/\bor\b/g, '||')
+    .replace(/\bfunction\s+(\w+)\(([^)]*)\)/g, 'function $1($2){')
+    .replace(/\bwhile\s+(.*?)\s*\{/g, 'while($1){')
+    .replace(/\bif\s+(.*?)\s*\{/g, 'if($1){')
+    .replace(/\bfor\s+(\w+)\s*=\s*(\S+?)\s*,\s*(\S+?)\s*(?:do)?\b/g, 'for(let $1=$2;$1<=$3;$1++)');
+  return window.CWLuaFix ? window.CWLuaFix(_o) : _o;
+}
+function defoldToJsBase(code) {
   return code
     .replace(/--(.*)$/gm, '//$1')
     .replace(/\blocal\s+/g, 'let ')

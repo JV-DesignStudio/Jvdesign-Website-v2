@@ -1,6 +1,14 @@
 'use strict';
 
-function p8ToJs(code) {
+function p8ToJs(code){
+  var _o = p8ToJsBase(code)
+    .replace(/\bwhile\s+true\s*\{/g, 'while(true){')
+    .replace(/\bwhile\s+(.*?)\s*\{/g, 'while($1){')
+    .replace(/\bif\s+(.*?)\s*\{/g, 'if($1){')
+    .replace(/\bfor\s+(\w+)\s*=\s*(\S+?)\s*,\s*(\S+?)\s*(?:do)?\b/g, 'for(let $1=$2;$1<=$3;$1++)');
+  return window.CWLuaFix ? window.CWLuaFix(_o) : _o;
+}
+function p8ToJsBase(code) {
   return code
     .replace(/--.*$/gm, '')
     .replace(/\blocal\s+/g, 'let ')
