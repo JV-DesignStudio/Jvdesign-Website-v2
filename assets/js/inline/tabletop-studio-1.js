@@ -375,6 +375,11 @@
   var shareNativeBtn = document.getElementById('ttShareNative');
   var shareNameEl = document.getElementById('ttShareName');
   var shareNoteEl = document.getElementById('ttShareNote');
+  var roomBlock = document.getElementById('ttRoom');
+  var roomStartBtn = document.getElementById('ttRoomStart');
+  var roomLeaveBtn = document.getElementById('ttRoomLeave');
+  var roomStatusEl = document.getElementById('ttRoomStatus');
+  var liveChip = document.getElementById('ttLiveChip');
   var syncBtn = document.getElementById('ttSyncBtn');
   var undoStrip = document.getElementById('ttUndoStrip');
   var statBlock = document.getElementById('ttStatBlock');
@@ -393,6 +398,17 @@
   var turnTimerInterval = null;
   var turnTimerLeft = 0;
   var shareLink = '';
+  var ROOM_BACKEND = '';
+  var roomCode = '';
+  var roomSocket = null;
+  var roomRetry = 0;
+  var roomRetryTimer = null;
+  var roomSendTimer = null;
+  var roomLastRev = 0;
+  var roomApplying = false;
+  var roomHasApplied = false;
+  var roomIsCreator = false;
+  var roomClientId = 'c' + Math.random().toString(36).slice(2, 10);
   var undoThumbs = [];
   var combatDefenderToken = null;
   var emptyDismissed = false;
@@ -4190,6 +4206,7 @@
     dirty = true;
     updateSaveState('Tap Save', true);
     scheduleAutosave();
+    scheduleRoomSend();
   }
 
   function scheduleAutosave() {
@@ -6871,6 +6888,9 @@
   }
 
   function buildShareLink() {
+    if (roomCode) {
+      return Promise.resolve(location.origin + location.pathname + '?room=' + encodeURIComponent(roomCode));
+    }
     return encodeShareCode().then(function (code) {
       return location.origin + location.pathname + '?board=' + encodeURIComponent(code);
     });
@@ -6967,7 +6987,11 @@
     if (shareNameEl) shareNameEl.textContent = S.name || 'My board';
     if (qrUrlEl) qrUrlEl.textContent = 'Making your link...';
     if (qrCanvas) qrCanvas.hidden = true;
-    if (shareNoteEl) shareNoteEl.textContent = 'A link keeps a copy of the board as it is now. Make a new link after you change it.';
+    if (shareNoteEl) {
+      shareNoteEl.textContent = roomCode
+        ? 'This is the live room link. Anyone who opens it joins the room while it is open.'
+        : 'A link keeps a copy of the board as it is now. Make a new link after you change it.';
+    }
     qrModal.hidden = false;
     document.body.classList.add('tt-modal-open');
     try { qrClose.focus({ preventScroll: true }); } catch (err) { qrClose.focus(); }
@@ -7031,6 +7055,259 @@
     }).catch(function () {
       toast('Could not make a link for this board.');
     });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Live rooms                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function roomBackend() {
+    var override = '';
+    try { override = localStorage.getItem('jv_room_backend') || ''; } catch (err) { override = ''; }
+    return String(override || ROOM_BACKEND || '').trim().replace(/\/+$/, '');
+  }
+
+  function roomSupported() {
+    return /^https?:\/\//i.test(roomBackend());
+  }
+
+  function refreshRoomUi() {
+    if (roomBlock) roomBlock.hidden = !(roomSupported() || roomCode);
+    if (roomStartBtn) roomStartBtn.hidden = !!roomCode;
+    if (roomLeaveBtn) roomLeaveBtn.hidden = !roomCode;
+    if (!roomCode && liveChip) liveChip.hidden = true;
+  }
+
+  function updateLiveChip(text, state) {
+    if (!liveChip) return;
+    if (!roomCode) { liveChip.hidden = true; return; }
+    liveChip.hidden = false;
+    liveChip.dataset.state = state || 'live';
+    liveChip.textContent = text || ('Live room ' + roomCode);
+  }
+
+  function setRoomStatus(text, state) {
+    if (roomStatusEl) roomStatusEl.textContent = text || '';
+    updateLiveChip(text, state);
+  }
+
+  function updateShareLinkForRoom() {
+    if (!qrModal || qrModal.hidden) return;
+    shareLink = '';
+    if (shareNoteEl) {
+      shareNoteEl.textContent = roomCode
+        ? 'This is the live room link. Anyone who opens it joins the room while it is open.'
+        : 'A link keeps a copy of the board as it is now. Make a new link after you change it.';
+    }
+    buildShareLink().then(function (url) {
+      shareLink = url;
+      if (qrUrlEl) qrUrlEl.textContent = url;
+      renderShareQr(url);
+    }).catch(function () { /* the normal share text stays */ });
+  }
+
+  function setRoomUrl(code) {
+    try {
+      var base = location.origin + location.pathname;
+      history.replaceState(null, '', code ? base + '?room=' + encodeURIComponent(code) : location.pathname);
+    } catch (err) { /* history can be blocked */ }
+  }
+
+  function startRoom() {
+    var backend = roomBackend();
+    if (!backend) {
+      toast('Live rooms are not switched on yet.');
+      return;
+    }
+    if (roomStartBtn) roomStartBtn.disabled = true;
+    setRoomStatus('Making a room...', 'connecting');
+    fetch(backend + '/room', { method: 'POST' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('room');
+        return res.json();
+      })
+      .then(function (data) {
+        if (roomStartBtn) roomStartBtn.disabled = false;
+        if (!data || !data.code) throw new Error('no code');
+        enterRoom(data.code, true);
+      })
+      .catch(function () {
+        if (roomStartBtn) roomStartBtn.disabled = false;
+        setRoomStatus('Could not start a room. Try again in a moment.', 'offline');
+        toast('Could not start a live room.');
+      });
+  }
+
+  function enterRoom(code, creator) {
+    code = String(code || '').toUpperCase();
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) {
+      toast('That room code is not valid.');
+      return;
+    }
+    roomCode = code;
+    roomIsCreator = !!creator;
+    roomLastRev = 0;
+    roomHasApplied = false;
+    roomRetry = 0;
+    window.clearTimeout(roomRetryTimer);
+    roomRetryTimer = null;
+    setRoomUrl(code);
+    refreshRoomUi();
+    updateShareLinkForRoom();
+    setRoomStatus('Connecting to the room...', 'connecting');
+    connectRoom();
+  }
+
+  function closeRoomSocket() {
+    var socket = roomSocket;
+    roomSocket = null;
+    if (!socket) return;
+    try { socket.close(); } catch (err) { /* already closed */ }
+  }
+
+  function connectRoom() {
+    var backend = roomBackend();
+    if (!backend || !roomCode) return;
+    closeRoomSocket();
+    var wsUrl = backend.replace(/^http/i, 'ws') + '/room/' + encodeURIComponent(roomCode) + '/ws';
+    var socket;
+    try { socket = new WebSocket(wsUrl); } catch (err) { retryRoom(); return; }
+    roomSocket = socket;
+
+    socket.addEventListener('open', function () {
+      if (roomSocket !== socket) return;
+      roomRetry = 0;
+      setRoomStatus('Live room ' + roomCode + '. Waiting for changes.', 'live');
+    });
+    socket.addEventListener('message', onRoomMessage);
+    socket.addEventListener('close', function () {
+      if (roomSocket !== socket) return;
+      roomSocket = null;
+      if (!roomCode) return;
+      setRoomStatus('Reconnecting to the room...', 'connecting');
+      retryRoom();
+    });
+    socket.addEventListener('error', function () { /* close handles the retry */ });
+  }
+
+  function retryRoom() {
+    if (!roomCode || roomRetryTimer) return;
+    roomRetry += 1;
+    if (roomRetry > 5) {
+      setRoomStatus('Room disconnected. Send a normal link instead.', 'offline');
+      return;
+    }
+    var delay = Math.min(8000, 800 * Math.pow(2, roomRetry - 1));
+    roomRetryTimer = window.setTimeout(function () {
+      roomRetryTimer = null;
+      if (roomCode) connectRoom();
+    }, delay);
+  }
+
+  function onRoomMessage(event) {
+    var msg;
+    try { msg = JSON.parse(event.data); } catch (err) { return; }
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'hello') {
+      roomLastRev = Number(msg.rev) || 0;
+      var count = Number(msg.clients) || 1;
+      if (msg.board) {
+        applyRoomBoard(msg.board, roomLastRev);
+        setRoomStatus('Live room ' + roomCode + ' with ' + count + ' ' + (count === 1 ? 'person' : 'people') + '.', 'live');
+        return;
+      }
+      if (roomIsCreator) {
+        roomIsCreator = false;
+        sendRoomBoard();
+        setRoomStatus('Live room ' + roomCode + '. Share the link to invite a friend.', 'live');
+        return;
+      }
+      setRoomStatus('Live room ' + roomCode + ' is empty. Waiting for the board...', 'live');
+      return;
+    }
+
+    if (msg.type === 'state') {
+      var rev = Number(msg.rev) || 0;
+      if (msg.from === roomClientId) return;
+      if (rev > roomLastRev && msg.board) {
+        roomLastRev = rev;
+        applyRoomBoard(msg.board, rev);
+        setRoomStatus('Board updated by someone in the room.', 'live');
+      }
+      return;
+    }
+
+    if (msg.type === 'presence') {
+      var n = Number(msg.clients) || 0;
+      setRoomStatus('Live room ' + roomCode + ' with ' + n + ' ' + (n === 1 ? 'person' : 'people') + '.', 'live');
+      return;
+    }
+
+    if (msg.type === 'error') {
+      var text = msg.error || 'The room reported a problem.';
+      setRoomStatus(text, 'offline');
+      toast(text);
+    }
+  }
+
+  function applyRoomBoard(board, rev) {
+    if (!roomHasApplied) {
+      try { pushUndoSnapshot(snapshot()); } catch (err) { /* undo is optional */ }
+      roomHasApplied = true;
+    }
+    roomApplying = true;
+    try {
+      if (!applyBoardData(board)) return;
+      setBgImage(S.bg);
+      syncControls();
+      renderAll();
+      emptyDismissed = true;
+      roomLastRev = rev || roomLastRev;
+      try { saveBoard(true); } catch (err) { /* storage may be blocked */ }
+    } finally {
+      window.setTimeout(function () { roomApplying = false; }, 0);
+    }
+  }
+
+  function scheduleRoomSend() {
+    if (!roomCode || roomApplying) return;
+    window.clearTimeout(roomSendTimer);
+    roomSendTimer = window.setTimeout(sendRoomBoard, 350);
+  }
+
+  function sendRoomBoard() {
+    if (!roomCode || roomApplying || !roomSocket || roomSocket.readyState !== 1) return;
+    var board = shareSnapshot();
+    var text = JSON.stringify(board);
+    if (text.length > 180000) {
+      setRoomStatus('This board is too big to share live. Send a normal link instead.', 'offline');
+      return;
+    }
+    try {
+      roomSocket.send(JSON.stringify({ type: 'state', board: board, from: roomClientId }));
+    } catch (err) { /* socket closed */ }
+  }
+
+  function leaveRoom() {
+    var wasInRoom = !!roomCode;
+    roomCode = '';
+    roomIsCreator = false;
+    roomLastRev = 0;
+    roomHasApplied = false;
+    roomRetry = 0;
+    roomApplying = false;
+    window.clearTimeout(roomRetryTimer);
+    roomRetryTimer = null;
+    window.clearTimeout(roomSendTimer);
+    roomSendTimer = null;
+    closeRoomSocket();
+    setRoomUrl('');
+    updateShareLinkForRoom();
+    if (roomStatusEl) roomStatusEl.textContent = '';
+    if (liveChip) liveChip.hidden = true;
+    refreshRoomUi();
+    if (wasInRoom) toast('Left the live room. Your board is still here.');
   }
 
   function loadShareCode() {
@@ -9045,6 +9322,8 @@
     if (qrBackdrop) qrBackdrop.addEventListener('click', closeShareModal);
     if (qrCopyUrl) qrCopyUrl.addEventListener('click', copyShareLink);
     if (shareNativeBtn) shareNativeBtn.addEventListener('click', nativeShareBoard);
+    if (roomStartBtn) roomStartBtn.addEventListener('click', startRoom);
+    if (roomLeaveBtn) roomLeaveBtn.addEventListener('click', leaveRoom);
 
     if (customTerrainAddBtn) customTerrainAddBtn.addEventListener('click', function () {
       var color = customTerrainColorInput ? customTerrainColorInput.value : '#ff9999';
@@ -10036,6 +10315,7 @@
           fitBoardView();
           updateSaveState('Not saved yet', false);
           renderLibrary();
+          refreshRoomUi();
           toast('Board loaded from link!');
           return;
         }
@@ -10072,6 +10352,12 @@
     fitBoardView();
     updateSaveState(loaded ? 'Saved' : 'Not saved yet', false);
     renderLibrary();
+    refreshRoomUi();
+    var roomParam = urlParams.get('room');
+    if (roomParam) {
+      if (roomSupported()) enterRoom(roomParam, false);
+      else toast('Live rooms are not switched on yet.');
+    }
     if (loaded) toast('Your saved board is back.');
   }
 

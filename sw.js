@@ -63,7 +63,7 @@
 // v66 - A3168: refresh the precached style-mascots.css so the moved Lumo
 // companion and readable tip bubble reach returning visitors.
 // v67 - A3197: precache Echo's Casebook and Pip's Bakery Rush now they are in the arcade.
-const CACHE='jvds-v67';
+const CACHE='jvds-v68';
 const CORE=[
   '/',
   '/offline.html',
