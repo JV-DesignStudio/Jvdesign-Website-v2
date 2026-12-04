@@ -47,11 +47,11 @@
 
     // Canvas build-alongs lay out as a two-column .cw-layout. Mounting this
     // block inside it adds a third grid item and pushes the preview onto its
-    // own row, so keep it above the layout instead.
+    // own row. Keep it after the layout so the build itself stays first.
     var canvasLayout = document.querySelector('.cw-layout');
     if (canvasLayout && canvasLayout.parentNode) {
       section.classList.add('ws-path--canvas');
-      canvasLayout.parentNode.insertBefore(section, canvasLayout);
+      canvasLayout.insertAdjacentElement('afterend', section);
       return section;
     }
 
