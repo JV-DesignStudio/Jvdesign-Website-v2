@@ -5,7 +5,7 @@
  * Covers the five Play hub follow-ups:
  *   1. a random "Pick one for me" button that opens a real game,
  *   2. a Continue playing band for the last game, with best score,
- *   3. a rotating Studio Pick that badges the matching shelf card,
+ *   3. a trimmed pre-grid stack, with a Guide filter replacing the old character picker,
  *   4. a consistent guide-coloured cover frame on every card,
  *   5. calm card pills (age and difficulty moved into Quick look) and
  *      stats hidden until the first play.
@@ -99,21 +99,15 @@ const server = http.createServer((req, res) => {
     check('card face has no age or difficulty pill', !/Ages?\s|Easy to learn|Challenging|Medium/i.test(pills.meta), pills.meta.trim());
     check('Quick look still carries age and difficulty', /Age/i.test(pills.peek) && /Difficulty/i.test(pills.peek), pills.peek.trim());
 
-    /* 3. the Studio Pick badge follows the spotlight, not a fixed game */
-    const spot = await page.evaluate(() => {
-      const card = document.querySelector('.arc-spotlight-card');
-      if (!card) return null;
-      const href = card.getAttribute('href');
-      const shelf = document.querySelector('.cab[href="' + href + '"]');
-      return {
-        guide: card.getAttribute('data-guide'),
-        href,
-        shelfExists: !!shelf,
-        badgeOnShelf: !!(shelf && shelf.querySelector('.cab-badge'))
-      };
-    });
-    check('spotlight card names its guide', !!spot && !!spot.guide, spot && spot.guide);
-    check('Studio Pick badge sits on the matching shelf card', !!spot && spot.shelfExists && spot.badgeOnShelf, JSON.stringify(spot));
+    /* 3. the pre-grid routing stack is trimmed and the Guide filter replaces the character picker */
+    const trimmed = await page.evaluate(() => ({
+      routes: !!document.querySelector('.arc-routes'),
+      spotlight: !!document.querySelector('.arc-spotlight-card'),
+      starters: !!document.querySelector('.arc-starters'),
+      guide: !!document.getElementById('arcGuide')
+    }));
+    check('pre-grid routing cards are gone', !trimmed.routes && !trimmed.spotlight && !trimmed.starters, JSON.stringify(trimmed));
+    check('guide filter replaces the character picker', trimmed.guide);
 
     /* 4. guide-coloured card frames are applied */
     const guides = await page.evaluate(() => Array.from(document.querySelectorAll('.cab-cell[data-guide]'))

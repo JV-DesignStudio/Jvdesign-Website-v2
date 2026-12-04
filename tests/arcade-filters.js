@@ -66,19 +66,33 @@ const server = http.createServer((req, res) => {
     check('registry loaded', allGames.length > 0 && registry.length > 0, allGames.length + ' total, ' + registry.length + ' playable');
     check('default view shows every game', await count() === registry.length, (await count()) + ' cards');
 
-    // Age
-    const age = registry[0] && registry.map(g => g.age).filter(Boolean).sort()[0];
-    if (age) {
-      const expected = registry.filter(g => g.age === age).map(g => g.title).sort();
-      await page.select('#arcAge', age); await wait();
+    // Starting age (3 fixed bands)
+    const minAge = g => { const m = /(\d+)/.exec(g.age || ''); return m ? parseInt(m[1], 10) : 99; };
+    const bands = [
+      { key: '5-7', test: a => a <= 7 },
+      { key: '8-9', test: a => a >= 8 && a <= 9 },
+      { key: '10+', test: a => a >= 10 }
+    ];
+    for (const band of bands) {
+      const expected = registry.filter(g => band.test(minAge(g))).map(g => g.title).sort();
+      await page.select('#arcAge', band.key); await wait();
       const got = (await titles()).sort();
-      check('age filter "' + age + '" narrows the grid', got.length === expected.length && got.every((t, i) => t === expected[i]), got.join(' | '));
+      check('starting-age band "' + band.key + '" narrows the grid', got.length === expected.length && got.every((t, i) => t === expected[i]), got.join(' | '));
     }
+
+    // Guide
+    const guide = 'Lumo';
+    const guideExpected = registry.filter(g => g.character === guide).map(g => g.title).sort();
+    await page.select('#arcAge', '');
+    await page.select('#arcGuide', guide); await wait();
+    const guideGot = (await titles()).sort();
+    check('guide filter "' + guide + '" shows only that guide', guideGot.length === guideExpected.length && guideGot.every((t, i) => t === guideExpected[i]), guideGot.join(' | '));
 
     // Genre
     const genre = 'Puzzle';
     const genreExpected = registry.filter(g => g.cat === genre).map(g => g.title).sort();
     await page.select('#arcAge', '');
+    await page.select('#arcGuide', '');
     await page.select('#arcGenre', genre); await wait();
     const genreGot = (await titles()).sort();
     check('genre filter "' + genre + '" shows only puzzle games', genreGot.length === genreExpected.length && genreGot.every((t, i) => t === genreExpected[i]), genreGot.join(' | '));
@@ -88,6 +102,7 @@ const server = http.createServer((req, res) => {
     if (session) {
       const expected = registry.filter(g => sessionOf(g) === session).map(g => g.title).sort();
       await page.select('#arcGenre', '');
+      await page.select('#arcGuide', '');
       await page.select('#arcSession', session); await wait();
       const got = (await titles()).sort();
       check('session filter "' + session + '" narrows the grid', got.length === expected.length && got.every((t, i) => t === expected[i]), got.join(' | '));
@@ -118,7 +133,8 @@ const server = http.createServer((req, res) => {
       i.value = '';
       i.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await page.select('#arcAge', 'Ages 8-14');
+    await page.select('#arcAge', '8-9');
+    await page.select('#arcGuide', 'Pip');
     await page.select('#arcGenre', 'Action');
     await wait();
     const before = await count();
@@ -128,13 +144,21 @@ const server = http.createServer((req, res) => {
     const after = await count();
     const selected = await page.evaluate(() => ({
       age: document.getElementById('arcAge').value,
+      guide: document.getElementById('arcGuide').value,
       genre: document.getElementById('arcGenre').value
     }));
-    check('filters survive a shared URL reload', before === after && selected.age === 'Ages 8-14' && selected.genre === 'Action', before + ' then ' + after + ' | ' + selected.age + ' / ' + selected.genre);
+    check('filters survive a shared URL reload', before === after && selected.age === '8-9' && selected.guide === 'Pip' && selected.genre === 'Action', before + ' then ' + after + ' | ' + selected.age + ' / ' + selected.guide + ' / ' + selected.genre);
 
-    // Empty state - Ages 6-12 has no Strategy games (all Strategy games are 9-15+)
-    await page.select('#arcAge', 'Ages 6-12');
-    await page.select('#arcGenre', 'Strategy');
+    // Legacy age URLs normalise into a band
+    await page.goto(base + '/arcade.html?age=Ages%208-14', { waitUntil: 'load' });
+    await page.waitForSelector('#grid .cab', { timeout: 15000 });
+    const legacy = await page.evaluate(() => document.getElementById('arcAge').value);
+    check('legacy age URL maps to a starting-age band', legacy === '8-9', legacy);
+
+    // Empty state - no Puzzle game starts at 10+
+    await page.select('#arcAge', '10+');
+    await page.select('#arcGuide', '');
+    await page.select('#arcGenre', 'Puzzle');
     await wait();
     const empty = await page.evaluate(() => ({
       visible: !document.getElementById('arcEmpty').hidden,
