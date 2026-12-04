@@ -51,7 +51,7 @@ function check(name, ok, detail = '') { console.log((ok ? 'PASS ' : 'FAIL ') + n
       });
       check(vp.name + ': four Start Here intents', data.entryCount === 4 && data.entries.length === 4, String(data.entryCount));
       check(vp.name + ': the intents are the four real routes',
-        data.entries.join(',') === ['/workshops/start-here.html', '/browse.html', '/me.html', '/create'].join(','), data.entries.join(','));
+        data.entries.join(',') === ['/tools/lap-pad.html', '/workshops/start-here.html?who=explorer', '/me.html', '/create'].join(','), data.entries.join(','));
       check(vp.name + ': four hub cards', data.hubCount === 4, String(data.hubCount));
       const hrefs = data.hubs.map(h => h.href).join(',');
       check(vp.name + ': hub links are Learn/Play/Create/Read',
