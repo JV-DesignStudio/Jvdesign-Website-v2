@@ -2,9 +2,10 @@
 /*
  * tests/call-of-the-cards-online-http.js
  *
- * Two tabs join the same BroadcastChannel room, swap the invite link, and play
- * one turn each. The test proves the host/guest roles, shared opening state,
- * out-of-turn guards and action syncing without needing a live relay.
+ * Two SEPARATE browser instances (so BroadcastChannel cannot bridge them, which
+ * is the real cross-browser/device case) join the same room with the WebRTC
+ * offer/answer codes, then play one turn each. This proves the host link, the
+ * guest reply code, the manual handshake and action syncing without a relay.
  */
 const http = require('http');
 const fs = require('fs');
@@ -25,7 +26,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-async function waitFor(page, fn, timeout = 12000) {
+async function waitFor(page, fn, timeout = 20000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     if (await page.evaluate(fn)) return true;
@@ -37,27 +38,34 @@ async function waitFor(page, fn, timeout = 12000) {
 (async () => {
   await new Promise((r) => server.listen(0, r));
   const base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'], protocolTimeout: 30000 });
+  const launch = () => puppeteer.launch({ headless: 'new', args: ['--no-sandbox'], protocolTimeout: 40000 });
+  const hostBrowser = await launch();
+  const guestBrowser = await launch();
   const errors = [];
   try {
-    const host = await browser.newPage();
+    const host = await hostBrowser.newPage();
     host.on('pageerror', (e) => errors.push('host: ' + e.message));
     host.on('console', (m) => { if (m.type() === 'error') errors.push('host console: ' + m.text()); });
     await host.setViewport({ width: 1200, height: 900 });
     await host.goto(base + '/games/call_of_the_cards.html', { waitUntil: 'load', timeout: 30000 });
     await sleep(400);
     await host.evaluate(() => document.querySelector('.mode-btn.mode-online').click());
-    await sleep(400);
-    const room = await host.evaluate(() => new URL(location.href).searchParams.get('room') || '');
-    ok('host creates a room code', !!room, room);
-    ok('host gets an invite link', await host.evaluate(() => !!document.getElementById('onlineInviteLink').value));
-    ok('host waits for a friend', await host.evaluate(() => /waiting/i.test(document.getElementById('onlineStatus').textContent)));
+    const room = await waitFor(host, () => !!new URL(location.href).searchParams.get('room'));
+    ok('host creates a room code', room);
 
-    const guest = await browser.newPage();
+    const hasOffer = await waitFor(host, () => {
+      const input = document.getElementById('onlineInviteLink');
+      return !!input && /#o=/.test(input.value);
+    });
+    ok('host invite link carries the offer code', hasOffer);
+    const link = await host.evaluate(() => document.getElementById('onlineInviteLink').value);
+    ok('host waits for a friend', await host.evaluate(() => /waiting|link ready/i.test(document.getElementById('onlineStatus').textContent)));
+
+    const guest = await guestBrowser.newPage();
     guest.on('pageerror', (e) => errors.push('guest: ' + e.message));
     guest.on('console', (m) => { if (m.type() === 'error') errors.push('guest console: ' + m.text()); });
     await guest.setViewport({ width: 1200, height: 900 });
-    await guest.goto(base + '/games/call_of_the_cards.html?room=' + encodeURIComponent(room), { waitUntil: 'load', timeout: 30000 });
+    await guest.goto(link, { waitUntil: 'load', timeout: 30000 });
     await sleep(400);
     ok('guest sees the join prompt', await guest.evaluate(() => {
       const btn = document.getElementById('onlineJoinBtn');
@@ -65,8 +73,21 @@ async function waitFor(page, fn, timeout = 12000) {
     }));
     await guest.evaluate(() => document.getElementById('onlineJoinBtn').click());
 
-    ok('host connects', await waitFor(host, () => typeof game !== 'undefined' && game && game.onlineConnected));
-    ok('guest connects', await waitFor(guest, () => typeof game !== 'undefined' && game && game.onlineConnected));
+    const hasReply = await waitFor(guest, () => {
+      const area = document.getElementById('onlineSignal');
+      return !!area && area.value.length > 80;
+    });
+    ok('guest builds a reply code', hasReply);
+    const reply = await guest.evaluate(() => document.getElementById('onlineSignal').value);
+
+    await host.evaluate((code) => {
+      const area = document.getElementById('onlineSignal');
+      if (area) area.value = code;
+      document.getElementById('onlineConnectBtn').click();
+    }, reply);
+
+    ok('host connects across browsers', await waitFor(host, () => typeof game !== 'undefined' && game && game.onlineConnected));
+    ok('guest connects across browsers', await waitFor(guest, () => typeof game !== 'undefined' && game && game.onlineConnected));
 
     const hostState = await host.evaluate(() => ({
       role: game.localPlayer,
@@ -109,10 +130,14 @@ async function waitFor(page, fn, timeout = 12000) {
       return true;
     });
     ok('guest can play a card', played);
-    const hostHeard = await waitFor(host, () => {
-      if (typeof game === 'undefined' || !game || !game.state) return false;
-      return game.state.actionSeq >= 2 && game.state.activePlayer === 'p2';
-    });
+    const guestSeqAfterPlay = await guest.evaluate(() => game.state.actionSeq);
+    let hostHeard = false;
+    const heardDeadline = Date.now() + 12000;
+    while (Date.now() < heardDeadline) {
+      const hostSeqNow = await host.evaluate(() => (typeof game !== 'undefined' && game && game.state) ? game.state.actionSeq : -1);
+      if (hostSeqNow >= guestSeqAfterPlay) { hostHeard = true; break; }
+      await sleep(150);
+    }
     ok('host receives the guest action', hostHeard);
 
     const hostSeq = await host.evaluate(() => game.state.actionSeq);
@@ -125,9 +150,10 @@ async function waitFor(page, fn, timeout = 12000) {
     await host.close();
     await guest.close();
   } finally {
-    await browser.close();
+    await hostBrowser.close();
+    await guestBrowser.close();
     await new Promise((r) => server.close(r));
   }
-  console.log(failures ? '\n' + failures + ' FAILED' : '\nOnline friend mode: all checks passed');
+  console.log(failures ? '\n' + failures + ' FAILED' : '\nOnline friend mode (WebRTC across browsers): all checks passed');
   process.exit(failures ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

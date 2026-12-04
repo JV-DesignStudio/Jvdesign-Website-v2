@@ -35,7 +35,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly5t1DVV/ga3GP1Ed+moJICGjxBK57UMFmu7TnbjE0E=' 'sha256-sCqAS5OJjYjbABg987faHuhqGzw7B3yoX2tSd9qJgMc=' 'sha256-TH0v/4fsiCU2OIgfr+8cvuQ++ze8R2d6zWYiy/uPdds=' 'sha256-BhtFQ+baBrMa+V9T2TB2XXuEjb1NfkXVRVMLzee1lGw=' 'sha256-ZlFoN6HleZjWGA94Od+xL83DLOMpV61jMcTfU1nS7IM=' 'sha256-FWssGOTfwp2wNVHtwW328bTqSqcIz+ELNYQHVakdRPs=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly5t1DVV/ga3GP1Ed+moJICGjxBK57UMFmu7TnbjE0E=' 'sha256-sCqAS5OJjYjbABg987faHuhqGzw7B3yoX2tSd9qJgMc=' 'sha256-TH0v/4fsiCU2OIgfr+8cvuQ++ze8R2d6zWYiy/uPdds=' 'sha256-BhtFQ+baBrMa+V9T2TB2XXuEjb1NfkXVRVMLzee1lGw=' 'sha256-MVXX8KTUVFT15hUoJ3uS18ZiZ79BprCr4y3lTe8XdZI=' 'sha256-FWssGOTfwp2wNVHtwW328bTqSqcIz+ELNYQHVakdRPs=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -215,9 +215,17 @@
                         <span class="coc-online-kind" id="onlineKind">Same-device tabs</span>
                     </div>
                     <div class="coc-online-room"><span>Room</span><strong id="onlineRoomCode">-----</strong></div>
-                    <div class="coc-online-link-row">
+                    <div class="coc-online-link-row" id="onlineLinkRow">
                         <input id="onlineInviteLink" type="text" readonly aria-label="Invite link">
                         <button class="coc-online-copy" data-on="copyOnlineLink" data-on-plain>Copy Link</button>
+                    </div>
+                    <div class="coc-online-signal" id="onlineSignalRow" hidden>
+                        <label for="onlineSignal" id="onlineSignalLabel">Connection code</label>
+                        <textarea id="onlineSignal" rows="2" spellcheck="false" autocomplete="off" aria-label="Connection code"></textarea>
+                        <div class="coc-online-actions">
+                            <button class="coc-online-copy" id="onlineSignalCopyBtn" data-on="copyOnlineSignal" data-on-plain hidden>Copy Reply</button>
+                            <button class="coc-online-join" id="onlineConnectBtn" data-on="connectOnlineAnswer" data-on-plain hidden>Connect</button>
+                        </div>
                     </div>
                     <div class="coc-online-actions">
                         <button class="coc-online-join" id="onlineJoinBtn" data-on="joinOnlineRoom" data-on-plain hidden>Join Room</button>
@@ -653,6 +661,7 @@ window.addEventListener('beforeunload', () => {
 
 <script src="../call-of-cards-engine.js?v=4"></script>
 <script src="../call-of-cards-online.js?v=1"></script>
+<script src="../call-of-cards-rtc.js?v=1"></script>
 <script>
 const storyRun = window.__storyRun = new StoryRun({
   id: 'call-of-cards',
@@ -687,6 +696,12 @@ let onlineClientId = Math.random().toString(36).slice(2, 10);
 let onlineStatusText = 'Offline';
 let onlineLastSeen = 0;
 let onlineHeartbeat = null;
+let onlineMode = '';
+let onlineRtcSession = null;
+let onlineHandshake = null;
+let onlineOfferCode = '';
+let onlineAnswerCode = '';
+let onlineAnswerApplied = false;
 
 function launchGame() {
   document.getElementById('gameBoard').style.display = 'block';
@@ -728,12 +743,14 @@ function showOnlinePanel(room, host) {
   panel.hidden = false;
   const code = document.getElementById('onlineRoomCode');
   if (code) code.textContent = room || '-----';
+  const linkRow = document.getElementById('onlineLinkRow');
+  if (linkRow) linkRow.hidden = !host;
   const link = document.getElementById('onlineInviteLink');
-  if (link && room && window.CocOnline) link.value = CocOnline.inviteLink(room);
+  if (link && host && room && window.CocOnline) link.value = CocOnline.inviteLink(room);
   const kind = document.getElementById('onlineKind');
   if (kind) kind.textContent = host ? 'You are the host' : 'You are joining';
   const join = document.getElementById('onlineJoinBtn');
-  if (join) join.hidden = host || onlineJoining || !!(game && game.onlineConnected);
+  if (join) join.hidden = host || onlineJoining || !!(game && game.onlineConnected) || onlineMode === 'rtc-host';
   const resync = document.getElementById('onlineResyncBtn');
   if (resync) resync.hidden = !(game && game.onlineConnected);
   updateOnlineUi();
@@ -771,7 +788,7 @@ function updateOnlineUi() {
   const resync = document.getElementById('onlineResyncBtn');
   if (resync) resync.hidden = !(isOnline && game.onlineConnected);
   const join = document.getElementById('onlineJoinBtn');
-  if (join) join.hidden = onlineHost || onlineJoining || !onlineRoom || !!(game && game.onlineConnected);
+  if (join) join.hidden = onlineHost || onlineJoining || !onlineRoom || !!(game && game.onlineConnected) || onlineMode === 'rtc-host';
 }
 
 function onlineSend(message) {
@@ -788,6 +805,9 @@ function finishOnlineJoin() {
   game.onlineConnected = true;
   onlineLastSeen = Date.now();
   setOnlineStatus('Connected');
+  const signalRow = document.getElementById('onlineSignalRow');
+  if (signalRow) signalRow.hidden = true;
+  if (onlineHandshake) { try { onlineHandshake.close(); } catch (e) {} onlineHandshake = null; }
   document.getElementById('modeOverlay').style.display = 'none';
   document.getElementById('gameOverOverlay').style.display = 'none';
   hideAction();
@@ -899,10 +919,55 @@ function startOnlineGame(localPlayer, room, host) {
     onlineSend({ type: 'action', action: action, snapshot: snapshot, from: onlineRole });
   };
   if (host) game.initGame(window.CocOnline ? CocOnline.seedFromRoom(room) : room);
-  online = window.CocOnline.makeTransport(room, {
-    onMessage: handleOnlineMessage,
-    onStatus: handleTransportStatus
-  });
+  const handlers = { onMessage: handleOnlineMessage, onStatus: handleTransportStatus };
+  const relayUrl = window.CocOnline ? CocOnline.relayUrl() : '';
+  const useRtc = !relayUrl && window.CocRtc && CocRtc.supported();
+  if (useRtc) {
+    onlineMode = host ? 'rtc-host' : 'rtc-guest';
+    try {
+      onlineRtcSession = host
+        ? CocRtc.host(room, handlers)
+        : CocRtc.guest(room, onlineOfferFromUrl(), handlers);
+    } catch (e) {
+      onlineRtcSession = null;
+      online = null;
+      onlineJoining = false;
+      setOnlineStatus(e && e.message ? e.message : 'Could not start a direct connection.');
+      updateOnlineUi();
+      return;
+    }
+    online = onlineRtcSession.transport;
+    onlineRtcSession.ready.then(function (code) {
+      if (!onlineRtcSession) return;
+      if (host) {
+        onlineOfferCode = code;
+        setOnlineInviteLink(room, code);
+        showHostSignal();
+        setOnlineStatus("Link ready. Share it, then paste your friend's reply code here.");
+      } else {
+        onlineAnswerCode = code;
+        showGuestSignal(code);
+        postHandshakeAnswer(room, code);
+        setOnlineStatus('Send this reply code back to your friend, then keep this tab open.');
+      }
+      updateOnlineUi();
+    }).catch(function (err) {
+      setOnlineStatus(err && err.message ? err.message : 'Could not build the connect code.');
+    });
+    if (host) {
+      try {
+        onlineHandshake = new BroadcastChannel('coc-handshake-' + room);
+        onlineHandshake.onmessage = function (event) {
+          const data = event && event.data;
+          if (!data || data.type !== 'answer' || data.room !== room || onlineAnswerApplied || !onlineRtcSession) return;
+          connectOnlineAnswer(data.code);
+        };
+      } catch (e) {}
+    }
+  } else {
+    onlineMode = relayUrl ? 'relay' : 'broadcast';
+    online = window.CocOnline.makeTransport(room, handlers);
+  }
   onlineLastSeen = Date.now();
   if (onlineHeartbeat) clearInterval(onlineHeartbeat);
   onlineHeartbeat = setInterval(function () {
@@ -913,8 +978,10 @@ function startOnlineGame(localPlayer, room, host) {
       if (onlineHost) onlineGuestId = '';
       setOnlineStatus('Disconnected');
     } else if (game && !game.onlineConnected && !onlineHost && Date.now() - onlineLastSeen > 15000) {
-      onlineJoining = false;
-      setOnlineStatus('No host found yet. Keep this tab open and check the link.');
+      if (onlineMode !== 'rtc-guest') onlineJoining = false;
+      setOnlineStatus(onlineMode === 'rtc-guest'
+        ? 'Waiting for your friend to accept. Keep this tab open and check the reply code.'
+        : 'No host found yet. Keep this tab open and check the link.');
       updateOnlineUi();
     }
   }, 5000);
@@ -965,11 +1032,25 @@ function joinOnlineRoom(roomArg) {
 }
 
 function copyOnlineLink() {
+  if (onlineMode === 'rtc-host' && !onlineOfferCode) {
+    setOnlineStatus('Preparing the link. Try again in a second.');
+    return;
+  }
   const input = document.getElementById('onlineInviteLink');
   const link = (input && input.value) || (onlineRoom && window.CocOnline ? CocOnline.inviteLink(onlineRoom) : '');
   if (!link) { setOnlineStatus('Create a room first'); return; }
+  copyText(link, 'Copy the invite link from the box above', document.querySelector('#onlineLinkRow .coc-online-copy'));
+}
+
+function copyOnlineSignal() {
+  const area = document.getElementById('onlineSignal');
+  const code = area ? area.value : '';
+  if (!code) { setOnlineStatus('No reply code to copy yet.'); return; }
+  copyText(code, 'Select the reply code and copy it by hand.', document.getElementById('onlineSignalCopyBtn'));
+}
+
+function copyText(text, failMessage, btn) {
   const done = function () {
-    const btn = document.querySelector('.coc-online-copy');
     if (!btn) return;
     const old = btn.textContent;
     btn.textContent = 'Copied!';
@@ -977,15 +1058,15 @@ function copyOnlineLink() {
     setTimeout(function () { btn.textContent = old; btn.classList.remove('is-copied'); }, 1600);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(done).catch(function () { fallbackCopy(link, done); });
+    navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done, failMessage); });
   } else {
-    fallbackCopy(link, done);
+    fallbackCopy(text, done, failMessage);
   }
 }
 
-function fallbackCopy(text, done) {
+function fallbackCopy(text, done, failMessage) {
   if (inputFallback(text)) { done(); return; }
-  setOnlineStatus('Copy the invite link from the box above');
+  setOnlineStatus(failMessage || 'Copy the code from the box above');
 }
 
 function inputFallback(text) {
@@ -1000,6 +1081,71 @@ function inputFallback(text) {
     document.body.removeChild(input);
     return ok;
   } catch (e) { return false; }
+}
+
+function onlineOfferFromUrl() {
+  try {
+    const hash = new URL(location.href).hash || '';
+    if (hash.indexOf('#o=') === 0) return hash.slice(3);
+  } catch (e) {}
+  return '';
+}
+
+function setOnlineInviteLink(room, offerCode) {
+  const input = document.getElementById('onlineInviteLink');
+  if (!input || !window.CocOnline) return;
+  input.value = CocOnline.inviteLink(room) + (offerCode ? '#o=' + offerCode : '');
+}
+
+function showHostSignal() {
+  const row = document.getElementById('onlineSignalRow');
+  const area = document.getElementById('onlineSignal');
+  const label = document.getElementById('onlineSignalLabel');
+  const copy = document.getElementById('onlineSignalCopyBtn');
+  const connect = document.getElementById('onlineConnectBtn');
+  if (row) row.hidden = false;
+  if (label) label.textContent = "Paste your friend's reply code";
+  if (area) { area.readOnly = false; area.value = ''; area.placeholder = 'Reply code from your friend'; }
+  if (copy) copy.hidden = true;
+  if (connect) { connect.hidden = false; connect.disabled = false; }
+}
+
+function showGuestSignal(code) {
+  const row = document.getElementById('onlineSignalRow');
+  const area = document.getElementById('onlineSignal');
+  const label = document.getElementById('onlineSignalLabel');
+  const copy = document.getElementById('onlineSignalCopyBtn');
+  const connect = document.getElementById('onlineConnectBtn');
+  if (row) row.hidden = false;
+  if (label) label.textContent = 'Send this reply code to your friend';
+  if (area) { area.readOnly = true; area.value = code; area.placeholder = ''; }
+  if (copy) copy.hidden = false;
+  if (connect) connect.hidden = true;
+  const join = document.getElementById('onlineJoinBtn');
+  if (join) join.hidden = true;
+}
+
+function postHandshakeAnswer(room, code) {
+  try {
+    if (!onlineHandshake) onlineHandshake = new BroadcastChannel('coc-handshake-' + room);
+    onlineHandshake.postMessage({ type: 'answer', room: room, code: code });
+  } catch (e) {}
+}
+
+function connectOnlineAnswer(codeArg) {
+  if (!onlineRtcSession || onlineMode !== 'rtc-host' || onlineAnswerApplied) return;
+  const area = document.getElementById('onlineSignal');
+  const code = (typeof codeArg === 'string' && codeArg) || (area && area.value) || '';
+  if (!code.trim()) { setOnlineStatus("Paste your friend's reply code first."); return; }
+  onlineAnswerApplied = true;
+  setOnlineStatus('Connecting... keep this tab open.');
+  onlineRtcSession.acceptAnswer(code).then(function () {
+    const connect = document.getElementById('onlineConnectBtn');
+    if (connect) connect.disabled = true;
+  }).catch(function () {
+    onlineAnswerApplied = false;
+    setOnlineStatus('That reply code did not work. Ask for a fresh one.');
+  });
 }
 
 function resyncOnline() {
@@ -1025,14 +1171,28 @@ function closeOnline(reset) {
     try { online.close(); } catch (e) {}
     online = null;
   }
+  if (onlineRtcSession) {
+    try { onlineRtcSession.transport.close(); } catch (e) {}
+    onlineRtcSession = null;
+  }
+  if (onlineHandshake) {
+    try { onlineHandshake.close(); } catch (e) {}
+    onlineHandshake = null;
+  }
+  onlineOfferCode = '';
+  onlineAnswerCode = '';
+  onlineAnswerApplied = false;
   if (onlineHeartbeat) { clearInterval(onlineHeartbeat); onlineHeartbeat = null; }
   if (reset) {
+    onlineMode = '';
     onlineRoom = '';
     onlineRole = '';
     onlineHost = false;
     onlineJoining = false;
     onlineGuestId = '';
     onlineStatusText = 'Offline';
+    const row = document.getElementById('onlineSignalRow');
+    if (row) row.hidden = true;
     updateOnlineUi();
   }
 }
@@ -1051,7 +1211,7 @@ function initOnlineUi() {
   }
   const kind = document.getElementById('onlineKind');
   if (kind) {
-    kind.textContent = CocOnline.relayUrl() ? 'Live relay' : 'Same-device tabs';
+    kind.textContent = CocOnline.relayUrl() ? 'Live relay' : (window.CocRtc && CocRtc.supported() ? 'Direct link' : 'Same-device tabs');
   }
 }
 
