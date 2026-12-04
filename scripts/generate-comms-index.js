@@ -11,6 +11,7 @@ const QUEUE_DIR = path.join(ROOT, 'social-posts', 'queue');
 const INDEX = path.join(QUEUE_DIR, 'INDEX.md');
 const TASKS = path.join(ROOT, '..', 'studio-workspace', 'tasks.json');
 const SOCIAL_STATE = path.join(ROOT, '..', 'studio-workspace', 'social-cards-state.json');
+const COMMS_STATE = path.join(ROOT, '..', 'studio-workspace', 'comms-state.json');
 
 function readTasks() {
   try {
@@ -135,10 +136,19 @@ function main() {
   lines.push('');
   lines.push(`Last generated: ${new Date().toISOString()}`);
   lines.push('');
-  lines.push(`Needs review: ${needsReview.length}`);
-  lines.push(`Ready to post/send: ${ready.length}`);
-  lines.push(`Posted or sent: ${posted.length}`);
-  lines.push(`Archived: ${archived.length}`);
+  // Counts below are draft files only. The unified state covers every post,
+  // including historical ones parked without a draft, so show both.
+  let unified = null;
+  try { unified = JSON.parse(fs.readFileSync(COMMS_STATE, 'utf8')); } catch {}
+  if (unified && unified.counts) {
+    const c = unified.counts;
+    lines.push(`State (all posts): missing ${c.missing || 0} / draft ${c.draft || 0} / copy ${c.copy || 0} / image ${c.image || 0} / posted ${c.posted || 0} / archived ${c.archived || 0}`);
+    lines.push('');
+  }
+  lines.push(`Draft files needing review: ${needsReview.length}`);
+  lines.push(`Draft files ready to post/send: ${ready.length}`);
+  lines.push(`Draft files posted or sent: ${posted.length}`);
+  lines.push(`Draft files archived: ${archived.length}`);
   lines.push('');
 
   for (const [heading, sectionRows] of [['Needs Review', needsReview], ['Ready To Post Or Send', ready], ['Posted Or Sent', posted], ['Archived', archived]]) {

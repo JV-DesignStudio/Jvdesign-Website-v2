@@ -30,7 +30,7 @@ const tools = [
   ]],
   ['Design Docs & Narrative', '📋', [
     ['Game Design Studio', 'Brainstorm ideas, plan core mechanics, write a full GDD and export your game plan from one studio.', '../tools/gdd-builder.html', '../GDDCover.webp', ['Ideas', 'Game Design', 'Worksheets'], ['PDF','JSON','GDD']],
-    ['Story Editor', 'Create branching dialogue, character nodes, choices, endings, visual story links and JSON exports.', '../tools/story-editor.html', '../StodyEditorCover.webp', ['Dialogue', 'Story', 'JSON'], ['JSON','Dialog','Export']]
+    ['Story Editor', 'Create branching dialogue, character nodes, choices, endings, visual story links and JSON exports.', '../tools/story-editor.html', '../StoryEditorCover.webp', ['Dialogue', 'Story', 'JSON'], ['JSON','Dialog','Export']]
 
   ]],
   ['Prototype, Debug & Ship', '🚀', [

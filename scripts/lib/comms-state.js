@@ -103,6 +103,19 @@ function derive(options = {}) {
   const tasks = options.tasks || loadTasks(workspace);
   const candidates = readJson(path.join(workspace, 'devlog-candidates.json'), { groups: [] });
 
+  // Review drafts prove a candidate has copy (and often an image) even before it
+  // is published to the dev log.
+  const draftByTask = new Map();
+  try {
+    const draftsDir = path.join(workspace, 'verification');
+    for (const file of fs.readdirSync(draftsDir)) {
+      const m = file.match(/^devlog-draft-(A\d+)-\d+\.json$/);
+      if (!m) continue;
+      try { draftByTask.set(m[1], JSON.parse(fs.readFileSync(path.join(draftsDir, file), 'utf8'))); } catch (_) {}
+    }
+  } catch (_) {}
+  const taskById = new Map(tasks.map((t) => [t.id, t]));
+
   const items = [];
   for (const post of posts) {
     const q = queue.get(post.id) || { drafts: [], images: [], square: null, wide: null, portrait: null };
@@ -135,14 +148,22 @@ function derive(options = {}) {
     });
   }
 
-  // Candidate groups that have not been written into the dev log yet.
+  // Candidate groups that have not been written into the dev log yet. A review
+  // draft on any of its cards upgrades the candidate, and a group whose cards
+  // are all devlog:skip is dropped from the working queue.
   for (const g of candidates.groups || []) {
     if (!/^needs-/.test(g.status)) continue;
+    const cards = Array.isArray(g.cards) ? g.cards : [];
+    if (cards.length && cards.every((c) => taskById.get(c) && taskById.get(c).devlog === 'skip')) continue;
+    const draft = cards.map((c) => draftByTask.get(c)).find(Boolean) || null;
+    const hasImage = !!(g.image || (draft && draft.image));
+    const hasCopy = !!(draft || g.status !== 'needs-copy');
+    const stage = hasImage ? 'image' : hasCopy ? 'copy' : 'draft';
     items.push({
       key: 'candidate:' + g.id,
       kind: 'candidate',
       id: g.id,
-      devlogId: null,
+      devlogId: draft ? draft.devlogId : null,
       title: g.title,
       date: g.dateLabel || g.date,
       iso: g.date || '',
@@ -150,9 +171,9 @@ function derive(options = {}) {
       tag: g.tag || '',
       page: g.page || '',
       url: '',
-      stage: g.status === 'needs-copy' ? 'draft' : 'copy',
-      completeness: { copy: g.status !== 'needs-copy', image: !!g.image, link: !!g.page, approved: false, posted: false },
-      artifacts: { image: g.image || '' },
+      stage,
+      completeness: { copy: hasCopy, image: hasImage, link: !!g.page, approved: false, posted: false },
+      artifacts: { image: g.image || (draft && draft.image) || '' },
       board: null,
       postedAt: null,
     });
