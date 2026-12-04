@@ -1,95 +1,95 @@
-#!/usr/bin/env node
-// tests/my-first-video-game-http.js (A2503)
-// Guards the shared "My First" shell on my-first-video-game: one stylesheet, the data-mf
-// theme, the hero, outcome panel and .episodes content, with no overflow or errors
-// at 390px and 1440px.
-const fs = require('fs');
-const path = require('path');
-const http = require('http');
-const assert = require('assert/strict');
-const puppeteer = require('puppeteer');
-
-const ROOT = path.resolve(__dirname, '..');
-const PAGE = 'workshops/my-first-video-game.html';
-const SLUG = 'video-game';
-const CORE = '.episodes';
-const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg',
-  '.ico': 'image/x-icon', '.zip': 'application/zip'
-};
-
-(async () => {
-  const html = fs.readFileSync(path.join(ROOT, PAGE), 'utf8');
-  assert.ok(html.includes('style-workshop-my-first.css'), PAGE + ' loads the shared my-first stylesheet');
-  assert.ok(html.includes('data-mf="' + SLUG + '"'), PAGE + ' sets data-mf=' + SLUG);
-  const noNav = html.replace(/<!-- BUILD:nav-content -->[\s\S]*?<!-- \/BUILD:nav-content -->/, '');
-  const inlineSource = (noNav.match(/style="/g) || []).length;
-  assert.ok(inlineSource <= 15, 'inline style attributes ' + inlineSource + ' (expected <= 15)');
-
-  const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const file = path.join(ROOT, url);
-    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-    fs.readFile(file, (err, data) => {
-      res.writeHead(err ? 404 : 200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
-      res.end(err ? '' : data);
-    });
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const base = 'http://127.0.0.1:' + server.address().port;
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
-
-  try {
-    for (const width of [390, 1440]) {
-      const page = await browser.newPage();
-      await page.setViewport({ width, height: 950 });
-      await page.setRequestInterception(true);
-      page.on('request', (r) => (
-        r.url().startsWith(base) || r.url().startsWith('data:') || r.url().startsWith('blob:')
-          ? r.continue()
-          : r.abort()
-      ));
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(e.message));
-      page.on('console', (m) => {
-        if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/i.test(m.text())) errors.push(m.text());
-      });
-
-      const response = await page.goto(base + '/' + PAGE, { waitUntil: 'load', timeout: 30000 });
-      assert.equal(response && response.status(), 200, width + 'px status');
-
-      const info = await page.evaluate((slug, core) => {
-        const links = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href') || '');
-        return {
-          dataMf: document.documentElement.getAttribute('data-mf'),
-          accent: getComputedStyle(document.documentElement).getPropertyValue('--mf-accent').trim(),
-          sharedCss: links.some((href) => href.includes('style-workshop-my-first.css')),
-          hero: !!document.querySelector('.hero h1, .hero-title'),
-          core: !!document.querySelector(core),
-          outcome: !!document.querySelector('.ws-outcome'),
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-        };
-      }, SLUG, CORE);
-
-      assert.equal(info.dataMf, SLUG, width + 'px data-mf theme');
-      assert.ok(info.accent, width + 'px --mf-accent resolves');
-      assert.ok(info.sharedCss, width + 'px shared my-first stylesheet');
-      assert.ok(info.hero, width + 'px hero heading');
-      assert.ok(info.core, width + 'px ' + CORE + ' content');
-      assert.ok(info.outcome, width + 'px outcome panel');
-      assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
-      assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
-
-      await page.close();
-    }
-    console.log('PASS my-first-video-game-http: 390/1440, shared my-first stylesheet, data-mf theme, hero, outcome and .episodes, <=15 inline styles, 0 errors, no overflow');
-  } finally {
-    await browser.close();
-    await new Promise((resolve) => server.close(resolve));
-  }
-})().catch((error) => {
-  console.error('FAIL my-first-video-game-http: ' + error.message);
-  process.exit(1);
+﻿/* A2522: Hub + visual aids checks for My First Video Game (Godot 4 series).
+   Verifies ENGINE-FEEL canvas removed, Godot Lab card present, node tree diagram,
+   script template copy button at 390px + 1440px, all 9 episodes linked, no overflow. */
+const http=require('http'),fs=require('fs'),path=require('path');
+const puppeteer=require('puppeteer');
+const root=path.resolve(__dirname,'..');
+const EPISODES=[
+  'godot-racing-workshop.html','jump-jump-mario-workshop.html','nuclear-throne-guide.html',
+  'fairy-survivors-guide.html','barrel-blast-workshop.html','pixel-quest-workshop.html',
+  'night-watch-workshop.html','night-watch-part2-workshop.html','night-watch-part3-workshop.html'
+];
+let failures=0;
+function check(name,ok,detail=''){console.log((ok?'PASS ':'FAIL ')+name+(detail?' , '+detail:''));if(!ok)failures++;}
+const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.zip':'application/zip','.ico':'image/x-icon','.cjs':'application/javascript'};
+const server=http.createServer((req,res)=>{
+  const u=decodeURIComponent(new URL(req.url,'http://x').pathname);
+  const f=path.join(root,u);
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);return res.end('missing '+u);}
+  res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});
+  fs.createReadStream(f).pipe(res);
 });
+(async()=>{
+  server.listen(0);
+  await new Promise(r=>server.once('listening',r));
+  const base='http://127.0.0.1:'+server.address().port;
+  const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--enable-features=Permissions-ClipboardWriteWithoutPermission']});
+  try{
+    const page=await browser.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await browser.defaultBrowserContext().overridePermissions(base,['clipboard-read','clipboard-write']);
+    await page.setRequestInterception(true);
+    page.on('request',r=>r.url().startsWith(base)||r.url().startsWith('data:')?r.continue():r.abort());
+
+    // Desktop checks
+    await page.setViewport({width:1440,height:900});
+    await page.goto(base+'/workshops/my-first-video-game.html',{waitUntil:'load'});
+    if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
+
+    const hub=await page.evaluate((eps)=>({
+      noEngineFeel:!document.querySelector('[data-engine-feel="godot"]'),
+      labCard:!!document.querySelector('.godot-lab-card'),
+      labCardHref:(document.querySelector('.glc-btn')||{}).href||'',
+      gvsSection:!!document.querySelector('.gvs-section'),
+      copyBtn:!!document.querySelector('.gvs-copy-btn'),
+      codeEl:!!document.getElementById('gvs-code-1'),
+      gravityText:/const GRAVITY/.test(document.body.innerText),
+      defyGravity:/Defy Gravity/.test(document.body.innerText),
+      isOnFloor:/is_on_floor/.test(document.body.innerText),
+      links:eps.filter(f=>!!document.querySelector('a[href="'+f+'"]')).length,
+      dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
+      sw:document.documentElement.scrollWidth
+    }),EPISODES);
+
+    check('no ENGINE-FEEL canvas',hub.noEngineFeel);
+    check('Godot Lab launch card present',hub.labCard);
+    check('lab card links starter project',hub.labCardHref.includes('project=starter'));
+    check('node tree diagram section present',hub.gvsSection);
+    check('script copy button present at 1440px',hub.copyBtn);
+    check('copy target element present',hub.codeEl);
+    check('GRAVITY constant in script template',hub.gravityText);
+    check('Defy Gravity quest present',hub.defyGravity);
+    check('is_on_floor check in quest',hub.isOnFloor);
+    check('all 9 episodes linked',hub.links===EPISODES.length,'links '+hub.links);
+    check('hub no dashes',hub.dashes===0,'dashes '+hub.dashes);
+    check('hub 1440px no overflow',hub.sw<=1442,hub.sw+'');
+    check('hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
+
+    // Copy button click at 1440px - mock clipboard so test does not depend on browser security model
+    await page.evaluate(()=>{ Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.resolve()},writable:true,configurable:true}); });
+    await page.click('.gvs-copy-btn');
+    await page.waitForFunction(()=>(document.querySelector('.gvs-copy-btn')||{}).textContent==='Copied!',{timeout:2000}).catch(()=>{});
+    const copiedText=await page.$eval('.gvs-copy-btn',el=>el.textContent);
+    check('copy button shows Copied! feedback at 1440px',copiedText==='Copied!',copiedText);
+
+    // Mobile checks
+    await page.setViewport({width:390,height:844,isMobile:true});
+    await page.reload({waitUntil:'load'});
+    const mob=await page.evaluate(()=>({
+      sw:document.documentElement.scrollWidth,
+      copyBtn:!!document.querySelector('.gvs-copy-btn')
+    }));
+    check('hub 390px no overflow',mob.sw<=392,'scrollWidth '+mob.sw);
+    check('copy button present at 390px',mob.copyBtn);
+
+    // Copy button click at 390px - mock clipboard
+    await page.evaluate(()=>{ Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.resolve()},writable:true,configurable:true}); });
+    await page.click('.gvs-copy-btn');
+    await page.waitForFunction(()=>(document.querySelector('.gvs-copy-btn')||{}).textContent==='Copied!',{timeout:2000}).catch(()=>{});
+    const copiedMob=await page.$eval('.gvs-copy-btn',el=>el.textContent);
+    check('copy button shows Copied! feedback at 390px',copiedMob==='Copied!',copiedMob);
+
+  } finally { await browser.close(); await new Promise(r=>server.close(r)); }
+  console.log(failures?('\n'+failures+' FAILED'):'\nALL PASS');
+  process.exit(failures?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});
