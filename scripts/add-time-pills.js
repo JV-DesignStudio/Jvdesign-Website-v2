@@ -6,8 +6,8 @@
 // Strategy:
 //   1. Step count: data-workshop-total / data-steps-total attr, OR tag: count in STEPS array.
 //   2. Min/step: Unreal=6, Modding/3D=8, everything else=5.
-//   3. Hub pages (my-first-*) always SKIP — no single time estimate.
-//   4. Pages with no detectable step count → SKIP (listed for manual review).
+//   3. Hub pages (my-first-*) always SKIP  -  no single time estimate.
+//   4. Pages with no detectable step count -> SKIP (listed for manual review).
 //   5. Inject <span class="pill p-time">⏱ ~X min</span> before </div> of hero-pills.
 
 const fs   = require('fs');
@@ -27,7 +27,7 @@ function getStepCount(html) {
   const m2 = html.match(/data-steps-total=["'](\d+)["']/);
   if (m2) return parseInt(m2[1], 10);
 
-  // 2. STEPS array — find the array and count {tag: entries inside it
+  // 2. STEPS array  -  find the array and count {tag: entries inside it
   const arrMatch = html.match(/const STEPS\s*=\s*\[/);
   if (!arrMatch) return null;
 
@@ -72,12 +72,12 @@ for (const file of files) {
   const fpath = path.join(DIR, file);
   const html  = fs.readFileSync(fpath, 'utf8');
 
-  if (!HERO_RE.test(html)) continue;    // no hero-pills div at all — not in scope
+  if (!HERO_RE.test(html)) continue;    // no hero-pills div at all  -  not in scope
   if (PILL_RE.test(html))  continue;    // already has p-time
 
   // Hub / series-index pages never get a single time estimate
   if (/^my-first-/.test(file)) {
-    skips.push({ file, reason: 'hub page — no single step count' });
+    skips.push({ file, reason: 'hub page  -  no single step count' });
     continue;
   }
 
@@ -123,7 +123,7 @@ if (changes.length) {
 }
 
 if (skips.length) {
-  console.log(`\nSKIP (${skips.length}) — manual review needed:`);
+  console.log(`\nSKIP (${skips.length})  -  manual review needed:`);
   for (const s of skips) {
     console.log(`  - ${s.file.padEnd(50)} ${s.reason}`);
   }
