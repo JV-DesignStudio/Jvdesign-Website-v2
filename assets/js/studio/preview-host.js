@@ -12,6 +12,11 @@
 (function () {
   'use strict';
 
+  // A3247: the host has an opaque origin, so replies target the parent origin
+  // learned from the referrer or the first inbound message (falling back to '*').
+  var replyOrigin = '*';
+  try { if (document.referrer) replyOrigin = new URL(document.referrer).origin; } catch (e) {}
+
   function clear() {
     document.body.innerHTML = '';
     Array.prototype.slice.call(document.querySelectorAll('style[data-preview]')).forEach(function (el) {
@@ -49,24 +54,25 @@
       var url = URL.createObjectURL(blob);
       import(url).then(function () {
         URL.revokeObjectURL(url);
-        try { parent.postMessage({ type: 'jvds-preview-result', ok: true }, '*'); } catch (e) {}
+        try { parent.postMessage({ type: 'jvds-preview-result', ok: true }, replyOrigin); } catch (e) {}
       }).catch(function (err) {
         URL.revokeObjectURL(url);
         showError(err);
-        try { parent.postMessage({ type: 'jvds-preview-result', ok: false, message: String(err && err.message || err) }, '*'); } catch (e) {}
+        try { parent.postMessage({ type: 'jvds-preview-result', ok: false, message: String(err && err.message || err) }, replyOrigin); } catch (e) {}
       });
     } catch (err) {
       showError(err);
-      try { parent.postMessage({ type: 'jvds-preview-result', ok: false, message: String(err && err.message || err) }, '*'); } catch (e) {}
+      try { parent.postMessage({ type: 'jvds-preview-result', ok: false, message: String(err && err.message || err) }, replyOrigin); } catch (e) {}
     }
   }
 
   window.addEventListener('message', function (event) {
     if (event.source !== window.parent) return;
+    if (event.origin && event.origin !== 'null') replyOrigin = event.origin;
     var data = event.data;
     if (!data || data.type !== 'jvds-preview') return;
     run(String(data.code == null ? '' : data.code), data.kind || 'js');
   });
 
-  try { window.parent.postMessage({ type: 'jvds-preview-ready' }, '*'); } catch (e) {}
+  try { window.parent.postMessage({ type: 'jvds-preview-ready' }, replyOrigin); } catch (e) {}
 })();

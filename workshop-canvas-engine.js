@@ -750,6 +750,10 @@ function ensureEngineProjectLink() {
 
 window.addEventListener('message', function (e) {
   if (!e.data) return;
+  // A3247: only accept results from our own sandboxed preview frame. That frame
+  // has an opaque origin, so e.source identity is the reliable check.
+  var cwFrameEl = document.getElementById('gameFrame');
+  if (!cwFrameEl || e.source !== cwFrameEl.contentWindow) return;
   if (e.data.cwTestResult) { settleStepTest(e.data.cwTestResult); return; }
   if (e.data.cwCaptureResult) { cwSettleCapture(e.data.cwCaptureResult); return; }
   if (!e.data.cwPreviewEscape) return;

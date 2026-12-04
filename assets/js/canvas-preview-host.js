@@ -111,29 +111,49 @@
 
   // Tell the workshop page this host is ready. Pages that queue a test while
   // the iframe is still loading can send it now instead of retrying.
-  try { parent.postMessage({ cwHostReady: true }, '*'); } catch (err) {}
+  // The host runs in a sandbox with an opaque origin, so replies are targeted at
+  // the parent origin learned from the referrer (falling back to '*').
+  var parentOrigin = '*';
+  try { if (document.referrer) parentOrigin = new URL(document.referrer).origin; } catch (err) {}
+
+  try { parent.postMessage({ cwHostReady: true }, parentOrigin); } catch (err) {}
 
   window.addEventListener('message', function (e) {
     if (!e.data) return;
+    // A3247: commands come only from the workshop page that embeds this host,
+    // and results only from the sandboxed stage. e.source is the reliable check
+    // because both frames can have opaque origins.
+    var fromParent = e.source === parent;
+    var fromStage = !!stage && e.source === stage.contentWindow;
+
     if (e.data.cwParts) {
+      if (!fromParent) return;
+      if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var cfg = e.data.cwParts;
       if (e.data.cwTest) cfg.cwTest = e.data.cwTest;
       stage.srcdoc = injectStorageShim(buildStage(cfg));
     } else if (typeof e.data.cwPreview === 'string') {
+      if (!fromParent) return;
+      if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var html = e.data.cwTest ? injectTest(e.data.cwPreview, e.data.cwTest) : e.data.cwPreview;
       stage.srcdoc = injectStorageShim(injectCapture(html));
     } else if (e.data.cwCapture) {
+      if (!fromParent) return;
       try { stage.contentWindow.postMessage({ cwCapture: true }, '*'); } catch (err) {}
     } else if (e.data.cwCaptureResult) {
+      if (!fromStage) return;
       // Forward the captured PNG to the workshop page.
-      parent.postMessage(e.data, '*');
+      parent.postMessage(e.data, parentOrigin);
     } else if (e.data.cwTestResult) {
+      if (!fromStage) return;
       // A test ran inside the sandboxed stage. Forward its verdict to the
       // workshop page, which is this host's parent.
-      parent.postMessage(e.data, '*');
+      parent.postMessage(e.data, parentOrigin);
     } else if (e.data.cwPreviewEscape) {
-      parent.postMessage({ cwPreviewEscape: true }, '*');
+      if (!fromStage) return;
+      parent.postMessage({ cwPreviewEscape: true }, parentOrigin);
     } else if (e.data.cwPreviewFocus) {
+      if (!fromParent) return;
       try { stage.focus(); } catch (err) {}
     }
   });
