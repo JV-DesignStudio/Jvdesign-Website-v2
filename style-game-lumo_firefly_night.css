@@ -90,7 +90,8 @@
   .ff-bar i{transition:none}
 }
 /* A2840: the cabinet opens on the game. The start card is the menu, so the
-   stage owns the viewport from first paint and never scrolls the page. */
+   stage owns the viewport from first paint and never scrolls the page.
+   Wide screens also get the codex back as a third, scrollable column. */
 html,body{height:100%;overflow:hidden}
 .shell{height:100dvh;width:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .hero,.codex{display:none!important}
@@ -111,5 +112,66 @@ main.shell + p{display:none!important}
   .hud>div{padding:4px 8px}
   .hud .primary,.hud .tool{grid-column:auto}
   .stage canvas{max-width:100%;max-height:100%}
+}
+
+/* Wide desktops and Chromebooks: HUD, stage and codex side by side. */
+@media (min-width:1100px) and (min-height:640px){
+  .game{grid-template-columns:210px minmax(0,1fr) 260px;grid-template-rows:1fr}
+  .hud{grid-template-columns:1fr;align-content:start;overflow:auto;max-height:100%}
+  .hud>div{padding:7px 10px}
+  .hud .primary,.hud .tool,.hud p{grid-column:auto}
+  .stage{padding:6px}
+  .codex{display:block!important;overflow:auto;padding:14px;border-radius:20px}
+  .codex h2{font-size:.95rem}
+  .codex .legend span{font-size:.76rem}
+}
+
+.ff-note{margin:8px 0 0;color:#bfdbfe;font-size:.78rem;line-height:1.45}
+.ff-more{margin:10px 0 0;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);padding:0 12px 4px}
+.ff-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:900;color:#fde68a}
+.ff-more summary:focus-visible{outline:3px solid #fde047;outline-offset:2px;border-radius:10px}
+.ff-more[open]{padding-bottom:10px}
+.ff-more .ff-how{margin:6px 0 0}
+.ff-start-card .ff-note{color:#c7d2fe}
+.ff-pause-card .ff-note{color:#c7d2fe}
+.codex h2{margin:16px 0 0;font-size:1rem}
+.codex h2:first-child{margin-top:0}
+.codex .legend{grid-template-columns:1fr;gap:2px;margin-top:8px}
+.codex .legend b{font-size:.88rem;margin-top:6px}
+.codex .legend span{margin-top:0;font-size:.8rem}
+.codex .ff-summary{grid-template-columns:1fr}
+.codex .stars{font-size:1.6rem;margin-top:10px}
+button:focus-visible,a:focus-visible,input:focus-visible,.pill:focus-visible,#game:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+#game:focus-visible{outline-offset:0;border-radius:14px}
+.primary:disabled{cursor:default;opacity:.65}
+@media (max-width:680px){
+  .ff-how{font-size:.86rem;line-height:1.5}
+}
+@media (max-height:700px){
+  .top{margin-bottom:6px}
+  .ff-start-card{padding:14px}
+  .ff-start-card h2{font-size:clamp(1.3rem,4vw,1.9rem)}
+  .ff-start-card p{font-size:.9rem;margin-bottom:8px}
+  .ff-options{margin:8px 0;gap:8px}
+  .ff-start-actions{margin:8px 0 4px}
+  .ff-how{line-height:1.45}
+}
+@media (max-height:640px){
+  .game{gap:4px;padding:4px}
+  .hud{gap:5px;padding:5px}
+  .hud>div{padding:5px 8px}
+  .hud p{font-size:.78rem;line-height:1.35}
+}
+#helpBtn{display:none}
+.ff-codex-close{display:none;margin:0 0 10px;width:100%}
+@media (max-width:1099px), (max-height:639px){
+  #helpBtn{display:inline-flex;align-items:center;justify-content:center}
+  #helpBtn:disabled{opacity:.45;cursor:default}
+}
+body.ff-help{overflow:hidden}
+body.ff-help .codex{display:block!important;position:fixed;inset:8px;z-index:60;max-height:none;overflow:auto;background:#0f172a;border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:16px;box-shadow:0 26px 80px rgba(0,0,0,.6)}
+body.ff-help .ff-codex-close{display:inline-flex}
+@media (prefers-reduced-motion:reduce){
+  .toast{transition:none}
 }
 

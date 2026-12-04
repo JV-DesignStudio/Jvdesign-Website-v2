@@ -176,6 +176,23 @@ async function mainFlow(browser, base) {
   await sleep(100);
   const afterKeyboard = await page.evaluate(snap);
   check('phone: Space shoots during play', afterKeyboard.shotsFired > beforeKeyboard.shotsFired, beforeKeyboard.shotsFired + ' -> ' + afterKeyboard.shotsFired);
+
+  await page.evaluate(() => document.getElementById('helpBtn').click());
+  await sleep(120);
+  const helpOpen = await page.evaluate(() => ({
+    open: document.body.classList.contains('ff-help'),
+    expanded: document.getElementById('helpBtn').getAttribute('aria-expanded'),
+    visible: getComputedStyle(document.getElementById('codex')).display
+  }));
+  check('phone: the garden guide opens', helpOpen.open && helpOpen.expanded === 'true' && helpOpen.visible !== 'none', JSON.stringify(helpOpen));
+  await page.keyboard.press('Escape');
+  await sleep(120);
+  const helpClosed = await page.evaluate(() => ({
+    open: document.body.classList.contains('ff-help'),
+    running: window.__lumoFirefly.state().running
+  }));
+  check('phone: Escape closes the guide and the run continues', !helpClosed.open && helpClosed.running, JSON.stringify(helpClosed));
+
   await page.keyboard.press('KeyP');
   await sleep(120);
   check('phone: P pauses the run', (await page.evaluate(snap)).paused);
@@ -305,6 +322,13 @@ async function bookCardFlow(browser, base) {
       /read the book/i.test(link.textContent) &&
       /more light/i.test(kicker ? kicker.textContent : '');
   }));
+  await page.evaluate(() => document.querySelector('.sr-modal.show .ff-setup').click());
+  await sleep(200);
+  const setup = await page.evaluate(snap);
+  check('book: the result screen can return to setup', setup.startShown && !setup.running && !setup.finished && !setup.modal, JSON.stringify({ startShown: setup.startShown, running: setup.running, finished: setup.finished, modal: setup.modal }));
+  await page.evaluate(() => document.getElementById('dailyBtn').click());
+  const dailySeed = await page.evaluate(() => window.__lumoFirefly.state().seed);
+  check('book: the setup screen can start a daily run', /^lumo-\d{4}-\d{2}-\d{2}$/.test(dailySeed), dailySeed);
   check('book: no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   await page.close();
 }

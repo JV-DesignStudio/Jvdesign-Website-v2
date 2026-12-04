@@ -159,6 +159,20 @@ function staticChecks() {
     const hurtBoss = await dbg('bossDamage', 5);
     ok('phone: the boss board starts with a boss', bossWave.wave === 3 && bossWave.bossHp === 12 && bossWave.target >= 10, JSON.stringify({ wave: bossWave.wave, bossHp: bossWave.bossHp, target: bossWave.target }));
     ok('phone: the boss takes damage', hurtBoss === 7, 'hp=' + hurtBoss);
+    const bossMatch = await page.evaluate(() => {
+      const api = window.__lumoFirefly;
+      api.debug.clear();
+      api.debug.setBoss(12);
+      const c = api.debug.colours()[4];
+      api.debug.place(0, 1, 'boss');
+      api.debug.place(1, 0, 'normal', c);
+      api.debug.place(1, 1, 'normal', c);
+      api.debug.place(1, 2, 'normal', c);
+      const before = api.state().bossHp;
+      api.debug.resolveAt(1, 1);
+      return { before, after: api.state().bossHp };
+    });
+    ok('phone: one match chips the boss once', bossMatch.after === bossMatch.before - 1, JSON.stringify(bossMatch));
 
     // 9. A real launch snaps a bubble onto the board.
     await page.evaluate(() => { const g = window.__lumoFirefly; g.reset(); g.start(); });
@@ -171,6 +185,17 @@ function staticChecks() {
     await sleep(1200);
     const afterShot = await snap();
     ok('phone: a launched bubble lands on the grid', afterShot.shotsHit > beforeShot.shotsHit && afterShot.shotsFired > beforeShot.shotsFired, JSON.stringify({ fired: afterShot.shotsFired, hit: afterShot.shotsHit }));
+
+    const burstCap = await page.evaluate(() => {
+      const api = window.__lumoFirefly;
+      api.debug.clear();
+      for (let i = 0; i < 5; i++) api.debug.place(0, i, 'firefly');
+      const before = api.state();
+      api.burstAll();
+      const after = api.state();
+      return { before: { burst: before.burst, flies: before.fireflies }, after: { burst: after.burst, flies: after.fireflies } };
+    });
+    ok('phone: Sunflower burst rescues at most 3 fireflies', burstCap.after.burst === burstCap.before.burst - 1 && burstCap.after.flies === burstCap.before.flies + 3, JSON.stringify(burstCap));
 
     ok('phone: no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
     await page.close();

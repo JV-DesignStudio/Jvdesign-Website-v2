@@ -2,8 +2,8 @@
 /*
  * tests/cards-smoke.js , A607
  *
- * Call of the Cards is one fortress now: storm the Fortress with 6 Power
- * for 2 VP, first to take it wins the crown. No shop, no queue.
+ * Call of the Cards is one fortress now: hold 8 Power when your turn begins,
+ * then storm the Fortress. First to take it wins the crown. No shop, no queue.
  */
 const http=require('http'),fs=require('fs'),path=require('path'),puppeteer=require('puppeteer');
 const ROOT=path.join(__dirname,'..');

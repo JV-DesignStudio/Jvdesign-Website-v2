@@ -45,6 +45,16 @@
       return section;
     }
 
+    // Canvas build-alongs lay out as a two-column .cw-layout. Mounting this
+    // block inside it adds a third grid item and pushes the preview onto its
+    // own row, so keep it above the layout instead.
+    var canvasLayout = document.querySelector('.cw-layout');
+    if (canvasLayout && canvasLayout.parentNode) {
+      section.classList.add('ws-path--canvas');
+      canvasLayout.parentNode.insertBefore(section, canvasLayout);
+      return section;
+    }
+
     var first = document.querySelector('.step-card, #stepsPanel, .steps-col, #stepBody, .s-body');
     if (first && first.parentNode) {
       first.parentNode.insertBefore(section, first);

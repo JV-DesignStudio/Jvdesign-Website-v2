@@ -4350,7 +4350,7 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "lumo-firefly",
-      "title": "Lumo's Firefly Shooter",
+      "title": "Lumo's Firefly Garden",
       "tag": "Hex Match Puzzle",
       "emoji": "🌻",
       "category": "Puzzle",
@@ -4381,7 +4381,7 @@ window.JVDS_CONTENT = {
       "emoji": "🐢",
       "category": "Cozy",
       "bg": "linear-gradient(135deg,#a8dadc,#3f6f73)",
-      "desc": "A calm fishing game with Pip the little turtle: charge your cast, aim for ripples and reel with care. Choose or craft bait, follow the tide, unlock new areas, meet Moonfin, keep fish in the aquarium, decorate the cove and save a postcard or catch card. Gentle mode turns reeling into a tap.",
+      "desc": "A calm fishing game with Pip the little turtle: flick up to cast, aim near ripples and reel with care. Choose bait, fish through changing weather, upgrade your rod, fill the fish log and save a photo of your best catch.",
       "kids": true,
       "age": "Ages 6-12",
       "character": "Pip",
@@ -5644,7 +5644,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-01T16:58:04.000Z",
+    "generated": "2026-12-04T13:09:31.000Z",
     "workshops": 274,
     "games": 18,
     "tools": 51,

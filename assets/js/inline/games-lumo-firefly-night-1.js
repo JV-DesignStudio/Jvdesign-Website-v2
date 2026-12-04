@@ -106,6 +106,8 @@
 
   let run = false;
   let paused = false;
+  let helpOpen = false;
+  let helpWasRunning = false;
   let finished = false;
   let result = '';
   let score = 0;
@@ -263,6 +265,9 @@
       }
       toast('Grumble-Grit cleared');
       sound('playSuccess');
+      announce('Grumble-Grit cleared.');
+    } else {
+      announce('Grumble-Grit at ' + bossHp + ' HP.');
     }
     return dealt;
   }
@@ -450,9 +455,15 @@
     announce('Firefly rescued. ' + fireflies + ' safe.');
   }
 
-  function clearCell(r, c, toClear) {
+  function clearCell(r, c, toClear, bossHits) {
     const b = grid[r][c];
     if (!b) return;
+    const key = r + ',' + c;
+    // One match can touch the boss more than once; it should still take one hit.
+    if (b.type === 'boss' && bossHits) {
+      if (bossHits.has(key)) return;
+      bossHits.add(key);
+    }
     grid[r][c] = null;
     clearedThisWave++;
     if (b.type === 'firefly') { rescueFirefly(b); return; }
@@ -485,6 +496,7 @@
     bumpCombo();
     const toClear = new Set(group.map(([r, c]) => r + ',' + c));
     const rescueKeys = new Set();
+    const bossHits = new Set();
     // Adjacent shadow bugs, moths, bosses and fireflies react to the match
     for (const [r, c] of group) {
       for (const [nr, nc] of neighbourList(r, c)) {
@@ -495,7 +507,8 @@
         if (b.type === 'firefly') rescueKeys.add(key);
         if (b.type === 'shadow' || b.type === 'moth') toClear.add(key);
         if (b.type === 'bomb') toClear.add(key);
-        if (b.type === 'boss') {
+        if (b.type === 'boss' && !bossHits.has(key)) {
+          bossHits.add(key);
           const dealt = bossHit(b, 1);
           if (dealt) scoreAdd(90 * combo * dealt);
         }
@@ -523,7 +536,7 @@
     }
     for (const key of toClear) {
       const [r, c] = key.split(',').map(Number);
-      clearCell(r, c, toClear);
+      clearCell(r, c, toClear, bossHits);
     }
     dropFloating();
     afterBoardChange();
@@ -600,7 +613,7 @@
   }
 
   function shoot() {
-    if (!run || paused || finished || cooldown > 0 || boardComplete) return;
+    if (!run || paused || helpOpen || finished || cooldown > 0 || boardComplete) return;
     const dy = Math.min(aim.y, LAUNCHER.y - 36) - (LAUNCHER.y - 20);
     const dx = aim.x - LAUNCHER.x;
     const baseAngle = Math.atan2(dy, dx);
@@ -753,9 +766,12 @@
   }
 
   function useBurst() {
-    if (!run || paused || finished || boardComplete) return;
+    if (!run || paused || finished || boardComplete || helpOpen) return;
     const hazards = allBubbles().filter(b => b.type === 'shadow' || b.type === 'moth' || b.type === 'boss');
-    const flies = allBubbles().filter(b => b.type === 'firefly');
+    const flies = allBubbles()
+      .filter(b => b.type === 'firefly')
+      .sort((a, b) => b.r - a.r || a.c - b.c)
+      .slice(0, 3);
     if (!hazards.length && !flies.length) { toast('Nothing to clear yet'); return; }
     if (burst <= 0) { toast('No burst left', false); return; }
     burst--;
@@ -780,10 +796,11 @@
     afterBoardChange();
     updateHud(true);
     toast('Sunflower burst');
+    announce('Sunflower burst. ' + flies.length + ' fireflies rescued, ' + hazards.length + ' threats cleared.');
   }
 
   function useSlow() {
-    if (!run || paused || finished || boardComplete) return;
+    if (!run || paused || finished || boardComplete || helpOpen) return;
     if (slow <= 0) { toast('No slow pollen left', false); return; }
     slow--;
     slowT = 5;
@@ -1010,6 +1027,13 @@
     save.onclick = downloadRunCard;
     card.insertBefore(save, card.querySelector('.sr-again') || null);
 
+    const setup = document.createElement('button');
+    setup.type = 'button';
+    setup.className = 'ff-run-card ff-setup';
+    setup.textContent = 'Change setup or daily';
+    setup.onclick = returnToSetup;
+    card.insertBefore(setup, card.querySelector('.sr-again') || null);
+
     const book = document.createElement('div');
     book.className = 'ff-book-card';
     const cover = document.createElement('img');
@@ -1053,9 +1077,58 @@
       else el.removeAttribute('aria-hidden');
     });
   }
-  function hideStart() { setDialogHidden('startScreen', true); setPanelsInert(false); }
+  function setStoryHudVisible(visible) {
+    const hud = document.querySelector('.storyrun:not(.sr-modal)');
+    if (hud) hud.style.display = visible ? '' : 'none';
+  }
+  function hideStart() { setDialogHidden('startScreen', true); setPanelsInert(false); setStoryHudVisible(true); }
   function hidePause() { setDialogHidden('pauseOverlay', true); setPanelsInert(false); }
   function showPause() { setDialogHidden('pauseOverlay', false); setPanelsInert(true); focusEl($('resumeBtn')); }
+  function setHelp(open) {
+    const next = typeof open === 'boolean' ? open : !helpOpen;
+    if (next === helpOpen) return;
+    if (next && !run) { toast('Start a run to use the guide'); return; }
+    helpOpen = next;
+    document.body.classList.toggle('ff-help', helpOpen);
+    const btn = $('helpBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', helpOpen ? 'true' : 'false');
+      btn.textContent = helpOpen ? '✕' : '📖';
+      btn.setAttribute('aria-label', helpOpen ? 'Close garden guide' : 'Open garden guide');
+    }
+    const codex = $('codex');
+    if (codex) {
+      if (helpOpen) { codex.setAttribute('role', 'dialog'); codex.setAttribute('aria-modal', 'true'); }
+      else { codex.removeAttribute('role'); codex.removeAttribute('aria-modal'); }
+    }
+    if (helpOpen) {
+      helpWasRunning = run && !finished;
+      if (helpWasRunning) pauseStory();
+      focusEl($('codexClose'));
+      announce('Garden guide opened. Press Escape to close.');
+    } else {
+      if (helpWasRunning) { helpWasRunning = false; resumeStory(); }
+      last = performance.now();
+      focusEl(btn);
+      announce('Garden guide closed.');
+    }
+  }
+  function returnToSetup() {
+    const modal = document.querySelector('.sr-modal.show');
+    if (modal) modal.remove();
+    if (helpOpen) setHelp(false);
+    storyRun?.stop?.();
+    if (storyRun) { storyRun._pausedByGame = false; storyRun.finished = true; }
+    resetRun();
+    hidePause();
+    setDialogHidden('startScreen', false);
+    setPanelsInert(true);
+    setStoryHudVisible(false);
+    updateHud(true);
+    updateSummary();
+    focusEl($('startMain'));
+    toast('Choose a new run');
+  }
   function focusableIn(container) {
     if (!container) return [];
     return Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]),a[href],summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
@@ -1082,6 +1155,7 @@
 
   function togglePause(force) {
     if (!run || finished) return;
+    if (helpOpen && typeof force !== 'boolean') return;
     paused = typeof force === 'boolean' ? force : !paused;
     const button = $('pause');
     if (button) {
@@ -1141,9 +1215,14 @@
       if (startBtn.textContent !== label) startBtn.textContent = label;
     }
     const burstBtn = $('burst');
-    if (burstBtn) burstBtn.setAttribute('aria-label', 'Sunflower burst, ' + burst + ' left. Frees every firefly and clears shadow bugs.');
+    if (burstBtn) burstBtn.setAttribute('aria-label', 'Sunflower burst, ' + burst + ' left. Frees up to 3 trapped fireflies and clears shadow bugs.');
     const slowBtn = $('slow');
     if (slowBtn) slowBtn.setAttribute('aria-label', 'Slow pollen, ' + slow + ' left. Pauses the shadow rows for five seconds.');
+    const helpBtn = $('helpBtn');
+    if (helpBtn) {
+      helpBtn.disabled = !run || finished;
+      helpBtn.setAttribute('aria-label', helpOpen ? 'Close garden guide' : 'Open garden guide');
+    }
     const starsEl = $('stars');
     if (starsEl) starsEl.setAttribute('aria-label', 'Star rating: ' + starsFor(score) + ' of 3');
     const bar = $('comboBar');
@@ -1289,7 +1368,7 @@
   function loop(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
-    if (run && !paused && !finished) update(dt);
+    if (run && !paused && !finished && !helpOpen) update(dt);
     draw();
     requestAnimationFrame(loop);
   }
@@ -1563,7 +1642,7 @@
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     aimAt(e.clientX, e.clientY);
-    if (!run || paused || finished) return;
+    if (!run || paused || helpOpen || finished) return;
     focusEl(canvas);
     shoot();
   });
@@ -1573,6 +1652,12 @@
   window.addEventListener('keydown', (event) => {
     const startOpen = !$('startScreen')?.classList.contains('hidden');
     const pauseOpen = !$('pauseOverlay')?.classList.contains('hidden');
+    if (event.key === 'Escape' && helpOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      setHelp(false);
+      return;
+    }
     if (event.key === 'Escape' && pauseOpen) {
       event.preventDefault();
       event.stopPropagation();
@@ -1580,7 +1665,8 @@
       return;
     }
     if (event.key === 'Tab') {
-      if (startOpen) trapFocus($('startScreen'), event);
+      if (helpOpen) trapFocus($('codex'), event);
+      else if (startOpen) trapFocus($('startScreen'), event);
       else if (pauseOpen) trapFocus($('pauseOverlay'), event);
     }
   }, true);
@@ -1592,6 +1678,7 @@
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable);
     const control = tag === 'button' || tag === 'a' || tag === 'summary';
     if (typing) return;
+    if (helpOpen) return;
     if (event.code === 'Space' || event.key === ' ') {
       if (control) return;
       event.preventDefault();
@@ -1626,6 +1713,8 @@
   $('pause').addEventListener('click', () => togglePause());
   $('burst').addEventListener('click', useBurst);
   $('slow').addEventListener('click', useSlow);
+  $('helpBtn').addEventListener('click', () => setHelp());
+  $('codexClose').addEventListener('click', () => setHelp(false));
   $('resumeBtn').addEventListener('click', () => togglePause(false));
   $('restartBtn').addEventListener('click', restartRun);
   $('soundBtn').addEventListener('click', () => {
@@ -1701,6 +1790,9 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
   }
   window.addEventListener('resize', fit);
+  window.addEventListener('resize', () => {
+    if (helpOpen && window.innerWidth >= 1100 && window.innerHeight >= 640) setHelp(false);
+  });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
   setTimeout(fit, 30);
   setTimeout(fit, 250);
@@ -1730,7 +1822,7 @@
 
   window.__lumoFirefly = {
     state: () => ({
-      running: run, paused, finished, result, score, wave, glow, combo, comboTimer, maxCombo,
+      running: run, paused, helpOpen, finished, result, score, wave, glow, combo, comboTimer, maxCombo,
       threats, target, fireflies, shotsFired, shotsHit, wavesCleared, bossAlive: bossHp > 0, bossKills,
       bossHp, bossMax, waveFireflies, clearedThisWave, boardComplete,
       power: { ...power }, burst, slow, slowT, freezeShots, mode, difficulty, seed, best,

@@ -57,12 +57,11 @@ async function waitFor(page, fn, timeout = 15000) {
       const showcase = await page.evaluate(() => document.querySelectorAll('#cards-grid .game-card').length);
       ok(vp.name + ': card showcase renders the new deck', showcase >= 20, String(showcase));
 
-      await page.click('#btnPlayNow');
       const boardShown = await waitFor(page, () => {
         const b = document.getElementById('gameBoard');
         return b && getComputedStyle(b).display !== 'none';
       }, 5000);
-      ok(vp.name + ': Play Now opens the board', boardShown);
+      ok(vp.name + ': page opens on the board', boardShown);
 
       await page.click('#modeOverlay .mode-btn.mode-ai');
       const started = await waitFor(page, () => document.querySelectorAll('#playerHand .coc-card').length > 0, 5000);

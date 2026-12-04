@@ -63,7 +63,8 @@
 // v66 - A3168: refresh the precached style-mascots.css so the moved Lumo
 // companion and readable tip bubble reach returning visitors.
 // v67 - A3197: precache Echo's Casebook and Pip's Bakery Rush now they are in the arcade.
-const CACHE='jvds-v68';
+// v69 - Lumo's Firefly Garden polish: clearer guide, capped Sunflower burst, one boss hit per match and a setup screen after a run.
+const CACHE='jvds-v69';
 const CORE=[
   '/',
   '/offline.html',
