@@ -16,7 +16,7 @@ const POSTS = [
         links: [
             { label: 'Play Call of the Cards', href: '/games/call_of_the_cards.html' }
         ],
-        content: 'Two changes make the card duel better. Online Friend now works between different browsers and devices. The host shares a link, the friend sends back one short reply code, and the table opens on both screens. If you play in two tabs of the same browser, the reply code swaps over on its own.\n\nThe fortress also takes longer to fall. You now hold 12 Power at the start of your turn before you can storm it, instead of reaching 8 Power partway through a turn. That gives the other player a turn to fight back, so duels last longer and your tricks and artifacts have time to matter.'
+        content: 'Two changes make the card duel better. Online Friend now works between different browsers and devices. The host shares a link, the friend sends back one short reply code, and the table opens on both screens. If you play in two tabs of the same browser, the reply code swaps over on its own.\n\nThe fortress also takes longer to fall. You now hold 18 Power at the start of your turn before you can storm it, instead of reaching 8 Power partway through a turn. Rally and Fortify also carry over into your next turn now, so a well-timed push can tip the race. That gives the other player turns to fight back, so duels last longer and your tricks and artifacts have time to matter.'
     },
 
     {

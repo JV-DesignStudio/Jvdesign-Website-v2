@@ -1,7 +1,7 @@
 /* ===== CALL OF THE CARDS - GAME ENGINE (v2 alpha) =====
  *
  * One fortress, one crown. Both rivals build a party, spend Gold each turn
- * and try to hold 12 Power at the start of a turn to storm the Fortress.
+ * and try to hold 18 Power at the start of a turn to storm the Fortress.
  * Companions add Power, Tricks disrupt the other side, Artifacts bend the rules.
  *
  * The public shape (CallOfCardsGame, CARD_DB, state.p1/p2) is kept stable so
@@ -27,17 +27,17 @@ const CARD_DB = {
   ],
   tricks: [
     { id:'ambush',    name:'Ambush',        emoji:'🗡️', cost:1, type:'trick', effect:'damage2',      text:'Deal 2 damage to the Rival\'s strongest companion. If they have none, draw 1 card.' },
-    { id:'rally',     name:'Rally',         emoji:'📯', cost:1, type:'trick', effect:'rally2',       text:'Your party gains +2 Power this turn.' },
+    { id:'rally',     name:'Rally',         emoji:'📯', cost:1, type:'trick', effect:'rally2',       text:'Your party gains +2 Power for this turn and the next.' },
     { id:'reinforce', name:'Reinforce',     emoji:'⚔️', cost:2, type:'trick', effect:'reinforce2',   text:'Give your strongest companion +2 Power for good.' },
     { id:'scout_ahead', name:'Scout Ahead', emoji:'🧭', cost:1, type:'trick', effect:'draw2',        text:'Draw 2 cards.' },
-    { id:'fortify',   name:'Fortify',       emoji:'🏰', cost:2, type:'trick', effect:'fortify3',     text:'Your party gains +3 Power this turn.' },
+    { id:'fortify',   name:'Fortify',       emoji:'🏰', cost:2, type:'trick', effect:'fortify3',     text:'Your party gains +3 Power for this turn and the next.' },
     { id:'bribe',     name:'Bribe',         emoji:'💰', cost:2, type:'trick', effect:'rival_discard',text:'The Rival discards 1 random card.' },
     { id:'sweep',     name:'Sneak Attack',  emoji:'🥷', cost:2, type:'trick', effect:'damage_all1',  text:'Deal 1 damage to every Rival companion.' },
     { id:'fireball',  name:'Fireball',      emoji:'🔥', cost:2, type:'trick', effect:'damage3',      text:'Deal 3 damage to the Rival\'s strongest companion.' }
   ],
   artifacts: [
     { id:'ring',   name:'Ring of Courage',   emoji:'💍', cost:3, type:'artifact', effect:'allies_plus_1', text:'While in play, each of your companions gains +1 Power.' },
-    { id:'shield', name:'Shield of Ages',    emoji:'🛡️', cost:3, type:'artifact', effect:'storm_minus_1', text:'While in play, the Fortress needs 1 less Power to storm (11 instead of 12).' },
+    { id:'shield', name:'Shield of Ages',    emoji:'🛡️', cost:3, type:'artifact', effect:'storm_minus_1', text:'While in play, the Fortress needs 1 less Power to storm (17 instead of 18).' },
     { id:'sword',  name:'Sword of Dawn',     emoji:'⚔️', cost:3, type:'artifact', effect:'storm_plus_2',  text:'While in play, your party gains +2 Power.' },
     { id:'amulet', name:'Amulet of Renewal', emoji:'🔮', cost:2, type:'artifact', effect:'draw_1',        text:'At the start of each of your turns, draw 1 extra card.' },
     { id:'boots',  name:'Boots of Haste',    emoji:'👢', cost:2, type:'artifact', effect:'gold_1',        text:'At the start of each of your turns, gain 1 extra Gold.' },
@@ -45,7 +45,7 @@ const CARD_DB = {
   ]
 };
 
-const STORM_POWER = 12;
+const STORM_POWER = 18;
 const GOLD_PER_TURN = 3;
 const MAX_HAND = 8;
 
@@ -124,6 +124,7 @@ class CallOfCardsGame {
       completed: [],
       gold: 0,
       tempPower: 0,
+      tempFresh: false,
       vp: 0,
       stormed: false,
       stormReady: false,
@@ -328,12 +329,17 @@ class CallOfCardsGame {
   }
 
   /* ---- turn flow ---- */
+  _settleTempPower(p) {
+    if (!p) return;
+    if (p.tempFresh) p.tempFresh = false;
+    else p.tempPower = 0;
+  }
+
   startTurn() {
     const p = this.active();
     this.turnPhase = 'main';
     this.cycledThisTurn = false;
     this._recruitsThisTurn = 0;
-    p.tempPower = 0;
 
     let gold = GOLD_PER_TURN;
     if (p.artifacts.some(a => a.effect === 'gold_1')) gold += 1;
@@ -363,6 +369,7 @@ class CallOfCardsGame {
     if (this.gameOver) return false;
     if (this.mode === 'online' && !fromNetwork && !this.canLocalAct()) return false;
     if (this.isAI()) return false;
+    this._settleTempPower(this.active());
 
     if (this.mode === 'online') {
       const actor = this.state.activePlayer;
@@ -403,7 +410,7 @@ class CallOfCardsGame {
       this.emit();
       this._aiActing = true;
       this._aiStep(0);
-    }, 550);
+    }, 800);
   }
 
   /* ---- player actions ---- */
@@ -523,11 +530,13 @@ class CallOfCardsGame {
       }
       case 'rally2':
         caster.tempPower += 2;
-        log(`${caster.name} sounded the Rally: +2 Power this turn.`);
+        caster.tempFresh = true;
+        log(`${caster.name} sounded the Rally: +2 Power for this turn and the next.`);
         break;
       case 'fortify3':
         caster.tempPower += 3;
-        log(`${caster.name} fortified the camp: +3 Power this turn.`);
+        caster.tempFresh = true;
+        log(`${caster.name} fortified the camp: +3 Power for this turn and the next.`);
         break;
       case 'reinforce2': {
         const ally = caster.field.slice().sort((a, b) => b.power - a.power)[0];
@@ -604,7 +613,7 @@ class CallOfCardsGame {
 
     if (!this.playCard(choice.index, true)) return this._finishAITurn();
     if (this.gameOver) { this._aiActing = false; return; }
-    this._aiTurnTimer = setTimeout(() => this._aiStep(depth + 1), 380);
+    this._aiTurnTimer = setTimeout(() => this._aiStep(depth + 1), 550);
     return;
   }
 
@@ -677,6 +686,7 @@ class CallOfCardsGame {
 
   _finishAITurn() {
     if (this.gameOver) return;
+    this._settleTempPower(this.active());
     this.state.activePlayer = 'p1';
     this.turnNumber++;
     this.state.turn = this.turnNumber;

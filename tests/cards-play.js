@@ -129,7 +129,8 @@ async function waitFor(page, fn, timeout = 15000) {
         game.state.p1.field = [
           { ...CARD_DB.companions.find(c => c.id === 'knight'), power: 5, basePower: 5, uid: 't1' },
           { ...CARD_DB.companions.find(c => c.id === 'knight'), power: 5, basePower: 5, uid: 't2' },
-          { ...CARD_DB.companions.find(c => c.id === 'rogue'), power: 2, basePower: 2, uid: 't3' }
+          { ...CARD_DB.companions.find(c => c.id === 'knight'), power: 5, basePower: 5, uid: 't3' },
+          { ...CARD_DB.companions.find(c => c.id === 'archer'), power: 3, basePower: 3, uid: 't4' }
         ];
         game.state.p2.field = [];
         game.state.p1.artifacts = [];
@@ -146,7 +147,7 @@ async function waitFor(page, fn, timeout = 15000) {
         return { held: held, stormed: true };
       });
       ok(vp.name + ': Storm waits until the start of your turn', stormCheck.held);
-      ok(vp.name + ': Storm button enabled at 12 Power next turn', stormCheck.stormed);
+      ok(vp.name + ': Storm button enabled at 18 Power next turn', stormCheck.stormed);
       await new Promise(r => setTimeout(r, 400));
       const over = await page.evaluate(() => {
         const ov = document.getElementById('gameOverOverlay');

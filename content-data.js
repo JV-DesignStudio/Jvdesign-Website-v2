@@ -4394,7 +4394,7 @@ window.JVDS_CONTENT = {
       "emoji": "🃏",
       "category": "Card",
       "bg": "linear-gradient(135deg,#1a1226,#3a2050)",
-      "desc": "A quick card duel: recruit companions, play tricks and hold 12 Power at the start of your turn, then storm the Fortress. Three to five minutes, one crown.",
+      "desc": "A quick card duel: recruit companions, play tricks and hold 18 Power at the start of your turn, then storm the Fortress. Four to six minutes, one crown.",
       "kids": true,
       "age": "Ages 8-14",
       "character": null,
@@ -5644,7 +5644,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-04T16:53:52.000Z",
+    "generated": "2026-12-04T17:57:42.000Z",
     "workshops": 274,
     "games": 18,
     "tools": 51,
