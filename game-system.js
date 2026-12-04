@@ -1820,7 +1820,7 @@ const VoidStory = {
     { id: 'ch3_3', game: 'crypt-crawlers', milestone: 'floor15', title: 'Crypt of Shadows', text: 'The crypt floors darken. Monsters grow stronger. The exit seems further away.', chapter: 3 },
     
     // Chapter 4: The Turning Point (late-game milestones)
-    { id: 'ch4_1', game: 'lumo-dash', milestone: 'score300', title: 'Lumo\'s Run', text: 'Lumo dashes through corrupted terrain, carrying the last hope.', chapter: 4 },
+    { id: 'ch4_1', game: 'lumo-dash', milestone: 'score300', title: 'Lumo\'s Dash', text: 'Lumo dashes through corrupted terrain, carrying the last hope.', chapter: 4 },
     { id: 'ch4_2', game: 'critter-whack', milestone: 'wave50', title: 'Whack the Darkness', text: 'The critters fight back. Each whack pushes the void further.', chapter: 4 },
     { id: 'ch4_3', game: 'gem-match', milestone: 'score2000', title: 'Light Gems Return', text: 'Golden gems glow brighter. The board begins to clear.', chapter: 4 },
     
