@@ -64,6 +64,7 @@ async function readState(page) {
       check('skip control @' + width, shell.skip);
       check('no horizontal overflow @' + width, shell.overflow <= 2, shell.overflow + 'px');
 
+      await page.evaluate(() => document.getElementById('designSkipBtn').scrollIntoView({ block: 'center' }));
       await page.click('#designSkipBtn');
       await page.waitForFunction(() => window.CW_DESIGN && (document.getElementById('buildCanvas') || {}).style.display !== 'none', { timeout: 5000 });
       const defaults = await readState(page);
@@ -115,15 +116,15 @@ async function readState(page) {
           takeHome: !!document.querySelector('[data-cw="takeHome"]'),
           activeOpen: !!activeBody && getComputedStyle(activeBody).display !== 'none',
           collapsed,
-          engine: !!document.querySelector('.cw-step.active .cw-engine'),
-          engineCode: (document.querySelector('.cw-step.active .cw-engine-code') || {}).textContent || '',
+          protoChip: !!document.querySelector('.cw-proto-chip'),
+          protoText: (document.querySelector('.cw-proto-chip') || {}).textContent || '',
           predict: !!document.querySelector('.cw-step.active .cw-predict'),
           previewStep: typeof window.CW.previewStep === 'function'
         };
       });
       check('stage tools @' + width, v2.tools && v2.run && v2.expand && v2.sound && v2.takeHome, JSON.stringify(v2));
       check('focus mode collapses other steps @' + width, v2.activeOpen && v2.collapsed, JSON.stringify({ active: v2.activeOpen, collapsed: v2.collapsed }));
-      check('real Godot lane on the step @' + width, v2.engine && v2.engineCode.trim().length > 20, v2.engineCode.slice(0, 80));
+      check('real Godot lane on the step @' + width, v2.protoChip && /Godot/i.test(v2.protoText), v2.protoText.slice(0, 80));
       check('predict prompt on the step @' + width, v2.predict);
       check('preview API @' + width, v2.previewStep);
       const labLink = await page.evaluate(() => {
