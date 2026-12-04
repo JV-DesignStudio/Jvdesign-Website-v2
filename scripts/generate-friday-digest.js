@@ -19,11 +19,13 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const QUEUE = path.join(ROOT, 'newsletter-queue.json');
+const { resolveNewsletterQueue } = require('./lib/comms-paths');
 const OUT_DIR = path.join(ROOT, 'social-posts', 'ready');
 const OUT_MD = path.join(OUT_DIR, 'FRIDAY_DIGEST.md');
 const OUT_HTML = path.join(OUT_DIR, 'FRIDAY_DIGEST.html');
 const SITE = 'https://jvdesignstudio.co.uk';
+
+console.warn('[legacy] Queue-based Friday digest is deprecated. The canonical weekly newsletter is npm run newsletter:draft (devlog-week HTML). This command still works for the hand-picked queue.');
 
 const MONTHS = {
   january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
@@ -89,12 +91,17 @@ function main() {
   const isCheck = args.includes('--check');
   const capArg = args.indexOf('--cap');
   const asofArg = args.indexOf('--asof');
+  const queueArg = args.indexOf('--queue');
 
-  if (!fs.existsSync(QUEUE)) {
-    console.error('Missing newsletter-queue.json at ' + QUEUE);
+  const resolved = resolveNewsletterQueue(ROOT);
+  const queuePath = queueArg >= 0 ? path.resolve(args[queueArg + 1]) : resolved.found;
+  if (!queuePath || !fs.existsSync(queuePath)) {
+    const looked = queueArg >= 0 ? [path.resolve(args[queueArg + 1])] : resolved.candidates;
+    console.error('Missing newsletter queue. Set JVDS_NEWSLETTER_QUEUE, pass --queue <file>, or add one at:');
+    looked.forEach((p) => console.error('  ' + p));
     process.exit(1);
   }
-  const queue = JSON.parse(fs.readFileSync(QUEUE, 'utf8'));
+  const queue = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
   const cap = capArg >= 0 ? Math.max(1, parseInt(args[capArg + 1], 10) || 5) : (queue.cap || 5);
   const asof = asofArg >= 0 ? (parseDate(args[asofArg + 1]) || new Date()) : new Date();
 

@@ -3,6 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 
+console.warn('[legacy] Comms-pack Friday newsletter is deprecated. The canonical weekly newsletter is npm run newsletter:draft (devlog-week HTML).');
+
 const ROOT = path.resolve(__dirname, '..');
 const TASKS = path.join(ROOT, '..', 'studio-workspace', 'tasks.json');
 const OUT_DIR = path.join(ROOT, 'social-posts', 'ready');
