@@ -50,8 +50,9 @@ async function waitFor(page, fn, timeout = 20000) {
     await host.goto(base + '/games/call_of_the_cards.html', { waitUntil: 'load', timeout: 30000 });
     await sleep(400);
     await host.evaluate(() => document.querySelector('.mode-btn.mode-online').click());
-    const room = await waitFor(host, () => !!new URL(location.href).searchParams.get('room'));
-    ok('host creates a room code', room);
+    const hasRoom = await waitFor(host, () => !!new URL(location.href).searchParams.get('room'));
+    const room = await host.evaluate(() => new URL(location.href).searchParams.get('room') || '');
+    ok('host creates a room code', hasRoom && !!room, room);
 
     const hasOffer = await waitFor(host, () => {
       const input = document.getElementById('onlineInviteLink');
@@ -145,8 +146,43 @@ async function waitFor(page, fn, timeout = 20000) {
     ok('both clients stay on the same action sequence', hostSeq === guestSeq, hostSeq + ' / ' + guestSeq);
     ok('no page or console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 
-    await host.evaluate(() => { if (typeof game !== 'undefined' && game) game.gameOver = true; });
-    await guest.evaluate(() => { if (typeof game !== 'undefined' && game) game.gameOver = true; });
+    // Rematch: Play Again must clear the old room and start a fresh lobby.
+    await host.evaluate(() => { if (game) game.gameOver = true; document.querySelector('#gameOverOverlay [data-on="playAgain"]').click(); });
+    await guest.evaluate(() => { if (game) game.gameOver = true; document.querySelector('#gameOverOverlay [data-on="playAgain"]').click(); });
+    const hostReset = await host.evaluate(() => ({
+      gameNull: game === null,
+      onlineNull: online === null,
+      roomEmpty: onlineRoom === '',
+      modeShown: getComputedStyle(document.getElementById('modeOverlay')).display !== 'none',
+      panelHidden: document.getElementById('onlinePanel').hidden,
+      urlClean: !new URL(location.href).searchParams.get('room')
+    }));
+    ok('Play Again resets the finished online game', hostReset.gameNull && hostReset.onlineNull && hostReset.roomEmpty, JSON.stringify(hostReset));
+    ok('Play Again clears the invite room and shows the rival picker', hostReset.modeShown && hostReset.panelHidden && hostReset.urlClean);
+    ok('guest clears the old room on Play Again', await guest.evaluate(() => game === null && online === null && onlineRoom === '' && !new URL(location.href).searchParams.get('room')));
+
+    await host.evaluate(() => document.querySelector('.mode-btn.mode-online').click());
+    const hasSecondOffer = await waitFor(host, () => /#o=/.test(document.getElementById('onlineInviteLink').value));
+    ok('rematch: host creates a fresh room', hasSecondOffer);
+    const link2 = await host.evaluate(() => document.getElementById('onlineInviteLink').value);
+    const room2 = await host.evaluate(() => new URL(location.href).searchParams.get('room') || '');
+    ok('rematch: new room code differs from the first', !!room2 && room2 !== room, room + ' -> ' + room2);
+
+    await guest.goto(link2, { waitUntil: 'load', timeout: 30000 });
+    await sleep(400);
+    await guest.evaluate(() => document.getElementById('onlineJoinBtn').click());
+    const hasSecondReply = await waitFor(guest, () => document.getElementById('onlineSignal').value.length > 80);
+    ok('rematch: guest builds a reply code', hasSecondReply);
+    const reply2 = await guest.evaluate(() => document.getElementById('onlineSignal').value);
+    await host.evaluate((code) => {
+      document.getElementById('onlineSignal').value = code;
+      document.getElementById('onlineConnectBtn').click();
+    }, reply2);
+    ok('rematch: host reconnects', await waitFor(host, () => game && game.onlineConnected));
+    ok('rematch: guest reconnects', await waitFor(guest, () => game && game.onlineConnected));
+    await host.evaluate(() => document.getElementById('btnEndTurn').click());
+    ok('rematch: the second game plays a turn', await waitFor(guest, () => document.getElementById('turnIndicator').textContent === 'Your Turn'));
+
     await host.close();
     await guest.close();
   } finally {

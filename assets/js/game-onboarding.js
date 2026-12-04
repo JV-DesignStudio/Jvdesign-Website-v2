@@ -34,7 +34,7 @@
     'lumo-firefly': 'Match beside a firefly to rescue it, then let the unsupported cluster drop for a big chain.',
     'stardust-snake': 'Leave yourself an exit lane before you turn for the next star.',
     'pips-cozy-cove': 'Wait for the ripple, then flick straight up: a calm cast beats a fast one.',
-    'call-of-cards': 'Hold one Power card back for the turn you end, so you reach 8 before the Fortress.'
+    'call-of-cards': 'Keep one Power card back for your next turn, so you start it with 12 before the Fortress.'
   };
 
   var END_SELECTORS = [

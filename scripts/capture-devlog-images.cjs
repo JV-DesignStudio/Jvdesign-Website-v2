@@ -62,6 +62,7 @@ const TARGETS = {
 
 const START_SELECTORS = [
   '#playBtn', '#startBtn', '#startGame', '#btnStart', '#start', '#play',
+  '#btnPlayNow',
   '#modalPrimary', '.sr-again', 'button.primary', '.btn.primary', '.btn-play',
   '[data-start]', '.pz-play', '.rune-btn',
 ];

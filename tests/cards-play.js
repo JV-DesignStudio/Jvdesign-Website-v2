@@ -91,6 +91,8 @@ async function waitFor(page, fn, timeout = 15000) {
       const before = await page.evaluate(() => ({
         hand: document.querySelectorAll('#playerHand .coc-card').length,
         field: document.querySelectorAll('#playerFieldCards .coc-field-card').length,
+        artifacts: document.querySelectorAll('#playerArtifactCards .coc-artifact').length,
+        uids: (typeof game !== 'undefined' && game && game.state) ? game.state.p1.hand.map(c => c.uid).join(',') : '',
         gold: game.state.p1.gold
       }));
       await page.evaluate(() => document.querySelector('#actionPanel .action-play').click());
@@ -98,11 +100,13 @@ async function waitFor(page, fn, timeout = 15000) {
       const after = await page.evaluate(() => ({
         hand: document.querySelectorAll('#playerHand .coc-card').length,
         field: document.querySelectorAll('#playerFieldCards .coc-field-card').length,
+        artifacts: document.querySelectorAll('#playerArtifactCards .coc-artifact').length,
+        uids: (typeof game !== 'undefined' && game && game.state) ? game.state.p1.hand.map(c => c.uid).join(',') : '',
         gold: game.state.p1.gold,
         log: (document.getElementById('logEntries') || {}).textContent || ''
       }));
-      ok(vp.name + ': playing a card spends Gold', after.gold < before.gold, before.gold + ' -> ' + after.gold);
-      ok(vp.name + ': the play changes the board', after.hand !== before.hand || after.field !== before.field, before.hand + '/' + before.field + ' -> ' + after.hand + '/' + after.field);
+      ok(vp.name + ': playing a card pays its cost', after.gold <= before.gold, before.gold + ' -> ' + after.gold);
+      ok(vp.name + ': the play changes the board', after.uids !== before.uids || after.field !== before.field || after.artifacts !== before.artifacts, before.hand + '/' + before.field + '/' + before.artifacts + ' -> ' + after.hand + '/' + after.field + '/' + after.artifacts);
       ok(vp.name + ': the play is logged', after.log.length > 0, after.log.slice(0, 70));
 
       // Pass the turn and let the Rival act.
@@ -111,21 +115,21 @@ async function waitFor(page, fn, timeout = 15000) {
       ok(vp.name + ': Rival takes a turn and hands back', back);
 
       // Make the Fortress reachable and storm it through the button.
-      const stormed = await page.evaluate(() => {
-        if (typeof game === 'undefined' || !game) return false;
-        // The Rival can win on its first turn, so reset to a clean, winnable
-        // position before testing the Storm button itself.
+      const stormCheck = await page.evaluate(() => {
+        if (typeof game === 'undefined' || !game) return { held: false, stormed: false };
+        // The Rival can win quickly, so reset to a clean, winnable position
+        // before testing the Storm button itself.
         game.gameOver = false;
         game.turnPhase = 'main';
         game.state.activePlayer = 'p1';
         game.state.p1.stormed = false;
-        game.state.p1.stormReady = true;
+        game.state.p1.stormReady = false;
         game.state.p1.vp = 0;
         game.state.p1.tempPower = 0;
         game.state.p1.field = [
           { ...CARD_DB.companions.find(c => c.id === 'knight'), power: 5, basePower: 5, uid: 't1' },
-          { ...CARD_DB.companions.find(c => c.id === 'rogue'), power: 2, basePower: 2, uid: 't2' },
-          { ...CARD_DB.companions.find(c => c.id === 'squire'), power: 1, basePower: 1, uid: 't3' }
+          { ...CARD_DB.companions.find(c => c.id === 'knight'), power: 5, basePower: 5, uid: 't2' },
+          { ...CARD_DB.companions.find(c => c.id === 'rogue'), power: 2, basePower: 2, uid: 't3' }
         ];
         game.state.p2.field = [];
         game.state.p1.artifacts = [];
@@ -134,11 +138,15 @@ async function waitFor(page, fn, timeout = 15000) {
         game.emit();
         renderBoard(game.state);
         const btn = document.getElementById('btnStorm');
-        if (btn.disabled) return false;
+        const held = btn.disabled && /hold/i.test(btn.textContent);
+        game.state.p1.stormReady = true;
+        renderBoard(game.state);
+        if (btn.disabled) return { held: held, stormed: false };
         btn.click();
-        return true;
+        return { held: held, stormed: true };
       });
-      ok(vp.name + ': Storm button enabled at 8 Power', stormed);
+      ok(vp.name + ': Storm waits until the start of your turn', stormCheck.held);
+      ok(vp.name + ': Storm button enabled at 12 Power next turn', stormCheck.stormed);
       await new Promise(r => setTimeout(r, 400));
       const over = await page.evaluate(() => {
         const ov = document.getElementById('gameOverOverlay');

@@ -1,8 +1,8 @@
 /* ===== CALL OF THE CARDS - GAME ENGINE (v2 alpha) =====
  *
  * One fortress, one crown. Both rivals build a party, spend Gold each turn
- * and try to reach 8 Power to storm the Fortress. Companions add Power,
- * Tricks disrupt the other side, Artifacts bend the rules.
+ * and try to hold 12 Power at the start of a turn to storm the Fortress.
+ * Companions add Power, Tricks disrupt the other side, Artifacts bend the rules.
  *
  * The public shape (CallOfCardsGame, CARD_DB, state.p1/p2) is kept stable so
  * the page's save/story hooks and tests keep working.
@@ -37,7 +37,7 @@ const CARD_DB = {
   ],
   artifacts: [
     { id:'ring',   name:'Ring of Courage',   emoji:'💍', cost:3, type:'artifact', effect:'allies_plus_1', text:'While in play, each of your companions gains +1 Power.' },
-    { id:'shield', name:'Shield of Ages',    emoji:'🛡️', cost:3, type:'artifact', effect:'storm_minus_1', text:'While in play, the Fortress needs 1 less Power to storm (7 instead of 8).' },
+    { id:'shield', name:'Shield of Ages',    emoji:'🛡️', cost:3, type:'artifact', effect:'storm_minus_1', text:'While in play, the Fortress needs 1 less Power to storm (11 instead of 12).' },
     { id:'sword',  name:'Sword of Dawn',     emoji:'⚔️', cost:3, type:'artifact', effect:'storm_plus_2',  text:'While in play, your party gains +2 Power.' },
     { id:'amulet', name:'Amulet of Renewal', emoji:'🔮', cost:2, type:'artifact', effect:'draw_1',        text:'At the start of each of your turns, draw 1 extra card.' },
     { id:'boots',  name:'Boots of Haste',    emoji:'👢', cost:2, type:'artifact', effect:'gold_1',        text:'At the start of each of your turns, gain 1 extra Gold.' },
@@ -45,7 +45,7 @@ const CARD_DB = {
   ]
 };
 
-const STORM_POWER = 8;
+const STORM_POWER = 12;
 const GOLD_PER_TURN = 3;
 const MAX_HAND = 8;
 
@@ -289,7 +289,7 @@ class CallOfCardsGame {
 
   canStorm(p) {
     p = p || this.active();
-    return !this.gameOver && !p.stormed && this.getTotalPower(p) >= this.stormReq(p);
+    return !this.gameOver && !p.stormed && !!p.stormReady && this.getTotalPower(p) >= this.stormReq(p);
   }
 
   drawCard(p) {
@@ -485,7 +485,6 @@ class CallOfCardsGame {
       p.discard.push(card);
     }
 
-    this.updateStormReady(p);
     this.updateStormReady(this.inactive());
     this.emit();
     if (this.mode === 'online' && !fromNetwork) this._broadcastAction('play', { uid: playedUid });
@@ -571,7 +570,6 @@ class CallOfCardsGame {
     const drew = this.drawCards(p, 1, 'Cycle');
     this.cycledThisTurn = true;
     this.log(drew ? `${p.name} cycled ${card.name} and drew a replacement.` : `${p.name} cycled ${card.name}.`);
-    this.updateStormReady(p);
     this.updateStormReady(this.inactive());
     this.emit();
     if (this.mode === 'online' && !fromNetwork) this._broadcastAction('cycle', { uid: cycledUid });

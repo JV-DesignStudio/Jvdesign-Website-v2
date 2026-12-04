@@ -6,6 +6,20 @@
 
 const POSTS = [
     {
+        id: 657,
+        date: '4 December 2026',
+        tag: 'games',
+        emoji: '🃏',
+        title: 'Call of the Cards: play a friend anywhere, and longer duels',
+        excerpt: 'Online Friend now connects different browsers and devices, and the fortress takes longer to storm so every duel has more back and forth.',
+        image: '/assets/devlog/657-games-call-of-the-cards.webp',
+        links: [
+            { label: 'Play Call of the Cards', href: '/games/call_of_the_cards.html' }
+        ],
+        content: 'Two changes make the card duel better. Online Friend now works between different browsers and devices. The host shares a link, the friend sends back one short reply code, and the table opens on both screens. If you play in two tabs of the same browser, the reply code swaps over on its own.\n\nThe fortress also takes longer to fall. You now hold 12 Power at the start of your turn before you can storm it, instead of reaching 8 Power partway through a turn. That gives the other player a turn to fight back, so duels last longer and your tricks and artifacts have time to matter.'
+    },
+
+    {
         id: 656,
         date: '19 November 2026',
         tag: 'update',
