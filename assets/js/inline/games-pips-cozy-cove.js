@@ -142,6 +142,7 @@ function startLevel(i){
   st='idle';drag=null;bob.show=false;bob.dip=0;cur=null;particles=[];bubbles=[];bgJumps=[];floatTexts=[];
   casting=false;charging=false;chargeT=0;legendaryEvent=null;screenFlash.alpha=0;jumpReveal=null;
   playing=true;
+  try{if(typeof gameSystem!=='undefined'&&gameSystem)gameSystem.beginRun();}catch(e){}
   rollWeather();
   dailyChallenge=getDailyChallenge();
   const savedDaily=sv.daily||{};
@@ -294,7 +295,7 @@ function savePhoto(){
   }catch(e){spawnFloatText('Photo failed',W/2,WATER_TOP+60,'#ef4444');}
 }
 
-function toCanvas(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function toCanvas(e){if(viewDirty)resize();const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left-view.ox)/view.s,y:(e.clientY-r.top-view.oy)/view.s};}
 
 canvas.addEventListener('pointerdown',e=>{
   if(st==='bite'||st==='reeling'){handleReel();reelSwipeStart=toCanvas(e);canvas.setPointerCapture(e.pointerId);return;}
@@ -330,6 +331,16 @@ canvas.addEventListener('pointerup',e=>{
   charging=false;drag=null;
   if(dy<55){setStatus('Flick upward to cast the line!');chargeT=0;return;}
   doCast(dx,dy);
+});
+document.addEventListener('keydown',e=>{
+  const modal=document.getElementById('modal');
+  if(e.key==='Escape'&&modal&&modal.classList.contains('show')&&playing){e.preventDefault();hideModal();return;}
+  if(modal&&modal.classList.contains('show'))return;
+  const tag=(e.target&&e.target.tagName)||'';
+  if(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag))return;
+  if(e.code!=='Space'&&e.key!==' ')return;
+  if(st==='idle'){e.preventDefault();doCast(0,-220);}
+  else if(st==='bite'||st==='reeling'){e.preventDefault();handleReel();}
 });
 
 /* shake to reel */
@@ -691,15 +702,29 @@ function stopAmbient(){
 }
 
 /* ---- drawing ---- */
-function resize(){const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);}
-window.addEventListener('resize',resize);
+let view={cw:0,ch:0,d:1,s:1,ox:0,oy:0},viewDirty=true;
+function resize(){
+  const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  const cw=Math.max(1,r.width),ch=Math.max(1,r.height);
+  const dw=Math.round(cw*d),dh=Math.round(ch*d);
+  if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh;}
+  const s=Math.min(cw/W,ch/H);
+  view={cw,ch,d,s,ox:(cw-W*s)/2,oy:(ch-H*s)/2};viewDirty=false;
+  window.__coveView=view;
+  window.__coveResizeCount=(window.__coveResizeCount||0)+1;
+}
+window.addEventListener('resize',()=>{viewDirty=true;});
+window.addEventListener('orientationchange',()=>{viewDirty=true;});
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>{viewDirty=true;}).observe(canvas);}
 
 function draw(){
   if(lv===undefined)return;
-  resize();
-  const cw=canvas.clientWidth,ch=canvas.clientHeight,sx=cw/W,sy=ch/H;
+  if(viewDirty)resize();
+  const cw=view.cw,ch=view.ch;
+  ctx.setTransform(view.d,0,0,view.d,0,0);
   ctx.clearRect(0,0,cw,ch);
-  ctx.save();ctx.scale(sx,sy);
+  ctx.fillStyle='#071a2e';ctx.fillRect(0,0,cw,ch);
+  ctx.save();ctx.translate(view.ox,view.oy);ctx.scale(view.s,view.s);
   drawScene();
   drawWeather();
   drawBgJumps();
@@ -1178,7 +1203,14 @@ function levelComplete(){
   sv.bestLevel=Math.max(sv.bestLevel||0,Math.min(lv+1,LEVELS.length-1));
   const stars=caught>=cfg().target?3:caught>=Math.ceil(cfg().target*0.65)?2:1;
   sv.stars=sv.stars||{};sv.stars[lv]=Math.max(sv.stars[lv]||0,stars);
-  storeSv();gameSystem.saveState();
+  storeSv();
+  try{
+    if(typeof gameSystem!=='undefined'&&gameSystem){
+      gameSystem.addScore(score);
+      gameSystem.addXP(Math.max(8,Math.floor(score/35)));
+      gameSystem.recordGamePlay(Date.now());
+    }
+  }catch(e){}
   gameSystem.unlockAchievement('firstCatch');
   if(sv.total>=10)gameSystem.unlockAchievement('anglerPro');
   showModal('🎣','Spot Complete!','You caught '+caught+' fish at '+cfg().name+'!',[['Score',score],['Fish',caught],['Stars','*'.repeat(stars)],['Rod',RODS[rodLevel].name]],lv===LEVELS.length-1?'Play Again':'Next Spot',()=>{startLevel(lv===LEVELS.length-1?lv:lv+1);});
@@ -1189,8 +1221,9 @@ function showModal(e,t,txt,stats,btn,act){
   document.getElementById('modalStats').innerHTML=stats.map(s=>'<div><span>'+s[0]+'</span><b>'+s[1]+'</b></div>').join('');
   document.getElementById('modalPrimary').textContent=btn;document.getElementById('modalPrimary').onclick=act;
   document.getElementById('modal').classList.add('show');
+  setTimeout(()=>{try{document.getElementById('modalPrimary').focus();}catch(e){}},0);
 }
-function hideModal(){document.getElementById('modal').classList.remove('show');}
+function hideModal(){document.getElementById('modal').classList.remove('show');try{document.getElementById('game').focus();}catch(e){}}
 
 function frame(t){
   const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;

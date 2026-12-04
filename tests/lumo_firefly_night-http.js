@@ -42,7 +42,7 @@ async function viewport(browser, base, width, height) {
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
   }));
   check(width + 'px: page responds 200', responses[base + '/games/lumo_firefly_night.html?seed=http'] === 200 || Object.entries(responses).some(([u, s]) => /lumo_firefly_night\.html/.test(u) && s === 200), '');
-  check(width + 'px: title names Lumo', /Lumo's Firefly Shooter/.test(info.title), info.title);
+  check(width + 'px: title names Lumo', /Lumo's Firefly Garden/.test(info.title), info.title);
   check(width + 'px: game canvas and start controls render', info.canvas && info.start && info.startMain, JSON.stringify(info));
   check(width + 'px: pace and run modes are present', info.diffPills === 3 && info.modePills === 2, info.diffPills + '/' + info.modePills);
   check(width + 'px: screen-reader status region exists', info.live);

@@ -77,7 +77,7 @@ const GAME_DEMOS = [
   { re: /match.?3|gem.?match/i, url: '/games/gem_match.html', label: 'Gem Match' },
   { re: /tower.?defen/i, url: '/games/tower-defence.html', label: 'Tower Defence' },
   { re: /dodge|highway/i, url: '/games/highway-dodge.html', label: 'Highway Dodge' },
-  { re: /shoot|firefly/i, url: '/games/lumo_firefly_night.html', label: "Lumo's Firefly Shooter" },
+  { re: /firefly/i, url: '/games/lumo_firefly_night.html', label: "Lumo's Firefly Garden" },
   { re: /\bcard\b/i, url: '/games/call_of_the_cards.html', label: 'Call of the Cards' },
   { re: /platform|obby|jump/i, url: '/games/crossy-crew.html', label: 'Crossy Crew' },
   { re: /hive|bee/i, url: '/games/lumo-hive.html', label: "Lumo's Hive Strike" },

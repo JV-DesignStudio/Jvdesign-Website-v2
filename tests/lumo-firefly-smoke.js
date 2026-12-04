@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Lumo's Firefly Shooter: story return, modes, fixes and accessibility. */
+/* Lumo's Firefly Garden: story return, modes, fixes and accessibility. */
 const fs = require('fs');
 const path = require('path');
 const { withServer } = require('./story-run-harness.cjs');
@@ -65,7 +65,7 @@ async function mainFlow(browser, base) {
   const { page, errors } = await openGame(browser, base, 390, 844, '?seed=smoke&story=1');
 
   const boot = await page.evaluate(snap);
-  check('phone: title names Lumo', /Lumo's Firefly Shooter/.test(await page.title()));
+  check('phone: title names Lumo', /Lumo's Firefly Garden/.test(await page.title()));
   check('phone: start briefing shows first', boot.startShown && !boot.running, JSON.stringify({ startShown: boot.startShown, running: boot.running }));
   check('phone: start screen offers pace and run modes', await page.evaluate(() => !!document.querySelector('#diffPills .pill') && document.querySelectorAll('#modePills .pill').length === 2));
   check('phone: no sideways scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
@@ -79,6 +79,8 @@ async function mainFlow(browser, base) {
   check('phone: Start begins the run', started.running && !started.startShown, JSON.stringify({ running: started.running, startShown: started.startShown }));
   check('phone: StoryRun mounts with Lumo', guide === 'Lumo', guide);
   check('phone: StoryRun clock renders mm:ss', /^\d+:\d\d$/.test(clock), clock);
+  const flySupply = await page.evaluate(() => window.__lumoFirefly.debug.board().filter(b => b.type === 'firefly').length);
+  check('phone: board 1 supplies the fireflies its goal asks for', flySupply >= 4, 'flies=' + flySupply);
 
   await page.evaluate(() => window.__lumoFirefly.collect('firefly'));
   const collected = await page.evaluate(snap);
@@ -109,6 +111,11 @@ async function mainFlow(browser, base) {
   await sleep(100);
   const burstState = await page.evaluate(snap);
   check('phone: burst clears threats and rescues fireflies', burstState.burst === beforeBurst.burst - 1 && burstState.threats > beforeBurst.threats && burstState.fireflies >= beforeBurst.fireflies, JSON.stringify({ burst: burstState.burst, threats: burstState.threats, fireflies: burstState.fireflies }));
+
+  // Rescue-fuelled burst can finish board 1, so restart before testing the
+  // wave chain and the slow-pollen timer on a clean board.
+  await page.evaluate(() => window.__lumoFirefly.restart());
+  await sleep(250);
   await page.evaluate(() => window.__lumoFirefly.slowPollen());
   const slowState = await page.evaluate(snap);
   check('phone: slow pollen has a real timer', slowState.slow === 1 && slowState.slowT > 0, JSON.stringify({ slow: slowState.slow, slowT: slowState.slowT }));

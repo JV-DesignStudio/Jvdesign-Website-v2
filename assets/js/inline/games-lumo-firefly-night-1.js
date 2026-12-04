@@ -2,7 +2,7 @@
   'use strict';
 
   /* ============================================================
-     Lumo's Firefly Shooter is a cosy hex match puzzle. Launch
+     Lumo's Firefly Garden is a cosy hex match puzzle. Launch
      firefly bubbles into the hanging garden, match three or more,
      rescue fireflies, keep the shadow rows away from Lumo and clear
      each board. It shares the Lumo world with Hive Strike, but none
@@ -27,8 +27,8 @@
   const GLYPHS = ['dot', 'triangle', 'square', 'diamond', 'star'];
   const COACH_LINES = [
     'Aim, then tap or Space to launch.',
-    'Match 3+. Shapes help if colours blur.',
-    'Match beside a firefly to rescue it.'
+    'Match 3 or more. Shapes help if colours blur.',
+    'Match beside a firefly, or drop its cluster, to rescue it.'
   ];
   const LANTERNS = [
     { id: 'honey', name: 'Honey', colour: '#fde047', unlock: 0 },
@@ -46,16 +46,16 @@
   const ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
   const audio = window.AudioEffects ? new AudioEffects(0.45) : null;
-  const sys = window.GameSystem ? new GameSystem('lumo-firefly', 'Lumo Firefly Shooter', 'lumo') : null;
+  const sys = window.GameSystem ? new GameSystem('lumo-firefly', 'Lumo Firefly Garden', 'lumo') : null;
   const reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let reduceMotion = !!(reducedQuery && reducedQuery.matches);
   const coarseQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
   let coarsePointer = !!(coarseQuery && coarseQuery.matches);
 
   const DIFF = {
-    cozy: { label: 'Cozy', spawn: 1.25, speed: 0.82, damage: 0.7, target: 0.8 },
-    classic: { label: 'Classic', spawn: 1, speed: 1, damage: 1, target: 1 },
-    storm: { label: 'Storm', spawn: 0.78, speed: 1.22, damage: 1.35, target: 1.2 }
+    cozy: { label: 'Cozy', spawn: 1.25, damage: 0.7, target: 0.8 },
+    classic: { label: 'Classic', spawn: 1, damage: 1, target: 1 },
+    storm: { label: 'Storm', spawn: 0.78, damage: 1.35, target: 1.2 }
   };
 
   function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -154,10 +154,10 @@
   const storyRun = window.StoryRun ? new StoryRun({
     id: 'lumo-firefly',
     gameSystem: sys,
-    title: "Lumo's Firefly Shooter",
+    title: "Lumo's Firefly Garden",
     character: 'Lumo',
     open: "The night garden has gone dark and the shadow rows are creeping down toward Lumo's lantern.",
-    objective: 'Launch firefly bubbles, match three or more, rescue every firefly and clear three boards.',
+    objective: 'Launch firefly bubbles, match three or more, rescue fireflies and clear three boards.',
     beats: [
       { at: 0, text: 'The first shadow row gathers at the top of the garden.' },
       { at: 0.4, text: 'The board thickens and the fireflies are hiding deeper.' },
@@ -179,6 +179,7 @@
       finished = false;
       hideStart();
       hidePause();
+      focusEl(canvas);
       last = performance.now();
       updateHud(true);
       toast('Board 1');
@@ -206,7 +207,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.className = 'toast'; }, 1300);
   }
-  function sound(name) { try { if (audio && typeof audio[name] === 'function') audio[name](); } catch (e) {} }
+  function sound(name) { if (!soundOn) return; try { if (audio && typeof audio[name] === 'function') audio[name](); } catch (e) {} }
   function vibrate(ms) { if (!hapticsOn) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
   function starText(count) { return '★'.repeat(count) + '☆'.repeat(3 - count); }
   function starsFor(value) {
@@ -249,10 +250,46 @@
     b.r = r; b.c = c; b.x = cellX(r, c); b.y = cellY(r);
     grid[r][c] = b;
   }
+  function bossHit(b, amount) {
+    if (!b || b.type !== 'boss' || bossHp <= 0) return 0;
+    const dealt = Math.min(bossHp, Math.max(1, amount | 0));
+    bossHp -= dealt;
+    b.hp = Math.max(0, b.hp - dealt);
+    if (bossHp <= 0) {
+      bossKills++;
+      if (b.r >= 0 && b.c >= 0 && grid[b.r] && grid[b.r][b.c] === b) {
+        grid[b.r][b.c] = null;
+        clearedThisWave++;
+      }
+      toast('Grumble-Grit cleared');
+      sound('playSuccess');
+    }
+    return dealt;
+  }
+  // A boss that slips off the board must not soft-lock a boss board.
+  function ensureBoss() {
+    if (bossMax <= 0 || bossHp <= 0) return;
+    if (allBubbles().some(b => b.type === 'boss')) return;
+    const dropBoss = (r, c) => {
+      const b = makeBubble('boss');
+      b.hp = bossHp; b.maxHp = bossMax;
+      placeBubble(r, c, b);
+    };
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!grid[r][c]) { dropBoss(r, c); return; }
+    // A full board can still lose the boss to a row shift. Put it back near the top.
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const b = grid[r][c];
+        if (b && b.type !== 'boss' && b.type !== 'firefly') { dropBoss(r, c); return; }
+      }
+    }
+  }
   function pickBoardColour() {
     const counts = {};
     for (const b of allBubbles()) {
-      if (b.type === 'normal' || b.type === 'moth') counts[b.color] = (counts[b.color] || 0) + 1;
+      if (b.type !== 'shadow' && b.type !== 'boss' && b.type !== 'firefly' && b.type !== 'rainbow') {
+        counts[b.color] = (counts[b.color] || 0) + 1;
+      }
     }
     const keys = Object.keys(counts);
     if (!keys.length) return COLOURS[Math.floor(rng() * COLOURS.length)];
@@ -281,10 +318,29 @@
     return { kind: 'clear', goal: Math.round((10 + (wave - 1) * 2) * DIFF[difficulty].target) };
   }
 
+  function fireflyTarget() {
+    if (mode === 'story') return wave === 3 ? 2 : boardGoal().goal;
+    return wave >= 2 ? 2 : 1;
+  }
+
+  function ensureFireflies(targetFlies) {
+    let present = allBubbles().filter(b => b.type === 'firefly').length;
+    let guard = 0;
+    while (present < targetFlies && guard++ < 300) {
+      const r = 2 + Math.floor(rng() * 4);
+      const c = Math.floor(rng() * COLS);
+      const b = grid[r] && grid[r][c];
+      if (!b || b.type === 'boss' || b.type === 'firefly') continue;
+      placeBubble(r, c, makeBubble('firefly'));
+      present++;
+    }
+  }
+
   function fillBoard() {
     makeGrid();
     const palette = COLOURS.slice(0, wave >= 2 ? 5 : 4);
     const rows = 6;
+    const wantFlies = fireflyTarget();
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < COLS; c++) {
         let type = 'normal';
@@ -292,17 +348,14 @@
         if (mode === 'story' && wave === 3 && r === 0 && c === Math.floor(COLS / 2)) type = 'boss';
         else if (wave >= 2 && roll < 0.07) type = 'shadow';
         else if (wave >= 2 && roll < 0.11) type = 'moth';
-        else if (roll < 0.14 && allBubbles().filter(b => b.type === 'firefly').length < (wave >= 2 ? 2 : 1)) type = 'firefly';
+        else if (roll < 0.14 && allBubbles().filter(b => b.type === 'firefly').length < wantFlies) type = 'firefly';
         else if (roll < 0.17) type = 'rainbow';
         const colour = palette[Math.floor(rng() * palette.length)];
         placeBubble(r, c, makeBubble(type, colour));
       }
     }
-    // Always leave at least one firefly on a story board
-    if ((mode === 'story' || wave >= 2) && !allBubbles().some(b => b.type === 'firefly')) {
-      const b = makeBubble('firefly');
-      placeBubble(rows - 1, Math.floor(COLS / 2), b);
-    }
+    // Story boards ask for a set number of rescues, so make sure the board can supply them.
+    ensureFireflies(wantFlies);
     bossHp = allBubbles().find(b => b.type === 'boss') ? 12 : 0;
     bossMax = bossHp;
   }
@@ -326,7 +379,7 @@
 
   function goalText() {
     const g = boardGoal();
-    if (g.kind === 'boss') return 'Wake and clear the Grumble-Grit';
+    if (g.kind === 'boss') return 'Defeat the Grumble-Grit (12 HP)';
     if (g.kind === 'fireflies') return 'Rescue ' + g.goal + ' fireflies';
     return 'Clear ' + g.goal + ' bubbles';
   }
@@ -345,7 +398,9 @@
   function canMatch(b, colour) {
     if (!b) return false;
     if (b.type === 'rainbow') return true;
-    return (b.type === 'normal' || b.type === 'moth') && b.color === colour;
+    if (b.type === 'shadow' || b.type === 'boss' || b.type === 'firefly') return false;
+    // Special bubbles carry a colour too, so they can be matched and triggered.
+    return b.color === colour;
   }
 
   function findGroup(r, c) {
@@ -356,11 +411,11 @@
       colour = null;
       for (const [nr, nc] of neighbourList(r, c)) {
         const b = grid[nr][nc];
-        if (b && (b.type === 'normal' || b.type === 'moth')) { colour = b.color; break; }
+        if (b && b.type !== 'rainbow' && canMatch(b, b.color)) { colour = b.color; break; }
       }
       if (!colour) return [];
     }
-    if (start.type === 'shadow' || start.type === 'boss') return [];
+    if (start.type === 'shadow' || start.type === 'boss' || start.type === 'firefly') return [];
     const seen = new Set();
     const stack = [[r, c]];
     const group = [];
@@ -403,19 +458,17 @@
     if (b.type === 'firefly') { rescueFirefly(b); return; }
     if (b.type === 'shadow' || b.type === 'moth') { threats++; scoreAdd(70 * combo); sound('playPop'); }
     else if (b.type === 'boss') {
-      bossHp = Math.max(0, bossHp - 1);
-      if (b.hp > 0) b.hp--;
-      scoreAdd(90 * combo);
+      const dealt = bossHit(b, 1);
+      if (dealt) scoreAdd(90 * combo * dealt);
     } else {
       scoreAdd(40 * combo);
       if (b.type === 'bomb') {
         for (const [nr, nc] of neighbourList(r, c)) if (grid[nr][nc] && !toClear.has(nr + ',' + nc)) toClear.add(nr + ',' + nc);
         sound('playPop');
       } else if (b.type === 'star') {
-        applyDrop('rapid');
-        floaters.push({ x: b.x, y: b.y, text: 'STAR', a: 1, vy: -40, color: '#fde047' });
+        grantStarPower(b);
       } else if (b.type === 'freeze') {
-        freezeShots += 6;
+        freezeShots += 3;
         floaters.push({ x: b.x, y: b.y, text: 'FREEZE', a: 1, vy: -40, color: '#7ef0ff' });
       } else {
         sound('playPop');
@@ -442,7 +495,10 @@
         if (b.type === 'firefly') rescueKeys.add(key);
         if (b.type === 'shadow' || b.type === 'moth') toClear.add(key);
         if (b.type === 'bomb') toClear.add(key);
-        if (b.type === 'boss') { bossHp = Math.max(0, bossHp - 1); b.hp = Math.max(0, b.hp - 1); }
+        if (b.type === 'boss') {
+          const dealt = bossHit(b, 1);
+          if (dealt) scoreAdd(90 * combo * dealt);
+        }
       }
     }
     // Rescuing a neighbouring firefly is the heart of the puzzle
@@ -506,6 +562,7 @@
   }
 
   function afterBoardChange() {
+    ensureBoss();
     updateHud(true);
     checkBoard();
   }
@@ -544,7 +601,7 @@
 
   function shoot() {
     if (!run || paused || finished || cooldown > 0 || boardComplete) return;
-    const dy = aim.y - (LAUNCHER.y - 20);
+    const dy = Math.min(aim.y, LAUNCHER.y - 36) - (LAUNCHER.y - 20);
     const dx = aim.x - LAUNCHER.x;
     const baseAngle = Math.atan2(dy, dx);
     const angles = power.triple > 0 ? [baseAngle - 0.14, baseAngle, baseAngle + 0.14] : [baseAngle];
@@ -566,7 +623,7 @@
 
   function rowEvery() {
     const base = Math.max(4, 7 - Math.floor(wave / 2));
-    return Math.round(base * (slowT > 0 ? 2 : 1));
+    return Math.max(3, Math.round(base * DIFF[difficulty].spawn));
   }
 
   function snapFlying(f, collided) {
@@ -638,9 +695,14 @@
   // ── PRESSURE ───────────────────────────────────────────────────────────────
   function pushShadowRow(force) {
     if ((!run && !force) || finished || boardComplete) return;
-    if (slowT > 0 || freezeShots > 0) {
-      if (freezeShots > 0) freezeShots--;
-      toast('The shadows hold still');
+    if (slowT > 0) {
+      toast('Slow pollen holds the rows');
+      return;
+    }
+    if (freezeShots > 0) {
+      freezeShots--;
+      toast('Freeze holds the row');
+      updateHud(true);
       return;
     }
     let overflow = false;
@@ -707,10 +769,8 @@
     for (const h of hazards) {
       if (grid[h.r][h.c] !== h) continue;
       if (h.type === 'boss') {
-        bossHp = Math.max(0, bossHp - 3);
-        h.hp = Math.max(0, h.hp - 3);
-        scoreAdd(120 * combo);
-        if (bossHp <= 0) { grid[h.r][h.c] = null; clearedThisWave++; bossKills++; }
+        const dealt = bossHit(h, 3);
+        if (dealt) scoreAdd(120 * combo);
       } else {
         grid[h.r][h.c] = null; clearedThisWave++; threats++;
         scoreAdd(50 * combo);
@@ -727,10 +787,9 @@
     if (slow <= 0) { toast('No slow pollen left', false); return; }
     slow--;
     slowT = 5;
-    freezeShots = 3;
     sound('playPowerup');
     toast('Slow pollen active');
-    announce('Slow pollen active for five seconds.');
+    announce('Slow pollen active. The shadow rows hold for five seconds.');
     updateHud(true);
   }
 
@@ -748,13 +807,21 @@
       power.shield = Math.min(2, power.shield + 1);
       toast('Shield ready');
     } else if (kind === 'freeze') {
-      freezeShots += 6;
-      toast('Frost holds the shadows');
+      freezeShots += 3;
+      toast('Freeze holds 3 shadow rows');
     }
     sound('playPowerup');
     vibrate(12);
     announce('Power-up: ' + kind + '.');
     updateHud(true);
+  }
+
+  function grantStarPower(source) {
+    const kinds = ['rapid', 'triple', 'shield'];
+    const kind = kinds[Math.floor(rng() * kinds.length)];
+    const labels = { rapid: 'RAPID FIRE', triple: 'TRIPLE SHOT', shield: 'SHIELD' };
+    applyDrop(kind);
+    floaters.push({ x: source && source.x ? source.x : W / 2, y: source && source.y ? source.y : 140, text: labels[kind], a: 1, vy: -40, color: '#fde047' });
   }
 
   // ── START / END ────────────────────────────────────────────────────────────
@@ -799,6 +866,7 @@
     beginCoach();
     run = true; paused = false; finished = false;
     hideStart(); hidePause();
+    focusEl(canvas);
     storyRun?.begin?.();
     if (storyRun) storyRun._pausedByGame = false;
     runStartedAt = performance.now(); last = performance.now();
@@ -814,6 +882,7 @@
     beginCoach();
     run = true; paused = false; finished = false;
     hideStart(); hidePause();
+    focusEl(canvas);
     storyRun?.begin?.();
     if (storyRun) storyRun._pausedByGame = false;
     runStartedAt = performance.now(); last = performance.now();
@@ -841,6 +910,8 @@
     best = Math.max(best, score, safeNumber(sys && sys.state && sys.state.highScore));
     lsSet('jvds_lumo_best', String(best));
     lsSet('jvds_ff_rescued', String(meta.rescued));
+    renderLanterns();
+    updateMetaLine();
     test.finishCount++;
     try {
       if (sys) {
@@ -855,6 +926,7 @@
     updateHud(true);
     updateSoundButton();
     addModalResult();
+    setTimeout(() => { focusEl(document.querySelector('.sr-modal.show .sr-again')); }, 40);
     setTimeout(() => { try { window.JVDSOnboarding?.showTip?.(); } catch (e) {} }, 700);
     const message = result === 'success'
       ? 'Garden saved. ' + score + ' points.'
@@ -896,13 +968,13 @@
     g.fillStyle = '#f8fafc';
     g.fillText('FIREFLY GARDEN', cw / 2, 280);
     g.fillStyle = '#c4b5fd'; g.font = '800 15px system-ui';
-    g.fillText('MATCH RUN CARD', cw / 2, 308);
+    g.fillText('NIGHT GARDEN MATCH', cw / 2, 308);
     g.fillStyle = '#f8fafc'; g.font = '900 58px system-ui';
     g.fillText(String(score), cw / 2, 384);
     g.fillStyle = '#c4b5fd'; g.font = '700 14px system-ui';
     g.fillText('SCORE', cw / 2, 410);
     g.fillStyle = '#e2e8f0'; g.font = '600 18px system-ui';
-    g.fillText(wavesCleared + ' board' + (wavesCleared === 1 ? '' : 's') + ' · ' + fireflies + ' fireflies · best combo x' + maxCombo, cw / 2, 458, cw - 80);
+    g.fillText(wavesCleared + ' board' + (wavesCleared === 1 ? '' : 's') + ' · ' + fireflies + ' firefly rescue' + (fireflies === 1 ? '' : 's') + ' · best combo x' + maxCombo, cw / 2, 458, cw - 80);
     g.fillText((mode === 'story' ? 'Story' : 'Endless') + ' · ' + DIFF[difficulty].label + ' pace', cw / 2, 486);
     g.fillStyle = '#7dd3fc'; g.font = '600 13px system-ui';
     g.fillText('Garden seed: ' + seed, cw / 2, 516, cw - 80);
@@ -926,7 +998,7 @@
     if (!card || card.querySelector('.ff-modal-extra')) return;
     const line = document.createElement('p');
     line.className = 'ff-modal-extra';
-    line.textContent = starText(starsFor(score)) + ' · Best ' + best + ' · ' + wavesCleared + ' board(s) · ' + fireflies + ' firefly rescue(s)';
+    line.textContent = starText(starsFor(score)) + ' · Best ' + best + ' · ' + wavesCleared + ' board' + (wavesCleared === 1 ? '' : 's') + ' · ' + fireflies + ' firefly rescue' + (fireflies === 1 ? '' : 's');
     const stats = card.querySelector('.sr-stats');
     if (stats && stats.parentNode) stats.parentNode.insertBefore(line, stats.nextSibling);
     else card.insertBefore(line, card.querySelector('.sr-again'));
@@ -963,8 +1035,40 @@
     card.insertBefore(book, card.querySelector('.sr-back') || null);
   }
 
-  function hideStart() { $('startScreen')?.classList.add('hidden'); }
-  function hidePause() { $('pauseOverlay')?.classList.add('hidden'); }
+  let dialogReturnFocus = null;
+  function focusEl(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (err) {} }
+  }
+  function setDialogHidden(id, hidden) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.toggle('hidden', hidden);
+    el.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+  }
+  function setPanelsInert(on) {
+    document.querySelectorAll('.hud,.codex').forEach(el => {
+      el.inert = !!on;
+      if (on) el.setAttribute('aria-hidden', 'true');
+      else el.removeAttribute('aria-hidden');
+    });
+  }
+  function hideStart() { setDialogHidden('startScreen', true); setPanelsInert(false); }
+  function hidePause() { setDialogHidden('pauseOverlay', true); setPanelsInert(false); }
+  function showPause() { setDialogHidden('pauseOverlay', false); setPanelsInert(true); focusEl($('resumeBtn')); }
+  function focusableIn(container) {
+    if (!container) return [];
+    return Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]),a[href],summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter(node => node.offsetParent !== null || node === document.activeElement);
+  }
+  function trapFocus(container, event) {
+    const nodes = focusableIn(container);
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); focusEl(last); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); focusEl(first); }
+  }
 
   function pauseStory() { if (storyRun && storyRun.running) { storyRun.stop(); storyRun._pausedByGame = true; } }
   function resumeStory() {
@@ -985,8 +1089,19 @@
       button.setAttribute('aria-pressed', paused ? 'true' : 'false');
       button.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
     }
-    if (paused) { $('pauseOverlay')?.classList.remove('hidden'); pauseStory(); announce('Game paused.'); }
-    else { hidePause(); resumeStory(); last = performance.now(); announce('Game resumed.'); }
+    if (paused) {
+      dialogReturnFocus = document.activeElement;
+      showPause();
+      pauseStory();
+      announce('Game paused. P or Escape resumes.');
+    } else {
+      hidePause();
+      resumeStory();
+      last = performance.now();
+      focusEl(dialogReturnFocus && document.contains(dialogReturnFocus) ? dialogReturnFocus : canvas);
+      toast('Resumed');
+      announce('Game resumed.');
+    }
   }
 
   // ── HUD / OPTIONS ──────────────────────────────────────────────────────────
@@ -1019,6 +1134,18 @@
     setText('stars', starText(starsFor(score)));
     setText('startStars', starText(starsFor(liveBest)));
     setText('previewBurst', burst);
+    const startBtn = $('start');
+    if (startBtn) {
+      startBtn.disabled = run;
+      const label = run ? 'Run in progress' : (finished ? 'Play again' : 'Start run');
+      if (startBtn.textContent !== label) startBtn.textContent = label;
+    }
+    const burstBtn = $('burst');
+    if (burstBtn) burstBtn.setAttribute('aria-label', 'Sunflower burst, ' + burst + ' left. Frees every firefly and clears shadow bugs.');
+    const slowBtn = $('slow');
+    if (slowBtn) slowBtn.setAttribute('aria-label', 'Slow pollen, ' + slow + ' left. Pauses the shadow rows for five seconds.');
+    const starsEl = $('stars');
+    if (starsEl) starsEl.setAttribute('aria-label', 'Star rating: ' + starsFor(score) + ' of 3');
     const bar = $('comboBar');
     if (bar) bar.style.width = (combo > 1 ? Math.max(0, Math.min(1, comboTimer / COMBO_WINDOW)) * 100 : 0) + '%';
     [['puRapid', power.rapid, 'Rapid fire ' + Math.ceil(power.rapid) + 's'],
@@ -1036,7 +1163,7 @@
   function updateMetaLine() {
     const el = document.querySelector('.ff-meta');
     if (!el) return;
-    const text = 'Fireflies saved in total: ' + meta.rescued + ' · Bonus burst: ' + burst + ' · Bonus slow: ' + slow + ' · Lantern: ' + lanternDef().name;
+    const text = 'Fireflies saved in total: ' + meta.rescued + ' · Extra bursts: ' + burst + ' · Extra slow pollen: ' + slow + ' · Lantern: ' + lanternDef().name;
     if (metaTextCache !== text) { el.textContent = text; metaTextCache = text; }
   }
 
@@ -1103,7 +1230,7 @@
     lsSet('jvds_lumo_difficulty', difficulty);
     target = boardGoal().goal;
     syncOptions(); updateHud(true);
-    toast('Pace: ' + DIFF[difficulty].label);
+    toast('Difficulty: ' + DIFF[difficulty].label);
   }
   function setMode(value) {
     if (value !== 'story' && value !== 'endless') return;
@@ -1147,7 +1274,6 @@
       nextBoardT -= dt;
       if (nextBoardT <= 0) { nextBoardT = 0; if (!finished && run) beginBoard(wave + 1); }
     }
-    if (slowT <= 0 && freezeShots > 0) freezeShots = Math.max(0, freezeShots - dt);
     for (let i = bits.length - 1; i >= 0; i--) {
       const p = bits[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt * 1.6;
       if (p.a <= 0) bits.splice(i, 1);
@@ -1419,11 +1545,14 @@
   }
 
   // ── INPUT / WIRING ─────────────────────────────────────────────────────────
+  function clampAim(x, y) {
+    aim.x = Math.max(R, Math.min(W - R, safeNumber(x)));
+    aim.y = Math.max(TOP, Math.min(LAUNCHER.y - 36, safeNumber(y)));
+  }
   function aimAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    aim.x = Math.max(0, Math.min(W, (clientX - rect.left) / rect.width * W));
-    aim.y = Math.max(0, Math.min(H, (clientY - rect.top) / rect.height * H));
+    clampAim((clientX - rect.left) / rect.width * W, (clientY - rect.top) / rect.height * H);
   }
   function canvasScale() { const rect = canvas.getBoundingClientRect(); return rect.width ? W / rect.width : 1; }
   function logicalScreenPx(px) { return Math.max(1, Math.min(220, px * canvasScale())); }
@@ -1435,31 +1564,61 @@
     e.preventDefault();
     aimAt(e.clientX, e.clientY);
     if (!run || paused || finished) return;
+    focusEl(canvas);
     shoot();
   });
 
+  // Capture first so Escape inside the pause dialog resumes instead of
+  // bubbling out to the arcade shell and leaving fullscreen.
   window.addEventListener('keydown', (event) => {
-    const tag = (event.target && event.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    const startOpen = !$('startScreen')?.classList.contains('hidden');
+    const pauseOpen = !$('pauseOverlay')?.classList.contains('hidden');
+    if (event.key === 'Escape' && pauseOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      togglePause(false);
+      return;
+    }
+    if (event.key === 'Tab') {
+      if (startOpen) trapFocus($('startScreen'), event);
+      else if (pauseOpen) trapFocus($('pauseOverlay'), event);
+    }
+  }, true);
+
+  window.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented) return;
+    const target = event.target;
+    const tag = (target && target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable);
+    const control = tag === 'button' || tag === 'a' || tag === 'summary';
+    if (typing) return;
     if (event.code === 'Space' || event.key === ' ') {
+      if (control) return;
       event.preventDefault();
       if (!run && !finished) startRun();
       else if (run && !paused) shoot();
       return;
     }
-    if (event.code === 'Enter' && !run && !finished) { event.preventDefault(); startRun(); return; }
+    if (event.code === 'Enter' && !run && !finished) {
+      if (control) return;
+      event.preventDefault();
+      startRun();
+      return;
+    }
     if (event.code === 'KeyP' || event.code === 'Escape') {
+      if (event.repeat) return;
       if (run && !finished) { event.preventDefault(); togglePause(); }
       return;
     }
+    if (event.repeat) return;
     if (event.code === 'KeyB' && run && !paused) { event.preventDefault(); useBurst(); return; }
     if (event.code === 'KeyS' && run && !paused) { event.preventDefault(); useSlow(); return; }
     if (!run || paused) return;
     const step = 24;
-    if (event.code === 'ArrowLeft' || event.code === 'KeyA') { event.preventDefault(); aim.x = Math.max(0, aim.x - step); }
-    if (event.code === 'ArrowRight' || event.code === 'KeyD') { event.preventDefault(); aim.x = Math.min(W, aim.x + step); }
-    if (event.code === 'ArrowUp' || event.code === 'KeyW') { event.preventDefault(); aim.y = Math.max(0, aim.y - step); }
-    if (event.code === 'ArrowDown') { event.preventDefault(); aim.y = Math.min(H, aim.y + step); }
+    if (event.code === 'ArrowLeft' || event.code === 'KeyA') { event.preventDefault(); clampAim(aim.x - step, aim.y); }
+    if (event.code === 'ArrowRight' || event.code === 'KeyD') { event.preventDefault(); clampAim(aim.x + step, aim.y); }
+    if (event.code === 'ArrowUp' || event.code === 'KeyW') { event.preventDefault(); clampAim(aim.x, aim.y - step); }
+    if (event.code === 'ArrowDown') { event.preventDefault(); clampAim(aim.x, aim.y + step); }
   });
 
   $('start').addEventListener('click', startRun);
@@ -1503,15 +1662,20 @@
   });
   $('shareBtn').addEventListener('click', () => {
     const link = shareLink();
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(() => {}, () => {});
-        copied = true;
-      }
-    } catch (e) {}
-    toast(copied ? 'Challenge link copied' : link, copied);
-    announce('Challenge link: ' + link);
+    const copy = () => {
+      if (!(navigator.clipboard && navigator.clipboard.writeText)) return false;
+      try {
+        navigator.clipboard.writeText(link).then(
+          () => { toast('Challenge link copied'); announce('Challenge link copied. ' + link); },
+          () => { toast('Copy failed. Challenge link: ' + link, false); announce('Challenge link: ' + link); }
+        );
+        return true;
+      } catch (e) { return false; }
+    };
+    if (!copy()) {
+      toast('Challenge link: ' + link, false);
+      announce('Challenge link: ' + link);
+    }
   });
   if (reducedQuery) {
     const onMotionChange = (event) => {
@@ -1558,6 +1722,10 @@
   resetRun();
   updateSummary();
   updateHud(true);
+  setDialogHidden('startScreen', false);
+  setDialogHidden('pauseOverlay', true);
+  setPanelsInert(true);
+  requestAnimationFrame(() => focusEl($('startMain')));
   requestAnimationFrame(loop);
 
   window.__lumoFirefly = {
@@ -1581,7 +1749,7 @@
     resume: () => togglePause(false),
     togglePause: () => togglePause(),
     shoot,
-    aim: (x, y) => { aim.x = Math.max(0, Math.min(W, x)); aim.y = Math.max(0, Math.min(H, y)); },
+    aim: (x, y) => { clampAim(x, y); },
     setDifficulty, setMode, setSeed,
     setScore: value => { score = Math.max(0, Math.round(value)); updateHud(true); },
     setGlow: value => { glow = Math.max(0, Math.min(100, value)); updateHud(true); },

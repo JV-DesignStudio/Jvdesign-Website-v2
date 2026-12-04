@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Lumo's Firefly Shooter puzzle test (A2919).
+/* Lumo's Firefly Garden puzzle test (A2919).
 
    The game is now a cosy hex match puzzle, not a wave shooter. This test
    drives the real match, rescue, bomb, drop and shadow-row logic, plus one
@@ -111,6 +111,24 @@ function staticChecks() {
     await dbg('resolveAt', 5, 4);
     const afterBomb = await snap();
     ok('phone: an adjacent bomb is pulled into the blast', afterBomb.board === 0, 'board=' + afterBomb.board);
+
+    // 4b. Coloured specials can be matched and trigger their effect.
+    await dbg('clear');
+    await dbg('place', 5, 3, 'star', red);
+    await dbg('place', 5, 4, 'normal', red);
+    await dbg('place', 5, 5, 'normal', red);
+    await dbg('resolveAt', 5, 4);
+    const starState = await snap();
+    ok('phone: a matched star grants a power-up', starState.power.rapid > 0 || starState.power.triple > 0 || starState.power.shield > 0, JSON.stringify(starState.power));
+
+    await dbg('clear');
+    await dbg('place', 5, 3, 'freeze', red);
+    await dbg('place', 5, 4, 'normal', red);
+    await dbg('place', 5, 5, 'normal', red);
+    await dbg('resolveAt', 5, 4);
+    const freezeState = await snap();
+    ok('phone: a matched freeze holds shadow rows', freezeState.freezeShots >= 3, 'freeze=' + freezeState.freezeShots);
+    await page.evaluate(() => { for (let i = 0; i < 3; i++) window.__lumoFirefly.debug.pushRow(); });
 
     // 5. A rainbow bubble joins any colour group.
     await dbg('clear');
