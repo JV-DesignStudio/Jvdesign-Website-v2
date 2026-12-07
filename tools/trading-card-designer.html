@@ -829,6 +829,28 @@ function toggleArtFit(){
   const b=id('artFitBtn');if(b)b.textContent='Fit: '+(artFit==='fill'?'Fill':'Fit');
   render();toast(artFit==='fill'?'Art fills the frame':'Art fits inside the frame');
 }
+function buildStickerLayers(){
+  const c=id('stickerLayers');if(!c)return;c.innerHTML='';
+  stickers.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='sticker-layer-row';
+    row.innerHTML=`<div class="sticker-layer-top">
+      <input aria-label="Sticker emoji" class="sticker-emoji-inp" type="text" value="${s.emoji}" data-on="setStickerEmoji" data-on-event="input" data-on-args="${i}|value" maxlength="4">
+      <button aria-label="Remove sticker" class="sticker-del" data-on="removeSticker" data-on-args="${i}">✕</button>
+    </div>
+    <div class="sticker-layer-sliders">
+      <label>X <input type="range" min="-80" max="80" value="${s.x}" data-on="setStickerX" data-on-event="input" data-on-args="${i}|value"></label>
+      <label>Y <input type="range" min="-80" max="80" value="${s.y}" data-on="setStickerY" data-on-event="input" data-on-args="${i}|value"></label>
+      <label>Size <input type="range" min="0.4" max="2" step="0.1" value="${s.scale}" data-on="setStickerScale" data-on-event="input" data-on-args="${i}|value"></label>
+    </div>`;
+    c.appendChild(row);
+  });
+}
+function addSticker(){if(stickers.length>=4)return toast('Up to 4 sticker layers');stickers.push({emoji:'⭐',x:0,y:0,scale:1});buildStickerLayers();render();}
+function removeSticker(i){stickers.splice(i,1);buildStickerLayers();render();}
+function setStickerEmoji(i,v){if(stickers[i])stickers[i].emoji=v;render();}
+function setStickerX(i,v){if(stickers[i])stickers[i].x=+v||0;render();}
+function setStickerY(i,v){if(stickers[i])stickers[i].y=+v||0;render();}
+function setStickerScale(i,v){if(stickers[i])stickers[i].scale=+v||1;render();}
 function removeArtBackground(){
   if(!artImage)return toast('Add artwork first');
   cardPushUndo();
@@ -1219,6 +1241,13 @@ function render(targetCtx){
     c.fillText(emoji,artX+artW/2+artXOff,artY+artH/2+artYOffset);
     c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';
   }
+  stickers.forEach(s=>{
+    const sz=Math.min(artW,artH)*0.35*(+s.scale||1);
+    c.font=`${sz}px serif`;c.textAlign='center';c.textBaseline='middle';
+    c.globalAlpha=.95;
+    c.fillText(s.emoji||'⭐',artX+artW/2+(+s.x||0)*artScale,artY+artH/2+(+s.y||0)*artScale);
+  });
+  c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';
   c.restore();
 
   // Type badge
