@@ -289,12 +289,13 @@ function renderReadiness(engine) {
     + '  </section>';
 }
 
-// A3260 follow-up: Java has no browser studio, so the hub gives a clear setup
-// path instead. Browser IDE first, so it still works on a locked-down school
-// computer with nothing installed, then the JDK for home machines.
-function renderJavaSetup(engine) {
-  if (engine.id !== 'java') return '';
-  return `<!-- JAVA-SETUP:START -->
+// A3260 follow-up: Java and C++ have no browser studio, so each hub gives a
+// clear setup path instead. Browser IDE or compiler first, so it still works on
+// a locked-down school computer with nothing installed, then the local
+// toolchain for the full games at home.
+function renderSetup(engine) {
+  if (engine.id === 'java') {
+    return `<!-- JAVA-SETUP:START -->
 <section class="hub-setup" id="setup" aria-labelledby="s-setup">
   <div class="hub-setup-head">
     <p class="hub-setup-kicker">Set up once</p>
@@ -318,6 +319,34 @@ function renderJavaSetup(engine) {
   <p class="hub-setup-note">Not sure which to pick? Start with the browser IDE. You can copy the same code into the JDK later. Playing a canvas needs no setup at all.</p>
 </section>
 <!-- JAVA-SETUP:END -->`;
+  }
+  if (engine.id === 'cpp') {
+    return `<!-- CPP-SETUP:START -->
+<section class="hub-setup" id="setup" aria-labelledby="s-setup">
+  <div class="hub-setup-head">
+    <p class="hub-setup-kicker">Set up once</p>
+    <h2 id="s-setup">Two ways to run your C++ code</h2>
+    <p class="hub-setup-sub">Every canvas in these workshops runs in the browser with nothing installed. When you want to type and run the code yourself, pick the path that fits your computer.</p>
+  </div>
+  <div class="hub-setup-grid">
+    <article class="hub-setup-card">
+      <span class="hub-setup-icon" aria-hidden="true">🌐</span>
+      <h3>School computer: free browser compiler</h3>
+      <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
+      <p class="hub-setup-links"><a href="https://www.programiz.com/cpp-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Open Programiz</a> or <a href="https://www.jdoodle.com/online-compiler-c++/" target="_blank" rel="noopener noreferrer">try JDoodle</a></p>
+    </article>
+    <article class="hub-setup-card hub-setup-card--home">
+      <span class="hub-setup-icon" aria-hidden="true">💻</span>
+      <h3>Home computer: install a compiler and SFML</h3>
+      <p>The full games use SFML graphics, so install a free compiler and SFML once with a grown-up. The Pong workshop walks you through the setup step by step.</p>
+      <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a> or <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
+    </article>
+  </div>
+  <p class="hub-setup-note">Not sure which to pick? Start with the browser compiler for the language basics. The full SFML games need the local set-up, but playing a canvas needs no setup at all.</p>
+</section>
+<!-- CPP-SETUP:END -->`;
+  }
+  return '';
 }
 
 function renderSections(engine, byId, showInstallPill) {
@@ -425,8 +454,8 @@ function renderPage(engine, byId) {
       + '.hp-route-text{display:block;margin-top:3px;font-size:.86rem;line-height:1.45;color:var(--text-primary)}\n'
       + '@media(min-width:640px){.hp-routes{grid-template-columns:1fr 1fr}}'
     : '';
-  const javaSetup = renderJavaSetup(engine);
-  const javaSetupCss = javaSetup
+  const setupSection = renderSetup(engine);
+  const setupCss = setupSection
     ? '.hub-setup{max-width:1000px;margin:22px auto 0;padding:0 20px}\n'
       + '.hub-setup-head{max-width:720px;margin:0 auto 14px;text-align:center}\n'
       + '.hub-setup-kicker{margin:0 0 4px;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dk)}\n'
@@ -605,7 +634,7 @@ ${legacyCss ? legacyCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px 
 .hp-skill input{flex:0 0 auto;width:18px;height:18px;margin-top:2px;accent-color:var(--teal-dk)}
 .hp-next{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border-lt);font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
 .hp-next a{font-weight:800;color:var(--teal-dk)}
-${javaSetupCss ? javaSetupCss + '\n' : ''}${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
+${setupCss ? setupCss + '\n' : ''}${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
 </style>
 ${jsonld}
 </head>
@@ -631,7 +660,7 @@ ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote
   </section>
 
 ${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}
-${javaSetup ? '\n' + javaSetup + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
+${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
 ${spotlight ? '' : checkpoint}
