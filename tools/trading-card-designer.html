@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-Bag1eB4+QKZC3SANBEWEVuaxD3EMlZYKTK273vNPpno=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-DI9ZhAB2OYHzeME0qaI6Z/y2NYU+dovB9/nWfzlYtO0=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -96,6 +96,7 @@
 .foil-row input[type=checkbox]{width:auto;cursor:pointer;}
 .foil-row label{margin:0;cursor:pointer;user-select:none;}
 .tool-heading{font-family:Fredoka,cursive;font-size:1rem;font-weight:700;color:var(--accent);margin:0 0 10px;display:flex;align-items:center;gap:7px;line-height:1.2;}
+.qs-starter{width:100%;margin-top:6px;padding:6px 8px;border-radius:7px;border:1px dashed var(--accent2);background:rgba(124,58,237,.12);color:var(--text);font-family:inherit;font-size:.62rem;cursor:pointer;}
 .art-clear-row{margin:0 0 8px;}
 .art-clear-row .type-btn{width:100%;padding:5px 4px;font-size:.58rem;}
 .art-edit-row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px;}
@@ -109,6 +110,14 @@
 #preview-wrap.fullscreen #card-canvas{width:min(88vw,54vh)!important;height:auto!important;}
 .exit-full{display:none;position:absolute;top:12px;right:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);font-family:'Fredoka',cursive;font-size:.75rem;cursor:pointer;z-index:2;}
 #preview-wrap.fullscreen .exit-full{display:block;}
+.exp-btn[disabled]{opacity:.6;cursor:wait;}
+.sticker-layer-row{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px;margin-bottom:6px;}
+.sticker-layer-top{display:flex;gap:6px;align-items:center;margin-bottom:4px;}
+.sticker-emoji-inp{width:48px!important;text-align:center;padding:4px 2px!important;font-size:1rem!important;flex-shrink:0;}
+.sticker-del{width:20px;height:20px;border-radius:50%;border:1px solid var(--accent4);background:transparent;color:var(--accent4);cursor:pointer;font-size:.6rem;flex-shrink:0;padding:0;line-height:1;}
+.sticker-layer-sliders{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;}
+.sticker-layer-sliders label{font-size:.52rem;color:var(--muted);display:flex;flex-direction:column;gap:2px;}
+.sticker-layer-sliders input[type=range]{width:100%;accent-color:var(--accent);}
 </style>
 </head>
 <body>
@@ -175,6 +184,7 @@
    <button type="button" class="qs-step" data-tab="text">3. Name + text</button>
    <button type="button" class="qs-step" data-tab="export">4. Save or export</button>
   </div>
+  <button type="button" class="qs-starter" data-on="loadStarterDeck" data-on-plain>Start from a ready deck</button>
  </div>
 
  <div class="ctrl-tabs" role="tablist" aria-label="Card controls">
@@ -245,6 +255,8 @@
   </div>
   <div class="range-row"><label for="artBgTol">Background tolerance <span id="vBgTol">64</span></label><input type="range" min="8" max="140" step="4" value="64" id="artBgTol" data-on="onBgTolInput" data-on-event="input" data-on-args="value"></div>
   <div class="sticker-row" id="stickerRow"></div>
+  <div id="stickerLayers"></div>
+  <button class="add-stat-btn" data-on="addSticker" data-on-plain>+ Add sticker layer</button>
  <div class="art-hint">Drag the card to move art. Scroll or pinch to zoom. Focus the card and use arrow keys to nudge, or + and - to zoom.</div>
  <div class="field">
  <label for="artEmoji">Emoji Art (if no image)</label>
@@ -294,6 +306,9 @@
    <option value="small">Small art</option>
    <option value="classic" selected>Classic</option>
    <option value="big">Big art</option>
+   <option value="item">Item (compact art)</option>
+   <option value="trainer">Trainer (text first)</option>
+   <option value="full">Full art</option>
   </select>
  </div>
  <div class="range-row"><label for="cornerR">Corner Radius <span id="vCorner">18</span></label><input type="range" min="4" max="40" value="18" id="cornerR" data-on="onCornerInput" data-on-event="input" data-on-args="value"></div>
@@ -381,15 +396,17 @@
  <button class="exp-btn exp-load" data-on="exportSheet" data-on-plain>🎴 Print Sheet • 9-Up</button>
  <label class="check-row"><input type="checkbox" id="sheetBacks"> Mix card backs into the sheet</label>
  <div class="field"><label for="deckCopies">Copies per card (deck sheet)</label>
- <select id="deckCopies">
+ <select id="deckCopies" data-on="updateDeckHint" data-on-event="change" data-on-args="">
   <option value="1" selected>1 copy</option>
   <option value="2">2 copies</option>
   <option value="3">3 copies</option>
  </select>
  </div>
- <button class="exp-btn exp-load" data-on="exportDeckSheet" data-on-plain>Print deck sheet</button>
+ <div class="field-warn" id="deckHint" hidden></div>
+ <button class="exp-btn exp-load" id="deckSheetBtn" data-on="exportDeckSheet" data-on-plain>Print deck sheet</button>
  <button class="exp-btn exp-load" data-on="printCard" data-on-plain>Print front + back</button>
  <button class="exp-btn exp-load" data-on="toggleFullscreen" data-on-plain>Fullscreen preview</button>
+ <label class="check-row"><input type="checkbox" id="shareArt"> Include artwork in share link (larger link, no QR)</label>
  <button class="exp-btn exp-load" data-on="copyShareLink" data-on-plain>🎮 Copy Share Link</button>
  <button class="exp-btn exp-load" data-on="showQR" data-on-plain>🔗 QR Code</button>
  </div>
@@ -511,7 +528,7 @@ let showHP=true,showType=true,showInfo=true,showFlavour=true,showFooter=true;
 let cardFrame='none',foilStyle='rainbow',cardBackText='',backPattern='dots';
 let artFit='fill';
 let cardLayout='classic';
-const ART_H={small:150,classic:200,big:250};
+const ART_H={small:150,classic:200,big:250,item:140,trainer:120};
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let transparentExport=false;
 let artImage=null;
@@ -519,6 +536,7 @@ var stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}]
 let infoMode='stats';
 let abilities=[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
 let cardView='front';
+let stickers=[];
 let foilFrame=0,foilRaf=null;
 const TEMPLATE_ICONS={'classic':'⚜️','rpg':'🗡️','sci-fi':'🚀','nature':'🌿','dark':'🌑','cute':'✨','fire-type':'🔥','water-type':'💧','electric-type':'⚡','psychic-type':'🔮'};
 
@@ -646,7 +664,7 @@ function surpriseMe(){
     {icon:'🌿',name:'Vine Snare',dmg:20+Math.floor(Math.random()*30),desc:'Holds the target in place.'}
   ];
   abilities=[pick(moves)];
-  buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();
+  buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();buildStickerLayers();
   render();toast('✨ Surprise card!');
 }
 
@@ -851,25 +869,90 @@ function setStickerEmoji(i,v){if(stickers[i])stickers[i].emoji=v;render();}
 function setStickerX(i,v){if(stickers[i])stickers[i].x=+v||0;render();}
 function setStickerY(i,v){if(stickers[i])stickers[i].y=+v||0;render();}
 function setStickerScale(i,v){if(stickers[i])stickers[i].scale=+v||1;render();}
+const _bgWorkerSrc = `
+onmessage=function(e){
+  const buf=e.data.buf,w=e.data.w,h=e.data.h,tol=e.data.tol;
+  const px=new Uint8ClampedArray(buf);
+  let r=0,g=0,b=0,n=0;
+  function add(o){if(px[o+3]>0){r+=px[o];g+=px[o+1];b+=px[o+2];n++;}}
+  for(let x=0;x<w;x++){add(x*4);add(((h-1)*w+x)*4);}
+  for(let y=0;y<h;y++){add(y*w*4);add((y*w+w-1)*4);}
+  if(n){r/=n;g/=n;b/=n;}else{r=px[0];g=px[1];b=px[2];}
+  const visited=new Uint8Array(w*h);
+  const queue=new Int32Array(w*h);
+  let head=0,tail=0,removed=0;
+  function near(i){const o=i*4;if(px[o+3]===0)return false;return Math.abs(px[o]-r)<tol&&Math.abs(px[o+1]-g)<tol&&Math.abs(px[o+2]-b)<tol;}
+  function push(i){if(!visited[i]&&near(i)){visited[i]=1;queue[tail++]=i;}}
+  for(let x=0;x<w;x++){push(x);push((h-1)*w+x);}
+  for(let y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+  while(head<tail){
+    const p=queue[head++],o=p*4;px[o+3]=0;removed++;
+    const x=p%w,y=(p/w)|0;
+    if(x>0)push(p-1);if(x<w-1)push(p+1);if(y>0)push(p-w);if(y<h-1)push(p+w);
+  }
+  postMessage({buf:px.buffer,removed},[px.buffer]);
+};
+`;
+function floodRemoveBackground(px,w,h,tol){
+  let r=0,g=0,b=0,n=0;
+  function add(o){if(px[o+3]>0){r+=px[o];g+=px[o+1];b+=px[o+2];n++;}}
+  for(let x=0;x<w;x++){add(x*4);add(((h-1)*w+x)*4);}
+  for(let y=0;y<h;y++){add(y*w*4);add((y*w+w-1)*4);}
+  if(n){r/=n;g/=n;b/=n;}else{r=px[0];g=px[1];b=px[2];}
+  const visited=new Uint8Array(w*h);
+  const queue=new Int32Array(w*h);
+  let head=0,tail=0,removed=0;
+  function near(i){const o=i*4;if(px[o+3]===0)return false;return Math.abs(px[o]-r)<tol&&Math.abs(px[o+1]-g)<tol&&Math.abs(px[o+2]-b)<tol;}
+  function push(i){if(!visited[i]&&near(i)){visited[i]=1;queue[tail++]=i;}}
+  for(let x=0;x<w;x++){push(x);push((h-1)*w+x);}
+  for(let y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+  while(head<tail){
+    const p=queue[head++],o=p*4;px[o+3]=0;removed++;
+    const x=p%w,y=(p/w)|0;
+    if(x>0)push(p-1);if(x<w-1)push(p+1);if(y>0)push(p-w);if(y<h-1)push(p+w);
+  }
+  return removed;
+}
+function removeBackgroundImage(img){
+  return new Promise(resolve=>{
+    const max=1200;
+    const sc=Math.min(1,max/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
+    const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);
+    const im=cx.getImageData(0,0,cv.width,cv.height);
+    const tol=Math.max(8,Math.min(140,+((id('artBgTol')||{}).value||64)));
+    let settled=false,worker=null,wurl='';
+    const done=removed=>{if(settled)return;settled=true;cx.putImageData(im,0,0);resolve({cv,removed});};
+    if(typeof Worker==='function'){
+      try{
+        wurl=URL.createObjectURL(new Blob([_bgWorkerSrc],{type:'application/javascript'}));
+        worker=new Worker(wurl);
+        worker.onmessage=e=>{
+          worker.terminate();URL.revokeObjectURL(wurl);
+          try{const out=new ImageData(new Uint8ClampedArray(e.data.buf),cv.width,cv.height);im.data.set(out.data);}
+          catch(err){floodRemoveBackground(im.data,cv.width,cv.height,tol);}
+          done(e.data.removed);
+        };
+        worker.onerror=()=>{
+          worker.terminate();URL.revokeObjectURL(wurl);if(settled)return;
+          done(floodRemoveBackground(im.data,cv.width,cv.height,tol));
+        };
+        const copy=new Uint8ClampedArray(im.data);
+        worker.postMessage({buf:copy.buffer,w:cv.width,h:cv.height,tol},[copy.buffer]);
+        return;
+      }catch(e){try{if(worker)worker.terminate();}catch(_){}if(wurl)URL.revokeObjectURL(wurl);}
+    }
+    done(floodRemoveBackground(im.data,cv.width,cv.height,tol));
+  });
+}
 function removeArtBackground(){
   if(!artImage)return toast('Add artwork first');
   cardPushUndo();
-  try{
-    const w=artImage.width,h=artImage.height;
-    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-    const cx=cv.getContext('2d');cx.drawImage(artImage,0,0);
-    const data=cx.getImageData(0,0,w,h);const px=data.data;
-    const r0=px[0],g0=px[1],b0=px[2];const tol=Math.max(8,Math.min(140,+((id('artBgTol')||{}).value||64)));let removed=0;
-    for(let i=0;i<px.length;i+=4){
-      if(px[i+3]===0)continue;
-      if(Math.abs(px[i]-r0)<tol&&Math.abs(px[i+1]-g0)<tol&&Math.abs(px[i+2]-b0)<tol){px[i+3]=0;removed++;}
-    }
-    cx.putImageData(data,0,0);
-    const url=canvasDataUrl(cv);
-    const im=new Image();
-    im.onload=()=>{artImage=im;artDataUrl=url;render();toast(removed?'Background removed':'No matching background found');};
-    im.src=url;
-  }catch(e){toast('Could not remove background');}
+  removeBackgroundImage(artImage).then(({cv,removed})=>{
+    setArtFromCanvas(cv);
+    toast(removed?'Background removed':'No matching background found');
+  }).catch(()=>toast('Could not remove background'));
 }
 function removeArt(){
   if(!artImage&&!artDataUrl)return toast('No artwork to remove');
@@ -1199,8 +1282,11 @@ function render(targetCtx){
 
   // -- ART BOX --
   let artH=ART_H[cardLayout]||200;
-  if(infoMode==='moves'&&abilities.length>2)artH=Math.min(artH,200);
-  if(infoMode==='stats'&&stats.length>4)artH=Math.min(artH,200);
+  if(cardLayout==='full')artH=CH-topBarH-12-44;
+  else{
+    if(infoMode==='moves'&&abilities.length>2)artH=Math.min(artH,200);
+    if(infoMode==='stats'&&stats.length>4)artH=Math.min(artH,200);
+  }
   const artX=14,artY=topBarH+12,artW=CW-28;
   c.save();
   c.beginPath();roundRectPath(c,artX,artY,artW,artH,10);
@@ -1268,8 +1354,9 @@ function render(targetCtx){
   roundRectStroke(c,artX,artY,artW,artH,10);c.restore();
 
   // -- SUBTITLE --
-  const subY=artY+artH+14;
+  const subY=cardLayout==='full'?artY+artH-18:artY+artH+14;
   c.save();
+  if(cardLayout==='full')roundRect(c,10,subY-16,CW-20,22,8,'rgba(0,0,0,.5)');
   c.font='italic 13px JetBrains Mono,monospace';
   c.fillStyle=rarity.color;c.textAlign='center';
   c.fillText(id('cardSub').value||'',CW/2,subY);
@@ -1278,7 +1365,7 @@ function render(targetCtx){
   // -- INFO SECTION (stats or moves) --
   const infoY=subY+16;
   let infoAreaH=0;
-  if(showInfo&&infoMode==='moves'&&abilities.length>0){
+  if(cardLayout!=='full'&&showInfo&&infoMode==='moves'&&abilities.length>0){
     const moveH=57;
     infoAreaH=abilities.length*moveH+8;
     abilities.forEach((a,i)=>{
@@ -1305,7 +1392,7 @@ function render(targetCtx){
       if(a.desc) wrapText(c,a.desc,46,my+30,CW-60,13);
       c.restore();
     });
-  } else if(showInfo){
+  } else if(cardLayout!=='full'&&showInfo){
     infoAreaH=stats.length>0?stats.length*26+10:0;
     if(stats.length>0){
       c.save();c.fillStyle='rgba(0,0,0,.35)';
@@ -1330,7 +1417,7 @@ function render(targetCtx){
   // -- FLAVOUR TEXT --
   const flavourY=infoY+infoAreaH+10;
   const flavour=id('cardFlavour').value||'';
-  if(showFlavour&&flavour){
+  if(cardLayout!=='full'&&showFlavour&&flavour){
     const boxH=CH-flavourY-44;
     c.save();
     c.fillStyle='rgba(0,0,0,.3)';roundRect(c,12,flavourY,CW-24,boxH,8,c.fillStyle);
@@ -1473,6 +1560,7 @@ function collectCardData(){
     cornerR:id('cornerR').value,glowI:id('glowI').value,
     nameFont:id('nameFont')?id('nameFont').value:'auto',
     infoMode,
+    stickers:stickers.map(s=>({emoji:s.emoji,x:s.x,y:s.y,scale:s.scale})),
     stats:stats.map(s=>({name:s.name,val:s.val})),
     abilities:abilities.map(a=>({icon:a.icon,name:a.name,dmg:a.dmg,desc:a.desc})),
     cardSeries:id('cardSeries')?id('cardSeries').value:'',
@@ -1547,6 +1635,8 @@ function applyCardData(d){
     if(d.foilOn) startFoil(); else stopFoil();
   }
   stats=Array.isArray(d.stats)?d.stats.map(s=>({name:s.name,val:+s.val})):[];
+  stickers=Array.isArray(d.stickers)?d.stickers.map(s=>({emoji:s.emoji||'⭐',x:+s.x||0,y:+s.y||0,scale:+s.scale||1})):[];
+  buildStickerLayers();
   abilities=Array.isArray(d.abilities)?d.abilities.map(a=>({icon:a.icon||'⚔️',name:a.name||'Move',dmg:+(a.dmg||0),desc:a.desc||''})):[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
   buildAbilities();
   if(d.infoMode)setInfoMode(d.infoMode);
@@ -1736,9 +1826,9 @@ function renderLibrary(){
   const lib=getLibrary();
   const q=((id('libSearch')||{}).value||'').trim().toLowerCase();
   el.innerHTML='';
-  if(!lib.length){el.innerHTML='<div class="lib-empty">No cards saved yet</div>';return;}
+  if(!lib.length){el.innerHTML='<div class="lib-empty">No cards saved yet</div>';updateDeckHint();return;}
   const rows=lib.map((e,idx)=>({e,idx})).filter(({e})=>!q||String(e.name||'').toLowerCase().includes(q)||String((e.data||{}).cardName||'').toLowerCase().includes(q));
-  if(!rows.length){el.innerHTML='<div class="lib-empty">No cards match "'+escHtml(q)+'"</div>';return;}
+  if(!rows.length){el.innerHTML='<div class="lib-empty">No cards match "'+escHtml(q)+'"</div>';updateDeckHint();return;}
   rows.forEach(({e,idx})=>{
     const thumb=e.thumb||miniThumbFromData(e.data||{});
     const row=document.createElement('div');row.className='lib-item';
@@ -1760,6 +1850,7 @@ function renderLibrary(){
     row.querySelector('.lib-del').onclick=(ev)=>{ev.stopPropagation();deleteFromLibrary(idx);};
     el.appendChild(row);
   });
+  updateDeckHint();
 }
 function renameLibrary(i){
   const lib=getLibrary();const e=lib[i];if(!e)return;
@@ -1772,7 +1863,7 @@ function duplicateLibrary(i){
   const lib=getLibrary();const e=lib[i];if(!e)return;
   const d=JSON.parse(JSON.stringify(e.data||{}));
   const ts=Date.now();
-  const entry={name:((e.name||'Card')+' copy').slice(0,32),ts,thumb:miniThumbFromData(d),data:d,artKey:null};
+  const entry={name:((e.name||'Card')+' copy').slice(0,32),ts,thumb:e.thumb||miniThumbFromData(d),data:d,artKey:null};
   const done=()=>{const l=getLibrary();l.unshift(entry);commitLibrary(l,'Card duplicated');};
   if(e.artKey)idbGet(e.artKey).then(art=>{if(!art)return;entry.artKey='lib_'+ts;return idbPut(entry.artKey,art);}).then(done).catch(done);
   else done();
@@ -1817,6 +1908,7 @@ function newCard(){
   stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}];
   abilities=[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
   infoMode='stats';cardView='front';
+  stickers=[];
   artImage=null;artDataUrl=null;
   id('cardName').value='Shadow Knight';
   id('cardSub').value='Legendary Warrior';
@@ -1836,24 +1928,35 @@ function newCard(){
   if(id('foilOn')&&id('foilOn').checked){id('foilOn').checked=false;stopFoil();}
   id('cornerR').value='18';id('vCorner').textContent='18';
   id('glowI').value='0.6';id('vGlow').textContent='0.60';
-  buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();
+  buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();buildStickerLayers();
   setInfoMode('stats');setView('front');
   render();toast('✨ New card');
 }
 
 // -- SHARE LINKS --
+function shareArtData(){
+  if(!(id('shareArt')&&id('shareArt').checked))return null;
+  if(!artImage)return artDataUrl||null;
+  const max=320;
+  const sc=Math.min(1,max/Math.max(artImage.width,artImage.height));
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(artImage.width*sc));cv.height=Math.max(1,Math.round(artImage.height*sc));
+  cv.getContext('2d').drawImage(artImage,0,0,cv.width,cv.height);
+  return canvasDataUrl(cv);
+}
 function packShare(d){
   return {v:2,t:d.cardTemplate,y:d.cardType,c:(d.cardColor||'#1a0a2e').replace('#',''),r:d.cardRarity,
     n:d.cardName,s:d.cardSub,hp:d.cardHP,f:d.cardFlavour,e:d.artEmoji,
     as:+d.artScale,ay:+d.artY,ax:+(d.artXOff||0),ab:+(d.artBright||100),ac:+(d.artContrast||100),at:+(d.artSat||100),af:d.artFit||'fill',
-    cl:d.cardLayout||'classic',
+    cl:d.cardLayout||'classic',a:shareArtData(),
     cr:+d.cornerR,gi:+d.glowI,nf:d.nameFont||'auto',im:d.infoMode||'stats',
     se:d.cardSeries||'',sn:d.cardSetNum||'',il:d.cardIllust||'',fo:d.foilOn?1:0,
     fr:d.cardFrame,fs:d.foilStyle,bt:d.cardBackText||'',bp:d.backPattern||'dots',
     ct:d.customType,crt:d.customRarity,
     shp:d.showHP?1:0,sht:d.showType?1:0,shi:d.showInfo?1:0,shf:d.showFlavour?1:0,sfo:d.showFooter?1:0,
     st:(d.stats||[]).map(x=>({n:x.name,v:x.v!==undefined?x.v:x.val})),
-    mv:(d.abilities||[]).map(a=>({i:a.icon,n:a.name,d:+a.dmg||0,x:a.desc||''}))};
+    mv:(d.abilities||[]).map(a=>({i:a.icon,n:a.name,d:+a.dmg||0,x:a.desc||''})),
+    sk:(d.stickers||[]).map(s=>({e:s.emoji,x:+s.x||0,y:+s.y||0,s:+s.scale||1}))};
 }
 function expandShare(p){
   return {v:3,
@@ -1867,8 +1970,9 @@ function expandShare(p){
     customType:p.ct,customRarity:p.crt,
     showHP:p.shp!==0,showType:p.sht!==0,showInfo:p.shi!==0,showFlavour:p.shf!==0,showFooter:p.sfo!==0,
     stats:Array.isArray(p.st)?p.st.map(x=>({name:x.n,val:x.v})):undefined,
+    stickers:Array.isArray(p.sk)?p.sk.map(s=>({emoji:s.e||'⭐',x:+s.x||0,y:+s.y||0,scale:+s.s||1})):undefined,
     abilities:Array.isArray(p.mv)?p.mv.map(a=>({icon:a.i||'⚔️',name:a.n||'Move',dmg:+a.d||0,desc:a.x||''})):undefined,
-    art:null};
+    art:p.a||null};
 }
 function buildShareUrl(){
   const packed=packShare(collectCardData());
@@ -1877,7 +1981,8 @@ function buildShareUrl(){
 }
 function copyShareLink(){
   const url=buildShareUrl();
-  const msg='Share link copied. Artwork stays on this device.';
+  const withArt=!!(id('shareArt')&&id('shareArt').checked&&(artImage||artDataUrl));
+  const msg=withArt?'Share link copied with artwork.':'Share link copied. Artwork stays on this device.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(()=>toast(msg)).catch(()=>prompt('Copy this link:',url));
   } else prompt('Copy this link:',url);
@@ -1885,7 +1990,7 @@ function copyShareLink(){
 function showQR(){
   const img=id('qrImg');
   const url=buildShareUrl();
-  if(url.length>1800){closeQR();toast('This card is too detailed for a QR code. Use Copy Share Link instead.');return;}
+  if(url.length>1800){closeQR();toast('This card is too detailed for a QR code. Uncheck include artwork or use Copy Share Link.');return;}
   try{
     const qr=qrcode(0,'M');
     qr.addData(url);
@@ -1936,7 +2041,7 @@ var _hdWorkerSrc = [
 'const TI={"classic":"⚜️","rpg":"🗡️","sci-fi":"🚀","nature":"🌿","dark":"🌑","cute":"✨","fire-type":"🔥","water-type":"💧","electric-type":"⚡","psychic-type":"🔮"};',
 'const TY=[{id:"warrior",label:"⚔ Fighter"},{id:"mage",label:"✨ Mage"},{id:"archer",label:"🏹 Archer"},{id:"healer",label:"💚 Healer"},{id:"beast",label:"🐾 Beast"},{id:"item",label:"🎒 Item"},{id:"spell",label:"✨ Spell"},{id:"trap",label:"⚡ Trap"}];',
 'const RA=[{id:"common",color:"#9ca3af",label:"Common"},{id:"uncommon",color:"#4ade80",label:"Uncommon"},{id:"rare",color:"#60a5fa",label:"Rare"},{id:"epic",color:"#a78bfa",label:"Epic"},{id:"legendary",color:"#fbbf24",label:"Legendary"},{id:"mythic",color:"#f472b6",label:"Mythic"}];',
-'const AH={small:150,classic:200,big:250};',
+'const AH={small:150,classic:200,big:250,item:140,trainer:120};',
 'function lt(h,p){const r=Math.min(255,parseInt(h.slice(1,3),16)+p*2.55|0),g=Math.min(255,parseInt(h.slice(3,5),16)+p*2.55|0),b=Math.min(255,parseInt(h.slice(5,7),16)+p*2.55|0);return"#"+r.toString(16).padStart(2,"0")+g.toString(16).padStart(2,"0")+b.toString(16).padStart(2,"0");}',
 'function dk(h,p){const r=Math.max(0,parseInt(h.slice(1,3),16)-p*2.55|0),g=Math.max(0,parseInt(h.slice(3,5),16)-p*2.55|0),b=Math.max(0,parseInt(h.slice(5,7),16)-p*2.55|0);return"#"+r.toString(16).padStart(2,"0")+g.toString(16).padStart(2,"0")+b.toString(16).padStart(2,"0");}',
 'function rp(c,x,y,w,h,r,btm){c.beginPath();if(btm){c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.closePath();}else{c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}}',
@@ -1970,7 +2075,7 @@ var _hdWorkerSrc = [
 '  if(d.showHP!==false){c.save();const hg=c.createLinearGradient(hbx-hpW,20,hbx,44);hg.addColorStop(0,rarity.color);hg.addColorStop(1,dk(rarity.color,30));rf(c,hbx-hpW,20,hpW,24,8,hg);c.fillStyle="#000";c.font="bold 13px Fredoka,cursive";c.fillText("HP "+hp,hbx-hpW+8,37);c.restore();}',
 '  const typeObj=d.typeLabel?{label:d.typeLabel}:(TY.find(t=>t.id===d.cardType)||TY[0]);',
 '  if(d.showType!==false){c.save();c.font="11px Fredoka,cursive";c.fillStyle=(d.customType&&d.customType.color)?d.customType.color:"rgba(255,255,255,.55)";c.fillText(typeObj.label,18,52);c.restore();}',
-'  let artH=AH[d.cardLayout]||200;if(d.infoMode==="moves"&&(d.abilities||[]).length>2)artH=Math.min(artH,200);if(d.infoMode==="stats"&&(d.stats||[]).length>4)artH=Math.min(artH,200);',
+'  let artH=AH[d.cardLayout]||200;if(d.cardLayout==="full")artH=CH-topBarH-12-44;else{if(d.infoMode==="moves"&&(d.abilities||[]).length>2)artH=Math.min(artH,200);if(d.infoMode==="stats"&&(d.stats||[]).length>4)artH=Math.min(artH,200);}',
 '  const artX=14,artY=topBarH+12,artW=CW-28;',
 '  c.save();rp(c,artX,artY,artW,artH,10);c.clip();',
 '  const ab=c.createLinearGradient(artX,artY,artX+artW,artY+artH);ab.addColorStop(0,dk(d.cardColor,10));ab.addColorStop(1,lt(d.cardColor,15));',
@@ -1983,15 +2088,16 @@ var _hdWorkerSrc = [
 '  if(artBr!==100||artCo!==100||artSa!==100)c.filter=`brightness(${artBr}%) contrast(${artCo}%) saturate(${artSa}%)`;',
 '  c.drawImage(art,dx,dy,sx,sy);c.filter="none";}',
 '  else{const em=d.artEmoji||"🎮";c.font=(Math.min(artW,artH)*.55*artScale)+"px serif";c.textAlign="center";c.textBaseline="middle";c.globalAlpha=.9;c.fillText(em,artX+artW/2+artXOff,artY+artH/2+artYOffset);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";}',
+'  (d.stickers||[]).forEach(s=>{const sz=Math.min(artW,artH)*.35*(+s.scale||1);c.font=sz+"px serif";c.textAlign="center";c.textBaseline="middle";c.globalAlpha=.95;c.fillText(s.emoji||"⭐",artX+artW/2+(+s.x||0)*artScale,artY+artH/2+(+s.y||0)*artScale);});c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";',
 '  c.restore();',
 '  c.save();c.lineWidth=2;c.strokeStyle="rgba(255,255,255,.15)";rs(c,artX,artY,artW,artH,10);c.restore();',
 '  const tIcon=TI[d.cardTemplate];',
 '  if(tIcon){c.save();c.font="18px serif";c.textAlign="right";c.textBaseline="top";c.globalAlpha=.8;c.fillText(tIcon,artX+artW-6,artY+6);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
 '  if(d.frameIcon){c.save();c.font="18px serif";c.textAlign="left";c.textBaseline="bottom";c.globalAlpha=.9;c.fillText(d.frameIcon,artX+8,artY+artH-8);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
-'  const subY=artY+artH+14;',
-'  c.save();c.font="italic 13px JetBrains Mono,monospace";c.fillStyle=rarity.color;c.textAlign="center";c.fillText(d.cardSub||"",CW/2,subY);c.restore();',
+'  const subY=d.cardLayout==="full"?artY+artH-18:artY+artH+14;',
+'  c.save();if(d.cardLayout==="full")rf(c,10,subY-16,CW-20,22,8,"rgba(0,0,0,.5)");c.font="italic 13px JetBrains Mono,monospace";c.fillStyle=rarity.color;c.textAlign="center";c.fillText(d.cardSub||"",CW/2,subY);c.restore();',
 '  const infoY=subY+16;let infoAreaH=0;',
-'  if(d.showInfo!==false&&d.infoMode==="moves"&&(d.abilities||[]).length>0){',
+'  if(d.cardLayout!=="full"&&d.showInfo!==false&&d.infoMode==="moves"&&(d.abilities||[]).length>0){',
 '    const moveH=57;infoAreaH=(d.abilities||[]).length*moveH+8;',
 '    (d.abilities||[]).forEach((a,i)=>{',
 '      const my=infoY+i*moveH;',
@@ -2003,7 +2109,7 @@ var _hdWorkerSrc = [
 '      c.font="italic 10px Georgia,serif";c.fillStyle="rgba(255,255,255,.65)";if(a.desc)wt(c,a.desc,46,my+30,CW-60,13);',
 '      c.restore();',
 '    });',
-'  } else if(d.showInfo!==false){',
+'  } else if(d.cardLayout!=="full"&&d.showInfo!==false){',
 '    infoAreaH=(d.stats||[]).length>0?d.stats.length*26+10:0;',
 '    if((d.stats||[]).length>0){',
 '      c.save();rf(c,10,infoY-4,CW-20,infoAreaH,8,"rgba(0,0,0,.35)");c.restore();',
@@ -2017,7 +2123,7 @@ var _hdWorkerSrc = [
 '    }',
 '  }',
 '  const fvy=infoY+infoAreaH+10;',
-'  if(d.showFlavour!==false&&d.cardFlavour){const boxH=CH-fvy-44;c.save();rf(c,12,fvy,CW-24,boxH,8,"rgba(0,0,0,.3)");let ffs=11,lh=16;c.font="italic "+ffs+"px Georgia,serif";let lines=wl(c,d.cardFlavour,CW-40);while(lines.length*lh>boxH-14&&ffs>8){ffs-=1;lh=ffs+5;c.font="italic "+ffs+"px Georgia,serif";lines=wl(c,d.cardFlavour,CW-40);}c.fillStyle="rgba(255,255,255,.55)";const maxLines=Math.max(1,Math.floor((boxH-14)/lh));lines.slice(0,maxLines).forEach((ln,i)=>c.fillText(ln,20,fvy+14+i*lh));c.restore();}',
+'  if(d.cardLayout!=="full"&&d.showFlavour!==false&&d.cardFlavour){const boxH=CH-fvy-44;c.save();rf(c,12,fvy,CW-24,boxH,8,"rgba(0,0,0,.3)");let ffs=11,lh=16;c.font="italic "+ffs+"px Georgia,serif";let lines=wl(c,d.cardFlavour,CW-40);while(lines.length*lh>boxH-14&&ffs>8){ffs-=1;lh=ffs+5;c.font="italic "+ffs+"px Georgia,serif";lines=wl(c,d.cardFlavour,CW-40);}c.fillStyle="rgba(255,255,255,.55)";const maxLines=Math.max(1,Math.floor((boxH-14)/lh));lines.slice(0,maxLines).forEach((ln,i)=>c.fillText(ln,20,fvy+14+i*lh));c.restore();}',
 '  if(d.showFooter!==false){const footY=CH-36;',
 '  c.save();rf(c,6,footY,CW-12,28,corner-2,"rgba(0,0,0,.5)",true);',
 '  const stars=rarity.stars||3;',
@@ -2107,7 +2213,8 @@ function downloadBlob(blob,name){
 }
 function copyCardImage(){
   const back=cardView==='back';
-  const cv=back?renderBackScaled(2):renderScaled(2);
+  const s=Math.max(1,+id('pngScale').value||2);
+  const cv=back?renderBackScaled(s):renderScaled(s);
   const name=`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${back?'_back':''}.png`;
   cv.toBlob(async blob=>{
     if(!blob)return toast('Could not make the card image');
@@ -2175,45 +2282,81 @@ function buildDeckSlots(){
   }
   return slots;
 }
+function deckSheetInfo(){
+  const lib=getLibrary();
+  const qty=Math.max(1,Math.min(9,+((id('deckCopies')||{}).value||1)));
+  const slots=buildDeckSlots();
+  const unique=new Set(slots.map(s=>s.ts||s.name)).size;
+  const used=lib.length?Math.min(lib.length,Math.ceil(9/qty)):1;
+  return {total:lib.length,used,unique,qty,slots:slots.length};
+}
+function updateDeckHint(){
+  const el=id('deckHint');if(!el)return;
+  const info=deckSheetInfo();
+  if(!info.total){el.textContent='No saved cards yet, so the sheet prints the current card nine times.';}
+  else{
+    const extra=info.used<info.total?` of ${info.total}`:'';
+    const repeat=(info.used*info.qty)<9?' Repeats cards to fill the sheet.':'';
+    el.textContent=`Fills 9 slots from ${info.used}${extra} saved card${info.used===1?'':'s'}${info.qty>1?`, ${info.qty} copies each`:''}.${repeat}`;
+  }
+  el.hidden=false;
+}
+async function renderDeckCardFallback(e){
+  const src=(e&&e.thumb)||miniThumbFromData((e&&e.data)||{});
+  try{return await loadImage(src);}catch(err){return null;}
+}
 async function exportDeckSheet(){
+  const btn=id('deckSheetBtn');
+  const hint=id('deckHint');
   const slots=buildDeckSlots();
   const cache=new Map();
   const rendered=[];
-  for(let i=0;i<slots.length;i++){
-    const e=slots[i];
-    const key=e.ts||e.name||i;
-    if(!cache.has(key)){
-      const d=Object.assign({},e.data||{});
-      let art=null;
-      try{
-        if(d.art){art=await loadImage(d.art);d.art=null;}
-        else if(e.artKey){const url=await idbGet(e.artKey);if(url)art=await loadImage(url);}
-      }catch(err){art=null;}
-      try{cache.set(key,await renderDataCardAsync(d,art,3));}
-      catch(err){toast('Deck sheet needs a newer browser');return;}
+  let usedFallback=false;
+  if(btn){btn.disabled=true;btn.textContent='Building…';}
+  try{
+    if(hint){hint.textContent='Building deck sheet…';hint.hidden=false;}
+    for(let i=0;i<slots.length;i++){
+      const e=slots[i];
+      const key=e.ts||e.name||i;
+      if(!cache.has(key)){
+        const d=Object.assign({},e.data||{});
+        let art=null;
+        try{
+          if(d.art){art=await loadImage(d.art);d.art=null;}
+          else if(e.artKey){const url=await idbGet(e.artKey);if(url)art=await loadImage(url);}
+        }catch(err){art=null;}
+        try{cache.set(key,await renderDataCardAsync(d,art,3));}
+        catch(err){usedFallback=true;cache.set(key,await renderDeckCardFallback(e));}
+      }
+      rendered.push(cache.get(key));
+      if(hint)hint.textContent=`Building deck sheet… ${i+1} of ${slots.length}`;
     }
-    rendered.push(cache.get(key));
+    const sheet=document.createElement('canvas');sheet.width=SHEET_W;sheet.height=SHEET_H;
+    const sc=sheet.getContext('2d');sc.fillStyle='#fff';sc.fillRect(0,0,SHEET_W,SHEET_H);
+    const m=64,g=32,cw=Math.floor((SHEET_W-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
+    rendered.slice(0,9).forEach((img,i)=>{
+      if(!img)return;
+      const r=Math.floor(i/3),col=i%3,x=m+col*(cw+g),y=m+r*(chh+g);
+      sc.drawImage(img,x,y,cw,chh);
+      if(img.close)img.close();
+      sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=2;
+      sc.strokeRect(x+.5,y+.5,cw-1,chh-1);
+    });
+    downloadCanvas(sheet,`card_deck_sheet_${(id('cardName').value||'deck').replace(/\s+/g,'_')}.png`);
+    toast(usedFallback?'Deck sheet downloaded (preview quality)':'Deck sheet downloaded!');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Print deck sheet';}
+    updateDeckHint();
   }
-  const sheet=document.createElement('canvas');sheet.width=SHEET_W;sheet.height=SHEET_H;
-  const sc=sheet.getContext('2d');sc.fillStyle='#fff';sc.fillRect(0,0,SHEET_W,SHEET_H);
-  const m=64,g=32,cw=Math.floor((SHEET_W-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
-  rendered.slice(0,9).forEach((img,i)=>{
-    const r=Math.floor(i/3),col=i%3,x=m+col*(cw+g),y=m+r*(chh+g);
-    sc.drawImage(img,x,y,cw,chh);
-    sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=2;
-    sc.strokeRect(x+.5,y+.5,cw-1,chh-1);
-  });
-  downloadCanvas(sheet,`card_deck_sheet_${(id('cardName').value||'deck').replace(/\s+/g,'_')}.png`);
-  toast('Deck sheet downloaded!');
 }
 function printCard(){
-  const front=renderScaled(3).toDataURL('image/png');
-  const back=renderBackScaled(3).toDataURL('image/png');
-  const sizeName=(id('printSize')&&id('printSize').value)||'poker';
-  const size=PRINT_SIZES[sizeName]||PRINT_SIZES.poker;
+  const front=renderPrintCanvas(false);
+  const back=renderPrintCanvas(true);
+  const b=front.bleed||0;
+  const W=(front.size[0]+b*2)+'mm',H=(front.size[1]+b*2)+'mm';
   const w=window.open('','_blank');
   if(!w)return toast('Allow pop-ups to print');
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+escHtml(id('cardName').value||'Trading card')+'</title><style>@page{size:A4;margin:10mm}body{margin:0;font-family:sans-serif;display:flex;gap:8mm;flex-wrap:wrap}.card{width:'+size[0]+'mm;height:'+size[1]+'mm}.card img{width:100%;height:100%;object-fit:contain;display:block}.lbl{font-size:10pt;text-align:center;margin-bottom:2mm}</style></head><body><div><div class="lbl">Front</div><div class="card"><img src="'+front+'" alt="Card front"></div></div><div><div class="lbl">Back</div><div class="card"><img src="'+back+'" alt="Card back"></div></div></body></html>';
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+escHtml(id('cardName').value||'Trading card')+'</title><style>@page{size:A4;margin:10mm}body{margin:0;font-family:sans-serif;display:flex;gap:8mm;flex-wrap:wrap}.card{width:'+W+';height:'+H+'}.card img{width:100%;height:100%;display:block}.lbl{font-size:10pt;text-align:center;margin-bottom:2mm}@media print{.lbl{display:none}}</style></head><body><div><div class="lbl">Front</div><div class="card"><img src="'+front.cv.toDataURL('image/png')+'" alt="Card front"></div></div><div><div class="lbl">Back</div><div class="card"><img src="'+back.cv.toDataURL('image/png')+'" alt="Card back"></div></div></body></html>';
   w.document.write(html);w.document.close();
   setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
 }
@@ -2276,25 +2419,30 @@ function printLayout(sizeName,bleedMm){
   const dw=Math.round(cw*scale),dh=Math.round(ch*scale);
   return {size,W,H,b,trimW,trimH,dw,dh,x:Math.round((W-dw)/2),y:Math.round((H-dh)/2)};
 }
-function exportPrint(){
+function drawCropMarks(cx,L){
+  if(!L.b)return;
+  cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=2;
+  const x0=L.b,y0=L.b,x1=L.W-L.b,y1=L.H-L.b,len=Math.round(4*300/25.4),gap=Math.round(1.5*300/25.4);
+  [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy])=>{
+    cx.beginPath();cx.moveTo(x+gap*sx,y);cx.lineTo(x+(gap+len)*sx,y);cx.stroke();
+    cx.beginPath();cx.moveTo(x,y+gap*sy);cx.lineTo(x,y+(gap+len)*sy);cx.stroke();
+  });
+}
+function renderPrintCanvas(back){
   const bleed=id('printBleed')&&id('printBleed').checked?3:0;
   const sizeName=(id('printSize')&&id('printSize').value)||'poker';
   const L=printLayout(sizeName,bleed);
   const cv=document.createElement('canvas');cv.width=L.W;cv.height=L.H;
   const cx=cv.getContext('2d');
   cx.fillStyle=cardColor;cx.fillRect(0,0,L.W,L.H);
-  const card=cardView==='back'?renderBackScaled(3):renderScaled(3);
+  const card=back?renderBackScaled(3):renderScaled(3);
   cx.drawImage(card,L.x,L.y,L.dw,L.dh);
-  if(L.b>0){
-    cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=2;
-    const x0=L.b,y0=L.b,x1=L.W-L.b,y1=L.H-L.b,len=Math.round(4*300/25.4),gap=Math.round(1.5*300/25.4);
-    [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy])=>{
-      cx.beginPath();cx.moveTo(x+gap*sx,y);cx.lineTo(x+(gap+len)*sx,y);cx.stroke();
-      cx.beginPath();cx.moveTo(x,y+gap*sy);cx.lineTo(x,y+(gap+len)*sy);cx.stroke();
-    });
-  }
-  const size=PRINT_SIZES[sizeName]||PRINT_SIZES.poker;
-  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}_${size[0]}x${size[1]}mm${bleed?'_bleed':''}${cardView==='back'?'_back':''}.png`);
+  drawCropMarks(cx,L);
+  return {cv,L,size:PRINT_SIZES[sizeName]||PRINT_SIZES.poker,bleed,sizeName};
+}
+function exportPrint(){
+  const out=renderPrintCanvas(cardView==='back');
+  downloadCanvas(out.cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}_${out.size[0]}x${out.size[1]}mm${out.bleed?'_bleed':''}${cardView==='back'?'_back':''}.png`);
   toast('Print-size PNG downloaded!');
 }
 
@@ -2462,7 +2610,7 @@ document.addEventListener('keydown',e=>{
 
 // Undo everywhere: snapshot before a control is used, from mouse, touch or keyboard.
 const NO_UNDO=new Set(['exportPNG','exportHD','exportPrint','exportSheet','copyShareLink','showQR','downloadQR','closeQR','closeTradingWelcome','saveToLibrary','newCard','exportDeck','importDeck','makeSet','exportTabletop','downloadRules','setView','clickArtUpload','surpriseMe','removeArt','removeArtBackground','copyCardImage','exportDeckSheet','printCard','toggleFullscreen','loadStarterDeck','rotateArt','flipArtH','flipArtV']);
-const NO_UNDO_FIELDS=new Set(['libSearch','artBgTol','pngScale','transparentPng','printSize','printBleed','deckCopies','sheetBacks']);
+const NO_UNDO_FIELDS=new Set(['libSearch','artBgTol','pngScale','transparentPng','printSize','printBleed','deckCopies','sheetBacks','shareArt']);
 let _undoSnapAt=0;
 function undoSnapshot(e){
   const t=e.target;
