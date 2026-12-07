@@ -53,8 +53,9 @@ for (const page of PAGES) {
 const hub = fs.readFileSync(path.join(WORKSHOPS, 'engine-cpp.html'), 'utf8');
 const setup = (hub.match(/<!-- CPP-SETUP:START -->([\s\S]*?)<!-- CPP-SETUP:END -->/) || [])[1] || '';
 ok('engine-cpp: has the setup section', /id="setup"/.test(setup) && /Two ways to run your C\+\+ code/.test(setup));
-ok('engine-cpp: recommends a browser compiler first', /School computer: free browser compiler/.test(setup) && /programiz\.com|jdoodle\.com/.test(setup));
-ok('engine-cpp: offers the local toolchain at home', /Home computer: install a compiler and SFML/.test(setup) && /sfml-dev\.org|cpp-pong-workshop\.html/.test(setup));
+ok('engine-cpp: recommends a browser compiler first', /School computer: free browser compiler/.test(setup) && /programiz\.com/.test(setup));
+ok('engine-cpp: lists a few more browser compilers', /jdoodle\.com/.test(setup) && /onlinegdb\.com/.test(setup) && /onecompiler\.com|cpp\.sh|godbolt\.org/.test(setup) && (setup.match(/<li>/g) || []).length >= 6);
+ok('engine-cpp: offers the local toolchain at home', /Home computer: install a compiler and SFML/.test(setup) && /sfml-dev\.org/.test(setup) && /msys2\.org|cpp-pong-workshop\.html/.test(setup));
 ok('engine-cpp: says the canvases need no install', /nothing installed/i.test(setup) && /needs no setup at all/i.test(setup));
 ok('engine-cpp: setup copy has no em or en dashes', !/[\u2013\u2014]/.test(setup));
 
