@@ -31,7 +31,20 @@ for (const file of files) {
   check(file, 'no old build-canvas-first callout', !src.includes('Build it in the browser first'));
   check(file, 'Roblox Studio install meta', /<meta name="jvds-needs" content="install">/.test(src));
   check(file, 'canvas alternative meta', src.includes('<meta name="jvds-alternative" content="' + canvas + '">'));
+  check(file, 'hero play button', new RegExp('class="btn-outline btn-hero-play"[^>]*href="' + canvas.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"|href="' + canvas.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*class="btn-outline btn-hero-play"').test(src), canvas);
+  check(file, 'honest free-account copy', !src.includes('free; a free Roblox account is all you need'));
+}
+
+// Canvas demo pages must send learners back to the full workshop and into Studio.
+const canvasFiles = fs.readdirSync(DIR).filter((f) => /^roblox-.*-canvas\.html$/.test(f)).sort();
+if (canvasFiles.length !== 13) { failures++; console.log('FAIL expected 13 roblox canvas pages, found ' + canvasFiles.length); }
+for (const file of canvasFiles) {
+  const src = fs.readFileSync(path.join(DIR, file), 'utf8');
+  const base = file.replace(/-canvas\.html$/, '');
+  const workshopHref = '/workshops/' + base + '-workshop.html';
+  check(file, 'canvas back-to-workshop bar', src.includes('cw-workshop-link') && src.includes('href="' + workshopHref + '"'));
+  check(file, 'canvas Studio link', src.includes('https://create.roblox.com/'));
 }
 
 if (failures) { console.log('\n' + failures + ' CTA consistency failure(s)'); process.exit(1); }
-console.log('PASS roblox-cta-consistency: ' + files.length + ' pages, one top and one bottom CTA each');
+console.log('PASS roblox-cta-consistency: ' + files.length + ' workshop pages + ' + canvasFiles.length + ' canvas pages consistent');
