@@ -81,6 +81,9 @@ const hub = read('terraria-world-workshop');
 checkNeed('terraria-world-workshop', hub);
 if (hub.includes('browser studio')) problems.push('terraria-world-workshop: still says browser studio');
 if (!hub.includes('browser planner')) problems.push('terraria-world-workshop: should name the browser planner');
+if (hub.includes('Start walk test') || hub.includes('Download your world')) {
+  problems.push('terraria-world-workshop: 15-minute box names planner features that do not exist');
+}
 
 const engine = read('engine-terraria');
 if (!engine.includes('class="hub-need"')) problems.push('engine-terraria: missing honest setup note');
