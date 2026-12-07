@@ -83,6 +83,8 @@ async function run(pagePath, opts) {
           build:!!(top&&top.querySelector('a[href="https://editor.gdevelop.io"]')),
           bottom:[...document.querySelectorAll('span')].filter(s=>(s.textContent||'').trim()==='Now build your own version').length,
           bottomLink:[...document.querySelectorAll('a[href="https://editor.gdevelop.io"]')].length,
+          fullScreen:!!document.querySelector('.ws-two-path-note a[href^="demos/"]'),
+          radius:(()=>{const el=document.querySelector('.ws-two-path-card');return el?getComputedStyle(el).borderTopLeftRadius:'0px';})(),
           school:/school and library computer/i.test(document.body.innerText),
           scroll:panel?(getComputedStyle(panel).scrollMarginTop||''):''
         };
@@ -90,6 +92,8 @@ async function run(pagePath, opts) {
       check('two-path CTA present once',cta.sections===1,'count '+cta.sections);
       check('top CTA links canvas and browser editor',cta.play&&cta.build,JSON.stringify({play:cta.play,build:cta.build}));
       check('bottom build-your-own CTA present',cta.bottom===1&&cta.bottomLink>=2,'count '+cta.bottom+' links '+cta.bottomLink);
+      check('full-screen finished demo link present',cta.fullScreen);
+      check('two-path CTA uses the shared stylesheet',cta.radius!=='0px',cta.radius);
       check('school-computer browser note present',cta.school);
       check('canvas panel has a scroll offset',/\d/.test(cta.scroll),cta.scroll);
     }
