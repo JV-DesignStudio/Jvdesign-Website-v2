@@ -10,7 +10,7 @@
   var LAST_KEY = 'jvds_last_workshop';
   var LAST_KEY_ALT = 'jvds-last-workshop';
   var COURSE_KEY = 'jvds_last_course_step';
-  var HUB_SLUGS = { learn: 1, index: 1, workshop: 1, 'start-here': 1, 'learning-lab': 1, 'tiny-learners': 1, 'my-progress': 1, 'my-first-series': 1 };
+  var HUB_SLUGS = { learn: 1, index: 1, workshop: 1, 'start-here': 1, 'learning-lab': 1, 'tiny-learners': 1, 'my-progress': 1, 'my-first-series': 1, 'my-first-3d-prints-fidget-toy': 1 };
   var coursesPromise = null;
 
   function slug() {
@@ -263,7 +263,7 @@
   }
 
   function decorateCatalogue() {
-    var cards = document.querySelectorAll('.course-card');
+    var cards = document.querySelectorAll('.course-card, .ep-card');
     Array.prototype.forEach.call(cards, function (card) {
       if (card.querySelector('.ws-progress-badge')) return;
       var state = stateFor(idFromHref(card.getAttribute('href')));
