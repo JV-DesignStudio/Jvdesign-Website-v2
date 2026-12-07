@@ -1,0 +1,139 @@
+# Smoothie Squad: Roblox game notes
+
+This folder holds the source for `downloads/roblox-smoothie-shop.rbxlx`.
+The place is a full shop game, not just the workshop demo:
+
+- Prep, shift and results loop with a daily special.
+- NPC customers with faces, order bubbles and a real queue.
+- A visible smoothie cup for the last served smoothie, plus a personal cup for your current mix.
+- Client HUD with cash, level, XP, orders, mix, queue, trophies and a shop.
+- Six upgrades, eleven cosmetics, levels and twelve achievements.
+- A tutorial that highlights the counter, fruit, blender and shop until the first order is served and an upgrade is bought.
+- A global top-cash leaderboard through `OrderedDataStore`, plus a server board.
+- Jobs, co-op teamwork tips, the Lucky Pad and cleaner spills.
+- DataStore progress with `UpdateAsync`, retry and a session fallback when API services are off.
+- Keyboard, gamepad and touch controls, plus sound on/off and tutorial replay in the help panel.
+- No Robux purchases, gamepasses or external links.
+
+## Rebuild and check
+
+Run from `Jvdesign-Website-v2/`:
+
+```bash
+npm run build:smoothie
+npm run build:smoothie-art
+node tests/roblox-smoothie-shop-place.js
+node tests/roblox-smoothie-squad-build.js
+node tests/roblox-smoothie-store-art.js
+```
+
+`base.rbxlx` keeps the room and parts. `src/` holds the Lua. `build.js`
+replaces the old demo scripts, adds `GameConfig` and `SmoothieClient`, and
+writes `downloads/roblox-smoothie-shop.rbxlx`. The build is deterministic, so
+the build test fails when the place is out of date.
+
+## Open it in Roblox Studio
+
+1. Open Roblox Studio.
+2. File > Open from File and pick `downloads/roblox-smoothie-shop.rbxlx`.
+3. Press Play. The HUD appears after the server starts.
+
+### Turn on saving
+
+In Studio: Home > Game Settings > Security > Enable Studio Access to API
+Services. Then restart Play. Without it the game still runs, but cash and
+levels last only for that session and the HUD shows a saving-off warning.
+
+For the live experience, API services must also be on. The game saves on
+purchases, cosmetic changes, tutorial changes, shift end, leaving and a
+periodic autosave. It uses `UpdateAsync` so owned upgrades, cosmetics and
+trophies are merged instead of overwritten.
+
+### Global leaderboard
+
+The game writes cash to the `SmoothieSquadCash_v1` ordered store and refreshes
+the top ten every 60 seconds. It needs API services on. The Trophies tab and
+the global board near the back wall show the result. The first scores appear
+after players have joined and saved once.
+
+## Playtest checklist
+
+- One player: take an order, add the three fruit, blend, get paid, see the
+  customer leave and the queue move up.
+- Tutorial: the gold hint moves from the counter to a fruit station, then the
+  blender, then the shop after the first serve.
+- Wrong mix: the order stays and the combo resets.
+- Daily special: the recipe board names it and the order pays double.
+- Shop: buy an upgrade, buy and equip a trail or hat, respawn and check the
+  cosmetic returns.
+- Trophies tab: global top cash and all twelve achievements appear.
+- Shift end: the results panel appears and the next prep countdown runs.
+- Two players: each can hold a different order from the same queue, and a
+  nearby helper gets a teamwork tip when a perfect order is served.
+- Mobile emulator: the on-screen buttons work, the HUD is clear in portrait
+  and landscape, and the E prompts are tappable.
+- Gamepad: Y takes an order, B blends, L2 clears, L1 opens the shop.
+- Rejoin: cash, level, upgrades, trophies and cosmetics are still there.
+- Sound: turn sound off in the help panel and check the world and UI go quiet.
+
+## Publish checklist
+
+1. Set the place name to `Smoothie Squad`.
+2. Add a short description. Keep it learner-facing and do not promise Robux.
+3. Genre: Town and City or Simulation.
+4. Max players: 12 or fewer while testing.
+5. Upload `store/icon-512.png` as the icon and
+   `store/thumbnail-1920x1080.png` as the main thumbnail. These are flat
+   placeholders, so replace them with hand-drawn art when it is ready.
+6. Turn on API services for the live experience.
+7. Publish, test the live link on a phone and a desktop, then add the link to
+   the Smoothie Squad workshop page.
+8. Optional: connect Roblox analytics and badges in the Creator Dashboard. The
+   game does not send custom analytics yet.
+
+## Controls
+
+| Action | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Take order | T or counter prompt | Y | Take Order button / prompt |
+| Add fruit | E at a station | X at a station | Tap the prompt |
+| Blend | B or blender prompt | B | Blend button / prompt |
+| Clear blender | C | L2 | Clear button |
+| Shop | U | L1 | Shop button / Buy Pad |
+| Help | H | R1 | Help button |
+| Close panel | Esc or M | B | X button |
+
+## Sound
+
+The game uses Roblox built-in `rbxasset://sounds/...` files for the UI click,
+blender, cash, wrong-mix and customer-arrival cues. If you want a different
+sound, replace the IDs in `Config.SOUNDS` in `src/GameConfig.lua`. There is no
+music loop yet; add one in Studio if you want it.
+
+## Safety and limits
+
+- The game does not sell anything for Robux. Cash is earned by playing.
+- DataStore stores only game progress: cash, XP, level, upgrades, cosmetics and
+  trophies. There is no chat, account or external link in the game code.
+- Customers are simple multi-part study characters. They look friendly and run
+  on any device, but they do not use humanoid walk animations. A later version
+  can swap in R15 customer rigs without changing the order code.
+- The store art is a flat vector placeholder, not final character art.
+- The game has not been play-tested in Roblox Studio from this environment.
+  The Studio checklist above is the launch gate.
+
+## Files
+
+| File | Job |
+|---|---|
+| `base.rbxlx` | Room, parts, folder layout and service scaffolding |
+| `src/ShopServer.lua` | Server game loop, customers, cash, jobs, upgrades, saving, leaderboard, sounds |
+| `src/SmoothieClient.lua` | Client HUD, tutorial, shop, trophies, toasts, controls, local cup |
+| `src/GameConfig.lua` | Shared tunables, upgrades, cosmetics, levels, recipes, sounds |
+| `src/SmoothieRecipes.lua` | Fourteen recipes and ingredient matching |
+| `src/BuyPadScript.lua` | Opens the shop when a player steps on the Buy Pad |
+| `src/LuckyPadScript.lua` | Buys a Lucky Blend charge for the next smoothie |
+| `build.js` | Rebuilds the downloadable place from the files above |
+| `store/build-store-art.js` | Builds the flat icon and thumbnail |
+| `store/icon-512.png` | Store icon placeholder |
+| `store/thumbnail-1920x1080.png` | Store thumbnail placeholder |

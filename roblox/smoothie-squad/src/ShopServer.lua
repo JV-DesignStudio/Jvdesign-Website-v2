@@ -1,0 +1,1805 @@
+-- Smoothie Squad server. Owns the shop, customers, cash and saved progress.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local DataStoreService = game:GetService("DataStoreService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+
+local Recipes = require(ReplicatedStorage:WaitForChild("SmoothieRecipes"))
+local Config = require(ReplicatedStorage:WaitForChild("GameConfig"))
+
+local counter = workspace:WaitForChild("Counter")
+local blender = workspace:WaitForChild("Blender")
+local customerMarker = workspace:WaitForChild("Customer")
+local recipeBoardPart = workspace:WaitForChild("RecipeBoard")
+local shiftBoardPart = workspace:WaitForChild("ShiftBoard")
+local achievementBoardPart = workspace:WaitForChild("AchievementBoard")
+local ingredientsFolder = workspace:WaitForChild("Ingredients")
+local crate = workspace:WaitForChild("Crate")
+
+local rng = Random.new(os.time())
+
+customerMarker.Transparency = 1
+customerMarker.CanCollide = false
+customerMarker.CanQuery = false
+customerMarker.CanTouch = false
+
+pcall(function()
+	Lighting.Brightness = 2.2
+	Lighting.ClockTime = 14
+	Lighting.Ambient = Color3.fromRGB(120, 110, 105)
+	Lighting.OutdoorAmbient = Color3.fromRGB(145, 135, 125)
+end)
+
+local remotes = Instance.new("Folder")
+remotes.Name = "SmoothieRemotes"
+remotes.Parent = ReplicatedStorage
+
+local function makeRemote(name)
+	local event = Instance.new("RemoteEvent")
+	event.Name = name
+	event.Parent = remotes
+	return event
+end
+
+local stateEvent = makeRemote("State")
+local notifyEvent = makeRemote("Notify")
+local openShopEvent = makeRemote("OpenShop")
+local takeEvent = makeRemote("TakeOrder")
+local addEvent = makeRemote("AddIngredient")
+local clearEvent = makeRemote("Clear")
+local blendEvent = makeRemote("Blend")
+local buyEvent = makeRemote("BuyUpgrade")
+local cosmeticEvent = makeRemote("BuyCosmetic")
+local globalEvent = makeRemote("Global")
+local globalRequest = makeRemote("RequestGlobal")
+local tutorialDoneEvent = makeRemote("TutorialDone")
+local tutorialResetEvent = makeRemote("TutorialReset")
+
+local sfxGroup = ReplicatedStorage:FindFirstChild("SmoothieSFX")
+if not sfxGroup then
+	sfxGroup = Instance.new("SoundGroup")
+	sfxGroup.Name = "SmoothieSFX"
+	sfxGroup.Volume = Config.SFX_VOLUME
+	sfxGroup.Parent = ReplicatedStorage
+end
+
+local padSignal = ReplicatedStorage:FindFirstChild("SmoothiePadSignal")
+if not padSignal then
+	padSignal = Instance.new("BindableEvent")
+	padSignal.Name = "SmoothiePadSignal"
+	padSignal.Parent = ReplicatedStorage
+end
+
+local playerState = {}
+local phase = "PREP"
+local phaseEndsAt = os.clock() + Config.PREP_TIME
+local special = nil
+local queue = {}
+local spillList = {}
+local nextCustomerId = 0
+local spawnTimer = 0
+
+local function fmtMoney(value)
+	local text = tostring(math.floor(value))
+	local trimmed
+	repeat
+		text, trimmed = text:gsub("^(-?%d+)(%d%d%d)", "%1,%2")
+	until trimmed == 0
+	return "$" .. text
+end
+
+local function notify(player, text, color)
+	notifyEvent:FireClient(player, text, color or Color3.fromRGB(245, 239, 224))
+end
+
+local function broadcast(text, color)
+	for _, player in ipairs(Players:GetPlayers()) do
+		notify(player, text, color)
+	end
+end
+
+local function maxUpgrade(id)
+	local best = 0
+	for _, st in pairs(playerState) do
+		local level = st.upgrades[id] or 0
+		if level > best then
+			best = level
+		end
+	end
+	return best
+end
+
+local function maxQueue()
+	return Config.MAX_QUEUE + maxUpgrade("queue")
+end
+
+local function spawnInterval()
+	return math.max(4, Config.SPAWN_INTERVAL - maxUpgrade("spawn") * 2)
+end
+
+local function newState(data)
+	local st = {
+		cash = 0,
+		xp = 0,
+		level = 1,
+		served = 0,
+		perfects = 0,
+		bestShift = 0,
+		shifts = 0,
+		bestCombo = 0,
+		combo = 0,
+		job = "Cashier",
+		upgrades = {},
+		owned = {},
+		equipped = {},
+		unlocked = {},
+		mix = {},
+		order = nil,
+		luckyCharges = 0,
+		lastBlend = 0,
+		lastAdd = 0,
+		shiftEarned = 0,
+		shiftServed = 0,
+		shiftPerfects = 0,
+		lastShift = nil,
+		milestoneIndex = 0,
+		restockReadyAt = 0,
+		tutorialDone = false,
+		loaded = false,
+		saving = false,
+		saveQueued = false,
+		lastGlobalSave = 0,
+	}
+
+	for id in pairs(Config.DEFAULT_OWNED) do
+		st.owned[id] = true
+	end
+	for category, id in pairs(Config.DEFAULT_EQUIPPED) do
+		st.equipped[category] = id
+	end
+
+	if type(data) == "table" then
+		local function cleanNumber(value, fallback, maximum)
+			if type(value) == "number" and value == value and value >= 0 and value < 1e12 then
+				if maximum then
+					return math.min(math.floor(value), maximum)
+				end
+				return math.floor(value)
+			end
+			return fallback
+		end
+
+		st.cash = cleanNumber(data.cash, 0)
+		st.xp = cleanNumber(data.xp, 0)
+		st.level = math.clamp(cleanNumber(data.level, 1), 1, #Config.LEVEL_XP)
+		st.served = cleanNumber(data.served, 0)
+		st.perfects = cleanNumber(data.perfects, 0)
+		st.bestShift = cleanNumber(data.bestShift, 0)
+		st.shifts = cleanNumber(data.shifts, 0)
+		st.bestCombo = cleanNumber(data.bestCombo, 0)
+		st.tutorialDone = data.tutorialDone == true
+
+		if type(data.upgrades) == "table" then
+			for id, definition in pairs(Config.UPGRADE_BY_ID) do
+				st.upgrades[id] = math.clamp(cleanNumber(data.upgrades[id], 0), 0, definition.max)
+			end
+		end
+		if type(data.owned) == "table" then
+			for id in pairs(data.owned) do
+				if Config.COSMETIC_BY_ID[id] then
+					st.owned[id] = true
+				end
+			end
+		end
+		if type(data.equipped) == "table" then
+			for category, id in pairs(data.equipped) do
+				local cosmetic = Config.COSMETIC_BY_ID[id]
+				if cosmetic and cosmetic.category == category and st.owned[id] then
+					st.equipped[category] = id
+				end
+			end
+		end
+		if type(data.unlocked) == "table" then
+			for id in pairs(data.unlocked) do
+				if Config.ACHIEVEMENT_BY_ID[id] then
+					st.unlocked[id] = true
+				end
+			end
+		end
+	end
+
+	while st.milestoneIndex < #Config.MILESTONES and st.served >= Config.MILESTONES[st.milestoneIndex + 1] do
+		st.milestoneIndex = st.milestoneIndex + 1
+	end
+
+	return st
+end
+
+local function snapshot(st)
+	return {
+		cash = st.cash,
+		xp = st.xp,
+		level = st.level,
+		served = st.served,
+		perfects = st.perfects,
+		bestShift = st.bestShift,
+		shifts = st.shifts,
+		bestCombo = st.bestCombo,
+		upgrades = st.upgrades,
+		owned = st.owned,
+		equipped = st.equipped,
+		unlocked = st.unlocked,
+		tutorialDone = st.tutorialDone,
+	}
+end
+
+local store = nil
+local storeWarned = false
+pcall(function()
+	store = DataStoreService:GetDataStore("SmoothieSquad_v1")
+end)
+
+local storeAvailable = store ~= nil
+local globalStore = nil
+pcall(function()
+	globalStore = DataStoreService:GetOrderedDataStore(Config.GLOBAL_LEADERBOARD)
+end)
+local globalTop = {}
+
+local function loadData(player)
+	if not store then
+		return nil
+	end
+	local ok, data = pcall(function()
+		return store:GetAsync("player_" .. player.UserId)
+	end)
+	if ok and type(data) == "table" then
+		return data
+	end
+	if not ok then
+		storeAvailable = false
+		if not storeWarned then
+			storeWarned = true
+			warn("[SmoothieSquad] Progress saving is off for this server: " .. tostring(data))
+		end
+	end
+	return nil
+end
+
+local function mergeSnapshots(old, new)
+	if type(old) ~= "table" then
+		return new
+	end
+	local merged = new
+	local function larger(a, b)
+		local left = tonumber(a) or 0
+		local right = tonumber(b) or 0
+		return math.max(left, right)
+	end
+	merged.cash = new.cash
+	merged.xp = larger(old.xp, new.xp)
+	merged.served = larger(old.served, new.served)
+	merged.perfects = larger(old.perfects, new.perfects)
+	merged.bestShift = larger(old.bestShift, new.bestShift)
+	merged.shifts = larger(old.shifts, new.shifts)
+	merged.bestCombo = larger(old.bestCombo, new.bestCombo)
+	merged.tutorialDone = new.tutorialDone == true
+	merged.equipped = new.equipped
+
+	if type(old.upgrades) == "table" then
+		for id, level in pairs(old.upgrades) do
+			if type(level) == "number" then
+				merged.upgrades[id] = math.max(merged.upgrades[id] or 0, math.floor(level))
+			end
+		end
+	end
+	if type(old.owned) == "table" then
+		for id, owned in pairs(old.owned) do
+			if owned then
+				merged.owned[id] = true
+			end
+		end
+	end
+	if type(old.unlocked) == "table" then
+		for id, done in pairs(old.unlocked) do
+			if done then
+				merged.unlocked[id] = true
+			end
+		end
+	end
+	return merged
+end
+
+local function saveData(player, st)
+	if not store or not st or not st.loaded then
+		return
+	end
+	if st.saving then
+		st.saveQueued = true
+		return
+	end
+	st.saving = true
+	local data = snapshot(st)
+	local ok = false
+	local err = nil
+	for attempt = 1, 2 do
+		ok, err = pcall(function()
+			store:UpdateAsync("player_" .. player.UserId, function(old)
+				return mergeSnapshots(old, data)
+			end)
+		end)
+		if ok then
+			break
+		end
+		task.wait(0.3 * attempt)
+	end
+	st.saving = false
+	if not ok then
+		storeAvailable = false
+		if not storeWarned then
+			storeWarned = true
+			warn("[SmoothieSquad] Progress save failed: " .. tostring(err))
+		end
+	end
+	if st.saveQueued then
+		st.saveQueued = false
+		task.spawn(function()
+			saveData(player, st)
+		end)
+	end
+	if globalStore then
+		local now = os.clock()
+		if now - (st.lastGlobalSave or 0) > 25 then
+			st.lastGlobalSave = now
+			local cash = math.floor(st.cash)
+			task.spawn(function()
+				pcall(function()
+					globalStore:SetAsync(tostring(player.UserId), cash)
+				end)
+			end)
+		end
+	end
+end
+
+local function ensureLeaderstats(player)
+	local folder = player:FindFirstChild("leaderstats")
+	if folder then
+		return folder
+	end
+	folder = Instance.new("Folder")
+	folder.Name = "leaderstats"
+	folder.Parent = player
+	local cash = Instance.new("IntValue")
+	cash.Name = "Cash"
+	cash.Parent = folder
+	local served = Instance.new("IntValue")
+	served.Name = "Served"
+	served.Parent = folder
+	local level = Instance.new("IntValue")
+	level.Name = "Level"
+	level.Value = 1
+	level.Parent = folder
+	return folder
+end
+
+local function unlockedCount(st)
+	local count = 0
+	for _ in pairs(st.unlocked) do
+		count = count + 1
+	end
+	return count
+end
+
+local function publicState(st)
+	local order = nil
+	if st.order then
+		order = {
+			name = st.order.recipe.name,
+			customer = st.order.customer,
+			ingredients = st.order.recipe.ingredients,
+			price = st.order.price,
+		}
+	end
+
+	return {
+		cash = st.cash,
+		xp = st.xp,
+		level = st.level,
+		served = st.served,
+		perfects = st.perfects,
+		combo = st.combo,
+		bestCombo = st.bestCombo,
+		bestShift = st.bestShift,
+		shifts = st.shifts,
+		job = st.job,
+		mix = st.mix,
+		upgrades = st.upgrades,
+		owned = st.owned,
+		equipped = st.equipped,
+		luckyCharges = st.luckyCharges,
+		order = order,
+		phase = phase,
+		phaseTime = math.max(0, math.ceil(phaseEndsAt - os.clock())),
+		queue = #queue,
+		maxQueue = maxQueue(),
+		shiftEarned = st.shiftEarned,
+		shiftServed = st.shiftServed,
+		shiftPerfects = st.shiftPerfects,
+		lastShift = st.lastShift,
+		unlocked = st.unlocked,
+		achievementCount = unlockedCount(st),
+		special = special and special.name or nil,
+		tutorialDone = st.tutorialDone,
+		saveEnabled = storeAvailable,
+	}
+end
+
+local function push(player)
+	local st = playerState[player]
+	if st then
+		stateEvent:FireClient(player, publicState(st))
+	end
+end
+
+local function unlock(player, st, id)
+	if st.unlocked[id] then
+		return
+	end
+	local definition = Config.ACHIEVEMENT_BY_ID[id]
+	if not definition then
+		return
+	end
+	st.unlocked[id] = true
+	notify(player, "Achievement: " .. definition.name, Color3.fromRGB(255, 214, 120))
+end
+
+local function addXp(player, st, amount)
+	st.xp = st.xp + amount
+	local levelled = false
+	while st.level < #Config.LEVEL_XP and st.xp >= Config.LEVEL_XP[st.level + 1] do
+		st.level = st.level + 1
+		local bonus = Config.LEVEL_CASH_BONUS * st.level
+		st.cash = st.cash + bonus
+		levelled = true
+		notify(player, "Level " .. st.level .. "! +" .. fmtMoney(bonus), Color3.fromRGB(150, 230, 200))
+	end
+	if levelled and st.level >= 5 then
+		unlock(player, st, "level5")
+	end
+end
+
+local function checkMilestones(player, st)
+	local nextIndex = st.milestoneIndex + 1
+	if nextIndex <= #Config.MILESTONES and st.served >= Config.MILESTONES[nextIndex] then
+		st.milestoneIndex = nextIndex
+		local bonus = Config.MILESTONE_BONUS[nextIndex]
+		st.cash = st.cash + bonus
+		if phase == "SHIFT" then
+			st.shiftEarned = st.shiftEarned + bonus
+		end
+		notify(player, "Milestone! +" .. fmtMoney(bonus), Color3.fromRGB(255, 214, 120))
+		unlock(player, st, "milestone")
+	end
+end
+
+local function sparkles(part)
+	local effect = Instance.new("Sparkles")
+	effect.SparkleColor = Color3.fromRGB(255, 120, 200)
+	effect.Parent = part
+	task.delay(1, function()
+		if effect then
+			effect:Destroy()
+		end
+	end)
+end
+
+local function playSoundAt(part, soundId, volume, pitch)
+	if not part or not soundId or soundId == "" then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = soundId
+	sound.Volume = volume or Config.SFX_VOLUME
+	sound.PlaybackSpeed = pitch or 1
+	sound.SoundGroup = sfxGroup
+	sound.Parent = part
+	sound:Play()
+	task.delay(3, function()
+		if sound then
+			sound:Destroy()
+		end
+	end)
+end
+
+local function countUpgrades(st)
+	local total = 0
+	for _, level in pairs(st.upgrades) do
+		total = total + level
+	end
+	return total
+end
+
+local function maybeFinishTutorial(player, st)
+	if st.tutorialDone then
+		return
+	end
+	if st.served >= 1 and countUpgrades(st) > 0 then
+		st.tutorialDone = true
+		notify(player, "Tutorial complete! You know the loop.", Color3.fromRGB(150, 230, 200))
+		task.spawn(function()
+			saveData(player, st)
+		end)
+	end
+end
+
+local function findCustomer(id)
+	for index, record in ipairs(queue) do
+		if record.id == id then
+			return record, index
+		end
+	end
+	return nil
+end
+
+local function bubbleText(record)
+	if record.assigned then
+		return record.name .. "\nServing " .. record.assigned.Name
+	end
+	local price = record.recipe.price
+	if special and record.recipe.name == special.name then
+		price = price * 2
+	end
+	return record.name .. "\n" .. record.recipe.name .. "\n" .. Recipes.label(record.recipe) .. "  " .. fmtMoney(price)
+end
+
+local function refreshCustomer(record)
+	if record.label then
+		record.label.Text = bubbleText(record)
+	end
+end
+
+local function updateQueuePositions()
+	for index, record in ipairs(queue) do
+		if record.pivot and not record.served then
+			local slot = Config.QUEUE_SLOTS[math.min(index, #Config.QUEUE_SLOTS)]
+			if slot then
+				local target = CFrame.lookAt(slot, Vector3.new(0, slot.Y, 0))
+				TweenService:Create(
+					record.pivot,
+					TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{ Value = target }
+				):Play()
+			end
+		end
+	end
+end
+
+local function removeCustomer(record)
+	record.served = true
+	for index, item in ipairs(queue) do
+		if item == record then
+			table.remove(queue, index)
+			break
+		end
+	end
+	if record.pivot then
+		local target = record.pivot.Value * CFrame.new(0, 4, 0)
+		TweenService:Create(
+			record.pivot,
+			TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.In),
+			{ Value = target }
+		):Play()
+	end
+	if record.parts then
+		for _, part in ipairs(record.parts) do
+			TweenService:Create(part, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+		end
+	end
+	task.delay(0.6, function()
+		if record.model then
+			record.model:Destroy()
+		end
+	end)
+	updateQueuePositions()
+end
+
+local function makeCustomerPart(model, name, size, color, offset, spawnCFrame)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.CFrame = spawnCFrame * offset
+	part.Parent = model
+	return part
+end
+
+local function makeCustomer(record)
+	local spawnCFrame = CFrame.lookAt(Vector3.new(0, 3.5, -24), Vector3.new(0, 3.5, 0))
+	local model = Instance.new("Model")
+	model.Name = "Customer_" .. tostring(record.id)
+
+	local body = makeCustomerPart(model, "CustomerBody", Vector3.new(3, 5, 2.8), record.color, CFrame.new(), spawnCFrame)
+	local eyeLeft = makeCustomerPart(model, "CustomerEyeLeft", Vector3.new(0.5, 0.65, 0.3), Color3.fromRGB(25, 20, 18), CFrame.new(-0.62, 0.7, -1.25), spawnCFrame)
+	local eyeRight = makeCustomerPart(model, "CustomerEyeRight", Vector3.new(0.5, 0.65, 0.3), Color3.fromRGB(25, 20, 18), CFrame.new(0.62, 0.7, -1.25), spawnCFrame)
+	local mouth = makeCustomerPart(model, "CustomerMouth", Vector3.new(0.9, 0.16, 0.18), Color3.fromRGB(25, 20, 18), CFrame.new(0, 0.2, -1.34), spawnCFrame)
+	local footLeft = makeCustomerPart(model, "CustomerFootLeft", Vector3.new(0.8, 0.4, 1.2), Color3.fromRGB(90, 70, 60), CFrame.new(-0.7, -2.9, 0), spawnCFrame)
+	local footRight = makeCustomerPart(model, "CustomerFootRight", Vector3.new(0.8, 0.4, 1.2), Color3.fromRGB(90, 70, 60), CFrame.new(0.7, -2.9, 0), spawnCFrame)
+	model.PrimaryPart = body
+	model.Parent = workspace
+
+	local pivot = Instance.new("CFrameValue")
+	pivot.Name = "CustomerPivot"
+	pivot.Value = spawnCFrame
+	pivot.Parent = model
+	pivot.Changed:Connect(function(value)
+		if model.Parent then
+			model:PivotTo(value)
+		end
+	end)
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "OrderBubble"
+	billboard.Size = UDim2.new(0, 190, 0, 88)
+	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 90
+	billboard.Parent = body
+
+	local label = Instance.new("TextLabel")
+	label.Name = "Text"
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 0.15
+	label.BackgroundColor3 = Color3.fromRGB(34, 28, 24)
+	label.TextColor3 = Color3.fromRGB(245, 239, 224)
+	label.Font = Enum.Font.Gotham
+	label.TextSize = 15
+	label.TextWrapped = true
+	label.Text = ""
+	label.Parent = billboard
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = label
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(112, 163, 167)
+	stroke.Thickness = 1.5
+	stroke.Parent = label
+
+	record.model = model
+	record.body = body
+	record.parts = { body, eyeLeft, eyeRight, mouth, footLeft, footRight }
+	record.pivot = pivot
+	record.label = label
+	refreshCustomer(record)
+	playSoundAt(body, Config.SOUNDS.arrive, 0.3, 1.1)
+
+	local slot = Config.QUEUE_SLOTS[math.min(#queue, #Config.QUEUE_SLOTS)] or Config.QUEUE_SLOTS[1]
+	local target = CFrame.lookAt(slot, Vector3.new(0, slot.Y, 0))
+	TweenService:Create(
+		pivot,
+		TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Value = target }
+	):Play()
+end
+
+local function spawnCustomer()
+	if #queue >= maxQueue() then
+		return
+	end
+	local recipe = Recipes.random(rng)
+	local name = Config.CUSTOMER_NAMES[rng:NextInteger(1, #Config.CUSTOMER_NAMES)]
+	local color = Config.CUSTOMER_COLORS[rng:NextInteger(1, #Config.CUSTOMER_COLORS)]
+	nextCustomerId = nextCustomerId + 1
+	local record = {
+		id = nextCustomerId,
+		name = name,
+		recipe = recipe,
+		color = color,
+		assigned = nil,
+		served = false,
+	}
+	table.insert(queue, record)
+	makeCustomer(record)
+	updateQueuePositions()
+end
+
+local function clearCustomers()
+	for _, record in ipairs(queue) do
+		if record.model then
+			record.model:Destroy()
+		end
+	end
+	queue = {}
+end
+
+local cupLayers = {}
+local function buildCup()
+	local cup = Instance.new("Part")
+	cup.Name = "SmoothieCupDisplay"
+	cup.Size = Vector3.new(2, 2.6, 2)
+	cup.CFrame = CFrame.new(3, 5.4, -11)
+	cup.Anchored = true
+	cup.CanCollide = false
+	cup.CanQuery = false
+	cup.CanTouch = false
+	cup.Material = Enum.Material.Glass
+	cup.Color = Color3.fromRGB(235, 240, 245)
+	cup.Transparency = 0.35
+	cup.Parent = workspace
+
+	local straw = Instance.new("Part")
+	straw.Name = "SmoothieStraw"
+	straw.Size = Vector3.new(0.16, 2.8, 0.16)
+	straw.CFrame = CFrame.new(3.55, 5.9, -11) * CFrame.Angles(0, 0, math.rad(15))
+	straw.Anchored = true
+	straw.CanCollide = false
+	straw.CanQuery = false
+	straw.CanTouch = false
+	straw.Color = Color3.fromRGB(232, 96, 166)
+	straw.Material = Enum.Material.SmoothPlastic
+	straw.Parent = workspace
+
+	for index = 1, Config.MAX_MIX do
+		local layer = Instance.new("Part")
+		layer.Name = "SmoothieLayer" .. index
+		layer.Size = Vector3.new(1.7, 0.34, 1.7)
+		layer.CFrame = CFrame.new(3, 4.3 + (index - 1) * 0.36, -11)
+		layer.Anchored = true
+		layer.CanCollide = false
+		layer.CanQuery = false
+		layer.CanTouch = false
+		layer.Material = Enum.Material.SmoothPlastic
+		layer.Transparency = 1
+		layer.Parent = workspace
+		cupLayers[index] = layer
+	end
+end
+
+local function updateCup(mix)
+	for index, layer in ipairs(cupLayers) do
+		local ingredient = mix[index]
+		if ingredient then
+			layer.Color = Config.INGREDIENT_COLORS[ingredient] or Color3.fromRGB(255, 255, 255)
+			layer.Transparency = 0.05
+		else
+			layer.Transparency = 1
+		end
+	end
+end
+
+local function makeBoard(part, name, size, offset)
+	local board = part:FindFirstChild(name)
+	if board then
+		return board, board:FindFirstChild("Text")
+	end
+	board = Instance.new("BillboardGui")
+	board.Name = name
+	board.Size = size
+	board.StudsOffset = offset
+	board.AlwaysOnTop = true
+	board.MaxDistance = 100
+	board.Parent = part
+
+	local label = Instance.new("TextLabel")
+	label.Name = "Text"
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 0.22
+	label.BackgroundColor3 = Color3.fromRGB(28, 23, 20)
+	label.TextColor3 = Color3.fromRGB(245, 239, 224)
+	label.Font = Enum.Font.Gotham
+	label.TextWrapped = true
+	label.Text = ""
+	label.Parent = board
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = label
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(112, 163, 167)
+	stroke.Thickness = 1.5
+	stroke.Parent = label
+
+	return board, label
+end
+
+local recipeBoard, recipeLabel = makeBoard(recipeBoardPart, "RecipeBoardGui", UDim2.new(0, 380, 0, 320), Vector3.new(0, 0, 2))
+recipeLabel.TextScaled = false
+recipeLabel.TextSize = 13
+recipeLabel.TextXAlignment = Enum.TextXAlignment.Left
+recipeLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+local shiftBoard, shiftLabel = makeBoard(shiftBoardPart, "ShiftBoardGui", UDim2.new(0, 300, 0, 110), Vector3.new(0, 0, 2))
+shiftLabel.TextScaled = false
+shiftLabel.TextSize = 19
+
+local leaderBoard, leaderLabel = makeBoard(achievementBoardPart, "LeaderBoardGui", UDim2.new(0, 320, 0, 220), Vector3.new(0, 0, 2))
+leaderLabel.TextScaled = false
+leaderLabel.TextSize = 15
+leaderLabel.TextXAlignment = Enum.TextXAlignment.Left
+leaderLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+local counterBoard, counterLabel = makeBoard(counter, "CounterBoard", UDim2.new(0, 220, 0, 80), Vector3.new(0, 4.5, 0))
+counterLabel.TextScaled = false
+counterLabel.TextSize = 16
+
+local globalPart = Instance.new("Part")
+globalPart.Name = "GlobalLeaderboard"
+globalPart.Size = Vector3.new(10, 4, 0.5)
+globalPart.CFrame = CFrame.new(-18, 12, -29.5)
+globalPart.Anchored = true
+globalPart.CanCollide = false
+globalPart.CanQuery = false
+globalPart.CanTouch = false
+globalPart.Transparency = 1
+globalPart.Parent = workspace
+local globalBoard, globalLeaderLabel = makeBoard(globalPart, "GlobalBoardGui", UDim2.new(0, 320, 0, 200), Vector3.new(0, 0, 1))
+globalLeaderLabel.TextScaled = false
+globalLeaderLabel.TextSize = 14
+globalLeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
+globalLeaderLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+local function updateBoards()
+	local lines = {}
+	for _, recipe in ipairs(Recipes.list) do
+		table.insert(lines, recipe.name .. "  " .. Recipes.label(recipe) .. "  " .. fmtMoney(recipe.price))
+	end
+	local specialLine = special and ("Daily special: " .. special.name .. " pays double!") or "Daily special: picked when the shop opens"
+	recipeLabel.Text = specialLine .. "\n\n" .. table.concat(lines, "\n")
+
+	local seconds = math.max(0, math.ceil(phaseEndsAt - os.clock()))
+	local minutes = math.floor(seconds / 60)
+	local remainder = seconds % 60
+	shiftLabel.Text = string.format(
+		"%s\n%d:%02d\nQueue %d/%d",
+		Config.PHASE_LABELS[phase] or phase,
+		minutes,
+		remainder,
+		#queue,
+		maxQueue()
+	)
+
+	if phase == "SHIFT" then
+		counterLabel.Text = "Take an order\n" .. #queue .. " waiting"
+	else
+		counterLabel.Text = Config.PHASE_LABELS[phase] or phase
+	end
+
+	local ranked = Players:GetPlayers()
+	table.sort(ranked, function(a, b)
+		local cashA = playerState[a] and playerState[a].cash or 0
+		local cashB = playerState[b] and playerState[b].cash or 0
+		return cashA > cashB
+	end)
+	local boardLines = { "Top cash" }
+	for index = 1, math.min(5, #ranked) do
+		local player = ranked[index]
+		local st = playerState[player]
+		boardLines[index + 1] = index .. ". " .. player.Name .. "  " .. fmtMoney(st and st.cash or 0)
+	end
+	leaderLabel.Text = table.concat(boardLines, "\n")
+
+	local globalLines = { "Global top cash" }
+	if #globalTop == 0 then
+		globalLines[2] = "Scores load in a moment"
+	end
+	for index = 1, math.min(10, #globalTop) do
+		local entry = globalTop[index]
+		globalLines[index + 1] = index .. ". " .. entry.name .. "  " .. fmtMoney(entry.cash)
+	end
+	globalLeaderLabel.Text = table.concat(globalLines, "\n")
+end
+
+local function refreshGlobalTop()
+	if not globalStore then
+		globalTop = {}
+		return
+	end
+	local ok, pages = pcall(function()
+		return globalStore:GetSortedAsync(false, 10)
+	end)
+	if not ok or not pages then
+		return
+	end
+	local pageOk, page = pcall(function()
+		return pages:GetCurrentPage()
+	end)
+	if not pageOk or not page then
+		return
+	end
+	local items = {}
+	for _, entry in ipairs(page) do
+		local id = tonumber(entry.key)
+		local displayName = "Player " .. tostring(entry.key)
+		if id then
+			local nameOk, fetched = pcall(function()
+				return Players:GetNameFromUserIdAsync(id)
+			end)
+			if nameOk and fetched then
+				displayName = fetched
+			end
+		end
+		table.insert(items, { name = displayName, cash = tonumber(entry.value) or 0 })
+	end
+	globalTop = items
+	globalEvent:FireAllClients(items)
+end
+
+local function makePrompt(parent, name, actionText, objectText)
+	local prompt = parent:FindFirstChild(name)
+	if prompt then
+		return prompt
+	end
+	prompt = Instance.new("ProximityPrompt")
+	prompt.Name = name
+	prompt.ActionText = actionText
+	prompt.ObjectText = objectText
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = parent
+	return prompt
+end
+
+local applyCosmetics
+
+local function addIngredient(player, ingredient)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	if phase ~= "SHIFT" then
+		notify(player, "The shop is closed. Wait for the next shift.")
+		return
+	end
+	if not Recipes.isIngredient(ingredient) then
+		return
+	end
+	if not st.order then
+		notify(player, "Take an order first.")
+		return
+	end
+	if #st.mix >= Config.MAX_MIX then
+		notify(player, "The blender is full. Blend or clear it.")
+		return
+	end
+	for _, item in ipairs(st.mix) do
+		if item == ingredient then
+			notify(player, "That fruit is already in the blender.")
+			return
+		end
+	end
+	local now = os.clock()
+	if now - (st.lastAdd or 0) < 0.08 then
+		return
+	end
+	st.lastAdd = now
+	table.insert(st.mix, ingredient)
+	push(player)
+end
+
+local function clearMix(player)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	st.mix = {}
+	push(player)
+end
+
+local function releaseCustomer(player)
+	for _, record in ipairs(queue) do
+		if record.assigned == player then
+			record.assigned = nil
+			refreshCustomer(record)
+		end
+	end
+end
+
+local function takeOrder(player)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	if phase ~= "SHIFT" then
+		notify(player, "The shop is closed. Wait for the next shift.")
+		return
+	end
+	if st.order then
+		notify(player, "Finish your current order first.")
+		return
+	end
+	local record = nil
+	for _, item in ipairs(queue) do
+		if not item.assigned and not item.served then
+			record = item
+			break
+		end
+	end
+	if not record then
+		notify(player, "No customers are waiting yet.")
+		return
+	end
+	record.assigned = player
+	refreshCustomer(record)
+	playSoundAt(counter, Config.SOUNDS.ui, 0.4, 1.1)
+	st.order = {
+		customerId = record.id,
+		customer = record.name,
+		recipe = record.recipe,
+		price = record.recipe.price,
+	}
+	st.mix = {}
+	if (st.upgrades.auto or 0) > 0 then
+		local first = record.recipe.ingredients[1]
+		if first then
+			st.mix = { first }
+		end
+	end
+	if st.job == "Cashier" then
+		local fee = 3
+		st.cash = st.cash + fee
+		st.shiftEarned = st.shiftEarned + fee
+		notify(player, "Cashier bonus +" .. fmtMoney(fee), Color3.fromRGB(255, 214, 120))
+	end
+	notify(player, "Order: " .. record.recipe.name .. " for " .. record.name, Color3.fromRGB(150, 230, 200))
+	push(player)
+end
+
+local function findCoopHelper(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return nil
+	end
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other ~= player and playerState[other] then
+			local otherCharacter = other.Character
+			local otherRoot = otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart")
+			if otherRoot and (otherRoot.Position - root.Position).Magnitude <= Config.COOP_RANGE then
+				return other
+			end
+		end
+	end
+	return nil
+end
+
+local function blend(player)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	if phase ~= "SHIFT" then
+		notify(player, "The shop is closed. Wait for the next shift.")
+		return
+	end
+	if not st.order then
+		notify(player, "Take an order first.")
+		return
+	end
+	if #st.mix == 0 then
+		notify(player, "Add some fruit first.")
+		return
+	end
+	local now = os.clock()
+	local cooldown = math.max(0.2, Config.BLEND_COOLDOWN * (1 - 0.18 * (st.upgrades.speed or 0)))
+	if now - (st.lastBlend or 0) < cooldown then
+		notify(player, "The blender is still spinning.")
+		return
+	end
+	st.lastBlend = now
+	playSoundAt(blender, Config.SOUNDS.blend, 0.6, 0.95)
+
+	local originalMix = st.mix
+	local made = Recipes.findByIngredients(st.mix)
+	local perfect = made ~= nil and made.name == st.order.recipe.name
+	local earned = 0
+	local message = ""
+	local specialHit = false
+
+	if perfect then
+		local base = made.price
+		if special and made.name == special.name then
+			base = base * 2
+			specialHit = true
+			unlock(player, st, "special")
+		end
+		st.combo = st.combo + 1
+		if st.combo > st.bestCombo then
+			st.bestCombo = st.combo
+		end
+		local comboBonus = 10 + math.min(st.combo, 5) * 5
+		earned = base + comboBonus
+		message = "Perfect! " .. made.name .. " +" .. fmtMoney(earned)
+		if st.combo >= 3 then
+			unlock(player, st, "combo3")
+		end
+		if st.combo >= 5 then
+			unlock(player, st, "combo5")
+		end
+		st.served = st.served + 1
+		st.perfects = st.perfects + 1
+		st.shiftServed = st.shiftServed + 1
+		st.shiftPerfects = st.shiftPerfects + 1
+		if st.served >= 1 then
+			unlock(player, st, "first")
+		end
+		if st.served >= 10 then
+			unlock(player, st, "ten")
+		end
+		if st.served >= 50 then
+			unlock(player, st, "fifty")
+		end
+		checkMilestones(player, st)
+		local record = findCustomer(st.order.customerId)
+		if record then
+			removeCustomer(record)
+		end
+		st.order = nil
+		addXp(player, st, 12)
+	elseif made then
+		earned = math.max(2, math.floor(made.price * 0.35))
+		message = "That's a " .. made.name .. ". Wrong order, +" .. fmtMoney(earned)
+		st.combo = 0
+		addXp(player, st, 3)
+	else
+		earned = 2
+		message = "Mystery Smoothie! +" .. fmtMoney(earned)
+		st.combo = 0
+		addXp(player, st, 2)
+	end
+
+	local tip = math.floor(earned * 0.08 * (st.upgrades.tip or 0))
+	earned = earned + tip
+	if st.job == "Blender" then
+		earned = earned + 3
+	end
+
+	local double = false
+	if (st.luckyCharges or 0) > 0 then
+		st.luckyCharges = st.luckyCharges - 1
+		double = true
+	elseif (st.upgrades.lucky or 0) > 0 and rng:NextNumber() < 0.06 * st.upgrades.lucky then
+		double = true
+	end
+	if double then
+		earned = earned * 2
+		message = message .. " Lucky x2!"
+		unlock(player, st, "lucky")
+	end
+
+	st.cash = st.cash + earned
+	if phase == "SHIFT" then
+		st.shiftEarned = st.shiftEarned + earned
+	end
+
+	if perfect then
+		local helper = findCoopHelper(player)
+		if helper then
+			local helperState = playerState[helper]
+			if helperState then
+				helperState.cash = helperState.cash + Config.COOP_BONUS
+				if phase == "SHIFT" then
+					helperState.shiftEarned = helperState.shiftEarned + Config.COOP_BONUS
+				end
+				notify(helper, "Teamwork tip +" .. fmtMoney(Config.COOP_BONUS), Color3.fromRGB(150, 230, 200))
+				push(helper)
+				message = message .. " Team +" .. fmtMoney(Config.COOP_BONUS)
+			end
+		end
+	end
+
+	local servedMix = made and made.ingredients or originalMix
+	st.mix = {}
+	updateCup(servedMix)
+	sparkles(blender)
+	if perfect then
+		playSoundAt(blender, Config.SOUNDS.cash, 0.5, 1.4)
+	else
+		playSoundAt(blender, Config.SOUNDS.wrong, 0.55, 0.85)
+	end
+	if specialHit then
+		message = message .. " (daily special)"
+	end
+	maybeFinishTutorial(player, st)
+	notify(player, message, Color3.fromRGB(150, 230, 200))
+	push(player)
+end
+
+local function setJob(player, job)
+	local st = playerState[player]
+	if not st or type(job) ~= "string" then
+		return
+	end
+	for _, info in ipairs(Config.JOBS) do
+		if info.job == job then
+			st.job = job
+			notify(player, "You are now the " .. job .. ".", Color3.fromRGB(150, 230, 200))
+			push(player)
+			return
+		end
+	end
+end
+
+local function buyUpgrade(player, id)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	local definition = Config.UPGRADE_BY_ID[id]
+	if not definition then
+		return
+	end
+	local level = st.upgrades[id] or 0
+	if level >= definition.max then
+		notify(player, "That upgrade is already maxed.")
+		return
+	end
+	local cost = definition.costs[level + 1]
+	if not cost then
+		return
+	end
+	if st.cash < cost then
+		notify(player, "You need " .. fmtMoney(cost) .. " for " .. definition.name .. ".")
+		return
+	end
+	st.cash = st.cash - cost
+	st.upgrades[id] = level + 1
+	playSoundAt(counter, Config.SOUNDS.cash, 0.45, 1.2)
+	notify(player, "Bought " .. definition.name .. "!", Color3.fromRGB(255, 214, 120))
+	unlock(player, st, "spender")
+	maybeFinishTutorial(player, st)
+	push(player)
+	task.spawn(function()
+		saveData(player, st)
+	end)
+end
+
+local COSMETIC_PREFIX = "SmoothieCosmetic_"
+
+local function clearCosmetics(character)
+	for _, object in ipairs(character:GetDescendants()) do
+		if object.Name:sub(1, #COSMETIC_PREFIX) == COSMETIC_PREFIX then
+			object:Destroy()
+		end
+	end
+end
+
+applyCosmetics = function(player)
+	local st = playerState[player]
+	local character = player.Character
+	if not st or not character then
+		return
+	end
+	clearCosmetics(character)
+
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local head = character:FindFirstChild("Head")
+
+	local aura = Config.COSMETIC_BY_ID[st.equipped.Aura]
+	if root and aura and aura.color then
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Name = COSMETIC_PREFIX .. "Aura"
+		emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		emitter.Rate = 14
+		emitter.Lifetime = NumberRange.new(0.5, 1)
+		emitter.Speed = NumberRange.new(0.5, 1.5)
+		emitter.SpreadAngle = Vector2.new(180, 180)
+		emitter.Size = NumberSequence.new(0.25, 0)
+		emitter.Color = ColorSequence.new(aura.color)
+		emitter.LightEmission = 0.6
+		emitter.Parent = root
+
+		local light = Instance.new("PointLight")
+		light.Name = COSMETIC_PREFIX .. "AuraLight"
+		light.Color = aura.color
+		light.Brightness = 0.8
+		light.Range = 6
+		light.Parent = root
+	end
+
+	local trail = Config.COSMETIC_BY_ID[st.equipped.Trail]
+	if root and trail and trail.color then
+		local attachmentA = Instance.new("Attachment")
+		attachmentA.Name = COSMETIC_PREFIX .. "TrailA"
+		attachmentA.Position = Vector3.new(0, 0.6, 0.6)
+		attachmentA.Parent = root
+		local attachmentB = Instance.new("Attachment")
+		attachmentB.Name = COSMETIC_PREFIX .. "TrailB"
+		attachmentB.Position = Vector3.new(0, -0.6, -0.6)
+		attachmentB.Parent = root
+		local ribbon = Instance.new("Trail")
+		ribbon.Name = COSMETIC_PREFIX .. "Trail"
+		ribbon.Attachment0 = attachmentA
+		ribbon.Attachment1 = attachmentB
+		ribbon.Color = ColorSequence.new(trail.color)
+		ribbon.Lifetime = 0.45
+		ribbon.Transparency = NumberSequence.new(0.2, 1)
+		ribbon.Parent = root
+	end
+
+	local hat = Config.COSMETIC_BY_ID[st.equipped.Hat]
+	if head and hat and hat.color then
+		local hatPart = Instance.new("Part")
+		hatPart.Name = COSMETIC_PREFIX .. "Hat"
+		hatPart.Size = Vector3.new(1.8, 0.9, 1.8)
+		hatPart.Color = hat.color
+		hatPart.Material = Enum.Material.SmoothPlastic
+		hatPart.CanCollide = false
+		hatPart.CanQuery = false
+		hatPart.CanTouch = false
+		hatPart.Massless = true
+		hatPart.TopSurface = Enum.SurfaceType.Smooth
+		hatPart.BottomSurface = Enum.SurfaceType.Smooth
+		hatPart.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.35, 0)
+		hatPart.Parent = character
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = head
+		weld.Part1 = hatPart
+		weld.Parent = hatPart
+	end
+end
+
+local function equipCosmetic(player, st, id)
+	local cosmetic = Config.COSMETIC_BY_ID[id]
+	if not cosmetic or not st.owned[id] then
+		return
+	end
+	st.equipped[cosmetic.category] = id
+	applyCosmetics(player)
+	notify(player, "Wearing " .. cosmetic.name, Color3.fromRGB(150, 230, 200))
+	push(player)
+	task.spawn(function()
+		saveData(player, st)
+	end)
+end
+
+local function buyCosmetic(player, id)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	local cosmetic = Config.COSMETIC_BY_ID[id]
+	if not cosmetic then
+		return
+	end
+	if st.owned[id] then
+		equipCosmetic(player, st, id)
+		return
+	end
+	if cosmetic.cost > 0 and st.cash < cosmetic.cost then
+		notify(player, "You need " .. fmtMoney(cosmetic.cost) .. " for " .. cosmetic.name .. ".")
+		return
+	end
+	st.cash = st.cash - cosmetic.cost
+	st.owned[id] = true
+	playSoundAt(counter, Config.SOUNDS.cash, 0.45, 1.35)
+	equipCosmetic(player, st, id)
+end
+
+local function spawnSpill()
+	local spill = Instance.new("Part")
+	spill.Name = "Spill"
+	spill.Shape = Enum.PartType.Cylinder
+	spill.Size = Vector3.new(0.24, 4, 4)
+	spill.CFrame = CFrame.new(rng:NextNumber(-18, 18), 0.55, rng:NextNumber(-8, 20)) * CFrame.Angles(0, 0, math.rad(90))
+	spill.Anchored = true
+	spill.CanCollide = false
+	spill.CanQuery = false
+	spill.CanTouch = false
+	spill.Color = Color3.fromRGB(120, 70, 40)
+	spill.Material = Enum.Material.Slate
+	spill.Transparency = 0.05
+	spill.Parent = workspace
+
+	local prompt = makePrompt(spill, "Clean", "Clean Spill", "Spill")
+	prompt.MaxActivationDistance = 10
+	prompt.Triggered:Connect(function(player)
+		local st = playerState[player]
+		if not st or phase ~= "SHIFT" then
+			return
+		end
+		local pay = st.job == "Cleaner" and 8 or 2
+		st.cash = st.cash + pay
+		st.shiftEarned = st.shiftEarned + pay
+		if st.job == "Cleaner" then
+			unlock(player, st, "spotless")
+		end
+		notify(player, "Cleaned up +" .. fmtMoney(pay), Color3.fromRGB(150, 230, 200))
+		push(player)
+		for index, item in ipairs(spillList) do
+			if item == spill then
+				table.remove(spillList, index)
+				break
+			end
+		end
+		spill:Destroy()
+	end)
+
+	table.insert(spillList, spill)
+end
+
+local function clearSpills()
+	for _, spill in ipairs(spillList) do
+		if spill then
+			spill:Destroy()
+		end
+	end
+	spillList = {}
+end
+
+local function setPhase(newPhase, duration)
+	phase = newPhase
+	phaseEndsAt = os.clock() + duration
+
+	if newPhase == "PREP" then
+		special = nil
+		clearCustomers()
+		clearSpills()
+	elseif newPhase == "SHIFT" then
+		special = Recipes.random(rng)
+		spawnTimer = 2
+		for _, st in pairs(playerState) do
+			st.shiftEarned = 0
+			st.shiftServed = 0
+			st.shiftPerfects = 0
+			st.combo = 0
+			st.mix = {}
+			st.order = nil
+			st.lastShift = nil
+		end
+		updateCup({})
+		spawnCustomer()
+		spawnCustomer()
+		broadcast("The shop is open! Take orders at the counter.", Color3.fromRGB(150, 230, 200))
+	elseif newPhase == "RESULTS" then
+		clearCustomers()
+		clearSpills()
+		for player, st in pairs(playerState) do
+			st.shifts = st.shifts + 1
+			if st.shiftEarned > st.bestShift then
+				st.bestShift = st.shiftEarned
+			end
+			st.lastShift = {
+				earned = st.shiftEarned,
+				served = st.shiftServed,
+				perfects = st.shiftPerfects,
+				best = st.bestShift,
+			}
+			st.mix = {}
+			st.order = nil
+			saveData(player, st)
+			push(player)
+		end
+		updateCup({})
+		broadcast("Shift over! Count up your cash.", Color3.fromRGB(255, 214, 120))
+	end
+
+	updateBoards()
+	for _, player in ipairs(Players:GetPlayers()) do
+		push(player)
+	end
+end
+
+local function setupPlayer(player)
+	if playerState[player] then
+		return
+	end
+	local st = newState(nil)
+	playerState[player] = st
+	ensureLeaderstats(player)
+
+	local function onCharacter(character)
+		task.spawn(function()
+			character:WaitForChild("HumanoidRootPart", 10)
+			applyCosmetics(player)
+		end)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		onCharacter(player.Character)
+	end
+
+	task.spawn(function()
+		local data = loadData(player)
+		if not player.Parent then
+			return
+		end
+		if data then
+			local loaded = newState(data)
+			loaded.loaded = true
+			playerState[player] = loaded
+		else
+			st.loaded = true
+		end
+		applyCosmetics(player)
+		push(player)
+		globalEvent:FireClient(player, globalTop)
+		task.delay(1.5, function()
+			if player.Parent and playerState[player] then
+				notify(player, "Welcome to Smoothie Squad!", Color3.fromRGB(255, 214, 120))
+				notify(player, "Take an order at the counter, then blend it.", Color3.fromRGB(245, 239, 224))
+			end
+		end)
+	end)
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+	setupPlayer(player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	local st = playerState[player]
+	if st then
+		releaseCustomer(player)
+		saveData(player, st)
+		playerState[player] = nil
+	end
+end)
+
+game:BindToClose(function()
+	for player, st in pairs(playerState) do
+		saveData(player, st)
+	end
+	task.wait(1)
+end)
+
+takeEvent.OnServerEvent:Connect(takeOrder)
+addEvent.OnServerEvent:Connect(function(player, ingredient)
+	addIngredient(player, ingredient)
+end)
+clearEvent.OnServerEvent:Connect(clearMix)
+blendEvent.OnServerEvent:Connect(blend)
+buyEvent.OnServerEvent:Connect(function(player, id)
+	buyUpgrade(player, id)
+end)
+cosmeticEvent.OnServerEvent:Connect(function(player, id)
+	buyCosmetic(player, id)
+end)
+globalRequest.OnServerEvent:Connect(function(player)
+	globalEvent:FireClient(player, globalTop)
+end)
+tutorialDoneEvent.OnServerEvent:Connect(function(player)
+	local st = playerState[player]
+	if not st or st.tutorialDone then
+		return
+	end
+	st.tutorialDone = true
+	notify(player, "Tutorial complete! You know the loop.", Color3.fromRGB(150, 230, 200))
+	push(player)
+	task.spawn(function()
+		saveData(player, st)
+	end)
+end)
+tutorialResetEvent.OnServerEvent:Connect(function(player)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	st.tutorialDone = false
+	notify(player, "Tutorial restarted. Follow the gold hint.", Color3.fromRGB(255, 214, 120))
+	push(player)
+	task.spawn(function()
+		saveData(player, st)
+	end)
+end)
+padSignal.Event:Connect(function(player, action)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	if action == "OpenShop" then
+		openShopEvent:FireClient(player)
+	elseif action == "LuckyPad" then
+		if st.cash < Config.LUCKY_PAD_COST then
+			notify(player, "The Lucky Blend costs " .. fmtMoney(Config.LUCKY_PAD_COST) .. ".")
+			return
+		end
+		st.cash = st.cash - Config.LUCKY_PAD_COST
+		st.luckyCharges = st.luckyCharges + 1
+		notify(player, "Lucky Blend ready! Your next smoothie pays double.", Color3.fromRGB(255, 214, 120))
+		push(player)
+	end
+end)
+
+buildCup()
+updateCup({})
+updateBoards()
+setPhase("PREP", Config.PREP_TIME)
+
+for _, station in ipairs(ingredientsFolder:GetChildren()) do
+	if station:IsA("BasePart") then
+		local ingredient = station.Name
+		if Recipes.isIngredient(ingredient) then
+			local color = Config.INGREDIENT_COLORS[ingredient] or Color3.fromRGB(255, 255, 255)
+			if not station:FindFirstChild("FruitProp") then
+				local fruit = Instance.new("Part")
+				fruit.Name = "FruitProp"
+				fruit.Shape = Enum.PartType.Ball
+				fruit.Size = Vector3.new(1.4, 1.4, 1.4)
+				fruit.CFrame = station.CFrame * CFrame.new(0, 1.6, 0)
+				fruit.Anchored = true
+				fruit.CanCollide = false
+				fruit.CanQuery = false
+				fruit.CanTouch = false
+				fruit.Color = color
+				fruit.Material = Enum.Material.SmoothPlastic
+				fruit.Parent = station
+			end
+			if not station:FindFirstChild("FruitLabel") then
+				local gui = Instance.new("BillboardGui")
+				gui.Name = "FruitLabel"
+				gui.Size = UDim2.new(0, 120, 0, 36)
+				gui.StudsOffset = Vector3.new(0, 2.6, 0)
+				gui.AlwaysOnTop = true
+				gui.MaxDistance = 60
+				gui.Parent = station
+				local text = Instance.new("TextLabel")
+				text.Name = "Text"
+				text.Size = UDim2.new(1, 0, 1, 0)
+				text.BackgroundTransparency = 0.3
+				text.BackgroundColor3 = Color3.fromRGB(30, 25, 22)
+				text.TextColor3 = Color3.fromRGB(245, 239, 224)
+				text.Font = Enum.Font.GothamBold
+				text.TextScaled = true
+				text.Text = ingredient
+				text.Parent = gui
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0, 8)
+				corner.Parent = text
+			end
+			local prompt = makePrompt(station, "Add", "Add " .. ingredient, ingredient)
+			prompt.Triggered:Connect(function(player)
+				addIngredient(player, ingredient)
+			end)
+		end
+	end
+end
+
+local takePrompt = makePrompt(counter, "TakeOrder", "Take Order", "Counter")
+takePrompt.Triggered:Connect(takeOrder)
+
+local blendPrompt = makePrompt(blender, "Blend", "Blend Smoothie", "Blender")
+blendPrompt.Triggered:Connect(blend)
+
+local clearPrompt = makePrompt(blender, "Clear", "Clear Blender", "Blender")
+clearPrompt.Triggered:Connect(clearMix)
+
+for _, info in ipairs(Config.JOBS) do
+	local plaque = workspace:FindFirstChild(info.part)
+	if plaque then
+		local board, label = makeBoard(plaque, "JobBoard", UDim2.new(0, 180, 0, 64), Vector3.new(0, 0, 2))
+		label.TextScaled = true
+		label.Text = info.job .. "\n" .. info.blurb
+		local prompt = makePrompt(plaque, "TakeJob", "Work as " .. info.job, info.job)
+		prompt.Triggered:Connect(function(player)
+			setJob(player, info.job)
+		end)
+	end
+end
+
+local restockPrompt = makePrompt(crate, "Restock", "Restock Fruit", "Crate")
+restockPrompt.Triggered:Connect(function(player)
+	local st = playerState[player]
+	if not st then
+		return
+	end
+	if st.job ~= "Fruit Fetcher" then
+		notify(player, "Only the Fruit Fetcher can restock the crate.")
+		return
+	end
+	if os.clock() < (st.restockReadyAt or 0) then
+		notify(player, "The crate is already full.")
+		return
+	end
+	st.restockReadyAt = os.clock() + 8
+	local pay = 8
+	st.cash = st.cash + pay
+	if phase == "SHIFT" then
+		st.shiftEarned = st.shiftEarned + pay
+	end
+	unlock(player, st, "restocker")
+	sparkles(crate)
+	notify(player, "Restocked +" .. fmtMoney(pay), Color3.fromRGB(150, 230, 200))
+	push(player)
+end)
+
+task.spawn(function()
+	while true do
+		while #Players:GetPlayers() == 0 do
+			task.wait(1)
+		end
+		setPhase("PREP", Config.PREP_TIME)
+		task.wait(Config.PREP_TIME)
+		if #Players:GetPlayers() > 0 then
+			setPhase("SHIFT", Config.SHIFT_TIME)
+			task.wait(Config.SHIFT_TIME)
+			setPhase("RESULTS", Config.RESULTS_TIME)
+			task.wait(Config.RESULTS_TIME)
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		if phase == "SHIFT" then
+			spawnTimer = spawnTimer - 1
+			if spawnTimer <= 0 and #queue < maxQueue() then
+				spawnCustomer()
+				spawnTimer = spawnInterval()
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(14)
+		if phase == "SHIFT" and #spillList < 3 then
+			spawnSpill()
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(1)
+		updateBoards()
+	end
+end)
+
+task.spawn(function()
+	task.wait(5)
+	refreshGlobalTop()
+	while true do
+		task.wait(60)
+		refreshGlobalTop()
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		for _, player in ipairs(Players:GetPlayers()) do
+			local st = playerState[player]
+			if st then
+				local leaderstats = player:FindFirstChild("leaderstats")
+				if leaderstats then
+					local cash = leaderstats:FindFirstChild("Cash")
+					if cash then
+						cash.Value = st.cash
+					end
+					local served = leaderstats:FindFirstChild("Served")
+					if served then
+						served.Value = st.served
+					end
+					local level = leaderstats:FindFirstChild("Level")
+					if level then
+						level.Value = st.level
+					end
+				end
+				stateEvent:FireClient(player, publicState(st))
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.SAVE_INTERVAL)
+		for player, st in pairs(playerState) do
+			saveData(player, st)
+		end
+	end
+end)
