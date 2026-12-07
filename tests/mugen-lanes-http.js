@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // tests/mugen-lanes-http.js (A3091)
 // Renders every MUGEN workshop page at 390 and 1440 and proves each step has
-// the two-lane strip, the Studio link, the real file/section/line and a
-// checkpoint that saves on the device. No install, no overflow.
+// the real-file lane (section, line and file), the install note for this
+// install-only family (no browser Studio since the Mod Studio cull) and a
+// checkpoint that saves on the device. No overflow.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -62,6 +63,8 @@ const pagesToCheck = Object.keys(data.pages);
         const info = await page.evaluate(() => ({
           lanes: document.querySelectorAll('.mg-lane').length,
           schoolLinks: [...document.querySelectorAll('.mg-lane-card--school .mg-lane-open')].map((a) => a.getAttribute('href')),
+          schoolCards: document.querySelectorAll('.mg-lane-card--school').length,
+          installNotes: document.querySelectorAll('.mg-lane-install').length,
           files: [...document.querySelectorAll('.mg-lane-card--home code')].map((c) => c.textContent.trim()).filter(Boolean),
           locs: [...document.querySelectorAll('.mg-lane-card--home .mg-lane-loc')].map((c) => c.textContent.trim()).filter(Boolean),
           checks: document.querySelectorAll('[data-mg-done]').length,
@@ -69,9 +72,15 @@ const pagesToCheck = Object.keys(data.pages);
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         }));
 
+        const installOnly = data.mode === 'install';
         assert.equal(info.lanes, expected, label + ' lanes');
-        assert.equal(info.schoolLinks.length, expected, label + ' school links');
-        assert.ok(info.schoolLinks.every((h) => h === data.studio), label + ' every school lane opens the Studio');
+        if (installOnly) {
+          assert.equal(info.installNotes, expected, label + ' install lanes');
+          assert.equal(info.schoolCards, 0, label + ' no browser Studio lane in install mode');
+        } else {
+          assert.equal(info.schoolLinks.length, expected, label + ' school links');
+          assert.ok(info.schoolLinks.every((h) => h === data.studio), label + ' every school lane opens the Studio');
+        }
         assert.equal(info.files.length, expected, label + ' real-file labels');
         assert.equal(info.locs.length, expected, label + ' section and line labels');
         assert.equal(info.checks, expected, label + ' checkpoints');
@@ -102,7 +111,8 @@ const pagesToCheck = Object.keys(data.pages);
       }
     }
     console.log('PASS mugen-lanes-http: ' + pagesToCheck.length + ' pages x 390/1440, ' +
-      checked + ' loads, two lanes per step, saved checkpoints, no overflow or errors');
+      checked + ' loads, ' + (data.mode === 'install' ? 'install lane + real-file checks' : 'two lanes per step') +
+      ', saved checkpoints, no overflow or errors');
   } finally {
     await browser.close();
     await new Promise((r) => server.close(r));

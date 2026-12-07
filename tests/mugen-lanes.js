@@ -21,7 +21,13 @@ assert.ok(/mugen-lanes\.json/.test(script), 'lane script reads the data file');
 assert.ok(/data-wl-done/.test(script), 'lane script adds a checkpoint tick');
 assert.ok(/\.s-body/.test(script), 'lane script supports the MUGEN workshop step body');
 assert.ok(/workshop-lanes\.js/.test(enhancements), 'enhancements load the lane script on MUGEN pages');
-assert.ok(fs.existsSync(path.join(ROOT, data.studio.replace(/^\//, ''))), 'Mod Studio page exists');
+// Install-mode families (MUGEN after the Mod Studio cull) have no browser
+// Studio: the install lane is correct, so there is no Studio page to require.
+if (data.mode === 'install') {
+  assert.ok(!data.studio, 'install mode should not point at a browser Studio');
+} else {
+  assert.ok(data.studio && fs.existsSync(path.join(ROOT, data.studio.replace(/^\//, ''))), 'Mod Studio page exists');
+}
 
 const problems = [];
 for (const slug of pages) {
@@ -32,12 +38,15 @@ for (const slug of pages) {
   const steps = data.pages[slug];
   if (cards !== steps.length) problems.push(slug + ': page has ' + cards + ' steps, data has ' + steps.length);
   if (!/workshop-enhancements\.js/.test(html)) problems.push(slug + ': does not load workshop-enhancements.js');
+  const required = data.mode === 'install'
+    ? ['home', 'file', 'section', 'line', 'check']
+    : ['school', 'home', 'file', 'section', 'line', 'check', 'tab'];
   steps.forEach((step, i) => {
     if (step.n !== i + 1) problems.push(slug + ': step numbering at ' + (i + 1));
-    for (const field of ['school', 'home', 'file', 'section', 'line', 'check', 'tab']) {
+    for (const field of required) {
       if (!step[field] || !String(step[field]).trim()) problems.push(slug + ' step ' + (i + 1) + ': empty ' + field);
     }
-    if (/install/i.test(step.school) && !/no install|no mugen install|browser/i.test(step.school)) {
+    if (data.mode !== 'install' && /install/i.test(step.school) && !/no install|no mugen install|browser/i.test(step.school)) {
       problems.push(slug + ' step ' + (i + 1) + ': school lane hints at an install');
     }
   });
@@ -46,4 +55,5 @@ assert.deepEqual(problems, [], 'lane data matches every step: ' + problems.slice
 
 console.log('PASS mugen-lanes: ' + pages.length + ' pages, ' +
   pages.reduce((n, slug) => n + data.pages[slug].length, 0) +
-  ' steps with a browser lane, a real-file lane and a checkpoint');
+  ' steps with ' + (data.mode === 'install' ? 'an install lane (no browser Studio),' : 'a browser lane,') +
+  ' a real-file lane and a checkpoint');
