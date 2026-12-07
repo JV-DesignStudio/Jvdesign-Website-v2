@@ -727,6 +727,7 @@ function showFinish() {
   document.getElementById('finalStreak').textContent = bestStreak;
   document.getElementById('finalAccuracy').textContent = totalQuizzes ? Math.round(correctFirst / totalQuizzes * 100) + '%' : '0%';
   addFinishShare();
+  addFinishPlanner();
   addNextRecommendation();
   celebrationBurst();
 }
@@ -843,6 +844,62 @@ function addFinishShare() {
   var stats = banner.querySelector('.final-stats');
   if (stats && stats.nextSibling) { banner.insertBefore(btn, stats.nextSibling); }
   else { banner.appendChild(btn); }
+}
+
+/* ── PLAN THE NEXT STEP ──
+   After finishing a workshop, offer to carry the next step into the Game
+   Planner. The bridge script is loaded on demand so the 99 workshop pages do
+   not each need another script tag. Writes the planner's qb-data-v1 shape. */
+function ensurePlannerBridge(cb) {
+  if (window.GamePlannerBridge) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = '/assets/js/game-planner-bridge.js';
+  s.onload = function () { cb(); };
+  s.onerror = function () { cb(); };
+  document.head.appendChild(s);
+}
+
+function addNextStepToPlanner(btn) {
+  ensurePlannerBridge(function () {
+    var api = window.GamePlannerBridge;
+    if (!api) { finishToast('Could not reach the Game Planner.'); return; }
+    var raw = (document.title || '').split('|')[0];
+    var title = raw.split(/[:(]/)[0].replace(/\s+/g, ' ').trim() || 'this workshop';
+    var quest = 'My next step after ' + title;
+    var res = api.add({
+      title: quest,
+      desc: 'I finished the ' + title + ' workshop. Next I want to make or improve: ',
+      priority: 'high',
+      link: '/tools/quest-board.html'
+    });
+    if (res && res.added) {
+      btn.textContent = 'Added to your Game Planner';
+      btn.disabled = true;
+      finishToast('Added a next step. Open the Game Planner to see it.');
+    } else if (res && res.duplicate) {
+      finishToast('That step is already in your Game Planner.');
+    } else {
+      finishToast('Could not reach the Game Planner. Storage may be full.');
+    }
+  });
+}
+
+function addFinishPlanner() {
+  var banner = document.getElementById('finishBanner');
+  if (!banner || banner.querySelector('.finish-planner')) return;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'finish-planner';
+  btn.textContent = 'Add my next step to the Game Planner';
+  btn.title = 'Add a next step to your Game Planner';
+  btn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--teal-dk,#4e7d80);' +
+    'font-family:Fredoka,Inter,sans-serif;font-weight:700;font-size:.95rem;padding:11px 22px;border:2px solid var(--teal,#70A3A7);' +
+    'border-radius:12px;cursor:pointer;margin-top:12px;max-width:100%;white-space:normal;line-height:1.3;text-align:center;';
+  btn.addEventListener('click', function () { addNextStepToPlanner(btn); });
+  var share = banner.querySelector('.finish-share');
+  if (share && share.parentNode) { share.parentNode.insertBefore(btn, share.nextSibling); }
+  else { var stats = banner.querySelector('.final-stats'); if (stats && stats.nextSibling) { banner.insertBefore(btn, stats.nextSibling); } else { banner.appendChild(btn); } }
+  ensurePlannerBridge(function () {});
 }
 
 // Fire-and-forget GA4 helper. Consent is handled centrally by
