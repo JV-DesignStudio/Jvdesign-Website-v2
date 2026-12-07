@@ -102,7 +102,7 @@ const MIME = {
       assert.ok(/materials/i.test(info.ladder[3].note), width + 'px stage 4 names materials');
       assert.ok(/brief/i.test(info.ladder[4].note), width + 'px stage 5 names the brief');
 
-      assert.equal(info.checks, 7, width + 'px checkpoint has seven skills');
+      assert.equal(info.checks, 5, width + 'px checkpoint has five skills, one per stage');
       assert.equal(info.nextHref, 'blender-workshop.html', width + 'px checkpoint starts at stage 1');
       assert.ok(/Stage 1/i.test(info.nextText), width + 'px checkpoint names stage 1');
 
@@ -124,7 +124,7 @@ const MIME = {
       assert.ok(afterTwo.stored, width + 'px checkpoint saves to this device');
 
       await page.evaluate(() => {
-        [2, 3, 4, 5, 6].forEach((i) => {
+        [2, 3, 4].forEach((i) => {
           const c = document.querySelector('[data-skill="' + i + '"]');
           c.checked = true;
           c.dispatchEvent(new Event('change', { bubbles: true }));
@@ -145,7 +145,7 @@ const MIME = {
         checked: document.querySelectorAll('[data-engine-check] [data-skill]:checked').length,
         href: document.querySelector('[data-next-link]').getAttribute('href')
       }));
-      assert.equal(restored.checked, 7, width + 'px checkpoint restores the ticks');
+      assert.equal(restored.checked, 5, width + 'px checkpoint restores the ticks');
       assert.equal(restored.href, 'blender-world-workshop.html', width + 'px checkpoint restores the recommendation');
 
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
