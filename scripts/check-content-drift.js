@@ -283,9 +283,10 @@ function checkStats() {
   return counts;
 }
 
-// The homepage carries the exact JSON-LD numberOfItems and the four rounded
-// figures in the about section (A2981 retired the hero stat counters). Both
-// must agree with the catalogue so a learner never sees a stale total.
+// The homepage carries the exact JSON-LD numberOfItems plus the workshop and
+// game stats in the about section (A2981 retired the hero stat counters). Both
+// must agree with the catalogue so a learner never sees a stale total. Tool and
+// book totals are guarded by checkStats above.
 function checkHomepageCounts(counts) {
   console.log('\n--- index.html counts ---');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -308,7 +309,6 @@ function checkHomepageCounts(counts) {
     }
   };
   aboutStat('Workshops', (Math.floor(counts.workshops / 10) * 10) + '+');
-  aboutStat('Free Tools', counts.tools + '+');
   aboutStat('Games', String(counts.games));
   if (!bad) ok('homepage', `counts match the catalogues (${counts.workshops} workshops, ${counts.tools} tools, ${counts.games} games)`);
   return bad;

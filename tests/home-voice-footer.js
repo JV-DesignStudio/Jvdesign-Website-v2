@@ -75,8 +75,8 @@ const aboutBlock = aboutStart >= 0 ? homeMain.slice(aboutStart, homeMain.indexOf
 // Match any stat-num value (numeric, text like "Ages 5+" or "15 min", etc.)
 const statNums = [...aboutBlock.matchAll(/<div class="stat-num">([^<]+)<\/div>\s*<div class="stat-label">([^<]+)<\/div>/gi)]
   .map(m => ({ n: m[1].trim(), label: m[2].trim().toLowerCase() }));
-ok('homepage about-stats block has four stats', statNums.length === 4, 'found ' + statNums.length);
-// Current stat labels: workshops, accounts needed, who it\'s for, to your first make
+ok('homepage about-stats block has five stats', statNums.length === 5, 'found ' + statNums.length);
+// Current stat labels: workshops, games, accounts needed, who it's for, to your first make
 ok('homepage shows a workshops stat', !!statNums.find(s => s.label.includes('workshop')));
 ok('homepage shows a no-account stat', !!statNums.find(s => /account|sign.?up|login|register/.test(s.label)));
 // stats.json keeps exact totals for other pages to reference
