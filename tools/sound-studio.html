@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-4a1xhDLNgcAoAh20rOkgTR9NHwp368kws3wlXHzSv8o=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-heZdv1O48vEyV3d/s0i3UN/ugTlhwo6BfPZbvplV+lE=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -1610,7 +1610,8 @@ function setMeter(v, opts){
   buildGrid();
   updateArrangeBar();
   try{ syncTransportUI(); }catch(e){}
-  if(!(opts && opts.silent)){ queueAutosave(); showToast('Meter: ' + m.v); }
+  queueAutosave();
+  if(!(opts && opts.silent)) showToast('Meter: ' + m.v);
 }
 
 const GAME_ENGINES = {
@@ -2861,7 +2862,8 @@ function buildPlayback(){
     song.forEach(sec=>{
       const p=Math.max(0,Math.min(sec.p||0,patterns.length-1));
       const reps=Math.max(1,Math.min(8,sec.rep||1));
-      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) list.push({p,s});
+      const secBpm=+sec.bpm?Math.max(60,Math.min(200,+sec.bpm)):0;
+      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) list.push(secBpm?{p,s,bpm:secBpm}:{p,s});
     });
     if(list.length) return list;
   }
@@ -2880,9 +2882,8 @@ function scheduler(){
     if(stepQueue.length) stepQueue = stepQueue.filter(q=>q.time >= nextStepTime);
   }
   while(nextStepTime < now + lookahead){
-    scheduleStepAt(nextStepTime);
-    const secPerStep=(60/bpm)/4; // 16th note
-    nextStepTime += secPerStep;
+    const secPerStep=scheduleStepAt(nextStepTime);
+    nextStepTime += secPerStep || ((60/bpm)/4); // 16th note
   }
   // Keep currentStep in sync even when requestAnimationFrame is throttled
   // (background tab or headless). Recording uses currentStep for timing.
@@ -2898,15 +2899,17 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden || !isPlaying) return;
   try{ scheduler(); }catch(e){}
 });
-function swingOffset(step){
+function swingOffset(step, secPerStep){
   if(!swing || step%2===0) return 0;
-  return swing * ((60/bpm)/4);
+  return swing * (secPerStep || ((60/bpm)/4));
 }
 
 function scheduleStepAt(time){
-  if(!playList.length) return;
+  if(!playList.length) return 0;
   const item=playList[playIdx];
   const p=item.p, s=item.s;
+  const stepBpm=item.bpm||bpm;
+  const secPerStep=(60/stepBpm)/4;
   if(metronomeOn && s%stepsPerBeat()===0) metronomeTick(s,time);
   if(s%stepsPerBeat()===0) pipBeat(s%stepsPerBar()===0);
   if(songMode && p!==currentPattern) switchPattern(p,{silent:true});
@@ -2919,13 +2922,14 @@ function scheduleStepAt(time){
         trackLevel[ti]=1;
         const _mh=(tracks[ti].melodyHumanize||0)/1000;
         const _jitter=_mh>0?(Math.random()*2-1)*_mh:0;
-        playNote(ti,Math.max(time,time+swingOffset(s)+_jitter),(60/bpm)*0.9*(c.len||1),s,pg);
+        playNote(ti,Math.max(time,time+swingOffset(s,secPerStep)+_jitter),(60/stepBpm)*0.9*(c.len||1),s,pg);
       }
     });
   }
-  stepQueue.push({step:s,time:time+swingOffset(s)});
+  stepQueue.push({step:s,time:time+swingOffset(s,secPerStep)});
   playIdx=(playIdx+1)%playList.length;
   if(playIdx===0 && !songMode && isPlaying) _loopCompleted();
+  return secPerStep;
 }
 
 // A2760: Echo appears once when the first loop wraps, with one-tap improvements.
@@ -3502,6 +3506,14 @@ function changeSection(i,d){
   updateArrangeBar();
   queueAutosave();
 }
+function setSectionBpm(i,v){
+  if(!song[i]) return;
+  const n=Math.max(60,Math.min(200,Math.round(+v||bpm)));
+  pushHistory();
+  if(n===bpm) delete song[i].bpm; else song[i].bpm=n;
+  updateArrangeBar();
+  queueAutosave();
+}
 function updateArrangeBar(){
   const tabs=document.getElementById('patternTabs');
   if(tabs){
@@ -3533,11 +3545,19 @@ function updateArrangeBar(){
       name.className='ab-sec-name';
       name.textContent=patternName(sec.p);
       name.title='Section '+patternName(sec.p);
+      const tempo=document.createElement('input');
+      tempo.type='number'; tempo.className='ab-bpm'; tempo.min='60'; tempo.max='200'; tempo.step='1';
+      tempo.value=String(sec.bpm||bpm);
+      tempo.title='Section tempo in BPM. Set it to the song tempo ('+bpm+') to follow the song.';
+      tempo.setAttribute('aria-label','Tempo for section '+(i+1)+' in BPM');
+      tempo.style.cssText='width:48px;min-height:30px;border-radius:6px;border:1px solid var(--border2);background:var(--panel3);color:var(--text);font-size:.62rem;text-align:center;font-family:inherit;';
+      tempo.onchange=()=>setSectionBpm(i,tempo.value);
+      tempo.onclick=(e)=>e.stopPropagation();
       const dn=document.createElement('button'); dn.textContent='−'; dn.title='Fewer repeats'; dn.setAttribute('aria-label','Fewer repeats for section '+(i+1)+' ('+patternName(sec.p)+')'); dn.onclick=()=>changeSection(i,-1);
       const rep=document.createElement('span'); rep.textContent='×'+(sec.rep||1);
       const up=document.createElement('button'); up.textContent='+'; up.title='More repeats'; up.setAttribute('aria-label','More repeats for section '+(i+1)+' ('+patternName(sec.p)+')'); up.onclick=()=>changeSection(i,1);
       const del=document.createElement('button'); del.textContent='✕'; del.title='Remove section'; del.setAttribute('aria-label','Remove section '+(i+1)+' ('+patternName(sec.p)+')'); del.onclick=()=>removeSection(i);
-      el.appendChild(name); el.appendChild(dn); el.appendChild(rep); el.appendChild(up); el.appendChild(del);
+      el.appendChild(name); el.appendChild(tempo); el.appendChild(dn); el.appendChild(rep); el.appendChild(up); el.appendChild(del);
       chain.appendChild(el);
     });
   }
@@ -4362,26 +4382,29 @@ async function renderMixdown(exactLoop, opts){
   const loops=Math.max(1,Math.min(8, opts.loops || +document.getElementById('loopsSelect').value || 2));
   const sr=Math.max(8000, opts.sampleRate || 44100);
   const channels=opts.mono ? 1 : 2;
-  const secPerStep=(60/bpm)/4;
-  let seq=[]; // {p,s}
+  const secOf=(sec)=>{ const b=+sec.bpm; return b?Math.max(60,Math.min(200,b)):0; };
+  let seq=[]; // {p,s,bpm?}
   const sections=(Array.isArray(opts.sections)&&opts.sections.length)?opts.sections:null;
   if(sections){
     sections.forEach(sec=>{
       const p=Math.max(0,Math.min(sec.p||0,patterns.length-1));
       const reps=Math.max(1,Math.min(8,sec.rep||1));
-      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) seq.push({p,s});
+      const sb=secOf(sec);
+      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) seq.push(sb?{p,s,bpm:sb}:{p,s});
     });
   } else if(songMode && song.length){
     song.forEach(sec=>{
       const p=Math.max(0,Math.min(sec.p||0,patterns.length-1));
       const reps=Math.max(1,Math.min(8,sec.rep||1));
-      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) seq.push({p,s});
+      const sb=secOf(sec);
+      for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) seq.push(sb?{p,s,bpm:sb}:{p,s});
     });
   } else {
     for(let l=0;l<loops;l++) for(let s=0;s<steps;s++) seq.push({p:currentPattern,s});
   }
   if(!seq.length) seq=[{p:currentPattern,s:0}];
-  const loopSeconds=seq.length*secPerStep;
+  const stepSeconds=(item)=>(60/(item.bpm||bpm))/4;
+  const loopSeconds=seq.reduce((sum,item)=>sum+stepSeconds(item),0);
   const loopTail=seq.some(item=>{
     const pat=patterns[item.p]||patterns[currentPattern];
     const pg=pat?pat.grid:grid;
@@ -4397,8 +4420,10 @@ async function renderMixdown(exactLoop, opts){
   const sends=createFxBuses(offline, master, mulberry32(0x5EED5EED));
   const anySolo=opts.only==null && tracks.some(t=>t.solo);
   const bus={master:master, reverb:sends.reverb, delay:sends.delay};
-  seq.forEach((item,i)=>{
-    const t_start=i*secPerStep+swingOffset(item.s);
+  let tStart=0;
+  seq.forEach((item)=>{
+    const secPerStep=stepSeconds(item);
+    const t_start=tStart+swingOffset(item.s,secPerStep);
     const pat=patterns[item.p]||patterns[currentPattern];
     const pg=pat?pat.grid:grid;
     tracks.forEach((t,ti)=>{
@@ -4407,6 +4432,7 @@ async function renderMixdown(exactLoop, opts){
       if(!c||!c.on||t.muted||(anySolo&&!t.solo)) return;
       renderNote(offline, ti, t_start, secPerStep*0.9*(c.len||1), item.s, pg, bus);
     });
+    tStart+=secPerStep;
   });
   _renderDepth++;
   showRenderBar(opts.label || 'Rendering your song\u2026');
@@ -5002,8 +5028,16 @@ function handleProjectFile(input){
 function songExportGrid(){
   patterns[currentPattern].grid=grid;
   const sections=(songMode && Array.isArray(song) && song.length) ? song : [{p:currentPattern, rep:1}];
+  const stepTicks=(window.StudioMIDI&&window.StudioMIDI.STEP_TICKS)||120;
+  const secBpm=(sec)=>{ const b=+sec.bpm; return b?Math.max(60,Math.min(200,b)):bpm; };
   const total=sections.reduce((n,s)=>n+Math.max(1,Math.min(8,s.rep||1)),0)*steps;
-  if(total===steps) return {grid, steps, full:false};
+  const tempoMap=[];
+  let tick=0;
+  sections.forEach((sec)=>{
+    tempoMap.push({tick, bpm:secBpm(sec)});
+    tick += Math.max(1,Math.min(8,sec.rep||1))*steps*stepTicks;
+  });
+  if(total===steps) return {grid, steps:total, full:false, bpm:secBpm(sections[0]||{}), tempoMap};
   const out=tracks.map((t,ti)=>Array.from({length:total},()=>({on:false,note:'C',len:1,vel:1,oct:t.oct})));
   let off=0;
   sections.forEach(sec=>{
@@ -5020,13 +5054,14 @@ function songExportGrid(){
       off+=steps;
     }
   });
-  return {grid:out, steps:total, full:true};
+  return {grid:out, steps:total, full:true, bpm:secBpm(sections[0]||{}), tempoMap};
 }
 function exportMIDI(){
   if(!window.StudioMIDI){ showToast('MIDI helper did not load'); return; }
   try{
     const g=songExportGrid();
-    const bytes=StudioMIDI.encode({bpm, steps:g.steps, tracks, grid:g.grid, name:projectName, meter:{num:meterNum, den:meterDen}});
+    const tempoMap=(g.tempoMap||[]).filter(e=>e.tick>0);
+    const bytes=StudioMIDI.encode({bpm:g.bpm||bpm, steps:g.steps, tracks, grid:g.grid, name:projectName, meter:{num:meterNum, den:meterDen}, tempoMap});
     _downloadAudio(new Blob([bytes],{type:'audio/midi'}), g.full?'sound_studio_song.mid':'sound_studio_pattern.mid');
     showToast(g.full?'Song exported as MIDI ✓':'Pattern exported as MIDI ✓');
   }catch(e){ showToast('MIDI export failed'); }
@@ -5099,7 +5134,11 @@ function applyProject(d){
     currentPattern=Math.min(Math.max(0,d.currentPattern||0),patterns.length-1);
     grid=patterns[currentPattern].grid;
     song=Array.isArray(d.song)&&d.song.length
-      ? d.song.map(s=>({p:Math.max(0,Math.min(s.p||0,patterns.length-1)),rep:Math.max(1,Math.min(8,s.rep||1))}))
+      ? d.song.map(s=>{
+          const o={p:Math.max(0,Math.min(s.p||0,patterns.length-1)),rep:Math.max(1,Math.min(8,s.rep||1))};
+          if(+s.bpm) o.bpm=Math.max(60,Math.min(200,Math.round(+s.bpm)));
+          return o;
+        })
       : [{p:0,rep:1}];
     songMode=!!d.songMode;
   } else {
