@@ -38,12 +38,16 @@ const server=http.createServer((req,res)=>{
       links:eps.filter(f=>!!document.querySelector('a[href="'+f+'"]')).length,
       firstWin:/first 15 minutes/i.test(document.body.innerText),
       progress:!!document.getElementById('series-progress-bar'),
+      handoff:/Two ways to follow along/.test(document.body.innerHTML)&&/scratch-studio\.html/.test(document.body.innerHTML),
+      buildOwn:/Now build your own version/.test(document.body.innerHTML),
       dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
       sw:document.documentElement.scrollWidth
     }),EPISODES);
     check('hub links all six episodes',hub.links===EPISODES.length,'links '+hub.links);
     check('hub has the first 15 minutes block',hub.firstWin);
     check('hub has the series progress element',hub.progress);
+    check('hub shows the two-path CTA and links the Scratch Studio',hub.handoff);
+    check('hub ends with a build-your-own CTA',hub.buildOwn);
     check('hub has no dashes',hub.dashes===0,'dashes '+hub.dashes);
     check('hub desktop no overflow',hub.sw<=1442,hub.sw+'');
     check('hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
@@ -58,11 +62,15 @@ const server=http.createServer((req,res)=>{
         nav:document.querySelectorAll('.scratch-series-nav a').length,
         hub:!!document.querySelector('.scratch-series-nav a[href="my-first-scratch-game.html"]'),
         engine:!!(document.getElementById('step-1')||(window.CW&&document.querySelectorAll('.cw-step').length>0)),
+        handoff:/Two ways to follow along/.test(document.body.innerHTML)&&/scratch-studio\.html/.test(document.body.innerHTML),
+        buildOwn:/Now build your own version/.test(document.body.innerHTML),
         sw:document.documentElement.scrollWidth
       }));
       check(file+': series nav present',m.nav>=2,'links '+m.nav);
       check(file+': series nav links the hub',m.hub);
       check(file+': quiz-step engine present',m.engine);
+      check(file+': shows the two-path CTA and links the Scratch Studio',m.handoff);
+      check(file+': ends with a build-your-own CTA',m.buildOwn);
       check(file+': desktop no overflow',m.sw<=1442,m.sw+'');
       check(file+': no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
       await page.setViewport({width:390,height:844,isMobile:true});
