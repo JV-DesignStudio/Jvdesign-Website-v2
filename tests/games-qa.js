@@ -9,6 +9,16 @@ const files = fs.readdirSync(GAME_DIR).filter(f => f.endsWith('.html') && !ignor
 const failures = [];
 const notes = [];
 function check(ok, file, message) { if (!ok) failures.push(`${file}: ${message}`); }
+// Shared engine files provide pause/audio chrome for every game. They must not
+// count as a game's own pause support, or the static gate passes while the
+// shared button is dead (the regression this guards).
+const SHARED_ENGINE_SCRIPTS = new Set([
+  'game-system.js', 'game-system-score.js', 'game-system-save.js', 'game-shell.js',
+  'game-mute.js', 'game-kit.js', 'game-score.js', 'game-handoff.js', 'game-showcase.js',
+  'audio-effects.js', 'story-run.js', 'hidpi-canvas.js', 'engine-runtime.js', 'canvas-dpi.js',
+  'mascots.js', 'game-onboarding.js', 'jvds-funnel.js', 'analytics-loader.js', 'theme-init.js',
+  'nav.js', 'cookie-consent.js', 'compat-badge.js', 'tool-kit.js', 'ui-delegate.js'
+]);
 
 for (const file of files) {
   const full = path.join(GAME_DIR, file);
@@ -19,8 +29,8 @@ for (const file of files) {
   // rather than in the HTML, so follow local scripts before deciding a page is
   // still legacy.
   let code = html;
-  for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js)["']/gi)) {
-    const src = m[1];
+  for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js(?:[?#][^"']*)?)["']/gi)) {
+    const src = m[1].split(/[?#]/)[0];
     if (/^(https?:)?\/\//.test(src)) continue;
     const target = src.startsWith('/') ? path.join(ROOT, src) : path.resolve(GAME_DIR, src);
     try { code += '\n' + fs.readFileSync(target, 'utf8'); } catch (e) { /* missing script, ignore */ }
@@ -66,16 +76,21 @@ for (const { id, file } of registryEntries) {
   if (!fs.existsSync(full)) continue;
   a11yChecked++;
   const html = fs.readFileSync(full, 'utf8');
-  let code = html;
-  for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js)["']/gi)) {
-    const src = m[1];
+  // Build the game's own code only: shared engine scripts are excluded so a
+  // dead shared pause button cannot satisfy the pause check below.
+  let code = html, ownCode = html;
+  for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js(?:[?#][^"']*)?)["']/gi)) {
+    const src = m[1].split(/[?#]/)[0];
     if (/^(https?:)?\/\//.test(src)) continue;
     const target = src.startsWith('/') ? path.join(ROOT, src) : path.resolve(GAME_DIR, src);
-    try { code += '\n' + fs.readFileSync(target, 'utf8'); } catch (e) {}
+    let text;
+    try { text = fs.readFileSync(target, 'utf8'); } catch (e) { continue; }
+    code += '\n' + text;
+    if (!SHARED_ENGINE_SCRIPTS.has(src.split('/').pop().toLowerCase())) ownCode += '\n' + text;
   }
   check(/aria-live|role=["']status["']/i.test(code), file, 'missing a live status region (aria-live / role=status)');
   check(/<canvas[^>]*aria-label/i.test(html) || /aria-label=["'][^"']*play field/i.test(html), file, 'missing a labelled play field');
-  check(/pause|autoPause/i.test(code), file, 'missing a pause control');
+  check(/GameUI\.autoPause\s*\(|JVDSArcade\.register\s*\([\s\S]{0,500}?pause|togglePause|showPause|pauseGame|data-on=["']openPause|id=["'][^"']*pause|class=["'][^"']*pause/i.test(ownCode), file, 'missing a real pause control or autoPause call');
 }
 
 console.log(`Arcade game QA: ${files.length} pages scanned, ${registryFiles.length} registry targets checked, ${a11yChecked} published games checked for the a11y baseline`);
