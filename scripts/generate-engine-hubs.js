@@ -169,12 +169,14 @@ function say(voice, engine) {
 function renderHeroCta(engine) {
   const c = engine.heroCta;
   if (!c || !c.href) return '';
-  const second = c.secondary && c.secondary.href
-    ? '      <a class="hub-cta-secondary" href="' + esc(c.secondary.href) + '"' + (c.secondary.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(c.secondary.label) + '</a>\n'
+  const secondary = (item) => item && item.href
+    ? '      <a class="hub-cta-secondary" href="' + esc(item.href) + '"' + (item.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(item.label) + '</a>\n'
     : '';
+  const extra = Array.isArray(c.extra) ? c.extra.map(secondary).join('') : '';
   return '    <div class="hub-cta-row">\n'
     + '      <a class="hub-cta-primary" href="' + esc(c.href) + '">' + esc(c.label || 'Start') + ' &rarr;</a>\n'
-    + second
+    + secondary(c.secondary)
+    + extra
     + '    </div>\n'
     + (c.note ? '    <p class="hub-cta-note">' + esc(c.note) + '</p>\n' : '');
 }
@@ -274,11 +276,14 @@ function renderGodotLab(engine) {
 
 function renderLegacyNotice(engine) {
   if (!engine.legacy) return '';
+  const body = engine.legacyNote
+    ? engine.legacyNote
+    : '<strong>Legacy engine hub.</strong> We now focus on three engines: Scratch, Godot and browser JavaScript. '
+      + 'This ' + esc(engine.name) + ' hub stays online and every workshop still works, but we are not adding new lessons or fixes. '
+      + 'New learners should start with the <a href="engine-scratch.html">Scratch hub</a>, the '
+      + '<a href="engine-godot.html">Godot hub</a> or the <a href="engine-javascript.html">JavaScript hub</a>.';
   return '  <aside class="hub-legacy" role="note" aria-label="Legacy engine notice">\n'
-    + '    <p><strong>Legacy engine hub.</strong> We now focus on three engines: Scratch, Godot and browser JavaScript. '
-    + 'This ' + esc(engine.name) + ' hub stays online and every workshop still works, but we are not adding new lessons or fixes. '
-    + 'New learners should start with the <a href="engine-scratch.html">Scratch hub</a>, the '
-    + '<a href="engine-godot.html">Godot hub</a> or the <a href="engine-javascript.html">JavaScript hub</a>.</p>\n'
+    + '    <p>' + body + '</p>\n'
     + '  </aside>';
 }
 
@@ -327,11 +332,11 @@ function renderSetup(engine) {
       <h3>School computer: free browser IDE</h3>
       <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
       <ul class="hub-setup-ides">
-        <li><a href="https://www.jdoodle.com/online-java-compiler" target="_blank" rel="noopener noreferrer">JDoodle</a><span>no account needed</span></li>
-        <li><a href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz</a><span>no account needed</span></li>
-        <li><a href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB</a><span>runs without a login</span></li>
-        <li><a href="https://onecompiler.com/java" target="_blank" rel="noopener noreferrer">OneCompiler</a><span>share a link to your code</span></li>
-        <li><a href="https://replit.com/languages/java" target="_blank" rel="noopener noreferrer">Replit</a><span>free account to save</span></li>
+        <li class="is-start"><a href="https://www.jdoodle.com/online-java-compiler" target="_blank" rel="noopener noreferrer">JDoodle ↗</a><span class="hub-setup-start">Start here</span><span>no account needed</span></li>
+        <li><a href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz ↗</a><span>no account needed</span></li>
+        <li><a href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB ↗</a><span>runs without a login</span></li>
+        <li><a href="https://onecompiler.com/java" target="_blank" rel="noopener noreferrer">OneCompiler ↗</a><span>share a link to your code</span></li>
+        <li><a href="https://replit.com/languages/java" target="_blank" rel="noopener noreferrer">Replit ↗</a><span>free account to save</span></li>
       </ul>
     </article>
     <article class="hub-setup-card hub-setup-card--home">
@@ -340,6 +345,15 @@ function renderSetup(engine) {
       <p>Install the free Java Development Kit once, then run every workshop project on your own machine. Most versions already include a compiler.</p>
       <p class="hub-setup-links"><a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Adoptium Temurin</a> or <a href="https://learn.microsoft.com/en-us/java/openjdk/download" target="_blank" rel="noopener noreferrer">Microsoft OpenJDK</a></p>
     </article>
+  </div>
+  <div class="hub-setup-try">
+    <div class="hub-setup-try-head"><span>Try this first: it runs in any browser IDE</span><button type="button" class="hub-setup-copy" data-on="hubCopy" data-copy-target="#java-try-code">Copy</button></div>
+    <pre><code id="java-try-code">public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello from Java!");
+    }
+}</code></pre>
+    <p>Browser IDEs run the Java language. The full workshop games need the JDK set-up at home.</p>
   </div>
   <p class="hub-setup-note">Not sure which to pick? Start with the browser IDE. You can copy the same code into the JDK later. Playing a canvas needs no setup at all. Some school networks block one site, so the list gives you a few to try.</p>
 </section>
@@ -372,7 +386,7 @@ function renderSetup(engine) {
       <span class="hub-setup-icon" aria-hidden="true">💻</span>
       <h3>Home computer: install a compiler and SFML</h3>
       <p>The full games use SFML graphics, so install a free compiler and SFML once with a grown-up. The Pong workshop walks you through the setup step by step.</p>
-      <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a>, <a href="https://www.msys2.org/" target="_blank" rel="noopener noreferrer">install MSYS2</a> or <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
+      <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a>, install a free compiler such as <a href="https://www.msys2.org/" target="_blank" rel="noopener noreferrer">MinGW via MSYS2</a> or <a href="https://visualstudio.microsoft.com/visual-cpp-build-tools/" target="_blank" rel="noopener noreferrer">Visual Studio Build Tools</a>, then <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
     </article>
   </div>
   <div class="hub-setup-try">
@@ -383,7 +397,7 @@ int main() {
     std::cout &lt;&lt; "Hello from C++!\\n";
     return 0;
 }</code></pre>
-    <p>Browser compilers run the C++ language. The full SFML games (window, sprites, sound) need the local set-up at home.</p>
+    <p>Browser compilers run the C++ language. The full SFML games (window, sprites, sound) need the local set-up at home. If a step shows <code>SFML/Graphics.hpp: No such file or directory</code>, that code needs the home set-up; use the canvas on the workshop page to preview it.</p>
   </div>
   <p class="hub-setup-note">Not sure which to pick? Start with the browser compiler for the language basics. The full SFML games need the local set-up, but playing a canvas needs no setup at all. Some school networks block one site, so the list gives you a few to try.</p>
 </section>

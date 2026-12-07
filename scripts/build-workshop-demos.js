@@ -292,14 +292,15 @@ function renderDemo(kit) {
 }
 
 function decorate(html, id) {
-  const title = '<title>Finished build: ' + id + '</title>\n<meta name="robots" content="noindex">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n';
+  const responsiveCss = /^(js|cpp)-/.test(id) ? '<style>canvas{max-width:100vw;height:auto}</style>\n' : '';
+  const title = '<title>Finished build: ' + id + '</title>\n<meta name="robots" content="noindex">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + responsiveCss;
   let doc;
   if (/<head[^>]*>/i.test(html)) doc = html.replace(/<head[^>]*>/i, (m) => m + '\n' + title);
   else doc = '<!DOCTYPE html><html><head><meta charset="UTF-8">\n' + title + '</head><body>' + html + '</body></html>';
   // Give browser-native demos a small route back to the workshop. It is a fixed,
   // low-opacity link so it never takes layout space from the game.
   if (/^(js|cpp)-/.test(id) && /<\/body>/i.test(doc)) {
-    const back = '<a class="demo-back" href="/workshops/' + id + '.html" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font:700 .78rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.35" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.35">&larr; Workshop</a>';
+    const back = '<a class="demo-back" href="/workshops/' + id + '.html" aria-label="Back to the workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85" onfocus="this.style.opacity=1" onblur="this.style.opacity=.85">&larr; Workshop</a>';
     doc = doc.replace(/<\/body>/i, back + '\n</body>');
   }
   return doc;

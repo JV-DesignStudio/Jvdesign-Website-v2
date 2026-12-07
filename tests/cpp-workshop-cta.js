@@ -65,6 +65,7 @@ ok('engine-cpp: marks a start-here compiler', /class="is-start"/.test(setup) && 
 ok('engine-cpp: lists a few more browser compilers', /jdoodle\.com/.test(setup) && /onlinegdb\.com/.test(setup) && /onecompiler\.com|cpp\.sh|godbolt\.org/.test(setup) && (setup.match(/<li/g) || []).length >= 6);
 ok('engine-cpp: marks new-tab links', /Programiz ↗/.test(setup) && (setup.match(/↗/g) || []).length >= 6);
 ok('engine-cpp: has a starter snippet with copy', /id="cpp-try-code"/.test(setup) && /data-copy-target="#cpp-try-code"/.test(setup));
+ok('engine-cpp: explains the SFML error', /SFML\/Graphics\.hpp/.test(setup));
 ok('engine-cpp: offers the local toolchain at home', /Home computer: install a compiler and SFML/.test(setup) && /sfml-dev\.org/.test(setup) && /msys2\.org|cpp-pong-workshop\.html/.test(setup));
 ok('engine-cpp: says the canvases need no install', /nothing installed/i.test(setup) && /needs no setup at all/i.test(setup));
 ok('engine-cpp: setup copy has no em or en dashes', !/[\u2013\u2014]/.test(setup));
