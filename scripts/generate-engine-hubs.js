@@ -386,6 +386,29 @@ function renderSections(engine, byId, showInstallPill) {
   return blocks.filter(Boolean).join('\n\n');
 }
 
+function renderGetStarted(engine) {
+  const g = engine.getStarted;
+  if (!g || !Array.isArray(g.cards) || !g.cards.length) return '';
+  const cards = g.cards.map((c, i) =>
+    '      <li class="hub-path-card">\n' +
+    '        <span class="hub-path-num" aria-hidden="true">' + (i + 1) + '</span>\n' +
+    '        <div class="hub-path-body">\n' +
+    '          <div class="hub-path-top"><h3>' + esc(c.title) + '</h3>' + (c.time ? '<span class="hub-path-time">' + esc(c.time) + '</span>' : '') + '</div>\n' +
+    '          <p>' + (c.html || esc(c.text || '')) + '</p>\n' +
+    '          <a class="hub-path-cta" href="' + esc(c.href) + '">' + esc(c.label) + ' &rarr;</a>\n' +
+    '        </div>\n' +
+    '      </li>').join('\n');
+  return '  <section class="hub-path" id="' + esc(g.id || 'get-started') + '" aria-labelledby="s-start-paths">\n' +
+    '    <div class="hub-path-head">\n' +
+    '      <p class="hub-path-kicker">' + esc(g.kicker || 'Get started') + '</p>\n' +
+    '      <h2 id="s-start-paths">' + esc(g.title || 'Two ways to build') + '</h2>\n' +
+    '      <p class="hub-path-sub">' + esc(g.blurb || '') + '</p>\n' +
+    '    </div>\n' +
+    '    <ol class="hub-path-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">\n' + cards + '\n    </ol>\n' +
+    (g.note ? '    <p class="hub-path-note">' + g.note + '</p>\n' : '') +
+    '  </section>';
+}
+
 function renderPage(engine, byId) {
   const id = engine.id;
   const godotLab = renderGodotLab(engine);
@@ -395,6 +418,7 @@ function renderPage(engine, byId) {
     .map((s) => ({ ...s, workshops: s.workshops.filter((wid) => byId.has(wid)) }))
     .filter((s) => s.workshops.length);
   const spotlight = renderSpotlight(engine);
+  const getStarted = renderGetStarted(engine);
   const heroTitle = engine.heroTitle || ('Learn <em>' + esc(engine.name) + '</em>, one game at a time');
   const heroSub = engine.heroSub || engine.tagline;
   const heroCta = renderHeroCta(engine);
@@ -672,12 +696,12 @@ ${marker('nav-content', readPartial('nav-content'))}
       <span class="hub-fact">${esc(band)}</span>
       <span class="hub-fact">${esc(engine.access || 'Free, no account')}</span>
 ${extraFactsHtml ? extraFactsHtml + '\n' : ''}      <span class="hub-fact">${total} workshops</span>
-      ${hasApp ? '' : '<span class="hub-fact">Nothing to install</span>'}
+      ${Array.isArray(engine.heroFacts) ? engine.heroFacts.map((f) => '<span class="hub-fact">' + esc(f) + '</span>').join('\n      ') : (hasApp ? '' : '<span class="hub-fact">Nothing to install</span>')}
     </div>
 ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote) + '</p>' : ''}
   </section>
 
-${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}
+${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${getStarted ? '\n\n' + getStarted : ''}
 ${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
