@@ -63,12 +63,14 @@ function check(name, ok, detail) {
     badgeCounts: [...document.querySelectorAll('.engine-section')].every(s => {
       const n = s.querySelectorAll('.error-card').length;
       return s.querySelector('.engine-badge').textContent.trim() === (n + ' Error' + (n === 1 ? '' : 's'));
-    })
+    }),
+    perEngine: [...document.querySelectorAll('.engine-section')].map(s => s.querySelectorAll('.error-card').length)
   }));
-  check('26 error cards render', struct.cards === 26, String(struct.cards));
+  check('at least 10 fixes per engine', struct.perEngine.every(n => n >= 10), JSON.stringify(struct.perEngine));
+  check('expanded guide renders many cards', struct.cards >= 60, String(struct.cards));
   check('6 engine tabs', struct.tabs === 6, String(struct.tabs));
   check('exactly one engine visible on load', struct.visibleSections === 1, String(struct.visibleSections));
-  check('every card has a Copy fix button', struct.copyButtons === 26, String(struct.copyButtons));
+  check('every card has a Copy fix button', struct.copyButtons === struct.cards, String(struct.copyButtons));
   check('Ember tour target (#searchInput) exists', struct.tourTarget);
   check('tabs carry role=tab + aria-selected', struct.tabsRole);
   check('search count is aria-live', struct.liveCount);
@@ -96,7 +98,7 @@ function check(name, ok, detail) {
     noResultsHidden: document.getElementById('noResults').hidden
   }));
   check('search shows all engines', search.sections === 6, String(search.sections));
-  check('search keeps only matching cards', search.cards > 0 && search.cards < 26, String(search.cards));
+  check('search keeps only matching cards', search.cards > 0 && search.cards < struct.cards, String(search.cards));
   check('search count reports matches', /error(s)? found/.test(search.count), search.count);
   check('no-results hidden while there are matches', search.noResultsHidden === true, String(search.noResultsHidden));
 
@@ -226,6 +228,48 @@ function check(name, ok, detail) {
   check('symptom grid offers at least six no-console symptoms', touch.count >= 6, String(touch.count));
   check('symptom cards meet the 44px touch target', touch.minWidth >= 44 && touch.minHeight >= 44, touch.minWidth + 'x' + touch.minHeight);
   check('symptom cards keep an 8px gap', touch.gap === '8px', touch.gap);
+
+  /* ── find-it fallback ── */
+  const fallback = await page.evaluate(() => ({
+    section: !!document.querySelector('.eg-fallback'),
+    chips: document.querySelectorAll('.eg-engine-chip').length,
+    noResultsHelp: !!document.querySelector('#noResults .no-results-help')
+  }));
+  check('find-it fallback section is present', fallback.section && fallback.chips >= 6, JSON.stringify(fallback));
+  check('no-results state offers fallback help', fallback.noResultsHelp);
+
+  const tokenHit = await page.evaluate(async () => {
+    const matches = await window.ErrorGuide.search('my sprite is stuck in a wall');
+    return matches.map(m => m.id);
+  });
+  check('token fallback finds fixes from plain words', tokenHit.length > 0, tokenHit.length + ' matches');
+
+  await page.evaluate(() => document.querySelector('.eg-engine-chip[data-engine="godot"]').click());
+  await new Promise(r => setTimeout(r, 120));
+  vis = await page.evaluate(() => [...document.querySelectorAll('.engine-section.visible')].map(s => s.id));
+  check('fallback engine chip opens that engine', vis.length === 1 && vis[0] === 'engine-godot', JSON.stringify(vis));
+
+  /* ── deep links ── */
+  await page.goto(`${origin}/tools/error-guide.html?error=javascript-syntaxerror-unexpected-token`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.ErrorGuide, { timeout: 5000 });
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#egDiagnosis');
+    return panel && !panel.hidden;
+  }, { timeout: 5000 });
+  const deep = await page.evaluate(() => document.querySelector('#egKidTitle').textContent);
+  check('deep link opens the matching fix', /Unexpected Token/i.test(deep), deep);
+
+  await page.goto(`${origin}/tools/error-guide.html?q=NullReferenceException`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.ErrorGuide, { timeout: 5000 });
+  await page.waitForFunction(() => /found/.test(document.querySelector('#searchCount').textContent), { timeout: 5000 });
+  const deepSearch = await page.evaluate(() => ({
+    value: document.querySelector('#searchInput').value,
+    cards: document.querySelectorAll('.error-card:not(.hidden)').length
+  }));
+  check('?q= deep link pre-fills the search', deepSearch.value === 'NullReferenceException' && deepSearch.cards > 0, JSON.stringify(deepSearch));
+
+  await page.goto(`${origin}/tools/error-guide.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.error-card');
 
   /* ── mobile fit ── */
   await page.setViewport({ width: 390, height: 844, isMobile: true });

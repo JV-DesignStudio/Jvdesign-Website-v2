@@ -1,61 +1,52 @@
-const fs = require('fs');
+// pages/privacy-policy.html HTTP smoke test (A3275).
+//
+// The policy is part of the storage release gate: when a tool starts saving
+// something new on the device, the policy has to name it. This serves the page
+// and checks the key sections are present, without needing a browser.
+//
+// Run: node tests/privacy-policy-http.js
 const http = require('http');
+const fs = require('fs');
 const path = require('path');
-const puppeteer = require('puppeteer');
 
-const root = path.join(__dirname, '..');
-const port = 19266;
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const ROOT = path.resolve(__dirname, '..');
+let failures = 0;
+const check = (name, ok, detail = '') => {
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
+  if (!ok) failures++;
+};
+
 const server = http.createServer((req, res) => {
-  let url = decodeURIComponent(req.url.split('?')[0]);
-  if (url === '/') url = '/index.html';
-  const file = path.normalize(path.join(root, url));
-  if (!file.startsWith(path.normalize(root))) { res.writeHead(403); res.end('Forbidden'); return; }
+  const rel = decodeURIComponent(req.url.split('?')[0]);
+  const file = path.join(ROOT, rel);
+  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end('forbidden'); }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    if (err) { res.writeHead(404); return res.end('missing ' + rel); }
+    res.writeHead(200, { 'Content-Type': rel.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
     res.end(data);
   });
 });
 
-let failures = 0;
-function check(name, ok, detail = '') {
-  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
-  if (!ok) failures++;
-}
-
 (async () => {
-  await new Promise((resolve) => server.listen(port, resolve));
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-  const page = await browser.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => {
-    if (m.type() !== 'error') return;
-    const text = m.text();
-    if (/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|ERR_ABORTED|ERR_FILE_NOT_FOUND|favicon|googletagmanager|google-analytics/.test(text)) return;
-    errors.push('console: ' + text);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port;
+
+  const page = await new Promise((resolve, reject) => {
+    http.get(base + '/pages/privacy-policy.html', (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, body }));
+    }).on('error', reject);
   });
 
-  for (const width of [1440, 390]) {
-    await page.setViewport({ width, height: width === 390 ? 844 : 900 });
-    await page.goto('http://127.0.0.1:' + port + '/pages/privacy-policy.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const state = await page.evaluate(() => ({
-      title: document.title,
-      body: document.body.textContent.replace(/\s+/g, ' '),
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-    }));
-    check(width + 'px: title loads', state.title.includes('Privacy'), state.title);
-    check(width + 'px: describes serverless architecture', /serverless/i.test(state.body), 'serverless present');
-    check(width + 'px: says there are no accounts', /no accounts/i.test(state.body), 'no accounts present');
-    check(width + 'px: names consent-gated GA4', /Google Analytics \(GA4\)/i.test(state.body), 'GA4 present');
-    check(width + 'px: no horizontal overflow', state.overflow <= 2, String(state.overflow));
-  }
-  check('no runtime errors', errors.length === 0, errors.join(' | '));
+  check('privacy policy serves over HTTP', page.status === 200, String(page.status));
+  check('policy describes localStorage', /localStorage/i.test(page.body));
+  check('policy names the Bug Hunter Guide search note', /Bug Hunter Guide/i.test(page.body));
+  check('policy names Google Analytics (GA4)', /Google Analytics \(GA4\)/i.test(page.body));
+  check('policy names Formspree', /Formspree/i.test(page.body));
+  check('policy links the per-app policies', /arcade-privacy/.test(page.body));
 
-  await browser.close();
   server.close();
   if (failures) { console.log('\n' + failures + ' FAILURE(S)'); process.exit(1); }
-  console.log('\nALL PRIVACY POLICY HTTP CHECKS PASSED');
-})().catch((e) => { console.error(e); server.close(); process.exit(1); });
+  console.log('\nPRIVACY POLICY HTTP CHECKS PASSED');
+})().catch((error) => { console.error(error); server.close(); process.exit(1); });

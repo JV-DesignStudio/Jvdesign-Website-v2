@@ -164,6 +164,247 @@ const meta = {
     ip: 'Lumo',
     plain: 'The image path is wrong, or the drawing happens before the image has loaded.',
     symptoms: ['visual-blank']
+  },
+  'sound-block-silent': {
+    raw: /(scratch).*(sound|no sound|not playing)|sound.*(not playing|silent|no sound)/i,
+    ip: 'Echo',
+    plain: 'The sound is not on that sprite, the block has the wrong name, or the volume is down.',
+    symptoms: ['visual-silent']
+  },
+  'sprite-hidden-or-off-stage': {
+    raw: /sprite.*(disappear|hidden|off.?stage|not visible)|nothing.*(shows|visible)/i,
+    ip: 'Echo',
+    plain: 'The sprite is hidden, behind another sprite, or has moved past the edge of the stage.',
+    symptoms: ['visual-blank', 'visual-wrong']
+  },
+  'key-press-not-working': {
+    raw: /(key|space|arrow).*(not working|nothing happens|won'?t)/i,
+    ip: 'Echo',
+    plain: 'The key name is different, or the check runs once instead of inside a forever loop.',
+    symptoms: ['logic-not-responding']
+  },
+  'broadcast-not-received': {
+    raw: /broadcast.*(not|never|nothing)|message.*not received/i,
+    ip: 'Echo',
+    plain: 'The message name does not match, or the receiving script has no when I receive block.',
+    symptoms: ['logic-not-responding']
+  },
+  'sprite-moves-the-wrong-way': {
+    raw: /(glide|move|turn).*(wrong|sideways|upside|rotate)|rotation style/i,
+    ip: 'Echo',
+    plain: 'The rotation style or direction is set so the sprite does not face the way it moves.',
+    symptoms: ['visual-wrong']
+  },
+  'wait-or-timer-not-working': {
+    raw: /(wait|timer|delay).*(not working|too fast|instant)|timer.*never/i,
+    ip: 'Echo',
+    plain: 'The wait is measured in seconds, and a fast forever loop with no wait seems to ignore it.',
+    symptoms: ['logic-not-responding']
+  },
+  'attempt-to-index-nil': {
+    raw: /attempt to index (a )?nil|index nil with/i,
+    ip: 'Echo',
+    plain: 'You are using a value that is nil, which means it has not loaded or was never set.',
+    symptoms: ['logic-not-responding']
+  },
+  'unknown-global': {
+    raw: /unknown global/i,
+    ip: 'Echo',
+    plain: 'The name is not defined in this script, and it is not a real Roblox service or function.',
+    symptoms: ['logic-not-responding']
+  },
+  'infinite-yield-possible': {
+    raw: /infinite yield possible/i,
+    ip: 'Echo',
+    plain: 'The code is waiting on something that will never happen, like an object that does not exist.',
+    symptoms: ['logic-not-responding']
+  },
+  'touched-event-not-firing': {
+    raw: /touched.*(not|never)|can.?touch.*not/i,
+    ip: 'Echo',
+    plain: 'Touched only fires when physics parts meet, and CanTouch and a moving part are needed.',
+    symptoms: ['physics-stuck']
+  },
+  'gui-not-showing': {
+    raw: /(gui|screengui|frame).*(not showing|invisible|blank)/i,
+    ip: 'Echo',
+    plain: 'The GUI is not in StarterGui, its Visible property is off, or another element covers it.',
+    symptoms: ['visual-blank']
+  },
+  'character-not-spawning': {
+    raw: /(character|player).*(not spawning|not appearing|fall)|humanoid.*(nil|dead)/i,
+    ip: 'Echo',
+    plain: 'The character has no Humanoid or no spawn, so Roblox cannot place it in the world.',
+    symptoms: ['logic-not-responding', 'physics-fall']
+  },
+  'module-require-failed': {
+    raw: /require.*(failed|error|not a valid)|module.*(not found|error)/i,
+    ip: 'Echo',
+    plain: 'The module path is wrong, or the module returns something that is not a table.',
+    symptoms: ['logic-not-responding']
+  },
+  'null-instance-on-function-call': {
+    raw: /attempt to call (function )?on a null instance|null instance/i,
+    ip: 'Lumo',
+    plain: 'A variable points at a node that was freed or never loaded, so calling a function on it fails.',
+    symptoms: ['logic-not-responding'],
+    snippet: 'gd-spawn'
+  },
+  'identifier-not-declared': {
+    raw: /identifier .* not declared|not declared in the current scope/i,
+    ip: 'Lumo',
+    plain: 'The name is misspelled or declared in a different function, so GDScript cannot see it.',
+    symptoms: ['logic-not-responding']
+  },
+  'parser-error': {
+    raw: /parser error|expected .* after/i,
+    ip: 'Lumo',
+    plain: 'A line is missing something, like a colon, a bracket or a matching quote.',
+    symptoms: ['logic-not-responding']
+  },
+  'input-action-missing': {
+    raw: /(input.?map|action).*(not found|does not exist|missing)|input action/i,
+    ip: 'Lumo',
+    plain: 'The action name does not match the Input Map, so Godot never reports the key press.',
+    symptoms: ['logic-not-responding']
+  },
+  'animation-not-playing': {
+    raw: /(animation|anim).*(not playing|won'?t play|stuck)/i,
+    ip: 'Lumo',
+    plain: 'The AnimationPlayer is not playing, the name is wrong, or the node is not ready yet.',
+    symptoms: ['visual-blank']
+  },
+  'character-not-moving': {
+    raw: /(character|player).*(not moving|won'?t move|stuck)/i,
+    ip: 'Lumo',
+    plain: 'move_and_slide needs a velocity, and the input must be read every physics frame.',
+    symptoms: ['logic-not-responding']
+  },
+  'missing-script-or-component': {
+    raw: /(missing|referenced) script|monobehaviour.*could not be loaded|script.*missing/i,
+    ip: 'Lumo',
+    plain: 'Unity cannot find the script on a GameObject, often after a rename, delete or failed import.',
+    symptoms: ['logic-not-responding']
+  },
+  'index-out-of-range': {
+    raw: /indexoutofrangeexception|index was outside the bounds/i,
+    ip: 'Lumo',
+    plain: 'Your loop or array access asks for an item that is past the end of the list.',
+    symptoms: ['logic-not-responding']
+  },
+  'input-not-responding': {
+    raw: /input.*(not responding|not working|getaxis|getkey)/i,
+    ip: 'Lumo',
+    plain: 'The input axis name does not match the Input Manager, or the code reads it in the wrong place.',
+    symptoms: ['logic-not-responding']
+  },
+  'animator-not-playing': {
+    raw: /(animator|animation).*(not playing|won'?t play|stuck)/i,
+    ip: 'Lumo',
+    plain: 'The Animator has no default state, or the parameter name does not match.',
+    symptoms: ['visual-blank']
+  },
+  'collision-not-detected': {
+    raw: /(collision|ontrigger|oncollision).*(not|never)/i,
+    ip: 'Lumo',
+    plain: 'One object needs a Rigidbody, both need colliders, and the layers must be allowed to touch.',
+    symptoms: ['physics-stuck', 'physics-fall']
+  },
+  'coroutine-not-starting': {
+    raw: /coroutine.*(not|never)|startcoroutine/i,
+    ip: 'Lumo',
+    plain: 'A coroutine must be started with StartCoroutine and must yield, or it does nothing.',
+    symptoms: ['logic-not-responding']
+  },
+  'indentation-error': {
+    raw: /indentationerror|unexpected indent|expected an indented block/i,
+    ip: 'Lumo',
+    plain: 'Python uses spaces to show blocks, and one line has the wrong number of spaces.',
+    symptoms: ['logic-not-responding']
+  },
+  'invalid-syntax': {
+    raw: /syntaxerror.*(invalid syntax|expected)|invalid syntax/i,
+    ip: 'Lumo',
+    plain: 'A line is missing a colon, bracket or comma, so Python cannot read it.',
+    symptoms: ['logic-not-responding']
+  },
+  'name-not-defined': {
+    raw: /nameerror.*(is not defined|name .* not defined)/i,
+    ip: 'Lumo',
+    plain: 'The name is misspelled or used before it is assigned.',
+    symptoms: ['logic-not-responding']
+  },
+  'list-index-out-of-range': {
+    raw: /indexerror|list index out of range/i,
+    ip: 'Lumo',
+    plain: 'You asked for an item past the end of the list, or the list was empty.',
+    symptoms: ['logic-not-responding']
+  },
+  'type-error-in-function-call': {
+    raw: /typeerror.*(positional|unsupported operand|not callable|takes)/i,
+    ip: 'Lumo',
+    plain: 'A function got the wrong number or the wrong type of values.',
+    symptoms: ['logic-not-responding']
+  },
+  'module-has-no-attribute': {
+    raw: /attributeerror.*(has no attribute|module)/i,
+    ip: 'Lumo',
+    plain: 'The module or object does not have that name, often a typo or the wrong import.',
+    symptoms: ['logic-not-responding']
+  },
+  'video-system-not-initialized': {
+    raw: /video system not initialized|pygame\.error/i,
+    ip: 'Lumo',
+    plain: 'Pygame was used before pygame.init() ran, or the display was not created.',
+    symptoms: ['visual-blank']
+  },
+  'file-not-found': {
+    raw: /filenotfounderror|no such file or directory/i,
+    ip: 'Lumo',
+    plain: 'The file path is wrong, or the file is not next to your script.',
+    symptoms: ['visual-blank']
+  },
+  'syntaxerror-unexpected-token': {
+    raw: /syntaxerror.*(unexpected token|unexpected end)|unexpected token/i,
+    ip: 'Lumo',
+    plain: 'A bracket, quote or comma is missing, so the browser stops reading the file.',
+    symptoms: ['logic-not-responding']
+  },
+  'typeerror-x-is-not-a-function': {
+    raw: /typeerror.*is not a function/i,
+    ip: 'Lumo',
+    plain: 'The name exists but it is not a function, or the file that defines it did not load.',
+    symptoms: ['logic-not-responding']
+  },
+  'cannot-set-properties-of-null': {
+    raw: /cannot set propert(?:y|ies) of null|null.*(getelementbyid|queryselector)/i,
+    ip: 'Lumo',
+    plain: 'The element was not found, so JavaScript has nothing to set the value on.',
+    symptoms: ['logic-not-responding']
+  },
+  'cannot-access-before-initialization': {
+    raw: /cannot access .* before initialization|referenceerror.*before initialization/i,
+    ip: 'Lumo',
+    plain: 'You used a let or const variable before its declaration line ran.',
+    symptoms: ['logic-not-responding']
+  },
+  'maximum-call-stack-size-exceeded': {
+    raw: /maximum call stack size exceeded|stack overflow/i,
+    ip: 'Lumo',
+    plain: 'A function keeps calling itself with no way to stop.',
+    symptoms: ['logic-not-responding']
+  },
+  'promise-rejection-not-handled': {
+    raw: /uncaught \(in promise\)|promise.*(rejection|rejected)|unhandled/i,
+    ip: 'Lumo',
+    plain: 'An async task failed and nothing caught the error, so it only shows in the console.',
+    symptoms: ['logic-not-responding']
+  },
+  'module-script-failed-to-load': {
+    raw: /failed to load module script|module script.*(mime|cors)|type=.?module/i,
+    ip: 'Lumo',
+    plain: 'The module did not load: the path is wrong, the server sent the wrong type, or CORS blocked it.',
+    symptoms: ['visual-blank']
   }
 };
 

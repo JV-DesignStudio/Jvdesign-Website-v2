@@ -212,6 +212,7 @@
 
   function showEngine(engine) {
     closeDiagnosis();
+    if (missTimer) { clearTimeout(missTimer); missTimer = null; }
     setActiveTab(engine);
     sections.forEach(function (section) {
       section.style.display = '';
@@ -262,7 +263,7 @@
         var match = new RegExp(card.raw_signature, 'i').exec(query);
         if (match) {
           groups = match.slice(1).filter(function (group) { return group != null && group !== ''; });
-          return { hit: true, groups: groups };
+          return { hit: true, groups: groups, weak: false };
         }
       } catch (error) {}
     }
@@ -272,17 +273,40 @@
       card.keywords,
       (card.checklist_fixes || []).join(' ')
     ].join(' ').toLowerCase();
-    if (haystack.indexOf(String(query).toLowerCase()) !== -1) return { hit: true, groups: groups };
-    return { hit: false, groups: groups };
+    if (haystack.indexOf(String(query).toLowerCase()) !== -1) return { hit: true, groups: groups, weak: false };
+    var words = searchTokens(query);
+    for (var i = 0; i < words.length; i++) {
+      if (haystack.indexOf(words[i]) !== -1) return { hit: true, groups: groups, weak: true };
+    }
+    return { hit: false, groups: groups, weak: false };
+  }
+
+  var STOP_WORDS = {
+    and: 1, are: 1, but: 1, can: 1, error: 1, exception: 1, for: 1, from: 1,
+    has: 1, have: 1, into: 1, line: 1, not: 1, that: 1, the: 1, this: 1,
+    was: 1, were: 1, will: 1, with: 1, your: 1
+  };
+
+  function searchTokens(query) {
+    return String(query == null ? '' : query)
+      .toLowerCase()
+      .split(/[^a-z0-9_]+/)
+      .filter(function (word) {
+        return word.length >= 4 && word.length <= 40 && !STOP_WORDS[word];
+      });
   }
 
   function localSearch(query, cards) {
-    var results = [];
+    var strong = [];
+    var weak = [];
     cards.forEach(function (card) {
       var matched = matchCard(card, query);
-      if (matched.hit) results.push({ id: card.id, groups: matched.groups });
+      if (!matched.hit) return;
+      var entry = { id: card.id, groups: matched.groups };
+      if (matched.weak) weak.push(entry);
+      else strong.push(entry);
     });
-    return results;
+    return strong.length ? strong : weak;
   }
 
   function workerSearch(query, cards) {
@@ -359,7 +383,37 @@
         if (noResultsTerm) noResultsTerm.textContent = rawQuery.trim();
         noResults.hidden = found !== 0;
       }
+      scheduleMiss(query, found === 0);
     });
+  }
+
+  var missTimer = null;
+  function logMiss(query) {
+    if (!query || query.length < 4) return;
+    var all = [];
+    try {
+      all = JSON.parse(localStorage.getItem('jvds_stuck_reports') || '[]');
+      if (!Array.isArray(all)) all = [];
+    } catch (error) { all = []; }
+    var key = query.toLowerCase();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] && all[i].source === 'error-guide' && String(all[i].note || '').toLowerCase() === key) return;
+    }
+    all.push({
+      workshop: 'Bug Hunter Guide',
+      step: 'search',
+      title: 'Error not found',
+      note: query.slice(0, 120),
+      source: 'error-guide',
+      at: new Date().toISOString()
+    });
+    try { localStorage.setItem('jvds_stuck_reports', JSON.stringify(all.slice(-100))); } catch (error) {}
+  }
+
+  function scheduleMiss(query, isMiss) {
+    if (missTimer) { clearTimeout(missTimer); missTimer = null; }
+    if (!isMiss) return;
+    missTimer = setTimeout(function () { logMiss(query); }, 1500);
   }
 
   function showSymptom(symptom) {
@@ -433,6 +487,11 @@
       }
       if (diagnosis) diagnosis.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (diagnosis) diagnosis.focus({ preventScroll: true });
+      try {
+        if (window.history && history.replaceState) {
+          history.replaceState(null, '', location.pathname + '?error=' + encodeURIComponent(card.id));
+        }
+      } catch (error) {}
     });
   }
 
@@ -523,6 +582,9 @@
     document.body.classList.remove('eg-diagnosis-open');
     currentCard = null;
     currentGroups = [];
+    try {
+      if (window.history && history.replaceState) history.replaceState(null, '', location.pathname);
+    } catch (error) {}
   }
 
   function flashCopied(el) {
@@ -640,6 +702,23 @@
     });
   }
 
+  document.querySelectorAll('.eg-engine-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var engine = chip.getAttribute('data-engine');
+      if (!engine) return;
+      showEngine(engine);
+      var tabsEl = document.getElementById('engineTabs');
+      if (tabsEl) tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  var fallbackSymptom = document.getElementById('fallbackSymptom');
+  if (fallbackSymptom) fallbackSymptom.addEventListener('click', function () {
+    if (symptomGrid) symptomGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var first = symptomGrid ? symptomGrid.querySelector('.symptom-card') : null;
+    if (first) first.focus();
+  });
+
   sections.forEach(function (section) {
     var badge = section.querySelector('.engine-badge');
     if (!badge) return;
@@ -681,11 +760,74 @@
     sanitize: sanitize,
     search: function (query) { return searchCards(sanitize(query)); },
     openDiagnosis: openDiagnosis,
+    open: function (ref) {
+      return loadAll().then(function () {
+        var card = cardForRef(ref);
+        if (!card) return false;
+        showEngine(card.engine);
+        openDiagnosis(card.id, []);
+        return true;
+      });
+    },
     close: closeDiagnosis,
     get workerUsed() { return workerReady; },
     get data() { return data; }
   };
 
+  function entryRef() {
+    var id = '';
+    try {
+      var params = new URLSearchParams(location.search);
+      id = params.get('error') || '';
+    } catch (error) {}
+    if (!id && location.hash) {
+      var hash = location.hash.replace(/^#/, '');
+      id = hash.indexOf('error=') === 0 ? decodeURIComponent(hash.slice(6)) : decodeURIComponent(hash);
+    }
+    return id;
+  }
+
+  function slugRef(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function cardForRef(ref) {
+    if (!ref) return null;
+    var byId = cardById(ref);
+    if (byId) return byId;
+    var slug = slugRef(ref);
+    var found = null;
+    allCards().forEach(function (card) {
+      if (found) return;
+      if (card.id.slice(-(slug.length + 1)) === '-' + slug) found = card;
+    });
+    return found;
+  }
+
+  function applyEntryLink() {
+    var query = '';
+    try {
+      var params = new URLSearchParams(location.search);
+      query = params.get('q') || '';
+    } catch (error) {}
+    var ref = entryRef();
+    if (ref) {
+      loadAll().then(function () {
+        var card = cardForRef(ref);
+        if (!card) return;
+        showEngine(card.engine);
+        openDiagnosis(card.id, []);
+      });
+      return;
+    }
+    if (query && searchInput) {
+      searchInput.value = query;
+      syncClear();
+      runSearch(query);
+    }
+  }
+
   document.querySelectorAll('.error-card').forEach(decorateCard);
   loadEngine('scratch');
+  applyEntryLink();
 })();

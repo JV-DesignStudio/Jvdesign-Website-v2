@@ -82,5 +82,153 @@
     "symptoms": [
       "logic-score"
     ]
+  },
+  {
+    "id": "roblox-attempt-to-index-nil",
+    "engine": "roblox",
+    "raw_signature": "attempt to index (a )?nil|index nil with",
+    "kid_title": "Attempt to Index Nil",
+    "ip_character": "Echo",
+    "plain_translation": "You are using a value that is nil, which means it has not loaded or was never set.",
+    "checklist_fixes": [
+      "Print the object just before the error, the thing you are reading may be nil.",
+      "Use WaitForChild(\"Name\") when the object is created after the script runs.",
+      "Check the object is on the server if the script runs on the server.",
+      "Add if object then before using it, so the code only runs when it exists."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "The Output window says <code>attempt to index nil with 'Name'</code>. The script tried to read something that does not exist yet.",
+    "prevention_html": "Use WaitForChild for anything a player or another script creates, and check for nil before reading properties.",
+    "keywords": "attempt to index nil with nil value waitforchild loading missing object",
+    "symptoms": [
+      "logic-not-responding"
+    ]
+  },
+  {
+    "id": "roblox-unknown-global",
+    "engine": "roblox",
+    "raw_signature": "unknown global",
+    "kid_title": "Unknown Global",
+    "ip_character": "Echo",
+    "plain_translation": "The name is not defined in this script, and it is not a real Roblox service or function.",
+    "checklist_fixes": [
+      "Check the spelling, Lua is case-sensitive.",
+      "Make sure the variable is created with local or assigned before you use it.",
+      "Use real service names like game:GetService(\"Players\") , not a made-up name.",
+      "Check you are not using a name from another script without requiring that module."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "The Output window says <code>Unknown global 'xyz'</code>. Roblox cannot find that name.",
+    "prevention_html": "Declare local variables at the top of the script and use the exact service names Roblox provides.",
+    "keywords": "unknown global not defined variable spelling lua name",
+    "symptoms": [
+      "logic-not-responding"
+    ]
+  },
+  {
+    "id": "roblox-infinite-yield-possible",
+    "engine": "roblox",
+    "raw_signature": "infinite yield possible",
+    "kid_title": "Infinite Yield Possible",
+    "ip_character": "Echo",
+    "plain_translation": "The code is waiting on something that will never happen, like an object that does not exist.",
+    "checklist_fixes": [
+      "WaitForChild is waiting for an object that is never created, so check the name and its parent.",
+      "Make sure the object is created before the client asks for it.",
+      "Check the object is not inside a folder with a different name.",
+      "Use WaitForChild(\"Name\", 5) to stop waiting after 5 seconds and print a message."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "The Output window warns <code>Infinite yield possible on ...</code> and the script seems to stop.",
+    "prevention_html": "Create the object in the same script before waiting for it, or put shared objects in ReplicatedStorage.",
+    "keywords": "infinite yield possible waitforchild never created object missing",
+    "symptoms": [
+      "logic-not-responding"
+    ]
+  },
+  {
+    "id": "roblox-touched-event-not-firing",
+    "engine": "roblox",
+    "raw_signature": "touched.*(not|never)|can.?touch.*not",
+    "kid_title": "Touched Event Not Firing",
+    "ip_character": "Echo",
+    "plain_translation": "Touched only fires when physics parts meet, and CanTouch and a moving part are needed.",
+    "checklist_fixes": [
+      "Turn on CanTouch on the part in Properties.",
+      "Touched needs a moving physics part, so the player or object being Anchored will stop it.",
+      "Connect it with part.Touched:Connect(function(hit) ... end) .",
+      "Filter the hit, check hit.Parent:FindFirstChild(\"Humanoid\") to ignore the wrong parts."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "You connect a Touched event, but the function never runs when the part is hit.",
+    "prevention_html": "Test Touched with a <code>print(hit.Name)</code> first, so you can see what actually touches the part.",
+    "keywords": "touched event not firing cantouch cancolllide collision part",
+    "symptoms": [
+      "physics-stuck"
+    ]
+  },
+  {
+    "id": "roblox-gui-not-showing",
+    "engine": "roblox",
+    "raw_signature": "(gui|screengui|frame).*(not showing|invisible|blank)",
+    "kid_title": "GUI Not Showing",
+    "ip_character": "Echo",
+    "plain_translation": "The GUI is not in StarterGui, its Visible property is off, or another element covers it.",
+    "checklist_fixes": [
+      "Put the ScreenGui inside StarterGui so it is copied to each player.",
+      "Check the ScreenGui and its frames have Visible turned on.",
+      "Set the frame size and position so it is on screen, not off the edge.",
+      "Check the ZIndex if another element is covering it."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "You add a ScreenGui but nothing appears on screen.",
+    "prevention_html": "Build the GUI inside StarterGui in Studio and test with the Play button before scripting it.",
+    "keywords": "gui not showing screengui invisible startergui visible frame",
+    "symptoms": [
+      "visual-blank"
+    ]
+  },
+  {
+    "id": "roblox-character-not-spawning",
+    "engine": "roblox",
+    "raw_signature": "(character|player).*(not spawning|not appearing|fall)|humanoid.*(nil|dead)",
+    "kid_title": "Character Not Spawning",
+    "ip_character": "Echo",
+    "plain_translation": "The character has no Humanoid or no spawn, so Roblox cannot place it in the world.",
+    "checklist_fixes": [
+      "Make sure the spawn location is above the baseplate and not inside a wall.",
+      "Check the character model still has a Humanoid, a Head and a HumanoidRootPart.",
+      "If you move the player, use model:PivotTo() instead of setting position directly.",
+      "Check the R6 or R15 rig settings if the body looks broken."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "The player spawns in the wrong place, falls forever, or has no Humanoid.",
+    "prevention_html": "Keep the default character rig, and move the player with the character API rather than editing body parts.",
+    "keywords": "character not spawning player falls forever humanoid missing spawn location",
+    "symptoms": [
+      "logic-not-responding",
+      "physics-fall"
+    ]
+  },
+  {
+    "id": "roblox-module-require-failed",
+    "engine": "roblox",
+    "raw_signature": "require.*(failed|error|not a valid)|module.*(not found|error)",
+    "kid_title": "Module Require Failed",
+    "ip_character": "Echo",
+    "plain_translation": "The module path is wrong, or the module returns something that is not a table.",
+    "checklist_fixes": [
+      "Check the path to the ModuleScript, it must point at the object itself, not a string.",
+      "Make sure the ModuleScript returns a table at the end.",
+      "Check the module is not trying to use client-only services on the server.",
+      "Print inside the module to see if it runs at all."
+    ],
+    "snippet_handoff_id": null,
+    "problem_html": "require() throws an error and the ModuleScript does not load.",
+    "prevention_html": "Give each ModuleScript a clear name and return a table, then test it with a single require call.",
+    "keywords": "module require failed modulescript table return error",
+    "symptoms": [
+      "logic-not-responding"
+    ]
   }
 ]

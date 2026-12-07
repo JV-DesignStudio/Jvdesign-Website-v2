@@ -1926,6 +1926,30 @@ function contentError(raw) {
   return '';
 }
 
+/* A3275: point a failed step at the matching fix in the Bug Hunter Guide. */
+function guideHrefFor(message) {
+  var text = String(message || '');
+  if (/syntax error|bracket|quote|comment/i.test(text)) {
+    return '/tools/error-guide.html?error=javascript-syntaxerror-unexpected-token';
+  }
+  var match = text.match(/(cannot read propert(?:y|ies) of undefined|is not defined|is not a function|maximum call stack|null|undefined|nil)/i);
+  if (match) return '/tools/error-guide.html?q=' + encodeURIComponent(match[1]);
+  return '/tools/error-guide.html';
+}
+
+function appendGuideLink(fb, message) {
+  if (!fb) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'cw-guide-link';
+  var link = document.createElement('a');
+  link.href = guideHrefFor(message);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Look it up in the Bug Hunter Guide';
+  wrap.appendChild(link);
+  fb.appendChild(wrap);
+}
+
 function failStep(num, message) {
   attempts[num] = (attempts[num] || 0) + 1;
   recordStepFail(num, 'apply', stepTitle(num));
@@ -1935,6 +1959,7 @@ function failStep(num, message) {
   if (fb) {
     fb.className = 'cw-feedback error';
     fb.textContent = message + attemptsHint(num);
+    appendGuideLink(fb, message);
   }
 }
 
@@ -2094,6 +2119,7 @@ function failStepTest(num, detail) {
       endSentence(shortText(step && step.goal ? step.goal : 'the behaviour in this step', 120)) +
       ' Actual: ' + endSentence(shortText(detail || 'the game did not behave that way', 120)) +
       attemptsHint(num);
+    appendGuideLink(fb, detail || '');
   }
 }
 

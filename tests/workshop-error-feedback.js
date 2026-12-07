@@ -48,17 +48,24 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/jav
         ta.disabled = false; ta.readOnly = false; ta.value = value;
         window.CW.checkStep(1);
         const fb = document.getElementById('feedback-1');
-        return { text: fb ? fb.textContent : '', error: fb ? fb.classList.contains('error') : false };
+        const link = fb ? fb.querySelector('.cw-guide-link a') : null;
+        return {
+          text: fb ? fb.textContent : '',
+          error: fb ? fb.classList.contains('error') : false,
+          guide: link ? link.getAttribute('href') : ''
+        };
       }, code);
 
       const logic = await feedback('ctx.fillStyle = "#70c5ce";');
       check(tag + ' logic failure names the missing behaviour', logic.error &&
         /Not yet\./.test(logic.text) && /Expected/.test(logic.text) && /Actual: not found/.test(logic.text) &&
         !/Make sure your code includes/.test(logic.text), logic.text);
+      check(tag + ' logic failure links to the Bug Hunter Guide', /\/tools\/error-guide\.html/.test(logic.guide), logic.guide);
 
       const syntax = await feedback('ctx.fillStyle = "#70c5ce";\nctx.fillRect(0, 0, 400, 500;');
       check(tag + ' syntax failure names the bracket', syntax.error &&
         /Syntax error/.test(syntax.text) && /bracket/.test(syntax.text), syntax.text);
+      check(tag + ' syntax failure opens the syntax fix', /error=javascript-syntaxerror-unexpected-token/.test(syntax.guide), syntax.guide);
 
       const blank = await feedback('ctx.___ = "#70c5ce";\nctx.___(0, 0, 400, 500);');
       check(tag + ' unfilled blank is named', blank.error && /blank to fill/.test(blank.text), blank.text);
