@@ -413,6 +413,32 @@ int main() {
 </section>
 <!-- CPP-SETUP:END -->`;
   }
+  if (engine.id === 'stardew-valley') {
+    return `<!-- STARDEW-SETUP:START -->
+<section class="hub-setup" id="setup" aria-labelledby="s-setup">
+  <div class="hub-setup-head">
+    <p class="hub-setup-kicker">Set up once</p>
+    <h2 id="s-setup">What you will need</h2>
+    <p class="hub-setup-sub">These workshops use the real game, so there are two things to set up before Episode 1. Bring a grown-up for the first install.</p>
+  </div>
+  <div class="hub-setup-grid">
+    <article class="hub-setup-card hub-setup-card--home">
+      <span class="hub-setup-icon" aria-hidden="true">🎮</span>
+      <h3>Stardew Valley, a paid game</h3>
+      <p>You need to own Stardew Valley for PC, Mac or Linux before you can play or mod it. It is a one-time purchase, not a free download.</p>
+      <p class="hub-setup-links"><a href="https://www.stardewvalley.net/" target="_blank" rel="noopener noreferrer">Get Stardew Valley ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </article>
+    <article class="hub-setup-card">
+      <span class="hub-setup-icon" aria-hidden="true">🔧</span>
+      <h3>SMAPI, the free mod loader</h3>
+      <p>SMAPI loads your mods and shows the console log you will read in later episodes. Download it from the official site and run the installer once.</p>
+      <p class="hub-setup-links"><a href="https://smapi.io/" target="_blank" rel="noopener noreferrer">Download SMAPI ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </article>
+  </div>
+  <p class="hub-setup-note">This is a home-computer workshop, not a school-computer one, because it needs an install. Bring a grown-up for the first setup. The guides name every folder and file.</p>
+</section>
+<!-- STARDEW-SETUP:END -->`;
+  }
   return '';
 }
 

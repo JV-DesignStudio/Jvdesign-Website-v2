@@ -80,7 +80,20 @@ const MIME = {
     check('copy button copies the snippet', /#include <iostream>/.test(copied.text) && /cout/.test(copied.text));
     check('copy button confirms', /Copied/i.test(copied.label), copied.label);
 
-    await page.setViewport({ width: 390, height: 844, isMobile: true });
+    const collapsed = await page.evaluate(() => {
+      const d = document.querySelector('.hub-setup-more');
+      return { exists: !!d, open: !!(d && d.open) };
+    });
+    check('extra compilers are collapsed by default', collapsed.exists && !collapsed.open);
+    await page.evaluate(() => {
+      try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }); } catch (e) { /* ignore */ }
+    });
+    await page.click('.hub-setup-copy');
+    await new Promise((r) => setTimeout(r, 200));
+    const fallback = await page.evaluate(() => document.querySelector('.hub-setup-copy').textContent);
+    check('copy fallback prompts Ctrl+C', /Press Ctrl\+C/i.test(fallback), fallback);
+
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await page.goto(base + '/workshops/demos/cpp-pong-workshop.html', { waitUntil: 'load' });
     const back = await page.evaluate(() => {
       const a = document.querySelector('.demo-back');
@@ -98,6 +111,29 @@ const MIME = {
       check('demo back link is readable at rest', back.visible && back.opacity >= 0.6, 'opacity ' + back.opacity);
       check('demo has no horizontal overflow at 390px', back.overflow <= 2, String(back.overflow));
     }
+
+    const pad = await page.evaluate(() => {
+      const p = document.querySelector('.demo-pad');
+      if (!p) return null;
+      return {
+        display: getComputedStyle(p).display,
+        keys: [...p.querySelectorAll('[data-key]')].map((b) => b.getAttribute('data-key')),
+      };
+    });
+    check('demo has on-screen controls', !!pad);
+    const demoHtml = fs.readFileSync(path.join(ROOT, 'workshops', 'demos', 'cpp-pong-workshop.html'), 'utf8');
+    check('pad CSS targets touch devices', /@media \(hover:none\),\(pointer:coarse\)/.test(demoHtml));
+    if (pad) check('pad covers movement and restart', ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyR'].every((k) => pad.keys.includes(k)), pad.keys.join(','));
+    const sent = await page.evaluate(() => {
+      window.__keys = [];
+      document.addEventListener('keydown', (e) => window.__keys.push(e.code));
+      const b = document.querySelector('.demo-pad [data-key="ArrowLeft"]');
+      if (!b) return [];
+      b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      b.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+      return window.__keys;
+    });
+    check('pad sends arrow keys to the game', sent.includes('ArrowLeft'), sent.join(','));
   } finally {
     await browser.close();
     server.close();

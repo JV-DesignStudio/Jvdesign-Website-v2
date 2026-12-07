@@ -8,14 +8,19 @@
     if (!code) return;
     var label = btn.textContent;
     var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code.textContent).then(done, function () {});
-    } else {
+    var fallback = function () {
       var range = document.createRange();
       range.selectNodeContents(code);
       var selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
+      btn.textContent = 'Press Ctrl+C';
+      setTimeout(function () { btn.textContent = label; }, 2500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code.textContent).then(done, fallback);
+    } else {
+      fallback();
     }
   };
 

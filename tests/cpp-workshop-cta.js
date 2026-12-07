@@ -64,6 +64,8 @@ ok('engine-cpp: recommends a browser compiler first', /School computer: free bro
 ok('engine-cpp: marks a start-here compiler', /class="is-start"/.test(setup) && /Start here<\/span>/.test(setup));
 ok('engine-cpp: lists a few more browser compilers', /jdoodle\.com/.test(setup) && /onlinegdb\.com/.test(setup) && /onecompiler\.com|cpp\.sh|godbolt\.org/.test(setup) && (setup.match(/<li/g) || []).length >= 6);
 ok('engine-cpp: marks new-tab links', /Programiz ↗/.test(setup) && (setup.match(/↗/g) || []).length >= 6);
+ok('engine-cpp: new-tab links have sr text', /\(opens in a new tab\)/.test(setup));
+ok('engine-cpp: collapses extra options', /hub-setup-more/.test(setup) && /More browser compilers \(5\)/.test(setup));
 ok('engine-cpp: has a starter snippet with copy', /id="cpp-try-code"/.test(setup) && /data-copy-target="#cpp-try-code"/.test(setup));
 ok('engine-cpp: explains the SFML error', /SFML\/Graphics\.hpp/.test(setup));
 ok('engine-cpp: offers the local toolchain at home', /Home computer: install a compiler and SFML/.test(setup) && /sfml-dev\.org/.test(setup) && /msys2\.org|cpp-pong-workshop\.html/.test(setup));

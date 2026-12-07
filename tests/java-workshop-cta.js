@@ -49,6 +49,8 @@ ok('engine-java: recommends a browser IDE first', /School computer: free browser
 ok('engine-java: lists a few more browser IDEs', /programiz\.com/.test(setup) && /onlinegdb\.com/.test(setup) && (setup.match(/<li>/g) || []).length >= 4);
 ok('engine-java: marks a start-here IDE', /class="is-start"/.test(setup) && /Start here<\/span>/.test(setup));
 ok('engine-java: marks new-tab links', /JDoodle ↗/.test(setup) && (setup.match(/↗/g) || []).length >= 4);
+ok('engine-java: new-tab links have sr text', /\(opens in a new tab\)/.test(setup));
+ok('engine-java: collapses extra options', /hub-setup-more/.test(setup) && /More browser IDEs \(3\)/.test(setup));
 ok('engine-java: has a starter snippet with copy', /id="java-try-code"/.test(setup) && /data-copy-target="#java-try-code"/.test(setup));
 ok('engine-java: offers the JDK at home', /Home computer: install the JDK/.test(setup) && /adoptium\.net/.test(setup) && /openjdk/.test(setup));
 ok('engine-java: says the canvases need no install', /nothing installed/i.test(setup) && /no setup at all/i.test(setup));

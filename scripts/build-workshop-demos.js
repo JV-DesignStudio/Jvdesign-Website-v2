@@ -291,8 +291,30 @@ function renderDemo(kit) {
   return decorate(html, id);
 }
 
+const TOUCH_PAD_CSS = '.demo-pad{display:none}' +
+  '@media (hover:none),(pointer:coarse){' +
+  '.demo-pad{position:fixed;right:8px;bottom:8px;z-index:2147483646;display:flex;flex-direction:column;gap:6px;align-items:center;user-select:none}' +
+  '.demo-pad-row{display:flex;gap:6px}' +
+  '.demo-key{width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem Inter,system-ui,sans-serif;touch-action:none;cursor:pointer}' +
+  '.demo-key:active,.demo-key.is-down{background:#b34d00;border-color:#b34d00}' +
+  '}';
+
+const TOUCH_PAD_HTML = '<div class="demo-pad" role="group" aria-label="On-screen game controls">' +
+  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="ArrowUp" aria-label="Up">&#9650;</button></div>' +
+  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="ArrowLeft" aria-label="Left">&#9664;</button><button type="button" class="demo-key" data-key="ArrowDown" aria-label="Down">&#9660;</button><button type="button" class="demo-key" data-key="ArrowRight" aria-label="Right">&#9654;</button></div>' +
+  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="Space" aria-label="Action">A</button><button type="button" class="demo-key" data-key="KeyR" aria-label="Restart">R</button></div>' +
+  '</div>' +
+  '<script>(function(){var p=document.querySelector(".demo-pad");if(!p)return;' +
+  'function fire(t,c){document.dispatchEvent(new KeyboardEvent(t,{code:c,key:c==="Space"?" ":c,bubbles:true,cancelable:true}));}' +
+  'p.querySelectorAll("[data-key]").forEach(function(b){var c=b.getAttribute("data-key");' +
+  'function down(e){e.preventDefault();b.classList.add("is-down");fire("keydown",c);}' +
+  'function up(e){e.preventDefault();b.classList.remove("is-down");fire("keyup",c);}' +
+  'b.addEventListener("touchstart",down,{passive:false});b.addEventListener("touchend",up,{passive:false});b.addEventListener("touchcancel",up,{passive:false});' +
+  'b.addEventListener("mousedown",down);b.addEventListener("mouseup",up);b.addEventListener("mouseleave",up);});})();<\/script>';
+
 function decorate(html, id) {
-  const responsiveCss = /^(js|cpp)-/.test(id) ? '<style>canvas{max-width:100vw;height:auto}</style>\n' : '';
+  const isCpp = /^cpp-/.test(id);
+  const responsiveCss = /^(js|cpp)-/.test(id) ? '<style>canvas{max-width:100vw;height:auto}' + (isCpp ? TOUCH_PAD_CSS : '') + '</style>\n' : '';
   const title = '<title>Finished build: ' + id + '</title>\n<meta name="robots" content="noindex">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + responsiveCss;
   let doc;
   if (/<head[^>]*>/i.test(html)) doc = html.replace(/<head[^>]*>/i, (m) => m + '\n' + title);
@@ -301,7 +323,7 @@ function decorate(html, id) {
   // low-opacity link so it never takes layout space from the game.
   if (/^(js|cpp)-/.test(id) && /<\/body>/i.test(doc)) {
     const back = '<a class="demo-back" href="/workshops/' + id + '.html" aria-label="Back to the workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85" onfocus="this.style.opacity=1" onblur="this.style.opacity=.85">&larr; Workshop</a>';
-    doc = doc.replace(/<\/body>/i, back + '\n</body>');
+    doc = doc.replace(/<\/body>/i, back + (isCpp ? '\n' + TOUCH_PAD_HTML : '') + '\n</body>');
   }
   return doc;
 }
