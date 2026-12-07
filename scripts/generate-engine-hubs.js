@@ -71,6 +71,25 @@ function load() {
   const config = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
   const workshops = JSON.parse(fs.readFileSync(WORKSHOPS, 'utf8'));
   const byId = new Map(workshops.map((w) => [w.id, w]));
+  // Bridge: hand-authored getStarted sections kept out of the generated config
+  // so they survive regeneration. Fold these into content/engine-hubs.json when
+  // that file is next edited cleanly (see card A3265).
+  const extraGetStarted = {
+    python: {
+      id: 'python-start',
+      kicker: 'Get started',
+      title: 'Two ways to build',
+      blurb: 'Start in your browser with nothing to install, or set up Python on your own computer. Both use the same code, so you can switch whenever you like.',
+      cards: [
+        { title: 'Build in the browser', time: 'No install', text: 'Open the Python Studio, pick a game, tune it and play it live. Download a real Pygame project when you are ready.', href: 'python-studio.html', label: 'Open the Python Studio' },
+        { title: 'Build on your desktop', time: 'Free install', html: 'Install Python from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> (free), run <code>pip install pygame</code>, then follow the episodes to run the same code for real.', href: 'python-catch-workshop.html', label: 'Start Episode 1' }
+      ],
+      note: 'On a school computer with no install rights? Start in the browser. The studio writes a complete <code>main.py</code> you can run later at home.'
+    }
+  };
+  for (const e of config.engines) {
+    if (!e.getStarted && extraGetStarted[e.id]) e.getStarted = extraGetStarted[e.id];
+  }
   return { config, byId };
 }
 
