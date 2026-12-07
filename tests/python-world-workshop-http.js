@@ -59,11 +59,13 @@ const server=http.createServer((req,res)=>{
       await page.goto(base+'/workshops/'+file,{waitUntil:'load'});
       if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
       const ep=await page.evaluate(()=>({
-        handoff:/Build it in our Python Studio too/.test(document.body.innerHTML),
+        handoff:/Two ways to follow along/.test(document.body.innerHTML)&&/python-studio\.html/.test(document.body.innerHTML),
+        buildOwn:/Now build your own version/.test(document.body.innerHTML),
         dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
         sw:document.documentElement.scrollWidth
       }));
-      check(file+': links the Python Studio for guidance',ep.handoff);
+      check(file+': shows the two-path CTA and links the Python Studio',ep.handoff);
+      check(file+': ends with a build-your-own CTA',ep.buildOwn);
       check(file+': no dashes',ep.dashes===0,'dashes '+ep.dashes);
       check(file+': desktop no overflow',ep.sw<=1442,ep.sw+'');
       await page.setViewport({width:390,height:844,isMobile:true});
