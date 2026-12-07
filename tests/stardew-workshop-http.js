@@ -35,12 +35,16 @@ const server=http.createServer((req,res)=>{
       episodes:document.querySelectorAll('a[href*="stardew-world-ep"]').length,
       hero:!!document.getElementById('sdHero'),
       prog:!!document.getElementById('sdProgText'),
+      planner:!!document.getElementById('sdPlanner'),
+      staleStudio:/browser studio|open the Studio|Start walk test|Download your mod/i.test(document.body.innerText),
       dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
       sw:document.documentElement.scrollWidth
     }));
     check('hub lists the episode links',hub.episodes>=10,'links '+hub.episodes);
     check('hub has the living-world hero',hub.hero);
     check('hub has the progress dashboard',hub.prog);
+    check('hub keeps the no-install map planner',hub.planner);
+    check('hub has no stale browser-studio promise',!hub.staleStudio);
     check('hub has no dashes',hub.dashes===0);
     check('hub desktop no overflow',hub.sw<=1442,hub.sw+'');
     check('hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
@@ -53,12 +57,14 @@ const server=http.createServer((req,res)=>{
       gameLink:!!document.querySelector('.hub-setup a[href="https://www.stardewvalley.net/"]'),
       smapiLink:!!document.querySelector('.hub-setup a[href="https://smapi.io/"]'),
       desc:(document.querySelector('meta[name="description"]')||{}).content||'',
+      paidFact:Array.from(document.querySelectorAll('.hub-fact')).some((f)=>/Free guides, paid game/i.test(f.textContent)),
       sw:document.documentElement.scrollWidth
     }));
     check('engine hub has the what-you-need setup panel',engine.setup);
     check('engine hub setup links the paid game',engine.gameLink);
     check('engine hub setup links SMAPI',engine.smapiLink);
     check('engine hub description names the paid game',/paid game/i.test(engine.desc),engine.desc);
+    check('engine hub fact names the paid game',engine.paidFact);
     check('engine hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
     check('engine hub desktop no overflow',engine.sw<=1442,engine.sw+'');
 

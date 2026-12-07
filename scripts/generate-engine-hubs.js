@@ -888,7 +888,7 @@ ${marker('nav-content', readPartial('nav-content'))}
     <p class="hub-hero-sub">${esc(heroSub)}</p>
     <div class="hub-facts">
       <span class="hub-fact">${esc(band)}</span>
-      <span class="hub-fact">${esc(engine.access || 'Free, no account')}</span>
+      <span class="hub-fact">${esc(id === 'stardew-valley' ? 'Free guides, paid game' : (engine.access || 'Free, no account'))}</span>
 ${extraFactsHtml ? extraFactsHtml + '\n' : ''}      <span class="hub-fact">${total} workshops</span>
       ${Array.isArray(engine.heroFacts) ? engine.heroFacts.map((f) => '<span class="hub-fact">' + esc(f) + '</span>').join('\n      ') : (hasApp ? '' : '<span class="hub-fact">Nothing to install</span>')}
     </div>
