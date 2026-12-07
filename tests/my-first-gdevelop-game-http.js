@@ -62,6 +62,7 @@ const MIME = {
 
       const info = await page.evaluate((slug, core) => {
         const links = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href') || '');
+        const ctaTitle = document.querySelector('.mf-t-gdevelop-game-5');
         return {
           dataMf: document.documentElement.getAttribute('data-mf'),
           accent: getComputedStyle(document.documentElement).getPropertyValue('--mf-accent').trim(),
@@ -69,6 +70,11 @@ const MIME = {
           hero: !!document.querySelector('.hero h1, .hero-title'),
           core: !!document.querySelector(core),
           outcome: !!document.querySelector('.ws-outcome'),
+          ctaTitle: ctaTitle ? ctaTitle.textContent.replace(/\s+/g, ' ').trim() : '',
+          demoLinks: document.querySelectorAll('a[href="demos/gdevelop-pong-workshop.html"]').length,
+          editorLinks: document.querySelectorAll('a[href="https://editor.gdevelop.io"]').length,
+          buildOwn: /Now build your own version/.test(document.body.innerText),
+          school: /school and library computer/i.test(document.body.innerText),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
       }, SLUG, CORE);
@@ -79,6 +85,11 @@ const MIME = {
       assert.ok(info.hero, width + 'px hero heading');
       assert.ok(info.core, width + 'px ' + CORE + ' content');
       assert.ok(info.outcome, width + 'px outcome panel');
+      assert.ok(/Two ways to follow along/.test(info.ctaTitle), width + 'px two-path callout');
+      assert.ok(info.demoLinks >= 1, width + 'px links a finished demo');
+      assert.ok(info.editorLinks >= 1, width + 'px links the GDevelop browser editor');
+      assert.ok(info.buildOwn, width + 'px bottom build-your-own CTA');
+      assert.ok(info.school, width + 'px school-computer note');
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
 

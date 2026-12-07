@@ -74,6 +74,10 @@ const MIME = {
         return {
           ageNote: text(document.querySelector('.hub-age-note')),
           tags: [...document.querySelectorAll('.course-card .course-tag')].map(text),
+          facts: [...document.querySelectorAll('.hub-fact')].map(text),
+          heroNote: text(document.querySelector('.hub-cta-note')),
+          foot: text(document.querySelector('.hub-foot')),
+          editorLinks: document.querySelectorAll('a[href="https://editor.gdevelop.io"]').length,
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
       });
@@ -83,6 +87,10 @@ const MIME = {
       assert.ok(/no previous coding is needed/i.test(info.ageNote), width + 'px hub note names experience');
       assert.ok(info.tags.length > 0, width + 'px has cards');
       assert.ok(info.tags.every((tag) => /Ages \d+(-\d+)?\+?/.test(tag)), width + 'px every card shows one age format');
+      assert.ok(info.facts.some((fact) => /Runs in your browser/i.test(fact)), width + 'px hero names the browser editor');
+      assert.ok(info.editorLinks >= 1, width + 'px links the GDevelop browser editor');
+      assert.ok(/school and library computers/i.test(info.heroNote), width + 'px hero note names school computers');
+      assert.ok(/nothing to install/i.test(info.foot), width + 'px foot note says nothing to install');
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
 
