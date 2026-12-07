@@ -8,7 +8,7 @@
     var f = document.getElementById('twProgFill'); if (f) f.style.width = (n / total * 100) + '%';
     var b = document.getElementById('twProgBadge');
     if (b) { if (n >= total) { b.className = 'tw-prog-badge earned'; b.textContent = '🌳 Earned! You built your own world.'; } else { b.textContent = (total - n) + ' episode' + (total - n === 1 ? '' : 's') + ' to go for the badge.'; } }
-    var s = document.getElementById('twProgSub'); if (s && n > 0) s.textContent = 'Nice. Keep going, or open the Studio to practise free.';
+    var s = document.getElementById('twProgSub'); if (s && n > 0) s.textContent = 'Nice. Keep going, or use the browser planner to practise free.';
     var p = null; try { p = JSON.parse(localStorage.getItem('jvds_profile') || 'null'); } catch (e) {}
     var xp = document.getElementById('twProgXp'); if (xp && p) { var st = p.state || p; xp.textContent = 'Level ' + (st.level || 1) + ' · ' + (st.globalXP || 0) + ' XP across the studio'; }
   } catch (e) {}

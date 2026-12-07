@@ -62,6 +62,7 @@ const pagesToCheck = Object.keys(data.pages);
         const info = await page.evaluate(() => ({
           lanes: document.querySelectorAll('.tr-lane').length,
           schoolLinks: [...document.querySelectorAll('.tr-lane-card--school .tr-lane-open')].map((a) => a.getAttribute('href')),
+          installNotes: document.querySelectorAll('.tr-lane-install').length,
           files: [...document.querySelectorAll('.tr-lane-card--home code')].map((c) => c.textContent.trim()).filter(Boolean),
           locs: [...document.querySelectorAll('.tr-lane-card--home .tr-lane-loc')].map((c) => c.textContent.trim()).filter(Boolean),
           checks: document.querySelectorAll('[data-tr-done]').length,
@@ -70,8 +71,13 @@ const pagesToCheck = Object.keys(data.pages);
         }));
 
         assert.equal(info.lanes, expected, label + ' lanes');
-        assert.equal(info.schoolLinks.length, expected, label + ' school links');
-        assert.ok(info.schoolLinks.every((h) => h === data.studio), label + ' every school lane opens the Studio');
+        if (data.mode === 'install') {
+          assert.equal(info.schoolLinks.length, 0, label + ' install mode has no school lane');
+          assert.equal(info.installNotes, expected, label + ' install note for every step');
+        } else {
+          assert.equal(info.schoolLinks.length, expected, label + ' school links');
+          assert.ok(info.schoolLinks.every((h) => h === data.studio), label + ' every school lane opens the Studio');
+        }
         assert.equal(info.files.length, expected, label + ' real-file labels');
         assert.equal(info.locs.length, expected, label + ' section and line labels');
         assert.equal(info.checks, expected, label + ' checkpoints');

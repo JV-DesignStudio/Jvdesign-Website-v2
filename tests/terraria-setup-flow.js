@@ -66,6 +66,12 @@ for (const ep of EPISODES) {
   if (html.includes('/assets/js/workshop-course-nav.js')) {
     problems.push(label + ': duplicate JS course nav should be removed');
   }
+  if (html.includes('A44:tool-callout:terraria-studio')) {
+    problems.push(label + ': dead terraria-studio callout still present');
+  }
+  if (ep.slug !== 'terraria-world-ep10-fix-it' && !html.includes('terraria-world-workshop.html#twPlannerTitle')) {
+    problems.push(label + ': missing browser-planner callout link');
+  }
   if (html.indexOf('class="terraria-need"') > html.indexOf('class="hero"')) {
     problems.push(label + ': What you will need block should sit above the hero');
   }
@@ -73,12 +79,15 @@ for (const ep of EPISODES) {
 
 const hub = read('terraria-world-workshop');
 checkNeed('terraria-world-workshop', hub);
+if (hub.includes('browser studio')) problems.push('terraria-world-workshop: still says browser studio');
+if (!hub.includes('browser planner')) problems.push('terraria-world-workshop: should name the browser planner');
 
 const engine = read('engine-terraria');
 if (!engine.includes('class="hub-need"')) problems.push('engine-terraria: missing honest setup note');
 if (!engine.includes('paid game')) problems.push('engine-terraria: does not state Terraria is a paid game');
 if (!engine.includes('tModLoader')) problems.push('engine-terraria: does not name tModLoader');
 if (!engine.includes('Start Episode 1')) problems.push('engine-terraria: primary CTA should start Episode 1');
+if (!engine.includes('"coursePrerequisites"')) problems.push('engine-terraria: CollectionPage courses missing coursePrerequisites');
 if (engine.includes('id="s-start"') || engine.includes('Start here with Terraria')) {
   problems.push('engine-terraria: duplicate Start here section should be gone');
 }
@@ -105,6 +114,7 @@ if (!hub.includes('"coursePrerequisites"')) {
 // The hub tracker reads one localStorage key per episode. Those keys must match
 // the WORKSHOP_KEY each episode actually writes, or progress never reaches 12/12.
 const hubJs = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'inline', 'workshops-terraria-world-workshop-5.js'), 'utf8');
+if (hubJs.includes('open the Studio')) problems.push('hub progress copy still points at a Studio');
 const hubKeys = [...hubJs.matchAll(/jvds-terraria-world-ep\d+-v2/g)].map((m) => m[0]);
 if (hubKeys.length !== EPISODES.length) {
   problems.push('hub tracker should name ' + EPISODES.length + ' episode keys, found ' + hubKeys.length);
@@ -125,6 +135,14 @@ for (const ep of EPISODES) {
 
 const cheat = read('terraria-modding-cheatsheet');
 if (cheat.includes('class="terraria-need"')) problems.push('terraria-modding-cheatsheet: reference page should stay untouched');
+
+const search = fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf8');
+if (search.includes('with Terraria and tModLoader. 14 workshops, ages 10+.')) {
+  problems.push('search-index.json still has the old Terraria description');
+}
+if (!search.includes('You need the paid Terraria game plus free tModLoader')) {
+  problems.push('search-index.json is missing the new Terraria description');
+}
 
 if (problems.length) {
   console.error('FAIL tests/terraria-setup-flow.js');

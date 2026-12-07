@@ -19,6 +19,18 @@ const ROOT = path.resolve(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const WIDTHS = process.env.WORKSHOP_WIDTHS ? process.env.WORKSHOP_WIDTHS.split(',').map(Number) : [390, 1440];
 
+// Fast, browser-free Terraria setup/navigation checks. Runs with the bulk gate
+// so the series cannot lose its paid-game copy or Previous/Next links unnoticed.
+try {
+  require('child_process').execFileSync(
+    process.execPath,
+    [path.join(__dirname, 'terraria-setup-flow.js')],
+    { stdio: 'inherit' }
+  );
+} catch (e) {
+  process.exit(1);
+}
+
 const all = fs.readdirSync(path.join(ROOT, 'workshops'))
   .filter((f) => f.endsWith('.html') && !/-canvas\.html$/.test(f))
   .sort();
