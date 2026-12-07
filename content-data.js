@@ -2852,7 +2852,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/roblox-pirate-workshop.webp",
-      "url": "/workshops/roblox-pirate-workshop.html"
+      "url": "/workshops/roblox-pirate-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Pirate Build Canvas",
+        "url": "/workshops/roblox-pirate-canvas.html"
+      }
     },
     {
       "id": "roblox-obby-workshop",
@@ -2868,7 +2873,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00b4ff",
       "cover": "/og/roblox-obby-workshop.webp",
-      "url": "/workshops/roblox-obby-workshop.html"
+      "url": "/workshops/roblox-obby-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Obby Build Canvas",
+        "url": "/workshops/roblox-obby-canvas.html"
+      }
     },
     {
       "id": "roblox-corruption-obby-workshop",
@@ -2885,7 +2895,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#7c3aed",
       "cover": "/og/learn.webp",
-      "url": "/workshops/roblox-corruption-obby-workshop.html"
+      "url": "/workshops/roblox-corruption-obby-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Corruption Obby Build Canvas",
+        "url": "/workshops/roblox-corruption-obby-canvas.html"
+      }
     },
     {
       "id": "roblox-horror-workshop",
@@ -2901,7 +2916,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#a78bfa",
       "cover": "/og/roblox-horror-workshop.webp",
-      "url": "/workshops/roblox-horror-workshop.html"
+      "url": "/workshops/roblox-horror-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Horror Build Canvas",
+        "url": "/workshops/roblox-horror-canvas.html"
+      }
     },
     {
       "id": "roblox-adventure-workshop",
@@ -2917,7 +2937,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#0ea5e9",
       "cover": "/og/roblox-adventure-workshop.webp",
-      "url": "/workshops/roblox-adventure-workshop.html"
+      "url": "/workshops/roblox-adventure-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Adventure Build Canvas",
+        "url": "/workshops/roblox-adventure-canvas.html"
+      }
     },
     {
       "id": "roblox-tycoon-workshop",
@@ -2933,7 +2958,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#facc15",
       "cover": "/og/roblox-tycoon-workshop.webp",
-      "url": "/workshops/roblox-tycoon-workshop.html"
+      "url": "/workshops/roblox-tycoon-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Tycoon Build Canvas",
+        "url": "/workshops/roblox-tycoon-canvas.html"
+      }
     },
     {
       "id": "roblox-simulator-workshop",
@@ -2949,7 +2979,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#22c55e",
       "cover": "/og/roblox-simulator-workshop.webp",
-      "url": "/workshops/roblox-simulator-workshop.html"
+      "url": "/workshops/roblox-simulator-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Simulator Build Canvas",
+        "url": "/workshops/roblox-simulator-canvas.html"
+      }
     },
     {
       "id": "roblox-adventure-canvas",
@@ -3176,7 +3211,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-1-workshop.html"
+      "url": "/workshops/roblox-sim-lockdown-1-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Sim Lockdown Part 1 Build Canvas",
+        "url": "/workshops/roblox-sim-lockdown-1-canvas.html"
+      }
     },
     {
       "id": "roblox-sim-lockdown-2-workshop",
@@ -3190,7 +3230,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-2-workshop.html"
+      "url": "/workshops/roblox-sim-lockdown-2-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Sim Lockdown Part 2 Build Canvas",
+        "url": "/workshops/roblox-sim-lockdown-2-canvas.html"
+      }
     },
     {
       "id": "roblox-sim-lockdown-3-workshop",
@@ -3204,7 +3249,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-3-workshop.html"
+      "url": "/workshops/roblox-sim-lockdown-3-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Sim Lockdown Part 3 Build Canvas",
+        "url": "/workshops/roblox-sim-lockdown-3-canvas.html"
+      }
     },
     {
       "id": "roblox-smoothie-shop-workshop",
@@ -3219,6 +3269,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ec4899",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-smoothie-shop-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Smoothie Squad Build Canvas",
+        "url": "/workshops/roblox-smoothie-shop-canvas.html"
+      },
       "legacyOverride": true
     },
     {
@@ -3233,7 +3288,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ef4444",
       "cover": "/og/roblox-battle-workshop.webp",
-      "url": "/workshops/roblox-battle-workshop.html"
+      "url": "/workshops/roblox-battle-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Battle Build Canvas",
+        "url": "/workshops/roblox-battle-canvas.html"
+      }
     },
     {
       "id": "roblox-collapse-obby-workshop",
@@ -3249,7 +3309,12 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff3b30",
       "cover": "/og/roblox-collapse-obby-workshop.webp",
-      "url": "/workshops/roblox-collapse-obby-workshop.html"
+      "url": "/workshops/roblox-collapse-obby-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Roblox Collapse Obby Build Canvas",
+        "url": "/workshops/roblox-collapse-obby-canvas.html"
+      }
     },
     {
       "id": "scratch-clicker-workshop",
@@ -3340,12 +3405,15 @@ window.JVDS_CONTENT = {
     {
       "id": "scratch-studio",
       "title": "Scratch Studio: Build a Scratch Game in Your Browser",
-      "desc": "A free browser studio for the Scratch workshops. Pick a game (Catch, Clicker, Quiz), set up the sprites and values, play it live, then export a real .sb3 project file you can open in Scratch. No install, works on a shared computer. Ages 6+.",
+      "desc": "A free browser studio for the Scratch workshops. Pick a game (Catch, Clicker, Quiz, Maze, Platformer or Story), set up the sprites and values, play it live, then export a real .sb3 project file you can open in Scratch. No install, works on a shared computer. Ages 6+.",
       "engine": "Scratch",
       "difficulty": "beginner",
       "ageRange": "7-9",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "platformer",
+        "narrative"
+      ],
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/my-first-scratch-game.webp",
@@ -3426,7 +3494,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stardew-world-ep11-play-share",
       "title": "Stardew World Workshop Ep 11: Play and Share Your World",
-      "desc": "Episode 11 of the free Stardew World Workshop. Play your built world with real collision, save and name it, share a link and download a standalone world page. Ages 10+.",
+      "desc": "Episode 11 of the free Stardew World Workshop. Play your built world with real collision, name the mod, share the zip and take a screenshot. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
       "ageRange": "10-14",
@@ -3562,6 +3630,34 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep9-package-mod.html"
+    },
+    {
+      "id": "terraria-mod-workshop",
+      "title": "Make Your First Terraria Mod",
+      "desc": "A free beginner Terraria modding series: set up tModLoader Developer Mode, create a mod project, add your first item and build a .tmod. Ages 10+.",
+      "engine": "Terraria",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#2e7d32",
+      "cover": "/og/terraria-world-workshop.png",
+      "url": "/workshops/terraria-mod-workshop.html"
+    },
+    {
+      "id": "terraria-mod-ep1-setup",
+      "title": "Terraria Modding Ep 1: Set Up tModLoader",
+      "desc": "Set up tModLoader for Terraria modding: turn on Developer Mode, create a mod project in ModSources, add a Mod class and build a blank .tmod. Ages 10+.",
+      "engine": "Terraria",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#2e7d32",
+      "cover": "/og/terraria-world-workshop.png",
+      "url": "/workshops/terraria-mod-ep1-setup.html"
     },
     {
       "id": "terraria-modding-cheatsheet",
@@ -4394,7 +4490,7 @@ window.JVDS_CONTENT = {
       "emoji": "🃏",
       "category": "Card",
       "bg": "linear-gradient(135deg,#1a1226,#3a2050)",
-      "desc": "A quick card duel: recruit companions, play tricks and hold 18 Power at the start of your turn, then storm the Fortress. Four to six minutes, one crown.",
+      "desc": "A quick card duel: recruit companions, play tricks and hold 18 Power at the start of your turn, then storm the Fortress. Five to ten minutes, one crown.",
       "kids": true,
       "age": "Ages 8-14",
       "character": null,
@@ -5644,8 +5740,8 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-04T23:23:24.000Z",
-    "workshops": 274,
+    "generated": "2026-12-07T17:59:16.000Z",
+    "workshops": 276,
     "games": 18,
     "tools": 51,
     "books": 5,
@@ -5667,7 +5763,7 @@ window.JVDS_CONTENT = {
       "Roblox": 27,
       "Scratch": 8,
       "Stardew Valley": 14,
-      "Terraria": 14,
+      "Terraria": 16,
       "TinkerCAD": 9,
       "Unity": 9,
       "Unreal": 10
