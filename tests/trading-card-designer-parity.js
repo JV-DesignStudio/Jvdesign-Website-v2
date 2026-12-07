@@ -80,6 +80,36 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     });
     check('button handlers work under CSP', buttons.movesOn && buttons.backView && buttons.frontView, JSON.stringify(buttons));
 
+    const typeState = await page.evaluate(() => {
+      const stats = document.getElementById('modeStats'); stats.click();
+      const view = document.getElementById('viewFrontBtn'); view.click();
+      const type = document.querySelectorAll('#typeGrid .type-btn')[1]; type.click();
+      return {
+        statsOn: stats.classList.contains('on'),
+        viewOn: view.classList.contains('on'),
+        typeOn: type.classList.contains('on'),
+        labels: Array.from(document.querySelectorAll('#typeGrid .type-btn')).map(b => b.textContent).join('|')
+      };
+    });
+    check('choosing a type keeps Stats and View selected', typeState.statsOn && typeState.viewOn && typeState.typeOn, JSON.stringify(typeState));
+    check('type buttons use real symbols', !/🎮|\?/.test(typeState.labels), typeState.labels);
+
+    const topBar = await page.evaluate(() => {
+      const cv = document.getElementById('card-canvas');
+      const ctx = cv.getContext('2d');
+      const d = cv.width / 400;
+      const sum = (x, y) => { const p = ctx.getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data; return p[0] + p[1] + p[2]; };
+      return { top: sum(200, 12), below: sum(200, 64) };
+    });
+    check('name bar is drawn in the preview', topBar.top < topBar.below, JSON.stringify(topBar));
+
+    const print = await page.evaluate(() => ({
+      layouts: ['poker', 'mini', 'tarot'].map(k => window.printLayout(k, 3)),
+      sheet: window.TCD_SHEET
+    }));
+    check('exact-size print fits every card size', print.layouts.every(l => l.dw <= l.W + 1 && l.dh <= l.H + 1), JSON.stringify(print.layouts));
+    check('print sheet is 300 DPI A4', print.sheet && print.sheet.w === 2480 && print.sheet.h === 3508, JSON.stringify(print.sheet));
+
     const art = await page.evaluate(() => {
       const fit = document.getElementById('artFitBtn'); fit.click();
       const fitLabel = fit.textContent;
@@ -125,6 +155,21 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     });
     check('QR code renders for the share link', qr.open && qr.isData, JSON.stringify(qr));
 
+    const backExport = await page.evaluate(() => new Promise(resolve => {
+      const origCreate = document.createElement.bind(document);
+      let filename = '';
+      document.createElement = function (tag) { const el = origCreate(tag); if (tag === 'a') { el.click = () => { filename = el.download; }; } return el; };
+      const origURL = URL.createObjectURL; URL.createObjectURL = () => 'blob:mock';
+      document.getElementById('viewBackBtn').click();
+      window.exportPNG();
+      setTimeout(() => {
+        URL.createObjectURL = origURL; document.createElement = origCreate;
+        document.getElementById('viewFrontBtn').click();
+        resolve({ filename });
+      }, 1000);
+    }));
+    check('downloading from Back exports the card back', /_back/.test(backExport.filename), backExport.filename);
+
     const savedName = await page.evaluate(() => document.getElementById('cardName').value);
     const lib = await page.evaluate(async () => {
       const orig = window.prompt; window.prompt = () => 'Test Card';
@@ -158,6 +203,14 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     });
     check('make set adds nine cards', set.added >= 9 && set.hasArt, JSON.stringify(set));
 
+    const setThumbs = await page.evaluate(() => {
+      const lib = JSON.parse(localStorage.getItem('jvds_trading_card_library') || '[]').slice(0, 9);
+      return { allData: lib.every(e => /^data:image\//.test(e.thumb || '')), distinct: new Set(lib.map(e => e.thumb)).size > 1 };
+    });
+    check('set cards get individual thumbnails', setThumbs.allData && setThumbs.distinct, JSON.stringify(setThumbs));
+    const fallbackThumb = await page.evaluate(() => window.miniThumbFromData({ cardColor: '#123456', artEmoji: '🐉', cardName: 'Imported' }));
+    check('imported cards get a preview thumbnail', /^data:image\//.test(fallbackThumb), fallbackThumb.slice(0, 24));
+
     const tabletop = await page.evaluate(() => {
       const p = window.buildTabletopDeck();
       const ids = p.customCards.map(c => c.id);
@@ -173,6 +226,131 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
       };
     });
     check('tabletop export is a valid deck file', Object.keys(tabletop).every(k => tabletop[k] === true), JSON.stringify(tabletop));
+    const tabletopColor = await page.evaluate(() => window.buildTabletopDeck().customCards[0].color);
+    check('tabletop cards use their rarity colour', tabletopColor !== '#f472b6', tabletopColor);
+
+    const layout = await page.evaluate(() => {
+      const sel = document.getElementById('cardLayout');
+      sel.value = 'big'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const big = window.collectCardData().cardLayout;
+      sel.value = 'classic'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      return { big, classic: window.collectCardData().cardLayout };
+    });
+    check('art size layout is saved and applied', layout.big === 'big' && layout.classic === 'classic', JSON.stringify(layout));
+
+    const starter = await page.evaluate(() => {
+      const before = JSON.parse(localStorage.getItem('jvds_trading_card_library') || '[]').length;
+      window.loadStarterDeck();
+      const lib = JSON.parse(localStorage.getItem('jvds_trading_card_library') || '[]');
+      return { added: lib.length - before, first: lib[0].name, thumb: /^data:image\//.test(lib[0].thumb || '') };
+    });
+    check('Starter deck adds nine ready cards', starter.added === 9 && starter.thumb, JSON.stringify(starter));
+
+    const deckSlots = await page.evaluate(() => {
+      const copies = document.getElementById('deckCopies');
+      copies.value = '2';
+      const slots = window.buildDeckSlots().map(s => s.name);
+      copies.value = '1';
+      return { length: slots.length, unique: new Set(slots).size };
+    });
+    check('deck sheet fills nine slots from the library', deckSlots.length === 9 && deckSlots.unique > 1, JSON.stringify(deckSlots));
+
+    await page.evaluate(() => {
+      window.__deckFile = '';
+      const origCreate = document.createElement.bind(document);
+      document.createElement = function (tag) {
+        const el = origCreate(tag);
+        if (tag === 'a') { el.click = () => { window.__deckFile = el.download; }; }
+        return el;
+      };
+      window.__restoreDeck = () => { document.createElement = origCreate; };
+    });
+    await page.click('[data-on="exportDeckSheet"]');
+    await new Promise(r => setTimeout(r, 5000));
+    const deckSheet = await page.evaluate(() => {
+      const filename = window.__deckFile || '';
+      if (window.__restoreDeck) window.__restoreDeck();
+      return { filename };
+    });
+    check('deck sheet downloads a PNG from a real click', /deck_sheet/.test(deckSheet.filename), deckSheet.filename);
+
+    const libMgmt = await page.evaluate(() => {
+      const origPrompt = window.prompt; window.prompt = () => 'Renamed Starter';
+      const before = window.getLibrary()[0].name;
+      window.renameLibrary(0);
+      const renamed = window.getLibrary()[0].name;
+      const count0 = window.getLibrary().length;
+      window.duplicateLibrary(0);
+      const count1 = window.getLibrary().length;
+      const first = window.getLibrary()[0].name, second = window.getLibrary()[1].name;
+      window.moveLibrary(0, 1);
+      const swapped = window.getLibrary()[0].name === second && window.getLibrary()[1].name === first;
+      window.prompt = origPrompt;
+      const q = document.getElementById('libSearch');
+      q.value = 'Renamed'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      const rows = document.querySelectorAll('#libraryList .lib-item').length;
+      q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }));
+      return { before, renamed, added: count1 - count0, swapped, rows };
+    });
+    check('library rename, duplicate, move and search work', libMgmt.renamed === 'Renamed Starter' && libMgmt.added === 1 && libMgmt.swapped && libMgmt.rows >= 1, JSON.stringify(libMgmt));
+
+    const copyImg = await page.evaluate(() => new Promise(resolve => {
+      let copied = false, filename = '';
+      const origClipboard = navigator.clipboard;
+      const origCI = window.ClipboardItem;
+      try { Object.defineProperty(navigator, 'clipboard', { value: { write: () => { copied = true; return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+      window.ClipboardItem = function (o) { this.o = o; };
+      const origCreate = document.createElement.bind(document);
+      document.createElement = function (tag) { const el = origCreate(tag); if (tag === 'a') { el.click = () => { filename = el.download; }; } return el; };
+      const origURL = URL.createObjectURL; URL.createObjectURL = () => 'blob:mock';
+      window.copyCardImage();
+      setTimeout(() => {
+        try { Object.defineProperty(navigator, 'clipboard', { value: origClipboard, configurable: true }); } catch (e) {}
+        window.ClipboardItem = origCI;
+        URL.createObjectURL = origURL; document.createElement = origCreate;
+        resolve({ copied, filename });
+      }, 1200);
+    }));
+    check('Copy card image copies or downloads a PNG', copyImg.copied || /\.png$/.test(copyImg.filename), JSON.stringify(copyImg));
+
+    const printed = await page.evaluate(() => new Promise(resolve => {
+      let wrote = '', printed = false;
+      const origOpen = window.open;
+      window.open = () => ({ document: { write: s => { wrote += s; }, close: () => {} }, focus: () => {}, print: () => { printed = true; } });
+      window.printCard();
+      setTimeout(() => { window.open = origOpen; resolve({ len: wrote.length, front: /Card front/.test(wrote), back: /Card back/.test(wrote), printed }); }, 900);
+    }));
+    check('Print front + back opens a printable page', printed.len > 200 && printed.front && printed.back && printed.printed, JSON.stringify(printed));
+
+    const fullscreen = await page.evaluate(() => {
+      window.toggleFullscreen();
+      const on = document.getElementById('preview-wrap').classList.contains('fullscreen');
+      window.toggleFullscreen();
+      return { on, off: !document.getElementById('preview-wrap').classList.contains('fullscreen') };
+    });
+    check('Fullscreen preview toggles', fullscreen.on && fullscreen.off, JSON.stringify(fullscreen));
+
+    const artEdit = await page.evaluate(() => new Promise(resolve => {
+      const cv = document.createElement('canvas'); cv.width = 4; cv.height = 2;
+      const cx = cv.getContext('2d'); cx.fillStyle = '#f00'; cx.fillRect(0, 0, 2, 2); cx.fillStyle = '#00f'; cx.fillRect(2, 0, 2, 2);
+      window.setArtFromCanvas(cv);
+      setTimeout(() => {
+        const beforeW = artImage.width, beforeH = artImage.height;
+        window.rotateArt();
+        setTimeout(() => {
+          const rotated = artImage.width === beforeH && artImage.height === beforeW;
+          window.flipArtH();
+          setTimeout(() => resolve({ rotated, has: !!artImage }), 300);
+        }, 400);
+      }, 300);
+    }));
+    check('Rotate and flip update the artwork', artEdit.rotated && artEdit.has, JSON.stringify(artEdit));
+    const tolerance = await page.evaluate(() => {
+      const t = document.getElementById('artBgTol'); t.value = '100';
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+      return document.getElementById('vBgTol').textContent;
+    });
+    check('Background tolerance is adjustable', tolerance === '100', tolerance);
 
     const character = await page.evaluate(async () => {
       try { localStorage.setItem('jvds_character', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='); } catch (e) {}
@@ -199,6 +377,8 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
       window.setInfoMode('moves');
       const nf = document.getElementById('nameFont');
       nf.value = 'Cinzel,serif'; nf.dispatchEvent(new Event('change', { bubbles: true }));
+      const cl = document.getElementById('cardLayout');
+      cl.value = 'big'; cl.dispatchEvent(new Event('change', { bubbles: true }));
       const se = document.getElementById('cardSeries');
       se.value = 'Test Set'; se.dispatchEvent(new Event('input', { bubbles: true }));
       const il = document.getElementById('cardIllust');
@@ -262,12 +442,14 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
       dmg: (document.querySelector('.ability-dmg-inp') || {}).value,
       movesVisible: !!document.getElementById('movesPanel') && document.getElementById('movesPanel').style.display !== 'none',
       font: (document.getElementById('nameFont') || {}).value,
+      layout: (document.getElementById('cardLayout') || {}).value,
       series: (document.getElementById('cardSeries') || {}).value,
       illust: (document.getElementById('cardIllust') || {}).value,
       foil: !!(document.getElementById('foilOn') || {}).checked
     }));
     check('share link keeps moves', sharedState.movesVisible && sharedState.move === 'Test Strike' && sharedState.dmg === '42', JSON.stringify(sharedState));
     check('share link keeps font and identity', sharedState.font === 'Cinzel,serif' && sharedState.series === 'Test Set' && sharedState.illust === 'Tester', JSON.stringify(sharedState));
+    check('share link keeps art size', sharedState.layout === 'big', JSON.stringify(sharedState));
     check('share link keeps foil state', sharedState.foil === true, JSON.stringify(sharedState));
     const sharedCustom = await fresh.evaluate(() => ({
       typeLabel: (document.getElementById('typeLabel') || {}).value,
@@ -288,6 +470,30 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     check('shared link page has no errors', freshErrors.length === 0, freshErrors.slice(0, 2).join(' | '));
     await fresh.close();
     await ctx.close();
+
+    // An incoming share link must clear its hash so later edits win on reload.
+    const shareCtx = await browser.createBrowserContext();
+    const sharePage = await shareCtx.newPage();
+    await sharePage.setRequestInterception(true);
+    sharePage.on('request', r => r.url().startsWith(base) || r.url().startsWith('data:') ? r.continue() : r.abort());
+    await sharePage.setViewport({ width: 390, height: 844, isMobile: true });
+    await sharePage.goto(copied, { waitUntil: 'load', timeout: 30000 });
+    await new Promise(r => setTimeout(r, 900));
+    const hashCleared = await sharePage.evaluate(() => location.hash === '');
+    const editedAfterShare = name + ' after share';
+    await sharePage.evaluate(n => {
+      const el = document.getElementById('cardName');
+      el.value = n;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, editedAfterShare);
+    await new Promise(r => setTimeout(r, 750));
+    await sharePage.reload({ waitUntil: 'load', timeout: 30000 });
+    await new Promise(r => setTimeout(r, 900));
+    const shareReloadName = await sharePage.evaluate(() => document.getElementById('cardName').value);
+    check('shared link clears its card hash after loading', hashCleared);
+    check('edits after a shared link survive reload', shareReloadName === editedAfterShare, shareReloadName);
+    await sharePage.close();
+    await shareCtx.close();
 
     // Same device: reload keeps the card (autosave).
     await page.goto(pageUrl, { waitUntil: 'load', timeout: 30000 });
@@ -310,6 +516,34 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     }, name);
     check('undo reverts the edit', undoResult.afterUndo === name, undoResult.afterUndo);
     check('redo reapplies the edit', undoResult.afterRedo === undoResult.edited, undoResult.afterRedo);
+
+    const undoButton = await page.evaluate(() => {
+      const before = cardTemplate;
+      const other = Array.from(document.querySelectorAll('#templateGrid .template-btn')).find(b => !b.classList.contains('on'));
+      other.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      other.click();
+      const changed = cardTemplate;
+      cardUndo();
+      return { before, changed, after: cardTemplate };
+    });
+    check('undo covers button-driven template changes', undoButton.changed !== undoButton.before && undoButton.after === undoButton.before, JSON.stringify(undoButton));
+
+    const removeArt = await page.evaluate(() => new Promise(resolve => {
+      if (!window.collectCardData().art) {
+        try { localStorage.setItem('jvds_sprite_player', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='); } catch (e) {}
+        document.querySelector('[data-on="usePixelArt"]').click();
+        setTimeout(() => {
+          const before = !!(window.collectCardData().art);
+          document.querySelector('[data-on="removeArt"]').click();
+          setTimeout(() => resolve({ before, after: !!(window.collectCardData().art) }), 120);
+        }, 300);
+      } else {
+        const before = !!(window.collectCardData().art);
+        document.querySelector('[data-on="removeArt"]').click();
+        setTimeout(() => resolve({ before, after: !!(window.collectCardData().art) }), 120);
+      }
+    }));
+    check('Remove art clears the uploaded image', removeArt.before && !removeArt.after, JSON.stringify(removeArt));
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check('390 no horizontal overflow', overflow <= 2, 'overflow=' + overflow);

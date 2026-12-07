@@ -128,6 +128,14 @@ let failures = 0;
   check('worker src calls convertToBlob', hdTest.hasConvertToBlob);
   check('worker src has self-contained renderCard', hdTest.hasRenderCard);
   check('worker src uses canvas context', hdTest.hasOffscreen);
+  const workerSyntax = await page.evaluate(()=>{try{new Function(window._hdWorkerSrc);return true;}catch(e){return e.message;}});
+  check('worker source parses', workerSyntax === true, String(workerSyntax));
+  const workerDefs = await page.evaluate(()=>{
+    try{
+      return new Function(window._hdWorkerSrc + '\nreturn {render:typeof renderCard,wrap:typeof wl};')();
+    }catch(e){ return { error: String(e && e.message || e) }; }
+  });
+  check('worker defines its renderer helpers', workerDefs.render === 'function' && workerDefs.wrap === 'function', JSON.stringify(workerDefs));
 
   // Test exportSheet mock download (async toBlob)
   const sheetExport = await page.evaluate(()=>new Promise(resolve=>{

@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-2qAhcqM6pQbWahC7ipeEb4AndBzi6LTm2sVOmdr+Uqo=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-Bag1eB4+QKZC3SANBEWEVuaxD3EMlZYKTK273vNPpno=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -95,6 +95,20 @@
 .foil-row{display:flex;align-items:center;gap:8px;padding:4px 0;}
 .foil-row input[type=checkbox]{width:auto;cursor:pointer;}
 .foil-row label{margin:0;cursor:pointer;user-select:none;}
+.tool-heading{font-family:Fredoka,cursive;font-size:1rem;font-weight:700;color:var(--accent);margin:0 0 10px;display:flex;align-items:center;gap:7px;line-height:1.2;}
+.art-clear-row{margin:0 0 8px;}
+.art-clear-row .type-btn{width:100%;padding:5px 4px;font-size:.58rem;}
+.art-edit-row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px;}
+.art-edit-row .type-btn{flex:1 1 30%;padding:5px 3px;font-size:.56rem;}
+.lib-search{margin-bottom:8px;}
+.lib-row-actions{display:flex;gap:3px;align-items:center;flex-shrink:0;}
+.lib-act{width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:.62rem;line-height:1;padding:0;}
+.lib-act:hover{color:var(--text);border-color:var(--accent);}
+#card-canvas:focus-visible{outline:2px solid var(--accent);outline-offset:4px;}
+#preview-wrap.fullscreen{position:fixed;inset:0;z-index:400;background:var(--bg);padding:12px;overflow:auto;}
+#preview-wrap.fullscreen #card-canvas{width:min(88vw,54vh)!important;height:auto!important;}
+.exit-full{display:none;position:absolute;top:12px;right:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--panel2);color:var(--text);font-family:'Fredoka',cursive;font-size:.75rem;cursor:pointer;z-index:2;}
+#preview-wrap.fullscreen .exit-full{display:block;}
 </style>
 </head>
 <body>
@@ -151,6 +165,7 @@
 <main id="main-content" tabindex="-1">
   <div id="app">
  <div id="controls">
+ <h2 class="tool-heading"><span aria-hidden="true">🃏</span> Trading Card Designer</h2>
 
  <div id="quickStart" class="quick-start">
   <div class="qs-title">Make a card in 4 steps</div>
@@ -220,10 +235,17 @@
   <button type="button" class="type-btn" id="artFitBtn" data-on="toggleArtFit" data-on-plain>Fit: Fill</button>
   <button type="button" class="type-btn" data-on="removeArtBackground" data-on-plain>Remove BG</button>
   <button type="button" class="type-btn" data-on="usePixelArt" data-on-plain>My pixel art</button>
-  <button type="button" class="type-btn" data-on="useCharacterArt" data-on-plain>My character</button>
- </div>
- <div class="sticker-row" id="stickerRow"></div>
- <div class="art-hint">Drag the card to move art. Scroll or pinch to zoom.</div>
+   <button type="button" class="type-btn" data-on="useCharacterArt" data-on-plain>My character</button>
+  </div>
+  <div class="art-clear-row"><button type="button" class="type-btn" data-on="removeArt" data-on-plain>Remove art</button></div>
+  <div class="art-edit-row">
+   <button type="button" class="type-btn" data-on="rotateArt" data-on-plain>Rotate 90°</button>
+   <button type="button" class="type-btn" data-on="flipArtH" data-on-plain>Flip H</button>
+   <button type="button" class="type-btn" data-on="flipArtV" data-on-plain>Flip V</button>
+  </div>
+  <div class="range-row"><label for="artBgTol">Background tolerance <span id="vBgTol">64</span></label><input type="range" min="8" max="140" step="4" value="64" id="artBgTol" data-on="onBgTolInput" data-on-event="input" data-on-args="value"></div>
+  <div class="sticker-row" id="stickerRow"></div>
+ <div class="art-hint">Drag the card to move art. Scroll or pinch to zoom. Focus the card and use arrow keys to nudge, or + and - to zoom.</div>
  <div class="field">
  <label for="artEmoji">Emoji Art (if no image)</label>
  <input type="text" id="artEmoji" value="⚔️" data-on="render" data-on-event="input" data-on-args="" maxlength="4">
@@ -267,6 +289,13 @@
 
  <div class="ctrl-section" data-cat="style">
  <h2>Style</h2>
+ <div class="field"><label for="cardLayout">Art size</label>
+  <select id="cardLayout" data-on="setCardLayout" data-on-event="change" data-on-args="value">
+   <option value="small">Small art</option>
+   <option value="classic" selected>Classic</option>
+   <option value="big">Big art</option>
+  </select>
+ </div>
  <div class="range-row"><label for="cornerR">Corner Radius <span id="vCorner">18</span></label><input type="range" min="4" max="40" value="18" id="cornerR" data-on="onCornerInput" data-on-event="input" data-on-args="value"></div>
  <div class="range-row"><label for="glowI">Glow Intensity <span id="vGlow">0.6</span></label><input type="range" min="0" max="1" step="0.05" value="0.6" id="glowI" data-on="onGlowInput" data-on-event="input" data-on-args="value"></div>
  <div class="field"><label for="nameFont">Name Font</label>
@@ -338,6 +367,7 @@
  </div>
  <label class="check-row"><input type="checkbox" id="transparentPng"> Transparent PNG (no card background)</label>
  <button class="exp-btn exp-png" data-on="exportPNG" data-on-plain>🎮 Download PNG</button>
+ <button class="exp-btn exp-load" data-on="copyCardImage" data-on-plain>Copy card image</button>
  <button class="exp-btn exp-hd" data-on="exportHD" data-on-plain id="exportHDBtn">🖨️ Print HD (300 DPI)</button>
  <div class="field"><label for="printSize">Print Card Size</label>
  <select id="printSize">
@@ -350,6 +380,16 @@
  <button class="exp-btn exp-hd" data-on="exportPrint" data-on-plain>📐 Print exact card size</button>
  <button class="exp-btn exp-load" data-on="exportSheet" data-on-plain>🎴 Print Sheet • 9-Up</button>
  <label class="check-row"><input type="checkbox" id="sheetBacks"> Mix card backs into the sheet</label>
+ <div class="field"><label for="deckCopies">Copies per card (deck sheet)</label>
+ <select id="deckCopies">
+  <option value="1" selected>1 copy</option>
+  <option value="2">2 copies</option>
+  <option value="3">3 copies</option>
+ </select>
+ </div>
+ <button class="exp-btn exp-load" data-on="exportDeckSheet" data-on-plain>Print deck sheet</button>
+ <button class="exp-btn exp-load" data-on="printCard" data-on-plain>Print front + back</button>
+ <button class="exp-btn exp-load" data-on="toggleFullscreen" data-on-plain>Fullscreen preview</button>
  <button class="exp-btn exp-load" data-on="copyShareLink" data-on-plain>🎮 Copy Share Link</button>
  <button class="exp-btn exp-load" data-on="showQR" data-on-plain>🔗 QR Code</button>
  </div>
@@ -360,6 +400,7 @@
  <button class="exp-btn exp-save" style="margin-bottom:0;" data-on="saveToLibrary" data-on-plain>🎮 Save Card</button>
  <button class="exp-btn exp-load" style="margin-bottom:0;" data-on="newCard" data-on-plain>✨ New</button>
  </div>
+ <div class="field lib-search"><label for="libSearch">Search cards</label><input type="search" id="libSearch" placeholder="Search saved cards" data-on="renderLibrary" data-on-event="input" data-on-args=""></div>
  <div id="libraryList"></div>
  <div class="field-warn" id="storageWarn" hidden>Storage is full. Export your deck to keep your cards, or remove some saved cards.</div>
  <div class="lib-actions" style="margin-top:8px;margin-bottom:0;">
@@ -368,6 +409,7 @@
  </div>
  <div class="lib-actions wrap" style="margin-top:8px;margin-bottom:0;">
  <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="makeSet" data-on-plain>🎴 Make set of 9</button>
+ <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="loadStarterDeck" data-on-plain>Starter deck</button>
  <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="exportTabletop" data-on-plain>🎲 To Tabletop Studio</button>
  <button class="exp-btn exp-load" style="margin-bottom:0;font-size:.66rem;" data-on="downloadRules" data-on-plain>📜 Rules sheet</button>
  </div>
@@ -375,7 +417,8 @@
  </div>
 
  <div id="preview-wrap">
- <canvas id="card-canvas" width="400" height="560"></canvas>
+ <button type="button" id="exitFullBtn" class="exit-full" data-on="toggleFullscreen" data-on-plain aria-label="Exit fullscreen">Exit fullscreen</button>
+ <canvas id="card-canvas" width="400" height="560" role="img" tabindex="0" aria-label="Trading card preview"></canvas>
  </div>
 </div>
 
@@ -387,7 +430,7 @@
  Design a character, creature or item card  -  pick a template, add art, set moves or stats, then save, print or share.
  </p>
  <div style="font-size:.78rem;line-height:1.8;margin-bottom:12px;">
- <div>🎨 <strong>Templates</strong>  -  Classic, RPG, Sci-Fi, Nature, Dark, Cute + 🔥💧⚡🔮 Pokémon-style types</div>
+ <div>🎨 <strong>Templates</strong>  -  Classic, RPG, Sci-Fi, Nature, Dark, Cute + 🔥💧⚡🔮 Fire, Water, Electric and Psychic types</div>
  <div>🖼️ <strong>Artwork</strong>  -  Upload image or emoji; adjust scale, X offset, brightness, contrast &amp; saturation</div>
  <div>⚔️ <strong>Moves / Stats</strong>  -  Switch between named moves with damage &amp; description, or classic stat bars</div>
  <div>✨ <strong>Foil &amp; Card Back</strong>  -  Animated holographic shimmer + a custom card back face</div>
@@ -431,6 +474,8 @@ function onArtXInput(v){id('vArtX').textContent=v;render();}
 function onBrightInput(v){id('vBright').textContent=v;render();}
 function onContrastInput(v){id('vContrast').textContent=v;render();}
 function onSatInput(v){id('vSat').textContent=v;render();}
+function onBgTolInput(v){id('vBgTol').textContent=v;}
+function setCardLayout(v){cardLayout=v||'classic';render();}
 function setInfoMode(m){
   infoMode=m;
   if(id('modeStats'))id('modeStats').classList.toggle('on',m==='stats');
@@ -444,11 +489,15 @@ function setView(v){
   document.querySelectorAll('.view-btn').forEach(x=>x.classList.remove('on'));
   const btn=id(v==='front'?'viewFrontBtn':'viewBackBtn');
   if(btn)btn.classList.add('on');
+  if(v==='back')stopFoil();
   render();
+  if(v==='front'&&id('foilOn')&&id('foilOn').checked)startFoil();
 }
 function toggleFoil(){
-  if(id('foilOn')&&id('foilOn').checked) startFoil();
-  else {stopFoil();render();}
+  if(id('foilOn')&&id('foilOn').checked){
+    stopFoil();render();
+    if(cardView==='front')startFoil();
+  } else {stopFoil();render();}
 }
 
 // -- State --
@@ -461,6 +510,9 @@ let customRarity={label:'Custom',color:'#f472b6',stars:3};
 let showHP=true,showType=true,showInfo=true,showFlavour=true,showFooter=true;
 let cardFrame='none',foilStyle='rainbow',cardBackText='',backPattern='dots';
 let artFit='fill';
+let cardLayout='classic';
+const ART_H={small:150,classic:200,big:250};
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let transparentExport=false;
 let artImage=null;
 var stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}];
@@ -493,9 +545,9 @@ const FRAMES=[
 ];
 function frameInfo(){return FRAMES.find(f=>f.id===cardFrame)||FRAMES[0];}
 
-const TYPES=[  {id:'warrior',label:'🎮 Fighter'},{id:'mage',label:'🎮 Mage'},
-  {id:'archer',label:'🎮 Archer'},{id:'healer',label:'🎮 Healer'},
-  {id:'beast',label:'🎮 Beast'},{id:'item',label:'🎮? Item'},
+const TYPES=[  {id:'warrior',label:'⚔️ Fighter'},{id:'mage',label:'🔮 Mage'},
+  {id:'archer',label:'🏹 Archer'},{id:'healer',label:'💚 Healer'},
+  {id:'beast',label:'🐾 Beast'},{id:'item',label:'🎒 Item'},
   {id:'spell',label:'✨ Spell'},{id:'trap',label:'⚡ Trap'},
 ];
 
@@ -620,7 +672,7 @@ function buildTypeGrid(){
   TYPES.forEach(t=>{
     const b=document.createElement('button');b.className='type-btn'+(t.id===cardType?' on':'');
     b.textContent=t.label;
-    b.onclick=()=>{cardType=t.id;document.querySelectorAll('.type-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
+    b.onclick=()=>{cardType=t.id;document.querySelectorAll('#typeGrid .type-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();};
     g.appendChild(b);
   });
 }
@@ -677,7 +729,7 @@ function buildStats(){
       <input aria-label="Stat name" type="text" value="${s.name}" data-on="setStatName" data-on-event="input" data-on-args="${i}|value" maxlength="12">
       <input aria-label="Stat value" type="range" min="0" max="100" value="${s.val}" data-on="setStatVal" data-on-event="input" data-on-args="${i}|this">
       <span class="stat-val">${s.val}</span>
-      <button aria-label="Remove stat" data-on="removeStat" data-on-args="${i}" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--accent4);background:transparent;color:var(--accent4);cursor:pointer;font-size:.6rem;flex-shrink:0;">?</button>`;
+      <button aria-label="Remove stat" data-on="removeStat" data-on-args="${i}" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--accent4);background:transparent;color:var(--accent4);cursor:pointer;font-size:.6rem;flex-shrink:0;">✕</button>`;
     c.appendChild(row);
   });
 }
@@ -710,6 +762,38 @@ function setAbilityDesc(i,v){abilities[i].desc=v;render();}
 
 var artDataUrl=null;
 
+function canvasDataUrl(cv){
+  try{const u=cv.toDataURL('image/webp',.9);if(u.indexOf('data:image/webp')===0)return u;}catch(e){}
+  return cv.toDataURL('image/png');
+}
+function setArtFromCanvas(cv){
+  const url=canvasDataUrl(cv);
+  const im=new Image();
+  im.onload=()=>{artImage=im;artDataUrl=url;render();};
+  im.onerror=()=>toast('Could not update the artwork');
+  im.src=url;
+}
+function rotateArt(){
+  if(!artImage)return toast('Add artwork first');
+  cardPushUndo();
+  const cv=document.createElement('canvas');cv.width=artImage.height;cv.height=artImage.width;
+  const cx=cv.getContext('2d');
+  cx.translate(cv.width/2,cv.height/2);cx.rotate(Math.PI/2);
+  cx.drawImage(artImage,-artImage.width/2,-artImage.height/2);
+  setArtFromCanvas(cv);toast('Artwork rotated');
+}
+function flipArt(h){
+  if(!artImage)return toast('Add artwork first');
+  cardPushUndo();
+  const cv=document.createElement('canvas');cv.width=artImage.width;cv.height=artImage.height;
+  const cx=cv.getContext('2d');
+  if(h){cx.translate(cv.width,0);cx.scale(-1,1);}else{cx.translate(0,cv.height);cx.scale(1,-1);}
+  cx.drawImage(artImage,0,0);
+  setArtFromCanvas(cv);toast(h?'Artwork flipped':'Artwork flipped');
+}
+function flipArtH(){flipArt(true);}
+function flipArtV(){flipArt(false);}
+
 function loadArt(input){
   const file=input.files[0];if(!file) return;
   const rd=new FileReader();
@@ -717,13 +801,13 @@ function loadArt(input){
     const img=new Image();
     img.onload=()=>{
       // Downscale for localStorage-friendly persistence
-      const max=480;
+      const max=1200;
       const sc=Math.min(1,max/Math.max(img.width,img.height));
       const tc=document.createElement('canvas');
       tc.width=Math.max(1,Math.round(img.width*sc));
       tc.height=Math.max(1,Math.round(img.height*sc));
       tc.getContext('2d').drawImage(img,0,0,tc.width,tc.height);
-      try{artDataUrl=tc.toDataURL('image/png');}catch{artDataUrl=null;}
+      try{artDataUrl=canvasDataUrl(tc);}catch{artDataUrl=null;}
       artImage=img;
       render();toast('Artwork added');
     };
@@ -747,22 +831,28 @@ function toggleArtFit(){
 }
 function removeArtBackground(){
   if(!artImage)return toast('Add artwork first');
+  cardPushUndo();
   try{
     const w=artImage.width,h=artImage.height;
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const cx=cv.getContext('2d');cx.drawImage(artImage,0,0);
     const data=cx.getImageData(0,0,w,h);const px=data.data;
-    const r0=px[0],g0=px[1],b0=px[2];const tol=64;let removed=0;
+    const r0=px[0],g0=px[1],b0=px[2];const tol=Math.max(8,Math.min(140,+((id('artBgTol')||{}).value||64)));let removed=0;
     for(let i=0;i<px.length;i+=4){
       if(px[i+3]===0)continue;
       if(Math.abs(px[i]-r0)<tol&&Math.abs(px[i+1]-g0)<tol&&Math.abs(px[i+2]-b0)<tol){px[i+3]=0;removed++;}
     }
     cx.putImageData(data,0,0);
-    const url=cv.toDataURL('image/png');
+    const url=canvasDataUrl(cv);
     const im=new Image();
     im.onload=()=>{artImage=im;artDataUrl=url;render();toast(removed?'Background removed':'No matching background found');};
     im.src=url;
   }catch(e){toast('Could not remove background');}
+}
+function removeArt(){
+  if(!artImage&&!artDataUrl)return toast('No artwork to remove');
+  cardPushUndo();
+  artImage=null;artDataUrl=null;render();toast('Artwork removed');
 }
 function usePixelArt(){
   let url=null;
@@ -830,8 +920,9 @@ function drawFoilOverlay(c,corner){
   c.restore();
 }
 function startFoil(){
-  if(foilRaf)return;
+  if(foilRaf||reduceMotion)return;
   (function loop(){
+    if(cardView==='back'){foilRaf=null;return;}
     foilFrame=(foilFrame+1)%360;
     drawFoilOverlay(ctx,+id('cornerR').value);
     foilRaf=requestAnimationFrame(loop);
@@ -954,14 +1045,45 @@ if(window.HiDPI){
   },{passive:false});
 })();
 
+canvas.addEventListener('keydown',e=>{
+  if(!artImage)return;
+  const step=e.shiftKey?12:4;
+  let handled=true;
+  if(e.key==='ArrowLeft')id('artXOff').value=Math.max(-80,+id('artXOff').value-step);
+  else if(e.key==='ArrowRight')id('artXOff').value=Math.min(80,+id('artXOff').value+step);
+  else if(e.key==='ArrowUp')id('artY').value=Math.max(-80,+id('artY').value-step);
+  else if(e.key==='ArrowDown')id('artY').value=Math.min(80,+id('artY').value+step);
+  else if(e.key==='+'||e.key==='=')id('artScale').value=Math.min(2,+(+id('artScale').value)+0.05).toFixed(2);
+  else if(e.key==='-'||e.key==='_')id('artScale').value=Math.max(0.3,+(+id('artScale').value)-0.05).toFixed(2);
+  else handled=false;
+  if(!handled)return;
+  e.preventDefault();
+  id('vArtX').textContent=id('artXOff').value;
+  id('vArtY').textContent=id('artY').value;
+  id('vArtScale').textContent=(+id('artScale').value).toFixed(2);
+  render();
+});
+
 function hexToRgba(hex,a=1){
   const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
   return `rgba(${r},${g},${b},${a})`;
 }
 
+function updateCanvasLabel(){
+  const el=id('card-canvas');if(!el)return;
+  const name=(id('cardName')||{}).value||'Card';
+  const sub=(id('cardSub')||{}).value||'';
+  if(cardView==='back'){el.setAttribute('aria-label',name+', card back');return;}
+  const bits=[name];
+  if(sub)bits.push(sub);
+  bits.push(typeInfo().label);
+  if(showInfo)bits.push(infoMode==='moves'?(abilities.length+(abilities.length===1?' move':' moves')):(stats.length+(stats.length===1?' stat':' stats')));
+  el.setAttribute('aria-label',bits.join(', '));
+}
+
 function render(targetCtx){
   const c=targetCtx||ctx;
-  if(!targetCtx) scheduleAutosave();
+  if(!targetCtx){scheduleAutosave();updateCanvasLabel();}
   c.clearRect(0,0,CW,CH);
   if(cardView==='back'&&!targetCtx){renderBack(c);return;}
   const style=TEMPLATE_STYLES[cardTemplate];
@@ -1011,7 +1133,7 @@ function render(targetCtx){
   const topBarH=56;
   const topGrad=c.createLinearGradient(0,0,0,topBarH);
   topGrad.addColorStop(0,'rgba(0,0,0,.7)');topGrad.addColorStop(1,'rgba(0,0,0,.3)');
-  c.save();roundRect(c,6,6,CW-12,topBarH,corner-4,topBarH,topGrad,true);c.restore();
+  c.save();roundRect(c,6,6,CW-12,topBarH,corner-4,topGrad);c.restore();
 
   // HP badge (measured first so the name can auto-fit beside it)
   const hp=id('cardHP').value||'0';
@@ -1054,7 +1176,10 @@ function render(targetCtx){
   }
 
   // -- ART BOX --
-  const artX=14,artY=topBarH+12,artW=CW-28,artH=200;
+  let artH=ART_H[cardLayout]||200;
+  if(infoMode==='moves'&&abilities.length>2)artH=Math.min(artH,200);
+  if(infoMode==='stats'&&stats.length>4)artH=Math.min(artH,200);
+  const artX=14,artY=topBarH+12,artW=CW-28;
   c.save();
   c.beginPath();roundRectPath(c,artX,artY,artW,artH,10);
   c.clip();
@@ -1220,6 +1345,7 @@ function render(targetCtx){
 
   // Foil overlay  -  always on for export frames; animation loop handles preview
   if(targetCtx && id('foilOn') && id('foilOn').checked) drawFoilOverlay(c,corner);
+  else if(!targetCtx && reduceMotion && id('foilOn') && id('foilOn').checked && cardView==='front') drawFoilOverlay(c,corner);
 }
 
 function drawCornerOrn(ctx,x,y,r,color){
@@ -1310,6 +1436,7 @@ function collectCardData(){
     cardHP:id('cardHP').value,cardFlavour:id('cardFlavour').value,
     artEmoji:id('artEmoji').value,artScale:id('artScale').value,artY:id('artY').value,
     artFit,
+    cardLayout,
     artXOff:id('artXOff')?id('artXOff').value:0,
     artBright:id('artBright')?id('artBright').value:100,
     artContrast:id('artContrast')?id('artContrast').value:100,
@@ -1347,7 +1474,9 @@ function applyCardData(d){
   if(d.customRarity) customRarity=Object.assign({label:'Custom',color:'#f472b6',stars:3},d.customRarity);
   cardFrame=d.cardFrame||'none';foilStyle=d.foilStyle||'rainbow';
   artFit=d.artFit||'fill';
+  cardLayout=d.cardLayout||'classic';
   if(id('artFitBtn'))id('artFitBtn').textContent='Fit: '+(artFit==='fill'?'Fill':'Fit');
+  if(id('cardLayout'))id('cardLayout').value=cardLayout;
   if(id('cardBackText'))id('cardBackText').value=d.cardBackText||'';
   if(id('backPattern'))id('backPattern').value=d.backPattern||'dots';
   if(id('foilStyle'))id('foilStyle').value=d.foilStyle||'rainbow';
@@ -1446,11 +1575,31 @@ function setLibrary(lib){
   localStorage.setItem(LIB_KEY,JSON.stringify(lib));
   renderLibrary();
 }
+function commitLibrary(lib,msg){
+  try{setLibrary(lib);hideStorageWarn();if(msg)toast(msg);return true;}
+  catch(e){showStorageWarn('Storage is full. Export your deck to keep your cards.');return false;}
+}
 function makeThumb(){
   const t=document.createElement('canvas');
   t.width=80;t.height=112;
-  t.getContext('2d').drawImage(canvas,0,0,80,112);
+  const src=cardView==='back'?renderScaled(1):canvas;
+  t.getContext('2d').drawImage(src,0,0,80,112);
   return t.toDataURL('image/jpeg',.7);
+}
+function miniThumbFromData(d){
+  d=d||{};
+  const t=document.createElement('canvas');t.width=80;t.height=112;
+  const x=t.getContext('2d');
+  const col=/^#[0-9a-f]{6}$/i.test(d.cardColor||'')?d.cardColor:'#1a0a2e';
+  const g=x.createLinearGradient(0,0,80,112);
+  g.addColorStop(0,lighten(col,20));g.addColorStop(.5,col);g.addColorStop(1,darken(col,20));
+  x.fillStyle=g;x.fillRect(0,0,80,112);
+  x.strokeStyle=(d.rarityColor||'#60a5fa');x.lineWidth=3;x.strokeRect(2,2,76,108);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+  x.font='30px serif';x.fillText(String(d.artEmoji||'🎴').slice(0,4),40,50);
+  x.font='bold 9px Fredoka,cursive';x.fillStyle='rgba(255,255,255,.9)';
+  x.fillText(String(d.cardName||'Card').slice(0,16),40,95);
+  return t.toDataURL('image/jpeg',.72);
 }
 function saveToLibrary(){
   const lib=getLibrary();
@@ -1488,54 +1637,121 @@ function deleteFromLibrary(i){
   if(e.artKey) idbDel(e.artKey);
   toast('Card deleted');
 }
-function storeCard(data,name,thumb){
-  const art=data.art; data.art=null;
-  const ts=Date.now()+Math.floor(Math.random()*1000);
-  const entry={name:String(name||'Card').slice(0,32),ts,thumb:thumb||null,data,artKey:art?('lib_'+ts):null};
-  const push=()=>{
-    const lib=getLibrary();lib.unshift(entry);
-    try{ setLibrary(lib); }
-    catch(e){ entry.thumb=null; try{ localStorage.setItem(LIB_KEY,JSON.stringify(lib)); renderLibrary(); }catch(e2){} return false; }
-    return true;
-  };
-  if(art) return idbPut(entry.artKey,art).then(push).catch(()=>{data.art=art;entry.artKey=null;return push();});
-  return Promise.resolve(push());
-}
 function makeSet(){
   const base=collectCardData();
-  const thumb=makeThumb();
   const roman=['I','II','III','IV','V','VI','VII','VIII','IX'];
   const ladder=['common','uncommon','rare','epic','legendary','mythic','rare','epic','legendary'];
-  const jobs=[];
+  const additions=[];
+  const artJobs=[];
   for(let i=0;i<9;i++){
     const d=JSON.parse(JSON.stringify(base));
     d.cardName=(String(base.cardName||'Card').replace(/\s+[IVX]+$/,'')+' '+roman[i]).slice(0,24);
     d.cardRarity=ladder[i%ladder.length];
+    const rinfo=RARITIES.find(r=>r.id===d.cardRarity);
+    if(rinfo){d.rarityColor=rinfo.color;d.rarityLabel=rinfo.label;d.rarityStars=STARS[d.cardRarity]||3;}
     const mul=0.55+i*0.06;
     d.stats=(base.stats||[]).map(s=>({name:s.name,val:Math.max(10,Math.min(99,Math.round((+s.val||50)*mul+Math.random()*15)))}));
-    if(base.abilities&&base.abilities.length){
-      d.abilities=[base.abilities[i%base.abilities.length]];
-    }
-    jobs.push(storeCard(d,d.cardName,thumb));
+    if(base.abilities&&base.abilities.length)d.abilities=[base.abilities[i%base.abilities.length]];
+    const art=d.art;d.art=null;
+    const ts=Date.now()+i;
+    const entry={name:d.cardName,ts,thumb:miniThumbFromData(d),data:d,artKey:art?('lib_'+ts):null};
+    if(art)artJobs.push(idbPut(entry.artKey,art).catch(()=>{d.art=art;entry.artKey=null;}));
+    additions.push(entry);
   }
-  Promise.all(jobs).then(()=>{ renderLibrary(); toast('Made a set of 9 cards'); })
-    .catch(()=>{ renderLibrary(); toast('Set made, but some cards could not be saved'); });
+  Promise.all(artJobs).then(()=>{
+    const lib=getLibrary();
+    lib.unshift(...additions);
+    try{ setLibrary(lib); hideStorageWarn(); toast('Made a set of 9 cards'); }
+    catch(e){ showStorageWarn('Storage is full. Export your deck to keep your cards.'); }
+  }).catch(()=>{ renderLibrary(); toast('Set made, but some cards could not be saved'); });
+}
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function buildStarterCards(){
+  const spec=[
+    {name:'Ember the Brave',sub:'Create Guardian',emoji:'🔥',color:'#1a0a0a',rarity:'rare',type:'⚔️ Fighter',stats:[['Power',82],['Heart',76],['Speed',64]],flavour:'Every good idea starts with one small spark.'},
+    {name:'Lumo the Wise',sub:'Learn Guide',emoji:'🦊',color:'#150a2e',rarity:'epic',type:'🔮 Mage',stats:[['Mind',88],['Calm',81],['Speed',52]],flavour:'A clear question is the first step to a clever answer.'},
+    {name:'Pip the Curious',sub:'Play Scout',emoji:'🐸',color:'#08200f',rarity:'uncommon',type:'🐾 Beast',stats:[['Bounce',74],['Luck',86],['Speed',79]],flavour:'Try it once. Then try it sideways.'},
+    {name:'Echo the Calm',sub:'Improve Healer',emoji:'🌊',color:'#04121d',rarity:'rare',type:'💚 Healer',stats:[['Calm',84],['Care',90],['Speed',58]],flavour:'Look again. The next version is often the better one.'},
+    {name:'Stardust the Bright',sub:'Imagine Spark',emoji:'✨',color:'#1a180a',rarity:'legendary',type:'✨ Spell',stats:[['Spark',94],['Wonder',88],['Speed',70]],flavour:'One small idea can light up a whole world.'},
+    {name:'Bramble the Bold',sub:'Wild Guardian',emoji:'🌿',color:'#0a1a0a',rarity:'common',type:'🐾 Beast',stats:[['Root',78],['Grit',72],['Speed',44]],flavour:'Slow and steady still reaches the finish.'},
+    {name:'Nova the Swift',sub:'Star Archer',emoji:'🚀',color:'#0a1a2e',rarity:'epic',type:'🏹 Archer',stats:[['Aim',87],['Speed',92],['Grit',55]],flavour:'Aim once, then trust the arrow.'},
+    {name:'Onyx the Quiet',sub:'Shadow Trickster',emoji:'🌑',color:'#2a2a2a',rarity:'uncommon',type:'⚔️ Fighter',stats:[['Stealth',83],['Power',67],['Speed',77]],flavour:'The quietest card often has the loudest move.'},
+    {name:'Rune the Clever',sub:'Puzzle Keeper',emoji:'🔮',color:'#1a0a18',rarity:'mythic',type:'🎒 Item',stats:[['Mind',91],['Luck',73],['Speed',61]],flavour:'Every puzzle is a promise that there is a way through.'}
+  ];
+  return spec.map((c,i)=>{
+    const cut=c.type.indexOf(' ');
+    const symbol=c.type.slice(0,cut), label=c.type.slice(cut+1);
+    const rinfo=RARITIES.find(r=>r.id===c.rarity);
+    const d={
+      v:3,cardTemplate:'classic',cardType:'custom',cardColor:c.color,cardRarity:c.rarity,
+      cardName:c.name,cardSub:c.sub,cardHP:70+i*7,cardFlavour:c.flavour,artEmoji:c.emoji,
+      artScale:'1',artY:'0',artXOff:'0',artBright:'100',artContrast:'100',artSat:'100',artFit:'fill',
+      cardLayout:'classic',cornerR:'18',glowI:'0.6',nameFont:'auto',infoMode:'stats',
+      stats:c.stats.map(([name,val])=>({name,val})),abilities:[],
+      cardSeries:'Starter Deck',cardSetNum:String(i+1).padStart(2,'0')+'/09',cardIllust:'JVDS',
+      foilOn:false,cardFrame:'none',foilStyle:'rainbow',cardBackText:'Starter Deck',backPattern:'stars',
+      customType:{label,symbol,color:'#60a5fa'},customRarity:{label:'Custom',color:'#f472b6',stars:3},
+      typeLabel:c.type,
+      showHP:true,showType:true,showInfo:true,showFlavour:true,showFooter:true,art:null
+    };
+    if(rinfo){d.rarityColor=rinfo.color;d.rarityLabel=rinfo.label;d.rarityStars=STARS[c.rarity]||3;}
+    return {name:c.name,ts:Date.now()+i,thumb:miniThumbFromData(d),data:d,artKey:null};
+  });
+}
+function loadStarterDeck(){
+  const additions=buildStarterCards();
+  const lib=getLibrary();lib.unshift(...additions);commitLibrary(lib,'Starter deck added');
 }
 function renderLibrary(){
   const el=id('libraryList');if(!el) return;
   const lib=getLibrary();
+  const q=((id('libSearch')||{}).value||'').trim().toLowerCase();
   el.innerHTML='';
   if(!lib.length){el.innerHTML='<div class="lib-empty">No cards saved yet</div>';return;}
-  lib.forEach((e,i)=>{
+  const rows=lib.map((e,idx)=>({e,idx})).filter(({e})=>!q||String(e.name||'').toLowerCase().includes(q)||String((e.data||{}).cardName||'').toLowerCase().includes(q));
+  if(!rows.length){el.innerHTML='<div class="lib-empty">No cards match "'+escHtml(q)+'"</div>';return;}
+  rows.forEach(({e,idx})=>{
+    const thumb=e.thumb||miniThumbFromData(e.data||{});
     const row=document.createElement('div');row.className='lib-item';
-    row.innerHTML=`${e.thumb?`<img class="lib-thumb" src="${e.thumb}" alt="">`:`<div class="lib-thumb">🎮</div>`}
+    row.innerHTML=`<img class="lib-thumb" src="${thumb}" alt="">
       <div class="lib-meta"><div class="lib-name"></div><div class="lib-sub">${new Date(e.ts).toLocaleDateString()}</div></div>
-      <button class="lib-del" title="Delete">?</button>`;
+      <div class="lib-row-actions">
+       <button class="lib-act" data-lib-act="rename" title="Rename" aria-label="Rename card">✎</button>
+       <button class="lib-act" data-lib-act="duplicate" title="Duplicate" aria-label="Duplicate card">⧉</button>
+       <button class="lib-act" data-lib-act="up" title="Move up" aria-label="Move up">↑</button>
+       <button class="lib-act" data-lib-act="down" title="Move down" aria-label="Move down">↓</button>
+       <button class="lib-del" title="Delete" aria-label="Delete card">✕</button>
+      </div>`;
     row.querySelector('.lib-name').textContent=e.name;
-    row.onclick=()=>loadFromLibrary(i);
-    row.querySelector('.lib-del').onclick=(ev)=>{ev.stopPropagation();deleteFromLibrary(i);};
+    row.onclick=()=>loadFromLibrary(idx);
+    row.querySelector('[data-lib-act="rename"]').onclick=ev=>{ev.stopPropagation();renameLibrary(idx);};
+    row.querySelector('[data-lib-act="duplicate"]').onclick=ev=>{ev.stopPropagation();duplicateLibrary(idx);};
+    row.querySelector('[data-lib-act="up"]').onclick=ev=>{ev.stopPropagation();moveLibrary(idx,-1);};
+    row.querySelector('[data-lib-act="down"]').onclick=ev=>{ev.stopPropagation();moveLibrary(idx,1);};
+    row.querySelector('.lib-del').onclick=(ev)=>{ev.stopPropagation();deleteFromLibrary(idx);};
     el.appendChild(row);
   });
+}
+function renameLibrary(i){
+  const lib=getLibrary();const e=lib[i];if(!e)return;
+  const n=prompt('Rename card:',e.name||'Card');
+  if(!n)return;
+  e.name=n.trim().slice(0,32)||e.name;
+  commitLibrary(lib,'Card renamed');
+}
+function duplicateLibrary(i){
+  const lib=getLibrary();const e=lib[i];if(!e)return;
+  const d=JSON.parse(JSON.stringify(e.data||{}));
+  const ts=Date.now();
+  const entry={name:((e.name||'Card')+' copy').slice(0,32),ts,thumb:miniThumbFromData(d),data:d,artKey:null};
+  const done=()=>{const l=getLibrary();l.unshift(entry);commitLibrary(l,'Card duplicated');};
+  if(e.artKey)idbGet(e.artKey).then(art=>{if(!art)return;entry.artKey='lib_'+ts;return idbPut(entry.artKey,art);}).then(done).catch(done);
+  else done();
+}
+function moveLibrary(i,dir){
+  const lib=getLibrary();const j=i+dir;
+  if(i<0||j<0||i>=lib.length||j>=lib.length)return;
+  const t=lib[i];lib[i]=lib[j];lib[j]=t;commitLibrary(lib);
 }
 function migrateLegacy(){
   try{
@@ -1549,7 +1765,10 @@ function migrateLegacy(){
 }
 function newCard(){
   if(!confirm('Start a new card? Saved cards stay in the library.')) return;
+  clearShareHash();cardUndoStack=[];cardRedoStack=[];
   cardTemplate='classic';cardType='warrior';cardColor='#1a0a2e';cardRarity='rare';
+  cardLayout='classic';
+  if(id('cardLayout'))id('cardLayout').value='classic';
   customType={label:'Custom',symbol:'🎴',color:'#60a5fa'};
   customRarity={label:'Custom',color:'#f472b6',stars:3};
   showHP=true;showType=true;showInfo=true;showFlavour=true;showFooter=true;
@@ -1598,6 +1817,7 @@ function packShare(d){
   return {v:2,t:d.cardTemplate,y:d.cardType,c:(d.cardColor||'#1a0a2e').replace('#',''),r:d.cardRarity,
     n:d.cardName,s:d.cardSub,hp:d.cardHP,f:d.cardFlavour,e:d.artEmoji,
     as:+d.artScale,ay:+d.artY,ax:+(d.artXOff||0),ab:+(d.artBright||100),ac:+(d.artContrast||100),at:+(d.artSat||100),af:d.artFit||'fill',
+    cl:d.cardLayout||'classic',
     cr:+d.cornerR,gi:+d.glowI,nf:d.nameFont||'auto',im:d.infoMode||'stats',
     se:d.cardSeries||'',sn:d.cardSetNum||'',il:d.cardIllust||'',fo:d.foilOn?1:0,
     fr:d.cardFrame,fs:d.foilStyle,bt:d.cardBackText||'',bp:d.backPattern||'dots',
@@ -1611,6 +1831,7 @@ function expandShare(p){
     cardTemplate:p.t,cardType:p.y,cardColor:p.c?'#'+p.c:'#1a0a2e',cardRarity:p.r||'rare',
     cardName:p.n,cardSub:p.s,cardHP:p.hp,cardFlavour:p.f,artEmoji:p.e,
     artScale:p.as,artY:p.ay,artXOff:p.ax,artBright:p.ab,artContrast:p.ac,artSat:p.at,artFit:p.af||'fill',
+    cardLayout:p.cl||'classic',
     cornerR:p.cr,glowI:p.gi,nameFont:p.nf||'auto',infoMode:p.im||'stats',
     cardSeries:p.se||'',cardSetNum:p.sn||'',cardIllust:p.il||'',foilOn:!!p.fo,
     cardFrame:p.fr||'none',foilStyle:p.fs||'rainbow',cardBackText:p.bt||'',backPattern:p.bp||'dots',
@@ -1627,7 +1848,6 @@ function buildShareUrl(){
 }
 function copyShareLink(){
   const url=buildShareUrl();
-  history.replaceState(null,'',url.slice(url.indexOf('#')));
   const msg='Share link copied. Artwork stays on this device.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(()=>toast(msg)).catch(()=>prompt('Copy this link:',url));
@@ -1636,6 +1856,7 @@ function copyShareLink(){
 function showQR(){
   const img=id('qrImg');
   const url=buildShareUrl();
+  if(url.length>1800){closeQR();toast('This card is too detailed for a QR code. Use Copy Share Link instead.');return;}
   try{
     const qr=qrcode(0,'M');
     qr.addData(url);
@@ -1663,6 +1884,11 @@ function decodeShareHash(){
     return expandShare(JSON.parse(decodeURIComponent(escape(atob(b)))));
   }catch{return null;}
 }
+function clearShareHash(){
+  if(location.hash.indexOf('#card=')!==0) return;
+  try{history.replaceState(null,'',location.pathname+location.search);}
+  catch(e){location.hash='';}
+}
 
 // -- EXPORT (HD via Web Worker + OffscreenCanvas) --
 var _hdWorkerSrc = [
@@ -1681,12 +1907,14 @@ var _hdWorkerSrc = [
 'const TI={"classic":"⚜️","rpg":"🗡️","sci-fi":"🚀","nature":"🌿","dark":"🌑","cute":"✨","fire-type":"🔥","water-type":"💧","electric-type":"⚡","psychic-type":"🔮"};',
 'const TY=[{id:"warrior",label:"⚔ Fighter"},{id:"mage",label:"✨ Mage"},{id:"archer",label:"🏹 Archer"},{id:"healer",label:"💚 Healer"},{id:"beast",label:"🐾 Beast"},{id:"item",label:"🎒 Item"},{id:"spell",label:"✨ Spell"},{id:"trap",label:"⚡ Trap"}];',
 'const RA=[{id:"common",color:"#9ca3af",label:"Common"},{id:"uncommon",color:"#4ade80",label:"Uncommon"},{id:"rare",color:"#60a5fa",label:"Rare"},{id:"epic",color:"#a78bfa",label:"Epic"},{id:"legendary",color:"#fbbf24",label:"Legendary"},{id:"mythic",color:"#f472b6",label:"Mythic"}];',
+'const AH={small:150,classic:200,big:250};',
 'function lt(h,p){const r=Math.min(255,parseInt(h.slice(1,3),16)+p*2.55|0),g=Math.min(255,parseInt(h.slice(3,5),16)+p*2.55|0),b=Math.min(255,parseInt(h.slice(5,7),16)+p*2.55|0);return"#"+r.toString(16).padStart(2,"0")+g.toString(16).padStart(2,"0")+b.toString(16).padStart(2,"0");}',
 'function dk(h,p){const r=Math.max(0,parseInt(h.slice(1,3),16)-p*2.55|0),g=Math.max(0,parseInt(h.slice(3,5),16)-p*2.55|0),b=Math.max(0,parseInt(h.slice(5,7),16)-p*2.55|0);return"#"+r.toString(16).padStart(2,"0")+g.toString(16).padStart(2,"0")+b.toString(16).padStart(2,"0");}',
 'function rp(c,x,y,w,h,r,btm){c.beginPath();if(btm){c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.closePath();}else{c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}}',
 'function rf(c,x,y,w,h,r,fill,btm){rp(c,x,y,w,h,r,btm);c.fillStyle=fill;c.fill();}',
 'function rs(c,x,y,w,h,r){rp(c,x,y,w,h,r);c.stroke();}',
 'function wt(c,txt,x,y,mw,lh){const ws=txt.split(" ");let ln="";ws.forEach(w=>{const t=ln+w+" ";if(c.measureText(t).width>mw&&ln!==""){c.fillText(ln.trim(),x,y);ln=w+" ";y+=lh;}else ln=t;});c.fillText(ln.trim(),x,y);}',
+'function wl(c,txt,mw){const ws=txt.split(/\\s+/);let ln="";const out=[];ws.forEach(w=>{const t=ln?ln+" "+w:w;if(c.measureText(t).width>mw&&ln){out.push(ln);ln=w;}else ln=t;});if(ln)out.push(ln);return out;}',
 'function orn(c,x,y,r,col){c.save();c.fillStyle=col;c.globalAlpha=.6;c.beginPath();c.arc(x,y,r/2,0,Math.PI*2);c.fill();c.restore();}',
 'function renderCard(c,d,art,CW,CH){',
 '  c.clearRect(0,0,CW,CH);',
@@ -1713,7 +1941,8 @@ var _hdWorkerSrc = [
 '  if(d.showHP!==false){c.save();const hg=c.createLinearGradient(hbx-hpW,20,hbx,44);hg.addColorStop(0,rarity.color);hg.addColorStop(1,dk(rarity.color,30));rf(c,hbx-hpW,20,hpW,24,8,hg);c.fillStyle="#000";c.font="bold 13px Fredoka,cursive";c.fillText("HP "+hp,hbx-hpW+8,37);c.restore();}',
 '  const typeObj=d.typeLabel?{label:d.typeLabel}:(TY.find(t=>t.id===d.cardType)||TY[0]);',
 '  if(d.showType!==false){c.save();c.font="11px Fredoka,cursive";c.fillStyle=(d.customType&&d.customType.color)?d.customType.color:"rgba(255,255,255,.55)";c.fillText(typeObj.label,18,52);c.restore();}',
-'  const artX=14,artY=topBarH+12,artW=CW-28,artH=200;',
+'  let artH=AH[d.cardLayout]||200;if(d.infoMode==="moves"&&(d.abilities||[]).length>2)artH=Math.min(artH,200);if(d.infoMode==="stats"&&(d.stats||[]).length>4)artH=Math.min(artH,200);',
+'  const artX=14,artY=topBarH+12,artW=CW-28;',
 '  c.save();rp(c,artX,artY,artW,artH,10);c.clip();',
 '  const ab=c.createLinearGradient(artX,artY,artX+artW,artY+artH);ab.addColorStop(0,dk(d.cardColor,10));ab.addColorStop(1,lt(d.cardColor,15));',
 '  c.fillStyle=ab;c.fillRect(artX,artY,artW,artH);',
@@ -1759,14 +1988,14 @@ var _hdWorkerSrc = [
 '    }',
 '  }',
 '  const fvy=infoY+infoAreaH+10;',
-'  if(d.showFlavour!==false&&d.cardFlavour){const ffs=d.cardFlavour.length>90?9:(d.cardFlavour.length>60?10:11);c.save();rf(c,12,fvy,CW-24,CH-fvy-44,8,"rgba(0,0,0,.3)");c.font="italic "+ffs+"px Georgia,serif";c.fillStyle="rgba(255,255,255,.55)";wt(c,d.cardFlavour,20,fvy+14,CW-40,ffs+5);c.restore();}',
+'  if(d.showFlavour!==false&&d.cardFlavour){const boxH=CH-fvy-44;c.save();rf(c,12,fvy,CW-24,boxH,8,"rgba(0,0,0,.3)");let ffs=11,lh=16;c.font="italic "+ffs+"px Georgia,serif";let lines=wl(c,d.cardFlavour,CW-40);while(lines.length*lh>boxH-14&&ffs>8){ffs-=1;lh=ffs+5;c.font="italic "+ffs+"px Georgia,serif";lines=wl(c,d.cardFlavour,CW-40);}c.fillStyle="rgba(255,255,255,.55)";const maxLines=Math.max(1,Math.floor((boxH-14)/lh));lines.slice(0,maxLines).forEach((ln,i)=>c.fillText(ln,20,fvy+14+i*lh));c.restore();}',
 '  if(d.showFooter!==false){const footY=CH-36;',
 '  c.save();rf(c,6,footY,CW-12,28,corner-2,"rgba(0,0,0,.5)",true);',
 '  const stars=rarity.stars||3;',
 '  c.font="11px serif";for(let k=0;k<stars;k++){c.fillStyle=rarity.color;c.fillText("★",20+k*16,footY+19);}',
 '  c.font="bold 11px Fredoka,cursive";c.fillStyle=rarity.color;c.textAlign="right";c.fillText(rarity.label.toUpperCase(),CW-16,footY+19);c.textAlign="left";',
 '  const illust=d.cardIllust||"";const setNum=d.cardSetNum||"";const seriesV=d.cardSeries||"";',
-'  if(illust||setNum||seriesV){const sl=[illust?"Illus. "+illust:"",setNum,seriesV].filter(Boolean).join(" · ");c.font="7px JetBrains Mono,monospace";c.fillStyle="rgba(255,255,255,.3)";c.textAlign="center";c.fillText(sl,CW/2,footY+26);c.textAlign="left";}',
+'  if(illust||setNum||seriesV){const sl=[illust?"Illus. "+illust:"",setNum,seriesV].filter(Boolean).join(" · ");c.font="7px JetBrains Mono,monospace";c.fillStyle="rgba(255,255,255,.3)";c.textAlign="center";c.fillText(sl.substring(0,55),CW/2,footY+26);c.textAlign="left";}',
 '  c.restore();}',
 '  orn(c,14,14,12,bgr[0]);orn(c,CW-14,14,12,bgr[0]);orn(c,14,CH-14,12,bgr[0]);orn(c,CW-14,CH-14,12,bgr[0]);',
 '  if(d.foilOn){c.save();c.globalCompositeOperation="screen";const fg=c.createLinearGradient(0,0,CW,CH);const gg=d.foilStyle==="gold"||d.foilStyle==="glitter";fg.addColorStop(0,"hsla("+(gg?45:200)+",100%,65%,0)");fg.addColorStop(.5,"hsla("+(gg?45:280)+",100%,70%,.18)");fg.addColorStop(1,"hsla("+(gg?45:340)+",100%,65%,0)");c.beginPath();rp(c,4,4,CW-8,CH-8,corner);c.fillStyle=fg;c.fill();c.restore();}',
@@ -1784,6 +2013,15 @@ var _hdWorkerSrc = [
 function exportHD(){
   var data=collectCardData();
   var scale=3;
+  var transparent=!!(id('transparentPng')&&id('transparentPng').checked);
+  var name='card_'+(data.cardName||'card').replace(/\s+/g,'_')+(cardView==='back'?'_back':'')+'_300dpi.png';
+  if(cardView==='back'||(id('foilOn')&&id('foilOn').checked)||transparent){
+    transparentExport=transparent&&cardView!=='back';
+    downloadCanvas(cardView==='back'?renderBackScaled(scale):renderScaled(scale),name);
+    transparentExport=false;
+    toast(cardView==='back'?'Card back downloaded!':(transparent?'Transparent 300 DPI PNG downloaded!':'300 DPI PNG downloaded!'));
+    return;
+  }
   var btn=id('exportHDBtn');
   if(btn){btn.disabled=true;btn.textContent='Rendering…';}
   toast('Rendering 300 DPI…');
@@ -1798,7 +2036,7 @@ function exportHD(){
     worker.onmessage=function(ev){
       var a=document.createElement('a');
       a.href=URL.createObjectURL(ev.data.blob);
-      a.download='card_'+(data.cardName||'card').replace(/\s+/g,'_')+'_300dpi.png';
+      a.download=name;
       a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
       worker.terminate();URL.revokeObjectURL(wurl);
@@ -1808,13 +2046,13 @@ function exportHD(){
     worker.onerror=function(){
       worker.terminate();URL.revokeObjectURL(wurl);
       if(btn){btn.disabled=false;btn.textContent='🖨️ Print HD (300 DPI)';}
-      downloadCanvas(renderScaled(3),'card_'+(data.cardName||'card').replace(/\s+/g,'_')+'_300dpi.png');
+      downloadCanvas(renderScaled(3),name);
       toast('HD export (fallback)');
     };
     worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:artBitmap||null},transfer);
   }).catch(function(){
     if(btn){btn.disabled=false;btn.textContent='🖨️ Print HD (300 DPI)';}
-    downloadCanvas(renderScaled(3),'card_'+(data.cardName||'card').replace(/\s+/g,'_')+'_300dpi.png');
+    downloadCanvas(renderScaled(3),name);
     toast('HD export (fallback)');
   });
 }
@@ -1830,18 +2068,141 @@ function renderScaled(scale){
 }
 function downloadCanvas(cv,name){
   cv.toBlob(blob=>{
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    if(!blob)return toast('Could not make the image');
+    downloadBlob(blob,name);
   });
+}
+function downloadBlob(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function copyCardImage(){
+  const back=cardView==='back';
+  const cv=back?renderBackScaled(2):renderScaled(2);
+  const name=`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${back?'_back':''}.png`;
+  cv.toBlob(async blob=>{
+    if(!blob)return toast('Could not make the card image');
+    try{
+      if(navigator.clipboard&&window.ClipboardItem){
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+        toast('Card image copied');
+      }else{
+        downloadBlob(blob,name);toast('Card image downloaded');
+      }
+    }catch(e){
+      downloadBlob(blob,name);toast('Copy blocked. Image downloaded instead');
+    }
+  },'image/png');
+}
+function loadImage(src){
+  return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;});
+}
+function normHex(c){
+  if(/^#[0-9a-f]{6}$/i.test(c||''))return c;
+  if(/^#[0-9a-f]{3}$/i.test(c||''))return '#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];
+  return '#1a0a2e';
+}
+function blobToImage(blob){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bad image'));};im.src=u;});
+}
+function renderDataCardAsync(d,art,scale){
+  return new Promise((resolve,reject)=>{
+    if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'){reject(new Error('No worker canvas'));return;}
+    let wurl='';
+    try{
+      const data=Object.assign({},d);
+      delete data.art;
+      data.cardColor=normHex(data.cardColor);
+      const wblob=new Blob([_hdWorkerSrc],{type:'application/javascript'});
+      wurl=URL.createObjectURL(wblob);
+      const worker=new Worker(wurl);
+      const oc=new OffscreenCanvas(CW*scale,CH*scale);
+      const transfer=[oc];
+      const prep=art?createImageBitmap(art):Promise.resolve(null);
+      prep.then(bitmap=>{
+        if(bitmap)transfer.push(bitmap);
+        worker.onmessage=async e=>{
+          worker.terminate();URL.revokeObjectURL(wurl);
+          try{resolve(await createImageBitmap(e.data.blob));}
+          catch(err){try{resolve(await blobToImage(e.data.blob));}catch(err2){reject(err2);}}
+        };
+        worker.onerror=()=>{worker.terminate();URL.revokeObjectURL(wurl);reject(new Error('Card worker failed'));};
+        worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:bitmap||null},transfer);
+      }).catch(err=>{worker.terminate();URL.revokeObjectURL(wurl);reject(err);});
+    }catch(err){if(wurl)URL.revokeObjectURL(wurl);reject(err);}
+  });
+}
+function buildDeckSlots(){
+  const lib=getLibrary();
+  const source=lib.length?lib.slice():[{name:id('cardName').value||'Card',data:collectCardData(),artKey:null,thumb:null}];
+  const qty=Math.max(1,Math.min(9,+((id('deckCopies')||{}).value||1)));
+  const slots=[];
+  while(slots.length<9){
+    for(const e of source){
+      for(let q=0;q<qty&&slots.length<9;q++)slots.push(e);
+      if(slots.length>=9)break;
+    }
+    if(!source.length)break;
+  }
+  return slots;
+}
+async function exportDeckSheet(){
+  const slots=buildDeckSlots();
+  const cache=new Map();
+  const rendered=[];
+  for(let i=0;i<slots.length;i++){
+    const e=slots[i];
+    const key=e.ts||e.name||i;
+    if(!cache.has(key)){
+      const d=Object.assign({},e.data||{});
+      let art=null;
+      try{
+        if(d.art){art=await loadImage(d.art);d.art=null;}
+        else if(e.artKey){const url=await idbGet(e.artKey);if(url)art=await loadImage(url);}
+      }catch(err){art=null;}
+      try{cache.set(key,await renderDataCardAsync(d,art,3));}
+      catch(err){toast('Deck sheet needs a newer browser');return;}
+    }
+    rendered.push(cache.get(key));
+  }
+  const sheet=document.createElement('canvas');sheet.width=SHEET_W;sheet.height=SHEET_H;
+  const sc=sheet.getContext('2d');sc.fillStyle='#fff';sc.fillRect(0,0,SHEET_W,SHEET_H);
+  const m=64,g=32,cw=Math.floor((SHEET_W-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
+  rendered.slice(0,9).forEach((img,i)=>{
+    const r=Math.floor(i/3),col=i%3,x=m+col*(cw+g),y=m+r*(chh+g);
+    sc.drawImage(img,x,y,cw,chh);
+    sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=2;
+    sc.strokeRect(x+.5,y+.5,cw-1,chh-1);
+  });
+  downloadCanvas(sheet,`card_deck_sheet_${(id('cardName').value||'deck').replace(/\s+/g,'_')}.png`);
+  toast('Deck sheet downloaded!');
+}
+function printCard(){
+  const front=renderScaled(3).toDataURL('image/png');
+  const back=renderBackScaled(3).toDataURL('image/png');
+  const sizeName=(id('printSize')&&id('printSize').value)||'poker';
+  const size=PRINT_SIZES[sizeName]||PRINT_SIZES.poker;
+  const w=window.open('','_blank');
+  if(!w)return toast('Allow pop-ups to print');
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>'+escHtml(id('cardName').value||'Trading card')+'</title><style>@page{size:A4;margin:10mm}body{margin:0;font-family:sans-serif;display:flex;gap:8mm;flex-wrap:wrap}.card{width:'+size[0]+'mm;height:'+size[1]+'mm}.card img{width:100%;height:100%;object-fit:contain;display:block}.lbl{font-size:10pt;text-align:center;margin-bottom:2mm}</style></head><body><div><div class="lbl">Front</div><div class="card"><img src="'+front+'" alt="Card front"></div></div><div><div class="lbl">Back</div><div class="card"><img src="'+back+'" alt="Card back"></div></div></body></html>';
+  w.document.write(html);w.document.close();
+  setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
+}
+function toggleFullscreen(){
+  const w=id('preview-wrap');if(!w)return;
+  const on=w.classList.toggle('fullscreen');
+  toast(on?'Fullscreen preview. Press Esc to exit.':'Preview normal size');
+  if(on){w.setAttribute('tabindex','-1');try{w.focus();}catch(e){}}
 }
 function exportPNG(){
   const s=Math.max(1,+id('pngScale').value||1);
-  const transparent=!!(id('transparentPng')&&id('transparentPng').checked);
+  const back=cardView==='back';
+  const transparent=!back&&!!(id('transparentPng')&&id('transparentPng').checked);
   transparentExport=transparent;
-  const cv=renderScaled(s);
+  const cv=back?renderBackScaled(s):renderScaled(s);
   transparentExport=false;
-  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${s>1?'_'+s+'x':''}.png`);
-  toast(transparent?'Transparent PNG downloaded!':'PNG downloaded!');
+  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}${back?'_back':''}${s>1?'_'+s+'x':''}.png`);
+  toast(back?'Card back downloaded!':(transparent?'Transparent PNG downloaded!':'PNG downloaded!'));
 }
 function renderBackScaled(scale){
   const oc=document.createElement('canvas');
@@ -1851,50 +2212,60 @@ function renderBackScaled(scale){
   renderBack(octx);
   return oc;
 }
+const SHEET_W=2480,SHEET_H=3508;
+window.TCD_SHEET={w:SHEET_W,h:SHEET_H};
 function exportSheet(){
-  // A4 @96dpi, 3×3 grid with cut guides
-  const front=renderScaled(2);
   const mix=!!(id('sheetBacks')&&id('sheetBacks').checked);
-  const back=mix?renderBackScaled(2):null;
+  let front=renderScaled(3);
+  let back=mix?renderBackScaled(3):null;
+  if(cardView==='back'){const tmp=front;front=back||renderBackScaled(3);if(mix)back=tmp;}
   const sheet=document.createElement('canvas');
-  sheet.width=794;sheet.height=1123;
+  sheet.width=SHEET_W;sheet.height=SHEET_H;
   const sc=sheet.getContext('2d');
-  sc.fillStyle='#fff';sc.fillRect(0,0,794,1123);
-  const m=20,g=10,cw=Math.floor((sheet.width-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
+  sc.fillStyle='#fff';sc.fillRect(0,0,SHEET_W,SHEET_H);
+  const m=64,g=32,cw=Math.floor((SHEET_W-m*2-g*2)/3),chh=Math.round(cw*CH/CW);
   for(let r=0;r<3;r++)for(let col=0;col<3;col++){
     const x=m+col*(cw+g),y=m+r*(chh+g);
     const img=(mix&&((r*3+col)%2===1))?back:front;
     sc.drawImage(img,x,y,cw,chh);
-    sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=1;
+    sc.strokeStyle='rgba(0,0,0,.25)';sc.lineWidth=2;
     sc.strokeRect(x+.5,y+.5,cw-1,chh-1);
   }
-  downloadCanvas(sheet,`card_sheet_${(id('cardName').value||'deck').replace(/\s+/g,'_')}.png`);
+  downloadCanvas(sheet,`card_sheet_${(id('cardName').value||'deck').replace(/\s+/g,'_')}${cardView==='back'&&!mix?'_back':''}.png`);
   toast('Print sheet downloaded!');
 }
 
 const PRINT_SIZES={poker:[63,88],mini:[44,67],tarot:[70,120]};
-function exportPrint(){
-  const size=PRINT_SIZES[(id('printSize')&&id('printSize').value)||'poker']||PRINT_SIZES.poker;
-  const bleed=id('printBleed')&&id('printBleed').checked?3:0;
+function printLayout(sizeName,bleedMm){
+  const size=PRINT_SIZES[sizeName||'poker']||PRINT_SIZES.poker;
   const mm=v=>Math.round(v*300/25.4);
-  const trimW=mm(size[0]),trimH=mm(size[1]),b=mm(bleed);
+  const b=mm(bleedMm||0);
+  const trimW=mm(size[0]),trimH=mm(size[1]);
   const W=trimW+b*2,H=trimH+b*2;
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cw=CW*3,ch=CH*3;
+  const scale=Math.min(W/cw,H/ch);
+  const dw=Math.round(cw*scale),dh=Math.round(ch*scale);
+  return {size,W,H,b,trimW,trimH,dw,dh,x:Math.round((W-dw)/2),y:Math.round((H-dh)/2)};
+}
+function exportPrint(){
+  const bleed=id('printBleed')&&id('printBleed').checked?3:0;
+  const sizeName=(id('printSize')&&id('printSize').value)||'poker';
+  const L=printLayout(sizeName,bleed);
+  const cv=document.createElement('canvas');cv.width=L.W;cv.height=L.H;
   const cx=cv.getContext('2d');
-  cx.fillStyle=cardColor;cx.fillRect(0,0,W,H);
-  const card=renderScaled(3);
-  const scale=Math.max(W/card.width,H/card.height);
-  const dw=card.width*scale,dh=card.height*scale;
-  cx.drawImage(card,(W-dw)/2,(H-dh)/2,dw,dh);
-  if(b>0){
+  cx.fillStyle=cardColor;cx.fillRect(0,0,L.W,L.H);
+  const card=cardView==='back'?renderBackScaled(3):renderScaled(3);
+  cx.drawImage(card,L.x,L.y,L.dw,L.dh);
+  if(L.b>0){
     cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=2;
-    const x0=b,y0=b,x1=W-b,y1=H-b,len=mm(4),gap=mm(1.5);
+    const x0=L.b,y0=L.b,x1=L.W-L.b,y1=L.H-L.b,len=Math.round(4*300/25.4),gap=Math.round(1.5*300/25.4);
     [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy])=>{
       cx.beginPath();cx.moveTo(x+gap*sx,y);cx.lineTo(x+(gap+len)*sx,y);cx.stroke();
       cx.beginPath();cx.moveTo(x,y+gap*sy);cx.lineTo(x,y+(gap+len)*sy);cx.stroke();
     });
   }
-  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}_${size[0]}x${size[1]}mm${bleed?'_bleed':''}.png`);
+  const size=PRINT_SIZES[sizeName]||PRINT_SIZES.poker;
+  downloadCanvas(cv,`card_${(id('cardName').value||'card').replace(/\s+/g,'_')}_${size[0]}x${size[1]}mm${bleed?'_bleed':''}${cardView==='back'?'_back':''}.png`);
   toast('Print-size PNG downloaded!');
 }
 
@@ -1903,9 +2274,9 @@ function exportDeck(){
   const lib=getLibrary();
   Promise.all(lib.map(e=>{
     if(e.artKey&&(!e.data||!e.data.art)){
-      return idbGet(e.artKey).then(art=>{const d=Object.assign({},e.data);if(art)d.art=art;return {name:e.name,data:d};}).catch(()=>({name:e.name,data:e.data}));
+      return idbGet(e.artKey).then(art=>{const d=Object.assign({},e.data);if(art)d.art=art;return {name:e.name,data:d,thumb:e.thumb||miniThumbFromData(d)};}).catch(()=>({name:e.name,data:e.data,thumb:e.thumb||miniThumbFromData(e.data)}));
     }
-    return Promise.resolve({name:e.name,data:e.data});
+    return Promise.resolve({name:e.name,data:e.data,thumb:e.thumb||miniThumbFromData(e.data)});
   })).then(cards=>{
     const payload={app:'jvdesign-trading-cards',version:2,exported:new Date().toISOString(),cards};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -1926,7 +2297,7 @@ function buildTabletopDeck(){
       name:String(c.name||d.cardName||'Card').slice(0,24),
       text:text,
       icon:String(d.artEmoji||'🎴').slice(0,4),
-      color:(d.customRarity&&/^#[0-9a-f]{3,8}$/i.test(d.customRarity.color))?d.customRarity.color:'#BC4749'
+      color:(()=>{const c=(d.rarityColor||'').trim();if(/^#[0-9a-f]{3,8}$/i.test(c))return c;const r=RARITIES.find(x=>x.id===d.cardRarity);return r?r.color:'#BC4749';})()
     };
   });
   return {
@@ -1995,7 +2366,7 @@ function importDeck(){
           const d=Object.assign({},cd.data||cd);
           const art=d.art;d.art=null;
           const ts=Date.now()+i;
-          const entry={name:cd.name||d.cardName||'Imported card',ts,thumb:null,data:d,artKey:art?('lib_'+ts):null};
+          const entry={name:cd.name||d.cardName||'Imported card',ts,thumb:cd.thumb||miniThumbFromData(d),data:d,artKey:art?('lib_'+ts):null};
           return art?idbPut(entry.artKey,art).then(()=>entry).catch(()=>{d.art=art;entry.artKey=null;return entry;}):Promise.resolve(entry);
         });
         Promise.all(pending).then(entries=>{
@@ -2024,6 +2395,7 @@ migrateLegacy();
 const sharedCard=decodeShareHash();
 if(sharedCard){
   applyCardData(sharedCard);
+  clearShareHash();
 } else {
   try{
     const auto=JSON.parse(localStorage.getItem(AUTO_KEY));
@@ -2035,6 +2407,7 @@ if(sharedCard){
 }
 render();
 autosaveReady=true;
+if(sharedCard) scheduleAutosave();
 renderLibrary();
 maybeShowTradingWelcome();
 // overlay click + Esc + ? to reopen
@@ -2045,7 +2418,12 @@ if(_qrm) _qrm.addEventListener('click',e=>{ if(e.target===_qrm) closeQR(); });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();cardUndo();return;}
   if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();cardRedo();return;}
-  if(e.key==='Escape'){ const o=document.querySelector('.modal-overlay.open'); if(o){ if(o.id==='tradingWelcomeModal')closeTradingWelcome(); else if(o.id==='qrModal')closeQR(); e.preventDefault(); } }
+  if(e.key==='Escape'){
+    const pw=id('preview-wrap');
+    if(pw&&pw.classList.contains('fullscreen')){pw.classList.remove('fullscreen');e.preventDefault();return;}
+    const o=document.querySelector('.modal-overlay.open');
+    if(o){ if(o.id==='tradingWelcomeModal')closeTradingWelcome(); else if(o.id==='qrModal')closeQR(); e.preventDefault(); }
+  }
   else if(e.key==='?' && !e.ctrlKey && !e.metaKey){
     const tag=(e.target.tagName||'').toLowerCase();
     if(tag==='input'||tag==='textarea'||tag==='select') return;
@@ -2054,15 +2432,27 @@ document.addEventListener('keydown',e=>{
 });
 
 // Undo everywhere: snapshot before a control is used, from mouse, touch or keyboard.
+const NO_UNDO=new Set(['exportPNG','exportHD','exportPrint','exportSheet','copyShareLink','showQR','downloadQR','closeQR','closeTradingWelcome','saveToLibrary','newCard','exportDeck','importDeck','makeSet','exportTabletop','downloadRules','setView','clickArtUpload','surpriseMe','removeArt','removeArtBackground','copyCardImage','exportDeckSheet','printCard','toggleFullscreen','loadStarterDeck','rotateArt','flipArtH','flipArtV']);
+const NO_UNDO_FIELDS=new Set(['libSearch','artBgTol','pngScale','transparentPng','printSize','printBleed','deckCopies','sheetBacks']);
 let _undoSnapAt=0;
 function undoSnapshot(e){
   const t=e.target;
-  if(!t||!t.matches||!t.matches('#controls input,#controls textarea,#controls select')) return;
+  if(!t||!t.closest) return;
+  if(t.id&&NO_UNDO_FIELDS.has(t.id)) return;
+  const field=t.matches('#controls input,#controls textarea,#controls select');
+  if(!field){
+    const control=t.closest('#controls button,#controls .color-chip');
+    if(!control) return;
+    if(control.classList.contains('ctrl-tab')||control.classList.contains('qs-step')) return;
+    const action=control.getAttribute('data-on');
+    if(action&&NO_UNDO.has(action)) return;
+  }
   const now=Date.now();
   if(now-_undoSnapAt<150) return;
   _undoSnapAt=now;cardPushUndo();
 }
 document.addEventListener('mousedown',undoSnapshot,true);
+document.addEventListener('pointerdown',undoSnapshot,true);
 document.addEventListener('focusin',undoSnapshot,true);
 
 let toastT;
