@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-heZdv1O48vEyV3d/s0i3UN/ugTlhwo6BfPZbvplV+lE=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-WcEeNit6enLCWm51f2sqPAYk86NNqcC2O1gdOEFS2dY=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -94,6 +94,7 @@ body{overflow-y:auto!important;height:auto!important;touch-action:auto!important
 .sst-color{cursor:pointer;border-radius:3px;transition:transform .15s;position:relative;}
 .sst-color:hover{transform:scale(1.45);}
 .step-cell.ghost{opacity:.1;pointer-events:none;cursor:default;}
+.step-cell.loop-out{opacity:.42;}
 .seq-ghost-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.7rem;color:rgba(255,255,255,.25);white-space:nowrap;pointer-events:none;font-family:'Fredoka',cursive;}
 .mute-all-btn{font-family:'Fredoka',cursive;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;}
 .mute-all-btn.on{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;}
@@ -1217,6 +1218,16 @@ body.play-only .ss-modes{display:none!important;}
       <button class="ss-btn" id="stemsBtn" data-on="exportStems" data-on-plain title="One WAV per track plus loop.json, all the same length">Stems (.zip)</button>
       <button class="ss-btn" data-on="resetAudio" data-on-plain title="Rebuild the audio engine if sound stops or the page feels slow">Reset audio</button>
     </div>
+    <div id="loop-points" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 0;">
+      <span style="font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Loop points</span>
+      <label for="loopStartInput" style="font-size:.62rem;color:var(--muted);">Start step</label>
+      <input id="loopStartInput" type="number" min="1" step="1" value="1" data-on="setLoopStartFromInput" data-on-event="change" data-on-args="this" aria-label="Loop start step" style="width:58px;min-height:32px;border-radius:6px;border:1px solid var(--border2);background:var(--panel3);color:var(--text);font-size:.68rem;text-align:center;font-family:inherit;">
+      <label for="loopEndInput" style="font-size:.62rem;color:var(--muted);">End step</label>
+      <input id="loopEndInput" type="number" min="1" step="1" value="16" data-on="setLoopEndFromInput" data-on-event="change" data-on-args="this" aria-label="Loop end step" style="width:58px;min-height:32px;border-radius:6px;border:1px solid var(--border2);background:var(--panel3);color:var(--text);font-size:.68rem;text-align:center;font-family:inherit;">
+      <button class="ss-btn" data-on="setLoopFromCursor" data-on-arg="start" data-on-plain title="Set loop start to the keyboard cursor">Start here</button>
+      <button class="ss-btn" data-on="setLoopFromCursor" data-on-arg="end" data-on-plain title="Set loop end to the keyboard cursor">End here</button>
+      <button class="ss-btn" data-on="resetLoopRegion" data-on-plain title="Loop the whole pattern">Full loop</button>
+    </div>
     <label style="display:inline-flex;align-items:center;gap:7px;font-size:.72rem;color:var(--muted);margin:8px 0 0;cursor:pointer;"><input type="checkbox" id="kitBuiltins"> Include the 32 built-in SFX too</label>
     <p class="ss-lead" style="margin:8px 0 0;">The sound kit packs your song loop, My Sounds and your current Sound Lab sound, with a sounds.json manifest and a README. The built-in pack is optional.</p>
     <div class="ss-sec" style="margin-top:16px;">Game pack</div>
@@ -1614,6 +1625,41 @@ function setMeter(v, opts){
   if(!(opts && opts.silent)) showToast('Meter: ' + m.v);
 }
 
+// ------------------------------------------
+// LOOP POINTS (A3302)
+// ------------------------------------------
+let loopStartStep = 0, loopEndStep = 0;
+function loopRegion(){
+  const s = Math.max(0, Math.min(Math.max(0, steps - 1), loopStartStep || 0));
+  const raw = loopEndStep > 0 ? loopEndStep : steps;
+  const e = Math.max(s + 1, Math.min(steps, raw));
+  return { s, e };
+}
+function syncLoopInputs(){
+  const r = loopRegion();
+  const a = document.getElementById('loopStartInput'); if(a) a.value = String(r.s + 1);
+  const b = document.getElementById('loopEndInput'); if(b) b.value = String(r.e);
+}
+function setLoopStep(which, v){
+  const n = Math.max(1, Math.min(steps, Math.round(+v || 1)));
+  if(which === 'start') loopStartStep = Math.min(n - 1, (loopEndStep > 0 ? loopEndStep : steps) - 1);
+  else loopEndStep = Math.max(n, loopStartStep + 1);
+  const r = loopRegion(); loopStartStep = r.s; loopEndStep = r.e;
+  if(typeof isPlaying !== 'undefined' && isPlaying && !songMode){ try{ stopAll(); }catch(e){} }
+  syncLoopInputs();
+  buildGrid();
+  queueAutosave();
+}
+function setLoopStartFromInput(el){ setLoopStep('start', el && el.value); }
+function setLoopEndFromInput(el){ setLoopStep('end', el && el.value); }
+function setLoopFromCursor(which){ setLoopStep(which, (typeof keyboardStep === 'number' ? keyboardStep : 0) + 1); }
+function resetLoopRegion(opts){
+  loopStartStep = 0; loopEndStep = steps;
+  syncLoopInputs();
+  buildGrid();
+  if(!(opts && opts.silent)) queueAutosave();
+}
+
 const GAME_ENGINES = {
   unity:  {label:'Unity',   mono:false, sampleRate:44100, normalize:true, musicName:'music.wav', loopName:'music_loop.wav', introName:'music_intro.wav'},
   godot:  {label:'Godot',   mono:false, sampleRate:44100, normalize:true, musicName:'music.wav', loopName:'music_loop.wav', introName:'music_intro.wav'},
@@ -1886,7 +1932,9 @@ async function exportGameLoop(){
       bpm,bars:+(bodySteps/stepsPerBar()).toFixed(2),steps,timeSignature:meterLabel(),
       key:musicalKey,scale:musicalScale,sampleRate,channels:mono?1:2,
       music:preset.musicName,loop:preset.loopName,intro:introSecs.length?preset.introName:null,
-      loopStart:+loopStart.toFixed(4),loopSeconds:+(loopBuf.length/loopBuf.sampleRate).toFixed(4)
+      loopStart:+loopStart.toFixed(4),loopSeconds:+(loopBuf.length/loopBuf.sampleRate).toFixed(4),
+      loopStartStep:loopRegion().s+1,loopEndStep:loopRegion().e,
+      markers:[{name:'loop',startStep:loopRegion().s+1,endStep:loopRegion().e}]
     };
     const enc=new TextEncoder();
     files.push({name:'sound.json',data:enc.encode(JSON.stringify(manifest,null,2))});
@@ -2867,7 +2915,8 @@ function buildPlayback(){
     });
     if(list.length) return list;
   }
-  return Array.from({length:steps},(_,s)=>({p:currentPattern,s}));
+  const _lr=loopRegion();
+  return Array.from({length:_lr.e-_lr.s},(_,i)=>({p:currentPattern,s:_lr.s+i}));
 }
 function scheduler(){
   const ac=getCtx();
@@ -3142,6 +3191,11 @@ function buildSeqGrid(){
       cell.setAttribute('aria-label',`Beat ${s+1}, ${t.name}${noteName?', note '+noteName:''}`);
       cell.setAttribute('aria-pressed',grid[ti][s].on?'true':'false');
       cell.setAttribute('tabindex','-1');
+      const _lr=loopRegion();
+      if(s<_lr.s || s>=_lr.e) cell.classList.add('loop-out');
+      if(s===_lr.s) cell.style.boxShadow='inset 3px 0 0 var(--accent,#7c3aed)';
+      if(s===_lr.e-1) cell.style.boxShadow=(cell.style.boxShadow?cell.style.boxShadow+', ':'')+'inset -3px 0 0 var(--accent,#7c3aed)';
+      if(s<_lr.s || s>=_lr.e) cell.setAttribute('aria-label', cell.getAttribute('aria-label')+', outside loop');
       if(grid[ti][s].on){
         cell.style.background=t.color;
         if(t.drum==='none') cell.innerHTML=`<span class="note-label">${grid[ti][s].note}${grid[ti][s].oct}</span>`;
@@ -4010,7 +4064,10 @@ function updateUndoRedoBtns(){
 function setSteps(n){
   if(n===steps) return;
   pushHistory();
+  const _wasFull=(loopStartStep===0 && (loopEndStep<=0 || loopEndStep>=steps));
   steps=n;
+  if(_wasFull){ loopStartStep=0; loopEndStep=steps; }
+  else { const _lrc=loopRegion(); loopStartStep=_lrc.s; loopEndStep=_lrc.e; }
   patterns.forEach(p=>{
     p.grid=tracks.map((_,ti)=>{
       const row=p.grid&&p.grid[ti]?p.grid[ti]:[];
@@ -4022,6 +4079,7 @@ function setSteps(n){
   buildGrid();
   buildBeatIndicator();
   updateArrangeBar();
+  syncLoopInputs();
 }
 
 // ------------------------------------------
@@ -4297,6 +4355,8 @@ async function exportStems(){
       generator:'JVDesignStudio Audio Studio',
       bpm, steps, timeSignature:meterLabel(),
       loopSeconds:+((stemSeconds||(steps*(60/bpm)/4))).toFixed(4),
+      loopStartStep:loopRegion().s+1, loopEndStep:loopRegion().e,
+      markers:[{name:'loop',startStep:loopRegion().s+1,endStep:loopRegion().e}],
       key:musicalKey, scale:musicalScale,
       sampleRate:KIT_SR,
       tracks:tracks.map((t,ti)=>({file:String(ti+1).padStart(2,'0')+'-'+kitSlug(t.name)+'.wav',name:t.name,drum:t.drum,vol:t.vol,pan:t.pan||0}))
@@ -4400,7 +4460,10 @@ async function renderMixdown(exactLoop, opts){
       for(let r=0;r<reps;r++) for(let s=0;s<steps;s++) seq.push(sb?{p,s,bpm:sb}:{p,s});
     });
   } else {
-    for(let l=0;l<loops;l++) for(let s=0;s<steps;s++) seq.push({p:currentPattern,s});
+    const _lr=loopRegion();
+    const rs=opts.regionStart!=null?Math.max(0,Math.min(steps-1,+opts.regionStart)):_lr.s;
+    const re=opts.regionEnd!=null?Math.max(rs+1,Math.min(steps,+opts.regionEnd)):_lr.e;
+    for(let l=0;l<loops;l++) for(let s=rs;s<re;s++) seq.push({p:currentPattern,s});
   }
   if(!seq.length) seq=[{p:currentPattern,s:0}];
   const stepSeconds=(item)=>(60/(item.bpm||bpm))/4;
@@ -4612,7 +4675,7 @@ let _undoPanelOpen = false;
 function historyLabel(){
   return 'Pattern '+patternName(currentPattern)+' \u00b7 '+bpm+' BPM \u00b7 '+steps+' steps';
 }
-function snapshotState(){ patterns[currentPattern].grid=grid; return JSON.stringify({bpm,steps,swing,tracks,patterns,currentPattern,song,songMode,musicalKey,musicalScale,scaleLock,meterNum,meterDen}); }
+function snapshotState(){ patterns[currentPattern].grid=grid; return JSON.stringify({bpm,steps,swing,tracks,patterns,currentPattern,song,songMode,musicalKey,musicalScale,scaleLock,meterNum,meterDen,loopStartStep:loopRegion().s,loopEndStep:loopRegion().e}); }
 function pushHistory(){
   histUndo.push({json:snapshotState(), label:historyLabel(), at:Date.now()});
   if(histUndo.length>HIST_MAX) histUndo.shift();
@@ -4893,6 +4956,7 @@ function syncTransportUI(){
   if(sw) sw.value=Math.round(swing*100);
   const swl=document.getElementById('swingVal');
   if(swl) swl.textContent=Math.round(swing*100)+'%';
+  syncLoopInputs();
   syncDelayToTempo();
 }
 function restoreState(json){
@@ -4904,6 +4968,9 @@ function restoreState(json){
   if(typeof d.scaleLock==='boolean') scaleLock=d.scaleLock;
   const _mm=METERS.find(x=>x.n===+d.meterNum&&x.d===+d.meterDen)||METERS.find(x=>x.v===d.meter);
   if(_mm){ meterNum=_mm.n; meterDen=_mm.d; }
+  const _lrS=Math.round(+d.loopStartStep), _lrE=Math.round(+d.loopEndStep);
+  loopStartStep=Number.isFinite(_lrS)?Math.max(0,Math.min(Math.max(0,(steps||16)-1),_lrS)):0;
+  loopEndStep=Number.isFinite(_lrE)&&_lrE>0?Math.max(loopStartStep+1,Math.min(steps||16,_lrE)):(steps||16);
   if(Array.isArray(d.patterns)&&d.patterns.length){
     patterns=d.patterns;
     currentPattern=Math.min(Math.max(0,d.currentPattern||0),patterns.length-1);
@@ -5128,6 +5195,9 @@ function applyProject(d){
   if(typeof d.scaleLock==='boolean') scaleLock=d.scaleLock;
   const _mm=METERS.find(x=>x.n===+d.meterNum&&x.d===+d.meterDen)||METERS.find(x=>x.v===d.meter);
   if(_mm){ meterNum=_mm.n; meterDen=_mm.d; }
+  const _lrS=Math.round(+d.loopStartStep), _lrE=Math.round(+d.loopEndStep);
+  loopStartStep=Number.isFinite(_lrS)?Math.max(0,Math.min(Math.max(0,(steps||16)-1),_lrS)):0;
+  loopEndStep=Number.isFinite(_lrE)&&_lrE>0?Math.max(loopStartStep+1,Math.min(steps||16,_lrE)):(steps||16);
   tracks=(d.tracks||[]).map(ensureMixTrack);
   if(Array.isArray(d.patterns)&&d.patterns.length){
     patterns=d.patterns.map((p,i)=>({name:p.name||String.fromCharCode(65+i), grid:normalizeGrid(p.grid,tracks)}));
@@ -5166,7 +5236,7 @@ let projectName='Untitled song';
 let _shareHashLock=false;
 
 function songData(){
-  const d={v:3,bpm,steps,tracks,name:projectName,musicalKey,musicalScale,scaleLock,meterNum,meterDen};
+  const d={v:3,bpm,steps,tracks,name:projectName,musicalKey,musicalScale,scaleLock,meterNum,meterDen,loopStartStep:loopRegion().s,loopEndStep:loopRegion().e};
   if(typeof patterns!=='undefined'&&patterns&&patterns.length){
     patterns[currentPattern].grid=grid;
     d.patterns=patterns; d.currentPattern=currentPattern; d.song=song; d.songMode=songMode;
@@ -5422,6 +5492,7 @@ function newSong(){
   if(!confirm('Start a new song? Save first if you want to keep this one.')) return;
   currentLibId=null; projectName='Untitled song';
   bpm=120; steps=16; activeTrack=0; swing=0;
+  loopStartStep=0; loopEndStep=steps;
   tracks=TRACK_DEFAULTS.map(t=>({...t, fx:{...t.fx}, env:{...t.env}}));
   tracks.forEach(ensureMixTrack);
   initGrid(); loadDefaultPattern();
