@@ -33,6 +33,8 @@ for (const file of files) {
   check(file, 'canvas alternative meta', src.includes('<meta name="jvds-alternative" content="' + canvas + '">'));
   check(file, 'hero play button', new RegExp('class="btn-outline btn-hero-play"[^>]*href="' + canvas.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"|href="' + canvas.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*class="btn-outline btn-hero-play"').test(src), canvas);
   check(file, 'honest free-account copy', !src.includes('free; a free Roblox account is all you need'));
+  check(file, 'publish CTA', src.includes('tool-callout-head">Publish your game'));
+  check(file, 'choice guidance', src.includes('On a school laptop? Start with Play'));
 }
 
 // Canvas demo pages must send learners back to the full workshop and into Studio.
@@ -52,6 +54,7 @@ if (fs.existsSync(seriesIndex)) {
   const s = fs.readFileSync(seriesIndex, 'utf8');
   check('my-first-roblox-studio-game.html', 'series index two-path', (s.match(/Two ways to follow along/g) || []).length === 1);
   check('my-first-roblox-studio-game.html', 'series index setup card', s.includes('Building in Roblox Studio? You need two free things'));
+  check('my-first-roblox-studio-game.html', 'series index play strip', s.includes('Every episode has a browser demo'));
 }
 
 // Series navigation: every "Up next" link inside the workshop set must be
