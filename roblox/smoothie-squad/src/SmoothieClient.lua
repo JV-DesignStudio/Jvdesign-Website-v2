@@ -37,6 +37,7 @@ local GOLD = Color3.fromRGB(214, 160, 64)
 local ROSE = Color3.fromRGB(188, 71, 73)
 
 local sfxGroup = ReplicatedStorage:WaitForChild("SmoothieSFX")
+local musicGroup = ReplicatedStorage:WaitForChild("SmoothieMusic")
 local sfxOn = true
 local globalTop = {}
 
@@ -303,12 +304,12 @@ bottomBar.Parent = gui
 corner(bottomBar, 12)
 stroke(bottomBar, MINT, 1.5)
 
-local mixTitle = makeLabel(bottomBar, "Your blender", UDim2.new(0.5, 0, 0, 20), UDim2.new(0, 12, 0, 6), Enum.Font.GothamBold, 14, GOLD)
+local mixTitle = makeLabel(bottomBar, "Your blender", UDim2.new(0.4, 0, 0, 20), UDim2.new(0, 12, 0, 6), Enum.Font.GothamBold, 14, GOLD)
 mixTitle.TextScaled = true
-local luckyLabel = makeLabel(bottomBar, "", UDim2.new(0.45, -12, 0, 20), UDim2.new(1, -12, 0, 6), Enum.Font.GothamBold, 13, GOLD)
+local luckyLabel = makeLabel(bottomBar, "", UDim2.new(0.3, -12, 0, 20), UDim2.new(0.7, 0, 0, 6), Enum.Font.GothamBold, 13, GOLD)
 luckyLabel.TextScaled = true
 luckyLabel.TextXAlignment = Enum.TextXAlignment.Right
-local comboLabel = makeLabel(bottomBar, "", UDim2.new(0.4, 0, 0, 20), UDim2.new(0.3, 0, 0, 6), Enum.Font.GothamBold, 13, MINT_BRIGHT)
+local comboLabel = makeLabel(bottomBar, "", UDim2.new(0.3, 0, 0, 20), UDim2.new(0.4, 0, 0, 6), Enum.Font.GothamBold, 13, MINT_BRIGHT)
 comboLabel.TextScaled = true
 comboLabel.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -453,6 +454,8 @@ helpBody.Text = table.concat({
 	"Gold VIP customers pay more. Let a customer run out and you lose your combo.",
 	"Earn cash, level up and buy upgrades or looks in the shop.",
 	"Jobs add bonuses: Cashier, Blender, Fruit Fetcher and Cleaner. Press J to pick one.",
+	"The job of the shift pays double. Rush hour pays 25% more and sends a bigger queue.",
+	"Meet the shift goal for a bonus, and come back daily for a streak reward.",
 	"Press F to add fruit from the panel, or walk to a shining station.",
 	"Waiting for the shop to open? Press G or Open the shop now.",
 	"",
@@ -921,9 +924,10 @@ local function renderResults()
 	if state and state.phase == "RESULTS" and state.lastShift then
 		resultsPanel.Visible = true
 		resultsBody.Text = string.format(
-			"Earned %s\nPerfect orders %d\nMissed customers %d\nRating %d/3 stars\nBest shift %s",
+			"Shift goal %s (%d perfects)\nEarned %s\nMissed customers %d\nRating %d/3 stars\nBest shift %s",
+			state.lastShift.goalMet and "met" or "missed",
+			state.lastShift.goal or 5,
 			fmtMoney(state.lastShift.earned),
-			state.lastShift.served,
 			state.lastShift.missed or 0,
 			state.lastShift.stars or 0,
 			fmtMoney(state.lastShift.best)
@@ -981,7 +985,13 @@ local function render()
 
 	cashLabel.Text = "Cash " .. fmtMoney(state.cash)
 	levelLabel.Text = "Lv " .. state.level .. "  " .. (Config.LEVEL_TITLES[state.level] or "")
-	phaseLabel.Text = (Config.PHASE_LABELS[state.phase] or state.phase) .. "  " .. formatTime(phaseRemaining)
+	if state.rushActive then
+		phaseLabel.Text = "RUSH HOUR!  " .. formatTime(phaseRemaining)
+		phaseLabel.TextColor3 = GOLD
+	else
+		phaseLabel.Text = (Config.PHASE_LABELS[state.phase] or state.phase) .. "  " .. formatTime(phaseRemaining)
+		phaseLabel.TextColor3 = CREAM
+	end
 	queueLabel.Text = "Queue " .. state.queue .. "/" .. state.maxQueue
 	trophyLabel.Text = "Trophies " .. state.achievementCount .. "/" .. #Config.ACHIEVEMENTS
 	jobLabel.Text = "Job: " .. state.job
@@ -1038,7 +1048,11 @@ local function render()
 		orderHint.Visible = true
 	else
 		orderRecipe.Text = "No order yet"
-		orderCustomer.Text = ""
+		if state.phase == "SHIFT" then
+			orderCustomer.Text = "Goal " .. (state.shiftPerfects or 0) .. "/" .. (state.shiftGoal or 5)
+		else
+			orderCustomer.Text = ""
+		end
 		orderIngredients.Text = "Walk to the counter and take an order."
 		orderReward.Text = ""
 		orderSpecial.Text = ""
@@ -1074,7 +1088,12 @@ local function render()
 end
 
 local function renderJobs()
-	jobsCurrent.Text = "You are the " .. (state and state.job or "Cashier") .. ". Reputation " .. math.floor((state and state.reputation) or 100) .. "  |  Combo x" .. ((state and state.combo) or 0)
+	jobsCurrent.Text = "You are the " .. (state and state.job or "Cashier") .. ". Reputation " .. math.floor((state and state.reputation) or 100) .. "  |  Combo x" .. ((state and state.combo) or 0) .. "  |  Streak " .. ((state and state.streak) or 0)
+	if state and state.jobOfShift then
+		jobsHint.Text = Config.JOB_HELP .. " Job of the shift: " .. state.jobOfShift .. " pays double."
+	else
+		jobsHint.Text = Config.JOB_HELP
+	end
 	for job, button in pairs(jobButtons) do
 		if state and state.job == job then
 			button.Text = "Current"
@@ -1235,6 +1254,7 @@ end)
 soundButton.Activated:Connect(function()
 	sfxOn = not sfxOn
 	sfxGroup.Volume = sfxOn and Config.SFX_VOLUME or 0
+	musicGroup.Volume = sfxOn and Config.MUSIC_VOLUME or 0
 	soundButton.Text = sfxOn and "Sound: On" or "Sound: Off"
 	if sfxOn then
 		playClick(1.1)
@@ -1348,7 +1368,13 @@ RunService.RenderStepped:Connect(function(delta)
 		return
 	end
 	phaseRemaining = math.max(0, phaseRemaining - delta)
-	phaseLabel.Text = (Config.PHASE_LABELS[state.phase] or state.phase) .. "  " .. formatTime(phaseRemaining)
+	if state.rushActive then
+		phaseLabel.Text = "RUSH HOUR!  " .. formatTime(phaseRemaining)
+		phaseLabel.TextColor3 = GOLD
+	else
+		phaseLabel.Text = (Config.PHASE_LABELS[state.phase] or state.phase) .. "  " .. formatTime(phaseRemaining)
+		phaseLabel.TextColor3 = CREAM
+	end
 	if resultsPanel.Visible then
 		resultsCountdown.Text = "Next shift in " .. math.max(0, math.ceil(phaseRemaining)) .. "s"
 	end
@@ -1370,3 +1396,38 @@ buildLocalCup()
 globalRequest:FireServer()
 updateLayout()
 render()
+
+if Config.MUSIC_ID ~= "" then
+	local track = Instance.new("Sound")
+	track.Name = "LocalShopMusic"
+	track.SoundId = Config.MUSIC_ID
+	track.Looped = true
+	track.Volume = Config.MUSIC_VOLUME
+	track.SoundGroup = musicGroup
+	track.Parent = SoundService
+	track:Play()
+else
+	task.spawn(function()
+		local notes = { 1, 1.122, 1.26, 1.5, 1.68, 1.5, 1.26, 1.122 }
+		while true do
+			for _, pitch in ipairs(notes) do
+				task.wait(0.42)
+				if sfxOn then
+					local sound = Instance.new("Sound")
+					sound.SoundId = Config.SOUNDS.ui
+					sound.Volume = 0.04
+					sound.PlaybackSpeed = pitch
+					sound.SoundGroup = sfxGroup
+					sound.Parent = SoundService
+					sound:Play()
+					task.delay(0.8, function()
+						if sound then
+							sound:Destroy()
+						end
+					end)
+				end
+			end
+			task.wait(7)
+		end
+	end)
+end

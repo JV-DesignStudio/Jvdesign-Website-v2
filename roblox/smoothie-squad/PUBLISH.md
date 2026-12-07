@@ -5,6 +5,7 @@ The place is a full shop game, not just the workshop demo:
 
 - Prep, shift and results loop with a daily special.
 - NPC customers with faces, order bubbles and a real queue.
+- Customers walk in from the door with swinging arms and legs, plus footstep audio and a gentle shop chime.
 - Customer patience bars, angry walk-outs and gold VIP customers who pay more.
 - Speed tips for quick serves, a combo streak and a 1-3 star rating at the end of each shift.
 - A visible smoothie cup for the last served smoothie, plus a personal cup for your current mix.
@@ -64,6 +65,10 @@ after players have joined and saved once.
 
 - One player: take an order, add the three fruit, blend, get paid, see the
   customer leave and the queue move up.
+- Patience: let a customer's bar run out and check they leave angry, the combo
+  resets and reputation drops.
+- VIP: a gold customer appears now and then and pays more.
+- Results: finish a shift and check the star rating and missed-customer count.
 - Tutorial: the gold hint moves from the counter to a fruit station, then the
   blender, then the shop after the first serve.
 - Wrong mix: the order stays and the combo resets.
@@ -112,9 +117,10 @@ after players have joined and saved once.
 ## Sound
 
 The game uses Roblox built-in `rbxasset://sounds/...` files for the UI click,
-blender, cash, wrong-mix and customer-arrival cues. If you want a different
-sound, replace the IDs in `Config.SOUNDS` in `src/GameConfig.lua`. There is no
-music loop yet; add one in Studio if you want it.
+blender, cash, wrong-mix, customer-arrival and footstep cues. It also plays a
+soft built-in chime melody when `Config.MUSIC_ID` is empty. Set `Config.MUSIC_ID`
+in `src/GameConfig.lua` to a track you have rights to and the server loops it
+instead of the chime. There is no bundled third-party music.
 
 ## Safety and limits
 

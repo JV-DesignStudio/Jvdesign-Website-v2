@@ -24,13 +24,28 @@ Config.REPUTATION_START = 100
 Config.REPUTATION_LOSS = 6
 Config.STAR_PERFECTS = { 3, 6, 10 }
 
+Config.SHIFT_GOAL_BASE = 4
+Config.SHIFT_GOAL_BONUS = 100
+Config.DAILY_BONUS = 60
+Config.DAILY_BONUS_MAX = 360
+Config.MAX_STREAK = 7
+Config.RUSH_DELAY = 55
+Config.RUSH_TIME = 20
+Config.RUSH_BONUS = 0.25
+Config.RUSH_SPAWN = 3
+Config.JOB_OF_SHIFT_MULTIPLIER = 2
+
 Config.SOUNDS = {
 	ui = "rbxasset://sounds/electronicpingshort.wav",
 	blend = "rbxasset://sounds/impact_water.mp3",
 	cash = "rbxasset://sounds/electronicpingshort.wav",
 	wrong = "rbxasset://sounds/uuhhh.mp3",
 	arrive = "rbxasset://sounds/action_get_up.mp3",
+	step = "rbxasset://sounds/action_footsteps_plastic.mp3",
 }
+
+Config.MUSIC_ID = ""
+Config.MUSIC_VOLUME = 0.18
 
 Config.LEVEL_XP = { 0, 80, 200, 400, 700, 1100, 1600, 2200, 3000 }
 Config.LEVEL_CASH_BONUS = 50

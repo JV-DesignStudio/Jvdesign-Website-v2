@@ -123,6 +123,14 @@ check('shift star rating', /STAR_PERFECTS/.test(sources.GameConfig) && /local st
 check('patience bar HUD', /patienceFill/.test(sources.SmoothieClient) && /patienceLabel/.test(sources.SmoothieClient));
 check('combo and rep HUD', /comboLabel/.test(sources.SmoothieClient) && /repLabel/.test(sources.SmoothieClient));
 check('shop detail decor', /OpenSign/.test(sources.ShopServer) && /Shelf/.test(sources.ShopServer) && /Till/.test(sources.ShopServer) && /Rug/.test(sources.ShopServer));
+check('shift goal and daily bonus', /SHIFT_GOAL_BONUS/.test(sources.GameConfig) && /DAILY_BONUS/.test(sources.GameConfig) && /shiftGoal/.test(sources.ShopServer) && /applyDailyBonus/.test(sources.ShopServer) && /streak/.test(sources.ShopServer) && /streak/.test(sources.SmoothieClient));
+check('job of the shift and rush', /JOB_OF_SHIFT_MULTIPLIER/.test(sources.GameConfig) && /RUSH_DELAY/.test(sources.GameConfig) && /specialJob/.test(sources.ShopServer) && /rushActive/.test(sources.ShopServer) && /RUSH HOUR/.test(sources.SmoothieClient));
+check('juice effects', /function confetti/.test(sources.ShopServer) && /function floatCash/.test(sources.ShopServer) && /floatCash\(counter/.test(sources.ShopServer));
+check('customer accessories', /CustomerHat/.test(sources.ShopServer) && /CustomerGlassesL/.test(sources.ShopServer) && /CustomerBow/.test(sources.ShopServer));
+check('street and storefront', /Storefront glass/.test(sources.ShopServer) && /Street/.test(sources.ShopServer) && /Building/.test(sources.ShopServer) && /TreeTrunk/.test(sources.ShopServer) && /WindowBar/.test(sources.ShopServer));
+check('results goal', /Shift goal %s/.test(sources.SmoothieClient) && /goalMet/.test(sources.ShopServer) && /goalMet/.test(sources.SmoothieClient));
+check('walking customers', /function animateCustomer/.test(sources.ShopServer) && /CustomerLegLeft/.test(sources.ShopServer) && /CustomerArmLeft/.test(sources.ShopServer) && /record\.limbs/.test(sources.ShopServer));
+check('footsteps and music', /step = "rbxasset/.test(sources.GameConfig) && /MUSIC_ID/.test(sources.GameConfig) && /SmoothieMusic/.test(sources.ShopServer) && /SmoothieMusic/.test(sources.SmoothieClient) && /local notes = \{/.test(sources.SmoothieClient));
 check('achievement unlock', /function unlock\(player, st, id\)/.test(sources.ShopServer));
 
 check('client HUD exists', /SmoothieHud/.test(sources.SmoothieClient) && /ScreenGui/.test(sources.SmoothieClient));

@@ -66,6 +66,14 @@ if not sfxGroup then
 	sfxGroup.Parent = ReplicatedStorage
 end
 
+local musicGroup = ReplicatedStorage:FindFirstChild("SmoothieMusic")
+if not musicGroup then
+	musicGroup = Instance.new("SoundGroup")
+	musicGroup.Name = "SmoothieMusic"
+	musicGroup.Volume = Config.MUSIC_VOLUME
+	musicGroup.Parent = ReplicatedStorage
+end
+
 local padSignal = ReplicatedStorage:FindFirstChild("SmoothiePadSignal")
 if not padSignal then
 	padSignal = Instance.new("BindableEvent")
@@ -81,6 +89,19 @@ local queue = {}
 local spillList = {}
 local nextCustomerId = 0
 local spawnTimer = 0
+local specialJob = nil
+local rushUntil = 0
+
+local function shiftGoal(st)
+	if not st then
+		return Config.SHIFT_GOAL_BASE
+	end
+	return math.min(10, Config.SHIFT_GOAL_BASE + math.floor((st.level - 1) / 2))
+end
+
+local function rushActive()
+	return phase == "SHIFT" and os.clock() < rushUntil
+end
 
 local function fmtMoney(value)
 	local text = tostring(math.floor(value))
@@ -117,6 +138,9 @@ local function maxQueue()
 end
 
 local function spawnInterval()
+	if rushActive() then
+		return Config.RUSH_SPAWN
+	end
 	return math.max(4, Config.SPAWN_INTERVAL - maxUpgrade("spawn") * 2)
 end
 
@@ -134,6 +158,8 @@ local function newState(data)
 		job = "Cashier",
 		reputation = Config.REPUTATION_START,
 		bestStars = 0,
+		streak = 0,
+		lastDay = 0,
 		upgrades = {},
 		owned = {},
 		equipped = {},
@@ -185,6 +211,8 @@ local function newState(data)
 		st.bestCombo = cleanNumber(data.bestCombo, 0)
 		st.reputation = math.clamp(cleanNumber(data.reputation, Config.REPUTATION_START, 100), 0, 100)
 		st.bestStars = math.clamp(cleanNumber(data.bestStars, 0, 3), 0, 3)
+		st.streak = cleanNumber(data.streak, 0, Config.MAX_STREAK)
+		st.lastDay = cleanNumber(data.lastDay, 0)
 		st.tutorialDone = data.tutorialDone == true
 
 		if type(data.upgrades) == "table" then
@@ -235,6 +263,8 @@ local function snapshot(st)
 		bestCombo = st.bestCombo,
 		reputation = st.reputation,
 		bestStars = st.bestStars,
+		streak = st.streak,
+		lastDay = st.lastDay,
 		upgrades = st.upgrades,
 		owned = st.owned,
 		equipped = st.equipped,
@@ -295,6 +325,8 @@ local function mergeSnapshots(old, new)
 	merged.bestCombo = larger(old.bestCombo, new.bestCombo)
 	merged.bestStars = larger(old.bestStars, new.bestStars)
 	merged.reputation = math.clamp(tonumber(new.reputation) or Config.REPUTATION_START, 0, 100)
+	merged.streak = tonumber(new.streak) or 0
+	merged.lastDay = tonumber(new.lastDay) or 0
 	merged.tutorialDone = new.tutorialDone == true
 	merged.equipped = new.equipped
 
@@ -434,6 +466,11 @@ local function publicState(st)
 		bestShift = st.bestShift,
 		bestStars = st.bestStars,
 		reputation = st.reputation,
+		streak = st.streak,
+		shiftGoal = shiftGoal(st),
+		shiftGoalBonus = Config.SHIFT_GOAL_BONUS,
+		jobOfShift = specialJob,
+		rushActive = rushActive(),
 		shifts = st.shifts,
 		job = st.job,
 		mix = st.mix,
@@ -466,6 +503,29 @@ local function push(player)
 	end
 end
 
+local function applyDailyBonus(player, st)
+	if not st then
+		return
+	end
+	local day = math.floor(os.time() / 86400)
+	if st.lastDay == day then
+		return
+	end
+	if st.lastDay == day - 1 then
+		st.streak = math.min(Config.MAX_STREAK, (st.streak or 0) + 1)
+	else
+		st.streak = 1
+	end
+	st.lastDay = day
+	local bonus = math.min(Config.DAILY_BONUS_MAX, Config.DAILY_BONUS * st.streak)
+	st.cash = st.cash + bonus
+	notify(player, "Day " .. st.streak .. " streak! +" .. fmtMoney(bonus), Color3.fromRGB(255, 214, 120))
+	push(player)
+	task.spawn(function()
+		saveData(player, st)
+	end)
+end
+
 local function unlock(player, st, id)
 	if st.unlocked[id] then
 		return
@@ -478,6 +538,65 @@ local function unlock(player, st, id)
 	notify(player, "Achievement: " .. definition.name, Color3.fromRGB(255, 214, 120))
 end
 
+local function confetti(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local colors = { Color3.fromRGB(150, 230, 200), Color3.fromRGB(255, 214, 120), Color3.fromRGB(232, 96, 166), Color3.fromRGB(124, 196, 232) }
+	for index = 1, 12 do
+		local piece = Instance.new("Part")
+		piece.Name = "Confetti"
+		piece.Size = Vector3.new(0.4, 0.4, 0.4)
+		piece.Color = colors[(index % #colors) + 1]
+		piece.Material = Enum.Material.Neon
+		piece.Anchored = false
+		piece.CanCollide = false
+		piece.CanQuery = false
+		piece.CanTouch = false
+		piece.CFrame = root.CFrame * CFrame.new(rng:NextNumber(-2, 2), 2, rng:NextNumber(-2, 2))
+		piece.AssemblyLinearVelocity = Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(8, 16), rng:NextNumber(-8, 8))
+		piece.Parent = workspace
+		task.delay(2, function()
+			piece:Destroy()
+		end)
+	end
+end
+
+local function floatCash(part, amount, color)
+	if not part then
+		return
+	end
+	local anchor = Instance.new("Part")
+	anchor.Name = "CashPopup"
+	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+	anchor.Transparency = 1
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.CFrame = part.CFrame * CFrame.new(rng:NextNumber(-1.5, 1.5), 3, rng:NextNumber(-1.5, 1.5))
+	anchor.Parent = workspace
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0, 120, 0, 40)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = anchor
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.TextColor3 = color or Color3.fromRGB(255, 214, 120)
+	label.Text = "+" .. fmtMoney(amount)
+	label.Parent = billboard
+	TweenService:Create(anchor, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = anchor.CFrame + Vector3.new(0, 4, 0) }):Play()
+	TweenService:Create(label, TweenInfo.new(1.2), { TextTransparency = 1 }):Play()
+	task.delay(1.3, function()
+		anchor:Destroy()
+	end)
+end
+
 local function addXp(player, st, amount)
 	st.xp = st.xp + amount
 	local levelled = false
@@ -487,6 +606,9 @@ local function addXp(player, st, amount)
 		st.cash = st.cash + bonus
 		levelled = true
 		notify(player, "Level " .. st.level .. "! +" .. fmtMoney(bonus), Color3.fromRGB(150, 230, 200))
+	end
+	if levelled then
+		confetti(player)
 	end
 	if levelled and st.level >= 5 then
 		unlock(player, st, "level5")
@@ -688,8 +810,34 @@ local function makeCustomerPart(model, name, size, color, offset, spawnCFrame)
 	return part
 end
 
+local function animateCustomer(record, value)
+	local delta = (value.Position - record.lastPos).Magnitude
+	record.lastPos = value.Position
+	local moving = delta > 0.003
+	if moving then
+		record.walkPhase = (record.walkPhase or 0) + delta * 3.4
+	else
+		record.walkPhase = (record.walkPhase or 0) * 0.85
+	end
+	local wave = math.sin(record.walkPhase)
+	for _, limb in ipairs(record.limbs) do
+		local angle = wave * limb.amp * limb.sign
+		if not moving then
+			angle = math.sin(record.walkPhase) * 0.05 * limb.sign
+		end
+		limb.part.CFrame = value * CFrame.new(limb.joint) * CFrame.Angles(angle, 0, 0) * CFrame.new(limb.center)
+	end
+	if moving then
+		local now = os.clock()
+		if now - (record.lastStep or 0) > 0.4 then
+			record.lastStep = now
+			playSoundAt(record.body, Config.SOUNDS.step, 0.14, 0.9 + rng:NextNumber(0, 0.25))
+		end
+	end
+end
+
 local function makeCustomer(record)
-	local spawnCFrame = CFrame.lookAt(Vector3.new(0, 3.5, 22), Vector3.new(0, 3.5, 0))
+	local spawnCFrame = CFrame.lookAt(Vector3.new(0, 3.5, 25.5), Vector3.new(0, 3.5, 0))
 	local model = Instance.new("Model")
 	model.Name = "Customer_" .. tostring(record.id)
 
@@ -697,10 +845,22 @@ local function makeCustomer(record)
 	local eyeLeft = makeCustomerPart(model, "CustomerEyeLeft", Vector3.new(0.5, 0.65, 0.3), Color3.fromRGB(25, 20, 18), CFrame.new(-0.62, 0.7, -1.25), spawnCFrame)
 	local eyeRight = makeCustomerPart(model, "CustomerEyeRight", Vector3.new(0.5, 0.65, 0.3), Color3.fromRGB(25, 20, 18), CFrame.new(0.62, 0.7, -1.25), spawnCFrame)
 	local mouth = makeCustomerPart(model, "CustomerMouth", Vector3.new(0.9, 0.16, 0.18), Color3.fromRGB(25, 20, 18), CFrame.new(0, 0.2, -1.34), spawnCFrame)
-	local footLeft = makeCustomerPart(model, "CustomerFootLeft", Vector3.new(0.8, 0.4, 1.2), Color3.fromRGB(90, 70, 60), CFrame.new(-0.7, -2.9, 0), spawnCFrame)
-	local footRight = makeCustomerPart(model, "CustomerFootRight", Vector3.new(0.8, 0.4, 1.2), Color3.fromRGB(90, 70, 60), CFrame.new(0.7, -2.9, 0), spawnCFrame)
+	local legColor = Color3.fromRGB(math.floor(record.color.R * 183), math.floor(record.color.G * 183), math.floor(record.color.B * 183))
+	local legLeft = makeCustomerPart(model, "CustomerLegLeft", Vector3.new(0.9, 1.7, 1.1), legColor, CFrame.new(-0.75, -2.15, 0), spawnCFrame)
+	local legRight = makeCustomerPart(model, "CustomerLegRight", Vector3.new(0.9, 1.7, 1.1), legColor, CFrame.new(0.75, -2.15, 0), spawnCFrame)
+	local armLeft = makeCustomerPart(model, "CustomerArmLeft", Vector3.new(0.75, 2.2, 0.9), record.color, CFrame.new(-1.95, 0.4, 0), spawnCFrame)
+	local armRight = makeCustomerPart(model, "CustomerArmRight", Vector3.new(0.75, 2.2, 0.9), record.color, CFrame.new(1.95, 0.4, 0), spawnCFrame)
 	model.PrimaryPart = body
 	model.Parent = workspace
+
+	record.limbs = {
+		{ part = legLeft, joint = Vector3.new(-0.75, -1.3, 0), center = Vector3.new(0, -0.85, 0), sign = 1, amp = 0.6 },
+		{ part = legRight, joint = Vector3.new(0.75, -1.3, 0), center = Vector3.new(0, -0.85, 0), sign = -1, amp = 0.6 },
+		{ part = armLeft, joint = Vector3.new(-1.5, 1.5, 0), center = Vector3.new(-0.45, -1.1, 0), sign = -1, amp = 0.45 },
+		{ part = armRight, joint = Vector3.new(1.5, 1.5, 0), center = Vector3.new(0.45, -1.1, 0), sign = 1, amp = 0.45 },
+	}
+	record.lastPos = spawnCFrame.Position
+	record.walkPhase = 0
 
 	local pivot = Instance.new("CFrameValue")
 	pivot.Name = "CustomerPivot"
@@ -709,6 +869,7 @@ local function makeCustomer(record)
 	pivot.Changed:Connect(function(value)
 		if model.Parent then
 			model:PivotTo(value)
+			animateCustomer(record, value)
 		end
 	end)
 
@@ -765,7 +926,7 @@ local function makeCustomer(record)
 
 	record.model = model
 	record.body = body
-	record.parts = { body, eyeLeft, eyeRight, mouth, footLeft, footRight }
+	record.parts = { body, eyeLeft, eyeRight, mouth, legLeft, legRight, armLeft, armRight }
 	record.pivot = pivot
 	record.label = label
 	record.patienceFill = barFill
@@ -794,6 +955,20 @@ local function makeCustomer(record)
 		emitter.Color = ColorSequence.new(Color3.fromRGB(255, 214, 120))
 		emitter.LightEmission = 0.7
 		emitter.Parent = body
+	else
+		local roll = rng:NextNumber()
+		if roll < 0.3 then
+			local hat = makeCustomerPart(model, "CustomerHat", Vector3.new(2.2, 0.9, 2.2), Config.CUSTOMER_COLORS[rng:NextInteger(1, #Config.CUSTOMER_COLORS)], CFrame.new(0, 2.85, 0), spawnCFrame)
+			table.insert(record.parts, hat)
+		elseif roll < 0.55 then
+			local glassesL = makeCustomerPart(model, "CustomerGlassesL", Vector3.new(0.8, 0.5, 0.2), Color3.fromRGB(25, 20, 18), CFrame.new(-0.62, 0.75, -1.35), spawnCFrame)
+			local glassesR = makeCustomerPart(model, "CustomerGlassesR", Vector3.new(0.8, 0.5, 0.2), Color3.fromRGB(25, 20, 18), CFrame.new(0.62, 0.75, -1.35), spawnCFrame)
+			table.insert(record.parts, glassesL)
+			table.insert(record.parts, glassesR)
+		elseif roll < 0.75 then
+			local bow = makeCustomerPart(model, "CustomerBow", Vector3.new(1.3, 0.4, 0.3), Color3.fromRGB(200, 70, 80), CFrame.new(0, -0.9, -1.45), spawnCFrame)
+			table.insert(record.parts, bow)
+		end
 	end
 
 	refreshCustomer(record)
@@ -803,7 +978,7 @@ local function makeCustomer(record)
 	local target = CFrame.lookAt(slot, Vector3.new(0, slot.Y, 0))
 	TweenService:Create(
 		pivot,
-		TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ Value = target }
 	):Play()
 end
@@ -830,6 +1005,9 @@ local function spawnCustomer()
 	}
 	table.insert(queue, record)
 	makeCustomer(record)
+	if record.vip then
+		broadcast("VIP " .. record.name .. " is in the queue!", Color3.fromRGB(255, 214, 120))
+	end
 	updateQueuePositions()
 end
 
@@ -1073,6 +1251,42 @@ local function buildMap()
 		mapPart("WallArt", Vector3.new(0.2, 3, 4), CFrame.new(spot), Color3.fromRGB(214, 160, 64), Enum.Material.SmoothPlastic, false)
 	end
 
+	-- Storefront glass and a street outside so the shop is not a sealed box.
+	local frontWall = workspace:FindFirstChild("WallFront")
+	if frontWall then
+		frontWall.Transparency = 0.55
+		frontWall.Material = Enum.Material.Glass
+		frontWall.Color = Color3.fromRGB(185, 222, 235)
+		frontWall.Reflectance = 0.12
+	end
+	for _, x in ipairs({ -20, -10, 0, 10, 20 }) do
+		mapPart("WindowBar", Vector3.new(0.4, 12, 0.5), CFrame.new(x, 6, 29.4), Color3.fromRGB(120, 86, 64), Enum.Material.Metal, false)
+	end
+	mapPart("WindowBar", Vector3.new(60, 0.4, 0.5), CFrame.new(0, 3, 29.4), Color3.fromRGB(120, 86, 64), Enum.Material.Metal, false)
+	mapPart("WindowBar", Vector3.new(60, 0.4, 0.5), CFrame.new(0, 9, 29.4), Color3.fromRGB(120, 86, 64), Enum.Material.Metal, false)
+
+	mapPart("Street", Vector3.new(120, 1, 30), CFrame.new(0, -0.5, 46), Color3.fromRGB(92, 96, 102), Enum.Material.Asphalt, false)
+	mapPart("Sidewalk", Vector3.new(120, 0.5, 8), CFrame.new(0, 0.24, 34), Color3.fromRGB(186, 180, 170), Enum.Material.Concrete, false)
+	for _, x in ipairs({ -28, -14, 14, 28 }) do
+		mapPart("TreeTrunk", Vector3.new(1.4, 6, 1.4), CFrame.new(x, 3, 40), Color3.fromRGB(120, 86, 64), Enum.Material.WoodPlanks, false)
+		mapPart("TreeLeaves", Vector3.new(6, 5, 6), CFrame.new(x, 8, 40), Color3.fromRGB(96, 158, 96), Enum.Material.Grass, false)
+	end
+	for _, spot in ipairs({ Vector3.new(-34, 9, 54), Vector3.new(0, 12, 58), Vector3.new(34, 8, 54) }) do
+		mapPart("Building", Vector3.new(18, spot.Y * 2, 14), CFrame.new(spot), Color3.fromRGB(196, 186, 172), Enum.Material.Concrete, false)
+		mapPart("BuildingWindow", Vector3.new(0.2, 4, 10), CFrame.new(spot.X, spot.Y + 2, spot.Z - 7.1), Color3.fromRGB(150, 210, 235), Enum.Material.Glass, false)
+	end
+	pcall(function()
+		local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+		if not atmosphere then
+			atmosphere = Instance.new("Atmosphere")
+			atmosphere.Parent = Lighting
+		end
+		atmosphere.Density = 0.3
+		atmosphere.Haze = 1.4
+		atmosphere.Color = Color3.fromRGB(210, 226, 235)
+		atmosphere.Decay = Color3.fromRGB(120, 130, 140)
+	end)
+
 	pcall(function()
 		Lighting.Brightness = 2.6
 		Lighting.ClockTime = 15.5
@@ -1089,7 +1303,7 @@ recipeLabel.TextSize = 13
 recipeLabel.TextXAlignment = Enum.TextXAlignment.Left
 recipeLabel.TextYAlignment = Enum.TextYAlignment.Top
 
-local shiftBoard, shiftLabel = makeBoard(shiftBoardPart, "ShiftBoardGui", UDim2.new(0, 300, 0, 110), Vector3.new(0, 0, 2))
+local shiftBoard, shiftLabel = makeBoard(shiftBoardPart, "ShiftBoardGui", UDim2.new(0, 360, 0, 170), Vector3.new(0, 0, 2))
 shiftLabel.TextScaled = false
 shiftLabel.TextSize = 19
 
@@ -1130,13 +1344,23 @@ local function updateBoards()
 	local seconds = math.max(0, math.ceil(phaseEndsAt - os.clock()))
 	local minutes = math.floor(seconds / 60)
 	local remainder = seconds % 60
+	local extras = {}
+	if specialJob then
+		table.insert(extras, "Job of shift: " .. specialJob .. " x2")
+	end
+	if rushActive() then
+		table.insert(extras, "RUSH HOUR +25%")
+	elseif phase == "SHIFT" then
+		table.insert(extras, "Keep the queue moving")
+	end
 	shiftLabel.Text = string.format(
-		"%s\n%d:%02d\nQueue %d/%d",
+		"%s\n%d:%02d\nQueue %d/%d\n%s",
 		Config.PHASE_LABELS[phase] or phase,
 		minutes,
 		remainder,
 		#queue,
-		maxQueue()
+		maxQueue(),
+		table.concat(extras, "  |  ")
 	)
 
 	if phase == "SHIFT" then
@@ -1318,6 +1542,9 @@ local function takeOrder(player)
 	end
 	if st.job == "Cashier" then
 		local fee = 3
+		if st.job == specialJob then
+			fee = fee * Config.JOB_OF_SHIFT_MULTIPLIER
+		end
 		st.cash = st.cash + fee
 		st.shiftEarned = st.shiftEarned + fee
 		notify(player, "Cashier bonus +" .. fmtMoney(fee), Color3.fromRGB(255, 214, 120))
@@ -1450,7 +1677,11 @@ local function blend(player)
 	local tip = math.floor(earned * 0.08 * (st.upgrades.tip or 0))
 	earned = earned + tip
 	if st.job == "Blender" then
-		earned = earned + 3
+		local blenderBonus = 3
+		if st.job == specialJob then
+			blenderBonus = blenderBonus * Config.JOB_OF_SHIFT_MULTIPLIER
+		end
+		earned = earned + blenderBonus
 	end
 
 	local double = false
@@ -1465,11 +1696,16 @@ local function blend(player)
 		message = message .. " Lucky x2!"
 		unlock(player, st, "lucky")
 	end
+	if rushActive() then
+		earned = math.floor(earned * (1 + Config.RUSH_BONUS))
+		message = message .. "  Rush +" .. math.floor(Config.RUSH_BONUS * 100) .. "%"
+	end
 
 	st.cash = st.cash + earned
 	if phase == "SHIFT" then
 		st.shiftEarned = st.shiftEarned + earned
 	end
+	floatCash(counter, earned, perfect and Color3.fromRGB(150, 230, 200) or Color3.fromRGB(235, 140, 120))
 
 	if perfect then
 		local helper = findCoopHelper(player)
@@ -1698,6 +1934,9 @@ local function spawnSpill()
 			return
 		end
 		local pay = st.job == "Cleaner" and 8 or 3
+		if st.job == specialJob then
+			pay = pay * Config.JOB_OF_SHIFT_MULTIPLIER
+		end
 		st.cash = st.cash + pay
 		st.shiftEarned = st.shiftEarned + pay
 		if st.job == "Cleaner" then
@@ -1732,10 +1971,14 @@ local function setPhase(newPhase, duration)
 
 	if newPhase == "PREP" then
 		special = nil
+		specialJob = nil
+		rushUntil = 0
 		clearCustomers()
 		clearSpills()
 	elseif newPhase == "SHIFT" then
 		special = Recipes.random(rng)
+		specialJob = Config.JOBS[rng:NextInteger(1, #Config.JOBS)].job
+		rushUntil = 0
 		spawnTimer = 2
 		for _, st in pairs(playerState) do
 			st.shiftEarned = 0
@@ -1751,11 +1994,28 @@ local function setPhase(newPhase, duration)
 		spawnCustomer()
 		spawnCustomer()
 		broadcast("The shop is open! Take orders at the counter.", Color3.fromRGB(150, 230, 200))
+		broadcast("Job of the shift: " .. specialJob .. " pays double!", Color3.fromRGB(255, 214, 120))
+		task.delay(Config.RUSH_DELAY, function()
+			if phase == "SHIFT" then
+				rushUntil = os.clock() + Config.RUSH_TIME
+				broadcast("Rush hour! The queue is filling and tips are up 25%.", Color3.fromRGB(255, 214, 120))
+				playSoundAt(counter, Config.SOUNDS.ui, 0.5, 0.85)
+			end
+		end)
 	elseif newPhase == "RESULTS" then
+		specialJob = nil
+		rushUntil = 0
 		clearCustomers()
 		clearSpills()
 		for player, st in pairs(playerState) do
 			st.shifts = st.shifts + 1
+			local goal = shiftGoal(st)
+			local goalMet = st.shiftPerfects >= goal
+			if goalMet then
+				st.cash = st.cash + Config.SHIFT_GOAL_BONUS
+				st.shiftEarned = st.shiftEarned + Config.SHIFT_GOAL_BONUS
+				notify(player, "Shift goal met! +" .. fmtMoney(Config.SHIFT_GOAL_BONUS), Color3.fromRGB(255, 214, 120))
+			end
 			if st.shiftEarned > st.bestShift then
 				st.bestShift = st.shiftEarned
 			end
@@ -1776,6 +2036,8 @@ local function setPhase(newPhase, duration)
 				perfects = st.shiftPerfects,
 				missed = st.shiftMissed,
 				stars = stars,
+				goal = goal,
+				goalMet = goalMet,
 				best = st.bestShift,
 			}
 			st.mix = {}
@@ -1826,6 +2088,7 @@ local function setupPlayer(player)
 		end
 		applyCosmetics(player)
 		push(player)
+		applyDailyBonus(player, playerState[player])
 		globalEvent:FireClient(player, globalTop)
 		task.delay(1.5, function()
 			if player.Parent and playerState[player] then
@@ -2014,6 +2277,9 @@ restockPrompt.Triggered:Connect(function(player)
 	end
 	st.restockReadyAt = os.clock() + 8
 	local pay = st.job == "Fruit Fetcher" and 8 or 3
+	if st.job == specialJob then
+		pay = pay * Config.JOB_OF_SHIFT_MULTIPLIER
+	end
 	st.cash = st.cash + pay
 	if phase == "SHIFT" then
 		st.shiftEarned = st.shiftEarned + pay
