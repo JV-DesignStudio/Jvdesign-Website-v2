@@ -20,7 +20,7 @@
   var t = document.getElementById('mgnProgText'); if (t) t.textContent = done + ' / ' + EPISODES.length + ' episodes complete';
   var f = document.getElementById('mgnProgFill'); if (f) f.style.width = pct + '%';
   var sub = document.getElementById('mgnProgSub');
-  if (sub) sub.textContent = done === 0 ? 'Open the Studio for a no-install head start.' : (done === EPISODES.length ? 'All done. You are a Fighter Sensei.' : 'Nice progress. Keep going, one episode at a time.');
+  if (sub) sub.textContent = done === 0 ? 'Start with Episode 1 once MUGEN is unzipped.' : (done === EPISODES.length ? 'All done. You are a Fighter Sensei.' : 'Nice progress. Keep going, one episode at a time.');
   var badge = document.getElementById('mgnProgBadge');
   if (badge) badge.textContent = done >= EPISODES.length ? '🥊 Badge unlocked: Fighter Sensei!' : 'Finish all ' + EPISODES.length + ' episodes to earn the badge.';
   var xpEl = document.createElement('div');
