@@ -847,6 +847,12 @@
       });
     });
 
+    try {
+      var hashTab = (location.hash || '').replace('#', '');
+      var hashBtn = hashTab && document.querySelector('.ps-tab[data-tab="' + hashTab + '"]');
+      if (hashBtn) hashBtn.click();
+    } catch (e) {}
+
     var def = $('psDefaults'); if (def) def.addEventListener('click', function () { state.values = defaultsFor(state.game); renderInspector(); buildSim(); refrescode(); });
     var op = $('psOpenPlay'); if (op) op.addEventListener('click', function () { var b = document.querySelector('.ps-tab[data-tab="play"]'); if (b) b.click(); });
     var rs = $('psReset'); if (rs) rs.addEventListener('click', function () { buildSim(); });
