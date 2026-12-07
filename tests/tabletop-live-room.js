@@ -94,7 +94,7 @@ async function prepare(page, base) {
   await page.setViewport({ width: 1024, height: 800 });
   await page.evaluateOnNewDocument((backend) => {
     try {
-      localStorage.setItem('jv_room_backend', backend);
+      window.__TT_ROOM_BACKEND = backend;
       localStorage.setItem('jvds-tabletop-simple', '0');
       localStorage.setItem('jvds_studio_settings', JSON.stringify({ seenWalkthrough: true }));
       localStorage.setItem('jvds-cookie-consent', 'declined');
@@ -241,7 +241,7 @@ async function prepare(page, base) {
     const offPage = await browser.newPage();
     await offPage.setViewport({ width: 1024, height: 800 });
     await offPage.evaluateOnNewDocument(() => {
-      try { localStorage.removeItem('jv_room_backend'); } catch (e) {}
+      try { delete window.__TT_ROOM_BACKEND; } catch (e) {}
     });
     await offPage.setRequestInterception(true);
     offPage.on('request', (req) => {
@@ -254,7 +254,7 @@ async function prepare(page, base) {
     await wait(400);
     const off = await offPage.evaluate(() => ({
       hidden: document.getElementById('ttRoom').hidden,
-      backend: localStorage.getItem('jv_room_backend')
+      backend: window.__TT_ROOM_BACKEND || null
     }));
     check('live room block stays hidden when no backend is configured', off.hidden && !off.backend, JSON.stringify(off));
     await offPage.close();

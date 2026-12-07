@@ -180,6 +180,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     // Share sheet: the header Share button builds the real board link and draws
     // a QR from the local library, with no CDN request.
     await page.evaluate(() => document.getElementById('ttSyncBtn').click());
+    await page.waitForFunction(() => typeof window.qrcode !== 'undefined', { timeout: 8000 }).catch(() => {});
     await wait(900);
     const shareSheet = await page.evaluate(() => {
       const modal = document.getElementById('ttQrModal');

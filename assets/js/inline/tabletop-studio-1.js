@@ -356,8 +356,6 @@
   var winTargetInput = document.getElementById('ttWinTarget');
   var winTargetRow = document.getElementById('ttWinTargetRow');
   var fogOfWarInput = document.getElementById('ttFogOfWar');
-  var timerSecsInput = document.getElementById('ttTimerSecs');
-  var timerDisplay = document.getElementById('ttTimerDisplay');
   var combatBtn = document.getElementById('ttCombatBtn');
   var combatModal = document.getElementById('ttCombatModal');
   var combatClose = document.getElementById('ttCombatClose');
@@ -395,8 +393,6 @@
   var audioCtx = null;
   var tapPickMode = false;
   var tapPickTarget = null;
-  var turnTimerInterval = null;
-  var turnTimerLeft = 0;
   var shareLink = '';
   var ROOM_BACKEND = '';
   var roomCode = '';
@@ -3065,6 +3061,7 @@
 
   function mirrorBoard() {
     pushUndo();
+    var tokenCells = S.tokens.map(function (t) { return t.inLane ? null : cellAt(t.x, t.y); });
     var tiles = [];
     var meta = [];
     for (var r = 0; r < S.rows; r++) {
@@ -3089,6 +3086,14 @@
       return (lane || []).map(function (cell) { return { c: S.cols - 1 - cell.c, r: cell.r }; });
     });
     S.safeCells = S.safeCells.map(function (cell) { return { c: S.cols - 1 - cell.c, r: cell.r }; });
+    S.tokens.forEach(function (t, idx) {
+      if (t.inLane) { setLanePosition(t, true); return; }
+      if (tokenCells[idx]) {
+        var centre = centerOf(S.cols - 1 - tokenCells[idx].c, tokenCells[idx].r);
+        t.x = centre.x;
+        t.y = centre.y;
+      }
+    });
     selection = null;
     updateSelectHint();
     scheduleDraw();
@@ -3098,6 +3103,7 @@
 
   function flipBoard() {
     pushUndo();
+    var tokenCells = S.tokens.map(function (t) { return t.inLane ? null : cellAt(t.x, t.y); });
     var tiles = [];
     var meta = [];
     for (var r = 0; r < S.rows; r++) {
@@ -3122,6 +3128,14 @@
       return (lane || []).map(function (cell) { return { c: cell.c, r: S.rows - 1 - cell.r }; });
     });
     S.safeCells = S.safeCells.map(function (cell) { return { c: cell.c, r: S.rows - 1 - cell.r }; });
+    S.tokens.forEach(function (t, idx) {
+      if (t.inLane) { setLanePosition(t, true); return; }
+      if (tokenCells[idx]) {
+        var centre = centerOf(tokenCells[idx].c, S.rows - 1 - tokenCells[idx].r);
+        t.x = centre.x;
+        t.y = centre.y;
+      }
+    });
     selection = null;
     updateSelectHint();
     scheduleDraw();
@@ -3130,6 +3144,14 @@
   }
 
   function rotateBoard() {
+    if (S.shape === 'hex') {
+      toast('Rotate works on square boards. Switch the Grid to Squares first.');
+      return;
+    }
+    if (S.cols > MAX_ROWS || S.rows > MAX_COLS) {
+      toast('This board is too big to rotate without losing rows. Make it smaller first.');
+      return;
+    }
     pushUndo();
     var oldCols = S.cols;
     var oldRows = S.rows;
@@ -3779,7 +3801,6 @@
     updatePlayAids();
     updateStatus();
     checkWinAfterTurn(S.turn);
-    startTurnTimer();
     markDirty();
   }
 
@@ -4807,7 +4828,9 @@
   }
 
   function resetToBlank() {
-    S = blankState();
+    var blank = blankState();
+    Object.keys(S).forEach(function (key) { delete S[key]; });
+    Object.assign(S, blank);
     bgImg = null;
     hover = null;
     kbCursor = { col: 0, row: 0 };
@@ -6918,15 +6941,19 @@
   function decodeShareCode(text) {
     var raw = String(text || '').trim();
     if (!raw) return Promise.resolve(null);
-    if (raw.indexOf('TT4-') === 0) {
-      return gunzipShareCode(raw.slice(4).replace(/\s+/g, '')).then(function (json) {
-        return JSON.parse(json);
-      });
+    try {
+      if (raw.indexOf('TT4-') === 0) {
+        return gunzipShareCode(raw.slice(4).replace(/\s+/g, '')).then(function (json) {
+          return JSON.parse(json);
+        });
+      }
+      if (raw.indexOf('TT3-') === 0) raw = raw.slice(4);
+      raw = raw.replace(/\s+/g, '');
+      var json = decodeURIComponent(escape(atob(raw)));
+      return Promise.resolve(JSON.parse(json));
+    } catch (err) {
+      return Promise.reject(err);
     }
-    if (raw.indexOf('TT3-') === 0) raw = raw.slice(4);
-    raw = raw.replace(/\s+/g, '');
-    var json = decodeURIComponent(escape(atob(raw)));
-    return Promise.resolve(JSON.parse(json));
   }
 
   function copyShareCode() {
@@ -6950,6 +6977,24 @@
     }).catch(function () {
       toast('Could not make a share code for this board.');
     });
+  }
+
+  var qrLibLoading = null;
+  function loadQrLibrary() {
+    if (typeof qrcode !== 'undefined') return Promise.resolve(true);
+    if (qrLibLoading) return qrLibLoading;
+    qrLibLoading = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = '/qrcode-generator.js';
+      script.onload = function () { resolve(typeof qrcode !== 'undefined'); };
+      script.onerror = function () { resolve(false); };
+      document.head.appendChild(script);
+    });
+    return qrLibLoading;
+  }
+
+  function renderShareQrWhenReady(url) {
+    loadQrLibrary().then(function () { renderShareQr(url); });
   }
 
   function renderShareQr(url) {
@@ -7003,7 +7048,7 @@
     buildShareLink().then(function (url) {
       shareLink = url;
       if (qrUrlEl) qrUrlEl.textContent = url;
-      renderShareQr(url);
+      renderShareQrWhenReady(url);
     }).catch(function () {
       if (qrUrlEl) qrUrlEl.textContent = 'Could not make a link for this board.';
       if (shareNoteEl) shareNoteEl.textContent = 'Try Save, then share again.';
@@ -7066,8 +7111,9 @@
   /* ------------------------------------------------------------------ */
 
   function roomBackend() {
-    var override = '';
-    try { override = localStorage.getItem('jv_room_backend') || ''; } catch (err) { override = ''; }
+    // A page-level override exists only for automated tests and local development;
+    // it is intentionally not writable from localStorage on the public page.
+    var override = (typeof window !== 'undefined' && window.__TT_ROOM_BACKEND) || '';
     return String(override || ROOM_BACKEND || '').trim().replace(/\/+$/, '');
   }
 
@@ -7106,7 +7152,7 @@
     buildShareLink().then(function (url) {
       shareLink = url;
       if (qrUrlEl) qrUrlEl.textContent = url;
-      renderShareQr(url);
+      renderShareQrWhenReady(url);
     }).catch(function () { /* the normal share text stays */ });
   }
 
@@ -7378,6 +7424,41 @@
     frag.appendChild(eraser);
 
     host.appendChild(frag);
+    buildFindReplaceSelects();
+  }
+
+  function buildFindReplaceSelects() {
+    [findTerrainSel, replaceTerrainSel].forEach(function (sel) {
+      if (!sel) return;
+      var previous = sel.value;
+      sel.textContent = '';
+      Object.keys(TERRAIN).forEach(function (key) {
+        var opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = TERRAIN[key].name;
+        sel.appendChild(opt);
+      });
+      if (previous && TERRAIN[previous]) sel.value = previous;
+    });
+  }
+
+  function replaceAllTerrain() {
+    if (!findTerrainSel || !replaceTerrainSel) return;
+    var from = findTerrainSel.value;
+    var to = replaceTerrainSel.value;
+    if (!from || !to || !TERRAIN[from] || !TERRAIN[to]) return;
+    var count = 0;
+    S.tiles.forEach(function (t) { if (t === from) count += 1; });
+    if (!count) {
+      toast('No ' + TERRAIN[from].name + ' tiles to replace.');
+      return;
+    }
+    pushUndo();
+    S.tiles = S.tiles.map(function (t) { return t === from ? to : t; });
+    scheduleDraw();
+    markDirty();
+    toast('Replaced ' + count + ' ' + (count === 1 ? 'tile' : 'tiles') + ' with ' + TERRAIN[to].name + '.');
+    announce(count + ' tiles changed to ' + TERRAIN[to].name + '.');
   }
 
   function appendSwatchLabel(button, icon, name, erase) {
@@ -7776,7 +7857,11 @@
       ['players', S.players.length]
     ];
     var csv = rows.map(function (row) {
-      return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+      return row.map(function (cell) {
+        var text = String(cell);
+        if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+      }).join(',');
     }).join('\n');
     downloadBlob(new Blob([csv], { type: 'text/csv' }), safeName() + '-session.csv');
     toast('Session CSV saved.');
@@ -8636,32 +8721,25 @@
       }
     }
     if (combatResult) combatResult.textContent = '';
-    if (combatModal) combatModal.hidden = false;
-  }
-
-  function clearTurnTimer() {
-    if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
-    turnTimerLeft = 0;
-    if (timerDisplay) timerDisplay.textContent = '';
-  }
-
-  function startTurnTimer() {
-    clearTurnTimer();
-    var secs = parseInt(timerSecsInput ? timerSecsInput.value : '0', 10) || 0;
-    if (!secs || S.mode !== 'play') return;
-    turnTimerLeft = secs;
-    function tick() {
-      turnTimerLeft -= 1;
-      if (timerDisplay) timerDisplay.textContent = turnTimerLeft > 0 ? turnTimerLeft + 's' : '';
-      if (turnTimerLeft <= 0) {
-        clearTurnTimer();
-        playSound('click');
-        toast('Time is up - turn passes.');
-        advanceTurn(false);
+    if (combatModal) {
+      combatModal.hidden = false;
+      document.body.classList.add('tt-modal-open');
+      var firstDefender = combatDefenders && combatDefenders.querySelector('button');
+      var target = firstDefender || combatRollBtn || combatClose;
+      if (target) {
+        try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
       }
     }
-    if (timerDisplay) timerDisplay.textContent = turnTimerLeft + 's';
-    turnTimerInterval = setInterval(tick, 1000);
+  }
+
+  function closeCombatModal() {
+    if (!combatModal || combatModal.hidden) return;
+    combatModal.hidden = true;
+    document.body.classList.remove('tt-modal-open');
+    combatDefenderToken = null;
+    if (combatBtn) {
+      try { combatBtn.focus({ preventScroll: true }); } catch (err) { combatBtn.focus(); }
+    }
   }
 
   function improveAfterGame() {
@@ -9249,7 +9327,7 @@
   }
 
   function openModalElement() {
-    var ids = ['ttPlayPreview', 'ttStorage', 'ttTableEditor', 'ttBoardList', 'ttVersions', 'ttHelp', 'ttTilePanel', 'ttWin', 'ttChoice', 'ttQrModal'];
+    var ids = ['ttPlayPreview', 'ttStorage', 'ttTableEditor', 'ttBoardList', 'ttVersions', 'ttHelp', 'ttTilePanel', 'ttWin', 'ttChoice', 'ttCombatModal', 'ttQrModal'];
     for (var i = 0; i < ids.length; i++) {
       var element = document.getElementById(ids[i]);
       if (element && !element.hidden) return element;
@@ -9266,6 +9344,7 @@
     if (id === 'ttVersions') return closeVersions();
     if (id === 'ttTableEditor') return closeTableEditor();
     if (id === 'ttStorage') return closeStorage();
+    if (id === 'ttCombatModal') return closeCombatModal();
     if (id === 'ttQrModal') return closeShareModal();
     if (id === 'ttPlayPreview') {
       if (advancedApi && advancedApi.closePlayPreview) return advancedApi.closePlayPreview();
@@ -9489,6 +9568,7 @@
     byId('ttExportJson').addEventListener('click', exportJSON);
     if (exportPlayableBtn) exportPlayableBtn.addEventListener('click', exportPlayableHTML);
     byId('ttLoadJson').addEventListener('click', function () { byId('ttLoadFile').click(); });
+    byId('ttImportCards').addEventListener('click', function () { byId('ttLoadFile').click(); });
     byId('ttLoadFile').addEventListener('change', onLoadFile);
     var nameInput = byId('ttBoardName');
     if (nameInput) nameInput.addEventListener('input', onBoardNameInput);
@@ -9537,6 +9617,7 @@
     if (flipBoardBtn) flipBoardBtn.addEventListener('click', flipBoard);
     if (dupRowBtn) dupRowBtn.addEventListener('click', duplicateRow);
     if (dupColBtn) dupColBtn.addEventListener('click', duplicateColumn);
+    if (findReplaceBtn) findReplaceBtn.addEventListener('click', replaceAllTerrain);
     if (pieceSearchInput) pieceSearchInput.addEventListener('input', function () {
       filterPieces(pieceSearchInput.value);
     });
@@ -9905,7 +9986,6 @@
     });
 
     if (combatBtn) combatBtn.addEventListener('click', showCombatModal);
-    function closeCombatModal() { if (combatModal) combatModal.hidden = true; combatDefenderToken = null; }
     if (combatClose) combatClose.addEventListener('click', closeCombatModal);
     if (combatBackdrop) combatBackdrop.addEventListener('click', closeCombatModal);
     if (combatRollBtn) combatRollBtn.addEventListener('click', function () {
@@ -10222,17 +10302,19 @@
       cardSheetData: cardSheetData,
       centerOf: centerOf,
       clearHistory: clearHistory,
-      dirty: dirty,
+      get dirty() { return dirty; },
       downloadBlob: downloadBlob,
       drawScene: drawScene,
       drawTokensForExport: drawTokensForExport,
-      emptyDismissed: emptyDismissed,
+      get emptyDismissed() { return emptyDismissed; },
+      set emptyDismissed(value) { emptyDismissed = !!value; },
       escapeHtml: escapeHtml,
       firstSteps: firstSteps,
       hexMetrics: hexMetrics,
       markDirty: markDirty,
       pieceDef: pieceDef,
-      playRuntimeLoading: playRuntimeLoading,
+      get playRuntimeLoading() { return playRuntimeLoading; },
+      set playRuntimeLoading(value) { playRuntimeLoading = !!value; },
       printSizeInput: printSizeInput,
       pushUndoSnapshot: pushUndoSnapshot,
       renderAll: renderAll,

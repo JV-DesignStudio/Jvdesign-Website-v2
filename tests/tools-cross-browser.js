@@ -48,6 +48,11 @@ const STUDIOS = [
     export: '[data-on="exportGame"],[data-on="downloadProjectBundle"]',
     beforeExport: '[data-on="_arcLaunch7"],#runGameBtn',
     surface: '[data-on="pickGenre"],[data-on="switchTab"]'
+  },
+  {
+    name: 'Tabletop Studio', rel: 'tools/tabletop-studio.html', keyRe: /^jvds-tabletop/,
+    save: '#ttSave',
+    export: '#ttExport'
   }
 ].filter(s => !ONLY_STUDIO || s.name.toLowerCase().replace(/\s+/g, '-') === ONLY_STUDIO);
 

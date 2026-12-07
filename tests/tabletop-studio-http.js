@@ -1731,6 +1731,31 @@ function wait(ms) {
   check('importing a board file loads its name', imported.name === 'Imported test', imported.name);
   fs.unlinkSync(importPath);
 
+  // Card Designer "To Tabletop Studio" export opens as a board with a custom deck.
+  const cardDeckPath = path.join(require('os').tmpdir(), 'jvds-tabletop-carddeck.json');
+  fs.writeFileSync(cardDeckPath, JSON.stringify({
+    app: 'jvdesign-trading-cards',
+    version: 2,
+    name: 'Cards from Card Designer',
+    cols: 12,
+    rows: 9,
+    shape: 'square',
+    tiles: new Array(108).fill('grass'),
+    customCards: [{ id: 'card-0', name: 'Fireball', text: 'Deals 3 damage', icon: '🔥', color: '#BC4749' }],
+    deck: [{ c: 'card-0' }],
+    rules: 'Draw and play.'
+  }));
+  await (await page.$('#ttLoadFile')).uploadFile(cardDeckPath);
+  await wait(700);
+  const cardDeck = await page.evaluate(() => ({
+    name: document.getElementById('ttBoardName').value,
+    deck: document.getElementById('ttDeckLeft').textContent,
+    toast: document.getElementById('ttToast').textContent
+  }));
+  check('importing a Card Designer deck loads its name', cardDeck.name === 'Cards from Card Designer', cardDeck.name);
+  check('importing a Card Designer deck keeps the custom card', /1 card left|of your own/.test(cardDeck.deck) && /Card deck imported/.test(cardDeck.toast), JSON.stringify(cardDeck));
+  fs.unlinkSync(cardDeckPath);
+
   await page.click('#ttClear');
   await page.click('#ttClear');
   await wait(250);

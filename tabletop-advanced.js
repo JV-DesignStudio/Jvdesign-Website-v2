@@ -2,7 +2,49 @@
 (function () {
   window.TT_ADVANCED = function (api) {
     var advanced = {};
-    with (api) {
+    var S = api.S;
+    var library = api.library;
+    var firstSteps = api.firstSteps;
+    var CELL = api.CELL;
+    var MAX_BOARDS = api.MAX_BOARDS;
+    var PIECE_DEFS = api.PIECE_DEFS;
+    var SVG_MM_PER_CELL = api.SVG_MM_PER_CELL;
+    var TERRAIN = api.TERRAIN;
+    var activeBoard = api.activeBoard;
+    var announce = api.announce;
+    var applyBoardData = api.applyBoardData;
+    var boardImageData = api.boardImageData;
+    var boardSize = api.boardSize;
+    var cardBorder = api.cardBorder;
+    var cardLabel = api.cardLabel;
+    var cardSheetData = api.cardSheetData;
+    var centerOf = api.centerOf;
+    var clearHistory = api.clearHistory;
+    var downloadBlob = api.downloadBlob;
+    var drawScene = api.drawScene;
+    var drawTokensForExport = api.drawTokensForExport;
+    var escapeHtml = api.escapeHtml;
+    var hexMetrics = api.hexMetrics;
+    var markDirty = api.markDirty;
+    var pieceDef = api.pieceDef;
+    var printSizeInput = api.printSizeInput;
+    var pushUndoSnapshot = api.pushUndoSnapshot;
+    var renderAll = api.renderAll;
+    var safeName = api.safeName;
+    var saveBoard = api.saveBoard;
+    var setBgImage = api.setBgImage;
+    var snapshot = api.snapshot;
+    var syncControls = api.syncControls;
+    var toast = api.toast;
+    var tokenLabel = api.tokenLabel;
+    var trackMilestone = api.trackMilestone;
+    var updateSaveState = api.updateSaveState;
+    var versionBtn = api.versionBtn;
+    var versionList = api.versionList;
+    var versionsClose = api.versionsClose;
+    var versionsEl = api.versionsEl;
+    var wrapTextLines = api.wrapTextLines;
+    var writeLibrary = api.writeLibrary;
   function exportBackup() {
     var payload = { v: 2, app: 'Tabletop Studio', exportedAt: new Date().toISOString(), boards: library.boards };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -33,21 +75,25 @@
         toast('That backup has no boards in it.');
         return;
       }
-      boards = boards.filter(function (b) {
+      var usable = boards.filter(function (b) {
         return b && typeof b.id === 'string' && b.data && Array.isArray(b.data.tiles);
-      }).slice(0, MAX_BOARDS);
-      if (!boards.length) {
+      });
+      if (!usable.length) {
         toast('That backup has no usable boards.');
         return;
       }
-      if (!window.confirm('Replace your ' + library.boards.length + ' saved boards with ' + boards.length + ' from this backup?')) {
+      var dropped = Math.max(0, usable.length - MAX_BOARDS);
+      boards = usable.slice(0, MAX_BOARDS);
+      if (!window.confirm('Replace your ' + library.boards.length + ' saved boards with ' + boards.length + ' from this backup?' + (dropped ? ' (' + dropped + ' extra board' + (dropped === 1 ? '' : 's') + ' will not fit and will be skipped.)' : ''))) {
         return;
       }
-      library = { v: 2, activeId: boards[0].id, boards: boards };
+      library.v = 2;
+      library.activeId = boards[0].id;
+      library.boards = boards;
       writeLibrary();
       clearHistory();
       applyBoardData(boards[0].data);
-      emptyDismissed = true;
+      api.emptyDismissed = true;
       firstSteps.dismissed = true;
       setBgImage(S.bg);
       syncControls();
@@ -119,24 +165,30 @@
     var version = board.versions[index];
     if (!version || !version.data) return;
     if (!window.confirm('Restore the version from ' + new Date(version.at).toLocaleString() + '?')) return;
-    if (dirty && !saveBoard(true)) return;
+    if (api.dirty && !saveBoard(true)) return;
+    var before = snapshot();
+    var previousData = board.data;
+    var previousName = board.name;
     board.data = JSON.parse(JSON.stringify(version.data));
     board.name = String(board.data.name || board.name || 'My board').slice(0, 40);
     board.updated = Date.now();
     if (!writeLibrary()) {
+      board.data = previousData;
+      board.name = previousName;
       toast('Could not restore that version. Browser storage may be full.');
       return;
     }
     applyBoardData(board.data);
     clearHistory();
-    emptyDismissed = true;
+    pushUndoSnapshot(before);
+    api.emptyDismissed = true;
     firstSteps.dismissed = true;
     setBgImage(S.bg);
     syncControls();
     renderAll();
     updateSaveState('Restored version', false);
     closeVersions();
-    toast('Version restored.');
+    toast('Version restored. Use Undo to go back.');
     announce('Previous version restored.');
   }
 
@@ -199,7 +251,7 @@
     if (S.settings && S.settings.exactFinish) list.push('exact finish');
     if (S.settings && S.settings.capture) list.push('capture');
     if (S.rollMode === 'spinner') list.push('spinner');
-    if (Number(dieCount) > 1) list.push('several dice');
+    if (Number(api.dieCount) > 1) list.push('several dice');
     return 'Includes: ' + list.join(', ') + '.';
   }
 
@@ -249,18 +301,18 @@
       openPlayPreview(buildPlayableHTML());
       return;
     }
-    if (playRuntimeLoading) return;
-    playRuntimeLoading = true;
+    if (api.playRuntimeLoading) return;
+    api.playRuntimeLoading = true;
     toast('Getting the playable game ready.');
     var script = document.createElement('script');
     script.src = '/tabletop-play-runtime.js';
     script.onload = function () {
-      playRuntimeLoading = false;
+      api.playRuntimeLoading = false;
       if (window.TT_PLAY_RUNTIME) openPlayPreview(buildPlayableHTML());
       else toast('The play runtime did not load. Try again.', 'error');
     };
     script.onerror = function () {
-      playRuntimeLoading = false;
+      api.playRuntimeLoading = false;
       toast('The play runtime did not load. Check your connection and try again.', 'error');
     };
     document.head.appendChild(script);
@@ -301,7 +353,9 @@
       '</body></html>';
     var win = window.open('', '_blank');
     if (!win) {
-      toast('Allow pop-ups to open the print kit.');
+      downloadBlob(new Blob([html], { type: 'text/html' }), safeName() + '-print-kit.html');
+      toast('Print kit saved as an HTML file you can print or share.');
+      announce('Print kit saved as an HTML file.');
       return;
     }
     try {
@@ -391,20 +445,30 @@
         toast('That file is not a board file.');
         return;
       }
+      var isCardDeck = data && data.app === 'jvdesign-trading-cards';
+      if (isCardDeck && (S.tiles || []).some(Boolean)) {
+        if (!window.confirm('Import this Card Designer deck? It replaces the current board. Undo can bring the old board back.')) return;
+      }
       var snap = snapshot();
       if (!applyBoardData(data)) {
-        toast('That file is not a board file.');
+        toast(isCardDeck ? 'That Card Designer file has no usable cards.' : 'That file is not a board file.');
         return;
       }
       pushUndoSnapshot(snap);
-      emptyDismissed = true;
+      api.emptyDismissed = true;
       firstSteps.dismissed = true;
       setBgImage(S.bg);
       syncControls();
       renderAll();
       markDirty();
-      toast('Board loaded.');
-      announce('Board loaded from file.');
+      if (isCardDeck) {
+        var count = (S.customCards || []).length;
+        toast('Card deck imported: ' + count + (count === 1 ? ' card' : ' cards') + '. Switch to Play and draw.');
+        announce('Card deck imported with ' + count + ' cards.');
+      } else {
+        toast('Board loaded.');
+        announce('Board loaded from file.');
+      }
     };
     reader.onerror = function () {
       toast('That file could not be read.');
@@ -570,14 +634,20 @@
       announce('Take it home pack saved as an HTML file.');
       return;
     }
-    pack.document.write(html);
-    pack.document.close();
-    pack.focus();
-    window.setTimeout(function () {
-      try { pack.print(); } catch (err) { /* print is optional */ }
-    }, 400);
-    toast('Take it home pack ready. Print or save it as a PDF.');
-    announce('Take it home pack ready. Print or save it as a PDF.');
+    try {
+      pack.document.write(html);
+      pack.document.close();
+      pack.focus();
+      window.setTimeout(function () {
+        try { pack.print(); } catch (err) { /* print is optional */ }
+      }, 400);
+      toast('Take it home pack ready. Print or save it as a PDF.');
+      announce('Take it home pack ready. Print or save it as a PDF.');
+    } catch (err) {
+      downloadBlob(new Blob([html], { type: 'text/html' }), safeName() + '-take-home.html');
+      toast('Take it home pack saved as an HTML file.');
+      announce('Take it home pack saved as an HTML file.');
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -752,7 +822,6 @@
   /* Events                                                              */
   /* ------------------------------------------------------------------ */
 
-    }
     advanced.exportBackup = exportBackup;
     advanced.onRestoreBackup = onRestoreBackup;
     advanced.renderVersions = renderVersions;
