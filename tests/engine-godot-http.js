@@ -35,6 +35,7 @@ const server = http.createServer((req, res) => {
         title: document.title,
         heading: (document.getElementById('godot-lab-title') || {}).textContent || '',
         steps: document.querySelectorAll('.godot-lab-step').length,
+        labText: (document.querySelector('.godot-lab-steps') || {}).textContent || '',
         editor: !!document.querySelector('a[href="https://editor.godotengine.org/latest/"]'),
         lab: !!document.querySelector('a[href="/workshops/godot-lab/index.html"]'),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -42,7 +43,9 @@ const server = http.createServer((req, res) => {
       check('status 200 @' + width, !!resp && resp.status() === 200, String(resp && resp.status()));
       check('page title @' + width, /Godot/i.test(info.title), info.title);
       check('lab heading @' + width, /Godot Lab/i.test(info.heading), info.heading);
-      check('three lab steps @' + width, info.steps === 3, 'steps ' + info.steps);
+      check('two lab steps, browser and desktop @' + width, info.steps === 2, 'steps ' + info.steps);
+      check('browser-first lab step @' + width, /Build in your browser/i.test(info.labText));
+      check('desktop fallback lab step @' + width, /Godot Desktop/i.test(info.labText));
       check('Godot Lab link @' + width, info.lab);
       check('official editor fallback @' + width, info.editor);
       check('no horizontal overflow @' + width, info.overflow <= 2, info.overflow + 'px');
