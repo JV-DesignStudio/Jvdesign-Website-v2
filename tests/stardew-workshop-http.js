@@ -45,8 +45,26 @@ const server=http.createServer((req,res)=>{
     check('hub desktop no overflow',hub.sw<=1442,hub.sw+'');
     check('hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
 
+    // Engine hub
+    errors.length=0;
+    await page.goto(base+'/workshops/engine-stardew-valley.html',{waitUntil:'load'});
+    const engine=await page.evaluate(()=>({
+      setup:!!document.querySelector('.hub-setup'),
+      gameLink:!!document.querySelector('.hub-setup a[href="https://www.stardewvalley.net/"]'),
+      smapiLink:!!document.querySelector('.hub-setup a[href="https://smapi.io/"]'),
+      sw:document.documentElement.scrollWidth
+    }));
+    check('engine hub has the what-you-need setup panel',engine.setup);
+    check('engine hub setup links the paid game',engine.gameLink);
+    check('engine hub setup links SMAPI',engine.smapiLink);
+    check('engine hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
+    check('engine hub desktop no overflow',engine.sw<=1442,engine.sw+'');
+
     // Episodes
-    for(const file of EPISODES){
+    for(let i=0;i<EPISODES.length;i++){
+      const file=EPISODES[i];
+      const prev=i>0?EPISODES[i-1]:'stardew-world-workshop.html';
+      const next=i<EPISODES.length-1?EPISODES[i+1]:'stardew-world-workshop.html';
       errors.length=0;
       await page.goto(base+'/workshops/'+file,{waitUntil:'load'});
       if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
@@ -55,6 +73,13 @@ const server=http.createServer((req,res)=>{
         quizzes:document.querySelectorAll('.quiz-gate').length,
         firstOpen:!!document.querySelector('.step-card.open'),
         engine:!!window.WORKSHOP_KEY,
+        nav:!!document.querySelector('.ep-nav'),
+        navPrev:document.querySelector('.ep-nav-prev')?.getAttribute('href')||null,
+        navNext:document.querySelector('.ep-nav-next')?.getAttribute('href')||null,
+        needs:!!document.querySelector('.ws-needs'),
+        gameLink:!!document.querySelector('.ws-needs a[href="https://www.stardewvalley.net/"]'),
+        smapiLink:!!document.querySelector('.ws-needs a[href="https://smapi.io/"]'),
+        finishHref:document.querySelector('.ws-finish-next')?.getAttribute('href')||null,
         dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
         sw:document.documentElement.scrollWidth
       }));
@@ -62,6 +87,13 @@ const server=http.createServer((req,res)=>{
       check(file+': 6 quiz gates',m.quizzes===6,'quizzes '+m.quizzes);
       check(file+': first step open',m.firstOpen);
       check(file+': engine key set',m.engine);
+      check(file+': episode nav',m.nav);
+      check(file+': prev episode link',m.navPrev===prev,'got '+m.navPrev);
+      check(file+': next episode link',m.navNext===next,'got '+m.navNext);
+      check(file+': what-you-need box',m.needs);
+      check(file+': needs links the paid game',m.gameLink);
+      check(file+': needs links SMAPI',m.smapiLink);
+      check(file+': finish CTA goes to next episode',m.finishHref===next,'got '+m.finishHref);
       check(file+': no dashes',m.dashes===0,'dashes '+m.dashes);
       check(file+': no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
       check(file+': desktop no overflow',m.sw<=1442,m.sw+'');
