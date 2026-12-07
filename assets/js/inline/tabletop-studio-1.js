@@ -4023,6 +4023,7 @@
       shape: S.shape,
       name: S.name,
       templateId: S.templateId || '',
+      customTerrain: customTerrainList(),
       tiles: S.tiles.slice(),
       meta: (S.meta || []).map(cloneMeta),
       path: (S.path || []).map(function (p) { return { c: p.c, r: p.r }; }),
@@ -4940,6 +4941,7 @@
 
   function applyBoardData(data) {
     if (!data || !Array.isArray(data.tiles)) return false;
+    restoreCustomTerrains(data.customTerrain);
 
     var cols = clamp(Number(data.cols) || 12, 2, 40);
     var rows = clamp(Number(data.rows) || 9, 2, 30);
@@ -5091,6 +5093,7 @@
     });
 
     try { buildPieces(); } catch (err) { /* palette may not be ready */ }
+    try { buildTerrainPalette(); } catch (err) { /* palette may not be ready */ }
     return true;
   }
 
@@ -6861,6 +6864,7 @@
     if (!payload.tokens || !payload.tokens.length) delete payload.tokens;
     if (!payload.customCards || !payload.customCards.length) delete payload.customCards;
     if (!payload.customPieces || !payload.customPieces.length) delete payload.customPieces;
+    if (!payload.customTerrain || !payload.customTerrain.length) delete payload.customTerrain;
     if (!payload.decks || !payload.decks.length) delete payload.decks;
     if (!payload.rules) delete payload.rules;
     if (!payload.bg) delete payload.bg;
@@ -7346,6 +7350,8 @@
 
   function buildTerrainPalette() {
     var host = byId('ttTerrain');
+    if (!host) return;
+    host.textContent = '';
     var frag = document.createDocumentFragment();
     var terrainKeys = Object.keys(TERRAIN);
     terrainKeys.forEach(function (key, idx) {
@@ -7358,7 +7364,7 @@
       b.setAttribute('aria-pressed', key === S.terrain ? 'true' : 'false');
       b.setAttribute('aria-label', t.name + (idx < 9 ? ' (key ' + (idx + 1) + ')' : ''));
       if (idx < 9) b.dataset.hotkey = String(idx + 1);
-      b.innerHTML = '<span class="tt-swatch-chip" aria-hidden="true"><span class="tt-swatch-icon">' + t.icon + '</span></span><span class="tt-swatch-name">' + t.name + '</span>';
+      appendSwatchLabel(b, t.icon, t.name, false);
       frag.appendChild(b);
     });
 
@@ -7368,10 +7374,53 @@
     eraser.dataset.terrain = 'erase';
     eraser.setAttribute('aria-pressed', 'false');
     eraser.setAttribute('aria-label', 'Erase tiles');
-    eraser.innerHTML = '<span class="tt-swatch-chip tt-swatch-chip--erase" aria-hidden="true"></span><span class="tt-swatch-name">Erase</span>';
+    appendSwatchLabel(eraser, '', 'Erase', true);
     frag.appendChild(eraser);
 
     host.appendChild(frag);
+  }
+
+  function appendSwatchLabel(button, icon, name, erase) {
+    var chip = document.createElement('span');
+    chip.className = 'tt-swatch-chip' + (erase ? ' tt-swatch-chip--erase' : '');
+    chip.setAttribute('aria-hidden', 'true');
+    if (!erase) {
+      var iconEl = document.createElement('span');
+      iconEl.className = 'tt-swatch-icon';
+      iconEl.textContent = icon;
+      chip.appendChild(iconEl);
+    }
+    var nameEl = document.createElement('span');
+    nameEl.className = 'tt-swatch-name';
+    nameEl.textContent = name;
+    button.appendChild(chip);
+    button.appendChild(nameEl);
+  }
+
+  function isCustomTerrainKey(key) {
+    return typeof key === 'string' && key.indexOf('custom_') === 0;
+  }
+
+  function customTerrainList() {
+    return Object.keys(TERRAIN)
+      .filter(isCustomTerrainKey)
+      .map(function (key) {
+        var t = TERRAIN[key];
+        return { key: key, name: t.name, color: t.color, icon: t.icon };
+      });
+  }
+
+  function restoreCustomTerrains(list) {
+    if (!Array.isArray(list)) return;
+    list.forEach(function (item) {
+      if (!item || !isCustomTerrainKey(item.key)) return;
+      if (!/^#[0-9a-fA-F]{3,8}$/.test(String(item.color || ''))) return;
+      TERRAIN[item.key] = {
+        name: String(item.name || 'Custom').slice(0, 16),
+        color: String(item.color),
+        icon: typeof item.icon === 'string' && item.icon ? item.icon.slice(0, 4) : '🎨'
+      };
+    });
   }
 
   function buildPieces() {
@@ -9331,9 +9380,12 @@
       var name = rawName || 'Custom';
       var key = 'custom_' + name.toLowerCase().replace(/\W+/g, '_').slice(0, 12) + '_' + Date.now().toString(36);
       TERRAIN[key] = { name: name.slice(0, 16), color: color, icon: '🎨' };
+      S.terrain = key;
       buildTerrainPalette();
-      toast('Added terrain: ' + name + '.');
-      announce('Custom terrain ' + name + ' added to the palette.');
+      markDirty();
+      if (customTerrainNameInput) customTerrainNameInput.value = '';
+      toast('Added terrain: ' + name + '. Now paint with it.');
+      announce('Custom terrain ' + name + ' added and selected. Paint a tile to use it.');
     });
 
     if (tapModeBtn) tapModeBtn.addEventListener('click', function () {

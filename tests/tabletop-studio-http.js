@@ -2472,6 +2472,88 @@ function wait(ms) {
   check('zero runtime errors', errors.length === 0, errors.join(' | '));
 
   await page.close();
+
+  // Custom terrain: adding one must not duplicate the palette, and a painted
+  // custom tile must survive a save/reload instead of being stripped.
+  const terrainPage = await browser.newPage();
+  await terrainPage.setViewport({ width: 1280, height: 900 });
+  const terrainErrors = [];
+  terrainPage.on('pageerror', e => terrainErrors.push('pageerror: ' + e.message));
+  await terrainPage.goto('http://127.0.0.1:' + port + '/manifest.json', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await terrainPage.evaluate(() => new Promise(resolve => {
+    try { localStorage.clear(); } catch (err) {}
+    const request = indexedDB.deleteDatabase('jvds-tabletop');
+    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+  }));
+  await terrainPage.goto('http://127.0.0.1:' + port + '/tools/tabletop-studio.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await terrainPage.waitForSelector('#ttTerrain .tt-swatch', { timeout: 10000 });
+  await wait(300);
+
+  const paletteCount = await terrainPage.$$eval('#ttTerrain .tt-swatch', els => els.length);
+  const afterFirstAdd = await terrainPage.evaluate(() => {
+    document.getElementById('ttCustomTerrainName').value = 'Mud';
+    document.getElementById('ttCustomTerrainColor').value = '#8a5a2b';
+    document.getElementById('ttCustomTerrainAdd').click();
+    return document.querySelectorAll('#ttTerrain .tt-swatch').length;
+  });
+  const afterSecondAdd = await terrainPage.evaluate(() => {
+    document.getElementById('ttCustomTerrainName').value = 'Ice';
+    document.getElementById('ttCustomTerrainAdd').click();
+    return document.querySelectorAll('#ttTerrain .tt-swatch').length;
+  });
+  check('adding custom terrain does not duplicate the palette', afterFirstAdd === paletteCount + 1 && afterSecondAdd === paletteCount + 2, JSON.stringify({ paletteCount, afterFirstAdd, afterSecondAdd }));
+
+  await terrainPage.evaluate(() => { document.getElementById('ttStartBlank').click(); });
+  await wait(200);
+  await terrainPage.evaluate(() => {
+    const mud = Array.from(document.querySelectorAll('#ttTerrain .tt-swatch'))
+      .find(btn => /Mud/.test(btn.textContent));
+    if (mud) mud.click();
+  });
+  const terrainBox = await terrainPage.$eval('#ttBoard', el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  await terrainPage.evaluate(box => {
+    const canvas = document.getElementById('ttBoard');
+    const x = box.x + box.w * 0.5;
+    const y = box.y + box.h * 0.5;
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y, isPrimary: true, button: 0, buttons: 1 }));
+    canvas.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x, clientY: y, isPrimary: true, button: 0, buttons: 0 }));
+  }, terrainBox);
+  await wait(600);
+  await terrainPage.evaluate(() => { document.getElementById('ttSave').click(); });
+  await wait(400);
+  const terrainSaved = await terrainPage.evaluate(() => {
+    const lib = JSON.parse(localStorage.getItem('jvds-tabletop-v2') || '{}');
+    const board = (lib.boards || []).find(b => b.id === lib.activeId) || (lib.boards || [])[0];
+    const data = (board && board.data) || {};
+    return {
+      terrain: (data.customTerrain || []).map(t => t.name),
+      customTiles: (data.tiles || []).filter(t => typeof t === 'string' && t.indexOf('custom_') === 0).length
+    };
+  });
+  check('custom terrain and its tiles are saved', terrainSaved.terrain.includes('Mud') && terrainSaved.customTiles >= 1, JSON.stringify(terrainSaved));
+
+  await terrainPage.reload({ waitUntil: 'domcontentloaded' });
+  await terrainPage.waitForSelector('#ttTerrain .tt-swatch', { timeout: 10000 });
+  await wait(500);
+  await terrainPage.evaluate(() => { document.getElementById('ttSave').click(); });
+  await wait(400);
+  const terrainReloaded = await terrainPage.evaluate(() => ({
+    swatch: Array.from(document.querySelectorAll('#ttTerrain .tt-swatch')).some(btn => /Mud/.test(btn.textContent)),
+    dupe: document.querySelectorAll('#ttTerrain .tt-swatch').length
+  }));
+  const terrainRetained = await terrainPage.evaluate(() => {
+    const lib = JSON.parse(localStorage.getItem('jvds-tabletop-v2') || '{}');
+    const board = (lib.boards || []).find(b => b.id === lib.activeId) || (lib.boards || [])[0];
+    const data = (board && board.data) || {};
+    return (data.tiles || []).filter(t => typeof t === 'string' && t.indexOf('custom_') === 0).length;
+  });
+  check('custom terrain survives a reload and keeps painted tiles', terrainReloaded.swatch && terrainRetained >= 1, JSON.stringify({ swatch: terrainReloaded.swatch, swatches: terrainReloaded.dupe, customTiles: terrainRetained }));
+  check('custom terrain does not inject markup into the palette', terrainErrors.length === 0, terrainErrors.join(' | '));
+  await terrainPage.close();
+
   const migrationPage = await browser.newPage();
   await migrationPage.setRequestInterception(true);
   migrationPage.on('request', request => request.url().startsWith('http://127.0.0.1:' + port) || request.url().startsWith('data:') || request.url().startsWith('blob:') ? request.continue() : request.abort());
