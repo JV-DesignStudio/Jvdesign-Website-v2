@@ -1,7 +1,9 @@
-/* Python lane test (A3075).
-   Proves a code build-along renders the In Python panel beside the canvas:
-   every step names game.py, at least three ordered actions and a checkpoint,
-   and the reference project downloads from the same page. */
+/* Python lane test (A3075, updated for A3070).
+   Proves a code build-along carries the "In Python" engine guide: every step
+   names game.py, at least three ordered actions and a checkpoint, the browser
+   prototype chip names the engine, and the reference project downloads from the
+   same page. (A3070 hides the per-step engine panel and shows the prototype chip
+   up front plus the full guide in the finish banner, so we assert the chip here.) */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -44,8 +46,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
         check: s.engine && s.engine.check
       })),
       projectHref: (document.querySelector('.cw-engine-project') || {}).getAttribute ? document.querySelector('.cw-engine-project').getAttribute('href') : '',
-      panel: (document.querySelector('.cw-step.active .cw-engine') || {}).textContent || '',
-      fileLine: (document.querySelector('.cw-step.active .cw-engine-file') || {}).textContent || ''
+      protoChip: (document.querySelector('.cw-proto-chip') || {}).textContent || ''
     }));
 
     assert.equal(data.steps.length, 6, 'step count');
@@ -55,9 +56,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       assert.ok(s.doCount >= 3, 'step ' + s.num + ' needs 3 actions, got ' + s.doCount);
       assert.ok(s.check, 'step ' + s.num + ' engine checkpoint');
     }
-    assert.match(data.panel, /In Python 3/);
-    assert.match(data.fileLine, /game\.py/);
-    assert.match(data.panel, /Check:/);
+    assert.match(data.protoChip, /Python 3/);
+    assert.match(data.protoChip, /Browser prototype/);
     assert.equal(data.projectHref, '/downloads/python-catch-workshop-reference.zip');
 
     const zip = await page.evaluate(async (href) => {
