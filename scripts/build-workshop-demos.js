@@ -293,8 +293,16 @@ function renderDemo(kit) {
 
 function decorate(html, id) {
   const title = '<title>Finished build: ' + id + '</title>\n<meta name="robots" content="noindex">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n';
-  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => m + '\n' + title);
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8">\n' + title + '</head><body>' + html + '</body></html>';
+  let doc;
+  if (/<head[^>]*>/i.test(html)) doc = html.replace(/<head[^>]*>/i, (m) => m + '\n' + title);
+  else doc = '<!DOCTYPE html><html><head><meta charset="UTF-8">\n' + title + '</head><body>' + html + '</body></html>';
+  // Give browser-native demos a small route back to the workshop. It is a fixed,
+  // low-opacity link so it never takes layout space from the game.
+  if (/^js-/.test(id) && /<\/body>/i.test(doc)) {
+    const back = '<a class="demo-back" href="/workshops/' + id + '.html" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font:700 .78rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.35" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.35">&larr; Workshop</a>';
+    doc = doc.replace(/<\/body>/i, back + '\n</body>');
+  }
+  return doc;
 }
 
 function renderAll({ check = false } = {}) {
