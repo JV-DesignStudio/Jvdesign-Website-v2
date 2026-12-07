@@ -24,7 +24,7 @@ function check(name, ok, detail) {
       const times = [];
       const clock = 10;
       getCtx = () => ({ currentTime: clock });
-      scheduleStepAt = (t) => times.push(t);
+      scheduleStepAt = (t) => { times.push(t); return (60/bpm)/4; };
       bpm = 120; lookahead = 0.1;
       isPlaying = true;
       nextStepTime = 10;
@@ -42,7 +42,7 @@ function check(name, ok, detail) {
       const times = [];
       let clock = 0;
       getCtx = () => ({ currentTime: clock });
-      scheduleStepAt = (t) => times.push(t);
+      scheduleStepAt = (t) => { times.push(t); return (60/bpm)/4; };
       bpm = 120; lookahead = 0.1;
       isPlaying = true;
       nextStepTime = 0;
@@ -62,7 +62,7 @@ function check(name, ok, detail) {
       const times = [];
       const clock = 60;
       getCtx = () => ({ currentTime: clock });
-      scheduleStepAt = (t) => times.push(t);
+      scheduleStepAt = (t) => { times.push(t); return (60/bpm)/4; };
       bpm = 120; lookahead = 0.1;
       isPlaying = true;
       nextStepTime = 45;

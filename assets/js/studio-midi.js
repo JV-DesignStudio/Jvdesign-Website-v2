@@ -65,11 +65,37 @@
     return out.concat(data);
   }
 
-  function buildTempoTrack(bpm, name) {
-    var data = [];
+  function timeSigMeta(meter) {
+    var m = meter || {};
+    var num = Math.max(1, Math.min(32, Math.round(Number(m.num) || 4)));
+    var den = Math.max(1, Math.min(32, Math.round(Number(m.den) || 4)));
+    var denPow = Math.max(0, Math.min(6, Math.round(Math.log(den) / Math.log(2))));
+    return meta(0x58, [num, denPow, 24, 8]);
+  }
+
+  function tempoMeta(bpm) {
     var us = Math.max(1, Math.round(60000000 / Math.max(1, bpm || 120)));
-    data = data.concat(meta(0x51, [(us >> 16) & 0xff, (us >> 8) & 0xff, us & 0xff]));
-    data = data.concat(meta(0x58, [0x04, 0x02, 0x18, 0x08])); // 4/4
+    return [0xff, 0x51, 0x03, (us >> 16) & 0xff, (us >> 8) & 0xff, us & 0xff];
+  }
+
+  function buildTempoTrack(bpm, name, meter, tempoMap) {
+    var data = [];
+    var events = [{ tick: 0, bpm: bpm }];
+    if (Array.isArray(tempoMap)) {
+      tempoMap.forEach(function (e) {
+        if (!e || !e.bpm) return;
+        events.push({ tick: Math.max(0, Math.round(Number(e.tick) || 0)), bpm: e.bpm });
+      });
+    }
+    events.sort(function (a, b) { return a.tick - b.tick; });
+    var last = 0;
+    for (var i = 0; i < events.length; i++) {
+      var delta = Math.max(0, events[i].tick - last);
+      pushVar(data, delta);
+      last += delta;
+      data = data.concat(tempoMeta(events[i].bpm));
+    }
+    data = data.concat(timeSigMeta(meter));
     data = data.concat(meta(0x03, textBytes(name || 'JVDS Sound Studio')));
     data = data.concat([0x00, 0xff, 0x2f, 0x00]);
     return chunk(data);
@@ -111,7 +137,7 @@
     var steps = Number(opts.steps) || 16;
     var tracks = Array.isArray(opts.tracks) ? opts.tracks : [];
     var grid = Array.isArray(opts.grid) ? opts.grid : [];
-    var chunks = [buildTempoTrack(bpm, opts.name)];
+    var chunks = [buildTempoTrack(bpm, opts.name, opts.meter, opts.tempoMap)];
     for (var ti = 0; ti < tracks.length; ti++) {
       chunks.push(buildNoteTrack(tracks[ti], ti, grid, steps));
     }
