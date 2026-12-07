@@ -1,0 +1,1208 @@
+/* JVDS Code Snippet Generator - workshop engine packs (A3271)
+   Keeps the generator in step with the workshop catalogue: every engine the
+   site teaches gets ready-to-use starter snippets, and the original languages
+   gain camera, audio, UI, health and level patterns.
+   Plain text only (no CDN, no build step) so the offline tokenizer can run it. */
+(function (root) {
+  'use strict';
+
+  var snippets = [
+    /* ── GDScript depth ── */
+    {id:'gd-camera-follow',cat:'Camera',lang:'gdscript',title:'Smooth Camera Follow',desc:'Make a Camera2D ease towards the player instead of snapping.',
+     params:[{key:'smoothing',label:'Smoothing',type:'number',def:8,min:1,max:20,step:1}],
+     code:`extends Camera2D
+
+@export var target: Node2D
+@export var smoothing: float = {{smoothing}}
+
+func _process(delta):
+    if target:
+        global_position = global_position.lerp(target.global_position, smoothing * delta)`},
+    {id:'gd-pause-menu',cat:'UI',lang:'gdscript',title:'Pause Menu Toggle',desc:'Freeze the game, show a menu and resume it.',
+     code:`extends CanvasLayer
+
+@onready var menu = $PauseMenu
+
+func _unhandled_input(event):
+    if event.is_action_pressed("ui_cancel"):
+        get_tree().paused = not get_tree().paused
+        menu.visible = get_tree().paused
+
+func _on_resume_pressed():
+    get_tree().paused = false
+    menu.visible = false
+
+func _on_quit_pressed():
+    get_tree().paused = false
+    get_tree().quit()`},
+    {id:'gd-enemy-chase',cat:'Enemies',lang:'gdscript',title:'Enemy Chases Player',desc:'Move a CharacterBody2D straight towards a target.',
+     params:[{key:'speed',label:'Speed',type:'number',def:120,min:10,max:600,step:10}],
+     code:`extends CharacterBody2D
+
+@export var speed: float = {{speed}}
+@export var target_path: NodePath
+var target: Node2D
+
+func _ready():
+    target = get_node_or_null(target_path)
+
+func _physics_process(delta):
+    if not target:
+        return
+    var direction = global_position.direction_to(target.global_position)
+    velocity = direction * speed
+    move_and_slide()`},
+    {id:'gd-health',cat:'Health',lang:'gdscript',title:'Health Component',desc:'Reusable health with damage, healing and signals.',
+     params:[{key:'max_health',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`extends Node
+
+signal health_changed(new_health)
+signal died
+
+@export var max_health: int = {{max_health}}
+var health: int
+
+func _ready():
+    health = max_health
+
+func take_damage(amount: int):
+    health = max(health - amount, 0)
+    health_changed.emit(health)
+    if health == 0:
+        died.emit()
+
+func heal(amount: int):
+    health = min(health + amount, max_health)
+    health_changed.emit(health)`},
+
+    /* ── Unity C# depth ── */
+    {id:'cs-camera-follow',cat:'Camera',lang:'csharp',title:'Unity Smooth Camera',desc:'Follow a target with a LateUpdate lerp.',
+     params:[{key:'smoothSpeed',label:'Smooth speed',type:'number',def:5,min:1,max:20,step:1}],
+     code:`using UnityEngine;
+
+public class CameraFollow : MonoBehaviour {
+    public Transform target;
+    public float smoothSpeed = {{smoothSpeed}}f;
+    public Vector3 offset = new Vector3(0f, 2f, -10f);
+
+    void LateUpdate() {
+        if (target == null) return;
+        Vector3 wanted = target.position + offset;
+        transform.position = Vector3.Lerp(transform.position, wanted, smoothSpeed * Time.deltaTime);
+    }
+}`},
+    {id:'cs-coroutine-timer',cat:'Timer',lang:'csharp',title:'Unity Coroutine Timer',desc:'Repeat an action every few seconds with a coroutine.',
+     params:[{key:'interval',label:'Seconds',type:'number',def:2,min:0.2,max:20,step:0.2}],
+     code:`using System.Collections;
+using UnityEngine;
+
+public class SpawnTimer : MonoBehaviour {
+    public float interval = {{interval}}f;
+
+    void Start() {
+        StartCoroutine(SpawnLoop());
+    }
+
+    IEnumerator SpawnLoop() {
+        while (true) {
+            Spawn();
+            yield return new WaitForSeconds(interval);
+        }
+    }
+
+    void Spawn() {
+        Debug.Log("Spawned an enemy");
+    }
+}`},
+    {id:'cs-scene-load',cat:'Level',lang:'csharp',title:'Unity Scene Switch',desc:'Load a level or restart the current one.',
+     params:[{key:'scene',label:'Default scene',type:'text',def:'Level2'}],
+     code:`using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class LevelLoader : MonoBehaviour {
+    public void LoadScene(string sceneName) {
+        SceneManager.LoadScene(sceneName);
+    }
+
+    public void LoadDefault() {
+        LoadScene("{{scene}}");
+    }
+
+    public void Restart() {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}`},
+    {id:'cs-health',cat:'Health',lang:'csharp',title:'Unity Health System',desc:'Health with events for the UI and death.',
+     params:[{key:'maxHealth',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`using System;
+using UnityEngine;
+
+public class Health : MonoBehaviour {
+    public int maxHealth = {{maxHealth}};
+    public int currentHealth;
+    public event Action<int> OnChanged;
+    public event Action OnDied;
+
+    void Awake() {
+        currentHealth = maxHealth;
+    }
+
+    public void TakeDamage(int amount) {
+        currentHealth = Mathf.Max(currentHealth - amount, 0);
+        OnChanged?.Invoke(currentHealth);
+        if (currentHealth == 0) OnDied?.Invoke();
+    }
+}`},
+    {id:'cs-pause',cat:'UI',lang:'csharp',title:'Unity Pause Menu',desc:'Pause with Escape and freeze time.',
+     code:`using UnityEngine;
+
+public class PauseMenu : MonoBehaviour {
+    public GameObject panel;
+    bool paused;
+
+    void Update() {
+        if (Input.GetKeyDown(KeyCode.Escape)) Toggle();
+    }
+
+    public void Toggle() {
+        paused = !paused;
+        panel.SetActive(paused);
+        Time.timeScale = paused ? 0f : 1f;
+    }
+}`},
+
+    /* ── JavaScript depth ── */
+    {id:'js-camera-follow',cat:'Camera',lang:'js',title:'Canvas Camera Follow',desc:'Smoothly scroll the canvas to keep the player in view.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`const camera = { x: 0, y: 0, smooth: {{smooth}} };
+
+function updateCamera(player, canvas) {
+  const targetX = player.x - canvas.width / 2;
+  const targetY = player.y - canvas.height / 2;
+  camera.x += (targetX - camera.x) * camera.smooth;
+  camera.y += (targetY - camera.y) * camera.smooth;
+}
+
+function draw(ctx, player) {
+  ctx.save();
+  ctx.translate(-camera.x, -camera.y);
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.restore();
+}`},
+    {id:'js-resize',cat:'Camera',lang:'js',title:'Canvas Resize and DPR',desc:'Keep the canvas sharp on phones and when the window changes.',
+     code:`const canvas = document.getElementById('game');
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener('resize', resize);
+resize();`},
+    {id:'js-audio',cat:'Audio',lang:'js',title:'Web Audio Beep',desc:'Play a quick sound with no audio files needed.',
+     params:[{key:'frequency',label:'Frequency',type:'number',def:440,min:80,max:1200,step:10}],
+     code:`let audioCtx;
+
+function playTone(frequency, duration) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.frequency.value = frequency;
+  osc.type = 'square';
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+playTone({{frequency}}, 0.15);`},
+    {id:'js-touch',cat:'Input',lang:'js',title:'Mobile Touch Buttons',desc:'Turn on-screen buttons into game input.',
+     code:`const buttons = { left: false, right: false, jump: false };
+
+function addTouchButton(id, key) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('touchstart', e => { e.preventDefault(); buttons[key] = true; });
+  el.addEventListener('touchend', e => { e.preventDefault(); buttons[key] = false; });
+}
+
+addTouchButton('btnLeft', 'left');
+addTouchButton('btnRight', 'right');
+addTouchButton('btnJump', 'jump');`},
+    {id:'js-state-machine',cat:'Level',lang:'js',title:'Game State Switch',desc:'Move between menu, play and game over cleanly.',
+     code:`const GameState = { MENU: 'menu', PLAY: 'play', OVER: 'over' };
+let state = GameState.MENU;
+
+function setState(next) {
+  state = next;
+  if (state === GameState.MENU) showMenu();
+  if (state === GameState.PLAY) startPlaying();
+  if (state === GameState.OVER) showGameOver();
+}`},
+
+    /* ── Python depth ── */
+    {id:'py-camera',cat:'Camera',lang:'py',title:'Pygame Camera',desc:'Follow the player and offset the world when drawing.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`import pygame
+
+class Camera:
+    def __init__(self, width, height):
+        self.x = 0
+        self.y = 0
+        self.width = width
+        self.height = height
+
+    def follow(self, target, smooth={{smooth}}):
+        self.x += (target.x - self.width // 2 - self.x) * smooth
+        self.y += (target.y - self.height // 2 - self.y) * smooth
+
+    def apply(self, rect):
+        return rect.move(-self.x, -self.y)`},
+    {id:'py-health-bar',cat:'Health',lang:'py',title:'Pygame Health Bar',desc:'Draw a health bar that shrinks as you take damage.',
+     params:[{key:'max_health',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`import pygame
+
+def draw_health_bar(screen, x, y, health, max_health={{max_health}}):
+    width, height = 200, 20
+    pygame.draw.rect(screen, (60, 60, 70), (x, y, width, height))
+    fraction = max(0, min(health / max_health, 1))
+    pygame.draw.rect(screen, (220, 70, 90), (x, y, int(width * fraction), height))
+    pygame.draw.rect(screen, (240, 234, 214), (x, y, width, height), 2)`},
+    {id:'py-audio',cat:'Audio',lang:'py',title:'Pygame Sound',desc:'Load a sound effect and play it at a set volume.',
+     params:[{key:'volume',label:'Volume',type:'number',def:0.6,min:0,max:1,step:0.1}],
+     code:`import pygame
+
+pygame.mixer.init()
+jump_sound = pygame.mixer.Sound("jump.wav")
+
+def play_jump():
+    jump_sound.set_volume({{volume}})
+    jump_sound.play()
+
+play_jump()`},
+    {id:'py-text',cat:'UI',lang:'py',title:'Pygame Text',desc:'Draw a line of text on the screen.',
+     code:`import pygame
+
+pygame.font.init()
+font = pygame.font.SysFont("arial", 24)
+
+def draw_text(screen, text, x, y, colour=(240, 234, 214)):
+    surface = font.render(text, True, colour)
+    screen.blit(surface, (x, y))
+
+draw_text(screen, "Score: 0", 20, 20)`},
+
+    /* ── Java depth ── */
+    {id:'java-camera',cat:'Camera',lang:'java',title:'Java Camera Scroll',desc:'Smoothly follow a target around the level.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`public class Camera {
+    public float x, y;
+    public float smooth = {{smooth}}f;
+
+    public void follow(float targetX, float targetY, int screenW, int screenH) {
+        float wantedX = targetX - screenW / 2f;
+        float wantedY = targetY - screenH / 2f;
+        x += (wantedX - x) * smooth;
+        y += (wantedY - y) * smooth;
+    }
+}`},
+    {id:'java-health',cat:'Health',lang:'java',title:'Java Health',desc:'Track health with damage and healing.',
+     params:[{key:'max',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`public class Health {
+    private final int max;
+    private int current;
+
+    public Health(int max) {
+        this.max = max;
+        this.current = max;
+    }
+
+    public void damage(int amount) {
+        current = Math.max(current - amount, 0);
+    }
+
+    public void heal(int amount) {
+        current = Math.min(current + amount, max);
+    }
+
+    public boolean isDead() { return current == 0; }
+}`},
+    {id:'java-state',cat:'Level',lang:'java',title:'Java Game States',desc:'Menu, play and game over in one place.',
+     code:`public class GameState {
+    public enum State { MENU, PLAY, GAME_OVER }
+    private State state = State.MENU;
+
+    public void update() {
+        switch (state) {
+            case MENU: menu(); break;
+            case PLAY: play(); break;
+            case GAME_OVER: gameOver(); break;
+        }
+    }
+
+    public void set(State next) { state = next; }
+    private void menu() {}
+    private void play() {}
+    private void gameOver() {}
+}`},
+
+    /* ── C++ depth ── */
+    {id:'cpp-camera',cat:'Camera',lang:'cpp',title:'C++ Camera Follow',desc:'Scroll the world towards a target.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`struct Camera { float x = 0, y = 0; };
+
+void followCamera(Camera& cam, float targetX, float targetY,
+                  int screenW, int screenH, float smooth = {{smooth}}) {
+    float wantedX = targetX - screenW / 2.0f;
+    float wantedY = targetY - screenH / 2.0f;
+    cam.x += (wantedX - cam.x) * smooth;
+    cam.y += (wantedY - cam.y) * smooth;
+}`},
+    {id:'cpp-timestep',cat:'Timer',lang:'cpp',title:'C++ Delta Time',desc:'Measure the time between frames so movement stays steady.',
+     code:`#include <chrono>
+
+using Clock = std::chrono::steady_clock;
+
+float deltaTime = 0.0f;
+auto last = Clock::now();
+
+void tick() {
+    auto now = Clock::now();
+    std::chrono::duration<float> elapsed = now - last;
+    deltaTime = elapsed.count();
+    last = now;
+}`},
+    {id:'cpp-health',cat:'Health',lang:'cpp',title:'C++ Health',desc:'A small health struct with damage.',
+     params:[{key:'max',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`struct Health {
+    int max = {{max}};
+    int current = {{max}};
+
+    void damage(int amount) {
+        current -= amount;
+        if (current < 0) current = 0;
+    }
+
+    bool dead() const { return current == 0; }
+};`},
+
+    /* ── GameMaker GML depth ── */
+    {id:'gml-camera',cat:'Camera',lang:'gml',title:'GML Smooth Camera',desc:'Create a camera view and ease it towards the player.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`/// Create event
+cam = camera_create_view(0, 0, room_width, room_height);
+
+/// Step event
+var _px = obj_Player.x - camera_get_view_width(cam) / 2;
+var _py = obj_Player.y - camera_get_view_height(cam) / 2;
+camera_set_view_pos(cam,
+    lerp(camera_get_view_x(cam), _px, {{smooth}}),
+    lerp(camera_get_view_y(cam), _py, {{smooth}}));`},
+    {id:'gml-alarm',cat:'Timer',lang:'gml',title:'GML Alarm Timer',desc:'Repeat an action on an alarm.',
+     params:[{key:'seconds',label:'Seconds',type:'number',def:2,min:0.2,max:20,step:0.2}],
+     code:`/// Create event
+alarm[0] = room_speed * {{seconds}};
+
+/// Alarm 0 event
+spawn_enemy();
+alarm[0] = room_speed * {{seconds}};`},
+    {id:'gml-healthbar',cat:'Health',lang:'gml',title:'GML Health Bar',desc:'Draw a health bar in the GUI layer.',
+     params:[{key:'max_hp',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`/// Draw GUI event
+var _fraction = hp / {{max_hp}};
+draw_set_colour(c_black);
+draw_rectangle(15, 15, 215, 35, false);
+draw_set_colour(c_red);
+draw_rectangle(16, 16, 16 + 198 * _fraction, 34, false);`},
+    {id:'gml-sound',cat:'Audio',lang:'gml',title:'GML Sound With Pitch',desc:'Play a sound and vary the pitch a little.',
+     code:`/// Play a sound with slight pitch variation
+var _snd = audio_play_sound(snd_hit, 1, false);
+audio_sound_pitch(_snd, random_range(0.9, 1.1));`},
+
+    /* ── Defold depth ── */
+    {id:'defold-camera',cat:'Camera',lang:'defold',title:'Defold Camera Follow',desc:'Ease the camera game object towards a target.',
+     params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`function update(self, dt)
+    local pos = go.get_position("player")
+    local cam = go.get_position()
+    cam.x = cam.x + (pos.x - cam.x) * {{smooth}}
+    cam.y = cam.y + (pos.y - cam.y) * {{smooth}}
+    go.set_position(cam)
+end`},
+    {id:'defold-sound',cat:'Audio',lang:'defold',title:'Defold Play Sound',desc:'Send a message to a sound component.',
+     code:`function play_hit()
+    msg.post("#sound", "play_sound", { sound = "hit" })
+end`},
+    {id:'defold-health',cat:'Health',lang:'defold',title:'Defold GUI Health',desc:'Fill a GUI bar as health changes.',
+     params:[{key:'max_health',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
+     code:`function init(self)
+    self.health = {{max_health}}
+    self.max_health = {{max_health}}
+end
+
+function update_health(self, health)
+    self.health = health
+    local fraction = health / self.max_health
+    gui.set_fill_angle(gui.get_node("health_bar"), 360 * fraction)
+end`},
+
+    /* ── Godot C# depth ── */
+    {id:'godotcs-camera',cat:'Camera',lang:'godotcs',title:'Godot 4 C# Camera',desc:'Ease a Camera2D towards the player.',
+     params:[{key:'smoothing',label:'Smoothing',type:'number',def:8,min:1,max:20,step:1}],
+     code:`using Godot;
+
+public partial class CameraFollow : Camera2D {
+    [Export] public Node2D Target;
+    [Export] public float Smoothing = {{smoothing}}f;
+
+    public override void _Process(double delta) {
+        if (Target == null) return;
+        GlobalPosition = GlobalPosition.Lerp(Target.GlobalPosition, Smoothing * (float)delta);
+    }
+}`},
+    {id:'godotcs-pause',cat:'UI',lang:'godotcs',title:'Godot 4 C# Pause',desc:'Toggle the pause menu with the cancel action.',
+     code:`using Godot;
+
+public partial class PauseMenu : CanvasLayer {
+    [Export] public Control Menu;
+
+    public override void _UnhandledInput(InputEvent @event) {
+        if (@event.IsActionPressed("ui_cancel")) {
+            GetTree().Paused = !GetTree().Paused;
+            Menu.Visible = GetTree().Paused;
+        }
+    }
+}`},
+    {id:'godotcs-audio',cat:'Audio',lang:'godotcs',title:'Godot 4 C# SFX',desc:'Play a sound with a little random pitch.',
+     params:[{key:'pitchMin',label:'Pitch min',type:'number',def:0.9,min:0.1,max:2,step:0.05},{key:'pitchMax',label:'Pitch max',type:'number',def:1.1,min:0.1,max:2,step:0.05}],
+     code:`using Godot;
+
+public partial class SfxPlayer : AudioStreamPlayer2D {
+    public void PlayHit(AudioStream hit) {
+        Stream = hit;
+        PitchScale = (float)GD.RandRange({{pitchMin}}, {{pitchMax}});
+        Play();
+    }
+}`},
+
+    /* ── Phaser depth ── */
+    {id:'phaser-camera',cat:'Camera',lang:'phaser',title:'Phaser 3 Camera Follow',desc:'Make the camera follow the player inside level bounds.',
+     params:[{key:'lerp',label:'Lerp',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
+     code:`class PlayScene extends Phaser.Scene {
+  create() {
+    this.player = this.physics.add.sprite(100, 100, 'player');
+    this.cameras.main.setBounds(0, 0, 2000, 1200);
+    this.cameras.main.startFollow(this.player, true, {{lerp}}, {{lerp}});
+  }
+}`},
+    {id:'phaser-sound',cat:'Audio',lang:'phaser',title:'Phaser 3 Sound',desc:'Load and play a sound effect at a set volume.',
+     params:[{key:'volume',label:'Volume',type:'number',def:0.6,min:0,max:1,step:0.1}],
+     code:`class PlayScene extends Phaser.Scene {
+  preload() {
+    this.load.audio('hit', 'hit.wav');
+  }
+  create() {
+    this.sound.play('hit', { volume: {{volume}} });
+  }
+}`},
+    {id:'phaser-scene',cat:'Level',lang:'phaser',title:'Phaser 3 Next Scene',desc:'Start another scene when the player presses a key.',
+     code:`class PlayScene extends Phaser.Scene {
+  create() {
+    this.input.keyboard.on('keydown-ENTER', () => {
+      this.scene.start('next-level');
+    });
+  }
+}`},
+    {id:'phaser-tween',cat:'Animation',lang:'phaser',title:'Phaser 3 Bounce Tween',desc:'Make a sprite bob up and down forever.',
+     code:`class PlayScene extends Phaser.Scene {
+  create() {
+    this.coin = this.add.image(200, 200, 'coin');
+    this.tweens.add({
+      targets: this.coin,
+      y: 160,
+      duration: 600,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+  }
+}`},
+
+    /* ── Arcade Game Maker depth ── */
+    {id:'maker-jump',cat:'Movement',lang:'maker',title:'Game Maker Jump',desc:'Give the player a jump when a key is pressed.',
+     params:[{key:'jump',label:'Jump power',type:'number',def:520,min:100,max:900,step:20}],
+     code:`// Paste straight into the Arcade Game Maker Code tab.
+function onCreate(scene) {
+  scene.jumpPower = {{jump}};
+}
+function onUpdate(scene) {
+  if (scene.jumpPressed && scene.player.body.blocked.down) {
+    scene.player.setVelocityY(-scene.jumpPower);
+  }
+}`},
+    {id:'maker-hud',cat:'UI',lang:'maker',title:'Game Maker HUD',desc:'Show and update the score in the corner.',
+     code:`// Paste straight into the Arcade Game Maker Code tab.
+function onCreate(scene) {
+  scene.hud = scene.add.text(16, 16, 'Score: 0', {
+    fontFamily: 'monospace', fontSize: '20px', color: '#f0ead6'
+  });
+}
+function onUpdate(scene) {
+  if (scene.hud) scene.hud.setText('Score: ' + (scene.score || 0));
+}`},
+
+    /* ── Roblox Luau depth ── */
+    {id:'luau-gui',cat:'UI',lang:'luau',title:'Luau Score Label',desc:'Create a ScreenGui TextLabel for the score.',
+     code:`-- LocalScript inside StarterGui
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(0, 200, 0, 50)
+label.Position = UDim2.new(0, 16, 0, 16)
+label.Text = "Score: 0"
+label.TextColor3 = Color3.fromRGB(240, 234, 214)
+label.BackgroundTransparency = 0.4
+label.Parent = gui`},
+    {id:'luau-tween',cat:'Animation',lang:'luau',title:'Luau Tween a Part',desc:'Smoothly move a part with TweenService.',
+     params:[{key:'duration',label:'Seconds',type:'number',def:1,min:0.1,max:10,step:0.1}],
+     code:`-- Smoothly move a part with TweenService
+local TweenService = game:GetService("TweenService")
+local part = script.Parent
+
+local goal = { Position = part.Position + Vector3.new(0, 10, 0) }
+local info = TweenInfo.new({{duration}}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local tween = TweenService:Create(part, info, goal)
+tween:Play()`},
+    {id:'luau-raycast',cat:'Input',lang:'luau',title:'Luau Raycast',desc:'Find what the camera is looking at.',
+     params:[{key:'distance',label:'Distance',type:'number',def:50,min:1,max:500,step:5}],
+     code:`-- Raycast from the camera to find what is in front
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local origin = camera.CFrame.Position
+local direction = camera.CFrame.LookVector * {{distance}}
+local params = RaycastParams.new()
+params.FilterDescendantsInstances = { player.Character }
+params.FilterType = Enum.RaycastFilterType.Exclude
+
+local result = workspace:Raycast(origin, direction, params)
+if result then
+    print("Hit:", result.Instance.Name)
+end`},
+    {id:'luau-camera',cat:'Camera',lang:'luau',title:'Luau Camera Shake',desc:'Shake the camera for a short burst.',
+     params:[{key:'strength',label:'Strength',type:'number',def:0.5,min:0.1,max:3,step:0.1}],
+     code:`-- Shake the camera when something happens
+local player = game.Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local function shake(strength, duration)
+    local t = 0
+    local connection
+    connection = game:GetService("RunService").RenderStepped:Connect(function(dt)
+        t += dt
+        if t >= duration then
+            connection:Disconnect()
+            return
+        end
+        camera.CFrame = camera.CFrame * CFrame.new(
+            (math.random() - 0.5) * strength,
+            (math.random() - 0.5) * strength,
+            0
+        )
+    end)
+end
+
+shake({{strength}}, 0.3)`},
+
+    /* ── Unreal Engine (C++) ── */
+    {id:'unreal-move',cat:'Movement',lang:'unreal',title:'Unreal C++ Movement',desc:'Forward and right movement to bind to your input.',
+     params:[{key:'speed',label:'Speed',type:'number',def:600,min:50,max:2000,step:50}],
+     code:`// MyPlayerCharacter.cpp (Unreal Engine 5)
+void AMyPlayerCharacter::MoveForward(float Value) {
+    if (Controller && Value != 0.0f)
+        AddMovementInput(GetActorForwardVector(), Value * {{speed}});
+}
+
+void AMyPlayerCharacter::MoveRight(float Value) {
+    if (Controller && Value != 0.0f)
+        AddMovementInput(GetActorRightVector(), Value * {{speed}});
+}`},
+    {id:'unreal-collide',cat:'Collision',lang:'unreal',title:'Unreal Overlap Pickup',desc:'Detect an overlap and award points.',
+     params:[{key:'tag',label:'Player tag',type:'text',def:'Player'},{key:'points',label:'Points',type:'number',def:10,min:1,max:100,step:1}],
+     code:`// In the actor constructor
+Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
+Trigger->SetBoxExtent(FVector(64.f, 64.f, 64.f));
+Trigger->OnComponentBeginOverlap.AddDynamic(this, &AMyPickup::OnOverlap);
+RootComponent = Trigger;
+
+void AMyPickup::OnOverlap(UPrimitiveComponent* Overlapped, AActor* Other,
+                          UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+                          bool bFromSweep, const FHitResult& Sweep) {
+    if (Other && Other->ActorHasTag("{{tag}}")) {
+        // Add {{points}} to your game mode score here
+        Destroy();
+    }
+}`},
+    {id:'unreal-score',cat:'Score',lang:'unreal',title:'Unreal Game Mode Score',desc:'A Blueprint callable score with an event.',
+     code:`// MyGameMode.h
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FScoreChanged, int32, NewScore);
+
+UCLASS()
+class MYGAME_API AMyGameMode : public AGameModeBase {
+    GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadOnly, Category = "Score")
+    int32 Score = 0;
+
+    UPROPERTY(BlueprintAssignable, Category = "Score")
+    FScoreChanged OnScoreChanged;
+
+    UFUNCTION(BlueprintCallable, Category = "Score")
+    void AddScore(int32 Points) {
+        Score += Points;
+        OnScoreChanged.Broadcast(Score);
+    }
+};`},
+    {id:'unreal-save',cat:'Saving',lang:'unreal',title:'Unreal Save Game',desc:'Save and load a score to a named slot.',
+     params:[{key:'slot',label:'Save slot',type:'text',def:'MySave'}],
+     code:`// UMySaveGame.h
+UCLASS()
+class MYGAME_API UMySaveGame : public USaveGame {
+    GENERATED_BODY()
+public:
+    UPROPERTY() int32 Score = 0;
+    UPROPERTY() FString LevelName = TEXT("Level1");
+};
+
+// Save
+UMySaveGame* Data = Cast<UMySaveGame>(
+    UGameplayStatics::CreateSaveGameObject(UMySaveGame::StaticClass()));
+Data->Score = CurrentScore;
+UGameplayStatics::SaveGameToSlot(Data, TEXT("{{slot}}"), 0);
+
+// Load
+UMySaveGame* Loaded = Cast<UMySaveGame>(
+    UGameplayStatics::LoadGameFromSlot(TEXT("{{slot}}"), 0));
+if (Loaded) CurrentScore = Loaded->Score;`},
+    {id:'unreal-camera',cat:'Camera',lang:'unreal',title:'Unreal Spring Arm Camera',desc:'A third-person camera on a spring arm.',
+     params:[{key:'distance',label:'Arm length',type:'number',def:300,min:50,max:1000,step:10}],
+     code:`// In the character constructor
+SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+SpringArm->TargetArmLength = {{distance}};
+SpringArm->bUsePawnControlRotation = true;
+SpringArm->SetupAttachment(RootComponent);
+
+Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);`},
+
+    /* ── GDevelop (JavaScript events) ── */
+    {id:'gdevelop-move',cat:'Movement',lang:'gdevelop',title:'GDevelop JS Movement',desc:'Move the Player object with the arrow keys.',
+     params:[{key:'speed',label:'Speed',type:'number',def:200,min:20,max:1000,step:10}],
+     code:`// Add this as a JavaScript code event in GDevelop
+const objects = runtimeScene.getObjects("Player");
+const dt = runtimeScene.getTimeManager().getElapsedTime();
+
+for (const player of objects) {
+  let dx = 0;
+  let dy = 0;
+  if (gdjs.evtTools.input.isKeyPressed(runtimeScene, "Left")) dx -= 1;
+  if (gdjs.evtTools.input.isKeyPressed(runtimeScene, "Right")) dx += 1;
+  if (gdjs.evtTools.input.isKeyPressed(runtimeScene, "Up")) dy -= 1;
+  if (gdjs.evtTools.input.isKeyPressed(runtimeScene, "Down")) dy += 1;
+  player.setX(player.getX() + dx * {{speed}} * dt);
+  player.setY(player.getY() + dy * {{speed}} * dt);
+}`},
+    {id:'gdevelop-collide',cat:'Collision',lang:'gdevelop',title:'GDevelop JS Pickup',desc:'Collect a coin when the player is close.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:100,step:1}],
+     code:`// Add this as a JavaScript code event in GDevelop
+const players = runtimeScene.getObjects("Player");
+const coins = runtimeScene.getObjects("Coin");
+
+for (const coin of coins) {
+  for (const player of players) {
+    const dx = Math.abs(player.getX() - coin.getX());
+    const dy = Math.abs(player.getY() - coin.getY());
+    if (dx < 32 && dy < 32) {
+      coin.deleteFromScene(runtimeScene);
+      runtimeScene.getGame().getVariables().get("Score").add({{points}});
+    }
+  }
+}`},
+    {id:'gdevelop-score',cat:'Score',lang:'gdevelop',title:'GDevelop JS Score Text',desc:'Copy the Score variable into a text object.',
+     code:`// Add this as a JavaScript code event in GDevelop
+const score = runtimeScene.getGame().getVariables().get("Score").getAsNumber();
+
+for (const label of runtimeScene.getObjects("ScoreText")) {
+  label.setString("Score: " + score);
+}`},
+    {id:'gdevelop-save',cat:'Saving',lang:'gdevelop',title:'GDevelop JS Save',desc:'Save the score in the browser between sessions.',
+     params:[{key:'key',label:'Storage key',type:'text',def:'gdevelopSave'}],
+     code:`// Add this as a JavaScript code event in GDevelop
+const key = "{{key}}";
+
+function saveGame(score) {
+  localStorage.setItem(key, JSON.stringify({ score: score }));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : null;
+}
+
+saveGame(runtimeScene.getGame().getVariables().get("Score").getAsNumber());`},
+
+    /* ── PICO-8 (Lua) ── */
+    {id:'pico8-move',cat:'Movement',lang:'pico8',title:'PICO-8 Player Movement',desc:'Move a circle with the D-pad buttons.',
+     params:[{key:'speed',label:'Speed',type:'number',def:2,min:1,max:8,step:1}],
+     code:`-- PICO-8: player movement
+function _init()
+  px = 64
+  py = 64
+  speed = {{speed}}
+end
+
+function _update()
+  if btn(0) then px -= speed end
+  if btn(1) then px += speed end
+  if btn(2) then py -= speed end
+  if btn(3) then py += speed end
+end
+
+function _draw()
+  cls(1)
+  circfill(px, py, 4, 12)
+end`},
+    {id:'pico8-collide',cat:'Collision',lang:'pico8',title:'PICO-8 Circle Collision',desc:'Check when the player touches an enemy.',
+     params:[{key:'radius',label:'Hit radius',type:'number',def:8,min:1,max:32,step:1}],
+     code:`-- PICO-8: circle collision with an enemy
+function hit(ax, ay, bx, by, r)
+  return (ax - bx) * (ax - bx) + (ay - by) * (ay - by) < r * r
+end
+
+function _update()
+  if hit(px, py, ex, ey, {{radius}}) then
+    px = 64
+    py = 64
+  end
+end`},
+    {id:'pico8-score',cat:'Score',lang:'pico8',title:'PICO-8 Score',desc:'Add points and print the score.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:1000,step:1}],
+     code:`-- PICO-8: show and add to a score
+function _init()
+  score = 0
+end
+
+function add_points()
+  score += {{points}}
+end
+
+function _draw()
+  cls(1)
+  print("score "..score, 4, 4, 7)
+end`},
+    {id:'pico8-save',cat:'Saving',lang:'pico8',title:'PICO-8 High Score',desc:'Keep a high score between runs with cartdata.',
+     code:`-- PICO-8: keep a high score between runs
+cartdata("jvds_game")
+
+function _init()
+  high = dget(0)
+end
+
+function check_high()
+  if score > high then
+    high = score
+    dset(0, high)
+  end
+end`},
+    {id:'pico8-sfx',cat:'Audio',lang:'pico8',title:'PICO-8 Sound',desc:'Play a sound effect and start the music.',
+     params:[{key:'sfx',label:'SFX number',type:'number',def:0,min:0,max:63,step:1}],
+     code:`-- PICO-8: sound and music
+function _update()
+  if btnp(4) then sfx({{sfx}}) end
+  if btnp(5) then music(0) end
+end`},
+
+    /* ── Scratch (block recipe) ── */
+    {id:'scratch-move',cat:'Movement',lang:'scratch',title:'Scratch Arrow Key Movement',desc:'The blocks for moving a sprite with the arrow keys.',
+     params:[{key:'speed',label:'Steps',type:'number',def:5,min:1,max:20,step:1}],
+     code:`when green flag clicked
+forever
+  if <key [right arrow v] pressed?> then
+    change x by ({{speed}})
+  end
+  if <key [left arrow v] pressed?> then
+    change x by ((0) - ({{speed}}))
+  end
+end`},
+    {id:'scratch-collide',cat:'Collision',lang:'scratch',title:'Scratch Touching Enemy',desc:'Lose a life, respawn, then wait until you are clear.',
+     code:`when green flag clicked
+forever
+  if <touching [Enemy v]?> then
+    change [lives v] by (-1)
+    go to x: (0) y: (0)
+    wait until <not <touching [Enemy v]?>>
+  end
+end`},
+    {id:'scratch-score',cat:'Score',lang:'scratch',title:'Scratch Score Pickup',desc:'Player sprite scores, coin sprite moves to a new spot.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:100,step:1}],
+     code:`// Player sprite
+when green flag clicked
+set [score v] to (0)
+
+when green flag clicked
+forever
+  if <touching [Coin v]?> then
+    change [score v] by ({{points}})
+    broadcast [move coin v]
+    wait until <not <touching [Coin v]?>>
+  end
+end
+
+// Coin sprite
+when I receive [move coin v]
+go to x: (pick random (-200) to (200)) y: (pick random (-150) to (150))`},
+    {id:'scratch-save',cat:'Saving',lang:'scratch',title:'Scratch High Score',desc:'Keep the best score safe between plays.',
+     code:`when green flag clicked
+set [best v] to (0)
+say (join [Best: ] (best))
+
+when [space v] key pressed
+if <(score) > (best)> then
+  set [best v] to (score)
+end
+add (score) to [high scores v]
+if <(length of [high scores v]) > (5)> then
+  delete (1) of [high scores v]
+end`},
+
+    /* ── Minecraft commands / datapacks ── */
+    {id:'minecraft-move',cat:'Movement',lang:'minecraft',title:'Minecraft Speed Boost',desc:'Give the player a speed effect command.',
+     params:[{key:'seconds',label:'Seconds',type:'number',def:30,min:1,max:300,step:1}],
+     code:`# Give the nearest player a speed boost
+effect give @p minecraft:speed {{seconds}} 2 true`},
+    {id:'minecraft-collide',cat:'Collision',lang:'minecraft',title:'Minecraft Proximity Check',desc:'Run a command when a player is close by.',
+     params:[{key:'range',label:'Range',type:'number',def:5,min:1,max:32,step:1}],
+     code:`# Run when a player is within range of the marker
+execute as @a[distance=..{{range}}] run say You found the totem!`},
+    {id:'minecraft-score',cat:'Score',lang:'minecraft',title:'Minecraft Scoreboard',desc:'Create a scoreboard and add points.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:1000,step:1}],
+     code:`# Set up a scoreboard called points
+scoreboard objectives add points dummy "Points"
+
+# Add points to the nearest player
+scoreboard players add @p points {{points}}
+
+# Show it on the sidebar
+scoreboard objectives setdisplay sidebar points`},
+    {id:'minecraft-save',cat:'Saving',lang:'minecraft',title:'Minecraft Save Slot',desc:'Use a scoreboard as a save slot that persists.',
+     code:`# Scoreboards persist between sessions, so use one as a save slot
+scoreboard objectives add save dummy "Save"
+
+# Save the player points into the save slot
+scoreboard players operation @s save = @s points
+
+# Load it back later
+scoreboard players operation @s points = @s save`},
+    {id:'minecraft-spawn',cat:'Enemies',lang:'minecraft',title:'Minecraft Spawn Mob',desc:'Summon a zombie in front of the nearest player.',
+     params:[{key:'distance',label:'Distance',type:'number',def:3,min:1,max:10,step:1}],
+     code:`# Spawn a zombie in front of the nearest player
+execute at @p run summon minecraft:zombie ^ ^ ^{{distance}}`},
+
+    /* ── Blender (Python) ── */
+    {id:'blender-move',cat:'Movement',lang:'blender',title:'Blender Keyframe Move',desc:'Animate an object rising over 60 frames.',
+     params:[{key:'height',label:'Height',type:'number',def:2,min:0.1,max:20,step:0.1}],
+     code:`import bpy
+
+obj = bpy.context.object
+scene = bpy.context.scene
+
+for frame, z in [(1, 0.0), (60, {{height}})]:
+    obj.location.z = z
+    obj.keyframe_insert(data_path="location", index=2, frame=frame)
+
+scene.frame_end = 60`},
+    {id:'blender-collide',cat:'Collision',lang:'blender',title:'Blender Overlap Test',desc:'Check whether two objects overlap in 3D.',
+     code:`import bpy
+from mathutils import Vector
+
+def overlapping(a, b):
+    ca = a.location + a.dimensions * 0.5
+    cb = b.location + b.dimensions * 0.5
+    ha = a.dimensions * 0.5
+    hb = b.dimensions * 0.5
+    return (abs(ca.x - cb.x) <= ha.x + hb.x and
+            abs(ca.y - cb.y) <= ha.y + hb.y and
+            abs(ca.z - cb.z) <= ha.z + hb.z)
+
+if overlapping(bpy.data.objects["Cube"], bpy.data.objects["Sphere"]):
+    print("They touch!")`},
+    {id:'blender-score',cat:'Score',lang:'blender',title:'Blender Custom Property',desc:'Store and add to a score on an object.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:1000,step:1}],
+     code:`import bpy
+
+obj = bpy.context.object
+obj["score"] = obj.get("score", 0) + {{points}}
+
+print("Score is now", obj["score"])`},
+    {id:'blender-save',cat:'Saving',lang:'blender',title:'Blender Save File',desc:'Save and reopen a .blend file.',
+     params:[{key:'name',label:'File name',type:'text',def:'my-scene'}],
+     code:`import bpy
+
+bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath("//{{name}}.blend"))
+
+# Reopen it later
+bpy.ops.wm.open_mainfile(filepath=bpy.path.abspath("//{{name}}.blend"))`},
+
+    /* ── MUGEN ── */
+    {id:'mugen-move',cat:'Movement',lang:'mugen',title:'MUGEN Walk Forward',desc:'CMD wiring for holding forward to walk.',
+     code:`; CMD file: walk forward while holding forward
+[State -1, Walk]
+type = ChangeState
+value = 20
+triggerall = command = "holdfwd"
+trigger1 = statetype != A
+trigger2 = ctrl`},
+    {id:'mugen-collide',cat:'Collision',lang:'mugen',title:'MUGEN Basic HitDef',desc:'A simple punch that can hit the other player.',
+     params:[{key:'damage',label:'Damage',type:'number',def:70,min:1,max:300,step:1}],
+     code:`; CNS file: a basic punch HitDef
+[State 200, Punch]
+type = HitDef
+trigger1 = AnimElem = 2
+attr = S, NA
+damage = {{damage}}, 0
+animtype = Light
+ground.type = High
+ground.hittime = 12
+pausetime = 8, 8
+sparkno = S8000`},
+    {id:'mugen-pattern',cat:'Pattern',lang:'mugen',title:'MUGEN Simple AI',desc:'A small AI helper that walks towards player 2.',
+     code:`; CMD file: simple AI helper
+[State -1, AI Walk]
+type = ChangeState
+value = 20
+triggerall = AILevel > 0
+trigger1 = p2bodydist X > 40
+trigger2 = ctrl`},
+    {id:'mugen-timer',cat:'Timer',lang:'mugen',title:'MUGEN Round Timer',desc:'Count a variable down once a second and stop at zero.',
+     code:`; CMD file: count down a timer variable
+[State -1, Countdown]
+type = VarAdd
+trigger1 = roundstate = 2
+trigger2 = Time % 60 = 0
+trigger3 = Var(0) > 0
+v = 0
+value = -1`},
+
+    /* ── OpenRCT2 (JS plugins) ── */
+    {id:'openrct2-guests',cat:'Pattern',lang:'openrct2',title:'OpenRCT2 Cheer Guests',desc:'Make every guest happier and count them.',
+     code:`// OpenRCT2 plugin: count and cheer every guest
+function main() {
+  const guests = map.getAllEntities("guest");
+  for (const guest of guests) {
+    guest.happiness = 255;
+  }
+  console.log("Guests in park: " + guests.length);
+}`},
+    {id:'openrct2-money',cat:'Score',lang:'openrct2',title:'OpenRCT2 Park Grant',desc:'Add money to the park and show a message.',
+     params:[{key:'amount',label:'Amount',type:'number',def:5000,min:100,max:100000,step:100}],
+     code:`// OpenRCT2 plugin: add money to the park
+function main() {
+  park.cash += {{amount}};
+  ui.showError("Bonus!", "You earned a grant.");
+}`},
+    {id:'openrct2-rides',cat:'Pattern',lang:'openrct2',title:'OpenRCT2 List Rides',desc:'Print every ride and its status.',
+     code:`// OpenRCT2 plugin: list every ride and its status
+function main() {
+  const rides = map.rides;
+  for (const id in rides) {
+    const ride = rides[id];
+    console.log(ride.name + " -> " + ride.status);
+  }
+}`},
+    {id:'openrct2-save',cat:'Saving',lang:'openrct2',title:'OpenRCT2 Shared Storage',desc:'Remember a value between plugin sessions.',
+     params:[{key:'key',label:'Storage key',type:'text',def:'bestScore'},{key:'defaultScore',label:'Default',type:'number',def:0,min:0,max:10000,step:10}],
+     code:`// OpenRCT2 plugin: remember a value between sessions
+function saveBest(score) {
+  context.sharedStorage.set("{{key}}", score);
+}
+
+function loadBest() {
+  return context.sharedStorage.get("{{key}}", {{defaultScore}});
+}
+
+saveBest({{defaultScore}});
+console.log("Best:", loadBest());`},
+    {id:'openrct2-register',cat:'Pattern',lang:'openrct2',title:'OpenRCT2 Plugin Entry',desc:'The registerPlugin call every plugin needs.',
+     params:[{key:'name',label:'Plugin name',type:'text',def:'My Plugin'}],
+     code:`// OpenRCT2 plugin entry point (put this in your main file)
+function main() {
+  console.log("Hello from my plugin!");
+}
+
+registerPlugin({
+  name: "{{name}}",
+  version: "1.0",
+  licence: "MIT",
+  authors: ["You"],
+  type: "local",
+  main: main
+});`},
+
+    /* ── Stardew Valley (SMAPI C#) ── */
+    {id:'stardew-move',cat:'Movement',lang:'stardew',title:'Stardew Speed Boost',desc:'Set the player speed every tick while the save is loaded.',
+     params:[{key:'speed',label:'Speed',type:'number',def:4,min:1,max:12,step:1}],
+     code:`using StardewModdingAPI;
+using StardewValley;
+
+public class SpeedBoost
+{
+    public void Apply(IModHelper helper)
+    {
+        helper.Events.GameLoop.UpdateTicked += (s, e) =>
+        {
+            if (!Context.IsWorldReady) return;
+            Game1.player.speed = {{speed}};
+        };
+    }
+}`},
+    {id:'stardew-collide',cat:'Collision',lang:'stardew',title:'Stardew Tile Check',desc:'Check the tile under the player for a special index.',
+     params:[{key:'tileIndex',label:'Tile index',type:'number',def:0,min:0,max:999,step:1}],
+     code:`using StardewValley;
+
+public class TileCheck
+{
+    public void Check()
+    {
+        var player = Game1.player;
+        var tile = player.currentLocation.getTileIndexAt(
+            (int)player.Tile.X, (int)player.Tile.Y, "Buildings");
+        if (tile == {{tileIndex}})
+        {
+            Game1.addHUDMessage(new HUDMessage("That tile is special."));
+        }
+    }
+}`},
+    {id:'stardew-score',cat:'Score',lang:'stardew',title:'Stardew Money Bonus',desc:'Give the player gold and show a message.',
+     params:[{key:'amount',label:'Gold',type:'number',def:100,min:1,max:10000,step:10}],
+     code:`using StardewValley;
+
+public class MoneyBonus
+{
+    public void Give()
+    {
+        Game1.player.Money += {{amount}};
+        Game1.addHUDMessage(new HUDMessage("Bonus: {{amount}}g"));
+    }
+}`},
+    {id:'stardew-save',cat:'Saving',lang:'stardew',title:'Stardew Save Data',desc:'Read and write data that follows the save file.',
+     code:`using StardewModdingAPI;
+
+public class SavedScore
+{
+    public int Best { get; set; }
+
+    public void Load(IModHelper helper)
+    {
+        var data = helper.Data.ReadSaveData<SavedScore>("best-score");
+        if (data != null) Best = data.Best;
+    }
+
+    public void Save(IModHelper helper)
+    {
+        helper.Data.WriteSaveData("best-score", this);
+    }
+}`},
+
+    /* ── Terraria (tModLoader C#) ── */
+    {id:'terraria-move',cat:'Movement',lang:'terraria',title:'Terraria Run Speed',desc:'Change how quickly the player speeds up and runs.',
+     params:[{key:'acceleration',label:'Acceleration',type:'number',def:1.2,min:1,max:5,step:0.1},{key:'maxSpeed',label:'Max speed',type:'number',def:1.2,min:1,max:5,step:0.1}],
+     code:`using Terraria.ModLoader;
+
+public class SpeedPlayer : ModPlayer
+{
+    public override void PostUpdateRunSpeeds()
+    {
+        Player.runAcceleration *= {{acceleration}};
+        Player.maxRunSpeed *= {{maxSpeed}};
+    }
+}`},
+    {id:'terraria-collide',cat:'Collision',lang:'terraria',title:'Terraria Hit Buff',desc:'Give the player a buff when an enemy hits them.',
+     params:[{key:'seconds',label:'Seconds',type:'number',def:5,min:1,max:60,step:1}],
+     code:`using Terraria.ModLoader;
+
+public class LavaBootsPlayer : ModPlayer
+{
+    public override void OnHitByNPC(Terraria.NPC npc, int damage, bool crit)
+    {
+        Player.AddBuff(Terraria.ID.BuffID.ObsidianSkin, {{seconds}} * 60);
+    }
+}`},
+    {id:'terraria-health',cat:'Health',lang:'terraria',title:'Terraria Lifesteal',desc:'Heal the player a little when they land a hit.',
+     params:[{key:'heal',label:'Heal',type:'number',def:5,min:1,max:100,step:1}],
+     code:`using Terraria;
+using Terraria.ModLoader;
+
+public class LifestealPlayer : ModPlayer
+{
+    public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+    {
+        Player.statLife += {{heal}};
+        if (Player.statLife > Player.statLifeMax2)
+            Player.statLife = Player.statLifeMax2;
+    }
+}`},
+    {id:'terraria-save',cat:'Saving',lang:'terraria',title:'Terraria Save Data',desc:'Save a best score with the character.',
+     code:`using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+
+public class ScorePlayer : ModPlayer
+{
+    public int BestScore;
+
+    public override void SaveData(TagCompound tag)
+    {
+        tag["bestScore"] = BestScore;
+    }
+
+    public override void LoadData(TagCompound tag)
+    {
+        BestScore = tag.GetInt("bestScore");
+    }
+}`},
+    {id:'terraria-item',cat:'Pattern',lang:'terraria',title:'Terraria Custom Sword',desc:'A melee weapon defined with ModItem defaults.',
+     params:[{key:'damage',label:'Damage',type:'number',def:20,min:1,max:500,step:1}],
+     code:`using Terraria.ID;
+using Terraria.ModLoader;
+
+public class MySword : ModItem
+{
+    public override void SetDefaults()
+    {
+        Item.width = 32;
+        Item.height = 32;
+        Item.damage = {{damage}};
+        Item.DamageType = DamageClass.Melee;
+        Item.useTime = 20;
+        Item.useAnimation = 20;
+        Item.useStyle = ItemUseStyleID.Swing;
+        Item.UseSound = SoundID.Item1;
+        Item.autoReuse = true;
+    }
+}`}
+  ];
+
+  var api = { snippets: snippets };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root = root || (typeof self !== 'undefined' ? self : this);
+  root.CSG_WORKSHOP_SNIPPETS = snippets;
+})(typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : this));

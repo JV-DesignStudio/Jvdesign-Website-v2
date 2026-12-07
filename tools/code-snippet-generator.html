@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uXVrEx8nxQo5AB9AkTCWzuqHHklCGquN4ANUQ+IfnO8=' 'sha256-dTT5xJPQkXSkHw3fSvawidsnBMsiWP7aaImatvkskKE=' 'sha256-bogQLHLfN7wO03307RgOKDw7zZXyL1opc8cjXaHt6IY=' 'sha256-h9tim976Wvoa6q7+CKzmWn9sUPc3sHFq4ykjRgaCN8c=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uXVrEx8nxQo5AB9AkTCWzuqHHklCGquN4ANUQ+IfnO8=' 'sha256-dTT5xJPQkXSkHw3fSvawidsnBMsiWP7aaImatvkskKE=' 'sha256-hfVJUupuPouTYndRKaLNYyqRQ3L0UXehrbiB4h4X9XM=' 'sha256-h9tim976Wvoa6q7+CKzmWn9sUPc3sHFq4ykjRgaCN8c=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -155,6 +155,16 @@
           <option value="godotcs">Godot C#</option>
           <option value="phaser">Phaser 3 (JS)</option>
           <option value="maker">Arcade Game Maker</option>
+          <option value="unreal">Unreal (C++)</option>
+          <option value="gdevelop">GDevelop (JS event)</option>
+          <option value="pico8">Pico-8 (Lua)</option>
+          <option value="scratch">Scratch (blocks)</option>
+          <option value="minecraft">Minecraft (commands)</option>
+          <option value="blender">Blender (Python)</option>
+          <option value="mugen">MUGEN (states)</option>
+          <option value="openrct2">OpenRCT2 (JS plugin)</option>
+          <option value="stardew">Stardew Valley (C#)</option>
+          <option value="terraria">Terraria (C#)</option>
         </select>
       </label>
     </div>
@@ -202,6 +212,7 @@
 <script src="/tools/csg-tokenizer.js"></script>
 <script src="/tools/csg-explainers.js"></script>
 <script src="/tools/csg-starters.js"></script>
+<script src="/tools/csg-workshop-snippets.js"></script>
 <script>
 const SNIPPETS=[
   {id:'gd-move',cat:'Movement',lang:'gdscript',title:'2D Character Movement',desc:'GDScript character body with WASD/arrow input',
@@ -1125,6 +1136,12 @@ function onUpdate(scene) {
 }`},
 ];
 
+// Workshop-wide packs (A3271): every engine the workshop catalogue teaches.
+// Loaded from csg-workshop-snippets.js so this array stays readable.
+if (Array.isArray(window.CSG_WORKSHOP_SNIPPETS) && window.CSG_WORKSHOP_SNIPPETS.length) {
+  SNIPPETS.push.apply(SNIPPETS, window.CSG_WORKSHOP_SNIPPETS);
+}
+
 // ------------------------------------------
 // GENERATOR ENGINE (A828)
 // ------------------------------------------
@@ -1312,7 +1329,7 @@ function applyHash(){
   return any;
 }
 // Tokenizer language aliases (A2774). GDScript and Luau each have their own rules.
-const LANG_HL={gdscript:'gdscript',luau:'luau',csharp:'csharp',js:'js',py:'py',java:'java',cpp:'cpp',gml:'gml',defold:'luau',godotcs:'csharp',phaser:'js',maker:'js'};
+const LANG_HL={gdscript:'gdscript',luau:'luau',csharp:'csharp',js:'js',py:'py',java:'java',cpp:'cpp',gml:'gml',defold:'luau',godotcs:'csharp',phaser:'js',maker:'js',unreal:'cpp',gdevelop:'js',pico8:'luau',scratch:'plain',minecraft:'plain',blender:'py',mugen:'plain',openrct2:'js',stardew:'csharp',terraria:'csharp'};
 // Each language points at the workshop that teaches it (A832)
 const WORKSHOP_LINKS={
   gdscript:{slug:'my-first-godot-game-canvas.html',name:'My First Godot Game'},
@@ -1326,7 +1343,17 @@ const WORKSHOP_LINKS={
   gml:{slug:'my-first-gamemaker-game.html',name:'My First GameMaker Game'},
   defold:{slug:'my-first-defold-game.html',name:'My First Defold Game'},
   phaser:{slug:'my-first-browser-game.html',name:'My First Browser Game'},
-  maker:{slug:'my-first-browser-game.html',name:'My First Browser Game'}
+  maker:{slug:'my-first-browser-game.html',name:'My First Browser Game'},
+  unreal:{slug:'my-first-unreal-game.html',name:'My First Unreal Game'},
+  gdevelop:{slug:'my-first-gdevelop-game.html',name:'My First GDevelop Game'},
+  pico8:{slug:'my-first-pico8-game.html',name:'My First Pico-8 Game'},
+  scratch:{slug:'my-first-scratch-game.html',name:'My First Scratch Game'},
+  minecraft:{slug:'my-first-minecraft-mod.html',name:'My First Minecraft Mod'},
+  blender:{slug:'blender-workshop.html',name:'Blender Workshop'},
+  mugen:{slug:'mugen-workshop.html',name:'MUGEN Workshop'},
+  openrct2:{slug:'openrct2-world-workshop.html',name:'OpenRCT2 Workshop'},
+  stardew:{slug:'stardew-world-workshop.html',name:'Stardew Valley Workshop'},
+  terraria:{slug:'terraria-world-workshop.html',name:'Terraria Workshop'}
 };
 function workshopFor(s){ return s.workshop || WORKSHOP_LINKS[s.lang] || null; }
 
@@ -1501,10 +1528,11 @@ function surpriseMe(){
 }
 
 // Hero counts stay honest if snippets are added later.
-(function fillHeroStats(){
+function fillHeroStats(){
   const sEl=document.getElementById('statSnippets'); if(sEl) sEl.textContent=SNIPPETS.length;
   const lEl=document.getElementById('statLangs'); if(lEl) lEl.textContent=new Set(SNIPPETS.map(s=>s.lang)).size;
-})();
+}
+fillHeroStats();
 
 // Filters are restored from localStorage and the URL hash in the init block below.
 
@@ -1520,7 +1548,7 @@ function showToast(msg) {
   clearTimeout(t._t); t._t = setTimeout(() => t.style.opacity = 0, 2200);
 }
 
-const MD_FENCE={gdscript:'gdscript',luau:'lua',csharp:'csharp',js:'js',py:'python',java:'java',cpp:'cpp',gml:'gml',defold:'lua',godotcs:'csharp',phaser:'js',maker:'js'};
+const MD_FENCE={gdscript:'gdscript',luau:'lua',csharp:'csharp',js:'js',py:'python',java:'java',cpp:'cpp',gml:'gml',defold:'lua',godotcs:'csharp',phaser:'js',maker:'js',unreal:'cpp',gdevelop:'js',pico8:'lua',scratch:'text',minecraft:'mcfunction',blender:'python',mugen:'ini',openrct2:'js',stardew:'csharp',terraria:'csharp'};
 function downloadMD() {
   const filtered = filteredSnippets();
   if (!filtered.length) { showToast('No snippets to download'); return; }
@@ -1834,6 +1862,7 @@ function mergeStarters(list){
   cats=[...new Set(SNIPPETS.map(function(s){ return s.cat; }))];
   buildCats();
   renderSnippets();
+  fillHeroStats();
 }
 function seedStarters(){
   const starters=window.CSG_STARTERS;
@@ -1955,7 +1984,7 @@ try{
       <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;text-align:center;">
         <div style="font-size:1.4rem;margin-bottom:4px;">🌐</div>
         <div style="font-size:.75rem;font-weight:700;margin-bottom:2px;">Pick a language</div>
-        <div style="font-size:.7rem;color:var(--muted);">Luau, GDScript, C#, JS or Python</div>
+        <div style="font-size:.7rem;color:var(--muted);">Unreal, GDevelop, Godot, Unity and more</div>
       </div>
       <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;text-align:center;">
         <div style="font-size:1.4rem;margin-bottom:4px;">🎛️</div>
@@ -1972,6 +2001,9 @@ try{
       <div>🎮 <strong>Roblox?</strong> Select <em>Luau</em> for Studio-ready LocalScript and ServerScript patterns</div>
       <div>🟢 <strong>Godot?</strong> Select <em>GDScript</em> for node-based patterns using Godot 4</div>
       <div>⬜ <strong>Unity?</strong> Select <em>C#</em> for MonoBehaviour and singleton patterns</div>
+      <div>🧱 <strong>Unreal?</strong> Select <em>Unreal (C++)</em> for movement, overlap, score and save</div>
+      <div>🧩 <strong>GDevelop?</strong> Select <em>GDevelop</em> for JavaScript code-event snippets</div>
+      <div>🕹️ <strong>Pico-8, Scratch, Minecraft or Blender?</strong> Pick them from the same list</div>
       <div>⬇ <strong>Download</strong> saves all visible snippets as a .md reference file</div>
       <div>💬 <strong>Echo</strong> explains any code line when you tap or focus it</div>
       <div>🖼 <strong>Image</strong> saves a shareable picture, <strong>Board</strong> sends the snippet to your Game Planner</div>

@@ -41,13 +41,23 @@
     javascript: 'js',
     phaser: 'js',
     maker: 'js',
+    gdevelop: 'js',
+    openrct2: 'js',
     defold: 'luau',
     lua: 'luau',
+    pico8: 'luau',
     godotcs: 'csharp',
+    stardew: 'csharp',
+    terraria: 'csharp',
     'c#': 'csharp',
     'c++': 'cpp',
+    unreal: 'cpp',
     python: 'py',
-    gd: 'gdscript'
+    blender: 'py',
+    gd: 'gdscript',
+    scratch: 'plain',
+    minecraft: 'plain',
+    mugen: 'plain'
   };
 
   var RULES = {};

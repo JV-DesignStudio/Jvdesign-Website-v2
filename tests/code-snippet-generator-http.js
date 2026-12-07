@@ -91,11 +91,11 @@ let failures = 0;
   // A829: search, category counts, deep links, persistence
   await page.evaluate(()=>{ const s=document.getElementById('search'); s.value='pygame'; s.dispatchEvent(new Event('input',{bubbles:true})); });
   const searched = await page.evaluate(()=>({cards:document.querySelectorAll('.snippet-card').length, count:document.getElementById('resultCount').textContent, catCounts:document.querySelectorAll('.cat-count').length}));
-  check('search narrows the list', searched.cards>=1 && searched.cards<31 && /snippets?/.test(searched.count) && searched.catCounts>=5, JSON.stringify(searched));
+  check('search narrows the list', searched.cards>=1 && searched.cards<40 && /snippets?/.test(searched.count) && searched.catCounts>=5, JSON.stringify(searched));
   await page.evaluate(()=>{ const s=document.getElementById('search'); s.value=''; s.dispatchEvent(new Event('input',{bubbles:true})); });
   await page.evaluate(()=>filterCat('Movement'));
   const catFiltered = await page.evaluate(()=>document.querySelectorAll('.snippet-card').length);
-  check('category filter works', catFiltered>0 && catFiltered<31, String(catFiltered));
+  check('category filter works', catFiltered>0 && catFiltered<40, String(catFiltered));
   await page.goto('http://127.0.0.1:'+port+'/tools/code-snippet-generator.html#lang=js', {waitUntil:'domcontentloaded'});
   await new Promise(resolve=>setTimeout(resolve, 600));
   const deep = await page.evaluate(()=>({lang:document.getElementById('langSel').value, langs:[...new Set(Array.from(document.querySelectorAll('.lang-badge')).map(b=>b.textContent))]}));
@@ -124,7 +124,7 @@ let failures = 0;
     document.getElementById('langSel').value='java'; filterLang();
     return {cards:document.querySelectorAll('.snippet-card').length, badges:[...new Set([...document.querySelectorAll('.lang-badge')].map(b=>b.textContent))]};
   });
-  check('filtering by Java shows only Java', filteredJava.cards===4 && filteredJava.badges.length===1 && filteredJava.badges[0]==='JAVA', JSON.stringify(filteredJava));
+  check('filtering by Java shows only Java', filteredJava.cards>=4 && filteredJava.badges.length===1 && filteredJava.badges[0]==='JAVA', JSON.stringify(filteredJava));
 
   // A1602: Phaser 3 and Arcade Game Maker sets
   const pm = await page.evaluate(()=>{
@@ -135,9 +135,28 @@ let failures = 0;
     return {ph,mk,code:adaptedCode['maker-move']||''};
   });
   check('Phaser 3 set renders with the core snippets and a PHASER badge', pm.ph.cards>=4 && ['phaser-move','phaser-collide','phaser-score','phaser-save'].every(id=>pm.ph.ids.includes(id)) && pm.ph.badges.length===1 && pm.ph.badges[0]==='PHASER', JSON.stringify(pm.ph));
-  check('Game Maker set renders (4 snippets, Maker badge)', pm.mk.cards===4 && pm.mk.badges.length===1 && pm.mk.badges[0]==='MAKER' && pm.mk.ids.includes('maker-move'), JSON.stringify(pm.mk));
+  check('Game Maker set renders (4 snippets, Maker badge)', pm.mk.cards>=4 && pm.mk.badges.length===1 && pm.mk.badges[0]==='MAKER' && pm.mk.ids.includes('maker-move'), JSON.stringify(pm.mk));
   check('Game Maker snippet uses the maker API (onUpdate + globals)', /onUpdate\(scene\)/.test(pm.code) && /liveConfig/.test(pm.code), pm.code.split('\n')[1]||'');
   await page.evaluate(()=>{ document.getElementById('langSel').value='all'; filterLang(); });
+
+  // A3271: every workshop engine has a language pack and a real workshop link
+  const workshopEngines = await page.evaluate(()=>{
+    const newLangs=['unreal','gdevelop','pico8','scratch','minecraft','blender','mugen','openrct2','stardew','terraria'];
+    const opts=[...document.querySelectorAll('#langSel option')].map(o=>o.value);
+    const counts={};
+    const links={};
+    newLangs.forEach(l=>{
+      counts[l]=SNIPPETS.filter(s=>s.lang===l).length;
+      const s=SNIPPETS.find(x=>x.lang===l);
+      const w=s?workshopFor(s):null;
+      links[l]=w?w.slug:null;
+    });
+    return {opts,newLangs,counts,links};
+  });
+  check('language filter lists every workshop engine', workshopEngines.newLangs.every(l=>workshopEngines.opts.includes(l)), JSON.stringify(workshopEngines.opts));
+  check('each workshop engine has at least 3 snippets', workshopEngines.newLangs.every(l=>workshopEngines.counts[l]>=3), JSON.stringify(workshopEngines.counts));
+  const missingEngineLinks = workshopEngines.newLangs.filter(l=>!workshopEngines.links[l] || !fs.existsSync(path.join(root,'workshops',workshopEngines.links[l])));
+  check('each workshop engine links to a real workshop', missingEngineLinks.length===0, JSON.stringify(missingEngineLinks));
 
   // A2774: offline check, the page uses its own tokenizer and loads nothing from a CDN
   const offline = await browser.newPage();
