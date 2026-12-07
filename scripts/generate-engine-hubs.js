@@ -36,6 +36,47 @@ const esc = (s) => String(s == null ? '' : s)
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
+// A33xx: the General hub is the catch-all front door, so it also carries a
+// plain-HTML engine picker. No JavaScript is needed: each goal is a normal link
+// to the recommended engine, and the full directory links all the other hubs.
+const ENGINE_DIRECTORY_NOTES = {
+  scratch: 'Blocks and sprites, no typing. Ages 7+.',
+  godot: 'GDScript 2D and 3D games. Ages 10+.',
+  javascript: 'Games in the browser with code. Ages 10+.',
+  roblox: 'Obby, tycoon and simulator worlds. Ages 7+.',
+  minecraft: 'Mods with Java Edition and Fabric. Ages 10+.',
+  python: 'Pygame games with real Python. Ages 10+.',
+  cpp: 'SFML games in C++. Ages 12+.',
+  java: 'Real Java games, step by step. Ages 11+.',
+  gdevelop: 'No-code drag and drop in the browser. Ages 7+.',
+  defold: 'Lightweight engine with Lua. Ages 10+.',
+  'gml-gamemaker': '2D games with GML. Ages 10+.',
+  'pico-8': 'Tiny retro games and pixels. Ages 7+.',
+  mugen: 'Build your own fighting game. Ages 10+.',
+  unity: '2D and 3D games with C#. Ages 12+.',
+  unreal: 'Blueprints and C++ for big 3D games. Ages 10+.',
+  blender: '3D models, rigs and animation. Ages 10+.',
+  tinkercad: '3D design you can print. Ages 7+.',
+  'stardew-valley': 'Mod the farming game with SMAPI. Ages 10+.',
+  terraria: 'Build and mod worlds with tModLoader. Ages 10+.',
+  openrct2: 'Plugins for the theme park sim. Ages 10+.'
+};
+
+const ENGINE_PICKER_GOALS = [
+  { emoji: '🧩', title: 'A game with blocks, no typing', target: 'scratch', text: 'Drag blocks together in the browser.' },
+  { emoji: '🌐', title: 'Something fun in the browser', target: 'javascript', text: 'Write real code that runs in any browser.' },
+  { emoji: '🗺️', title: 'A big 2D adventure', target: 'godot', text: 'Platformers, Zelda-style quests and more.' },
+  { emoji: '🧊', title: 'A 3D game', target: 'unity', text: 'Learn scenes, physics and C# step by step.' },
+  { emoji: '🧱', title: 'A world in Roblox', target: 'roblox', text: 'Obby, tycoon, simulator and battle games.' },
+  { emoji: '⛏️', title: 'Mod a game I already play', target: 'minecraft', text: 'Add items, blocks and mobs with Fabric.' },
+  { emoji: '🥊', title: 'A fighting game', target: 'mugen', text: 'Add fighters, stages and AI.' },
+  { emoji: '👾', title: 'A tiny retro game', target: 'pico-8', text: 'Pixels, sound and a tiny screen.' },
+  { emoji: '🐍', title: 'Learn real coding', target: 'python', text: 'Pygame games with clear, typed code.' },
+  { emoji: '🎨', title: '3D art or a print', target: 'blender', text: 'Model, rig and animate, or design a print.' },
+  { emoji: '🎢', title: 'A theme park or sim', target: 'openrct2', text: 'Write plugins for RollerCoaster Tycoon 2.' },
+  { emoji: '🌱', title: 'A cosy farming game', target: 'stardew-valley', text: 'Mod Stardew Valley with SMAPI.' }
+];
+
 function readPartial(name) {
   return fs.readFileSync(path.join(PARTIALS, name + '.html'), 'utf8').trim();
 }
@@ -479,7 +520,47 @@ function renderGetStarted(engine) {
     '  </section>';
 }
 
-function renderPage(engine, byId) {
+function renderEnginePicker(engine, engines) {
+  if (engine.id !== 'general') return '';
+  const byId = new Map(engines.map((e) => [e.id, e]));
+  const others = engines.filter((e) => e.id !== 'general');
+  const goals = ENGINE_PICKER_GOALS
+    .filter((g) => byId.has(g.target))
+    .map((g) => {
+      const target = byId.get(g.target);
+      return '      <a class="hub-goal" href="engine-' + esc(g.target) + '.html" style="--goal-color:' + esc(target.color || '#70A3A7') + '">\n'
+        + '        <span class="hub-goal-emoji" aria-hidden="true">' + g.emoji + '</span>\n'
+        + '        <span class="hub-goal-title">' + esc(g.title) + '</span>\n'
+        + '        <span class="hub-goal-engine">Start with ' + esc(target.name) + ' &rarr;</span>\n'
+        + '        <span class="hub-goal-why">' + esc(g.text) + '</span>\n'
+        + '      </a>';
+    }).join('\n');
+  const tiles = others.map((e) => {
+    const note = ENGINE_DIRECTORY_NOTES[e.id] || e.tagline || '';
+    return '      <a class="hub-engine" href="engine-' + esc(e.id) + '.html" style="--eng-color:' + esc(e.color || '#70A3A7') + '">\n'
+      + '        <span class="hub-engine-name">' + esc(e.name) + '</span>\n'
+      + '        <span class="hub-engine-note">' + esc(note) + '</span>\n'
+      + '      </a>';
+  }).join('\n');
+  return '  <section class="hub-engines" id="pick-engine" aria-labelledby="s-pick-engine">\n'
+    + '    <div class="hub-engines-head">\n'
+    + '      <p class="hub-path-kicker">What do you want to make?</p>\n'
+    + '      <h2 id="s-pick-engine">Find the right engine</h2>\n'
+    + '      <p>Pick the kind of game or project you want. We will take you to the best free engine to start with.</p>\n'
+    + '    </div>\n'
+    + '    <div class="hub-goal-grid">\n' + goals + '\n    </div>\n'
+    + '  </section>\n'
+    + '  <section class="hub-engines hub-engines--directory" id="all-engines" aria-labelledby="s-all-engines">\n'
+    + '    <div class="hub-engines-head">\n'
+    + '      <p class="hub-path-kicker">Prefer to choose?</p>\n'
+    + '      <h2 id="s-all-engines">Every engine hub</h2>\n'
+    + '      <p>All ' + others.length + ' free engine hubs in one place. Open any one to see its workshops, ages and first steps.</p>\n'
+    + '    </div>\n'
+    + '    <div class="hub-engine-grid">\n' + tiles + '\n    </div>\n'
+    + '  </section>';
+}
+
+function renderPage(engine, byId, engines) {
   const id = engine.id;
   const godotLab = renderGodotLab(engine);
   const labCss = godotLab ? '<link rel="stylesheet" href="/assets/css/engine-feel.css">\n<link rel="stylesheet" href="/assets/css/godot-lab.css">\n' : '';
@@ -545,6 +626,30 @@ function renderPage(engine, byId) {
     ? '.hub-legacy{max-width:820px;margin:14px auto 0;padding:12px 16px;background:var(--gold-lt,#faf1e0);border:1.5px solid var(--gold,#c98a2e);border-radius:12px;font-size:.88rem;line-height:1.5;color:var(--text-primary)}\n'
       + '.hub-legacy p{margin:0}\n'
       + '.hub-legacy a{color:var(--teal-dk);font-weight:800}'
+    : '';
+  const enginePicker = renderEnginePicker(engine, engines);
+  const pickerCss = enginePicker
+    ? '.hub-engines{max-width:1100px;margin:32px auto 0;padding:0 20px}\n'
+      + '.hub-engines--directory{margin-top:36px}\n'
+      + '.hub-engines-head{max-width:760px;margin:0 auto 16px;text-align:center}\n'
+      + '.hub-engines-head h2{margin:0 0 6px;font-family:Fredoka,\'Baloo 2\',cursive;font-size:clamp(1.35rem,3.5vw,1.8rem);color:var(--text-primary)}\n'
+      + '.hub-engines-head>p:last-child{margin:0;font-size:.94rem;line-height:1.55;color:var(--text-secondary)}\n'
+      + '.hub-goal-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}\n'
+      + '.hub-goal{display:flex;flex-direction:column;gap:3px;padding:16px 18px;background:#fff;border:1.5px solid var(--border);border-top:4px solid var(--goal-color,#70A3A7);border-radius:14px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .18s,box-shadow .18s}\n'
+      + '.hub-goal:hover,.hub-goal:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}\n'
+      + '.hub-goal-emoji{font-size:1.6rem;line-height:1}\n'
+      + '.hub-goal-title{font-family:Fredoka,\'Baloo 2\',cursive;font-size:1.04rem;font-weight:700;color:#1A1208}\n'
+      + '.hub-goal-engine{margin-top:2px;font-size:.9rem;font-weight:800;color:var(--teal-dk)}\n'
+      + '.hub-goal-why{font-size:.82rem;line-height:1.45;color:#5A5449}\n'
+      + '.hub-engine-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}\n'
+      + '.hub-engine{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:#fff;border:1.5px solid var(--border);border-top:4px solid var(--eng-color,#70A3A7);border-radius:12px;text-decoration:none;transition:transform .18s,box-shadow .18s}\n'
+      + '.hub-engine:hover,.hub-engine:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.1)}\n'
+      + '.hub-engine-name{font-family:Fredoka,\'Baloo 2\',cursive;font-weight:700;font-size:1rem;color:#1A1208}\n'
+      + '.hub-engine-note{font-size:.76rem;line-height:1.35;color:#5A5449}\n'
+      + '[data-theme="dark"] .hub-goal,[data-theme="dark"] .hub-engine{background:#28241e;border-color:rgba(240,234,214,.16)}\n'
+      + '[data-theme="dark"] .hub-goal-title,[data-theme="dark"] .hub-engine-name{color:#f5efe0}\n'
+      + '[data-theme="dark"] .hub-goal-why,[data-theme="dark"] .hub-engine-note{color:#c9c1b2}\n'
+      + '[data-theme="dark"] .hub-goal-engine{color:#91c9cc}'
     : '';
   const readiness = renderReadiness(engine);
   const readinessCss = readiness
@@ -752,7 +857,7 @@ ${labCss}<style>
 .course-cover--browser{display:flex;align-items:center;justify-content:center;font-size:2.6rem;line-height:1}
 .hub-foot{max-width:820px;margin:26px auto 44px;padding:0 20px;text-align:center;color:var(--text-secondary)}
 .hub-foot a{color:var(--teal);font-weight:800}
-${legacyCss ? legacyCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px auto 0;padding:14px 18px;background:var(--bg-secondary);border:1.5px solid var(--border-lt);border-radius:12px}
+${legacyCss ? legacyCss + '\n' : ''}${pickerCss ? pickerCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px auto 0;padding:14px 18px;background:var(--bg-secondary);border:1.5px solid var(--border-lt);border-radius:12px}
 .hub-checkpoint h2{font-family:Fredoka,'Baloo 2',cursive;font-size:1.15rem;margin:0 0 6px;color:var(--text-primary)}
 .hub-checkpoint>p{margin:0 0 10px;font-size:.86rem;line-height:1.5;color:var(--text-secondary)}
 .hp-skills{display:grid;gap:2px}
@@ -785,7 +890,7 @@ ${extraFactsHtml ? extraFactsHtml + '\n' : ''}      <span class="hub-fact">${tot
 ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote) + '</p>' : ''}
   </section>
 
-${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${getStarted ? '\n\n' + getStarted : ''}
+${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${enginePicker ? '\n\n' + enginePicker : ''}${getStarted ? '\n\n' + getStarted : ''}
 ${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
@@ -820,7 +925,7 @@ function generate({ checkOnly = false, only = null } = {}) {
   for (const engine of config.engines) {
     if (wanted && !wanted.has(engine.id)) continue;
     const file = path.join(OUTDIR, 'engine-' + engine.id + '.html');
-    let want = renderPage(engine, byId);
+    let want = renderPage(engine, byId, config.engines);
     const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
     // A2030: the engine hub is generated, so a stamped "Debug It" task would be
     // lost on the next build. Carry the existing block across regeneration; the
