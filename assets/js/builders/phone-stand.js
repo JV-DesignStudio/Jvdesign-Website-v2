@@ -102,7 +102,7 @@ const P = {
   cableSlot: true,
   cableSlotWidth: 12,
   gripTexture: 'ridges',
-  color: '#4e7d80',
+  color: '#22c55e',
   roundedCorners: true,
   cornerRadius: 3,
   brandText: '',
@@ -1226,7 +1226,7 @@ function quickBuild() {
   P.cableSlot = true;
   P.cableSlotWidth = 12;
   P.gripTexture = 'ridges';
-  P.color = '#4e7d80';
+  P.color = '#22c55e';
   P.roundedCorners = true;
   P.cornerRadius = 3;
   P.brandText = 'JVDS';
@@ -1393,7 +1393,7 @@ init();
 ------------------------------- */
 const STAND_TEMPLATES = [
   { id: 'quick', emoji: '📱', name: 'Quick Stand', note: 'Angled, ridged grip and a cable slot  -  the quick-build.',
-    data: { standName: 'QUICK STAND', standStyle: 'angled', angle: 60, standWidth: 100, standDepth: 80, cableSlot: true, gripTexture: 'ridges', color: '#4e7d80', brandText: '' } },
+    data: { standName: 'QUICK STAND', standStyle: 'angled', angle: 60, standWidth: 100, standDepth: 80, cableSlot: true, gripTexture: 'ridges', color: '#22c55e', brandText: '' } },
   { id: 'minimal', emoji: '⬜', name: 'Minimal', note: 'Clean and flat with no slot  -  prints fast.',
     data: { standName: 'Minimal', standStyle: 'flat', angle: 0, standWidth: 90, standDepth: 70, cableSlot: false, gripTexture: 'none', color: '#e5e7eb', roundedCorners: true } },
   { id: 'tall', emoji: '📐', name: 'Tall', note: 'Steeper angle for video calls.',
