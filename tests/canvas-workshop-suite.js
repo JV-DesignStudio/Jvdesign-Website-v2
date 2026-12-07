@@ -98,6 +98,30 @@ async function run(pagePath, opts) {
       check('canvas panel has a scroll offset',/\d/.test(cta.scroll),cta.scroll);
     }
 
+    if(/defold-.*-workshop\.html$/.test(pagePath)){
+      const cta=await page.evaluate(()=>{
+        const sections=[...document.querySelectorAll('section[aria-label="Two ways to follow along"]')];
+        const top=sections[0];
+        const panel=document.getElementById('canvasPanel');
+        return {
+          sections:sections.length,
+          play:!!(top&&top.querySelector('a[href^="demos/defold-"][href$="-workshop.html"]')),
+          build:!!(top&&top.querySelector('a[href="https://defold.com/download/"]')),
+          bottom:[...document.querySelectorAll('span')].filter(s=>(s.textContent||'').trim()==='Now build your own version').length,
+          bottomLink:[...document.querySelectorAll('a[href="https://defold.com/download/"]')].length,
+          school:/school and library computer/i.test(document.body.innerText),
+          radius:(()=>{const el=document.querySelector('.ws-two-path-card');return el?getComputedStyle(el).borderTopLeftRadius:'0px';})(),
+          scroll:panel?(getComputedStyle(panel).scrollMarginTop||''):''
+        };
+      });
+      check('two-path CTA present once',cta.sections===1,'count '+cta.sections);
+      check('top CTA plays the finished demo and links the Defold download',cta.play&&cta.build,JSON.stringify({play:cta.play,build:cta.build}));
+      check('bottom build-your-own CTA present',cta.bottom===1&&cta.bottomLink>=2,'count '+cta.bottom+' links '+cta.bottomLink);
+      check('two-path CTA uses the shared stylesheet',cta.radius!=='0px',cta.radius);
+      check('school-computer browser note present',cta.school);
+      check('canvas panel has a scroll offset',/\d/.test(cta.scroll),cta.scroll);
+    }
+
     const before=await page.evaluate(()=>document.getElementById('xpLabel').textContent);
     await page.evaluate(()=>{
       const s=window.CW_CONFIG.steps[0];

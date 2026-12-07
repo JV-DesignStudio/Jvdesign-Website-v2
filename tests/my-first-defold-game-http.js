@@ -69,6 +69,8 @@ const MIME = {
           target: a.getAttribute('target')
         })) : [];
         const episodes = document.querySelector('.episodes');
+        const twoPath = document.querySelectorAll('section[aria-label="Two ways to follow along"]');
+        const top = twoPath[0];
         return {
           setup: !!setup,
           setupBeforeEpisodes: !!(setup && episodes && (setup.compareDocumentPosition(episodes) & Node.DOCUMENT_POSITION_FOLLOWING)),
@@ -76,6 +78,10 @@ const MIME = {
           steps: setup ? setup.querySelectorAll('.ws-setup-steps li').length : 0,
           body: text(setup),
           links,
+          twoPathCount: twoPath.length,
+          ctaPlay: !!(top && top.querySelector('a[href="demos/my-first-defold-game.html"]')),
+          ctaBuild: !!(top && top.querySelector('a[href="https://defold.com/download/"]')),
+          buildOwn: (document.body.innerText.match(/Now build your own version/g) || []).length,
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
       });
@@ -90,6 +96,10 @@ const MIME = {
       assert.ok(info.links.some((l) => l.href === '/downloads/defold-starter-project.zip' && l.download), width + 'px starter downloads');
       assert.ok(/F5|Build and Launch/.test(info.body), width + 'px preview instructions');
       assert.ok(/Game initialized/.test(info.body), width + 'px tiny test instructions');
+      assert.equal(info.twoPathCount, 1, width + 'px two-path CTA present once');
+      assert.ok(info.ctaPlay, width + 'px top CTA plays the finished demo');
+      assert.ok(info.ctaBuild, width + 'px top CTA links the Defold download');
+      assert.equal(info.buildOwn, 1, width + 'px bottom build-your-own CTA');
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
 

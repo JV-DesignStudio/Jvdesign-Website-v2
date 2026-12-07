@@ -73,10 +73,17 @@ const MIME = {
           level: text(li.querySelector('.hub-ladder-level')),
           href: (li.querySelector('a') || {}).getAttribute ? li.querySelector('a').getAttribute('href') : ''
         }));
+        const setup = document.getElementById('defold-setup');
+        const setupText = setup ? setup.textContent.replace(/\s+/g, ' ').trim() : '';
         return {
           tags,
           ladder,
           ageNote: text(document.querySelector('.hub-age-note')),
+          setup: !!setup,
+          setupTwoWays: /Two ways to follow along/.test(setupText),
+          setupDownload: !!(setup && setup.querySelector('a[href="https://defold.com/download/"]')),
+          setupFirstWorkshop: !!(setup && setup.querySelector('a[href="defold-pong-workshop.html"]')),
+          setupSchool: /school computer/i.test(setupText),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
       });
@@ -102,6 +109,11 @@ const MIME = {
       });
       assert.ok(/Beginner/.test(info.ageNote), width + 'px hub note names the difficulty separately');
       assert.ok(/adult/i.test(info.ageNote), width + 'px hub note names adult support');
+      assert.ok(info.setup, width + 'px clear setup section');
+      assert.ok(info.setupTwoWays, width + 'px setup names two ways to follow along');
+      assert.ok(info.setupDownload, width + 'px setup links the Defold download');
+      assert.ok(info.setupFirstWorkshop, width + 'px setup links the first workshop');
+      assert.ok(info.setupSchool, width + 'px setup keeps the school-computer note');
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
 
