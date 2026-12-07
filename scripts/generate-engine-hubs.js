@@ -64,6 +64,7 @@ const ENGINE_DIRECTORY_NOTES = {
 
 const ENGINE_PICKER_GOALS = [
   { emoji: '🧩', title: 'A game with blocks, no typing', target: 'scratch', text: 'Drag blocks together in the browser.' },
+  { emoji: '🪄', title: 'No coding at all', target: 'gdevelop', text: 'Drag events together in the browser.' },
   { emoji: '🌐', title: 'Something fun in the browser', target: 'javascript', text: 'Write real code that runs in any browser.' },
   { emoji: '🗺️', title: 'A big 2D adventure', target: 'godot', text: 'Platformers, Zelda-style quests and more.' },
   { emoji: '🧊', title: 'A 3D game', target: 'unity', text: 'Learn scenes, physics and C# step by step.' },
@@ -644,6 +645,7 @@ function renderPage(engine, byId, engines) {
       + '.hub-engine-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}\n'
       + '.hub-engine{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:#fff;border:1.5px solid var(--border);border-top:4px solid var(--eng-color,#70A3A7);border-radius:12px;text-decoration:none;transition:transform .18s,box-shadow .18s}\n'
       + '.hub-engine:hover,.hub-engine:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.1)}\n'
+      + '.hub-goal:focus-visible,.hub-engine:focus-visible{outline:3px solid var(--teal-dk);outline-offset:3px;box-shadow:0 0 0 6px rgba(78,125,128,.28)!important}\n'
       + '.hub-engine-name{font-family:Fredoka,\'Baloo 2\',cursive;font-weight:700;font-size:1rem;color:#1A1208}\n'
       + '.hub-engine-note{font-size:.76rem;line-height:1.35;color:#5A5449}\n'
       + '[data-theme="dark"] .hub-goal,[data-theme="dark"] .hub-engine{background:#28241e;border-color:rgba(240,234,214,.16)}\n'
@@ -895,7 +897,7 @@ ${extraFactsHtml ? extraFactsHtml + '\n' : ''}      <span class="hub-fact">${tot
 ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote) + '</p>' : ''}
   </section>
 
-${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${enginePicker ? '\n\n' + enginePicker : ''}${getStarted ? '\n\n' + getStarted : ''}
+${enginePicker ? enginePicker + '\n\n' : ''}${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${getStarted ? '\n\n' + getStarted : ''}
 ${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
@@ -907,7 +909,7 @@ ${readiness ? readiness + '\n\n' : ''}${renderLibraryHead(engine)}${filterBar}
 ${renderSections(engine, byId, mixedInstall)}
   </div>
 ${!spotlight && godotLab ? '\n' + godotLab + '\n' : ''}
-  <p class="hub-foot">Everything else, plus every other engine, lives in the <a href="/workshop">full workshop hub</a>. ${esc(engine.install)}</p>
+  <p class="hub-foot">${engine.id === 'general' ? 'Every engine hub is listed above. For every individual workshop, visit the <a href="/workshop">full workshop hub</a>.' : 'Everything else, plus every other engine, lives in the <a href="/workshop">full workshop hub</a>.'} ${esc(engine.install)}</p>
 </main>
 
 ${marker('footer-content', readPartial('footer-content'))}
