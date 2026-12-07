@@ -570,8 +570,8 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
     for(let r=0;r<ROWS;r++){
       const y=r*CH;
       const lg=ctx.createLinearGradient(0,y,0,y+CH);
-      if(r%2===0){ lg.addColorStop(0,'#7ecf5a'); lg.addColorStop(0.5,'#6bbe48'); lg.addColorStop(1,'#5aad38'); }
-      else       { lg.addColorStop(0,'#5aad38'); lg.addColorStop(0.5,'#4d9c2e'); lg.addColorStop(1,'#408c24'); }
+      if(r%2===0){ lg.addColorStop(0,'#3d6f3a'); lg.addColorStop(0.5,'#345f31'); lg.addColorStop(1,'#2b4f29'); }
+      else       { lg.addColorStop(0,'#2f5a2c'); lg.addColorStop(0.5,'#284f26'); lg.addColorStop(1,'#20421f'); }
       ctx.fillStyle=lg; ctx.fillRect(0,y,BW,CH);
 
       // Strong soil divider between rows
@@ -590,7 +590,7 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
 
     // ── Sunlight wash ──
     const sunWash=ctx.createLinearGradient(0,0,BW,BH);
-    sunWash.addColorStop(0,'rgba(255,247,177,0.22)'); sunWash.addColorStop(0.45,'rgba(255,255,255,0)'); sunWash.addColorStop(1,'rgba(20,60,30,0.15)');
+    sunWash.addColorStop(0,'rgba(255,230,150,0.14)'); sunWash.addColorStop(0.45,'rgba(255,255,255,0)'); sunWash.addColorStop(1,'rgba(0,20,10,0.32)');
     ctx.fillStyle=sunWash; ctx.fillRect(0,0,BW,BH);
 
     // ── Left defence path ──
@@ -626,7 +626,7 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
     }
 
     // ── Right hedge (pest entrance) ──
-    ctx.fillStyle='rgba(255,255,255,0.35)';
+    ctx.fillStyle='rgba(255,220,170,0.12)';
     roundRect(BW-78,10,62,BH-20,22); ctx.fill();
     ctx.fillStyle='rgba(88,62,31,0.3)';
     roundRect(BW-60,18,40,BH-36,14); ctx.fill();
