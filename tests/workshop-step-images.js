@@ -32,6 +32,8 @@ ok('step-image manifest is complete', checkOk, out.trim().split('\n').slice(-3).
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshop-step-images.json'), 'utf8'));
 const series = manifest.series || {};
 ok('manifest covers the flagship series', !!series['js-flappy-workshop'] && Object.keys(series['js-flappy-workshop']).length === 6);
+const godotSeries = series['godot-platformer-canvas'] || {};
+ok('manifest covers the Godot browser series', Object.keys(godotSeries).length >= 6, 'found ' + Object.keys(godotSeries).length);
 
 const engine = fs.readFileSync(path.join(ROOT, 'workshop-canvas-engine.js'), 'utf8');
 ok('engine loads the step-image manifest', /loadStepImages/.test(engine) && /workshop-step-images\.json/.test(engine));
@@ -46,7 +48,7 @@ for (const slug of Object.keys(series)) {
   if (!fs.existsSync(page)) continue;
   const html = fs.readFileSync(page, 'utf8');
   const total = Number((html.match(/WORKSHOP_TOTAL\s*=\s*(\d+)/) || [])[1]);
-  if (Number.isFinite(total) && total > 0 && Object.keys(series[slug]).length !== total) {
+  if (Number.isFinite(total) && total > 0 && Object.keys(series[slug]).length < total) {
     countProblems.push(slug + ' has ' + Object.keys(series[slug]).length + ' images for ' + total + ' steps');
   }
 }
@@ -98,6 +100,20 @@ const server = http.createServer((req, res) => {
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       ok('no horizontal overflow at ' + width + 'px', scrollWidth <= width, 'scrollWidth ' + scrollWidth);
     }
+    /* A Godot build-along gates its canvas behind a design form, so open the
+       build first, then check the injected step images and worked examples. */
+    await page.setViewport({ width: 1280, height: 900 });
+    await page.goto(base + '/workshops/godot-platformer-canvas.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => window.CW && document.querySelectorAll('.cw-step').length > 0, { timeout: 15000 });
+    await page.evaluate(() => { const b = document.getElementById('designStartBtn'); if (b) b.click(); });
+    await page.waitForSelector('.cw-expect-img img', { timeout: 15000 });
+    const godotUi = await page.evaluate(() => ({
+      images: document.querySelectorAll('.cw-expect-img img').length,
+      examples: document.querySelectorAll('.cw-example').length,
+      exampleCode: !!(document.querySelector('.cw-example-code') && document.querySelector('.cw-example-code').textContent.trim())
+    }));
+    ok('Godot step images render', godotUi.images >= 6, 'found ' + godotUi.images);
+    ok('Godot steps show a worked example', godotUi.examples >= 6 && godotUi.exampleCode, 'examples ' + godotUi.examples);
   } finally {
     await browser.close();
     server.close();

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // tests/low-poly-rally-starter.js
-// Checks that the rally workshop ships a real, self-contained Godot starter
-// project and that the page links to it. The zip is read over HTTP and the
-// important files are inflated, so a missing file, a broken link, an empty
-// archive or a scene that lost its VehicleBody3D fails the gate.
+// Checks that the rally workshop ships a real, self-contained Godot project
+// and that the page links to it. The zip is read over HTTP and the important
+// files are inflated, so a missing file, a broken link, an empty archive, a
+// scene that lost its VehicleBody3D, or a starter that forgot the full game
+// (main menu, career, campaign) fails the gate.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -85,51 +86,79 @@ const server = http.createServer((req, res) => {
   const res = await fetch(base + ZIP);
   check('starter zip returns 200', res.status === 200, 'status ' + res.status);
   const buf = Buffer.from(await res.arrayBuffer());
-  check('starter zip is a real zip', buf.length > 5000 && buf[0] === 0x50 && buf[1] === 0x4b, 'bytes ' + buf.length);
+  check('starter zip is a real zip', buf.length > 50000 && buf[0] === 0x50 && buf[1] === 0x4b, 'bytes ' + buf.length);
 
   const entries = readZip(buf);
+  check('zip has no editor cache', ![...entries.keys()].some((n) => n.includes('/.godot/')));
+  check('zip has no web build output', ![...entries.keys()].some((n) => n.startsWith('LowPolyRally/build/')));
+
   const required = [
     'LowPolyRally/project.godot',
     'LowPolyRally/README.txt',
+    'LowPolyRally/START_HERE.md',
     'LowPolyRally/icon.svg',
+    'LowPolyRally/export_presets.cfg',
+    'LowPolyRally/build_web.ps1',
+    'LowPolyRally/scenes/main_menu.tscn',
     'LowPolyRally/scenes/rally_stage.tscn',
+    'LowPolyRally/scenes/rally_stage_2.tscn',
+    'LowPolyRally/scenes/rally_stage_3.tscn',
+    'LowPolyRally/scenes/rally_stage_coastal.tscn',
+    'LowPolyRally/scenes/rally_stage_alpine.tscn',
+    'LowPolyRally/scenes/rally_stage_desert.tscn',
+    'LowPolyRally/scenes/rally_stage_custom.tscn',
+    'LowPolyRally/scenes/sandbox.tscn',
+    'LowPolyRally/scenes/campaign.tscn',
+    'LowPolyRally/scenes/career.tscn',
+    'LowPolyRally/scenes/car_setup.tscn',
     'LowPolyRally/scenes/car.tscn',
     'LowPolyRally/scenes/camera_rig.tscn',
+    'LowPolyRally/scenes/hud.tscn',
+    'LowPolyRally/scenes/profiles/car_default.tres',
+    'LowPolyRally/scenes/profiles/audio_default.tres',
+    'LowPolyRally/scenes/profiles/default_prop_pack.tres',
     'LowPolyRally/scripts/car.gd',
     'LowPolyRally/scripts/camera_rig.gd',
     'LowPolyRally/scripts/stage_timer.gd',
-    'LowPolyRally/scripts/hud.gd'
+    'LowPolyRally/scripts/hud.gd',
+    'LowPolyRally/scripts/campaign.gd',
+    'LowPolyRally/scripts/career.gd',
+    'LowPolyRally/scripts/progression.gd',
+    'LowPolyRally/scripts/ai_car.gd',
+    'LowPolyRally/scripts/track_builder.gd',
+    'LowPolyRally/addons/rally_editor/plugin.cfg'
   ];
   for (const name of required) check('zip contains ' + name, entries.has(name));
 
   if (entries.has('LowPolyRally/project.godot')) {
     const s = readEntry(buf, entries.get('LowPolyRally/project.godot'));
-    check('project.godot opens the rally stage', s.includes('run/main_scene="res://scenes/rally_stage.tscn"'));
-    check('project.godot maps the eight rally actions', ['accelerate', 'brake', 'steer_left', 'steer_right', 'handbrake', 'reset', 'camera_next', 'camera_prev'].every((a) => s.includes(a + '={')));
+    check('project.godot opens the main menu', s.includes('run/main_scene="res://scenes/main_menu.tscn"'));
+    check('project.godot maps every rally action', ['accelerate', 'brake', 'reverse', 'steer_left', 'steer_right', 'handbrake', 'nitro', 'reset', 'respawn', 'camera_next', 'camera_prev'].every((a) => s.includes(a + '={')));
+    check('project.godot registers the game autoloads', ['GameSettings', 'Progression', 'OptionsMenu', 'SceneRouter', 'AudioManager'].every((a) => s.includes(a + '="*res://')));
   }
   if (entries.has('LowPolyRally/scenes/car.tscn')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scenes/car.tscn'));
     check('car scene is a VehicleBody3D with four wheels', s.includes('type="VehicleBody3D"') && (s.match(/type="VehicleWheel3D"/g) || []).length === 4);
   }
-  if (entries.has('LowPolyRally/scenes/rally_stage.tscn')) {
-    const s = readEntry(buf, entries.get('LowPolyRally/scenes/rally_stage.tscn'));
-    check('stage marks an A start and a B finish', s.includes('text = "START  A"') && s.includes('text = "FINISH  B"'));
-    check('stage has a countdown and a result label', s.includes('name="CountdownLabel"') && s.includes('name="ResultLabel"'));
-    check('stage keeps three sector gates', (s.match(/name="Sector[123]"/g) || []).length === 3);
-  }
   if (entries.has('LowPolyRally/scenes/camera_rig.tscn')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scenes/camera_rig.tscn'));
     check('camera scene has a SpringArm3D and Camera3D', s.includes('type="SpringArm3D"') && s.includes('type="Camera3D"'));
+  }
+  if (entries.has('LowPolyRally/scenes/main_menu.tscn')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scenes/main_menu.tscn'));
+    check('main menu scene loads the menu script', s.includes('scripts/main_menu.gd'));
+  }
+  if (entries.has('LowPolyRally/scripts/car.gd')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scripts/car.gd'));
+    check('car script is the RallyCar class', s.includes('class_name RallyCar'));
+    check('car script reads the rally actions', ['accelerate', 'brake', 'handbrake', 'steer_right'].every((a) => s.includes(a)));
+    check('car script freezes on the start line', s.includes('var frozen := true') && s.includes('if frozen:'));
+    check('car script has no stray injected text', !/^w{4,}/m.test(s));
   }
   if (entries.has('LowPolyRally/scripts/camera_rig.gd')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/camera_rig.gd'));
     check('camera script has chase, bonnet and cockpit views', /enum View \{ CHASE, BONNET, COCKPIT \}/.test(s));
     check('camera script exposes add_trauma', s.includes('func add_trauma'));
-  }
-  if (entries.has('LowPolyRally/scripts/car.gd')) {
-    const s = readEntry(buf, entries.get('LowPolyRally/scripts/car.gd'));
-    check('car script reads the rally actions', ['accelerate', 'brake', 'handbrake', 'steer_right'].every((a) => s.includes(a)));
-    check('car script freezes on the start line', s.includes('var frozen := true') && s.includes('if frozen:'));
   }
   if (entries.has('LowPolyRally/scripts/stage_timer.gd')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/stage_timer.gd'));
@@ -142,10 +171,18 @@ const server = http.createServer((req, res) => {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/hud.gd'));
     check('HUD shows the countdown and a new best', s.includes('_on_countdown') && s.includes('NEW BEST!'));
   }
+  if (entries.has('LowPolyRally/scripts/track_builder.gd')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scripts/track_builder.gd'));
+    check('track builder makes start, sector and finish gates', s.includes('"START  A"') && s.includes('"FINISH  B"') && s.includes('"SECTOR %d"'));
+  }
   if (entries.has('LowPolyRally/README.txt')) {
     const s = readEntry(buf, entries.get('LowPolyRally/README.txt'));
     check('README tells the learner to press F5', s.includes('Press F5'));
-    check('README explains the A-to-B sprint and best time', s.includes('A-to-B rally sprint') && /best time/i.test(s));
+    check('README mentions the main menu and the career/championship modes', /main menu/i.test(s) && /career|championship/i.test(s));
+  }
+  if (entries.has('LowPolyRally/START_HERE.md')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/START_HERE.md'));
+    check('START_HERE gives the learner a path to pick', /Pick your path/i.test(s));
   }
 
   server.close();
@@ -153,7 +190,7 @@ const server = http.createServer((req, res) => {
     console.log('\n' + failures + ' FAILURE(S)');
     process.exit(1);
   }
-  console.log('\nPASS low-poly-rally-starter: real zip, full Godot project, page links');
+  console.log('\nPASS low-poly-rally-starter: full Godot project, page links');
 })().catch((e) => {
   console.error(e);
   server.close();

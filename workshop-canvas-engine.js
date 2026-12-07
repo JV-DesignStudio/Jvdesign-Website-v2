@@ -1346,6 +1346,10 @@ function renderSteps() {
       ((isActive || isDone) ? '<p class="cw-expect"><strong>What you should see:</strong> ' + (step.expect || step.goal) + '</p>' : '') +
       predictHtml +
       '<ul class="cw-explain">' + step.points.map(function(p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
+      (step.solution && String(step.solution).trim() ?
+        '<details class="cw-example"><summary>See a worked example</summary>' +
+          '<p class="cw-example-note">One way to finish this step. Try your own first, then compare.</p>' +
+          '<pre class="cw-example-code">' + escapeHtml(String(step.solution)) + '</pre></details>' : '') +
       (step.nodeTree ? '<div class="cw-node-tree-wrap"><div class="cw-node-tree-label">📄 Godot Scene Tree</div>' + renderNodeTree(step.nodeTree) + '</div>' : '') +
       '<div class="cw-challenge">' + step.challenge + '</div>' +
       '<textarea class="cw-editor" id="editor-' + step.num + '"' +

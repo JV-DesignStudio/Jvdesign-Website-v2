@@ -21,17 +21,56 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'assets', 'workshop-steps');
 const MANIFEST = path.join(ROOT, 'content', 'workshop-step-images.json');
 const CHECK = process.argv.includes('--check');
+const ALL = process.argv.includes('--all');
 const onlyAt = process.argv.indexOf('--only');
 const ONLY = onlyAt !== -1 ? process.argv[onlyAt + 1] : '';
+const groupAt = process.argv.indexOf('--group');
+const GROUP = groupAt !== -1 ? process.argv[groupAt + 1] : '';
 
 const TARGETS = [
-  { slug: 'js-flappy-workshop', label: 'Flappy Bird' },
-  { slug: 'js-memory-workshop', label: 'Memory Cards' },
-  { slug: 'js-breakout-workshop', label: 'Breakout' },
-  { slug: 'js-snake-workshop', label: 'Snake' },
-  { slug: 'js-platformer-part2-workshop', label: 'Platformer Part 2' },
-  { slug: 'my-first-scratch-game', label: 'First Scratch Game' }
+  { slug: 'js-flappy-workshop', label: 'Flappy Bird', group: 'js' },
+  { slug: 'js-memory-workshop', label: 'Memory Cards', group: 'js' },
+  { slug: 'js-breakout-workshop', label: 'Breakout', group: 'js' },
+  { slug: 'js-snake-workshop', label: 'Snake', group: 'js' },
+  { slug: 'js-platformer-part2-workshop', label: 'Platformer Part 2', group: 'js' },
+  { slug: 'my-first-scratch-game', label: 'First Scratch Game', group: 'scratch' },
+  { slug: 'godot-gdscript-essentials-canvas', label: 'GDScript Essentials', group: 'godot' },
+  { slug: 'godot-gdscript-essentials', label: 'GDScript Essentials (app)', group: 'godot' },
+  { slug: 'godot-tutorial-canvas', label: 'Godot Basics', group: 'godot' },
+  { slug: 'godot_tutorial', label: 'First Platformer (app)', group: 'godot' },
+  { slug: 'godot-platformer-canvas', label: 'Platformer', group: 'godot' },
+  { slug: 'godot-puzzle-canvas', label: 'Puzzle', group: 'godot' },
+  { slug: 'godot-autoclicker-canvas', label: 'Biscuit Tycoon', group: 'godot' },
+  { slug: 'godot-autoclicker-workshop', label: 'Biscuit Tycoon (app)', group: 'godot' },
+  { slug: 'godot-racing-workshop', label: 'Zoom Zoom Part 1 (app)', group: 'godot' },
+  { slug: 'godot-racing-2-canvas', label: 'Zoom Zoom Part 2', group: 'godot' },
+  { slug: 'godot-racing-workshop-2', label: 'Zoom Zoom Part 2 (app)', group: 'godot' },
+  { slug: 'godot-gatekeeper-3d-part1-canvas', label: 'Who Goes There? Part 1', group: 'godot' },
+  { slug: 'godot-gatekeeper-3d-part1', label: 'Who Goes There? Part 1 (app)', group: 'godot' },
+  { slug: 'godot-gatekeeper-3d-part2-canvas', label: 'Who Goes There? Part 2', group: 'godot' },
+  { slug: 'godot-gatekeeper-3d-part2', label: 'Who Goes There? Part 2 (app)', group: 'godot' }
 ];
+
+/* --all also picks up every other browser build-along page (every workshop that
+   loads the shared canvas engine and has a #gameFrame preview), so the whole
+   workshop section gets a reference picture per step, not just the flagships. */
+function discoverEngineTargets() {
+  const dir = path.join(ROOT, 'workshops');
+  const known = new Set(TARGETS.map((t) => t.slug));
+  return fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => f.replace(/\.html$/, ''))
+    .filter((slug) => !known.has(slug))
+    .filter((slug) => {
+      try {
+        const html = fs.readFileSync(path.join(dir, slug + '.html'), 'utf8');
+        return /workshop-canvas-engine\.js/.test(html) && /id="gameFrame"/.test(html);
+      } catch { return false; }
+    })
+    .map((slug) => ({ slug, label: slug, group: 'other' }));
+}
+
+const ACTIVE_TARGETS = ALL ? TARGETS.concat(discoverEngineTargets()) : TARGETS;
 
 const MIME = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
@@ -108,8 +147,9 @@ async function capture() {
   let failures = 0;
 
   try {
-    for (const target of TARGETS) {
+    for (const target of ACTIVE_TARGETS) {
       if (ONLY && target.slug !== ONLY) continue;
+      if (GROUP && target.group !== GROUP) continue;
       if (!fs.existsSync(path.join(ROOT, 'workshops', target.slug + '.html'))) {
         console.log('SKIP ' + target.slug + ' (no page)');
         continue;
@@ -126,7 +166,16 @@ async function capture() {
       try {
         await page.goto(base + '/workshops/' + target.slug + '.html', { waitUntil: 'load' });
         await page.waitForFunction(() => window.CW && document.querySelector('#gameFrame'), { timeout: 15000 });
-        await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+        await page.evaluate(() => {
+          try { localStorage.clear(); } catch (e) {}
+          /* Some Godot pages gate the build canvas behind a design form. Open it
+             so the preview frame is visible before we screenshot it. */
+          var start = document.getElementById('designStartBtn');
+          var build = document.getElementById('buildCanvas');
+          if (start && build && getComputedStyle(build).display === 'none') {
+            try { start.click(); } catch (e) {}
+          }
+        });
         const steps = await page.evaluate(() =>
           Array.from(document.querySelectorAll('.cw-step')).map((n) => Number(n.id.replace('card-', ''))).filter(Boolean)
         );

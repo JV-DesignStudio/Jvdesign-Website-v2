@@ -1,0 +1,98 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_timer.gd" id="1_timer"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="2_car"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="3_cam"]
+[ext_resource type="Script" path="res://scripts/track_builder.gd" id="4_builder"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="Resource" path="res://scenes/profiles/stage_desert.tres" id="6_profile"]
+[ext_resource type="Script" path="res://scripts/ai_car.gd" id="7_ai"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.3, 0.55, 0.95, 1)
+sky_horizon_color = Color(0.95, 0.76, 0.56, 1)
+ground_bottom_color = Color(0.55, 0.42, 0.28, 1)
+ground_horizon_color = Color(0.85, 0.7, 0.5, 1)
+ground_curve = 0.05
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.82, 0.72, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 2
+fog_enabled = false
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(1298.10814, 0.2, 1298.10814)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.72, 0.62, 0.44, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(1298.10814, 0.2, 1298.10814)
+
+[sub_resource type="Curve3D" id="Curve3D_map"]
+bake_interval = 1.0
+_data = {
+"points": PackedVector3Array(0, 0, 0, 44.14874, 0.1368, 17.52303, 0, 0, -317.65006, -45.64343, -0.15742, -13.14683, 45.85824, 0.15816, 13.20871, 132.44623, 0.4104, -265.08098, -44.75266, -0.18778, -16.5722, 44.16068, 0.1853, 16.35298, 273.21016, 0.94228, -238.95641, -31.64541, -0.18877, -34.87338, 31.39422, 0.18727, 34.59657, 395.23665, 1.51307, -167.76801, -5.33987, -0.14723, -46.41141, 5.38862, 0.14858, 46.8351, 453.48482, 2.01764, -40.29295, 20.08821, -0.07734, -42.65025, -20.13205, 0.07751, 42.74334, 425.86248, 2.3575, 98.41597, 37.22862, 0.00318, -29.09171, -37.18704, -0.00318, 29.05921, 336.37892, 2.46852, 208.34032, 46.30373, 0.07834, -9.12538, -46.4133, -0.07852, 9.14697, 208.21083, 2.33889, 268.49635, 47.29796, 0.12853, 0.86842, -46.72338, -0.12697, -0.85787, 66.46376, 2.01188, 261.53427, 46.26195, 0.14784, -6.60573, -47.14366, -0.15066, 6.73163, -73.71845, 1.57276, 263.31994, 47.51358, 0.14016, -3.20974, -46.9217, -0.13842, 3.16975, -211.4652, 1.12368, 301.21967, 41.65521, 0.10868, 21.82989, -41.05535, -0.10711, -21.51553, -351.24535, 0.75407, 282.06802, 15.18213, 0.06238, 43.79464, -15.33562, -0.06301, -44.2374, -444.62333, 0.51537, 179.03046, -14.93596, 0.02281, 44.37397, 15.15152, -0.02314, -45.0144, -435.55643, 0.40767, 38.8628, -27.66701, 0.00824, 38.60572, 27.7505, -0.00826, -38.72223, -357.35268, 0.38209, -80.24623, -29.64017, 0.0219, 37.29559, 29.45822, -0.02177, -37.06665, -269.44206, 0.35819, -192.92824, -32.3824, 0.09677, 34.5412, 8.00843, -0.02393, -8.54232, -180.06474, 0.2511, -303.32388, -10.16099, 0.0837, 5.81841, 0, 0, 0, -149.58176, 0, -320.77912),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 18
+
+[node name="DesertDashStage" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-60, -25, 0)
+light_color = Color(1, 0.9, 0.7, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 260.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-35, 140, 0)
+light_color = Color(0.8, 0.7, 0.55, 1)
+light_energy = 0.25
+
+[node name="Ground" type="StaticBody3D" parent="." groups=["grass"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.43075, -0.15, -9.77972)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="TrackBuilder" type="Node3D" parent="." node_paths=PackedStringArray("track_path")]
+script = ExtResource("4_builder")
+stage_profile = ExtResource("6_profile")
+track_path = NodePath("TrackPath")
+
+[node name="TrackPath" type="Path3D" parent="TrackBuilder" groups=["track_path"]]
+
+curve = SubResource("Curve3D_map")
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+position = Vector3(0, 0.7, 55)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_cam")]
+position = Vector3(0, 2.8, 61)
+
+[node name="StageTimer" type="Node" parent="."]
+script = ExtResource("1_timer")
+stage_id = "desert_dash_v2"
+
+[node name="AICar" type="Node3D" parent="." node_paths=PackedStringArray("track_path")]
+script = ExtResource("7_ai")
+track_path = NodePath("../TrackBuilder/TrackPath")
+target_time = 130.0
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]

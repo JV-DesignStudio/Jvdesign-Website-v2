@@ -1,0 +1,104 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_timer.gd" id="1_timer"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="2_car"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="3_cam"]
+[ext_resource type="Script" path="res://scripts/track_builder_3.gd" id="4_builder"]
+[ext_resource type="Resource" path="res://scenes/profiles/stage_switchback.tres" id="6_profile"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/ai_car.gd" id="7_ai"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.16, 0.2, 0.3, 1)
+sky_horizon_color = Color(0.78, 0.7, 0.58, 1)
+sky_curve = 0.15
+ground_bottom_color = Color(0.13, 0.14, 0.12, 1)
+ground_horizon_color = Color(0.5, 0.47, 0.4, 1)
+ground_curve = 0.05
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.72, 0.82, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.66, 0.58, 1)
+fog_light_energy = 0.8
+fog_density = 0.004
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.16, 0.27, 0.13, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+size = Vector3(1600, 0.2, 1600)
+material = SubResource("Mat_ground")
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(1600, 0.2, 1600)
+
+[sub_resource type="Curve3D" id="Curve3D_stage3"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -43.3333, 0, 0, 52, 0, -0.350858, 43.3309, 0, 0.31585, -39.0075, 0, 0, -78, 0, -0.749951, 38.9974, 0, 0.583389, -30.3362, 0, 2, -195, 0, -0.699971, 30.3321, 0, 0.300032, -13.0014, 0, 4, -286, -0.278324, -0.279133, 12.9992, 0.0544583, 0.054617, -2.54352, 0, 5, -325, -0.658632, 0, 2.4584, 0.658687, 0, -2.4586, 0.9971, 5, -332.57, -1.26787, 0.167488, 2.19629, 1.28615, -0.169903, -2.22795, 3.9182, 5, -339.625, -1.81906, 0.169898, 1.81906, 1.79326, -0.167488, -1.79326, 8.567, 4, -345.683, -2.20443, 0, 1.27257, 2.20437, 0, -1.27253, 14.625, 4, -350.332, -2.4586, 0, 0.658687, 2.4584, 0, -0.658632, 21.6801, 4, -353.253, -2.5451, 0, 0, 2.5451, 0, 0, 29.25, 4, -354.25, -2.4584, 0, -0.658632, 2.4586, 0, 0.658687, 36.8199, 4, -353.253, -2.20437, 0, -1.27253, 2.20443, 0, 1.27257, 43.875, 4, -350.332, -1.79326, 0.167488, -1.79326, 1.81906, -0.169898, 1.81906, 49.933, 4, -345.683, -1.28615, 0.169903, -2.22795, 1.26787, -0.167488, 2.19629, 54.5818, 3, -339.625, -0.656271, 0.167493, -2.44959, 0.665661, -0.16989, 2.48463, 57.5029, 3, -332.57, -0.0550719, 0.165695, -2.57213, 0.277922, -0.836192, 12.9805, 58.5, 2, -325, 0, 0.154169, -13.0273, 0, -0.51276, 43.3282, 58.5, 0, -286, 0, -0.333317, -43.3312, 0, 0.333383, 43.3398, 58.5, 0, -156, 0, -0.83324, -43.3285, 0, 0.500121, 26.0063, 58.5, 2, -26, 0, -0.749889, -25.9962, 0, 0.250136, 8.6714, 58.5, 4, 52, -0.257434, -0.258183, -8.66718, 0.0755053, 0.075725, 2.54207, 58.5, 5, 78, -0.658632, 0, -2.4584, 0.658687, 0, 2.4586, 59.4971, 5, 85.5699, -1.26787, 0.167488, -2.19629, 1.28615, -0.169903, 2.22795, 62.4182, 5, 92.625, -1.81906, 0.169898, -1.81906, 1.79326, -0.167488, 1.79326, 67.067, 4, 98.683, -2.20443, 0, -1.27257, 2.20437, 0, 1.27253, 73.125, 4, 103.332, -2.4586, 0, -0.658687, 2.4584, 0, 0.658632, 80.1801, 4, 106.253, -2.5451, 0, 0, 2.5451, 0, 0, 87.75, 4, 107.25, -2.4584, 0, 0.658632, 2.4586, 0, -0.658687, 95.3199, 4, 106.253, -2.20437, 0, 1.27253, 2.20443, 0, -1.27257, 102.375, 4, 103.332, -1.79326, 0.167488, 1.79326, 1.81906, -0.169898, -1.81906, 108.433, 4, 98.683, -1.28615, 0.169903, 2.22795, 1.26787, -0.167488, -2.19629, 113.082, 3, 92.625, -0.656271, 0.167493, 2.44959, 0.665661, -0.16989, -2.48463, 116.003, 3, 85.5699, -0.0550719, 0.165695, 2.57213, 0.277922, -0.836192, -12.9805, 117, 2, 78, 0, 0.167013, 13.027, 0, -0.499931, -38.9946, 117, 0, 39, 0, -0.333313, 38.9976, 0, 0.333395, -39.0072, 117, 0, -78, 0, -0.749951, 38.9974, 0, 0.583389, -30.3362, 117, 2, -195, 0, -0.699971, 30.3321, 0, 0.300032, -13.0014, 117, 4, -286, -0.278324, -0.279133, 12.9992, 0.0544583, 0.054617, -2.54352, 117, 5, -325, -0.658632, 0, 2.4584, 0.658687, 0, -2.4586, 117.997, 5, -332.57, -1.26787, 0.167488, 2.19629, 1.28615, -0.169903, -2.22795, 120.918, 5, -339.625, -1.81906, 0.169898, 1.81906, 1.79326, -0.167488, -1.79326, 125.567, 4, -345.683, -2.20443, 0, 1.27257, 2.20437, 0, -1.27253, 131.625, 4, -350.332, -2.4586, 0, 0.658687, 2.4584, 0, -0.658632, 138.68, 4, -353.253, -2.5451, 0, 0, 2.5451, 0, 0, 146.25, 4, -354.25, -2.4584, 0, -0.658632, 2.4586, 0, 0.658687, 153.82, 4, -353.253, -2.20437, 0, -1.27253, 2.20443, 0, 1.27257, 160.875, 4, -350.332, -1.79326, 0.167488, -1.79326, 1.81906, -0.169898, 1.81906, 166.933, 4, -345.683, -1.28615, 0.169903, -2.22795, 1.26787, -0.167488, 2.19629, 171.582, 3, -339.625, -0.656271, 0.167493, -2.44959, 0.665661, -0.16989, 2.48463, 174.503, 3, -332.57, -0.0550719, 0.165695, -2.57213, 0.277922, -0.836192, 12.9805, 175.5, 2, -325, 0, 0.154169, -13.0273, 0, -0.51276, 43.3282, 175.5, 0, -286, 0, -0.333317, -43.3312, 0, 0.333383, 43.3398, 175.5, 0, -156, 0, -0.83324, -43.3285, 0, 0.500121, 26.0063, 175.5, 2, -26, 0, -0.500121, -26.0063, 0, 0.166615, 8.66396, 175.5, 4, 52, 0, 0, -8.66667, 0, 0, 0, 175.5, 4, 78),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 56
+bake_interval = 1.0
+
+[node name="RallyStage3" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-35, 35, 0)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -120, 0)
+light_color = Color(0.55, 0.65, 0.85, 1)
+light_energy = 0.3
+
+[node name="Ground" type="StaticBody3D" parent="." groups=["grass"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.75, -0.15, -123.5)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="TrackBuilder" type="Node3D" parent="."]
+script = ExtResource("4_builder")
+stage_profile = ExtResource("6_profile")
+
+[node name="TrackPath" type="Path3D" parent="TrackBuilder" groups=["track_path"]]
+curve = SubResource("Curve3D_stage3")
+
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+position = Vector3(0, 0.7, 35)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_cam")]
+position = Vector3(0, 2.8, 41)
+
+[node name="StageTimer" type="Node" parent="."]
+script = ExtResource("1_timer")
+stage_id = "switchback_longer_v2"
+
+[node name="AICar" type="Node3D" parent="." node_paths=PackedStringArray("track_path")]
+script = ExtResource("7_ai")
+track_path = NodePath("../TrackBuilder/TrackPath")
+target_time = 135.0
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
