@@ -65,6 +65,81 @@ const server = http.createServer((req, res) => {
       check(vp.width + ' no browser errors', errors.length === 0, errors.slice(0, 2).join(' | '));
       await page.close();
     }
+
+    // Onboarding: starter templates, tool links, Today check-off, saved/print/help, deep link and the Ember tour.
+    const fresh = async (url) => {
+      const p = await browser.newPage();
+      const errs = [];
+      p.on('pageerror', e => errs.push(e.message));
+      await p.setRequestInterception(true);
+      p.on('request', r => r.url().startsWith(base) || r.url().startsWith('data:') ? r.continue() : r.abort());
+      await p.setViewport({ width: 390, height: 844 });
+      await p.goto(base + '/tools/quest-board.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await p.evaluate(() => localStorage.clear());
+      await p.goto(base + (url || '/tools/quest-board.html'), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await new Promise(r => setTimeout(r, 600));
+      return { p, errs };
+    };
+
+    const a = await fresh();
+    const empty = await a.p.evaluate(() => ({
+      starter: !!document.querySelector('.starter'),
+      templates: document.querySelectorAll('[data-template]').length,
+      ember: !!document.querySelector('.starter-ember'),
+    }));
+    check('empty board offers starter templates with Ember', empty.starter && empty.templates >= 3 && empty.ember, JSON.stringify(empty));
+
+    await a.p.evaluate(() => document.querySelector('[data-template="first-game"]').click());
+    await new Promise(r => setTimeout(r, 300));
+    const applied = await a.p.evaluate(() => {
+      const cards = (JSON.parse(localStorage.getItem('qb-data-v1') || '{}').cards) || [];
+      return { cards: cards.length, links: document.querySelectorAll('#board .quest-link').length, allLinked: cards.every(c => 'link' in c) };
+    });
+    check('first-game template seeds 6 steps', applied.cards === 6, 'n=' + applied.cards);
+    check('template steps link to tools', applied.links === 6 && applied.allLinked, 'links=' + applied.links);
+
+    await a.p.evaluate(() => document.querySelector('.tab[data-view="today"]').click());
+    await new Promise(r => setTimeout(r, 250));
+    const today = await a.p.evaluate(() => ({ hero: !!document.querySelector('#view-today .today-hero'), items: document.querySelectorAll('#view-today .quest').length }));
+    check('Today view shows the next steps', today.hero && today.items > 0, JSON.stringify(today));
+
+    await a.p.evaluate(() => document.querySelector('#view-today [data-finish]').click());
+    await new Promise(r => setTimeout(r, 300));
+    const fin = await a.p.evaluate(() => ({
+      done: ((JSON.parse(localStorage.getItem('qb-data-v1') || '{}').cards) || []).filter(c => c.colId === 'done').length,
+      xp: (JSON.parse(localStorage.getItem('qb-rpg-v1') || '{}').xp) || 0,
+    }));
+    check('Today check-off completes a step', fin.done >= 1, JSON.stringify(fin));
+    check('completing a step awards XP', fin.xp > 0, 'xp=' + fin.xp);
+
+    const ui = await a.p.evaluate(() => ({ saved: !!document.getElementById('savedLine'), print: !!document.getElementById('printBtn'), help: !!document.getElementById('tourBtn') }));
+    check('saved indicator, print and help controls present', ui.saved && ui.print && ui.help, JSON.stringify(ui));
+
+    await a.p.evaluate(() => document.getElementById('tourBtn').click());
+    await new Promise(r => setTimeout(r, 300));
+    const tour1 = await a.p.evaluate(() => {
+      const next = document.getElementById('emberGuideNext');
+      const r = next.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { open: document.getElementById('emberGuidePanel').classList.contains('open'), title: document.getElementById('emberGuideTitle').textContent, clickable: top === next || next.contains(top) };
+    });
+    check('Help opens the tour with a clickable card', tour1.open && tour1.clickable, JSON.stringify(tour1));
+    await a.p.click('#emberGuideNext');
+    await new Promise(r => setTimeout(r, 250));
+    const tour2 = await a.p.evaluate(() => document.getElementById('emberGuideTitle').textContent);
+    check('tour Next advances the step', tour2 && tour2 !== tour1.title, tour1.title + ' -> ' + tour2);
+    await a.p.evaluate(() => document.getElementById('emberGuideSkip').click());
+    check('onboarding page had no errors', a.errs.length === 0, a.errs.slice(0, 2).join(' | '));
+    await a.p.close();
+
+    const b = await fresh('/tools/quest-board.html?template=first-game');
+    const deep = await b.p.evaluate(() => ({
+      n: ((JSON.parse(localStorage.getItem('qb-data-v1') || '{}').cards) || []).length,
+      view: (document.querySelector('.tab.active') || {}).dataset ? document.querySelector('.tab.active').dataset.view : '',
+    }));
+    check('?template=first-game seeds a ready plan', deep.n === 6, 'n=' + deep.n);
+    check('deep link opens Today', deep.view === 'today', 'view=' + deep.view);
+    await b.p.close();
   } finally {
     await browser.close();
     server.close();

@@ -2,10 +2,18 @@
 .ember-guide-overlay{
   position:fixed;inset:0;z-index:9998;
   background:rgba(10,10,18,.72);
+  display:none;
+}
+.ember-guide-overlay.open{display:block}
+/* Card layer sits above the highlighted target (z-index 9999) so Next/Skip stay
+   clickable even when the target is a large region (e.g. the Game Planner board). */
+.ember-guide-panel{
+  position:fixed;inset:0;z-index:10000;
   display:none;align-items:flex-end;justify-content:center;
   padding:16px;
+  pointer-events:none;
 }
-.ember-guide-overlay.open{display:flex}
+.ember-guide-panel.open{display:flex}
 .ember-guide-highlight{
   position:relative !important;
   z-index:9999 !important;
@@ -25,6 +33,7 @@
   display:flex;gap:12px;align-items:flex-start;
   animation:emberPop .32s cubic-bezier(.34,1.56,.64,1);
   max-height:min(52vh,420px);overflow:auto;
+  pointer-events:auto;
 }
 @keyframes emberPop{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .ember-guide-card img{width:48px;height:48px;border-radius:50%;flex-shrink:0;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);object-fit:cover;background:#fff}
@@ -42,7 +51,7 @@
 .ember-guide-dot.on{background:var(--mascot-ember,#F2637A)}
 .ember-guide-skip{margin-left:4px;background:none;border:none;color:#8a8378;font-size:.74rem;font-weight:700;cursor:pointer;text-decoration:underline}
 @media(max-width:640px){
-  .ember-guide-overlay{padding:8px}
+  .ember-guide-panel{padding:8px}
   .ember-guide-card{width:100%}
   .ember-guide-highlight{box-shadow:0 0 0 9999px rgba(10,10,18,.62), 0 8px 24px rgba(0,0,0,.35) !important}
 }

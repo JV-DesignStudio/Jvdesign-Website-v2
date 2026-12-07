@@ -6,20 +6,31 @@
 */
 (function(){
   const STORAGE_PREFIX = 'ember-guide-';
-  let cfg = null, idx = 0, overlay = null, highlightEl = null;
+  let cfg = null, idx = 0, overlay = null, panel = null, highlightEl = null;
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
   function ensureOverlay(){
     if(overlay) return overlay;
+    // Backdrop and card live in separate root-level layers. The highlighted
+    // target is raised above the backdrop (z-index 9999) to stay visible, so the
+    // card must sit in its own layer above the target, otherwise a large target
+    // (e.g. the Game Planner board) covers the Next/Skip buttons and the tour
+    // cannot be advanced.
     overlay = document.createElement('div');
     overlay.className = 'ember-guide-overlay';
     overlay.id = 'emberGuideOverlay';
-    overlay.setAttribute('role','dialog');
-    overlay.setAttribute('aria-modal','true');
-    overlay.setAttribute('aria-label','Ember quick guide');
-    overlay.innerHTML = '<div class="ember-guide-card" role="document">'
+    overlay.setAttribute('aria-hidden','true');
+    document.body.appendChild(overlay);
+
+    panel = document.createElement('div');
+    panel.className = 'ember-guide-panel';
+    panel.id = 'emberGuidePanel';
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-modal','true');
+    panel.setAttribute('aria-label','Ember quick guide');
+    panel.innerHTML = '<div class="ember-guide-card" role="document">'
       + '<img src="/assets/mascots/ember-badge.webp" alt="" width="48" height="48" onerror="this.style.display=\'none\'">'
       + '<div class="ember-guide-body">'
       +   '<div class="ember-guide-eyebrow">Ember shows you around</div>'
@@ -32,15 +43,14 @@
       +     '<button class="ember-guide-skip" id="emberGuideSkip" type="button">Skip</button>'
       +   '</div>'
       + '</div></div>';
-    document.body.appendChild(overlay);
-    overlay.addEventListener('click', function(e){
-      if(e.target === overlay) close();
-    });
-    overlay.querySelector('#emberGuideNext').addEventListener('click', next);
-    overlay.querySelector('#emberGuidePrev').addEventListener('click', prev);
-    overlay.querySelector('#emberGuideSkip').addEventListener('click', closeAndMark);
+    document.body.appendChild(panel);
+
+    overlay.addEventListener('click', close);
+    panel.querySelector('#emberGuideNext').addEventListener('click', next);
+    panel.querySelector('#emberGuidePrev').addEventListener('click', prev);
+    panel.querySelector('#emberGuideSkip').addEventListener('click', closeAndMark);
     document.addEventListener('keydown', function(e){
-      if(!overlay.classList.contains('open')) return;
+      if(!panel.classList.contains('open')) return;
       if(e.key === 'Escape') close();
       if(e.key === 'ArrowRight') next();
       if(e.key === 'ArrowLeft') prev();
@@ -110,6 +120,7 @@
     idx = Math.max(0, Math.min(cfg.steps.length-1, i));
     ensureOverlay();
     overlay.classList.add('open');
+    panel.classList.add('open');
     document.body.style.overflow='hidden';
     applyStep();
     var nextBtn=document.getElementById('emberGuideNext');
@@ -129,6 +140,7 @@
   function close(){
     clearHighlight();
     if(overlay) overlay.classList.remove('open');
+    if(panel) panel.classList.remove('open');
     document.body.style.overflow='';
   }
   function closeAndMark(){
