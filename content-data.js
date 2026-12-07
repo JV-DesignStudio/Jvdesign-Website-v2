@@ -5757,7 +5757,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-07T20:50:22.000Z",
+    "generated": "2026-12-07T21:56:42.000Z",
     "workshops": 277,
     "games": 18,
     "tools": 51,
