@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = Number(process.env.AGM_PREVIEW_PORT || 8992);
+const PORT = process.env.AGM_PREVIEW_PORT ? Number(process.env.AGM_PREVIEW_PORT) : 0;
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.gif':'image/gif', '.svg':'image/svg+xml',
   '.webp':'image/webp', '.woff':'font/woff', '.woff2':'font/woff2', '.mp3':'audio/mpeg', '.wav':'audio/wav' };
@@ -45,7 +45,9 @@ function tplHash(t) {
       res.writeHead(200, { 'Content-Type': MIME[path.extname(p).toLowerCase()] || 'application/octet-stream' });
       res.end(buf);
     });
-  }).listen(PORT);
+  });
+  await new Promise(r => server.listen(PORT, r));
+  const BASE = `http://localhost:${server.address().port}/`;
 
   const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
   const page = await browser.newPage();
@@ -56,7 +58,7 @@ function tplHash(t) {
 
   async function load(width, height) {
     await page.setViewport({ width, height });
-    await page.goto(`http://localhost:${PORT}/tools/arcade-game-maker.html`, { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + 'tools/arcade-game-maker.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#runGameBtn', { timeout: 20000 });
     await page.waitForFunction(() => document.querySelectorAll('#starterGrid .starter-btn').length > 0, { timeout: 20000 });
     await page.evaluate(() => {

@@ -12,8 +12,8 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = process.env.ALH_PORT || 8995;
-const BASE = `http://localhost:${PORT}/`;
+const PORT = process.env.ALH_PORT ? Number(process.env.ALH_PORT) : 0;
+let BASE = '';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2', '.mjs':'text/javascript' };
 
@@ -29,7 +29,9 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
       res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
       res.end(buf);
     });
-  }).listen(PORT);
+  });
+  await new Promise(r => server.listen(PORT, r));
+  BASE = `http://localhost:${server.address().port}/`;
 
   const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
 

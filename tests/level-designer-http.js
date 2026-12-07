@@ -129,6 +129,14 @@ const server = http.createServer((req, res) => {
     setTilesetTileSize(16);
     const smallTileData = getTilesetData(true);
     ok('tileset tile size can be changed', !!bigTileData && bigTileData.cols === 1 && bigTileData.tile === 32 && !!smallTileData && smallTileData.cols === 2 && smallTileData.tile === 16);
+    const dimsClamp = clampLevelSize(100000, -5);
+    ok('level dimensions are validated', dimsClamp === null && clampLevelSize(100000, 100000).w === 256);
+    const norm = normalizeLevelLayers([{ name: 'x', data: [1, 2] }], 4, 2);
+    ok('layer data is normalised to the grid', !!norm && norm[0].data.length === 8 && norm[0].data[0] === 1 && norm[0].data[7] === 0);
+    const tsSnap = captureFull();
+    const srcBefore = tilesetImage && tilesetImage.src;
+    restoreFull(Object.assign({}, tsSnap, { tileset: null, tilesetKeep: true }));
+    ok('undo keeps a tileset that could not be stored', !!tilesetImage && tilesetImage.src === srcBefore);
     openShare();
     const sharedUrl = document.getElementById('shareUrl').value;
     const sharedPayload = JSON.parse(decodeURIComponent(atob(new URL(sharedUrl).searchParams.get('level')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
@@ -205,6 +213,8 @@ const server = http.createServer((req, res) => {
     const sceneSubIds = [...sceneText.matchAll(/\[sub_resource [^\]]*id="([^"]+)"/g)].map(m => m[1]);
     const sceneRefs = [...sceneText.matchAll(/SubResource\("([^"]+)"\)/g)].map(m => m[1]);
     ok('Godot scene references only defined subresources', sceneRefs.length > 0 && sceneRefs.every(id => sceneSubIds.includes(id)));
+    const bigScene = buildGodotScene('test-level', buildTileAtlas(), 1);
+    ok('large Godot scene falls back to the runtime script', /ext_resource type="Script"/.test(bigScene) && !/type="Sprite2D"/.test(bigScene));
     const origGdClick = HTMLAnchorElement.prototype.click;
     let gdAnchor = null;
     HTMLAnchorElement.prototype.click = function () { gdAnchor = this; };
@@ -217,6 +227,10 @@ const server = http.createServer((req, res) => {
       gdZipOk = bytes[0] === 0x50 && bytes[1] === 0x4B && /-godot\.zip$/.test(gdAnchor.download) && names.includes('.tscn') && names.includes('-tiles.png');
     }
     ok('Godot export downloads a zip with scene, script and atlas', gdZipOk);
+    ok('backup slots are validated', cleanSaveSlot({ gridW: 0, gridH: 2, layers: [] }, 0) === null && cleanSaveSlot({ gridW: 4, gridH: 2, layers: [{ data: [1] }] }, 0).layers[0].data.length === 8);
+    ok('canvas has an aria label', document.getElementById('level-canvas').getAttribute('aria-label') === 'Level grid canvas');
+    clearTileset();
+    ok('clearing a tileset leaves no custom atlas ids', tiledTileIds().every(id => id < 100));
 
     try { sendToGameMaker(); } catch (e) { out.push('FAIL sendToGameMaker threw: ' + e.message); }
     const gm = JSON.parse(localStorage.getItem('jvds_level_autosave'));

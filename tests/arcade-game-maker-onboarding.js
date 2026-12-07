@@ -13,8 +13,8 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = process.env.AGM_ONBOARD_PORT || 8991;
-const BASE = `http://localhost:${PORT}/`;
+const PORT = process.env.AGM_ONBOARD_PORT ? Number(process.env.AGM_ONBOARD_PORT) : 0;
+let BASE = '';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2', '.svg':'image/svg+xml' };
 
@@ -30,7 +30,9 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
       res.writeHead(200,{'Content-Type':MIME[path.extname(p).toLowerCase()]||'application/octet-stream'});
       res.end(buf);
     });
-  }).listen(PORT);
+  });
+  await new Promise(r => server.listen(PORT, r));
+  BASE = `http://localhost:${server.address().port}/`;
 
   const browser = await puppeteer.launch({headless:'new', args:['--no-sandbox']});
   const page = await browser.newPage();
@@ -62,7 +64,7 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
   });
 
   check('welcome picker is shown on first run', first.welcome === true);
-  check('welcome offers four finished starters', first.starters === 4, first.starters + ' starters');
+  check('welcome offers five finished starters', first.starters === 5, first.starters + ' starters');
   check('welcome offers the opt-in 30-second tour', first.tourBtn === true);
   check('tour does NOT auto-start behind the welcome', first.tour === false && first.tourShowClass === false);
   check('exactly one onboarding modal is visible', (first.welcome ? 1 : 0) + (first.tour ? 1 : 0) === 1);
@@ -80,7 +82,7 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
       defaultLevel: on ? on.getAttribute('data-on-arg') : ''
     };
   });
-  check('first step shows three plain ideas', wizard.step1 === true && wizard.ideas === 3, wizard.ideas + ' ideas');
+  check('first step shows four plain ideas', wizard.step1 === true && wizard.ideas === 4, wizard.ideas + ' ideas');
   check('difficulty step is hidden until an idea is picked', wizard.step2 === false);
   check('difficulty offers three levels and defaults to normal',
     wizard.levels === 3 && wizard.defaultLevel === 'normal' && wizard.buildBtn === true,

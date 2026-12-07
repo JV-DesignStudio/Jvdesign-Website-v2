@@ -91,13 +91,33 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X8kxIAfigBvaWdSQu+c4h+/RQv/DWbNKKZW0DWaRlSU=' 'sha256-Jtt1zp6cs5WoV0M16DnbXbI03/mYgTb83u5JL2ILC8I=' 'sha256-yneef33ZoumWMBK4I1y6wqEG3/eF9b7o8hRZFSLAVC8=' 'sha256-AQcSL6qePbvzzT/y3NkO0TLNQBgdXX/9LY9Dt5ceOU8=' 'sha256-ADP6xx8GiXEaZsU0zR7XyAzjAxZrjNnBcFa7uG4sgEM=' 'sha256-EOcI9lGiwSZkt4wJIXYGg+VwU9z6tIrzPKQCb6NT+lo=' 'sha256-soMnbQ9XGU6gcYMErPjXngYwrtH/oudj+/E73anSrcI=' 'sha256-uY3LHPwVc6/KQ6Dp4ykjLzqKPULHBzlgtwzl7gSiamk=' 'sha256-7Lprzbs4UjCQ5VDQ/9u+xiM2Xx0tjcSptyeNKH66wIQ=' 'sha256-UsQvLfchh16tiwjjiG2WOA2JQ2SLPYWWvgTy5+ERCvQ=' 'sha256-rsxavFBC3+9OZ1C4OSepdEXyuyoQsaOARYK46IZSXQU=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X8kxIAfigBvaWdSQu+c4h+/RQv/DWbNKKZW0DWaRlSU=' 'sha256-Jtt1zp6cs5WoV0M16DnbXbI03/mYgTb83u5JL2ILC8I=' 'sha256-SMsxl+Sy9ImEOaW5xQdzi26FJFa5RM43AQ4kAX1i69k=' 'sha256-AQcSL6qePbvzzT/y3NkO0TLNQBgdXX/9LY9Dt5ceOU8=' 'sha256-ADP6xx8GiXEaZsU0zR7XyAzjAxZrjNnBcFa7uG4sgEM=' 'sha256-Vk/7cNvWehqLs0gcWInjQCiwaTmsuGZIlNjWHg8FnzY=' 'sha256-soMnbQ9XGU6gcYMErPjXngYwrtH/oudj+/E73anSrcI=' 'sha256-uY3LHPwVc6/KQ6Dp4ykjLzqKPULHBzlgtwzl7gSiamk=' 'sha256-7Lprzbs4UjCQ5VDQ/9u+xiM2Xx0tjcSptyeNKH66wIQ=' 'sha256-UsQvLfchh16tiwjjiG2WOA2JQ2SLPYWWvgTy5+ERCvQ=' 'sha256-rsxavFBC3+9OZ1C4OSepdEXyuyoQsaOARYK46IZSXQU=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
 <script defer src="/assets/js/tool-kit.js"></script>
 <!-- /BUILD:head-icons -->
 <script>
+/* A3280: some managed school devices block Web Storage. Install a no-op shim so
+   the studio still runs (nothing is saved) instead of throwing on every read.
+   Run before any other script touches localStorage. */
+(function () {
+  try { window.localStorage.getItem('__jv_storage_probe__'); return; } catch (e) {}
+  try {
+    var _mem = {};
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(_mem, k) ? _mem[k] : null; },
+        setItem: function (k, v) { _mem[k] = String(v); },
+        removeItem: function (k) { delete _mem[k]; },
+        clear: function () { _mem = {}; },
+        key: function (i) { return Object.keys(_mem)[i] || null; },
+        get length() { return Object.keys(_mem).length; }
+      }
+    });
+  } catch (e2) {}
+})();
 /* A2705: inline fallbacks for the maker chrome images. The real file loads first;
    if it fails, swap in a tiny SVG data URI. This capture-phase listener runs
    before the shared ui-delegate poller and stops the error reaching inline
@@ -5639,10 +5659,14 @@ function _applyGenreProgressive() {
         c.classList.toggle('is-rec', rec.indexOf(c.dataset.genre) !== -1);
         c.setAttribute('aria-pressed', c.classList.contains('on') ? 'true' : 'false');
     });
-    const showAll = localStorage.getItem('jv_arcade_show_all_genres') === '1';
+    // Storage can be blocked on managed school devices; treat that as "off".
+    let showAll = false;
+    try { showAll = localStorage.getItem('jv_arcade_show_all_genres') === '1'; } catch (e) {}
     grid.classList.toggle('genre-grid--compact', !showAll);
     _syncShowAllGenresBtn(showAll);
-    _applyBuildMore(localStorage.getItem('jv_arcade_more') === '1');
+    let _moreOn = false;
+    try { _moreOn = localStorage.getItem('jv_arcade_more') === '1'; } catch (e) {}
+    _applyBuildMore(_moreOn);
 }
 function _syncShowAllGenresBtn(showAll) {
     const btn = document.getElementById('showAllGenresBtn');
@@ -7967,19 +7991,21 @@ function _toggleBlueprintFavorite(btn, bpId) {
         card.removeAttribute('data-favorite');
         btn.textContent = '☆';
         btn.title = 'Add to favorites';
-        localStorage.removeItem(`jv_bp_fav_${bpId}`);
+        try { localStorage.removeItem(`jv_bp_fav_${bpId}`); } catch (e) {}
     } else {
         card.setAttribute('data-favorite', '');
         btn.textContent = '★';
         btn.title = 'Remove from favorites';
-        localStorage.setItem(`jv_bp_fav_${bpId}`, '1');
+        try { localStorage.setItem(`jv_bp_fav_${bpId}`, '1'); } catch (e) {}
     }
 }
 
 function _loadBlueprintFavorites() {
     document.querySelectorAll('.bp-card[data-bp-id]').forEach(card => {
         const bpId = card.getAttribute('data-bp-id');
-        if (localStorage.getItem(`jv_bp_fav_${bpId}`)) {
+        let _fav = false;
+        try { _fav = !!localStorage.getItem(`jv_bp_fav_${bpId}`); } catch (e) {}
+        if (_fav) {
             card.setAttribute('data-favorite', '');
             const btn = card.querySelector('.bp-fav-btn');
             if (btn) {
@@ -8124,7 +8150,9 @@ function _fgBuild() {
 function _showWelcomeOverlay() {
     // First visit only. The overlay is the guided first-game flow, so a newcomer
     // lands on two plain choices instead of a blank maker (A1546, A2949).
-    if (localStorage.getItem('jv_arcade_visited')) return;
+    let _visited = false;
+    try { _visited = !!localStorage.getItem('jv_arcade_visited'); } catch (e) {}
+    if (_visited) return;
 
     const overlay = document.getElementById('welcome-overlay');
     if (overlay) {
@@ -17505,7 +17533,7 @@ function importGddFromBuilder() {
 }
 function importLevelFromDesigner() {
     try {
-        const raw=localStorage.getItem('jvds_level_autosave'); if(!raw) throw 0;
+        const raw=localStorage.getItem('jvds_level_handoff') || localStorage.getItem('jvds_level_autosave'); if(!raw) throw 0;
         _applyLevelData(JSON.parse(raw));
     } catch(e) {
         try {
@@ -21190,7 +21218,12 @@ window.__playerReady=(async function(){await load(await inflate(P));await load(a
             try {
                 const _r = await fetch(new URL(_raw, location.href).href);
                 if (!_r.ok) continue;
-                _cssParts.push('/* ' + _raw + ' */\n' + await _r.text());
+                let _css = await _r.text();
+                // A3280: absolute /assets/fonts URLs 404 on file://. Drop the
+                // @font-face blocks so the downloaded player uses system fonts
+                // instead of firing a hundred failing font requests.
+                if (/@font-face/i.test(_css)) _css = _css.replace(/@font-face\s*\{[^}]*\}/gi, '');
+                _cssParts.push('/* ' + _raw + ' */\n' + _css);
                 _l.remove();
             } catch (e) { /* keep the link as a last resort */ }
         }
@@ -21202,9 +21235,58 @@ window.__playerReady=(async function(){await load(await inflate(P));await load(a
     } catch (e) { console.warn('export: inline CSS', e); }
     // Drop every remaining local script tag: those files are not shipped beside it.
     root.querySelectorAll('script[src]').forEach(sc => { if (_isLocalFile(sc.getAttribute('src'))) sc.remove(); });
+    // A3280: the live maker imports src/arcade-maker/*.js as ES modules. A file
+    // downloaded and opened from disk cannot fetch those, so fold the module
+    // bodies into the app module and drop its import statements. Each module is
+    // self-contained (no imports); the only top-level clash is Chiptune's
+    // PRESETS, which is renamed while keeping the public Chiptune.PRESETS.
+    try {
+        const _modFiles = ['liveConfig','GameAudio','genres','achievements','bus','SaveState','LevelData','UIController','Engine','WorkerSandbox','AssetPipeline','SingleFileExporter','CanvasRecorder','Chiptune'];
+        const _appModule = Array.from(root.querySelectorAll('script[type="module"]'))
+            .find(s => /(?:^|\n)\s*import\b[^\n]*arcade-maker\//.test(s.textContent || ''));
+        if (_appModule) {
+            const _modParts = [];
+            for (const _mf of _modFiles) {
+                try {
+                    const _mr = await fetch(new URL('../src/arcade-maker/' + _mf + '.js', location.href).href);
+                    if (!_mr.ok) continue;
+                    let _ms = await _mr.text();
+                    if (_mf === 'Chiptune') {
+                        _ms = _ms.replace(/\bPRESETS\b/g, '__CHIPTUNE_PRESETS')
+                                 .replace(/const\s+Chiptune\s*=\s*\{\s*__CHIPTUNE_PRESETS\s*,/, 'const Chiptune = { PRESETS: __CHIPTUNE_PRESETS,');
+                    }
+                    _ms = _ms
+                        .replace(/^\s*export\s+default\b[^\n]*;?\s*$/gm, '')
+                        .replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, '')
+                        .replace(/^export\s+/gm, '')
+                        .replace(/<\/script/gi, '<\\/script');
+                    _modParts.push('/* arcade-maker/' + _mf + '.js (inlined for offline) */\n' + _ms);
+                } catch (e) { console.warn('export: inline module ' + _mf, e); }
+            }
+            if (_modParts.length === _modFiles.length) {
+                let _appBody = (_appModule.textContent || '').replace(/^\s*import\b[^\n]*;\s*$/gm, '');
+                _appModule.textContent = _modParts.join('\n') + '\n' + _appBody;
+            } else {
+                console.warn('export: module inline incomplete', _modParts.length + '/' + _modFiles.length);
+            }
+        }
+    } catch (e) { console.warn('export: module inline', e); }
+    // A3280: inline the watermark logo so it is not a broken /logo.png on disk.
+    try {
+        const _logoImg = root.querySelector('.logo-link img');
+        if (_logoImg) {
+            const _lr = await fetch(new URL('../logo.png', location.href).href);
+            if (_lr.ok) {
+                const _lb = new Uint8Array(await _lr.arrayBuffer());
+                let _ls = ''; for (let i = 0; i < _lb.length; i += 0x8000) _ls += String.fromCharCode.apply(null, _lb.subarray(i, i + 0x8000));
+                _logoImg.setAttribute('src', 'data:image/png;base64,' + btoa(_ls));
+                _logoImg.removeAttribute('srcset');
+            }
+        }
+    } catch (e) { console.warn('export: inline logo', e); }
     // Strip the site chrome other scripts inject into the live DOM (cookie bar,
     // share/feedback widgets, Ember guide, mascot companion, keepsake strip).
-    root.querySelectorAll('#cookie-banner,#jvds-action-dock,#jvds-share-btn,#jvds-feedback-widget,#emberGuideOverlay,[data-ember-floating],.mascot-companion,#jvds-keepsake-strip,#jvfb-style,#jvds-keepsake-style,#welcome-overlay,#tutOverlay')
+    root.querySelectorAll('#cookie-banner,#jvds-action-dock,#jvds-share-btn,#jvds-feedback-widget,#emberGuideOverlay,#emberGuidePanel,.ember-guide-overlay,.ember-guide-panel,[data-ember-floating],.mascot-companion,#jvds-keepsake-strip,#jvfb-style,#jvds-keepsake-style,#welcome-overlay,#tutOverlay')
         .forEach(n => n.remove());
     // The CSS is already inlined, so drop the noscript stylesheet fallback.
     root.querySelectorAll('noscript').forEach(n => n.remove());
@@ -21244,6 +21326,9 @@ window.__playerReady=(async function(){await load(await inflate(P));await load(a
         // keep fonts preconnect for exported title, but drop manifest
         if(el.getAttribute('href')?.includes('manifest')) el.remove();
     });
+    // A3280: a preloaded /assets/fonts file is a CORS error on file://, and the
+    // export ships system fonts now, so drop the font preloads too.
+    root.querySelectorAll('link[rel="preload"][as="font"]').forEach(el=>el.remove());
     // Patch <title> and OG tags to reflect the game's actual name
     const _exportTitle = _engineData.title || 'My Arcade Game';
     const _titleEl = root.querySelector('title');
@@ -21556,13 +21641,15 @@ function setupTouchControls() {
 
         // Mobile hint: show on first visit (if mobile)
         const hintToast = document.getElementById('mobile-hint-toast');
-        if (hintToast && !localStorage.getItem('jv_arcade_mobile_hint_seen')) {
+        let _hintSeen = false;
+        try { _hintSeen = !!localStorage.getItem('jv_arcade_mobile_hint_seen'); } catch (e) {}
+        if (hintToast && !_hintSeen) {
             const isMobile = window.innerWidth < 768 || navigator.maxTouchPoints > 0;
             if (isMobile) {
                 setTimeout(() => {
                     hintToast.classList.add('show');
                     fab.setAttribute('data-first-visit', '');
-                    localStorage.setItem('jv_arcade_mobile_hint_seen', '1');
+                    try { localStorage.setItem('jv_arcade_mobile_hint_seen', '1'); } catch (e) {}
                 }, 600);
             }
         }
@@ -21794,7 +21881,19 @@ window.addEventListener('focus', () => {
             showToast('✅ ' + label);
         };
         _auto('jvds_sprite_bg', raw => _applyBgDataUrl(raw, 'Workshop background'), 'Background imported');
-        _auto('jvds_level_autosave', raw => _applyLevelData(JSON.parse(raw)), 'Level imported → pick Platformer & ▶ Run');
+        // The durable handoff wins over the designer's autosave, which rewrites
+        // its own key with a resume-only schema (no entities) about 2s after a
+        // send. Preferring the handoff keeps coins/enemies/spawn/goal (A3280).
+        const _lvlHandoff = localStorage.getItem('jvds_level_handoff');
+        const _lvlRaw = _lvlHandoff || localStorage.getItem('jvds_level_autosave');
+        const _lvlKey = _lvlHandoff ? 'jvds_level_handoff' : 'jvds_level_autosave';
+        if (_lvlRaw && _focusImportSeen[_lvlKey] !== _lvlRaw) {
+            try {
+                _applyLevelData(JSON.parse(_lvlRaw));
+                _focusImportSeen[_lvlKey] = _lvlRaw;
+                showToast('✅ Level imported → pick Platformer & ▶ Run');
+            } catch (e) {}
+        }
         _auto('jvds_palette_last', raw => applyPalette(JSON.parse(raw)), 'Palette applied');
         _auto('jvds_music_last', raw => {
             const d = JSON.parse(raw);
@@ -22446,10 +22545,12 @@ function _tdResetTowers() {
 }
 
 function _applyStoredTheme() {
-    if (localStorage.getItem('jv_theme') === 'light') {
+    let theme = null;
+    try { theme = localStorage.getItem('jv_theme'); } catch (e) {}
+    if (theme === 'light') {
         document.body.classList.add('theme-light');
         const btn = document.getElementById('themeToggle');
-        if (btn) btn.textContent = '☀️';
+        if (btn) btn.textContent = '🌙';
     }
 }
 
@@ -26704,9 +26805,13 @@ window.addEventListener('DOMContentLoaded', ()=>{
             _applyBgDataUrl(e.newValue, 'Workshop background');
             showWorkshopBadge('✓ Background imported! Hit ▶ Run to see it');
             showToast('Background image received from Workshop ✓');
-        } else if (e.key === 'jvds_level_autosave' && e.newValue) {
+        } else if ((e.key === 'jvds_level_handoff' || e.key === 'jvds_level_autosave') && e.newValue) {
+            // Prefer the explicit handoff and ignore the designer autosave while
+            // one exists, so its resume-only rewrite cannot clear the entities.
+            const handoff = localStorage.getItem('jvds_level_handoff');
+            if (e.key === 'jvds_level_autosave' && handoff) return;
             try {
-                _applyLevelData(JSON.parse(e.newValue));
+                _applyLevelData(JSON.parse(handoff || e.newValue));
                 showWorkshopBadge('✓ Level imported! Select Platformer and ▶ Run');
                 showToast('Level received from Workshop ✓');
             } catch(er) {}

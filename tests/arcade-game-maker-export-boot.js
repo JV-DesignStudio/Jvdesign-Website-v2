@@ -9,12 +9,13 @@
  */
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = process.env.AGM_BOOT_PORT || 8984;
-const BASE = `http://localhost:${PORT}/`;
+const PORT = process.env.AGM_BOOT_PORT ? Number(process.env.AGM_BOOT_PORT) : 0;
+let BASE = '';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.woff2':'font/woff2', '.min.js':'text/javascript' };
 
@@ -37,7 +38,9 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
       res.writeHead(200,{'Content-Type':MIME[path.extname(p).toLowerCase()]||'application/octet-stream'});
       res.end(buf);
     });
-  }).listen(PORT);
+  });
+  await new Promise(r => server.listen(PORT, r));
+  BASE = `http://localhost:${server.address().port}/`;
 
   const browser = await puppeteer.launch({headless:'new', args:['--no-sandbox']});
 
@@ -179,6 +182,44 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
   check('no CSP console errors in the exported game', cspErrors.length === 0, cspErrors.slice(0,2).join(' | '));
   check('no uncaught JS errors in the exported game', jsErrors.length === 0, jsErrors.slice(0,2).join(' | '));
   check('no remote request attempted (fully offline)', remote.length === 0, remote.slice(0,3).join(' | '));
+
+  // 3. The real keepsake: open the packed file from disk over file:// with no
+  // server (a learner double-clicks the download). The HTTP boot above hides
+  // broken relative asset/module paths, so this is the promise that matters.
+  const filePage = await browser.newPage();
+  const fileErrs = [];
+  filePage.on('pageerror', e => fileErrs.push(e.message));
+  filePage.on('console', m => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    if (/Failed to load resource|ERR_FILE|net::/i.test(t)) return;
+    fileErrs.push(t);
+  });
+  await filePage.setRequestInterception(true);
+  filePage.on('request', req => {
+    const u = req.url();
+    if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) req.continue(); else req.abort();
+  });
+  const tmpFile = path.join(os.tmpdir(), 'opencode', 'agm-export-boot-' + process.pid + '.html');
+  fs.mkdirSync(path.dirname(tmpFile), { recursive: true });
+  fs.writeFileSync(tmpFile, exportHtml, 'utf8');
+  await filePage.setViewport({width:1280,height:900});
+  await filePage.goto('file:///' + tmpFile.replace(/\\/g, '/'), {waitUntil:'domcontentloaded'});
+  await new Promise(r=>setTimeout(r,900));
+  await filePage.evaluate(()=>{ const el=document.getElementById('introOverlay'); if(el && el.classList.contains('show')){ if(typeof closeIntro==='function') closeIntro(); else el.classList.remove('show'); } });
+  await new Promise(r=>setTimeout(r,2500));
+  const f = await filePage.evaluate(()=>{
+    const gm = window._phaserGame;
+    const scenes = (gm && gm.scene && gm.scene.scenes) ? gm.scene.scenes : [];
+    const tex = (k)=>{ try { return !!(gm && gm.textures.exists(k)); } catch(e){ return false; } };
+    return { canvas: !!document.querySelector('#game-container canvas'), scenes: scenes.length,
+      active: !!(gm && gm.scene && gm.scene.getScenes(true).length), player: tex('player') };
+  });
+  check('file:// export boots a canvas (double-click)', f.canvas === true, JSON.stringify(f));
+  check('file:// export creates a live scene', f.active === true && f.scenes > 0, 'scenes=' + f.scenes);
+  check('file:// export has the player texture', f.player === true);
+  check('file:// export has no console/page errors', fileErrs.length === 0, fileErrs.slice(0,2).join(' | '));
+  try { fs.unlinkSync(tmpFile); } catch(e) {}
 
   await browser.close();
   server.close();

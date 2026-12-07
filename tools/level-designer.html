@@ -35,7 +35,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-EkIY+dbi5LwuF8cVqvWP0P3PTv0TOn4vnoJdy4fLVWg=' 'sha256-Lp70GBMXEyi5q+AIvcgRppNcQrN8Ydu5iSi0WXEstCU=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-EkIY+dbi5LwuF8cVqvWP0P3PTv0TOn4vnoJdy4fLVWg=' 'sha256-131OJ7Y0MZmDQ24XsQHREFh6C9TdEiizz3TCXS3Iogg=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -285,7 +285,8 @@
       <button class="sel-btn sel-del"   data-on="selDelete" data-on-plain>Del</button>
     </div>
     <div id="canvas-wrap">
-      <canvas id="level-canvas" style="touch-action:none;"></canvas>
+      <canvas id="level-canvas" style="touch-action:none;" aria-label="Level grid canvas" aria-describedby="canvasHelp"></canvas>
+      <span id="canvasHelp" class="sr-only">Use the Keyboard button to place tiles with the arrow keys and Enter, or tap and drag on the grid.</span>
       <canvas id="cursor-canvas" style="position:absolute;top:0;left:0;pointer-events:none;image-rendering:pixelated;"></canvas>
       <canvas id="ghost-canvas"  style="position:absolute;top:0;left:0;pointer-events:none;z-index:11;image-rendering:pixelated;"></canvas>
       <canvas id="path-canvas"   style="position:absolute;top:0;left:0;pointer-events:none;z-index:12;image-rendering:pixelated;"></canvas>
@@ -997,10 +998,14 @@ function handlePathClick(x,y){
 }
 function cancelPath(){pendingPath=[];renderPaths();showToast('Path cancelled');}
 
-let _miniAt=0;
+let _miniAt=0,_miniTimer=null;
 function renderMinimap(){
   const now=(typeof performance!=='undefined'?performance.now():Date.now());
-  if(now-_miniAt<150)return;
+  const wait=150-(now-_miniAt);
+  if(wait>0){
+    if(!_miniTimer)_miniTimer=setTimeout(()=>{_miniTimer=null;renderMinimap();},wait);
+    return;
+  }
   _miniAt=now;
   const mc=document.getElementById('minimap-canvas');if(!mc)return;
   const mw=96,scale=mw/gridW,mh=Math.max(4,Math.round(gridH*scale));
@@ -1085,6 +1090,8 @@ function kbPlace(erase){
   if(!kbCursor) return;
   pushUndo(erase?'Keyboard erase':'Keyboard place');
   setCell(kbCursor.x,kbCursor.y,erase?0:currentTile);
+  const ann=document.getElementById('jvds-announce');
+  if(ann)ann.textContent=(erase?'Erased':'Placed '+getTile(currentTile).label)+' at '+kbCursor.x+','+kbCursor.y;
   renderAll();updateStats();updateCollisionStats();
 }
 
@@ -1162,8 +1169,26 @@ function drawCollisionOverlay(){
     ctx.stroke();
   }
 }
+function clampLevelSize(w,h){
+  w=parseInt(w,10);h=parseInt(h,10);
+  if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;
+  return {w:Math.max(1,Math.min(256,w)),h:Math.max(1,Math.min(256,h))};
+}
+// A3287: imported/autosaved levels are data, so cap dimensions, layer count and
+// data length before allocating arrays. A corrupt file cannot freeze the tab.
+function normalizeLevelLayers(raw,w,h){
+  if(!Array.isArray(raw)||!raw.length)return null;
+  const n=w*h;
+  return raw.slice(0,16).map((l,i)=>{
+    const src=(l&&Array.isArray(l.data))?l.data:[];
+    const data=new Array(n);
+    for(let j=0;j<n;j++){const v=src[j];data[j]=Number.isFinite(+v)?(+v|0):0;}
+    return {name:(l&&typeof l.name==='string'&&l.name.trim())?l.name.slice(0,40):'Layer '+(i+1),visible:!(l&&l.visible===false),locked:!!(l&&l.locked),data};
+  });
+}
 function restoreCollision(arr){
-  const out=new Int8Array(gridW*gridH);
+  const n=Math.max(0,Math.min(65536,(gridW|0)*(gridH|0)));
+  const out=new Int8Array(n);
   if(Array.isArray(arr))for(let i=0;i<Math.min(arr.length,out.length);i++)out[i]=arr[i]|0;
   collisionData=out;
   updateCollisionStats();
@@ -1237,7 +1262,22 @@ function openMobileProps(){
   clear.onclick=()=>{setTilePropsAt(x,y,'','','');showToast('Properties cleared');};
   wrap.appendChild(apply);wrap.appendChild(clear);
   if(window.JVDSStudio&&JVDSStudio.drawer)JVDSStudio.drawer({title:'Tile '+x+','+y+' properties',content:wrap});
-  else alert('Tap a tile on the grid, then use the desktop Tile Properties panel.');
+  else {
+    const overlay=document.createElement('div');
+    overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10006;display:flex;align-items:center;justify-content:center;padding:16px;';
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--panel2,#1c2333);border:1px solid var(--border2,#333);border-radius:14px;padding:18px;max-width:360px;width:100%;color:var(--text,#eee);display:flex;flex-direction:column;gap:10px;';
+    const title=document.createElement('div');
+    title.textContent='Tile '+x+','+y+' properties';
+    title.style.cssText='font-weight:700;';
+    const close=document.createElement('button');
+    close.type='button';close.className='ab ab-s';close.textContent='Close';
+    close.onclick=()=>overlay.remove();
+    box.appendChild(title);box.appendChild(wrap);box.appendChild(close);
+    overlay.appendChild(box);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+    document.body.appendChild(overlay);
+  }
 }
 function applyTileProps(){
   const{x,y}=lastCursorCell;if(x<0)return;
@@ -1283,7 +1323,8 @@ function captureFull(){
     enemyPaths:JSON.parse(JSON.stringify(enemyPaths||{})),
     tileProps:JSON.parse(JSON.stringify(tileProps||{})),
     stamps:JSON.parse(JSON.stringify(stamps||[])),
-    tileset:getTilesetData(true)
+    tileset:getTilesetData(true),
+    tilesetKeep:!!tilesetImage
   };
 }
 function restoreFull(s){
@@ -1295,7 +1336,8 @@ function restoreFull(s){
   stamps=Array.isArray(s.stamps)?s.stamps.map(x=>JSON.parse(JSON.stringify(x))):[];
   if(activeStamp!=null&&!stamps[activeStamp])activeStamp=null;
   currentLayer=Math.max(0,Math.min(s.currentLayer|0,layers.length-1));
-  restoreTileset(s.tileset);
+  if(s.tileset)restoreTileset(s.tileset);
+  else if(!s.tilesetKeep)clearTileset();
   buildThemeGrid();buildSizeButtons();autoZoom();resizeCanvases();renderLayerList();renderStamps();renderAll();
   updateStats();updateCollisionStats();updateViewportMarker();
 }
@@ -1566,6 +1608,7 @@ function syncTilesetSizeSelects(){
 }
 function clearTileset(){
   tilesetImage=null;tilesetCols=0;tilesetRows=0;tilesetName='';tilesetTile=16;
+  Object.keys(TILE_MAP).map(Number).forEach(id=>{if(id>=100)delete TILE_MAP[id];});
   syncTilesetSizeSelects();
   if(document.getElementById('tilePalette'))buildTilePalette(currentCat||'all');
   try{if(canvas&&ctx)renderAll();}catch(e){}
@@ -1663,6 +1706,21 @@ function renderLayerList(){
 function escapeHtml(str){return String(str).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
 function getSlots(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');}catch(e){return[];}}
 function setSlots(s){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){showToast('Storage full');}}
+function cleanSaveSlot(s,i){
+  if(!s||typeof s!=='object')return null;
+  const dims=clampLevelSize(s.gridW,s.gridH);
+  const ls=dims?normalizeLevelLayers(s.layers,dims.w,dims.h):null;
+  if(!dims||!ls)return null;
+  return {
+    name:String(s.name||('Slot '+(i+1))).slice(0,40),
+    date:String(s.date||'').slice(0,40),
+    gridW:dims.w,gridH:dims.h,themeId:s.themeId,layers:ls,
+    collision:Array.isArray(s.collision)?s.collision.slice(0,65536):[],
+    enemyPaths:(s.enemyPaths&&typeof s.enemyPaths==='object')?s.enemyPaths:{},
+    tileProps:(s.tileProps&&typeof s.tileProps==='object')?s.tileProps:{},
+    tileset:(s.tileset&&typeof s.tileset==='object'&&typeof s.tileset.src==='string')?s.tileset:null
+  };
+}
 function renderSaveSlots(){
   const box=document.getElementById('saveSlots');if(!box)return;const slots=getSlots();box.innerHTML='';
   for(let i=0;i<NUM_SLOTS;i++){
@@ -1685,10 +1743,13 @@ function saveToSlot(i){
 }
 function loadFromSlot(i){
   const s=getSlots()[i];if(!s){showToast('Empty slot');return;}
+  const dims=clampLevelSize(s.gridW,s.gridH);
+  const ls=dims?normalizeLevelLayers(s.layers,dims.w,dims.h):null;
+  if(!dims||!ls){showToast('That save slot is not valid');return;}
   openModal('Load "'+s.name+'"?','Unsaved work will be lost.',()=>{
     pushUndo('Load save slot', true);
-    gridW=s.gridW;gridH=s.gridH;
-    layers=s.layers.map(l=>({name:l.name,visible:l.visible!==false,locked:l.locked||false,data:Array.from(l.data)}));
+    gridW=dims.w;gridH=dims.h;
+    layers=ls;
     restoreCollision(s.collision);
     setLevelName(s.name||'My Level');enemyPaths=s.enemyPaths||{};tileProps=s.tileProps||{};
     restoreTileset(s.tileset);
@@ -1759,8 +1820,10 @@ function importBackup(input){
     try{
       const d=JSON.parse(reader.result);
       if(!d||!Array.isArray(d.slots))throw new Error('Not a World Builder backup');
+      const slots=d.slots.slice(0,NUM_SLOTS).map(cleanSaveSlot).filter(Boolean);
+      if(!slots.length&&!d.autosave)throw new Error('No valid save slots in that backup');
       openModal('Restore backup?','This replaces your current save slots'+(d.autosave?' and autosave':'')+'.',()=>{
-        setSlots(d.slots.slice(0,NUM_SLOTS));
+        setSlots(slots);
         if(d.autosave){try{localStorage.setItem('jvds_level_autosave',JSON.stringify(d.autosave));}catch(e){}}
         renderSaveSlots();
         showToast('Backup restored.');
@@ -1867,8 +1930,11 @@ function applyTemplate(id){
 
 /* Autosave was being written every 2 minutes but never read back. */
 function applyAutosave(d){
-  gridW=d.gridW; gridH=d.gridH;
-  layers=d.layers.map(l=>({name:l.name,visible:l.visible!==false,locked:!!l.locked,data:Array.from(l.data)}));
+  const dims=clampLevelSize(d&&d.gridW,d&&d.gridH);
+  const ls=dims?normalizeLevelLayers(d&&d.layers,dims.w,dims.h):null;
+  if(!dims||!ls){showToast('That autosave could not be loaded');return false;}
+  gridW=dims.w; gridH=dims.h;
+  layers=ls;
   currentLayer=Math.min(1,layers.length-1);
   restoreCollision(d.collision);
   enemyPaths=d.enemyPaths||{}; tileProps=d.tileProps||{};
@@ -1879,6 +1945,7 @@ function applyAutosave(d){
   buildThemeGrid(); buildSizeButtons();
   autoZoom(); resizeCanvases(); renderLayerList(); renderAll();
   updateStats(); updateUndoRedoBtns(); renderUndoHistory(); updateCollisionStats(); updateViewportMarker();
+  return true;
 }
 
 function offerRestore(){
@@ -1892,7 +1959,7 @@ function offerRestore(){
   if(!usable){ if(!hasLdSeen()) openStart(); return; }
   const when = d.ts ? new Date(d.ts).toLocaleString() : 'your last visit';
   openModal('Restore your level?', 'Found an autosaved level ("'+(d.name||'My Level')+'") from '+when+'.', ()=>{
-    try{ applyAutosave(d); showToast('Level restored \u2713'); }
+    try{ if(applyAutosave(d)) showToast('Level restored \u2713'); }
     catch(e){ showToast('Restore failed'); }
   });
   markLdSeen();
@@ -1962,7 +2029,13 @@ function sendToGameMaker(){
       entities: entities,
       enemyPaths: {}, tileProps: {}, ts: Date.now()
     };
-    localStorage.setItem('jvds_level_autosave', JSON.stringify(levelData));
+    const handoffJson = JSON.stringify(levelData);
+    // Keep the durable handoff under its own key: the designer autosave below
+    // rewrites jvds_level_autosave about 2s later with its resume schema (no
+    // entities), which used to wipe coins/enemies/spawn/goal before the learner
+    // switched tabs. The Game Maker reads the handoff key first (A3280).
+    localStorage.setItem('jvds_level_handoff', handoffJson);
+    localStorage.setItem('jvds_level_autosave', handoffJson);
     try {
       if (window.JVDSAssetBus) window.JVDSAssetBus.publishLevel({ name: levelData.name || 'Level Designer level', tool: 'level-designer', data: levelData });
     } catch (busErr) {}
@@ -2106,7 +2179,7 @@ function exportGodot(){
 function buildGDScript(atlas,base){
   atlas=atlas||buildTileAtlas();
   const tileCount=atlas.ids.length;
-  let gd='# Auto-generated by JVDesignStudio World Builder\n';
+  let gd='# Auto-generated by JVDesignStudio World Builder\n# The runtime TileMapLayer builder needs Godot 4.3+.\n';
   gd+='# '+String(getLevelName()).replace(/[\r\n]+/g,' ')+' - '+gridW+'x'+gridH+' tiles, '+TILE_SIZE+'px each\n';
   gd+='# Keep '+base+'-tiles.png next to this script (res://).\n';
   gd+='# Each atlas column is one tile. Collision: 0 walk, 1 solid, 2 hazard.\n\n';
@@ -2179,8 +2252,18 @@ function buildGDScript(atlas,base){
   return gd;
 }
 function _godotNodeName(v){return String(v||'Layer').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'')||'Layer';}
-function buildGodotScene(base,atlas){
+function buildGodotScene(base,atlas,maxNodes){
   atlas=atlas||buildTileAtlas();
+  const limit=maxNodes||3000;
+  let spriteCount=0;
+  layers.forEach(l=>l.data.forEach(v=>{if(atlas.gid.get(v))spriteCount++;}));
+  let collisionCount=0;
+  for(let y=0;y<gridH;y++)for(let x=0;x<gridW;x++)if(effectiveCollisionAt(x,y))collisionCount++;
+  // Very large levels become a huge scene of sprite nodes. Fall back to the
+  // script-backed scene, which builds a TileMapLayer at runtime instead.
+  if(spriteCount+collisionCount+layers.length>limit){
+    return '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://'+base+'.gd" id="1_script"]\n\n[node name="Level" type="Node2D"]\nscript = ExtResource("1_script")\n';
+  }
   const subs=[],atlasId=new Map(),used=new Set();
   layers.forEach(l=>l.data.forEach(v=>{const g=atlas.gid.get(v)||0;if(g)used.add(g);}));
   let sid=1;
@@ -2231,7 +2314,7 @@ function exportGDScript(){
     const gd=buildGDScript(atlas,base);
     const scene=buildGodotScene(base,atlas);
     const png=dataUrlBytes(atlas.canvas.toDataURL('image/png'));
-    const readme='World Builder Godot export\n\nOption A: open '+base+'.tscn directly in Godot. Each layer is a Node2D with Sprite2D tiles, plus StaticBody2D solid and Area2D hazard collision.\nOption B: attach '+base+'.gd to a Node2D to build a TileMapLayer at runtime.\nKeep '+base+'-tiles.png beside the scene and script (res://).\n';
+    const readme='World Builder Godot export\n\nOption A: open '+base+'.tscn directly in Godot 4.x. Small levels are a static scene of Sprite2D tiles; very large levels use the '+base+'.gd script instead.\nOption B: attach '+base+'.gd to a Node2D to build a TileMapLayer at runtime (needs Godot 4.3+).\nKeep '+base+'-tiles.png beside the scene and script (res://).\n';
     downloadZip(base+'-godot.zip',[
       {name:base+'.gd',data:new TextEncoder().encode(gd)},
       {name:base+'.tscn',data:new TextEncoder().encode(scene)},
@@ -2244,9 +2327,15 @@ function exportGDScript(){
 
 // ---- A2070: Tiled .tmj, CSV matrices and JS arrays --------------------------
 function slugName(v){return String(v||'level').trim().replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'level';}
+function usedCustomTileIds(){
+  const used=new Set();
+  layers.forEach(l=>l.data.forEach(v=>{if(v>=100)used.add(v);}));
+  return used;
+}
 function tiledTileIds(){
   const ids=TILES.filter(t=>t.id>0).map(t=>t.id);
-  Object.keys(TILE_MAP).map(Number).sort((a,b)=>a-b).forEach(id=>{if(id>=100&&ids.indexOf(id)===-1)ids.push(id);});
+  const used=usedCustomTileIds();
+  Object.keys(TILE_MAP).map(Number).filter(id=>id>=100&&used.has(id)).sort((a,b)=>a-b).forEach(id=>{if(ids.indexOf(id)===-1)ids.push(id);});
   return ids;
 }
 function buildTileAtlas(){
@@ -2442,7 +2531,25 @@ function exportJSArrays(){
 
 function importJSON(input){
   const file=input.files[0];if(!file)return;const reader=new FileReader();
-  reader.onload=e=>{try{const d=JSON.parse(e.target.result);if(!d.meta||!d.layers)throw new Error('Invalid level file');pushUndo('Import JSON', true);gridW=d.meta.width;gridH=d.meta.height;layers=d.layers.map(l=>({name:l.name,visible:l.visible!==false,locked:l.locked||false,data:Array.from(l.data)}));setLevelName(d.meta.name||'Imported Level');enemyPaths=d.enemyPaths||{};tileProps=d.tileProps||{};restoreCollision(d.collision);restoreTileset(d.tileset||null);currentTheme=BG_THEMES.find(t=>t.id===d.meta.theme)||BG_THEMES[0];buildThemeGrid();currentLayer=0;updateUndoRedoBtns();renderUndoHistory();autoZoom();resizeCanvases();renderLayerList();renderAll();updateStats();updateCollisionStats();updateViewportMarker();showToast('Level imported: '+d.meta.name);}catch(err){showToast('Import failed: '+err.message);}};
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d||!d.meta||!Array.isArray(d.layers))throw new Error('Invalid level file');
+      const dims=clampLevelSize(d.meta.width,d.meta.height);
+      const ls=dims?normalizeLevelLayers(d.layers,dims.w,dims.h):null;
+      if(!dims||!ls)throw new Error('Level size is out of range (1-256)');
+      pushUndo('Import JSON', true);
+      gridW=dims.w;gridH=dims.h;layers=ls;
+      setLevelName(d.meta.name||'Imported Level');
+      enemyPaths=d.enemyPaths||{};tileProps=d.tileProps||{};
+      restoreCollision(d.collision);
+      restoreTileset(d.tileset||null);
+      currentTheme=BG_THEMES.find(t=>t.id===d.meta.theme)||BG_THEMES[0];
+      buildThemeGrid();currentLayer=0;updateUndoRedoBtns();renderUndoHistory();
+      autoZoom();resizeCanvases();renderLayerList();renderAll();updateStats();updateCollisionStats();updateViewportMarker();
+      showToast('Level imported: '+d.meta.name);
+    }catch(err){showToast('Import failed: '+err.message);}
+  };
   reader.readAsText(file);input.value='';
 }
 
@@ -2452,7 +2559,7 @@ function importTMXText(text,fileName){
   if(!map||map.tagName.toLowerCase()!=='map') throw new Error('Not a Tiled map');
   const w=parseInt(map.getAttribute('width'),10), h=parseInt(map.getAttribute('height'),10);
   if(!(w>0&&h>0)||w>256||h>256) throw new Error('Map size is out of range');
-  const tileLayers=Array.from(map.querySelectorAll('layer')).filter(l=>l.querySelector('data'));
+  const tileLayers=Array.from(map.querySelectorAll('layer')).filter(l=>l.querySelector('data')).slice(0,16);
   if(!tileLayers.length) throw new Error('No tile layer');
   // Tiled gids start at the first tileset's firstgid. Convert each gid back to a
   // local tile id and keep the ones that match the built-in palette.
@@ -2602,11 +2709,12 @@ function checkShareParam(){
   try{
     const b64=p.replace(/ /g,'+');
     const json=decodeURIComponent(atob(b64).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-    const d=JSON.parse(json);if(!d.meta||!Array.isArray(d.layers))return false;
-    const w=parseInt(d.meta.width,10),h=parseInt(d.meta.height,10);
-    if(!(w>0&&h>0)||w>256||h>256)return false;
-    gridW=w;gridH=h;
-    layers=d.layers.map(l=>({name:l.name,visible:l.visible!==false,locked:l.locked||false,data:Array.from(l.data||[])}));
+    const d=JSON.parse(json);if(!d||!d.meta||!Array.isArray(d.layers))return false;
+    const dims=clampLevelSize(d.meta.width,d.meta.height);
+    const ls=dims?normalizeLevelLayers(d.layers,dims.w,dims.h):null;
+    if(!dims||!ls)return false;
+    gridW=dims.w;gridH=dims.h;
+    layers=ls;
     currentLayer=Math.max(0,Math.min(1,layers.length-1));
     setLevelName(d.meta.name||'Shared Level');
     enemyPaths=d.enemyPaths||{};tileProps=d.tileProps||{};
@@ -2808,7 +2916,7 @@ function runAICritic(){
   if(spawns.length&&flags.length){
     const reach=checkGoalReach(spawns[0],flags[0]);
     if(reach===false)issues.push('The goal does not look reachable from the spawn by normal jumps. Add a platform or move the flag closer.');
-    else if(reach===true)good.push('The goal is reachable from the spawn by normal jumps.');
+    else if(reach===true)good.push('The goal looks reachable from the spawn in the jump test.');
   }
   if(checkpoints.length===0&&gridW>=40&&total>30)tips.push('This level is '+gridW+' tiles wide with no checkpoint. Consider one mid-level.');
   if((typeCount.decor||0)===0&&total>30)tips.push('No decor tiles used. A few 🌿 Bushes, 🌳 Trees or 💡 Lights add personality cheaply.');

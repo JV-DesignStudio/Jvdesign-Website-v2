@@ -16,7 +16,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = process.env.AGM_TM_PORT || 8991;
+const PORT = process.env.AGM_TM_PORT ? Number(process.env.AGM_TM_PORT) : 0;
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml',
   '.woff2':'font/woff2', '.map':'application/json', '.xml':'application/xml', '.txt':'text/plain' };
@@ -33,14 +33,16 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
       res.writeHead(200, {'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream'});
       res.end(buf);
     });
-  }).listen(PORT);
+  });
+  await new Promise(r => server.listen(PORT, r));
+  const BASE = `http://localhost:${server.address().port}/`;
 
   const browser = await puppeteer.launch({headless:'new', args:['--no-sandbox']});
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.setViewport({width:1280, height:900});
-  await page.goto(`http://localhost:${PORT}/tools/arcade-game-maker.html`, {waitUntil:'domcontentloaded'});
+  await page.goto(BASE + 'tools/arcade-game-maker.html', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof tmSetTool === 'function', {timeout:20000});
 
   // Static guard: the canvas must not carry dead inline handlers or the broken
@@ -58,6 +60,11 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
 
   // Make the tilemap editor visible and pick a platformer, then scroll it in.
   await page.evaluate(()=>{
+    // A first visit opens the guided welcome overlay over the editor; dismiss it
+    // like a returning learner would before painting.
+    const welcome = document.getElementById('welcome-overlay');
+    if (welcome) welcome.classList.remove('show');
+    document.body.classList.remove('overlay-active');
     // The tilemap editor lives in the default Build tab (#tab-build).
     document.getElementById('tab-build').classList.add('on');
     const g = document.getElementById('genreMode'); if (g) g.value = 'PLATFORMER';
