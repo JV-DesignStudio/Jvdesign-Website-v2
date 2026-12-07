@@ -6,6 +6,39 @@
 
 const POSTS = [
     {
+        id: 666,
+        date: '29 November 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Sprite Animator works properly on a phone',
+        excerpt: 'Tap Play, zoom, draw and save on a phone without the side panel covering the buttons.',
+        image: '/assets/devlog/2026-11-29-tools-sprite-animator-html.webp',
+        content: 'Sprite Animator is much better on a phone. The side panel no longer covers the playback bar, the canvas or the restore banner, so every tap reaches the right button. You can tap Play, pinch to zoom, draw on the frame, bring back your autosave and export a frame as a picture, all without a keyboard or a mouse.'
+    },
+
+    {
+        id: 665,
+        date: '7 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Roblox workshops: play first, then open Studio',
+        excerpt: 'Roblox workshops now open with one clear choice: play the finished build in your browser, or take it into Roblox Studio.',
+        image: '/assets/devlog/2026-12-07-workshops-engine-roblox-html.webp',
+        content: 'Roblox workshops now start with one clear choice. You can play the finished build right in your browser, or take it into Roblox Studio and build it yourself. The two paths are marked at the top and the bottom of each page, with a school-laptop note and a child-safety note, so it is easier to pick the way that fits you.'
+    },
+
+    {
+        id: 664,
+        date: '7 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Unreal workshops: one clear way to start',
+        excerpt: 'Every Unreal workshop and the Unreal hub now point to the browser Studio first, with one path to follow along.',
+        image: '/assets/devlog/2026-12-07-workshops-unreal-studio-html.webp',
+        content: 'The Unreal workshops are tidier to start. Each one and the Unreal hub now make the browser Studio the clear first step, with one way to follow along and a single download if you want the full engine. The extra buttons that competed at the top of the page are gone, so you can see where to begin.'
+    },
+
+    {
         id: 657,
         date: '4 December 2026',
         tag: 'games',

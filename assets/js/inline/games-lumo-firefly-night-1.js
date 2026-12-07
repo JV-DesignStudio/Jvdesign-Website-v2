@@ -911,13 +911,15 @@
   function finishRun(outcome) {
     if (finished || !run) return;
     run = false; paused = false;
-    if (storyRun) { storyRun.setScore(score); storyRun.finish(outcome, score); return; }
+    // Record the run before the story-run branch. The branch returns early and
+    // used to skip XP, plays and the save, so Firefly runs never counted.
     try {
       sys?.addScore?.(score);
       sys?.addXP?.(Math.max(8, Math.floor(score / 40)));
       sys?.recordGamePlay?.(Math.max(1000, Math.round(performance.now() - runStartedAt)));
       sys?.saveState?.();
     } catch (e) {}
+    if (storyRun) { storyRun.setScore(score); storyRun.finish(outcome, score); return; }
     handleFinish(outcome);
   }
 

@@ -66,8 +66,21 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
   }));
   check('clicking a post opens the modal', modal.open===true);
   check('open post sets #post-<id> share link', /^#post-\d+$/.test(modal.hash||''), modal.hash);
-  check('modal shows at least one related link', modal.links >= 1, String(modal.links));
-  check('related link has a real href', !!modal.href, modal.href);
+  // Related links are optional per post (update posts often have none). Verify the
+  // modal renders them on a post that actually declares links, whichever is newest.
+  const relatedId = await page.evaluate(()=>{
+    try { const p = POSTS.find(x=>Array.isArray(x.links)&&x.links.length); return p?p.id:null; }
+    catch(e){ return null; }
+  }) || 657;
+  await page.goto(BASE+'pages/devlog.html#post-'+relatedId, {waitUntil:'domcontentloaded'});
+  await page.waitForSelector('.post-card', {timeout:10000});
+  await new Promise(r=>setTimeout(r,300));
+  const related = await page.evaluate(()=>({
+    links: document.querySelectorAll('#modalCta .modal-link').length,
+    href: (document.querySelector('#modalCta .modal-link')||{getAttribute:()=>''}).getAttribute('href')
+  }));
+  check('modal shows related links for a post that has them', related.links >= 1, String(related.links));
+  check('related link has a real href', !!related.href, related.href);
 
   await page.keyboard.press('Escape');
   await new Promise(r=>setTimeout(r,200));

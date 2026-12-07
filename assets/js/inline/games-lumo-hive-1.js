@@ -85,6 +85,7 @@
   let bestCombo = 1, perfectWaves = 0, bossesKilled = 0;
   let waveSpeed = 1, waveDiveRate = 1, waveHpBonus = 0, waveDoubleDive = false, waveLabel = '';
   let best = parseInt(localStorage.getItem('jvds_lhs_best') || '0');
+  let runStartedAt = performance.now();
 
   // ── RUN MODES, HONEY BANK, RELICS, BOONS, TURRETS ─────────────────────────
   // The Hive is a tactical formation defence: linked formations, a honey
@@ -580,6 +581,7 @@
   // ── START / END ────────────────────────────────────────────────────────────
   function startGame() {
     score = 0; wave = 1; combo = 1; comboTimer = 0;
+    runStartedAt = performance.now();
     shootCool = 0; rapidT = 0; multiT = 0;
     won = false; wavePerfect = true; goldFlash = 0; shakeUntil = 0; finalWaveT = 0;
     hitStopT = 0; focus = 0; beamT = 0; paused = false;
@@ -652,8 +654,19 @@
     }
     showMedals(buildMedals(victory));
     $('endScreen').classList.remove('hidden');
+    // Match the other arcade games: bank the run, award XP, count the play and
+    // unlock the shared achievements. Previously Hive only saved the score, so
+    // its runs never showed up as games played and never granted XP.
     sys?.addScore?.(score);
+    sys?.addXP?.(Math.max(8, Math.floor(score / 40)));
+    sys?.recordGamePlay?.(Math.max(1000, Math.round(performance.now() - runStartedAt)));
     sys?.saveState?.();
+    try {
+      sys?.unlockAchievement?.('firstPlay');
+      if (victory) sys?.unlockAchievement?.('storyComplete');
+      if (bossesKilled > 0) sys?.unlockAchievement?.('bossDown');
+      if (bestCombo >= 5) sys?.unlockAchievement?.('combo5');
+    } catch (e) {}
   }
 
   function makeRunCard() {
@@ -1352,12 +1365,14 @@
   }
 
   function winGame() {
+    if (gameState === 'victory' || gameState === 'dead') return;
     won = true;
+    gameState = 'victory'; // freeze play so a stray shot cannot turn a win into a loss
     lumo.invT = 2.2;
-    setTimeout(() => { bullets = bullets.filter(b => b.owner === 'player'); }, 0);
+    bullets = bullets.filter(b => b.owner === 'player');
     showToast('You protected the Logic Garden!');
     sfx('playSuccess');
-    setTimeout(() => { if (gameState !== 'dead') endGame(true); }, 1400);
+    setTimeout(() => { if (gameState === 'victory') endGame(true); }, 1200);
   }
 
   // ── DRAW ────────────────────────────────────────────────────────────────────

@@ -185,6 +185,7 @@
       summary.textContent = 'Edit or paste your own JSON';
       var area = document.createElement('textarea');
       area.className = 'json-edit-area';
+      area.setAttribute('aria-label', 'JSON editor');
       area.spellcheck = false;
       area.value = saved !== null ? saved : example;
       var reset = document.createElement('button');
