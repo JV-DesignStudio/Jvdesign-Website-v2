@@ -772,7 +772,12 @@ function renderPage(engine, byId, engines) {
   };
   const hubName = engine.name === 'General' ? 'Game Making' : engine.name;
   const title = engine.seoTitle || (hubName + ' Workshops: ' + (TITLE_TAIL[id] || 'Free Step-by-Step Game Tutorials') + ' | JVDesignStudio');
-  const description = engine.seoDescription || (hasApp
+  // Stardew has no browser studio: learners need the paid game and SMAPI
+  // installed, so the shared "start in the browser" summary would be untrue.
+  const DESCRIPTION = {
+    'stardew-valley': 'Free Stardew Valley modding workshops: own the paid game, install the free SMAPI loader, then follow 12 episodes to build a custom farm world. Ages 10+.',
+  };
+  const description = engine.seoDescription || DESCRIPTION[id] || (hasApp
     ? 'Every free ' + engine.name + ' workshop in one place: start in the browser with nothing to install, then build the full game with '
       + appLabel + '. ' + total + ' workshops, ' + band.toLowerCase() + '.'
     : 'Every free ' + engine.name + ' workshop in one place. Build games right in the browser, nothing to install. '
