@@ -46,5 +46,26 @@ for (const file of canvasFiles) {
   check(file, 'canvas Studio link', src.includes('https://create.roblox.com/'));
 }
 
+// The series index is linked from every episode, so it carries the pattern too.
+const seriesIndex = path.join(DIR, 'my-first-roblox-studio-game.html');
+if (fs.existsSync(seriesIndex)) {
+  const s = fs.readFileSync(seriesIndex, 'utf8');
+  check('my-first-roblox-studio-game.html', 'series index two-path', (s.match(/Two ways to follow along/g) || []).length === 1);
+  check('my-first-roblox-studio-game.html', 'series index setup card', s.includes('Building in Roblox Studio? You need two free things'));
+}
+
+// Series navigation: every "Up next" link inside the workshop set must be
+// matched by a "Previous episode" link back from the target page.
+const workshopSet = new Set(files);
+for (const file of files) {
+  const src = fs.readFileSync(path.join(DIR, file), 'utf8');
+  const m = src.match(/class="next-route-inner"[^>]*href="([^"]+)"/) || src.match(/href="([^"]+)"[^>]*class="next-route-inner"/);
+  check(file, 'bottom nav has All Roblox workshops', src.includes('All Roblox workshops'));
+  if (m && workshopSet.has(m[1])) {
+    const nextSrc = fs.readFileSync(path.join(DIR, m[1]), 'utf8');
+    check(m[1], 'Previous episode links back to ' + file, nextSrc.includes('href="' + file + '"') && nextSrc.includes('Previous episode'));
+  }
+}
+
 if (failures) { console.log('\n' + failures + ' CTA consistency failure(s)'); process.exit(1); }
-console.log('PASS roblox-cta-consistency: ' + files.length + ' workshop pages + ' + canvasFiles.length + ' canvas pages consistent');
+console.log('PASS roblox-cta-consistency: ' + files.length + ' workshop pages + ' + canvasFiles.length + ' canvas pages + series index + series nav consistent');
