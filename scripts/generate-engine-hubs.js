@@ -307,16 +307,22 @@ function renderSetup(engine) {
       <span class="hub-setup-icon" aria-hidden="true">🌐</span>
       <h3>School computer: free browser IDE</h3>
       <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
-      <p class="hub-setup-links"><a href="https://www.jdoodle.com/online-java-compiler" target="_blank" rel="noopener noreferrer">Open JDoodle</a> or <a href="https://replit.com/languages/java" target="_blank" rel="noopener noreferrer">try Replit</a></p>
+      <ul class="hub-setup-ides">
+        <li><a href="https://www.jdoodle.com/online-java-compiler" target="_blank" rel="noopener noreferrer">JDoodle</a><span>no account needed</span></li>
+        <li><a href="https://www.programiz.com/java-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz</a><span>no account needed</span></li>
+        <li><a href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB</a><span>runs without a login</span></li>
+        <li><a href="https://onecompiler.com/java" target="_blank" rel="noopener noreferrer">OneCompiler</a><span>share a link to your code</span></li>
+        <li><a href="https://replit.com/languages/java" target="_blank" rel="noopener noreferrer">Replit</a><span>free account to save</span></li>
+      </ul>
     </article>
     <article class="hub-setup-card hub-setup-card--home">
       <span class="hub-setup-icon" aria-hidden="true">💻</span>
       <h3>Home computer: install the JDK</h3>
       <p>Install the free Java Development Kit once, then run every workshop project on your own machine. Most versions already include a compiler.</p>
-      <p class="hub-setup-links"><a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Download the free JDK</a></p>
+      <p class="hub-setup-links"><a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Adoptium Temurin</a> or <a href="https://learn.microsoft.com/en-us/java/openjdk/download" target="_blank" rel="noopener noreferrer">Microsoft OpenJDK</a></p>
     </article>
   </div>
-  <p class="hub-setup-note">Not sure which to pick? Start with the browser IDE. You can copy the same code into the JDK later. Playing a canvas needs no setup at all.</p>
+  <p class="hub-setup-note">Not sure which to pick? Start with the browser IDE. You can copy the same code into the JDK later. Playing a canvas needs no setup at all. Some school networks block one site, so the list gives you a few to try.</p>
 </section>
 <!-- JAVA-SETUP:END -->`;
   }
@@ -333,16 +339,24 @@ function renderSetup(engine) {
       <span class="hub-setup-icon" aria-hidden="true">🌐</span>
       <h3>School computer: free browser compiler</h3>
       <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
-      <p class="hub-setup-links"><a href="https://www.programiz.com/cpp-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Open Programiz</a> or <a href="https://www.jdoodle.com/online-compiler-c++/" target="_blank" rel="noopener noreferrer">try JDoodle</a></p>
+      <ul class="hub-setup-ides">
+        <li><a href="https://www.programiz.com/cpp-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz</a><span>no account needed</span></li>
+        <li><a href="https://www.jdoodle.com/online-compiler-c++/" target="_blank" rel="noopener noreferrer">JDoodle</a><span>no account needed</span></li>
+        <li><a href="https://www.onlinegdb.com/online_c++_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB</a><span>runs without a login</span></li>
+        <li><a href="https://onecompiler.com/cpp" target="_blank" rel="noopener noreferrer">OneCompiler</a><span>share a link to your code</span></li>
+        <li><a href="https://cpp.sh/" target="_blank" rel="noopener noreferrer">cpp.sh</a><span>quick plain C++ runner</span></li>
+        <li><a href="https://godbolt.org/" target="_blank" rel="noopener noreferrer">Compiler Explorer</a><span>see how the code compiles</span></li>
+        <li><a href="https://replit.com/languages/cplusplus" target="_blank" rel="noopener noreferrer">Replit</a><span>free account to save</span></li>
+      </ul>
     </article>
     <article class="hub-setup-card hub-setup-card--home">
       <span class="hub-setup-icon" aria-hidden="true">💻</span>
       <h3>Home computer: install a compiler and SFML</h3>
       <p>The full games use SFML graphics, so install a free compiler and SFML once with a grown-up. The Pong workshop walks you through the setup step by step.</p>
-      <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a> or <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
+      <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a>, <a href="https://www.msys2.org/" target="_blank" rel="noopener noreferrer">install MSYS2</a> or <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
     </article>
   </div>
-  <p class="hub-setup-note">Not sure which to pick? Start with the browser compiler for the language basics. The full SFML games need the local set-up, but playing a canvas needs no setup at all.</p>
+  <p class="hub-setup-note">Not sure which to pick? Start with the browser compiler for the language basics. The full SFML games need the local set-up, but playing a canvas needs no setup at all. Some school networks block one site, so the list gives you a few to try.</p>
 </section>
 <!-- CPP-SETUP:END -->`;
   }
@@ -469,6 +483,10 @@ function renderPage(engine, byId) {
       + '.hub-setup-card p{margin:0 0 8px;font-size:.9rem;line-height:1.5;color:var(--text-secondary)}\n'
       + '.hub-setup-card p:last-child{margin-bottom:0}\n'
       + '.hub-setup-links a{color:var(--teal-dk);font-weight:800}\n'
+      + '.hub-setup-ides{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}\n'
+      + '.hub-setup-ides li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:.9rem;line-height:1.4}\n'
+      + '.hub-setup-ides a{color:var(--teal-dk);font-weight:800}\n'
+      + '.hub-setup-ides span{font-size:.78rem;color:var(--text-secondary)}\n'
       + '.hub-setup-note{max-width:760px;margin:12px auto 0;text-align:center;font-size:.82rem;line-height:1.5;color:var(--text-secondary)}\n'
       + '@media(min-width:700px){.hub-setup-grid{grid-template-columns:1fr 1fr}}'
     : '';

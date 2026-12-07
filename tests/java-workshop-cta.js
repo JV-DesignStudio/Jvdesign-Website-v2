@@ -46,7 +46,8 @@ const hub = fs.readFileSync(path.join(WORKSHOPS, 'engine-java.html'), 'utf8');
 const setup = (hub.match(/<!-- JAVA-SETUP:START -->([\s\S]*?)<!-- JAVA-SETUP:END -->/) || [])[1] || '';
 ok('engine-java: has the setup section', /id="setup"/.test(setup) && /Two ways to run your Java code/.test(setup));
 ok('engine-java: recommends a browser IDE first', /School computer: free browser IDE/.test(setup) && /jdoodle\.com|replit\.com/.test(setup));
-ok('engine-java: offers the JDK at home', /Home computer: install the JDK/.test(setup) && /adoptium\.net/.test(setup));
+ok('engine-java: lists a few more browser IDEs', /programiz\.com/.test(setup) && /onlinegdb\.com/.test(setup) && (setup.match(/<li>/g) || []).length >= 4);
+ok('engine-java: offers the JDK at home', /Home computer: install the JDK/.test(setup) && /adoptium\.net/.test(setup) && /openjdk/.test(setup));
 ok('engine-java: says the canvases need no install', /nothing installed/i.test(setup) && /no setup at all/i.test(setup));
 ok('engine-java: setup copy has no em or en dashes', !/[\u2013\u2014]/.test(setup));
 
