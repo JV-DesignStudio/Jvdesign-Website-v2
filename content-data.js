@@ -702,6 +702,21 @@ window.JVDS_CONTENT = {
       "url": "/workshops/jump-jump-mario-workshop.html"
     },
     {
+      "id": "make-a-trading-card",
+      "title": "Make a Trading Card",
+      "desc": "Design your own trading card in the browser: pick a character, add art, set stats and print it. A free step-by-step workshop for young makers. Ages 8+. No install.",
+      "engine": "General",
+      "difficulty": "beginner",
+      "ageRange": "7-9",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#ffd166",
+      "cover": "/CardMakerCoverImage.webp",
+      "url": "/workshops/make-a-trading-card.html",
+      "legacyOverride": true
+    },
+    {
       "id": "make-your-first-board-game",
       "title": "Make Your First Board Game in 15 Minutes",
       "desc": "A free Ages 8+ guide to making your first playable board game in 15 minutes. Pick a board, change one rule, add a card and play it in Tabletop Studio. No install or account.",
@@ -1440,7 +1455,7 @@ window.JVDS_CONTENT = {
       "tags": [
         "racing"
       ],
-      "steps": 6,
+      "steps": 7,
       "themeColor": "#ff6b35",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-racing-workshop.html",
@@ -1489,7 +1504,7 @@ window.JVDS_CONTENT = {
       "ageRange": "10-14",
       "type": "workshop",
       "tags": [],
-      "steps": 6,
+      "steps": 7,
       "themeColor": "#478cbf",
       "cover": "/og/godot-gdscript-essentials.webp",
       "url": "/workshops/godot-gdscript-essentials.html",
@@ -3643,7 +3658,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-mod-workshop.html"
+      "url": "/workshops/terraria-mod-workshop.html",
+      "legacyOverride": true
     },
     {
       "id": "terraria-mod-ep1-setup",
@@ -3657,7 +3673,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-mod-ep1-setup.html"
+      "url": "/workshops/terraria-mod-ep1-setup.html",
+      "legacyOverride": true
     },
     {
       "id": "terraria-modding-cheatsheet",
@@ -5740,8 +5757,8 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-07T17:59:16.000Z",
-    "workshops": 276,
+    "generated": "2026-12-07T20:14:32.000Z",
+    "workshops": 277,
     "games": 18,
     "tools": 51,
     "books": 5,
@@ -5750,7 +5767,7 @@ window.JVDS_CONTENT = {
       "C++": 9,
       "Defold": 6,
       "GDevelop": 6,
-      "General": 52,
+      "General": 53,
       "GML/GameMaker": 5,
       "Godot": 19,
       "Java": 7,
