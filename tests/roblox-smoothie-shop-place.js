@@ -111,6 +111,18 @@ check('upgrade purchase', /function buyUpgrade/.test(sources.ShopServer) && /Con
 check('cosmetic purchase and equip', /function buyCosmetic/.test(sources.ShopServer) && /function equipCosmetic/.test(sources.ShopServer) && /applyCosmetics = function/.test(sources.ShopServer));
 check('cosmetic hat and trail', /WeldConstraint/.test(sources.ShopServer) && /Instance\.new\("Trail"\)/.test(sources.ShopServer) && /ParticleEmitter/.test(sources.ShopServer));
 check('job plaques get prompts', /Work as /.test(sources.ShopServer));
+check('job remote and panel', /makeRemote\("SetJob"\)/.test(sources.ShopServer) && /setJobEvent\.OnServerEvent/.test(sources.ShopServer) && /JobsPanel/.test(sources.SmoothieClient) && /setJobEvent:FireServer/.test(sources.SmoothieClient));
+check('open shop early', /makeRemote\("StartShift"\)/.test(sources.ShopServer) && /startShiftEvent:FireServer/.test(sources.SmoothieClient) && /openNowButton/.test(sources.SmoothieClient));
+check('fruit picker panel', /FruitPanel/.test(sources.SmoothieClient) && /Config\.INGREDIENTS/.test(sources.SmoothieClient) && /addEvent:FireServer\(ingredient\)/.test(sources.SmoothieClient));
+check('shop map builder', /function buildMap\(\)/.test(sources.ShopServer) && /CounterFront/.test(sources.ShopServer) && /ShopCeiling/.test(sources.ShopServer) && /StaffFloor/.test(sources.ShopServer) && /Planter/.test(sources.ShopServer));
+check('restock and clean open to all', /local pay = st\.job == "Fruit Fetcher" and 8 or 3/.test(sources.ShopServer) && /local pay = st\.job == "Cleaner" and 8 or 3/.test(sources.ShopServer));
+check('customer patience and walkouts', /CUSTOMER_PATIENCE/.test(sources.GameConfig) && /patienceLeft/.test(sources.ShopServer) && /angryLeave/.test(sources.ShopServer) && /PatienceFill/.test(sources.ShopServer));
+check('VIP customers', /VIP_CHANCE/.test(sources.GameConfig) && /VIP_MULTIPLIER/.test(sources.GameConfig) && /record\.vip/.test(sources.ShopServer) && /VIP CUSTOMER/.test(sources.SmoothieClient));
+check('speed tips and reputation', /SPEED_TIP_MAX/.test(sources.GameConfig) && /Speed tip/.test(sources.ShopServer) && /reputation/.test(sources.ShopServer) && /reputation/.test(sources.SmoothieClient));
+check('shift star rating', /STAR_PERFECTS/.test(sources.GameConfig) && /local stars/.test(sources.ShopServer) && /Rating %d\/3 stars/.test(sources.SmoothieClient));
+check('patience bar HUD', /patienceFill/.test(sources.SmoothieClient) && /patienceLabel/.test(sources.SmoothieClient));
+check('combo and rep HUD', /comboLabel/.test(sources.SmoothieClient) && /repLabel/.test(sources.SmoothieClient));
+check('shop detail decor', /OpenSign/.test(sources.ShopServer) && /Shelf/.test(sources.ShopServer) && /Till/.test(sources.ShopServer) && /Rug/.test(sources.ShopServer));
 check('achievement unlock', /function unlock\(player, st, id\)/.test(sources.ShopServer));
 
 check('client HUD exists', /SmoothieHud/.test(sources.SmoothieClient) && /ScreenGui/.test(sources.SmoothieClient));

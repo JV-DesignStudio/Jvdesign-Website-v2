@@ -23,6 +23,8 @@ local globalEvent = remotes:WaitForChild("Global")
 local globalRequest = remotes:WaitForChild("RequestGlobal")
 local tutorialDoneEvent = remotes:WaitForChild("TutorialDone")
 local tutorialResetEvent = remotes:WaitForChild("TutorialReset")
+local setJobEvent = remotes:WaitForChild("SetJob")
+local startShiftEvent = remotes:WaitForChild("StartShift")
 
 local CREAM = Color3.fromRGB(245, 239, 224)
 local CREAM_DIM = Color3.fromRGB(196, 186, 170)
@@ -208,20 +210,29 @@ jobFrame.BackgroundTransparency = 0.1
 jobFrame.BorderSizePixel = 0
 jobFrame.Parent = gui
 corner(jobFrame, 8)
-local jobLabel = makeLabel(jobFrame, "Job: Cashier", UDim2.new(1, -14, 1, 0), UDim2.new(0, 7, 0, 0), Enum.Font.GothamBold, 14, CREAM)
+local jobLabel = makeLabel(jobFrame, "Job: Cashier", UDim2.new(0.62, -10, 1, 0), UDim2.new(0, 7, 0, 0), Enum.Font.GothamBold, 14, CREAM)
 jobLabel.TextScaled = true
+local repLabel = makeLabel(jobFrame, "Rep 100", UDim2.new(0.38, -7, 1, 0), UDim2.new(0.62, 0, 0, 0), Enum.Font.GothamBold, 12, MINT_BRIGHT)
+repLabel.TextScaled = true
+repLabel.TextXAlignment = Enum.TextXAlignment.Right
 
 local shopButton = makeButton(gui, "Shop  [U]", UDim2.new(0, 100, 0, 32), UDim2.new(0, 10, 0, 94), MINT)
 shopButton.TextScaled = true
 local helpButton = makeButton(gui, "Help  [H]", UDim2.new(0, 76, 0, 32), UDim2.new(0, 118, 0, 94), PANEL)
 helpButton.TextScaled = true
 stroke(helpButton, MINT, 1.5)
+local jobsButton = makeButton(gui, "Jobs  [J]", UDim2.new(0, 82, 0, 32), UDim2.new(0, 202, 0, 94), PANEL)
+jobsButton.TextScaled = true
+stroke(jobsButton, MINT, 1.5)
+local fruitButton = makeButton(gui, "Fruit  [F]", UDim2.new(0, 82, 0, 32), UDim2.new(0, 292, 0, 94), PANEL)
+fruitButton.TextScaled = true
+stroke(fruitButton, MINT, 1.5)
 
 local orderCard = Instance.new("Frame")
 orderCard.Name = "OrderCard"
 orderCard.AnchorPoint = UDim2.new(1, 0)
 orderCard.Position = UDim2.new(1, -10, 0, 60)
-orderCard.Size = UDim2.new(0, 250, 0, 200)
+orderCard.Size = UDim2.new(0, 250, 0, 240)
 orderCard.BackgroundColor3 = DARK
 orderCard.BackgroundTransparency = 0.08
 orderCard.BorderSizePixel = 0
@@ -249,6 +260,24 @@ orderReward.TextScaled = true
 local orderSpecial = makeLabel(orderCard, "", UDim2.new(1, -24, 0, 20), UDim2.new(0, 12, 0, 134), Enum.Font.GothamBold, 14, GOLD)
 orderSpecial.TextScaled = true
 
+local patienceBack = Instance.new("Frame")
+patienceBack.Position = UDim2.new(0, 12, 0, 158)
+patienceBack.Size = UDim2.new(1, -24, 0, 8)
+patienceBack.BackgroundColor3 = PANEL_DARK
+patienceBack.BorderSizePixel = 0
+patienceBack.Visible = false
+patienceBack.Parent = orderCard
+corner(patienceBack, 4)
+local patienceFill = Instance.new("Frame")
+patienceFill.Size = UDim2.new(1, 0, 1, 0)
+patienceFill.BackgroundColor3 = MINT_BRIGHT
+patienceFill.BorderSizePixel = 0
+patienceFill.Parent = patienceBack
+corner(patienceFill, 4)
+local patienceLabel = makeLabel(orderCard, "", UDim2.new(1, -24, 0, 14), UDim2.new(0, 12, 0, 170), Enum.Font.Gotham, 12, CREAM_DIM)
+patienceLabel.TextScaled = true
+patienceLabel.Visible = false
+
 local takeButton = makeButton(orderCard, "Take Order  [T]", UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -44), MINT_BRIGHT)
 takeButton.TextColor3 = DARK
 takeButton.TextScaled = true
@@ -256,6 +285,11 @@ local orderHint = makeLabel(orderCard, "Blend at the blender", UDim2.new(1, -24,
 orderHint.TextScaled = true
 orderHint.TextXAlignment = Enum.TextXAlignment.Center
 orderHint.Visible = false
+
+local openNowButton = makeButton(orderCard, "Open the shop now  [G]", UDim2.new(1, -24, 0, 34), UDim2.new(0, 12, 1, -44), GOLD)
+openNowButton.TextColor3 = DARK
+openNowButton.TextScaled = true
+openNowButton.Visible = false
 
 local bottomBar = Instance.new("Frame")
 bottomBar.Name = "BottomBar"
@@ -274,6 +308,9 @@ mixTitle.TextScaled = true
 local luckyLabel = makeLabel(bottomBar, "", UDim2.new(0.45, -12, 0, 20), UDim2.new(1, -12, 0, 6), Enum.Font.GothamBold, 13, GOLD)
 luckyLabel.TextScaled = true
 luckyLabel.TextXAlignment = Enum.TextXAlignment.Right
+local comboLabel = makeLabel(bottomBar, "", UDim2.new(0.4, 0, 0, 20), UDim2.new(0.3, 0, 0, 6), Enum.Font.GothamBold, 13, MINT_BRIGHT)
+comboLabel.TextScaled = true
+comboLabel.TextXAlignment = Enum.TextXAlignment.Center
 
 local mixLabel = makeLabel(bottomBar, "Empty - add fruit at the stations", UDim2.new(1, -24, 0, 26), UDim2.new(0, 12, 0, 26), Enum.Font.GothamBold, 15, CREAM)
 mixLabel.TextScaled = true
@@ -412,11 +449,15 @@ helpBody.Text = table.concat({
 	"5. Clear mistakes with C, then try again.",
 	"",
 	"Perfect orders build a combo. The daily special pays double.",
+	"Customers lose patience while they wait. Serve fast for a speed tip.",
+	"Gold VIP customers pay more. Let a customer run out and you lose your combo.",
 	"Earn cash, level up and buy upgrades or looks in the shop.",
-	"Jobs add bonuses: Cashier, Blender, Fruit Fetcher and Cleaner.",
+	"Jobs add bonuses: Cashier, Blender, Fruit Fetcher and Cleaner. Press J to pick one.",
+	"Press F to add fruit from the panel, or walk to a shining station.",
+	"Waiting for the shop to open? Press G or Open the shop now.",
 	"",
 	"Mobile: tap the screen buttons and the E prompts.",
-	"Gamepad: Y take, B blend, L2 clear, L1 shop.",
+	"Gamepad: Y take, B blend, L2 clear, L1 shop, R3 jobs, X fruit.",
 }, "\n")
 helpBody.Parent = helpPanel
 
@@ -429,6 +470,107 @@ stroke(tutorialButton, MINT, 1.5)
 local skipTutorialButton = makeButton(helpPanel, "Skip tutorial", UDim2.new(1 / 3, -16, 0, 32), UDim2.new(2 / 3, -14, 1, -44), PANEL)
 skipTutorialButton.TextScaled = true
 stroke(skipTutorialButton, MINT, 1.5)
+
+local jobsPanel = Instance.new("Frame")
+jobsPanel.Name = "JobsPanel"
+jobsPanel.AnchorPoint = UDim2.new(0.5, 0.5, 0.5, 0.5)
+jobsPanel.Position = UDim2.new(0.5, 0, 0.5, 0)
+jobsPanel.Size = UDim2.new(0, 460, 0, 340)
+jobsPanel.BackgroundColor3 = DARK
+jobsPanel.BorderSizePixel = 0
+jobsPanel.Visible = false
+jobsPanel.Active = true
+jobsPanel.ZIndex = 12
+jobsPanel.Parent = gui
+corner(jobsPanel, 14)
+stroke(jobsPanel, GOLD, 2)
+
+local jobsTitle = makeLabel(jobsPanel, "Choose a job", UDim2.new(0.6, 0, 0, 32), UDim2.new(0, 16, 0, 10), Enum.Font.GothamBold, 24, GOLD)
+jobsTitle.TextScaled = true
+local jobsClose = makeButton(jobsPanel, "X", UDim2.new(0, 40, 0, 32), UDim2.new(1, -56, 0, 10), ROSE)
+jobsClose.TextScaled = true
+local jobsCurrent = makeLabel(jobsPanel, "You are the Cashier.", UDim2.new(1, -32, 0, 22), UDim2.new(0, 16, 0, 46), Enum.Font.Gotham, 15, CREAM_DIM)
+jobsCurrent.TextScaled = true
+local jobsHint = makeLabel(jobsPanel, Config.JOB_HELP, UDim2.new(1, -32, 0, 20), UDim2.new(0, 16, 0, 68), Enum.Font.Gotham, 13, CREAM_DIM)
+jobsHint.TextScaled = true
+jobsHint.TextWrapped = true
+
+local jobsList = Instance.new("Frame")
+jobsList.Position = UDim2.new(0, 14, 0, 94)
+jobsList.Size = UDim2.new(1, -28, 1, -108)
+jobsList.BackgroundTransparency = 1
+jobsList.Parent = jobsPanel
+local jobsLayout = Instance.new("UIListLayout")
+jobsLayout.Padding = UDim.new(0, 8)
+jobsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+jobsLayout.Parent = jobsList
+
+local jobButtons = {}
+for index, info in ipairs(Config.JOBS) do
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 46)
+	row.BackgroundColor3 = PANEL
+	row.BorderSizePixel = 0
+	row.LayoutOrder = index
+	row.Parent = jobsList
+	corner(row, 10)
+	stroke(row, Color3.fromRGB(72, 60, 52), 1)
+	local name = makeLabel(row, info.job, UDim2.new(0, 150, 0, 20), UDim2.new(0, 12, 0, 5), Enum.Font.GothamBold, 17, CREAM)
+	name.TextScaled = true
+	local blurb = makeLabel(row, info.blurb, UDim2.new(1, -180, 0, 18), UDim2.new(0, 12, 0, 24), Enum.Font.Gotham, 12, CREAM_DIM)
+	blurb.TextScaled = true
+	blurb.TextWrapped = true
+	local pick = makeButton(row, "Take job", UDim2.new(0, 110, 0, 34), UDim2.new(1, -122, 0.5, -17), MINT)
+	pick.TextScaled = true
+	pick.Activated:Connect(function()
+		setJobEvent:FireServer(info.job)
+	end)
+	jobButtons[info.job] = pick
+end
+
+local fruitPanel = Instance.new("Frame")
+fruitPanel.Name = "FruitPanel"
+fruitPanel.AnchorPoint = UDim2.new(0.5, 0.5, 0.5, 0.5)
+fruitPanel.Position = UDim2.new(0.5, 0, 0.5, 0)
+fruitPanel.Size = UDim2.new(0, 480, 0, 360)
+fruitPanel.BackgroundColor3 = DARK
+fruitPanel.BorderSizePixel = 0
+fruitPanel.Visible = false
+fruitPanel.Active = true
+fruitPanel.ZIndex = 12
+fruitPanel.Parent = gui
+corner(fruitPanel, 14)
+stroke(fruitPanel, MINT_BRIGHT, 2)
+
+local fruitTitle = makeLabel(fruitPanel, "Add fruit", UDim2.new(0.6, 0, 0, 32), UDim2.new(0, 16, 0, 10), Enum.Font.GothamBold, 24, MINT_BRIGHT)
+fruitTitle.TextScaled = true
+local fruitClose = makeButton(fruitPanel, "X", UDim2.new(0, 40, 0, 32), UDim2.new(1, -56, 0, 10), ROSE)
+fruitClose.TextScaled = true
+local fruitHint = makeLabel(fruitPanel, "Tap a fruit to drop it in your blender. The pickup stations still work too.", UDim2.new(1, -32, 0, 22), UDim2.new(0, 16, 0, 46), Enum.Font.Gotham, 13, CREAM_DIM)
+fruitHint.TextScaled = true
+fruitHint.TextWrapped = true
+
+local fruitGrid = Instance.new("Frame")
+fruitGrid.Position = UDim2.new(0, 14, 0, 78)
+fruitGrid.Size = UDim2.new(1, -28, 1, -92)
+fruitGrid.BackgroundTransparency = 1
+fruitGrid.Parent = fruitPanel
+local fruitLayout = Instance.new("UIGridLayout")
+fruitLayout.CellSize = UDim2.new(0.25, -8, 0, 48)
+fruitLayout.CellPadding = UDim2.new(0, 8, 0, 8)
+fruitLayout.SortOrder = Enum.SortOrder.LayoutOrder
+fruitLayout.Parent = fruitGrid
+
+for index, ingredient in ipairs(Config.INGREDIENTS) do
+	local color = Config.INGREDIENT_COLORS[ingredient] or MINT
+	local button = makeButton(fruitGrid, ingredient, UDim2.new(0, 100, 0, 48), UDim2.new(0, 0, 0, 0), color)
+	button.LayoutOrder = index
+	button.TextScaled = true
+	button.TextColor3 = DARK
+	button.Activated:Connect(function()
+		addEvent:FireServer(ingredient)
+	end)
+end
 
 local state = nil
 local phaseRemaining = 0
@@ -555,7 +697,7 @@ local function buildLocalCup()
 	local cup = Instance.new("Part")
 	cup.Name = "LocalSmoothieCup"
 	cup.Size = Vector3.new(2, 2.6, 2)
-	cup.CFrame = CFrame.new(-3, 5.4, -11)
+	cup.CFrame = CFrame.new(-4, 5.4, 4)
 	cup.Anchored = true
 	cup.CanCollide = false
 	cup.CanQuery = false
@@ -568,7 +710,7 @@ local function buildLocalCup()
 	local straw = Instance.new("Part")
 	straw.Name = "LocalSmoothieStraw"
 	straw.Size = Vector3.new(0.16, 2.8, 0.16)
-	straw.CFrame = CFrame.new(-2.45, 5.9, -11) * CFrame.Angles(0, 0, math.rad(-15))
+	straw.CFrame = CFrame.new(-3.45, 5.9, 4) * CFrame.Angles(0, 0, math.rad(-15))
 	straw.Anchored = true
 	straw.CanCollide = false
 	straw.CanQuery = false
@@ -581,7 +723,7 @@ local function buildLocalCup()
 		local layer = Instance.new("Part")
 		layer.Name = "LocalSmoothieLayer" .. index
 		layer.Size = Vector3.new(1.7, 0.34, 1.7)
-		layer.CFrame = CFrame.new(-3, 4.3 + (index - 1) * 0.36, -11)
+		layer.CFrame = CFrame.new(-4, 4.3 + (index - 1) * 0.36, 4)
 		layer.Anchored = true
 		layer.CanCollide = false
 		layer.CanQuery = false
@@ -779,11 +921,12 @@ local function renderResults()
 	if state and state.phase == "RESULTS" and state.lastShift then
 		resultsPanel.Visible = true
 		resultsBody.Text = string.format(
-			"Earned %s\nPerfect orders %d\nBest shift %s\nLifetime served %d",
+			"Earned %s\nPerfect orders %d\nMissed customers %d\nRating %d/3 stars\nBest shift %s",
 			fmtMoney(state.lastShift.earned),
 			state.lastShift.served,
-			fmtMoney(state.lastShift.best),
-			state.served
+			state.lastShift.missed or 0,
+			state.lastShift.stars or 0,
+			fmtMoney(state.lastShift.best)
 		)
 	else
 		resultsPanel.Visible = false
@@ -842,6 +985,10 @@ local function render()
 	queueLabel.Text = "Queue " .. state.queue .. "/" .. state.maxQueue
 	trophyLabel.Text = "Trophies " .. state.achievementCount .. "/" .. #Config.ACHIEVEMENTS
 	jobLabel.Text = "Job: " .. state.job
+	repLabel.Text = "Rep " .. math.floor(state.reputation or 100)
+	comboLabel.Text = (state.combo or 0) > 1 and ("Combo x" .. state.combo) or ""
+	local preparing = state.phase == "PREP"
+	openNowButton.Visible = preparing
 
 	local lowerLevel = Config.LEVEL_XP[state.level] or 0
 	local upperLevel = Config.LEVEL_XP[state.level + 1]
@@ -859,13 +1006,34 @@ local function render()
 		orderCustomer.Text = "for " .. state.order.customer
 		orderIngredients.Text = richIngredients(state.order.ingredients)
 		orderReward.Text = "Pays " .. fmtMoney(state.order.price)
-		if state.special and state.special == state.order.name then
-			orderSpecial.Text = "DAILY SPECIAL - DOUBLE PAY"
+		local tag = nil
+		if state.order.vip then
+			tag = "VIP CUSTOMER - PAYS EXTRA"
+		elseif state.special and state.special == state.order.name then
+			tag = "DAILY SPECIAL - DOUBLE PAY"
+		end
+		if tag then
+			orderSpecial.Text = tag
 			orderSpecial.Visible = true
 		else
 			orderSpecial.Text = ""
 			orderSpecial.Visible = false
 		end
+		local maxP = math.max(1, state.order.maxPatience or 1)
+		local p = math.clamp(state.order.patience or maxP, 0, maxP)
+		local ratio = p / maxP
+		patienceBack.Visible = true
+		patienceLabel.Visible = true
+		patienceFill.Size = UDim2.new(ratio, 0, 1, 0)
+		if ratio > 0.5 then
+			patienceFill.BackgroundColor3 = MINT_BRIGHT
+		elseif ratio > 0.25 then
+			patienceFill.BackgroundColor3 = GOLD
+		else
+			patienceFill.BackgroundColor3 = ROSE
+		end
+		patienceLabel.Text = math.ceil(p) .. "s patience | serve fast for a speed tip"
+		patienceLabel.TextColor3 = ratio > 0.5 and CREAM_DIM or ROSE
 		takeButton.Visible = false
 		orderHint.Visible = true
 	else
@@ -875,7 +1043,9 @@ local function render()
 		orderReward.Text = ""
 		orderSpecial.Text = ""
 		orderSpecial.Visible = false
-		takeButton.Visible = true
+		patienceBack.Visible = false
+		patienceLabel.Visible = false
+		takeButton.Visible = state.phase == "SHIFT"
 		orderHint.Visible = false
 	end
 
@@ -903,9 +1073,47 @@ local function render()
 	end
 end
 
+local function renderJobs()
+	jobsCurrent.Text = "You are the " .. (state and state.job or "Cashier") .. ". Reputation " .. math.floor((state and state.reputation) or 100) .. "  |  Combo x" .. ((state and state.combo) or 0)
+	for job, button in pairs(jobButtons) do
+		if state and state.job == job then
+			button.Text = "Current"
+			button.BackgroundColor3 = PANEL_DARK
+		else
+			button.Text = "Take job"
+			button.BackgroundColor3 = MINT
+		end
+	end
+end
+
+local function openJobs()
+	jobsPanel.Visible = true
+	shopPanel.Visible = false
+	helpPanel.Visible = false
+	fruitPanel.Visible = false
+	renderJobs()
+end
+
+local function closeJobs()
+	jobsPanel.Visible = false
+end
+
+local function openFruit()
+	fruitPanel.Visible = true
+	shopPanel.Visible = false
+	helpPanel.Visible = false
+	jobsPanel.Visible = false
+end
+
+local function closeFruit()
+	fruitPanel.Visible = false
+end
+
 local function openShop()
 	shopPanel.Visible = true
 	helpPanel.Visible = false
+	jobsPanel.Visible = false
+	fruitPanel.Visible = false
 	if shopTab == "Trophies" then
 		globalRequest:FireServer()
 	end
@@ -920,6 +1128,8 @@ local function toggleHelp()
 	helpPanel.Visible = not helpPanel.Visible
 	if helpPanel.Visible then
 		shopPanel.Visible = false
+		jobsPanel.Visible = false
+		fruitPanel.Visible = false
 	end
 end
 
@@ -928,7 +1138,7 @@ local function updateLayout()
 	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
 	local narrow = viewport.X < 760
 	local portrait = viewport.Y > viewport.X
-	orderCard.Size = narrow and UDim2.new(0.48, -12, 0, 200) or UDim2.new(0, 250, 0, 200)
+	orderCard.Size = narrow and UDim2.new(0.48, -12, 0, 240) or UDim2.new(0, 250, 0, 240)
 	if portrait then
 		bottomBar.Size = UDim2.new(0.86, 0, 0, 92)
 		bottomBar.Position = UDim2.new(0.5, 0, 1, -112)
@@ -949,6 +1159,8 @@ local function updateLayout()
 	end
 	shopPanel.Size = UDim2.new(0, math.min(560, viewport.X - 28), 0, math.min(460, viewport.Y - 64))
 	helpPanel.Size = UDim2.new(0, math.min(520, viewport.X - 28), 0, math.min(340, viewport.Y - 64))
+	jobsPanel.Size = UDim2.new(0, math.min(460, viewport.X - 28), 0, math.min(340, viewport.Y - 64))
+	fruitPanel.Size = UDim2.new(0, math.min(480, viewport.X - 28), 0, math.min(360, viewport.Y - 64))
 	resultsPanel.Size = UDim2.new(0, math.min(420, viewport.X - 28), 0, math.min(270, viewport.Y - 64))
 end
 
@@ -975,6 +1187,9 @@ end
 takeButton.Activated:Connect(function()
 	takeEvent:FireServer()
 end)
+openNowButton.Activated:Connect(function()
+	startShiftEvent:FireServer()
+end)
 blendButton.Activated:Connect(function()
 	blendEvent:FireServer()
 end)
@@ -983,7 +1198,23 @@ clearButton.Activated:Connect(function()
 end)
 shopButton.Activated:Connect(openShop)
 helpButton.Activated:Connect(toggleHelp)
+jobsButton.Activated:Connect(function()
+	if jobsPanel.Visible then
+		closeJobs()
+	else
+		openJobs()
+	end
+end)
+fruitButton.Activated:Connect(function()
+	if fruitPanel.Visible then
+		closeFruit()
+	else
+		openFruit()
+	end
+end)
 shopClose.Activated:Connect(closeShop)
+jobsClose.Activated:Connect(closeJobs)
+fruitClose.Activated:Connect(closeFruit)
 helpClose.Activated:Connect(function()
 	helpPanel.Visible = false
 end)
@@ -1041,6 +1272,25 @@ end)
 bindAction("SmoothieHelp", { Enum.KeyCode.H, Enum.KeyCode.ButtonR1 }, function()
 	toggleHelp()
 end)
+bindAction("SmoothieJobs", { Enum.KeyCode.J, Enum.KeyCode.ButtonR3 }, function()
+	if jobsPanel.Visible then
+		closeJobs()
+	else
+		openJobs()
+	end
+end)
+bindAction("SmoothieFruit", { Enum.KeyCode.F, Enum.KeyCode.ButtonX }, function()
+	if fruitPanel.Visible then
+		closeFruit()
+	else
+		openFruit()
+	end
+end)
+bindAction("SmoothieOpenNow", { Enum.KeyCode.G }, function()
+	if state and state.phase == "PREP" then
+		startShiftEvent:FireServer()
+	end
+end)
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
@@ -1051,6 +1301,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 			closeShop()
 		elseif helpPanel.Visible then
 			helpPanel.Visible = false
+		elseif jobsPanel.Visible then
+			closeJobs()
+		elseif fruitPanel.Visible then
+			closeFruit()
 		end
 	end
 end)
@@ -1069,6 +1323,9 @@ stateEvent.OnClientEvent:Connect(function(newState)
 		end
 	end
 	render()
+	if jobsPanel.Visible then
+		renderJobs()
+	end
 end)
 
 notifyEvent.OnClientEvent:Connect(function(text, color)

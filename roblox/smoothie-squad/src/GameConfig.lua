@@ -16,6 +16,14 @@ Config.COOP_BONUS = 3
 Config.COOP_RANGE = 20
 Config.SFX_VOLUME = 0.55
 
+Config.CUSTOMER_PATIENCE = 45
+Config.VIP_CHANCE = 0.15
+Config.VIP_MULTIPLIER = 1.75
+Config.SPEED_TIP_MAX = 8
+Config.REPUTATION_START = 100
+Config.REPUTATION_LOSS = 6
+Config.STAR_PERFECTS = { 3, 6, 10 }
+
 Config.SOUNDS = {
 	ui = "rbxasset://sounds/electronicpingshort.wav",
 	blend = "rbxasset://sounds/impact_water.mp3",
@@ -36,6 +44,11 @@ Config.LEVEL_TITLES = {
 	"Flavour Wizard",
 	"Smoothie Legend",
 	"Shop Royalty",
+}
+
+Config.INGREDIENTS = {
+	"Strawberry", "Banana", "Mango", "Blueberry", "Coconut", "Pineapple",
+	"Orange", "Kiwi", "Milk", "Lime", "Peach", "Raspberry",
 }
 
 Config.INGREDIENT_COLORS = {
@@ -148,11 +161,13 @@ Config.DEFAULT_EQUIPPED = {
 }
 
 Config.JOBS = {
-	{ part = "JobCashier", job = "Cashier", blurb = "+$3 when you take an order" },
-	{ part = "JobBlender", job = "Blender", blurb = "+$3 when you blend" },
-	{ part = "JobFetcher", job = "Fruit Fetcher", blurb = "+$8 for restocking" },
-	{ part = "JobCleaner", job = "Cleaner", blurb = "+$8 for cleaning spills" },
+	{ part = "JobCashier", job = "Cashier", blurb = "+$3 every order you take", pay = 3 },
+	{ part = "JobBlender", job = "Blender", blurb = "+$3 every blend", pay = 3 },
+	{ part = "JobFetcher", job = "Fruit Fetcher", blurb = "$8 a restock, $3 for everyone else", pay = 8 },
+	{ part = "JobCleaner", job = "Cleaner", blurb = "$8 a spill, $3 for everyone else", pay = 8 },
 }
+
+Config.JOB_HELP = "Pick a job with J or the Jobs button. Bonus cash lands while you work the shop."
 
 Config.MILESTONES = { 5, 10, 25, 50, 100 }
 Config.MILESTONE_BONUS = { 25, 50, 100, 200, 400 }
@@ -193,13 +208,13 @@ Config.CUSTOMER_COLORS = {
 }
 
 Config.QUEUE_SLOTS = {
-	Vector3.new(-3, 3.5, -16.5),
-	Vector3.new(3, 3.5, -16.5),
-	Vector3.new(-7, 3.5, -18.5),
-	Vector3.new(7, 3.5, -18.5),
-	Vector3.new(-11, 3.5, -20.5),
-	Vector3.new(11, 3.5, -20.5),
-	Vector3.new(0, 3.5, -22.5),
+	Vector3.new(-4, 3.5, 9),
+	Vector3.new(4, 3.5, 9),
+	Vector3.new(-8, 3.5, 11),
+	Vector3.new(8, 3.5, 11),
+	Vector3.new(-12, 3.5, 13),
+	Vector3.new(12, 3.5, 13),
+	Vector3.new(0, 3.5, 15),
 }
 
 Config.PHASE_LABELS = {

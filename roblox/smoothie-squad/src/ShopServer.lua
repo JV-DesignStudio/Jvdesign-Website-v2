@@ -55,6 +55,8 @@ local globalEvent = makeRemote("Global")
 local globalRequest = makeRemote("RequestGlobal")
 local tutorialDoneEvent = makeRemote("TutorialDone")
 local tutorialResetEvent = makeRemote("TutorialReset")
+local setJobEvent = makeRemote("SetJob")
+local startShiftEvent = makeRemote("StartShift")
 
 local sfxGroup = ReplicatedStorage:FindFirstChild("SmoothieSFX")
 if not sfxGroup then
@@ -130,6 +132,8 @@ local function newState(data)
 		bestCombo = 0,
 		combo = 0,
 		job = "Cashier",
+		reputation = Config.REPUTATION_START,
+		bestStars = 0,
 		upgrades = {},
 		owned = {},
 		equipped = {},
@@ -142,6 +146,7 @@ local function newState(data)
 		shiftEarned = 0,
 		shiftServed = 0,
 		shiftPerfects = 0,
+		shiftMissed = 0,
 		lastShift = nil,
 		milestoneIndex = 0,
 		restockReadyAt = 0,
@@ -178,6 +183,8 @@ local function newState(data)
 		st.bestShift = cleanNumber(data.bestShift, 0)
 		st.shifts = cleanNumber(data.shifts, 0)
 		st.bestCombo = cleanNumber(data.bestCombo, 0)
+		st.reputation = math.clamp(cleanNumber(data.reputation, Config.REPUTATION_START, 100), 0, 100)
+		st.bestStars = math.clamp(cleanNumber(data.bestStars, 0, 3), 0, 3)
 		st.tutorialDone = data.tutorialDone == true
 
 		if type(data.upgrades) == "table" then
@@ -226,6 +233,8 @@ local function snapshot(st)
 		bestShift = st.bestShift,
 		shifts = st.shifts,
 		bestCombo = st.bestCombo,
+		reputation = st.reputation,
+		bestStars = st.bestStars,
 		upgrades = st.upgrades,
 		owned = st.owned,
 		equipped = st.equipped,
@@ -284,6 +293,8 @@ local function mergeSnapshots(old, new)
 	merged.bestShift = larger(old.bestShift, new.bestShift)
 	merged.shifts = larger(old.shifts, new.shifts)
 	merged.bestCombo = larger(old.bestCombo, new.bestCombo)
+	merged.bestStars = larger(old.bestStars, new.bestStars)
+	merged.reputation = math.clamp(tonumber(new.reputation) or Config.REPUTATION_START, 0, 100)
 	merged.tutorialDone = new.tutorialDone == true
 	merged.equipped = new.equipped
 
@@ -394,11 +405,21 @@ end
 local function publicState(st)
 	local order = nil
 	if st.order then
+		local record = nil
+		for _, item in ipairs(queue) do
+			if item.id == st.order.customerId then
+				record = item
+				break
+			end
+		end
 		order = {
 			name = st.order.recipe.name,
 			customer = st.order.customer,
 			ingredients = st.order.recipe.ingredients,
 			price = st.order.price,
+			patience = record and record.patienceLeft or nil,
+			maxPatience = record and record.maxPatience or nil,
+			vip = record and record.vip or false,
 		}
 	end
 
@@ -411,6 +432,8 @@ local function publicState(st)
 		combo = st.combo,
 		bestCombo = st.bestCombo,
 		bestShift = st.bestShift,
+		bestStars = st.bestStars,
+		reputation = st.reputation,
 		shifts = st.shifts,
 		job = st.job,
 		mix = st.mix,
@@ -426,6 +449,7 @@ local function publicState(st)
 		shiftEarned = st.shiftEarned,
 		shiftServed = st.shiftServed,
 		shiftPerfects = st.shiftPerfects,
+		shiftMissed = st.shiftMissed,
 		lastShift = st.lastShift,
 		unlocked = st.unlocked,
 		achievementCount = unlockedCount(st),
@@ -543,19 +567,36 @@ local function findCustomer(id)
 end
 
 local function bubbleText(record)
-	if record.assigned then
-		return record.name .. "\nServing " .. record.assigned.Name
-	end
 	local price = record.recipe.price
 	if special and record.recipe.name == special.name then
 		price = price * 2
 	end
-	return record.name .. "\n" .. record.recipe.name .. "\n" .. Recipes.label(record.recipe) .. "  " .. fmtMoney(price)
+	if record.vip then
+		price = math.floor(price * Config.VIP_MULTIPLIER)
+	end
+	local tag = record.vip and "VIP " or ""
+	if record.assigned then
+		return tag .. record.name .. "\nServing " .. record.assigned.Name
+	end
+	return tag .. record.name .. "\n" .. record.recipe.name .. "\n" .. Recipes.label(record.recipe) .. "  " .. fmtMoney(price)
 end
 
 local function refreshCustomer(record)
 	if record.label then
 		record.label.Text = bubbleText(record)
+	end
+	if record.patienceFill then
+		local maxPatience = math.max(1, record.maxPatience or Config.CUSTOMER_PATIENCE)
+		local left = math.clamp(record.patienceLeft or maxPatience, 0, maxPatience)
+		local ratio = left / maxPatience
+		record.patienceFill.Size = UDim2.new(ratio, 0, 1, 0)
+		if ratio > 0.5 then
+			record.patienceFill.BackgroundColor3 = Color3.fromRGB(120, 210, 150)
+		elseif ratio > 0.25 then
+			record.patienceFill.BackgroundColor3 = Color3.fromRGB(235, 190, 90)
+		else
+			record.patienceFill.BackgroundColor3 = Color3.fromRGB(225, 100, 90)
+		end
 	end
 end
 
@@ -575,8 +616,11 @@ local function updateQueuePositions()
 	end
 end
 
-local function removeCustomer(record)
+local function removeCustomer(record, angry)
 	record.served = true
+	if angry and record.body then
+		record.body.Color = Color3.fromRGB(200, 90, 80)
+	end
 	for index, item in ipairs(queue) do
 		if item == record then
 			table.remove(queue, index)
@@ -604,6 +648,29 @@ local function removeCustomer(record)
 	updateQueuePositions()
 end
 
+local function angryLeave(record)
+	if record.served or record.angry then
+		return
+	end
+	record.angry = true
+	local assigned = record.assigned
+	for player, st in pairs(playerState) do
+		if st.order and st.order.customerId == record.id then
+			st.order = nil
+			st.combo = 0
+			st.shiftMissed = (st.shiftMissed or 0) + 1
+			st.reputation = math.max(0, (st.reputation or Config.REPUTATION_START) - Config.REPUTATION_LOSS)
+			notify(player, record.name .. " ran out of patience. Combo lost.", Color3.fromRGB(235, 120, 100))
+			push(player)
+		end
+	end
+	if not assigned then
+		broadcast(record.name .. " left the queue. Take orders faster!", Color3.fromRGB(235, 190, 90))
+	end
+	playSoundAt(record.body, Config.SOUNDS.wrong, 0.5, 0.8)
+	removeCustomer(record, true)
+end
+
 local function makeCustomerPart(model, name, size, color, offset, spawnCFrame)
 	local part = Instance.new("Part")
 	part.Name = name
@@ -622,7 +689,7 @@ local function makeCustomerPart(model, name, size, color, offset, spawnCFrame)
 end
 
 local function makeCustomer(record)
-	local spawnCFrame = CFrame.lookAt(Vector3.new(0, 3.5, -24), Vector3.new(0, 3.5, 0))
+	local spawnCFrame = CFrame.lookAt(Vector3.new(0, 3.5, 22), Vector3.new(0, 3.5, 0))
 	local model = Instance.new("Model")
 	model.Name = "Customer_" .. tostring(record.id)
 
@@ -647,7 +714,7 @@ local function makeCustomer(record)
 
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "OrderBubble"
-	billboard.Size = UDim2.new(0, 190, 0, 88)
+	billboard.Size = UDim2.new(0, 190, 0, 104)
 	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 90
@@ -655,7 +722,7 @@ local function makeCustomer(record)
 
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
-	label.Size = UDim2.new(1, 0, 1, 0)
+	label.Size = UDim2.new(1, 0, 1, -14)
 	label.BackgroundTransparency = 0.15
 	label.BackgroundColor3 = Color3.fromRGB(34, 28, 24)
 	label.TextColor3 = Color3.fromRGB(245, 239, 224)
@@ -674,11 +741,61 @@ local function makeCustomer(record)
 	stroke.Thickness = 1.5
 	stroke.Parent = label
 
+	local barBack = Instance.new("Frame")
+	barBack.Name = "PatienceBack"
+	barBack.AnchorPoint = UDim2.new(0, 0, 1, 0)
+	barBack.Position = UDim2.new(0, 8, 1, -8)
+	barBack.Size = UDim2.new(1, -16, 0, 6)
+	barBack.BackgroundColor3 = Color3.fromRGB(20, 16, 14)
+	barBack.BorderSizePixel = 0
+	barBack.Parent = billboard
+	local barCorner = Instance.new("UICorner")
+	barCorner.CornerRadius = UDim.new(0, 3)
+	barCorner.Parent = barBack
+
+	local barFill = Instance.new("Frame")
+	barFill.Name = "PatienceFill"
+	barFill.Size = UDim2.new(1, 0, 1, 0)
+	barFill.BorderSizePixel = 0
+	barFill.BackgroundColor3 = Color3.fromRGB(120, 210, 150)
+	barFill.Parent = barBack
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(0, 3)
+	fillCorner.Parent = barFill
+
 	record.model = model
 	record.body = body
 	record.parts = { body, eyeLeft, eyeRight, mouth, footLeft, footRight }
 	record.pivot = pivot
 	record.label = label
+	record.patienceFill = barFill
+
+	if record.vip then
+		local crown = Instance.new("Part")
+		crown.Name = "VipCrown"
+		crown.Shape = Enum.PartType.Ball
+		crown.Size = Vector3.new(1.3, 1.3, 1.3)
+		crown.Color = Color3.fromRGB(255, 201, 84)
+		crown.Material = Enum.Material.Neon
+		crown.Anchored = true
+		crown.CanCollide = false
+		crown.CanQuery = false
+		crown.CanTouch = false
+		crown.CFrame = spawnCFrame * CFrame.new(0, 2.9, 0)
+		crown.Parent = model
+		table.insert(record.parts, crown)
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		emitter.Rate = 8
+		emitter.Lifetime = NumberRange.new(0.4, 0.9)
+		emitter.Speed = NumberRange.new(0.3, 1)
+		emitter.SpreadAngle = Vector2.new(180, 180)
+		emitter.Size = NumberSequence.new(0.2, 0)
+		emitter.Color = ColorSequence.new(Color3.fromRGB(255, 214, 120))
+		emitter.LightEmission = 0.7
+		emitter.Parent = body
+	end
+
 	refreshCustomer(record)
 	playSoundAt(body, Config.SOUNDS.arrive, 0.3, 1.1)
 
@@ -706,6 +823,10 @@ local function spawnCustomer()
 		color = color,
 		assigned = nil,
 		served = false,
+		angry = false,
+		vip = rng:NextNumber() < Config.VIP_CHANCE,
+		patienceLeft = Config.CUSTOMER_PATIENCE,
+		maxPatience = Config.CUSTOMER_PATIENCE,
 	}
 	table.insert(queue, record)
 	makeCustomer(record)
@@ -726,7 +847,7 @@ local function buildCup()
 	local cup = Instance.new("Part")
 	cup.Name = "SmoothieCupDisplay"
 	cup.Size = Vector3.new(2, 2.6, 2)
-	cup.CFrame = CFrame.new(3, 5.4, -11)
+	cup.CFrame = CFrame.new(4, 5.4, 4)
 	cup.Anchored = true
 	cup.CanCollide = false
 	cup.CanQuery = false
@@ -739,7 +860,7 @@ local function buildCup()
 	local straw = Instance.new("Part")
 	straw.Name = "SmoothieStraw"
 	straw.Size = Vector3.new(0.16, 2.8, 0.16)
-	straw.CFrame = CFrame.new(3.55, 5.9, -11) * CFrame.Angles(0, 0, math.rad(15))
+	straw.CFrame = CFrame.new(4.55, 5.9, 4) * CFrame.Angles(0, 0, math.rad(15))
 	straw.Anchored = true
 	straw.CanCollide = false
 	straw.CanQuery = false
@@ -752,7 +873,7 @@ local function buildCup()
 		local layer = Instance.new("Part")
 		layer.Name = "SmoothieLayer" .. index
 		layer.Size = Vector3.new(1.7, 0.34, 1.7)
-		layer.CFrame = CFrame.new(3, 4.3 + (index - 1) * 0.36, -11)
+		layer.CFrame = CFrame.new(4, 4.3 + (index - 1) * 0.36, 4)
 		layer.Anchored = true
 		layer.CanCollide = false
 		layer.CanQuery = false
@@ -812,6 +933,156 @@ local function makeBoard(part, name, size, offset)
 	return board, label
 end
 
+-- Map layout and decoration. Runs once on the server so the place reads like a shop,
+-- with the staff work area at the back and customers queuing at the front counter.
+local function mapPart(name, size, cframe, color, material, canCollide)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = cframe
+	part.Anchored = true
+	part.CanCollide = canCollide == true
+	part.CanQuery = false
+	part.CanTouch = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Color = color or Color3.fromRGB(220, 210, 195)
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Parent = workspace
+	return part
+end
+
+local function movePart(part, cframe, size)
+	if not part then
+		return
+	end
+	part.CFrame = cframe
+	if size then
+		part.Size = size
+	end
+end
+
+local function buildMap()
+	movePart(workspace:FindFirstChild("SpawnLocation"), CFrame.new(0, 1, -23) * CFrame.Angles(0, math.rad(180), 0), Vector3.new(10, 1, 10))
+	movePart(counter, CFrame.new(0, 2, 4), Vector3.new(20, 4, 4))
+	movePart(blender, CFrame.new(0, 3.5, -6), Vector3.new(3, 2, 3))
+	movePart(workspace:FindFirstChild("Customer"), CFrame.new(0, 2.5, 18))
+	movePart(recipeBoardPart, CFrame.new(0, 8, -29.5), Vector3.new(14, 6, 0.5))
+	movePart(shiftBoardPart, CFrame.new(-29.5, 8, -16), Vector3.new(0.5, 4, 10))
+	movePart(achievementBoardPart, CFrame.new(29.5, 7, 14))
+	movePart(crate, CFrame.new(-20, 1, -18))
+	movePart(workspace:FindFirstChild("BuyPad"), CFrame.new(-16, 0.5, -24))
+	movePart(workspace:FindFirstChild("LuckyPad"), CFrame.new(16, 0.5, -24))
+
+	local jobX = { JobCashier = -15, JobBlender = -5, JobFetcher = 5, JobCleaner = 15 }
+	for name, x in pairs(jobX) do
+		movePart(workspace:FindFirstChild(name), CFrame.new(x, 3, -29.5))
+	end
+
+	local fruitRow = { -18, -12, -6, 0, 6, 12 }
+	local leftFruit = { "Strawberry", "Banana", "Mango", "Blueberry", "Coconut", "Pineapple" }
+	local rightFruit = { "Orange", "Kiwi", "Milk", "Lime", "Peach", "Raspberry" }
+	for index, name in ipairs(leftFruit) do
+		movePart(ingredientsFolder:FindFirstChild(name), CFrame.new(-25.5, 1.5, fruitRow[index]))
+	end
+	for index, name in ipairs(rightFruit) do
+		movePart(ingredientsFolder:FindFirstChild(name), CFrame.new(25.5, 1.5, fruitRow[index]))
+	end
+
+	mapPart("PrepTable", Vector3.new(10, 2.5, 4), CFrame.new(0, 1.25, -6), Color3.fromRGB(178, 120, 86), Enum.Material.WoodPlanks)
+
+	mapPart("ShopCeiling", Vector3.new(60, 0.5, 60), CFrame.new(0, 12.2, 0), Color3.fromRGB(247, 240, 227), Enum.Material.SmoothPlastic, false)
+	for _, spot in ipairs({ Vector3.new(-16, 11.7, -12), Vector3.new(16, 11.7, -12), Vector3.new(-16, 11.7, 12), Vector3.new(16, 11.7, 12) }) do
+		local panel = mapPart("CeilingLight", Vector3.new(6, 0.2, 3), CFrame.new(spot), Color3.fromRGB(255, 246, 214), Enum.Material.Neon, false)
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255, 226, 180)
+		light.Brightness = 1.1
+		light.Range = 26
+		light.Parent = panel
+	end
+
+	mapPart("StaffFloor", Vector3.new(54, 0.06, 27), CFrame.new(0, 0.56, -13.5), Color3.fromRGB(196, 214, 188), Enum.Material.Slate, false)
+	mapPart("CustomerFloor", Vector3.new(54, 0.06, 26), CFrame.new(0, 0.56, 13), Color3.fromRGB(238, 214, 186), Enum.Material.WoodPlanks, false)
+
+	mapPart("CounterFront", Vector3.new(20.4, 3.2, 0.4), CFrame.new(0, 1.9, 6.15), Color3.fromRGB(78, 125, 128), Enum.Material.SmoothPlastic, false)
+	mapPart("CounterTop", Vector3.new(21, 0.1, 5), CFrame.new(0, 4.05, 4), Color3.fromRGB(235, 226, 208), Enum.Material.SmoothPlastic, false)
+
+	for _, x in ipairs({ -12, 12 }) do
+		mapPart("QueuePost", Vector3.new(0.6, 3.4, 0.6), CFrame.new(x, 1.7, 8), Color3.fromRGB(90, 78, 68), Enum.Material.Metal, false)
+	end
+	mapPart("QueueRope", Vector3.new(24, 0.16, 0.16), CFrame.new(0, 3.1, 8), Color3.fromRGB(212, 168, 92), Enum.Material.SmoothPlastic, false)
+
+	for _, x in ipairs({ -22, 22 }) do
+		mapPart("Bench", Vector3.new(8, 1, 3), CFrame.new(x, 0.9, 19), Color3.fromRGB(164, 108, 78), Enum.Material.WoodPlanks)
+	end
+	for _, spot in ipairs({ Vector3.new(-26, 0, 24), Vector3.new(26, 0, 24), Vector3.new(-26, 0, -24), Vector3.new(26, 0, -24) }) do
+		mapPart("Planter", Vector3.new(3, 2, 3), CFrame.new(spot.X, 1, spot.Z), Color3.fromRGB(140, 96, 70), Enum.Material.Slate)
+		mapPart("PlantLeaves", Vector3.new(2.4, 2.2, 2.4), CFrame.new(spot.X, 3, spot.Z), Color3.fromRGB(96, 158, 96), Enum.Material.Grass, false)
+	end
+
+	local sign = mapPart("ShopSign", Vector3.new(18, 3, 0.4), CFrame.new(0, 10, 29.5), Color3.fromRGB(42, 34, 29), Enum.Material.SmoothPlastic, false)
+	local _, signLabel = makeBoard(sign, "ShopSignGui", UDim2.new(0, 380, 0, 110), Vector3.new(0, 0, -2))
+	signLabel.TextScaled = true
+	signLabel.Font = Enum.Font.GothamBold
+	signLabel.TextColor3 = Color3.fromRGB(255, 214, 120)
+	signLabel.Text = "SMOOTHIE SQUAD\nFresh fruit, made while you wait"
+
+	local counterSign = mapPart("CounterSign", Vector3.new(12, 2, 0.3), CFrame.new(0, 7, 1.8), Color3.fromRGB(42, 34, 29), Enum.Material.SmoothPlastic, false)
+	local _, counterText = makeBoard(counterSign, "StaffSignGui", UDim2.new(0, 260, 0, 70), Vector3.new(0, 0, -2))
+	counterText.TextScaled = true
+	counterText.Font = Enum.Font.GothamBold
+	counterText.TextColor3 = Color3.fromRGB(150, 230, 200)
+	counterText.Text = "STAFF SIDE\nTake orders here"
+
+	-- Counter details: till, tip jar and an OPEN sign.
+	mapPart("Till", Vector3.new(2, 1.4, 1.6), CFrame.new(7, 4.75, 4), Color3.fromRGB(52, 56, 62), Enum.Material.Metal, false)
+	mapPart("TillScreen", Vector3.new(1.4, 0.7, 0.1), CFrame.new(7, 5.35, 4.85), Color3.fromRGB(150, 230, 200), Enum.Material.Neon, false)
+	mapPart("TipJar", Vector3.new(1.4, 1.8, 1.4), CFrame.new(-7, 4.95, 4), Color3.fromRGB(220, 240, 245), Enum.Material.Glass, false)
+	for index = 1, 6 do
+		mapPart("TipCoin", Vector3.new(0.35, 0.1, 0.35), CFrame.new(-7 + (index % 3 - 1) * 0.35, 4.35 + math.floor((index - 1) / 3) * 0.2, 4), Color3.fromRGB(255, 201, 84), Enum.Material.Neon, false)
+	end
+
+	local openSign = mapPart("OpenSign", Vector3.new(4, 1.6, 0.2), CFrame.new(0, 8.5, 6.3), Color3.fromRGB(30, 26, 22), Enum.Material.SmoothPlastic, false)
+	local _, openText = makeBoard(openSign, "OpenSignGui", UDim2.new(0, 180, 0, 80), Vector3.new(0, 0, -1.5))
+	openText.TextScaled = true
+	openText.Font = Enum.Font.GothamBold
+	openText.TextColor3 = Color3.fromRGB(150, 255, 180)
+	openText.Text = "OPEN"
+
+	-- Back-wall shelves with jars either side of the job boards.
+	for _, shelfX in ipairs({ -23, 23 }) do
+		for level = 1, 2 do
+			local y = 5 + level * 1.6
+			mapPart("Shelf", Vector3.new(9, 0.25, 1.2), CFrame.new(shelfX, y, -29.2), Color3.fromRGB(150, 104, 74), Enum.Material.WoodPlanks, false)
+			for jar = 1, 4 do
+				local jarColor = Config.CUSTOMER_COLORS[(jar + level) % #Config.CUSTOMER_COLORS + 1]
+				mapPart("Jar", Vector3.new(0.9, 1.1, 0.9), CFrame.new(shelfX - 3.3 + (jar - 1) * 2.2, y + 0.7, -29.2), jarColor, Enum.Material.Glass, false)
+			end
+		end
+	end
+
+	-- Front door frame and a rug in the customer area.
+	for _, x in ipairs({ -5, 5 }) do
+		mapPart("DoorFrame", Vector3.new(0.8, 9, 0.8), CFrame.new(x, 4.5, 28.6), Color3.fromRGB(120, 86, 64), Enum.Material.WoodPlanks, false)
+	end
+	mapPart("DoorFrameTop", Vector3.new(10.8, 0.8, 0.8), CFrame.new(0, 9.4, 28.6), Color3.fromRGB(120, 86, 64), Enum.Material.WoodPlanks, false)
+	mapPart("Rug", Vector3.new(16, 0.05, 10), CFrame.new(0, 0.6, 15), Color3.fromRGB(188, 110, 120), Enum.Material.Fabric, false)
+
+	-- Little wall panels so the room has some colour.
+	for _, spot in ipairs({ Vector3.new(-29.5, 7, 6), Vector3.new(29.5, 7, 6) }) do
+		mapPart("WallArt", Vector3.new(0.2, 3, 4), CFrame.new(spot), Color3.fromRGB(214, 160, 64), Enum.Material.SmoothPlastic, false)
+	end
+
+	pcall(function()
+		Lighting.Brightness = 2.6
+		Lighting.ClockTime = 15.5
+		Lighting.Ambient = Color3.fromRGB(140, 130, 122)
+		Lighting.OutdoorAmbient = Color3.fromRGB(165, 155, 145)
+	end)
+end
+
+buildMap()
+
 local recipeBoard, recipeLabel = makeBoard(recipeBoardPart, "RecipeBoardGui", UDim2.new(0, 380, 0, 320), Vector3.new(0, 0, 2))
 recipeLabel.TextScaled = false
 recipeLabel.TextSize = 13
@@ -835,7 +1106,7 @@ counterLabel.TextSize = 16
 local globalPart = Instance.new("Part")
 globalPart.Name = "GlobalLeaderboard"
 globalPart.Size = Vector3.new(10, 4, 0.5)
-globalPart.CFrame = CFrame.new(-18, 12, -29.5)
+globalPart.CFrame = CFrame.new(-18, 8, -29.5)
 globalPart.Anchored = true
 globalPart.CanCollide = false
 globalPart.CanQuery = false
@@ -1107,19 +1378,38 @@ local function blend(player)
 	local specialHit = false
 
 	if perfect then
+		local record = findCustomer(st.order.customerId)
+		local vip = record and record.vip or false
+		local speedTip = 0
+		if record then
+			local ratio = math.clamp((record.patienceLeft or 0) / math.max(1, record.maxPatience or 1), 0, 1)
+			if ratio > 0.4 then
+				speedTip = math.floor(Config.SPEED_TIP_MAX * ratio + 0.5)
+			end
+		end
 		local base = made.price
 		if special and made.name == special.name then
 			base = base * 2
 			specialHit = true
 			unlock(player, st, "special")
 		end
+		if vip then
+			base = math.floor(base * Config.VIP_MULTIPLIER)
+		end
 		st.combo = st.combo + 1
 		if st.combo > st.bestCombo then
 			st.bestCombo = st.combo
 		end
 		local comboBonus = 10 + math.min(st.combo, 5) * 5
-		earned = base + comboBonus
+		earned = base + comboBonus + speedTip
 		message = "Perfect! " .. made.name .. " +" .. fmtMoney(earned)
+		if speedTip > 0 then
+			message = message .. "  Speed tip +" .. fmtMoney(speedTip)
+		end
+		if vip then
+			message = message .. "  VIP x" .. Config.VIP_MULTIPLIER
+		end
+		st.reputation = math.min(100, (st.reputation or Config.REPUTATION_START) + 1)
 		if st.combo >= 3 then
 			unlock(player, st, "combo3")
 		end
@@ -1140,7 +1430,6 @@ local function blend(player)
 			unlock(player, st, "fifty")
 		end
 		checkMilestones(player, st)
-		local record = findCustomer(st.order.customerId)
 		if record then
 			removeCustomer(record)
 		end
@@ -1391,7 +1680,7 @@ local function spawnSpill()
 	spill.Name = "Spill"
 	spill.Shape = Enum.PartType.Cylinder
 	spill.Size = Vector3.new(0.24, 4, 4)
-	spill.CFrame = CFrame.new(rng:NextNumber(-18, 18), 0.55, rng:NextNumber(-8, 20)) * CFrame.Angles(0, 0, math.rad(90))
+	spill.CFrame = CFrame.new(rng:NextNumber(-20, 20), 0.55, rng:NextNumber(-20, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	spill.Anchored = true
 	spill.CanCollide = false
 	spill.CanQuery = false
@@ -1408,7 +1697,7 @@ local function spawnSpill()
 		if not st or phase ~= "SHIFT" then
 			return
 		end
-		local pay = st.job == "Cleaner" and 8 or 2
+		local pay = st.job == "Cleaner" and 8 or 3
 		st.cash = st.cash + pay
 		st.shiftEarned = st.shiftEarned + pay
 		if st.job == "Cleaner" then
@@ -1452,6 +1741,7 @@ local function setPhase(newPhase, duration)
 			st.shiftEarned = 0
 			st.shiftServed = 0
 			st.shiftPerfects = 0
+			st.shiftMissed = 0
 			st.combo = 0
 			st.mix = {}
 			st.order = nil
@@ -1469,10 +1759,23 @@ local function setPhase(newPhase, duration)
 			if st.shiftEarned > st.bestShift then
 				st.bestShift = st.shiftEarned
 			end
+			local stars = 0
+			if st.shiftPerfects >= Config.STAR_PERFECTS[2] and st.shiftMissed == 0 then
+				stars = 3
+			elseif st.shiftPerfects >= Config.STAR_PERFECTS[1] and st.shiftMissed <= 1 then
+				stars = 2
+			elseif st.shiftPerfects >= 1 then
+				stars = 1
+			end
+			if stars > (st.bestStars or 0) then
+				st.bestStars = stars
+			end
 			st.lastShift = {
 				earned = st.shiftEarned,
 				served = st.shiftServed,
 				perfects = st.shiftPerfects,
+				missed = st.shiftMissed,
+				stars = stars,
 				best = st.bestShift,
 			}
 			st.mix = {}
@@ -1593,6 +1896,17 @@ tutorialResetEvent.OnServerEvent:Connect(function(player)
 		saveData(player, st)
 	end)
 end)
+setJobEvent.OnServerEvent:Connect(function(player, job)
+	setJob(player, job)
+end)
+startShiftEvent.OnServerEvent:Connect(function(player)
+	if not playerState[player] then
+		return
+	end
+	if phase == "PREP" then
+		setPhase("SHIFT", Config.SHIFT_TIME)
+	end
+end)
 padSignal.Event:Connect(function(player, action)
 	local st = playerState[player]
 	if not st then
@@ -1694,16 +2008,12 @@ restockPrompt.Triggered:Connect(function(player)
 	if not st then
 		return
 	end
-	if st.job ~= "Fruit Fetcher" then
-		notify(player, "Only the Fruit Fetcher can restock the crate.")
-		return
-	end
 	if os.clock() < (st.restockReadyAt or 0) then
 		notify(player, "The crate is already full.")
 		return
 	end
 	st.restockReadyAt = os.clock() + 8
-	local pay = 8
+	local pay = st.job == "Fruit Fetcher" and 8 or 3
 	st.cash = st.cash + pay
 	if phase == "SHIFT" then
 		st.shiftEarned = st.shiftEarned + pay
@@ -1738,6 +2048,16 @@ task.spawn(function()
 			if spawnTimer <= 0 and #queue < maxQueue() then
 				spawnCustomer()
 				spawnTimer = spawnInterval()
+			end
+			for index = #queue, 1, -1 do
+				local record = queue[index]
+				if record and not record.served and not record.angry then
+					record.patienceLeft = math.max(0, (record.patienceLeft or Config.CUSTOMER_PATIENCE) - 1)
+					refreshCustomer(record)
+					if record.patienceLeft <= 0 then
+						angryLeave(record)
+					end
+				end
 			end
 		end
 	end

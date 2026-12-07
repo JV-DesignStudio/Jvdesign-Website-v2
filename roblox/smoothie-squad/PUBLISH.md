@@ -5,8 +5,12 @@ The place is a full shop game, not just the workshop demo:
 
 - Prep, shift and results loop with a daily special.
 - NPC customers with faces, order bubbles and a real queue.
+- Customer patience bars, angry walk-outs and gold VIP customers who pay more.
+- Speed tips for quick serves, a combo streak and a 1-3 star rating at the end of each shift.
 - A visible smoothie cup for the last served smoothie, plus a personal cup for your current mix.
 - Client HUD with cash, level, XP, orders, mix, queue, trophies and a shop.
+- A Jobs panel (J) and world job stations, a fruit picker (F) and an "Open the shop now" button for the prep wait.
+- A rebuilt shop layout: staff work area at the back, customers queuing at the front counter, warm ceiling lights, floor zones and decor.
 - Six upgrades, eleven cosmetics, levels and twelve achievements.
 - A tutorial that highlights the counter, fruit, blender and shop until the first order is served and an upgrade is bought.
 - A global top-cash leaderboard through `OrderedDataStore`, plus a server board.
@@ -96,11 +100,13 @@ after players have joined and saved once.
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
 | Take order | T or counter prompt | Y | Take Order button / prompt |
-| Add fruit | E at a station | X at a station | Tap the prompt |
+| Add fruit | E at a station, or F | X at a station, or X | Tap the prompt or Fruit button |
 | Blend | B or blender prompt | B | Blend button / prompt |
 | Clear blender | C | L2 | Clear button |
 | Shop | U | L1 | Shop button / Buy Pad |
+| Jobs | J | R3 | Jobs button / job plaque |
 | Help | H | R1 | Help button |
+| Open shop early | G | - | Open the shop now button |
 | Close panel | Esc or M | B | X button |
 
 ## Sound
