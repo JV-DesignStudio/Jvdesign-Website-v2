@@ -52,11 +52,13 @@ const server=http.createServer((req,res)=>{
       setup:!!document.querySelector('.hub-setup'),
       gameLink:!!document.querySelector('.hub-setup a[href="https://www.stardewvalley.net/"]'),
       smapiLink:!!document.querySelector('.hub-setup a[href="https://smapi.io/"]'),
+      desc:(document.querySelector('meta[name="description"]')||{}).content||'',
       sw:document.documentElement.scrollWidth
     }));
     check('engine hub has the what-you-need setup panel',engine.setup);
     check('engine hub setup links the paid game',engine.gameLink);
     check('engine hub setup links SMAPI',engine.smapiLink);
+    check('engine hub description names the paid game',/paid game/i.test(engine.desc),engine.desc);
     check('engine hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
     check('engine hub desktop no overflow',engine.sw<=1442,engine.sw+'');
 
