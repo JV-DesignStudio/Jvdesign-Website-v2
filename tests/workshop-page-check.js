@@ -60,7 +60,12 @@ async function run(pagePath, opts) {
           nextHref: next ? (next.querySelector('a.next-route-inner') || {}).getAttribute?.('href') : null,
           nextText: text(next),
           duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          modRows: document.querySelectorAll('.mod-row').length,
+          modChecks: document.querySelectorAll('.mod-check').length,
+          setupChecks: document.querySelectorAll('.sc-check-input').length,
+          jsonButtons: document.querySelectorAll('.json-check-btn').length,
+          helper: [...document.scripts].some((s) => (s.src || '').endsWith('workshop-minecraft-tools.js'))
         };
       });
       check('outcome panel visible', info.outcome);
@@ -72,6 +77,15 @@ async function run(pagePath, opts) {
       check('no duplicate element ids', info.duplicateIds.length === 0, info.duplicateIds.join(','));
       check('no horizontal overflow', info.overflow <= 2, info.overflow + 'px');
       check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+      if (info.modRows) {
+        check('file tree is tickable', info.modChecks === info.modRows, info.modRows + ' rows');
+        check('minecraft helper script loaded', info.helper);
+      }
+      if (info.setupChecks) {
+        check('setup checklist has checkboxes', info.setupChecks === 7, String(info.setupChecks));
+        check('minecraft helper script loaded', info.helper);
+      }
+      if (info.jsonButtons) check('JSON checker attached', info.helper);
       await page.close();
     }
   } finally {
