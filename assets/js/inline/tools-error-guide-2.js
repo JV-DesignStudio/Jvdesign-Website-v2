@@ -16,7 +16,12 @@
     pico8: '/data/error-guide/errors-pico8.json',
     unreal: '/data/error-guide/errors-unreal.json',
     blender: '/data/error-guide/errors-blender.json',
-    minecraft: '/data/error-guide/errors-minecraft.json'
+    minecraft: '/data/error-guide/errors-minecraft.json',
+    mugen: '/data/error-guide/errors-mugen.json',
+    openrct2: '/data/error-guide/errors-openrct2.json',
+    stardew: '/data/error-guide/errors-stardew.json',
+    terraria: '/data/error-guide/errors-terraria.json',
+    tinkercad: '/data/error-guide/errors-tinkercad.json'
   };
   var ENGINE_LABELS = {
     scratch: 'Scratch',
@@ -33,7 +38,12 @@
     pico8: 'PICO-8',
     unreal: 'Unreal',
     blender: 'Blender',
-    minecraft: 'Minecraft'
+    minecraft: 'Minecraft',
+    mugen: 'Mugen',
+    openrct2: 'OpenRCT2',
+    stardew: 'Stardew Valley',
+    terraria: 'Terraria',
+    tinkercad: 'Tinkercad'
   };
   var SYMPTOM_LABELS = {
     'physics-fall': 'falls through the floor',
@@ -69,6 +79,7 @@
   var egDone = document.getElementById('egDone');
   var egClose = document.getElementById('egClose');
   var egPlanLink = document.getElementById('egPlanLink');
+  var engineSelect = document.getElementById('engineSelect');
 
   var data = {};
   var allLoaded = false;
@@ -232,6 +243,7 @@
     closeDiagnosis();
     if (missTimer) { clearTimeout(missTimer); missTimer = null; }
     setActiveTab(engine);
+    if (engineSelect) engineSelect.value = engine;
     sections.forEach(function (section) {
       section.style.display = '';
       section.classList.toggle('visible', section.id === 'engine-' + engine);
@@ -754,6 +766,20 @@
     });
   }
 
+  if (engineSelect) {
+    tabs.forEach(function (tab) {
+      var option = document.createElement('option');
+      option.value = tab.getAttribute('data-engine');
+      option.textContent = tab.textContent.trim();
+      engineSelect.appendChild(option);
+    });
+    engineSelect.addEventListener('change', function () {
+      showEngine(engineSelect.value);
+      var tabsEl = document.getElementById('engineTabs');
+      if (tabsEl) tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   document.querySelectorAll('.eg-engine-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       var engine = chip.getAttribute('data-engine');
@@ -777,6 +803,11 @@
     var count = section.querySelectorAll('.error-card').length;
     badge.textContent = count + ' Error' + (count === 1 ? '' : 's');
   });
+
+  var heroEngineCount = document.getElementById('heroEngineCount');
+  var heroFixCount = document.getElementById('heroFixCount');
+  if (heroEngineCount) heroEngineCount.textContent = String(sections.length);
+  if (heroFixCount) heroFixCount.textContent = String(document.querySelectorAll('.error-card').length);
 
   document.querySelectorAll('.error-card code').forEach(function (code) {
     code.classList.add('copyable');

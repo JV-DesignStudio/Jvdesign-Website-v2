@@ -131,8 +131,8 @@
     <h1 class="hero-title">Bug Hunter's Guide</h1>
     <p class="hero-sub">When your code doesn't work, don't panic. Find the error you're seeing, follow the fix, and get your game running again.</p>
     <div class="hero-stats" role="list" aria-label="What is inside">
-      <span class="hero-stat" role="listitem"><strong>6</strong> engines</span>
-      <span class="hero-stat" role="listitem"><strong>136</strong> fixes</span>
+      <span class="hero-stat" role="listitem"><strong id="heroEngineCount">20</strong> engines</span>
+      <span class="hero-stat" role="listitem"><strong id="heroFixCount">136</strong> fixes</span>
       <span class="hero-stat" role="listitem"><strong>Copy</strong> and paste</span>
     </div>
     <div class="hero-actions">
@@ -252,6 +252,10 @@
 </section>
 
 <!-- ENGINE TABS -->
+<div class="engine-picker" id="enginePicker">
+  <label class="engine-picker-label" for="engineSelect">Choose your engine</label>
+  <select class="engine-select" id="engineSelect"></select>
+</div>
 <div class="engine-tabs" id="engineTabs" role="tablist" aria-label="Choose a game engine">
   <button class="engine-tab active" id="tab-scratch" type="button" role="tab" aria-selected="true" aria-controls="engine-scratch" data-engine="scratch">🐱 Scratch</button>
   <button class="engine-tab" id="tab-roblox" type="button" role="tab" aria-selected="false" aria-controls="engine-roblox" tabindex="-1" data-engine="roblox">🎮 Roblox</button>
@@ -2880,6 +2884,611 @@
     <div class="box-prevent">
       <div class="box-label prevent">💡 Prevention Tip</div>
       <div class="box-text">Test with /function and the exact path before adding it to a tick file.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MUGEN
+═══════════════════════════════════════ -->
+<div class="engine-section" role="tabpanel" tabindex="0" aria-labelledby="tab-mugen" id="engine-mugen">
+  <div class="engine-header">
+    <div class="engine-icon" style="background:linear-gradient(135deg,#d97706,#b45309);">🥊</div>
+    <span class="engine-name">Mugen</span>
+    <span class="engine-badge" style="background:#d97706;">5 Errors</span>
+  </div>
+
+  <div class="error-card" data-keywords="state not found statedef mugen change state cns">
+    <div class="error-title">🐛 State Not Found</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The character freezes or errors because a state number has no Statedef.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the state number exists in the CNS file.</li>
+        <li>Check the ChangeState trigger uses the right number.</li>
+        <li>Check the CNS file is listed in the .def.</li>
+        <li>Check the animation for that state exists.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Keep a list of state numbers and what each one does.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="animation not found air action mugen sprite">
+    <div class="error-title">🐛 Animation Not Found</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The character turns invisible or shows the wrong frame.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the AIR action number exists.</li>
+        <li>Check the .air file is listed in the .def.</li>
+        <li>Check the frame numbers are in order.</li>
+        <li>Check the sprite group and index are right.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Test each animation in the training stage before wiring states.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="command not registering cmd input special move mugen">
+    <div class="error-title">🐛 Command Not Registering</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">Your special move never triggers.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the command name in .cmd matches the trigger.</li>
+        <li>Check the input sequence and timing.</li>
+        <li>Check command.time and buffer.time.</li>
+        <li>Check the state type allows the move.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Test one special move at a time with the debug input display on.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="character crashes select def sprite sff mugen">
+    <div class="error-title">🐛 Character Crashes on Select</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">Mugen crashes when you choose the character.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the .def name, sprite and anim paths.</li>
+        <li>Check the SFF sprite file matches the version.</li>
+        <li>Check the palettes are valid.</li>
+        <li>Check winmugen or Mugen 1.1 matches.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Start from a working character template and rename the files.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="hitbox collision clsn mugen attacks miss">
+    <div class="error-title">🐛 Hitbox or Collision Wrong</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">Attacks miss or the character is hit from nowhere.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the CLSN boxes in the AIR.</li>
+        <li>Use the debug hitbox view.</li>
+        <li>Check Clsn1 and Clsn2 are on the right frames.</li>
+        <li>Check the state move type.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Draw hitboxes on a copy of the sprite so you can see the fit.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     OPENRCT2
+═══════════════════════════════════════ -->
+<div class="engine-section" role="tabpanel" tabindex="0" aria-labelledby="tab-openrct2" id="engine-openrct2">
+  <div class="engine-header">
+    <div class="engine-icon" style="background:linear-gradient(135deg,#16a34a,#15803d);">🎢</div>
+    <span class="engine-name">OpenRCT2</span>
+    <span class="engine-badge" style="background:#16a34a;">5 Errors</span>
+  </div>
+
+  <div class="error-card" data-keywords="plugin not loading openrct2 manifest plugin folder">
+    <div class="error-title">🐛 Plugin Not Loading</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The plugin does not appear in the game.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the plugin is in the plugin folder.</li>
+        <li>Check manifest.json is valid JSON.</li>
+        <li>Check the API version is right.</li>
+        <li>Read the developer console for the error.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Start from the sample plugin and add one menu item.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="park ride not found query api openrct2">
+    <div class="error-title">🐛 Park or Ride Not Found</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">Your script cannot find a ride or guest.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the ride or guest id is right.</li>
+        <li>Use the query API correctly.</li>
+        <li>Check the object exists in this park.</li>
+        <li>Check the park is actually loaded.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Log the ids first, then build the logic around them.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="event not firing subscribe openrct2 plugin">
+    <div class="error-title">🐛 Plugin Event Not Firing</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">A plugin event never runs.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check you subscribe with context.subscribe.</li>
+        <li>Check the event name is spelled right.</li>
+        <li>Check the plugin is enabled.</li>
+        <li>Check the callback is a function.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Test the event with a console.log first.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="ride scenery not building tile coordinates openrct2">
+    <div class="error-title">🐛 Ride or Scenery Not Building</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">A ride or object is not placed where you expect.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the tile coordinates.</li>
+        <li>Check the base height.</li>
+        <li>Check the object is available in the park.</li>
+        <li>Check clearances and the map edge.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Place one object at a known tile first, then move outward.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="plugin error console javascript openrct2 stop">
+    <div class="error-title">🐛 Plugin Error in Console</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The console shows an error and the plugin stops.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Read the error line, it names the object.</li>
+        <li>Check the API object exists in this version.</li>
+        <li>Check for typos in names.</li>
+        <li>Reload the plugin or the park.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Keep a console open while testing so errors show straight away.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     STARDEW VALLEY
+═══════════════════════════════════════ -->
+<div class="engine-section" role="tabpanel" tabindex="0" aria-labelledby="tab-stardew" id="engine-stardew">
+  <div class="engine-header">
+    <div class="engine-icon" style="background:linear-gradient(135deg,#ca8a04,#a16207);">🌾</div>
+    <span class="engine-name">Stardew Valley</span>
+    <span class="engine-badge" style="background:#ca8a04;">5 Errors</span>
+  </div>
+
+  <div class="error-card" data-keywords="smapi mod not loading manifest stardew">
+    <div class="error-title">🐛 SMAPI Mod Not Loading</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">SMAPI does not list or load the mod.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the folder is inside Mods.</li>
+        <li>Check manifest.json has a unique ID.</li>
+        <li>Check the version numbers.</li>
+        <li>Read the SMAPI log.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Copy a working manifest and change the unique ID.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="content patcher patch not applying json stardew">
+    <div class="error-title">🐛 Content Patcher Patch Not Applying</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The patch does nothing.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the content.json target.</li>
+        <li>Check Action, Target and Entries.</li>
+        <li>Check the Content Patcher version.</li>
+        <li>Read the SMAPI log for the patch.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Use the Content Patcher docs example and change one value.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="game crashes on load dependency stardew mod">
+    <div class="error-title">🐛 Game Crashes on Load</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The game crashes while loading mods.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Read the SMAPI log first.</li>
+        <li>Check the dependencies are installed.</li>
+        <li>Check the game and mod versions.</li>
+        <li>Remove the newest mod and test.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Add one mod at a time and check the log after each.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="texture sprite missing content pack stardew">
+    <div class="error-title">🐛 Texture or Sprite Missing</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">An item or character shows nothing or a placeholder.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the asset path in content.json.</li>
+        <li>Check the PNG size and filename.</li>
+        <li>Check the file is in the right folder.</li>
+        <li>Rebuild the content pack.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Keep texture filenames lowercase and match the target exactly.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="mod works nothing changes save update stardew">
+    <div class="error-title">🐛 Mod Works but Nothing Changes</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The mod loads but the change is not visible.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the correct save is loaded.</li>
+        <li>Check the target asset name.</li>
+        <li>Check the config options.</li>
+        <li>Sleep a day to reload.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Test in a fresh save so other mods do not hide the change.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TERRARIA
+═══════════════════════════════════════ -->
+<div class="engine-section" role="tabpanel" tabindex="0" aria-labelledby="tab-terraria" id="engine-terraria">
+  <div class="engine-header">
+    <div class="engine-icon" style="background:linear-gradient(135deg,#65a30d,#4d7c0f);">🌳</div>
+    <span class="engine-name">Terraria</span>
+    <span class="engine-badge" style="background:#65a30d;">5 Errors</span>
+  </div>
+
+  <div class="error-card" data-keywords="mod not loading tmodloader version terraria">
+    <div class="error-title">🐛 Mod Not Loading in tModLoader</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The mod does not appear.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the tModLoader version matches.</li>
+        <li>Check the mod is enabled.</li>
+        <li>Check the dependencies.</li>
+        <li>Read the client log.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Match tModLoader to the mod release before installing.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="world player won't load backup terraria">
+    <div class="error-title">🐛 World or Player Won't Load</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The world fails to load.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the game version.</li>
+        <li>Restore the .bak backup.</li>
+        <li>Check the mods the world needs.</li>
+        <li>Check the .wld file is not corrupted.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Copy a world backup before adding new mods.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="recipe item not appearing tmodloader terraria">
+    <div class="error-title">🐛 Recipe or Item Not Appearing</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">A new item or recipe is missing.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the item is registered.</li>
+        <li>Check the recipe is added.</li>
+        <li>Check the mod load order.</li>
+        <li>Rebuild the mod.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Test the item in a new world before balancing recipes.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="sprite not showing texture path terraria">
+    <div class="error-title">🐛 Sprite Not Showing</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">An item or NPC is invisible or wrong.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the texture path.</li>
+        <li>Check the image size.</li>
+        <li>Check the texture is autoloaded.</li>
+        <li>Rebuild the mod.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Name the PNG exactly like the item class.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="world edit not saved wld file terraria">
+    <div class="error-title">🐛 World Edit Did Not Save</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">A change to the world file is missing.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check you saved the world.</li>
+        <li>Check you edited the right .wld file.</li>
+        <li>Check the backup was not restored.</li>
+        <li>Check the editor saved in the right format.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Keep a copy of the world before editing it outside the game.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TINKERCAD
+═══════════════════════════════════════ -->
+<div class="engine-section" role="tabpanel" tabindex="0" aria-labelledby="tab-tinkercad" id="engine-tinkercad">
+  <div class="engine-header">
+    <div class="engine-icon" style="background:linear-gradient(135deg,#0ea5e9,#0369a1);">📐</div>
+    <span class="engine-name">Tinkercad</span>
+    <span class="engine-badge" style="background:#0ea5e9;">5 Errors</span>
+  </div>
+
+  <div class="error-card" data-keywords="design won't export stl obj empty tinkercad">
+    <div class="error-title">🐛 Design Won't Export</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The STL or OBJ export fails or is empty.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the design has shapes in it.</li>
+        <li>Group the shapes before export.</li>
+        <li>Check the export file type.</li>
+        <li>Try a smaller or simpler design.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Group the whole model, then export it as one file.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="shape looks wrong broken overlap group tinkercad">
+    <div class="error-title">🐛 Shape Looks Wrong or Broken</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">Shapes overlap or holes look wrong.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the shapes are grouped.</li>
+        <li>Check the workplane height.</li>
+        <li>Use align to line shapes up.</li>
+        <li>Look for a stray shape left behind.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Work on a flat workplane and group as you go.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="print too small big size scale units tinkercad">
+    <div class="error-title">🐛 Print Comes Out Too Small or Big</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The printed object is the wrong size.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check the units are millimetres.</li>
+        <li>Use the ruler to measure the model.</li>
+        <li>Check the slicer scale.</li>
+        <li>Check the printer settings.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Set the size in millimetres before you export.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="hole cut not working group tinkercad">
+    <div class="error-title">🐛 Hole or Cut Not Working</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The hole does not cut the shape.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Set the shape to Hole.</li>
+        <li>Group it with the solid shape.</li>
+        <li>Check the hole overlaps the solid.</li>
+        <li>Check the order you grouped them.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Group a hole with the solid before adding more shapes.</div>
+    </div>
+  </div>
+
+  <div class="error-card" data-keywords="design not saving account save tinkercad">
+    <div class="error-title">🐛 Design Not Saving</div>
+    <div class="box-problem">
+      <div class="box-label problem">❌ Problem</div>
+      <div class="box-text">The design is not saved or disappears.</div>
+    </div>
+    <div class="arrow-down" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="box-solution">
+      <div class="box-label solution">✅ Solution</div>
+      <ol class="solution-steps">
+        <li>Check you are signed in.</li>
+        <li>Check the design name.</li>
+        <li>Check the browser is not blocking storage.</li>
+        <li>Export a copy as a backup.</li>
+      </ol>
+    </div>
+    <div class="box-prevent">
+      <div class="box-label prevent">💡 Prevention Tip</div>
+      <div class="box-text">Export the STL when you finish so you keep a copy.</div>
     </div>
   </div>
 </div>

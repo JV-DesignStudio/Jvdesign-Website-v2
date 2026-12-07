@@ -64,12 +64,15 @@ function check(name, ok, detail) {
       const n = s.querySelectorAll('.error-card').length;
       return s.querySelector('.engine-badge').textContent.trim() === (n + ' Error' + (n === 1 ? '' : 's'));
     }),
-    perEngine: [...document.querySelectorAll('.engine-section')].map(s => s.querySelectorAll('.error-card').length)
+    perEngine: [...document.querySelectorAll('.engine-section')].map(s => s.querySelectorAll('.error-card').length),
+    heroEngine: Number(document.getElementById('heroEngineCount').textContent),
+    heroFix: Number(document.getElementById('heroFixCount').textContent)
   }));
   check('at least 10 fixes in the core engines', struct.perEngine.slice(0, 6).every(n => n >= 10), JSON.stringify(struct.perEngine.slice(0, 6)));
   check('at least 5 fixes in every engine', struct.perEngine.every(n => n >= 5), JSON.stringify(struct.perEngine));
-  check('expanded guide renders many cards', struct.cards >= 100, String(struct.cards));
-  check('15 engine tabs', struct.tabs === 15, String(struct.tabs));
+  check('expanded guide renders many cards', struct.cards >= 125, String(struct.cards));
+  check('20 engine tabs', struct.tabs === 20, String(struct.tabs));
+  check('hero counts derive from the DOM', struct.heroEngine === struct.tabs && struct.heroFix === struct.cards, struct.heroEngine + ' engines, ' + struct.heroFix + ' fixes');
   check('exactly one engine visible on load', struct.visibleSections === 1, String(struct.visibleSections));
   check('every card has a Copy fix button', struct.copyButtons === struct.cards, String(struct.copyButtons));
   check('Ember tour target (#searchInput) exists', struct.tourTarget);
@@ -98,7 +101,7 @@ function check(name, ok, detail) {
     count: document.querySelector('#searchCount').textContent,
     noResultsHidden: document.getElementById('noResults').hidden
   }));
-  check('search shows all engines', search.sections === 15, String(search.sections));
+  check('search shows all engines', search.sections === 20, String(search.sections));
   check('search keeps only matching cards', search.cards > 0 && search.cards < struct.cards, String(search.cards));
   check('search count reports matches', /error(s)? found/.test(search.count), search.count);
   check('no-results hidden while there are matches', search.noResultsHidden === true, String(search.noResultsHidden));
@@ -284,6 +287,18 @@ function check(name, ok, detail) {
   await page.waitForSelector('.error-card');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('no horizontal overflow at 390px', overflow <= 1, overflow + 'px');
+
+  const picker = await page.evaluate(() => ({
+    picker: getComputedStyle(document.getElementById('enginePicker')).display !== 'none',
+    tabs: getComputedStyle(document.getElementById('engineTabs')).display === 'none',
+    options: document.querySelectorAll('#engineSelect option').length
+  }));
+  check('mobile engine picker is shown', picker.picker && picker.tabs && picker.options === 20, JSON.stringify(picker));
+
+  await page.select('#engineSelect', 'minecraft');
+  await new Promise(r => setTimeout(r, 150));
+  vis = await page.evaluate(() => [...document.querySelectorAll('.engine-section.visible')].map(s => s.id));
+  check('mobile engine picker switches engine', vis.length === 1 && vis[0] === 'engine-minecraft', JSON.stringify(vis));
 
   check('zero uncaught JS errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 

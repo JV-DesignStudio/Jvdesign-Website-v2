@@ -675,6 +675,156 @@ const meta = {
     ip: 'Lumo',
     plain: 'The function path or namespace is wrong, or the data pack is not enabled.',
     symptoms: ['logic-not-responding']
+  },
+  'state-not-found': {
+    raw: /state.*(not found|does not exist)|invalid state/i,
+    ip: 'Lumo',
+    plain: 'The state number has no Statedef, so the character has nowhere to go.',
+    symptoms: ['logic-not-responding']
+  },
+  'animation-not-found': {
+    raw: /anim.*(not found|does not exist)|missing anim/i,
+    ip: 'Lumo',
+    plain: 'The AIR action is missing or the file is not listed in the .def.',
+    symptoms: ['visual-blank']
+  },
+  'command-not-registering': {
+    raw: /command.*(not registering|not working)|special move.*not/i,
+    ip: 'Lumo',
+    plain: 'The command name or input sequence does not match the ChangeState trigger.',
+    symptoms: ['logic-not-responding']
+  },
+  'character-crashes-on-select': {
+    raw: /character.*crash.*select|def.*(sprite|error)/i,
+    ip: 'Lumo',
+    plain: 'A path, sprite file or version in the .def is wrong.',
+    symptoms: ['logic-not-responding']
+  },
+  'hitbox-or-collision-wrong': {
+    raw: /hitbox.*(wrong|miss)|clsn|collision.*wrong/i,
+    ip: 'Lumo',
+    plain: 'The CLSN hitboxes are missing or on the wrong frames.',
+    symptoms: ['physics-stuck']
+  },
+  'plugin-not-loading': {
+    raw: /plugin.*(not loading|not appearing)/i,
+    ip: 'Lumo',
+    plain: 'The plugin folder or manifest.json is wrong, or the API version does not match.',
+    symptoms: ['logic-not-responding']
+  },
+  'park-or-ride-not-found': {
+    raw: /(ride|guest|park).*(not found|does not exist)/i,
+    ip: 'Lumo',
+    plain: 'The ride or guest id is wrong, or the object is not in this park.',
+    symptoms: ['logic-not-responding']
+  },
+  'plugin-event-not-firing': {
+    raw: /event.*(not firing|never runs)|subscribe.*event/i,
+    ip: 'Lumo',
+    plain: 'The plugin never subscribed, or the event name is wrong.',
+    symptoms: ['logic-not-responding']
+  },
+  'ride-or-scenery-not-building': {
+    raw: /(ride|scenery).*(not building|not placed)/i,
+    ip: 'Lumo',
+    plain: 'The tile coordinates, height or object availability is wrong.',
+    symptoms: ['logic-not-responding']
+  },
+  'plugin-error-in-console': {
+    raw: /plugin.*(error|console)/i,
+    ip: 'Lumo',
+    plain: 'A JavaScript error stopped the plugin, often a missing API object or a typo.',
+    symptoms: ['logic-not-responding']
+  },
+  'smapi-mod-not-loading': {
+    raw: /smapi.*(mod.*not loading|not loading)|mod.*(not loading).*stardew/i,
+    ip: 'Lumo',
+    plain: 'The mod folder or manifest.json is wrong, or the version does not match.',
+    symptoms: ['logic-not-responding']
+  },
+  'content-patcher-patch-not-applying': {
+    raw: /content patcher.*(not applying|nothing)|patch.*not applying/i,
+    ip: 'Lumo',
+    plain: 'The content.json target or entries are wrong, or Content Patcher is out of date.',
+    symptoms: ['logic-not-responding']
+  },
+  'game-crashes-on-load': {
+    raw: /(game|stardew).*(crash|closes).*(load|launch)/i,
+    ip: 'Lumo',
+    plain: 'A mod dependency or version fails while loading.',
+    symptoms: ['logic-not-responding']
+  },
+  'texture-or-sprite-missing': {
+    raw: /(texture|sprite).*(missing|not showing)/i,
+    ip: 'Lumo',
+    plain: 'The asset path, file name or PNG size is wrong.',
+    symptoms: ['visual-wrong']
+  },
+  'mod-works-but-nothing-changes': {
+    raw: /mod.*(works|loads).*(nothing|no change)/i,
+    ip: 'Lumo',
+    plain: 'The wrong save, asset target or config is in use.',
+    symptoms: ['logic-not-responding']
+  },
+  'mod-not-loading-in-tmodloader': {
+    raw: /tmodloader.*(not loading|not appear)|terraria.*mod.*not/i,
+    ip: 'Lumo',
+    plain: 'The tModLoader version or a dependency does not match.',
+    symptoms: ['logic-not-responding']
+  },
+  'world-or-player-won-t-load': {
+    raw: /world.*(won'?t load|fails to load)|player.*won'?t load/i,
+    ip: 'Lumo',
+    plain: 'The world file is corrupted or needs a mod or version that is missing.',
+    symptoms: ['logic-not-responding']
+  },
+  'recipe-or-item-not-appearing': {
+    raw: /(recipe|item).*(not appearing|missing)/i,
+    ip: 'Lumo',
+    plain: 'The item is not registered or the recipe was not added.',
+    symptoms: ['logic-not-responding']
+  },
+  'sprite-not-showing': {
+    raw: /sprite.*(not showing|invisible)/i,
+    ip: 'Lumo',
+    plain: 'The texture path, size or autoload is wrong.',
+    symptoms: ['visual-wrong']
+  },
+  'world-edit-did-not-save': {
+    raw: /world.*(not saved|edit.*not)/i,
+    ip: 'Lumo',
+    plain: 'The wrong world file was edited, or the save was not written.',
+    symptoms: ['logic-not-responding']
+  },
+  'design-won-t-export': {
+    raw: /(design|export).*(won'?t export|export fails|empty)/i,
+    ip: 'Lumo',
+    plain: 'The shapes are not grouped, or the design is empty.',
+    symptoms: ['logic-not-responding']
+  },
+  'shape-looks-wrong-or-broken': {
+    raw: /shape.*(wrong|broken|overlap)/i,
+    ip: 'Lumo',
+    plain: 'The shapes are ungrouped, off the workplane, or a stray shape is left behind.',
+    symptoms: ['visual-wrong']
+  },
+  'print-comes-out-too-small-or-big': {
+    raw: /print.*(too small|too big|wrong size)/i,
+    ip: 'Lumo',
+    plain: 'The model units or slicer scale is wrong.',
+    symptoms: ['visual-wrong']
+  },
+  'hole-or-cut-not-working': {
+    raw: /hole.*(not working|does not cut)|cut.*not working/i,
+    ip: 'Lumo',
+    plain: 'The shape is not set to Hole, or it was not grouped with the solid.',
+    symptoms: ['visual-wrong']
+  },
+  'design-not-saving': {
+    raw: /design.*(not saving|disappears)/i,
+    ip: 'Lumo',
+    plain: 'The browser or account did not save the design.',
+    symptoms: ['logic-not-responding']
   }
 };
 
