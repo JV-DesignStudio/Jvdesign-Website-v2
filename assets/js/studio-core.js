@@ -1787,6 +1787,10 @@
     // mission. The generic tour card duplicated that, arrived late (it was the
     // largest paint at ~5 s) and pushed the page's LCP budget over.
     if (S.tool === 'pixel-studio') return;
+    // A3277: Sound Studio opens with its own start modal and guided strip. The
+    // generic tour covered that onboarding and swallowed clicks on the SFX shelf
+    // and My Sounds delete buttons.
+    if (S.tool === 'sound-studio') return;
     if (location.hash.indexOf('#first-mission') === 0) return;
     if (typeof URLSearchParams !== 'undefined' && new URLSearchParams(location.search).has('first-mission')) return;
     setTimeout(function () {

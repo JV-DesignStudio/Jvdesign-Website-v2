@@ -1,0 +1,85 @@
+name: Sound Studio regression
+
+# A3277: Sound Studio had behavioural tests that were never run in CI, so the
+# generic first-run tour could cover the tool and two suites could fail without
+# anyone noticing. This lane runs the page suite, the feature suite and every
+# standalone Sound Studio test.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/sound-studio.html'
+      - 'tools/sound-studio.webmanifest'
+      - 'style-tool-sound-studio.css'
+      - 'assets/js/studio-core.js'
+      - 'tests/sound-studio-*.js'
+      - 'tests/lib/sound-studio-harness.js'
+      - '.github/workflows/sound-studio.yml'
+  pull_request:
+    paths:
+      - 'tools/sound-studio.html'
+      - 'tools/sound-studio.webmanifest'
+      - 'style-tool-sound-studio.css'
+      - 'assets/js/studio-core.js'
+      - 'tests/sound-studio-*.js'
+      - 'tests/lib/sound-studio-harness.js'
+      - '.github/workflows/sound-studio.yml'
+  workflow_dispatch:
+
+jobs:
+  sound-studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Page, sequencer, mixer and export (HTTP)
+        run: node tests/sound-studio-http.js
+
+      - name: Feature suite
+        run: npm run test:sound-features
+
+      - name: Golden render
+        run: node tests/sound-studio-golden.js
+
+      - name: Engine lifecycle
+        run: node tests/sound-studio-lifecycle.js
+
+      - name: Look-ahead scheduler
+        run: node tests/sound-studio-scheduler.js
+
+      - name: Engine
+        run: node tests/sound-studio-engine.js
+
+      - name: Next engine batch and loop nudge
+        run: node tests/sound-studio-next.js
+
+      - name: Keyboard shortcuts
+        run: node tests/sound-studio-keyboard.js
+
+      - name: Takes
+        run: node tests/sound-studio-takes.js
+
+      - name: Kid mode
+        run: node tests/sound-studio-kid-mode.js
+
+      - name: MIDI import and export
+        run: node tests/sound-studio-midi.js
+
+      - name: Voice cap
+        run: node tests/sound-studio-voice-cap.js
+
+      - name: My Sounds persistence
+        run: node tests/sound-studio-persistence.js
+
+      - name: Autosave, project file and song MIDI keep every pattern
+        run: node tests/sound-studio-data-integrity.js

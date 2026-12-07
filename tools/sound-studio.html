@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-6PqJuEPn7yjyub4mWPe1hPqqBYqrvqWdX0hqx40QTTI=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-eojuWLSheGto017wDmgnOkfcuS0wnC2XZOc7PaGfi4I=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -1177,7 +1177,7 @@ body.play-only .ss-modes{display:none!important;}
       <button class="ss-btn" data-on="copySoundShareLink" data-on-plain>🔗 Copy share link</button>
       <button class="ss-btn" data-on="exportProject" data-on-plain>⬇ Export .json</button>
       <button class="ss-btn" data-on="importProjectFile" data-on-plain>📥 Import .json</button>
-      <button class="ss-btn" data-on="exportMIDI" data-on-plain title="Download this pattern as a .mid file for any music editor">⬇ Export .mid</button>
+      <button class="ss-btn" data-on="exportMIDI" data-on-plain title="Download the current pattern, or the whole song when Song mode is on, as a .mid file">⬇ Export .mid</button>
       <button class="ss-btn" data-on="importMIDI" data-on-plain title="Load notes from a .mid file into this pattern">📥 Import .mid</button>
       <button class="ss-btn" data-on="newSong" data-on-plain>✨ New song</button>
     </div>
@@ -4583,20 +4583,28 @@ function queueAutosave(){
   _ssAutoT=setTimeout(doAutosave,1500);
 }
 function doAutosave(){
-  try{ localStorage.setItem(SS_AUTO_KEY,JSON.stringify({bpm,steps,swing,tracks,grid,musicalKey,musicalScale,scaleLock,ts:Date.now()})); jvdsKeepState('autosaved'); }
-  catch(e){/* full or blocked */}
+  try{
+    const d=projectPayload();
+    d.ts=Date.now();
+    localStorage.setItem(SS_AUTO_KEY,JSON.stringify(d));
+    jvdsKeepState('autosaved');
+  }catch(e){/* full or blocked */}
 }
 window.addEventListener('beforeunload',doAutosave);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) doAutosave(); });
 
+function _gridHasNotes(g){
+  return Array.isArray(g) && g.some(row=>Array.isArray(row)&&row.some(c=>c&&c.on));
+}
 function offerRestore(){
   let raw=null;
   try{ raw=localStorage.getItem(SS_AUTO_KEY); }catch(e){}
   if(!raw){ if(!ssHasSeen()) openStart(); return; }
   let d=null;
   try{ d=JSON.parse(raw); }catch(e){}
+  const hasPatterns=Array.isArray(d&&d.patterns)&&d.patterns.some(p=>_gridHasNotes(p&&p.grid));
   const usable = d && Array.isArray(d.tracks) && d.tracks.length &&
-                 Array.isArray(d.grid) && d.grid.some(row=>Array.isArray(row)&&row.some(c=>c&&c.on));
+                 (_gridHasNotes(d.grid) || hasPatterns);
   if(!usable){ if(!ssHasSeen()) openStart(); return; }
   const when = d.ts ? new Date(d.ts).toLocaleString() : 'your last visit';
   document.getElementById('restoreWhen').textContent = when;
@@ -4606,6 +4614,7 @@ function doRestore(){
   try{
     const d=JSON.parse(localStorage.getItem(SS_AUTO_KEY));
     _ssRestoring=true; applyProject(d); _ssRestoring=false;
+    if(typeof d.name==='string'&&d.name) projectName=d.name;
     buildGrid(); updateInstPanel();
     showToast('Session restored \u2713');
   }catch(e){ showToast('Restore failed'); }
@@ -4881,13 +4890,17 @@ function clearAllPatterns(){
 // ------------------------------------------
 // PROJECT FILE (.json EXPORT / IMPORT)
 // ------------------------------------------
+function projectPayload(){
+  const d=songData();
+  d.app='JVDesignStudio Sound Studio';
+  d.version=2;
+  d.savedAt=new Date().toISOString();
+  d.swing=swing;
+  d.grid=grid;
+  return d;
+}
 function exportProject(){
-  const data={
-    app:'JVDesignStudio Sound Studio',
-    version:1,
-    savedAt:new Date().toISOString(),
-    bpm,steps,swing,tracks,grid
-  };
+  const data=projectPayload();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -4907,9 +4920,10 @@ function handleProjectFile(input){
   reader.onload=()=>{
     try{
       const d=JSON.parse(reader.result);
-      if(!Array.isArray(d.tracks)||!Array.isArray(d.grid)) throw new Error('bad format');
+      if(!Array.isArray(d.tracks)||(!Array.isArray(d.grid)&&!Array.isArray(d.patterns))) throw new Error('bad format');
       pushHistory();
       applyProject(d);
+      if(typeof d.name==='string'&&d.name) projectName=d.name;
       showToast('Project imported ✓');
     }catch(e){ showToast('Invalid project file'); }
   };
@@ -4918,12 +4932,36 @@ function handleProjectFile(input){
 }
 // A2107: MIDI export/import. A .mid is tiny, opens in any music editor and
 // carries a pattern between tools with no account or install.
+function songExportGrid(){
+  patterns[currentPattern].grid=grid;
+  const sections=(songMode && Array.isArray(song) && song.length) ? song : [{p:currentPattern, rep:1}];
+  const total=sections.reduce((n,s)=>n+Math.max(1,Math.min(8,s.rep||1)),0)*steps;
+  if(total===steps) return {grid, steps, full:false};
+  const out=tracks.map((t,ti)=>Array.from({length:total},()=>({on:false,note:'C',len:1,vel:1,oct:t.oct})));
+  let off=0;
+  sections.forEach(sec=>{
+    const pat=patterns[Math.max(0,Math.min(sec.p||0,patterns.length-1))]||patterns[0];
+    const rep=Math.max(1,Math.min(8,sec.rep||1));
+    for(let r=0;r<rep;r++){
+      for(let ti=0;ti<tracks.length;ti++){
+        const row=(pat.grid&&pat.grid[ti])||[];
+        for(let s=0;s<steps;s++){
+          const c=row[s];
+          if(c&&c.on) out[ti][off+s]={on:true,note:c.note,oct:c.oct,len:c.len,vel:c.vel};
+        }
+      }
+      off+=steps;
+    }
+  });
+  return {grid:out, steps:total, full:true};
+}
 function exportMIDI(){
   if(!window.StudioMIDI){ showToast('MIDI helper did not load'); return; }
   try{
-    const bytes=StudioMIDI.encode({bpm, steps, tracks, grid, name:projectName});
-    _downloadAudio(new Blob([bytes],{type:'audio/midi'}),'sound_studio_pattern.mid');
-    showToast('Pattern exported as MIDI ✓');
+    const g=songExportGrid();
+    const bytes=StudioMIDI.encode({bpm, steps:g.steps, tracks, grid:g.grid, name:projectName});
+    _downloadAudio(new Blob([bytes],{type:'audio/midi'}), g.full?'sound_studio_song.mid':'sound_studio_pattern.mid');
+    showToast(g.full?'Song exported as MIDI ✓':'Pattern exported as MIDI ✓');
   }catch(e){ showToast('MIDI export failed'); }
 }
 function importMIDI(){ document.getElementById('midiFileInput').click(); }

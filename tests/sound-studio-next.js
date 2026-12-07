@@ -79,7 +79,13 @@ const CLEAR = 'for(let ti=0;ti<tracks.length;ti++){for(let s=0;s<steps;s++)grid[
     }, CLEAR);
     check('drum Tune changes the offline render', drum.same === false, JSON.stringify(drum));
 
-    const nudge = await page.evaluate(() => {
+    const nudge = await page.evaluate((clear) => {
+      eval(clear);
+      grid[0][0] = { on: true, note: 'C', len: 1, vel: 1, oct: 1 };
+      grid[1][0] = { on: true, note: 'C', len: 1, vel: 1, oct: 1 };
+      grid[0][4] = { on: true, note: 'C', len: 1, vel: 1, oct: 1 };
+      grid[1][4] = { on: true, note: 'C', len: 1, vel: 1, oct: 1 };
+      patterns[currentPattern].grid = grid;
       applyViewLevel('beginner');
       _loopNudgeDone = false;
       const el = document.getElementById('loop-nudge');
@@ -91,7 +97,7 @@ const CLEAR = 'for(let ti=0;ti<tracks.length;ti++){for(let s=0;s<steps;s++)grid[
       const delta = bpm - before;
       const hidden = el ? el.hidden === true : false;
       return { shown, delta, hidden, undo: !!document.getElementById('kidUndoBtn') };
-    });
+    }, CLEAR);
     check('the loop nudge appears and faster works', nudge.shown && nudge.delta === 10 && nudge.hidden, JSON.stringify(nudge));
     check('Beginner has an Undo button', nudge.undo === true, JSON.stringify(nudge));
 
