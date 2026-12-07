@@ -119,6 +119,21 @@ const server = http.createServer((req, res) => {
       await new Promise(r => setTimeout(r, 100));
     }
     ok('drag-drop tileset populates palette', !!tilesetImage && tilesetCols === 2 && document.querySelectorAll('#tilePalette .tile-btn').length >= 4);
+    const tsData = getTilesetData(true);
+    ok('imported tileset is stored with the level', !!tsData && tsData.cols === 2 && /^data:image\//.test(tsData.src));
+    const toolEl = document.querySelector('.tb[data-tool]');
+    const tileEl = document.querySelector('#tilePalette .tile-btn');
+    ok('tool and palette tiles are keyboard focusable', !!toolEl && toolEl.tabIndex === 0 && toolEl.getAttribute('role') === 'button' && !!tileEl && tileEl.tabIndex === 0 && tileEl.getAttribute('role') === 'button');
+    setTilesetTileSize(32);
+    const bigTileData = getTilesetData(true);
+    setTilesetTileSize(16);
+    const smallTileData = getTilesetData(true);
+    ok('tileset tile size can be changed', !!bigTileData && bigTileData.cols === 1 && bigTileData.tile === 32 && !!smallTileData && smallTileData.cols === 2 && smallTileData.tile === 16);
+    openShare();
+    const sharedUrl = document.getElementById('shareUrl').value;
+    const sharedPayload = JSON.parse(decodeURIComponent(atob(new URL(sharedUrl).searchParams.get('level')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+    ok('share payload includes the imported tileset', !!(sharedPayload.tileset && sharedPayload.tileset.src && sharedPayload.tileset.cols === 2));
+    closeShare();
     setTool('draw');
 
     pushUndo('test'); setCell(5, 5, 3); renderAll();
@@ -141,10 +156,17 @@ const server = http.createServer((req, res) => {
     const lc = layers.length;
     addLayer(); dupeLayer();
     ok('layer add + dupe', layers.length === lc + 2);
+    const afterAddLayers = layers.length;
+    addLayer();
+    undo();
+    ok('undo removes an added layer', layers.length === afterAddLayers);
 
     const oldW = gridW; resizeGrid(20, 15);
     ok('resize to 20x15', gridW === 20 && gridH === 15);
     resizeGrid(oldW, 16);
+    resizeGrid(24, 12);
+    undo();
+    ok('undo restores grid size', gridW === oldW && gridH === 16);
 
     selRect = {x:1, y:1, w:3, h:2};
     const stampsBefore = stamps.length;
@@ -156,9 +178,45 @@ const server = http.createServer((req, res) => {
     saveToSlot(0);
     const slots = getSlots();
     ok('save slot roundtrip', slots[0] && slots[0].name === 'TestLevel' && Array.isArray(slots[0].layers));
+    ok('save slot keeps the imported tileset', !!(slots[0].tileset && slots[0].tileset.cols === 2));
+    const origBkClick = HTMLAnchorElement.prototype.click;
+    let bkAnchor = null;
+    HTMLAnchorElement.prototype.click = function () { bkAnchor = this; };
+    downloadBackup();
+    HTMLAnchorElement.prototype.click = origBkClick;
+    let bkOk = false;
+    if (bkAnchor) {
+      const backup = JSON.parse(await (await fetch(bkAnchor.href)).text());
+      bkOk = backup.app === 'jvds-world-builder-backup' && Array.isArray(backup.slots) && backup.slots.length >= 1;
+    }
+    ok('backup downloads slots and autosave', bkOk);
+    setCell(7, 7, 3);
+    const dirtyShown = /Unsaved/.test(document.getElementById('saveStatus').textContent);
+    _ldWriteAutosave();
+    const savedShown = /Saved/.test(document.getElementById('saveStatus').textContent);
+    ok('autosave status shows unsaved then saved', dirtyShown && savedShown);
 
     const ld = getLevelData();
     ok('levelData shape', !!(ld.meta && ld.tileDefs && ld.layers && ld.meta.width === gridW));
+    const gdText = buildGDScript(buildTileAtlas(), 'test-level');
+    ok('GDScript export builds a TileMapLayer and collision', /const LAYERS := \[/.test(gdText) && /TileMapLayer/.test(gdText) && /TileSetAtlasSource/.test(gdText) && /const COLLISION := \[/.test(gdText) && /StaticBody2D/.test(gdText) && /test-level-tiles\.png/.test(gdText));
+    const sceneText = buildGodotScene('test-level', buildTileAtlas());
+    ok('Godot scene export contains tile nodes and collision', /\[gd_scene/.test(sceneText) && /type="Sprite2D"/.test(sceneText) && /type="StaticBody2D"/.test(sceneText) && /type="AtlasTexture"/.test(sceneText) && /test-level-tiles\.png/.test(sceneText));
+    const sceneSubIds = [...sceneText.matchAll(/\[sub_resource [^\]]*id="([^"]+)"/g)].map(m => m[1]);
+    const sceneRefs = [...sceneText.matchAll(/SubResource\("([^"]+)"\)/g)].map(m => m[1]);
+    ok('Godot scene references only defined subresources', sceneRefs.length > 0 && sceneRefs.every(id => sceneSubIds.includes(id)));
+    const origGdClick = HTMLAnchorElement.prototype.click;
+    let gdAnchor = null;
+    HTMLAnchorElement.prototype.click = function () { gdAnchor = this; };
+    exportGDScript();
+    HTMLAnchorElement.prototype.click = origGdClick;
+    let gdZipOk = false;
+    if (gdAnchor) {
+      const bytes = new Uint8Array(await (await fetch(gdAnchor.href)).arrayBuffer());
+      const names = new TextDecoder().decode(bytes);
+      gdZipOk = bytes[0] === 0x50 && bytes[1] === 0x4B && /-godot\.zip$/.test(gdAnchor.download) && names.includes('.tscn') && names.includes('-tiles.png');
+    }
+    ok('Godot export downloads a zip with scene, script and atlas', gdZipOk);
 
     try { sendToGameMaker(); } catch (e) { out.push('FAIL sendToGameMaker threw: ' + e.message); }
     const gm = JSON.parse(localStorage.getItem('jvds_level_autosave'));
@@ -173,6 +231,12 @@ const server = http.createServer((req, res) => {
     openPlayMode();
     await new Promise(r => setTimeout(r, 400));
     ok('play mode opens', document.getElementById('play-overlay').classList.contains('show'));
+    const padRight = document.getElementById('dpad-right');
+    padRight.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const padPressed = playState.keys.right === true;
+    padRight.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    const padReleased = playState.keys.right === false;
+    ok('play pad press + release clears movement', padPressed && padReleased);
     if (playState) playState.keys.right = true;
     await new Promise(r => setTimeout(r, 600));
     if (playState) playState.keys.right = false;
@@ -181,6 +245,41 @@ const server = http.createServer((req, res) => {
 
     showHotkeys(); ok('hotkeys overlay', document.getElementById('hotkey-overlay').classList.contains('show'));
     closeHotkeys();
+
+    // A shared ?level= link must survive base64 '+' bytes and render immediately.
+    const shareData = getLevelData();
+    const shareB64 = btoa(encodeURIComponent(JSON.stringify(shareData)).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
+    const shareUrl = location.origin + location.pathname + '?level=' + encodeURIComponent(shareB64);
+    const parsedShare = new URL(shareUrl).searchParams.get('level');
+    const shareSyntax = /^[A-Za-z0-9+/=]+$/.test(parsedShare || '');
+    const prevSearch = location.search;
+    history.replaceState(null, '', location.pathname + '?level=' + encodeURIComponent(shareB64));
+    const shareLoaded = checkShareParam();
+    const shareRendered = canvas.width > 0 && gridW === shareData.meta.width && layers.length === shareData.layers.length;
+    history.replaceState(null, '', location.pathname + prevSearch);
+    ok('share link round-trips and renders', shareSyntax && shareLoaded && shareRendered);
+
+    // Tiled import: firstgid offset, multiple layers and collision objects.
+    const tmx = '<?xml version="1.0" encoding="UTF-8"?><map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="3" height="2" tilewidth="24" tileheight="24"><tileset firstgid="1" name="t" tilewidth="24" tileheight="24" tilecount="4" columns="2"><image source="t.png" width="48" height="48"/></tileset><layer name="Ground"><data encoding="csv">5,2,0,1,1,0</data></layer><layer name="Props"><data encoding="csv">0,0,7,0,0,6</data></layer><objectgroup name="Collision"><object name="hazard" x="0" y="24" width="48" height="24"/></objectgroup></map>';
+    const preTmxW = gridW, preTmxLayers = layers.length;
+    const tmxRes = importTMXText(tmx, 'test.tmx');
+    ok('TMX import maps firstgid, layers and collision',
+      tmxRes.w === 3 && tmxRes.h === 2 && layers.length === 2 && layers[0].data[0] === 5 && layers[1].data[2] === 7 &&
+      effectiveCollisionAt(0, 1) === 2 && effectiveCollisionAt(1, 1) === 2);
+    undo();
+    ok('undo restores the level after TMX import', gridW === preTmxW && layers.length === preTmxLayers);
+
+    // Reachability heuristic: a huge unbridged gap is flagged, a bridge passes.
+    gridW = 20; gridH = 10; collisionData = new Int8Array(gridW * gridH);
+    layers.forEach(l => { l.data = new Array(gridW * gridH).fill(0); });
+    for (let x = 0; x < gridW; x++) layers[0].data[(gridH - 1) * gridW + x] = 1;
+    layers[1].data[8 * gridW + 1] = 21;
+    layers[1].data[8 * gridW + 18] = 22;
+    for (let x = 5; x <= 12; x++) layers[0].data[(gridH - 1) * gridW + x] = 0;
+    const unreachable = checkGoalReach({ x: 1, y: 8 }, { x: 18, y: 8 });
+    for (let x = 5; x <= 12; x++) layers[0].data[(gridH - 1) * gridW + x] = 1;
+    const reachable = checkGoalReach({ x: 1, y: 8 }, { x: 18, y: 8 });
+    ok('reachability flags a huge gap and passes a bridge', unreachable === false && reachable === true);
 
     return out;
   });
@@ -199,6 +298,17 @@ const server = http.createServer((req, res) => {
     const btn = document.getElementById('navToggle');
     return !nav.classList.contains('open') && btn.getAttribute('aria-expanded') === 'false';
   });
+  const mobile = await page.evaluate(() => ({
+    bottom: getComputedStyle(document.getElementById('bottom-bar')).display,
+    collision: document.querySelectorAll('#bb0 [data-collision-mode]').length,
+    tileSize: document.querySelectorAll('.tileset-size').length,
+    theme: document.querySelectorAll('.theme-select').length,
+    backup: !!document.querySelector('#bb3 [data-on="downloadBackup"]'),
+    share: !!document.querySelector('#bb3 [data-on="openShare"]'),
+    props: !!document.querySelector('#bb2 [data-on="openMobileProps"]')
+  }));
+  console.log('mobile:', JSON.stringify(mobile));
+  const mobileOk = mobile.bottom !== 'none' && mobile.collision >= 3 && mobile.tileSize >= 1 && mobile.theme >= 1 && mobile.backup && mobile.share && mobile.props;
 
   // Save and restore a real project, not just generation. Write the same
   // autosave payload the app writes, reload, accept the restore prompt, and
@@ -301,7 +411,7 @@ const server = http.createServer((req, res) => {
   }
   const fails = results.filter(l => l.startsWith('FAIL')).length;
   const pass = fails === 0 && checks.manifestIsDedicated && checks.levelNameFieldPresent &&
-               checks.canvasReady && navOpened && navClosed && restorePass && playablePass && errors.length === 0;
+               checks.canvasReady && navOpened && navClosed && restorePass && playablePass && mobileOk && errors.length === 0;
   console.log(pass ? 'HTTP RUNTIME CHECKS PASSED' : 'FAILURES PRESENT');
   await browser.close();
   server.close();
