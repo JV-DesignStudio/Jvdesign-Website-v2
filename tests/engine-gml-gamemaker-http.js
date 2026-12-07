@@ -79,15 +79,29 @@ const EXPECTED_LADDER = [
 
       const info = await page.evaluate(() => {
         const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+        const setup = document.getElementById('setup');
         return {
           ladder: [...document.querySelectorAll('.hub-ladder li')].map((li) => ({
             title: text(li.querySelector('a')),
             level: text(li.querySelector('.hub-ladder-level')),
             href: (li.querySelector('a') || {}).getAttribute ? li.querySelector('a').getAttribute('href') : ''
           })),
+          setup: !!setup,
+          setupDownload: setup ? setup.querySelectorAll('a[href="https://gamemaker.io/en/download"]').length : 0,
+          setupStart: setup ? setup.querySelectorAll('a[href="gml-pong-workshop.html"]').length : 0,
+          facts: [...document.querySelectorAll('.hub-fact')].map(text),
+          heroNote: text(document.querySelector('.hub-cta-note')),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
       });
+
+      assert.ok(info.setup, width + 'px setup block');
+      assert.ok(info.setupDownload >= 1, width + 'px setup links the free GameMaker download');
+      assert.ok(info.setupStart >= 1, width + 'px setup links the first workshop');
+      assert.ok(info.facts.some((fact) => /Play the demo in your browser/i.test(fact)), width + 'px hero names the browser demo');
+      assert.ok(info.facts.some((fact) => /Building needs a free install/i.test(fact)), width + 'px hero names the install');
+      assert.ok(/any computer/i.test(info.heroNote), width + 'px hero note says the canvas runs anywhere');
+      assert.ok(/install/i.test(info.heroNote), width + 'px hero note says building needs an install');
 
       assert.equal(info.ladder.length, EXPECTED_LADDER.length, width + 'px ladder length');
       EXPECTED_LADDER.forEach(([title, level], i) => {
