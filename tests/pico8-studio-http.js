@@ -105,6 +105,11 @@ const server=http.createServer((req,res)=>{
       check(g+': no errors on export',errors.length===0,errors.slice(0,2).join(' | '));
     }
 
+    await page.goto(base+'/workshops/pico8-studio.html?game=pong#play',{waitUntil:'load'});
+    await new Promise(r=>setTimeout(r,300));
+    const deep=await page.evaluate(()=>({tab:(document.querySelector('.ps-tab.is-active')||{}).getAttribute?.('data-tab'),panel:(document.querySelector('.ps-panel.is-active')||{}).id}));
+    check('#play deep-link opens the Play tab',deep.tab==='play'&&deep.panel==='panel-play',JSON.stringify(deep));
+
     const dash=await page.evaluate(()=>(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length);
     check('studio has no dashes',dash===0,'dashes '+dash);
     await page.setViewport({width:390,height:844,isMobile:true});
