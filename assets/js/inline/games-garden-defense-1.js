@@ -562,6 +562,41 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
   }
 
   // ---- render ----
+  function drawGardenFrame(nowMs){
+    ctx.save();
+    // wooden fence along the top
+    ctx.fillStyle='#241407'; ctx.fillRect(0,0,BW,16);
+    for(let x=0;x<BW;x+=44){
+      ctx.fillStyle='#4a2d15'; ctx.fillRect(x+3,1,30,13);
+      ctx.fillStyle='rgba(255,220,170,.14)'; ctx.fillRect(x+5,2,26,3);
+    }
+    // leafy corners
+    const bushes=[[22,BH-18,1],[BW-24,BH-20,.9],[12,BH*0.5,.7]];
+    for(const [bx,by,s] of bushes){
+      const g=ctx.createRadialGradient(bx,by,4,bx,by,56*s);
+      g.addColorStop(0,'rgba(60,120,60,.5)');g.addColorStop(1,'rgba(20,50,20,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,56*s,0,Math.PI*2);ctx.fill();
+      for(let i=0;i<7;i++){
+        const a=i*0.9,r=18*s+i*3,x=bx+Math.cos(a)*r,y=by+Math.sin(a)*r*.6;
+        ctx.fillStyle=i%2?'rgba(40,90,40,.65)':'rgba(55,110,50,.55)';
+        ctx.beginPath();ctx.arc(x,y,9*s,0,Math.PI*2);ctx.fill();
+      }
+    }
+    // warm light from Lumo's side
+    const lg=ctx.createRadialGradient(0,BH*0.5,0,0,BH*0.5,300);
+    lg.addColorStop(0,'rgba(255,210,120,.16)');lg.addColorStop(1,'rgba(255,210,120,0)');
+    ctx.fillStyle=lg;ctx.fillRect(0,0,BW,BH);
+    // fireflies
+    for(let i=0;i<12;i++){
+      const x=(i*97+Math.sin(nowMs/2600+i)*40)%BW;
+      const y=40+((i*61+nowMs/90)%(BH-80));
+      const a=0.25+Math.sin(nowMs/500+i)*0.2;
+      ctx.globalAlpha=Math.max(0,a);ctx.fillStyle='#ffe9a8';
+      ctx.beginPath();ctx.arc(x,y,2+Math.sin(nowMs/400+i),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function render(){
     const nowMs=performance.now();
     ctx.clearRect(0,0,BW,BH);
@@ -899,6 +934,7 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
     }
 
     // ── Vignette ──
+    drawGardenFrame(nowMs);
     const vg=ctx.createRadialGradient(BW/2,BH/2,BW*0.3,BW/2,BH/2,BW*0.75);
     vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.15)');
     ctx.fillStyle=vg; ctx.fillRect(0,0,BW,BH);
@@ -1175,7 +1211,7 @@ function loadBest(){try{var s=(window.GameSystem&&window.GameSystem.getScoreStat
     if(seedMatch){ gameSeed=parseInt(seedMatch[1]); waveRng=seededRng(gameSeed); }
     requestAnimationFrame((t)=>{lastT=t;loop(t);});
   }
-  document.getElementById('startBtn').onclick=()=>{ if(audio.audioContext&&audio.audioContext.state==='suspended')audio.audioContext.resume(); begin(); };
+  document.getElementById('startBtn').onclick=()=>{ if(audio.audioContext&&audio.audioContext.state==='suspended')audio.audioContext.resume(); begin(); setTimeout(()=>{ if(window.innerWidth>=900){ const b=document.querySelector('.board-wrap'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); } },90); };
   document.getElementById('againBtn').onclick=()=>begin();
   const dailyBtn=document.getElementById('dailyBtn');
   if(dailyBtn) dailyBtn.onclick=()=>{if(audio.audioContext&&audio.audioContext.state==='suspended')audio.audioContext.resume();begin({daily:true});};
