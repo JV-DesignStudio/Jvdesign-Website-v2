@@ -113,6 +113,9 @@
   function appleSvg() { return svg(60, 60, '<path d="M30 16 q-18 0 -18 20 q0 20 18 22 q18 -2 18 -22 q0 -20 -18 -20z" fill="#e23b3b"/><rect x="28" y="6" width="4" height="12" fill="#7a4a22"/><path d="M32 12 q10 -8 16 0 q-8 6 -16 2z" fill="#3fae4a"/>'); }
   function starSvg() { return svg(72, 72, '<polygon points="36,4 45,28 70,28 50,44 58,68 36,53 14,68 22,44 2,28 27,28" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/>'); }
   function buttonSvg(label, color) { color = color || '#5bc0f8'; return svg(160, 60, '<rect x="4" y="4" width="152" height="52" rx="14" fill="' + color + '" stroke="#1e3a5f" stroke-width="4"/><text x="80" y="38" text-anchor="middle" font-family="Verdana" font-size="22" fill="#0a2233">' + esc(label) + '</text>'); }
+  function heroSvg(color) { color = color || '#4e8cff'; return svg(80, 80, '<circle cx="40" cy="32" r="20" fill="' + color + '"/><circle cx="33" cy="28" r="4" fill="#0a2233"/><circle cx="47" cy="28" r="4" fill="#0a2233"/><path d="M33 40 q7 6 14 0" stroke="#0a2233" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="29" y="50" width="22" height="18" rx="7" fill="' + color + '"/>'); }
+  function coinSvg() { return svg(40, 40, '<circle cx="20" cy="20" r="15" fill="#ffd23f" stroke="#e0a800" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="none" stroke="#e0a800" stroke-width="2"/>'); }
+  function goalSvg() { return svg(48, 48, '<polygon points="24,3 30,18 46,18 33,28 38,44 24,34 10,44 15,28 2,18 18,18" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>'); }
 
   function costume(svgText, name, w, h) { var bytes = utf8(svgText), id = md5(bytes); return { bytes: bytes, asset: { assetId: id, name: name, bitmapResolution: 1, md5ext: id + '.svg', dataFormat: 'svg', rotationCenterX: w / 2, rotationCenterY: h / 2 } }; }
 
@@ -277,6 +280,196 @@
     }
   };
 
+  TEMPLATES.maze = {
+    label: 'Maze', emoji: '🧭',
+    blurb: 'Guide the hero through the walls to the star before the timer runs out. A friendly first look at conditionals.',
+    fields: [
+      { id: 'heroName', label: 'Hero name', type: 'text', value: 'Hero' },
+      { id: 'heroColor', label: 'Hero colour', type: 'color', value: '#4e8cff' },
+      { id: 'timeLimit', label: 'Time limit (seconds)', value: 30, min: 10, max: 90, step: 5 }
+    ],
+    controls: 'Use the arrow keys or W A S D to move the hero to the star before the timer runs out.',
+    guide: function (v) {
+      return [
+        { sprite: 'Stage', blocks: ['when green flag clicked', 'set Time to ' + v.timeLimit] },
+        { sprite: v.heroName, blocks: ['when green flag clicked', 'go to x: -180 y: 120', 'forever', 'if key up arrow pressed', 'change y by 40', 'if key down arrow pressed', 'change y by -40', 'if key left arrow pressed', 'change x by -40', 'if key right arrow pressed', 'change x by 40'] },
+        { sprite: 'Goal', blocks: ['when green flag clicked', 'forever', 'if touching ' + v.heroName, 'say "You win!"', 'stop all'] }
+      ];
+    },
+    project: function (v, sb) {
+      var timeId = 'timeVar';
+      var stage = stageTarget(sb, { scoreId: timeId, scoreName: 'Time' });
+      var hero = new SB();
+      hero.script({ op: 'event_whenflagclicked', top: true, sub: [
+        { op: 'motion_gotoxy', inputs: { X: -180, Y: 120 } },
+        { op: 'control_forever', sub: [
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'up arrow' } } }, sub: [{ op: 'motion_changeyby', inputs: { DY: 40 } }] },
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'down arrow' } } }, sub: [{ op: 'motion_changeyby', inputs: { DY: -40 } }] },
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'left arrow' } } }, sub: [{ op: 'motion_changexby', inputs: { DX: -40 } }] },
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'right arrow' } } }, sub: [{ op: 'motion_changexby', inputs: { DX: 40 } }] }
+        ] }
+      ] });
+      var heroTarget = spriteTarget(hero, v.heroName, [costume(heroSvg(v.heroColor), 'hero', 80, 80)], -180, 120);
+      var goal = new SB();
+      goal.script({ op: 'event_whenflagclicked', top: true, sub: [{ op: 'control_forever', sub: [
+        { op: 'control_if', cond: { op: 'sensing_touchingobject', inputs: { TOUCHINGOBJECTMENU: { menu: 'sensing_touchingobjectmenu', field: 'TOUCHINGOBJECTMENU', value: v.heroName } } }, sub: [{ op: 'looks_sayforsecs', inputs: { MESSAGE: 'You win!', SECS: 2 } }, { op: 'control_stop' }] }
+      ] }] });
+      var goalTarget = spriteTarget(goal, 'Goal', [costume(goalSvg(), 'goal', 48, 48)], 180, -120);
+      return { stage: stage, sprites: [heroTarget, goalTarget], monitors: [monitor(timeId, 'Time')] };
+    },
+    build: function (v) { return { v: v, time: v.timeLimit, win: false, lost: false, hx: 1, hy: 1, cd: 0 }; },
+    sim: function (s, dt, input) {
+      if (s.win || s.lost) return;
+      s.time -= dt; if (s.time <= 0) { s.lost = true; return; }
+      s.cd = Math.max(0, s.cd - dt);
+      if (s.cd > 0) return;
+      var dx = 0, dy = 0;
+      if (input.left) dx = -1; else if (input.right) dx = 1; else if (input.up) dy = -1; else if (input.down) dy = 1;
+      if (!dx && !dy) return;
+      var nx = s.hx + dx, ny = s.hy + dy;
+      if (!mazeWall(nx, ny)) { s.hx = nx; s.hy = ny; s.cd = 0.12; }
+      if (s.hx === MAZE_GOAL.c && s.hy === MAZE_GOAL.r) s.win = true;
+    },
+    draw: function (ctx, s) {
+      drawMaze(ctx);
+      drawStar(ctx, MAZE_GOAL.c * 40 + 20, MAZE_GOAL.r * 40 + 20, 16);
+      var hx = s.hx * 40 + 20, hy = s.hy * 40 + 20;
+      ctx.fillStyle = s.v.heroColor || '#4e8cff'; ctx.beginPath(); ctx.arc(hx, hy, 15, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#0a2233'; ctx.beginPath(); ctx.arc(hx - 5, hy - 4, 2.5, 0, 6.283); ctx.arc(hx + 5, hy - 4, 2.5, 0, 6.283); ctx.fill();
+      ctx.font = '16px Verdana'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText('Time: ' + Math.max(0, Math.ceil(s.time)) + 's', 12, 24);
+      if (s.win) overlay(ctx, 'You win!');
+      else if (s.lost) overlay(ctx, 'Time up!');
+    }
+  };
+
+  TEMPLATES.platformer = {
+    label: 'Platformer', emoji: '🦘',
+    blurb: 'Run, jump and collect the coins. A simple way to learn gravity, jumping and touching.',
+    fields: [
+      { id: 'heroName', label: 'Hero name', type: 'text', value: 'Hero' },
+      { id: 'heroColor', label: 'Hero colour', type: 'color', value: '#4e8cff' },
+      { id: 'jumpPower', label: 'Jump power', value: 14, min: 8, max: 22, step: 1 },
+      { id: 'speed', label: 'Run speed', value: 5, min: 2, max: 10, step: 1 },
+      { id: 'coinsToWin', label: 'Coins to win', value: 5, min: 1, max: 10, step: 1 }
+    ],
+    controls: 'Use Left and Right to run. Press Up or Space to jump. Collect the coins to win.',
+    guide: function (v) {
+      return [
+        { sprite: 'Stage', blocks: ['when green flag clicked', 'set Score to 0'] },
+        { sprite: v.heroName, blocks: ['when green flag clicked', 'go to x: -180 y: -100', 'forever', 'if key right arrow pressed', 'change x by ' + (v.speed * 8), 'if key left arrow pressed', 'change x by -' + (v.speed * 8), 'if key up arrow pressed', 'set y speed to ' + v.jumpPower, 'change y speed by -1', 'change y by y speed'] },
+        { sprite: 'Coin', blocks: ['when green flag clicked', 'forever', 'if touching ' + v.heroName, 'change Score by 1'] }
+      ];
+    },
+    project: function (v, sb) {
+      var scoreId = 'scoreVar';
+      var stage = stageTarget(sb, { scoreId: scoreId, scoreName: 'Score' });
+      var hero = new SB();
+      hero.script({ op: 'event_whenflagclicked', top: true, sub: [
+        { op: 'motion_gotoxy', inputs: { X: -180, Y: -100 } },
+        { op: 'control_forever', sub: [
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'right arrow' } } }, sub: [{ op: 'motion_changexby', inputs: { DX: v.speed * 8 } }] },
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'left arrow' } } }, sub: [{ op: 'motion_changexby', inputs: { DX: -v.speed * 8 } }] },
+          { op: 'control_if', cond: { op: 'sensing_keypressed', inputs: { KEY_OPTION: { menu: 'sensing_keyoptions', field: 'KEY_OPTION', value: 'up arrow' } } }, sub: [{ op: 'data_setvariableto', fields: { VARIABLE: ['y speed', 'yspeedVar'] }, inputs: { VALUE: v.jumpPower } }] },
+          { op: 'data_changevariableby', fields: { VARIABLE: ['y speed', 'yspeedVar'] }, inputs: { VALUE: -1 } },
+          { op: 'motion_changeyby', inputs: { DY: { block: { op: 'data_variable', fields: { VARIABLE: ['y speed', 'yspeedVar'] } } } } }
+        ] }
+      ] });
+      var heroTarget = spriteTarget(hero, v.heroName, [costume(heroSvg(v.heroColor), 'hero', 80, 80)], -180, -100);
+      var coin = new SB();
+      coin.script({ op: 'event_whenflagclicked', top: true, sub: [{ op: 'control_forever', sub: [
+        { op: 'control_if', cond: { op: 'sensing_touchingobject', inputs: { TOUCHINGOBJECTMENU: { menu: 'sensing_touchingobjectmenu', field: 'TOUCHINGOBJECTMENU', value: v.heroName } } }, sub: [{ op: 'data_changevariableby', fields: { VARIABLE: ['Score', scoreId] }, inputs: { VALUE: 1 } }] }
+      ] }] });
+      var coinTarget = spriteTarget(coin, 'Coin', [costume(coinSvg(), 'coin', 40, 40)], 120, 120);
+      return { stage: stage, sprites: [heroTarget, coinTarget], monitors: [monitor(scoreId, 'Score')] };
+    },
+    build: function (v) {
+      var coins = [];
+      for (var i = 0; i < 5; i++) coins.push({ x: -160 + i * 80, y: -50 + (i % 2) * 20, got: false });
+      return { v: v, hx: -180, hy: -100, vy: 0, onGround: false, score: 0, win: false, coins: coins };
+    },
+    sim: function (s, dt, input) {
+      if (s.win) return;
+      var v = s.v;
+      if (input.left) s.hx -= v.speed * 60 * dt;
+      if (input.right) s.hx += v.speed * 60 * dt;
+      s.hx = Math.max(-210, Math.min(210, s.hx));
+      if (input.up && s.onGround) { s.vy = v.jumpPower * 34; s.onGround = false; }
+      s.vy -= 1500 * dt;
+      s.hy += s.vy * dt;
+      var floorY = -120;
+      if (s.hy <= floorY) { s.hy = floorY; s.vy = 0; s.onGround = true; }
+      s.coins.forEach(function (c) { if (!c.got && Math.abs(c.x - s.hx) < 28 && Math.abs(c.y - s.hy) < 34) { c.got = true; s.score++; } });
+      if (s.score >= v.coinsToWin) s.win = true;
+    },
+    draw: function (ctx, s) {
+      drawStage(ctx);
+      ctx.fillStyle = '#4a7c3f'; ctx.fillRect(0, 300, 480, 60);
+      ctx.fillStyle = '#6aa84f'; ctx.fillRect(0, 296, 480, 8);
+      [[80, 250, 120], [260, 220, 120], [420, 260, 80]].forEach(function (p) { ctx.fillStyle = '#8a5a2b'; ctx.fillRect(p[0], p[1], p[2], 18); ctx.fillStyle = '#6aa84f'; ctx.fillRect(p[0], p[1], p[2], 6); });
+      s.coins.forEach(function (c) { if (c.got) return; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(240 + c.x, 180 - c.y, 11, 0, 6.283); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = s.v.heroColor || '#4e8cff'; ctx.beginPath(); ctx.arc(240 + s.hx, 180 - s.hy, 18, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#0a2233'; ctx.beginPath(); ctx.arc(240 + s.hx - 6, 180 - s.hy - 4, 2.6, 0, 6.283); ctx.arc(240 + s.hx + 6, 180 - s.hy - 4, 2.6, 0, 6.283); ctx.fill();
+      ctx.font = '16px Verdana'; ctx.fillStyle = '#1b4b1b'; ctx.textAlign = 'left'; ctx.fillText('Coins: ' + s.score + ' / ' + s.v.coinsToWin, 12, 24);
+      if (s.win) overlay(ctx, 'You win!');
+    }
+  };
+
+  TEMPLATES.story = {
+    label: 'Story', emoji: '📖',
+    blurb: 'Make a branching story. The player picks a path and reaches an ending, then tries the other choice.',
+    fields: [
+      { id: 'heroName', label: 'Hero name', type: 'text', value: 'Hero' },
+      { id: 'startText', label: 'Opening line', type: 'text', value: 'You stand at a fork in the path.' },
+      { id: 'choiceA', label: 'Choice A', type: 'text', value: 'Open the door' },
+      { id: 'choiceB', label: 'Choice B', type: 'text', value: 'Walk away' },
+      { id: 'endingA', label: 'Ending A', type: 'text', value: 'You found treasure!' },
+      { id: 'endingB', label: 'Ending B', type: 'text', value: 'You went home safely.' }
+    ],
+    controls: 'Press A or B to choose a path. Reach an ending, then try the other choice.',
+    guide: function (v) {
+      return [
+        { sprite: 'Stage', blocks: ['when green flag clicked', 'ask "' + v.startText + ' Choose A or B" and wait', 'if answer = A', 'broadcast Path A', 'else', 'broadcast Path B'] },
+        { sprite: v.heroName, blocks: ['when I receive Path A', 'say "' + v.endingA + '"', 'when I receive Path B', 'say "' + v.endingB + '"'] }
+      ];
+    },
+    project: function (v, sb) {
+      var stage = stageTarget(sb, { scoreId: 'scoreVar', scoreName: 'Score' });
+      sb.script({ op: 'event_whenflagclicked', top: true, sub: [
+        { op: 'sensing_askandwait', inputs: { QUESTION: v.startText + ' Choose A or B' } },
+        { op: 'control_if_else', cond: { op: 'operator_equals', inputs: { OPERAND1: { block: { op: 'sensing_answer' } }, OPERAND2: 'A' } }, sub: [{ op: 'event_broadcast', inputs: { BROADCAST_INPUT: { menu: 'event_broadcast_menu', field: 'BROADCAST_OPTION', value: 'Path A' } } }] }
+      ] });
+      var ifId = Object.keys(sb.blocks).filter(function (k) { return sb.blocks[k].opcode === 'control_if_else'; })[0];
+      var bId = sb.add({ op: 'event_broadcast', inputs: { BROADCAST_INPUT: { menu: 'event_broadcast_menu', field: 'BROADCAST_OPTION', value: 'Path B' } } });
+      sb.blocks[ifId].inputs.SUBSTACK2 = [2, bId]; sb.blocks[bId].parent = ifId;
+      var narr = new SB();
+      narr.script({ op: 'event_whenbroadcastreceived', fields: { BROADCAST_OPTION: ['Path A', 'pathA'] }, sub: [{ op: 'looks_sayforsecs', inputs: { MESSAGE: v.endingA, SECS: 3 } }] });
+      narr.script({ op: 'event_whenbroadcastreceived', fields: { BROADCAST_OPTION: ['Path B', 'pathB'] }, sub: [{ op: 'looks_sayforsecs', inputs: { MESSAGE: v.endingB, SECS: 3 } }] });
+      var narrator = spriteTarget(narr, v.heroName, [costume(heroSvg('#c084fc'), 'narrator', 80, 80)], 0, -120);
+      return { stage: stage, sprites: [narrator], monitors: [] };
+    },
+    build: function (v) { return { v: v, scene: 'start' }; },
+    sim: function (s, dt, input) {
+      if (s.scene !== 'start') { input.key = null; return; }
+      if (input.key === 'a' || input.key === 'A') { s.scene = 'a'; input.key = null; }
+      else if (input.key === 'b' || input.key === 'B') { s.scene = 'b'; input.key = null; }
+    },
+    draw: function (ctx, s) {
+      var g = ctx.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#2a1b4a'); g.addColorStop(1, '#6b3fa0'); ctx.fillStyle = g; ctx.fillRect(0, 0, 480, 360);
+      ctx.textAlign = 'center';
+      if (s.scene === 'start') {
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Verdana';
+        ctx.fillText(s.v.startText, 240, 110, 420);
+        ctx.fillStyle = '#ffd23f'; ctx.font = '16px Verdana'; ctx.fillText('A: ' + s.v.choiceA, 150, 210, 200);
+        ctx.fillText('B: ' + s.v.choiceB, 330, 210, 200);
+        ctx.fillStyle = '#cbb8ff'; ctx.font = '14px Verdana'; ctx.fillText('Press A or B', 240, 270);
+      } else {
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Verdana';
+        ctx.fillText(s.scene === 'a' ? s.v.endingA : s.v.endingB, 240, 170, 420);
+        ctx.fillStyle = '#cbb8ff'; ctx.font = '15px Verdana'; ctx.fillText('Reload the preview to try the other path.', 240, 230);
+      }
+    }
+  };
+
   /* ---------- target helpers ---------- */
   function stageTarget(sb, opts) {
     var vars = {};
@@ -313,12 +506,48 @@
     else if (kind === 'apple') { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx, cy, w / 2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#3fae4a'; ctx.fillRect(cx - 2, cy - h / 2 - 4, 4, 8); }
   }
 
+  /* ---------- maze helpers ---------- */
+  var MAZE_ROWS = [
+    '############',
+    '#..........#',
+    '#..##..##..#',
+    '#..........#',
+    '#.##....##.#',
+    '#..........#',
+    '#..##..##..#',
+    '#..........#',
+    '############'
+  ];
+  var MAZE_GOAL = { c: 10, r: 7 };
+  function mazeWall(c, r) {
+    if (r < 0 || r >= MAZE_ROWS.length || c < 0 || c >= MAZE_ROWS[0].length) return true;
+    return MAZE_ROWS[r].charAt(c) === '#';
+  }
+  function drawMaze(ctx) {
+    ctx.fillStyle = '#dff2ff'; ctx.fillRect(0, 0, 480, 360);
+    for (var r = 0; r < MAZE_ROWS.length; r++) {
+      for (var c = 0; c < MAZE_ROWS[r].length; c++) {
+        if (MAZE_ROWS[r].charAt(c) === '#') { ctx.fillStyle = '#5b7aa8'; ctx.fillRect(c * 40, r * 40, 40, 40); ctx.strokeStyle = '#3d5b82'; ctx.strokeRect(c * 40 + 1, r * 40 + 1, 38, 38); }
+      }
+    }
+  }
+  function drawStar(ctx, x, y, r) {
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#e0a800'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  function overlay(ctx, text) {
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, 480, 360);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Verdana'; ctx.textAlign = 'center'; ctx.fillText(text, 240, 180);
+  }
+
   /* ==========================================================================
      UI
      ========================================================================== */
   var state = { game: 'catch', values: {}, sprites: [] };
   var sim = null, raf = null, last = 0;
-  var input = { left: false, right: false, click: false, key: null };
+  var input = { left: false, right: false, up: false, down: false, click: false, key: null };
 
   function defaults(id) { var o = {}, t = TEMPLATES[id]; t.fields.forEach(function (f) { o[f.id] = f.value; }); return o; }
   function readValues() { var o = {}, t = TEMPLATES[state.game]; t.fields.forEach(function (f) { var e = $(f.id); o[f.id] = !e ? f.value : (f.type === 'check' ? e.checked : (f.type === 'text' || f.type === 'color' ? e.value : (parseFloat(e.value) || f.value))); }); return o; }
@@ -381,16 +610,24 @@
   function drawWorld() {
     var cv = $('ssWorld'); if (!cv) return;
     var c = cv.getContext('2d');
+    var v = currentValues();
     c.fillStyle = '#dff2ff'; c.fillRect(0, 0, cv.width, cv.height);
     c.fillStyle = '#7ec850'; c.fillRect(0, cv.height - 22, cv.width, 22);
-    var sx = (state.game === 'catch' && typeof currentValues().startX === 'number') ? currentValues().startX : 0;
-    var px = Math.round((sx + 200) / 400 * (cv.width - 40)) + 20;
-    c.fillStyle = currentValues().catColor || '#f59e0b';
-    c.beginPath(); c.arc(px, 55, 16, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#2b2b2b'; c.beginPath(); c.arc(px - 6, 52, 2.5, 0, Math.PI * 2); c.arc(px + 6, 52, 2.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#1b4b1b'; c.font = '12px Verdana'; c.textAlign = 'center'; c.fillText('drag me', px, 88);
     var msg = $('ssWorldMsg');
-    if (msg) msg.textContent = state.game === 'catch' ? ('Cat starts at x ' + Math.round(sx) + '. Drag it and press Play.') : 'Stage editing is on Catch the Apple. The code box below works on every game.';
+    if (state.game === 'catch') {
+      var sx = typeof v.startX === 'number' ? v.startX : 0;
+      var px = Math.round((sx + 200) / 400 * (cv.width - 40)) + 20;
+      c.fillStyle = v.catColor || '#f59e0b';
+      c.beginPath(); c.arc(px, 55, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#2b2b2b'; c.beginPath(); c.arc(px - 6, 52, 2.5, 0, Math.PI * 2); c.arc(px + 6, 52, 2.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1b4b1b'; c.font = '12px Verdana'; c.textAlign = 'center'; c.fillText('drag me', px, 88);
+      if (msg) msg.textContent = 'Cat starts at x ' + Math.round(sx) + '. Drag it and press Play.';
+    } else {
+      c.fillStyle = v.heroColor || '#4e8cff';
+      c.beginPath(); c.arc(cv.width / 2, 55, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1b4b1b'; c.font = '12px Verdana'; c.textAlign = 'center'; c.fillText('press Play', cv.width / 2, 88);
+      if (msg) msg.textContent = 'Press Play to try ' + TEMPLATES[state.game].label + '. The drag editor is for Catch the Apple.';
+    }
   }
   function setStartX(sx) {
     sx = Math.max(-200, Math.min(200, Math.round(sx)));
@@ -468,6 +705,9 @@
     if (state.game === 'catch') { add(costume(catSvg(v.catColor), 'cat', 100, 100)); add(costume(appleSvg(), 'apple', 60, 60)); }
     else if (state.game === 'clicker') { add(costume(starSvg(), 'star', 72, 72)); }
     else if (state.game === 'quiz') { add(costume(buttonSvg('Answer', '#5bc0f8'), 'button', 160, 60)); }
+    else if (state.game === 'maze') { add(costume(heroSvg(v.heroColor), 'hero', 80, 80)); add(costume(goalSvg(), 'goal', 48, 48)); }
+    else if (state.game === 'platformer') { add(costume(heroSvg(v.heroColor), 'hero', 80, 80)); add(costume(coinSvg(), 'coin', 40, 40)); }
+    else if (state.game === 'story') { add(costume(heroSvg('#c084fc'), 'narrator', 80, 80)); }
     return out;
   }
 
@@ -528,8 +768,23 @@
     // preview input
     var cp = $('ssPlay');
     if (cp) cp.addEventListener('click', function () { input.click = true; });
-    document.addEventListener('keydown', function (e) { if (e.target && /input|textarea|select/i.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true; if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true; if (state.game === 'quiz') { if (e.key === 'Enter') input.key = 'Enter'; else if (e.key.length === 1) { /* typing handled by quiz via prompt below */ } } });
-    document.addEventListener('keyup', function (e) { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false; if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false; });
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      var playing = !!document.querySelector('#panel-play.is-active');
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') input.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') input.down = true;
+      if (playing && /^(Arrow| )/.test(e.key)) e.preventDefault();
+      if (state.game === 'quiz' && e.key === 'Enter') input.key = 'Enter';
+      if (state.game === 'story') { if (e.key === 'a' || e.key === 'A') input.key = 'a'; else if (e.key === 'b' || e.key === 'B') input.key = 'b'; }
+    });
+    document.addEventListener('keyup', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') input.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') input.down = false;
+    });
     // quiz typing: capture on window for the preview
     document.addEventListener('keypress', function (e) { if (state.game === 'quiz' && sim && sim.asking && e.key.length === 1) sim.typed += e.key; });
     document.addEventListener('keydown', function (e) { if (state.game === 'quiz' && sim && sim.asking && e.key === 'Backspace') sim.typed = sim.typed.slice(0, -1); });

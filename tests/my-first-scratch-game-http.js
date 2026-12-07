@@ -9,6 +9,14 @@ const EPISODES=[
   'scratch-catch-workshop.html','scratch-platformer-workshop.html','scratch-quiz-workshop.html',
   'scratch-maze-workshop.html','scratch-clicker-workshop.html','scratch-story-workshop.html'
 ];
+const STUDIO={
+  'scratch-catch-workshop.html':'scratch-studio.html?game=catch',
+  'scratch-platformer-workshop.html':'scratch-studio.html?game=platformer',
+  'scratch-quiz-workshop.html':'scratch-studio.html?game=quiz',
+  'scratch-maze-workshop.html':'scratch-studio.html?game=maze',
+  'scratch-clicker-workshop.html':'scratch-studio.html?game=clicker',
+  'scratch-story-workshop.html':'scratch-studio.html?game=story'
+};
 let failures=0;
 function check(name,ok,detail=''){console.log((ok?'PASS ':'FAIL ')+name+(detail?' , '+detail:''));if(!ok)failures++;}
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.zip':'application/zip','.ico':'image/x-icon'};
@@ -64,6 +72,8 @@ const server=http.createServer((req,res)=>{
         engine:!!(document.getElementById('step-1')||(window.CW&&document.querySelectorAll('.cw-step').length>0)),
         handoff:/Two ways to follow along/.test(document.body.innerHTML)&&/scratch-studio\.html/.test(document.body.innerHTML),
         buildOwn:/Now build your own version/.test(document.body.innerHTML),
+        studios:[...document.querySelectorAll('a[href*="scratch-studio.html"]')].map(function(a){return a.getAttribute('href');}),
+        demos:[...document.querySelectorAll('a[href*="demo=1"]')].map(function(a){return a.getAttribute('href');}),
         sw:document.documentElement.scrollWidth
       }));
       check(file+': series nav present',m.nav>=2,'links '+m.nav);
@@ -71,6 +81,10 @@ const server=http.createServer((req,res)=>{
       check(file+': quiz-step engine present',m.engine);
       check(file+': shows the two-path CTA and links the Scratch Studio',m.handoff);
       check(file+': ends with a build-your-own CTA',m.buildOwn);
+      check(file+': studio CTA opens the matching game preset',m.studios.some(function(h){return (h||'').includes(STUDIO[file]);}),m.studios.join(', '));
+      if(file!=='scratch-story-workshop.html'){
+        check(file+': play CTA opens the finished demo',m.demos.some(function(h){return /demo=1#canvasPanel/.test(h||'');}),m.demos.join(', '));
+      }
       check(file+': desktop no overflow',m.sw<=1442,m.sw+'');
       check(file+': no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
       await page.setViewport({width:390,height:844,isMobile:true});
@@ -78,6 +92,17 @@ const server=http.createServer((req,res)=>{
       const mob=await page.evaluate(()=>document.documentElement.scrollWidth);
       check(file+': 390px no overflow',mob<=392,'scrollWidth '+mob);
       await page.setViewport({width:1440,height:900});
+    }
+
+    // A3260: the ?demo=1 play path renders the finished build.
+    for(const file of EPISODES.filter(function(f){return f!=='scratch-story-workshop.html';})){
+      errors.length=0;
+      await page.goto(base+'/workshops/'+file+'?demo=1',{waitUntil:'load'});
+      await page.waitForFunction(()=>window.CW,{timeout:8000}).catch(function(){});
+      await new Promise(function(r){setTimeout(r,500);});
+      const demo=await page.evaluate(()=>({hint:(document.getElementById('canvasHint')||{}).textContent||'',steps:document.querySelectorAll('.cw-step').length}));
+      check(file+': demo preview shows the finished game',demo.steps>0&&/finished game/i.test(demo.hint),demo.hint.slice(0,50));
+      check(file+': demo preview has no page errors',errors.length===0,errors.slice(0,2).join(' | '));
     }
   } finally { await browser.close(); await new Promise(r=>server.close(r)); }
   console.log(failures?('\n'+failures+' FAILED'):'\nALL PASS');

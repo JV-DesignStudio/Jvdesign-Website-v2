@@ -2968,6 +2968,22 @@ renderSteps();
 loadStepImages();
 mountVersionNotice();
 updateCanvas();
+/* A3260:demo-preview: ?demo=1 opens the finished build so a learner can play
+   the game before starting step 1. It never changes saved progress. */
+(function cwDemoPreview() {
+  try {
+    var wantDemo = (new URLSearchParams(location.search)).get('demo');
+    if (!wantDemo || !STEPS || !STEPS.length) return;
+    var last = STEPS[STEPS.length - 1];
+    if (!last || !TEMPLATES[last.num] || !last.solution || hasUnfilled(last.solution)) return;
+    showPreview(polishPreview(TEMPLATES[last.num](last.solution)));
+    var hint = document.getElementById('canvasHint');
+    if (hint) {
+      hint.hidden = false;
+      hint.textContent = 'Preview of the finished game. Open step 1 to build it yourself.';
+    }
+  } catch (e) {}
+})();
 var cwFrame = document.getElementById('gameFrame');
 if (cwFrame) {
   cwFrame.setAttribute('aria-label', 'Your game canvas');

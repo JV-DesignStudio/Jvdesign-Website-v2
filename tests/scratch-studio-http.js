@@ -14,7 +14,7 @@ const ss=require(path.join(root,'workshops','scratch-studio.js'));
 const te=new TextEncoder();
 check('md5("abc") matches the known vector',ss.md5(te.encode('abc'))==='900150983cd24fb0d6963f7d28e17f72',ss.md5(te.encode('abc')));
 check('md5("") matches the known vector',ss.md5(te.encode(''))==='d41d8cd98f00b204e9800998ecf8427e');
-['catch','clicker','quiz'].forEach(function(id){
+['catch','clicker','quiz','maze','platformer','story'].forEach(function(id){
   var r=ss.buildSb3For(id);
   var pj=r.files.find(function(f){return f.name==='project.json';});
   var zipBytes=r.files.length; // files array built
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
     await page.goto(base+'/workshops/scratch-studio.html',{waitUntil:'load'});
     if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
     const shell=await page.evaluate(()=>({games:document.querySelectorAll('.ss-game-btn').length,tabs:document.querySelectorAll('.ss-tab').length,download:!!document.getElementById('xDownload'),play:!!document.getElementById('ssPlay')}));
-    check('studio lists three games',shell.games===3,'found '+shell.games);
+    check('studio lists six games',shell.games===6,'found '+shell.games);
     check('studio has four sections',shell.tabs===4,'tabs '+shell.tabs);
     check('export + play canvas present',shell.download&&shell.play);
 
@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
     check('drag places the sprite in the world',wb!==wa,JSON.stringify({wb,wa}).slice(0,80));
     check('no errors during liveedit',errors.length===0,errors.slice(0,2).join(' | '));
 
-    for(const g of ['catch','clicker','quiz']){
+    for(const g of ['catch','clicker','quiz','maze','platformer','story']){
       errors.length=0;
       const info=await page.evaluate((id)=>{
         document.querySelector('.ss-game-btn[data-game="'+id+'"]').click();
