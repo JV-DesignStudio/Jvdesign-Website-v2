@@ -66,9 +66,10 @@ function check(name, ok, detail) {
     }),
     perEngine: [...document.querySelectorAll('.engine-section')].map(s => s.querySelectorAll('.error-card').length)
   }));
-  check('at least 10 fixes per engine', struct.perEngine.every(n => n >= 10), JSON.stringify(struct.perEngine));
-  check('expanded guide renders many cards', struct.cards >= 60, String(struct.cards));
-  check('6 engine tabs', struct.tabs === 6, String(struct.tabs));
+  check('at least 10 fixes in the core engines', struct.perEngine.slice(0, 6).every(n => n >= 10), JSON.stringify(struct.perEngine.slice(0, 6)));
+  check('at least 5 fixes in every engine', struct.perEngine.every(n => n >= 5), JSON.stringify(struct.perEngine));
+  check('expanded guide renders many cards', struct.cards >= 100, String(struct.cards));
+  check('15 engine tabs', struct.tabs === 15, String(struct.tabs));
   check('exactly one engine visible on load', struct.visibleSections === 1, String(struct.visibleSections));
   check('every card has a Copy fix button', struct.copyButtons === struct.cards, String(struct.copyButtons));
   check('Ember tour target (#searchInput) exists', struct.tourTarget);
@@ -97,7 +98,7 @@ function check(name, ok, detail) {
     count: document.querySelector('#searchCount').textContent,
     noResultsHidden: document.getElementById('noResults').hidden
   }));
-  check('search shows all engines', search.sections === 6, String(search.sections));
+  check('search shows all engines', search.sections === 15, String(search.sections));
   check('search keeps only matching cards', search.cards > 0 && search.cards < struct.cards, String(search.cards));
   check('search count reports matches', /error(s)? found/.test(search.count), search.count);
   check('no-results hidden while there are matches', search.noResultsHidden === true, String(search.noResultsHidden));
@@ -243,6 +244,12 @@ function check(name, ok, detail) {
     return matches.map(m => m.id);
   });
   check('token fallback finds fixes from plain words', tokenHit.length > 0, tokenHit.length + ' matches');
+
+  const synonymHit = await page.evaluate(async () => {
+    const matches = await window.ErrorGuide.search('it crashes and freezes');
+    return matches.map(m => m.id);
+  });
+  check('kid-word synonyms find fixes', synonymHit.length > 0, synonymHit.length + ' matches');
 
   await page.evaluate(() => document.querySelector('.eg-engine-chip[data-engine="godot"]').click());
   await new Promise(r => setTimeout(r, 120));

@@ -405,6 +405,276 @@ const meta = {
     ip: 'Lumo',
     plain: 'The module did not load: the path is wrong, the server sent the wrong type, or CORS blocked it.',
     symptoms: ['visual-blank']
+  },
+  'undefined-reference': {
+    raw: /undefined reference/i,
+    ip: 'Lumo',
+    plain: 'The linker cannot find a function you used. The definition or its file is missing from the build.',
+    symptoms: ['logic-not-responding']
+  },
+  'missing-semicolon': {
+    raw: /expected ';' before|expected ; before/i,
+    ip: 'Lumo',
+    plain: 'A semicolon is missing at the end of the line before the error.',
+    symptoms: ['logic-not-responding']
+  },
+  'was-not-declared-in-this-scope': {
+    raw: /was not declared in this scope|not declared in this scope/i,
+    ip: 'Lumo',
+    plain: 'The compiler cannot see that name here. It is misspelled, not declared, or missing an include.',
+    symptoms: ['logic-not-responding']
+  },
+  'segmentation-fault': {
+    raw: /segmentation fault|segfault|access violation/i,
+    ip: 'Lumo',
+    plain: 'The program used memory that did not belong to it, often a bad pointer or an index past the end.',
+    symptoms: ['logic-not-responding']
+  },
+  'expected-primary-expression': {
+    raw: /expected primary-expression/i,
+    ip: 'Lumo',
+    plain: 'A value is missing or a bracket or operator is in the wrong place.',
+    symptoms: ['logic-not-responding']
+  },
+  'cannot-find-symbol': {
+    raw: /cannot find symbol/i,
+    ip: 'Lumo',
+    plain: 'Java cannot find that class, method or variable. It is misspelled or not imported.',
+    symptoms: ['logic-not-responding']
+  },
+  'missing-semicolon-or-brace': {
+    raw: /';' expected|reached end of file while parsing|missing .* brace/i,
+    ip: 'Lumo',
+    plain: 'A semicolon or brace is missing, so Java cannot finish reading the file.',
+    symptoms: ['logic-not-responding']
+  },
+  'null-pointer-exception': {
+    raw: /nullpointerexception/i,
+    ip: 'Lumo',
+    plain: 'An object is null when a method is called on it.',
+    symptoms: ['logic-not-responding']
+  },
+  'array-index-out-of-bounds': {
+    raw: /arrayindexoutofboundsexception|index out of bounds/i,
+    ip: 'Lumo',
+    plain: 'You asked for an array item past the end, or the array was empty.',
+    symptoms: ['logic-not-responding']
+  },
+  'class-not-found-or-wrong-main': {
+    raw: /class .* should be declared in a file|main method not found|class not found/i,
+    ip: 'Lumo',
+    plain: 'The file name does not match the public class, or the main method is missing.',
+    symptoms: ['logic-not-responding']
+  },
+  'variable-not-set-before-reading': {
+    raw: /variable .* not set before reading/i,
+    ip: 'Lumo',
+    plain: 'The variable is read before it is created. Set it in the Create event first.',
+    symptoms: ['logic-not-responding']
+  },
+  'wrong-number-of-arguments': {
+    raw: /wrong number of arguments|takes \d+ arguments/i,
+    ip: 'Lumo',
+    plain: 'A function was called with the wrong number of values.',
+    symptoms: ['logic-not-responding']
+  },
+  'instance-does-not-exist': {
+    raw: /instance does not exist|invalid instance/i,
+    ip: 'Lumo',
+    plain: 'The instance was destroyed or never created, so it cannot be used.',
+    symptoms: ['logic-not-responding']
+  },
+  'sprite-or-object-not-found': {
+    raw: /(sprite|object).*(not found|does not exist)/i,
+    ip: 'Lumo',
+    plain: 'The asset name is wrong or the asset is not in the project.',
+    symptoms: ['visual-blank']
+  },
+  'draw-event-nothing-shows': {
+    raw: /(draw|nothing).*(shows|appears|visible)/i,
+    ip: 'Lumo',
+    plain: 'The object draws nothing because the Draw event or its sprite is missing.',
+    symptoms: ['visual-blank']
+  },
+  'object-not-on-the-scene': {
+    raw: /object.*(not on|not in).*scene/i,
+    ip: 'Lumo',
+    plain: 'The object exists in the project but not on the scene, so events cannot use it.',
+    symptoms: ['logic-not-responding']
+  },
+  'event-not-running': {
+    raw: /event.*(not running|never runs|nothing happens)/i,
+    ip: 'Lumo',
+    plain: 'The event conditions are never true, or the wrong scene is running.',
+    symptoms: ['logic-not-responding']
+  },
+  'sprite-animation-not-playing': {
+    raw: /(sprite|animation).*(not playing|stuck|one frame)/i,
+    ip: 'Lumo',
+    plain: 'The animation has one frame, the wrong name, or was never started.',
+    symptoms: ['visual-blank']
+  },
+  'gdevelop-variable-not-updating': {
+    raw: /(gdevelop|variable).*(not updating|stays the same|stuck)/i,
+    ip: 'Lumo',
+    plain: 'The wrong variable type is changed, or the event that changes it never runs.',
+    symptoms: ['logic-not-responding']
+  },
+  'collision-not-working': {
+    raw: /collision.*(not working|never|does not)/i,
+    ip: 'Lumo',
+    plain: 'The collision condition or behaviour is missing, or the objects are on layers that cannot meet.',
+    symptoms: ['physics-stuck', 'physics-fall']
+  },
+  'lua-attempt-to-index-nil': {
+    raw: /attempt to index (a )?nil|index a nil value/i,
+    ip: 'Lumo',
+    plain: 'A Lua value is nil, so reading a field from it fails. It may not be loaded yet.',
+    symptoms: ['logic-not-responding']
+  },
+  'message-not-received': {
+    raw: /message.*(not received|never received)|on_message.*(missing|not)/i,
+    ip: 'Lumo',
+    plain: 'The receiver URL or message name is wrong, or on_message is missing.',
+    symptoms: ['logic-not-responding']
+  },
+  'factory-or-collection-not-found': {
+    raw: /factory.*(not found|error)|collection.*(not found|proxy)/i,
+    ip: 'Lumo',
+    plain: 'The factory or collection path is wrong, or the collection is not loaded.',
+    symptoms: ['logic-not-responding']
+  },
+  'defold-input-not-working': {
+    raw: /(defold|input).*(not working|acquire_input_focus|on_input)/i,
+    ip: 'Lumo',
+    plain: 'The input bindings are missing, or the script never acquired input focus.',
+    symptoms: ['logic-not-responding']
+  },
+  'game-object-not-spawning': {
+    raw: /(object|actor).*(not spawning|does not appear|not appear)/i,
+    ip: 'Lumo',
+    plain: 'The object spawns off screen, with no sprite, or at zero scale.',
+    symptoms: ['visual-blank']
+  },
+  'syntax-error': {
+    raw: /syntax error/i,
+    ip: 'Lumo',
+    plain: 'A line is missing a then, do, end, bracket or quote.',
+    symptoms: ['logic-not-responding']
+  },
+  'nil-value': {
+    raw: /nil value|attempt to (index|call).*nil/i,
+    ip: 'Lumo',
+    plain: 'A table or variable is nil, so it is used before it is created.',
+    symptoms: ['logic-not-responding']
+  },
+  'sprite-not-drawing': {
+    raw: /sprite.*(not drawing|does not appear|invisible)/i,
+    ip: 'Lumo',
+    plain: 'The sprite is the wrong number, off screen, or drawn before cls().',
+    symptoms: ['visual-blank']
+  },
+  'button-not-working': {
+    raw: /button.*(not working|does nothing)|btnp?.*(not|nothing)/i,
+    ip: 'Lumo',
+    plain: 'The button is not checked every frame, or the wrong button number is used.',
+    symptoms: ['logic-not-responding']
+  },
+  'number-overflow': {
+    raw: /number.*(overflow|wrap)|overflow.*number/i,
+    ip: 'Lumo',
+    plain: 'The number is larger than the engine can hold, so it wraps around.',
+    symptoms: ['logic-not-responding']
+  },
+  'blueprint-compile-error': {
+    raw: /blueprint.*(compile|error)|compile.*blueprint/i,
+    ip: 'Lumo',
+    plain: 'A Blueprint node has an unconnected pin or the wrong type.',
+    symptoms: ['logic-not-responding']
+  },
+  'object-reference-is-null': {
+    raw: /accessed none|object reference.*null/i,
+    ip: 'Lumo',
+    plain: 'A Blueprint reference is null when it is used.',
+    symptoms: ['logic-not-responding']
+  },
+  'unreal-input-not-working': {
+    raw: /(unreal|input).*(not working|action|mapping)/i,
+    ip: 'Lumo',
+    plain: 'The input action or mapping context is missing, or the input mode is wrong.',
+    symptoms: ['logic-not-responding']
+  },
+  'actor-not-spawning': {
+    raw: /(actor|spawn).*(not spawning|none|fails)/i,
+    ip: 'Lumo',
+    plain: 'The spawn class is missing, or the spawn point is blocked by collision.',
+    symptoms: ['logic-not-responding']
+  },
+  'montage-not-playing': {
+    raw: /montage.*(not playing|does not play)/i,
+    ip: 'Lumo',
+    plain: 'The montage is played wrong, or the AnimBP slot does not match.',
+    symptoms: ['visual-blank']
+  },
+  'nothing-renders-or-black-image': {
+    raw: /(render|image).*(black|empty|nothing)/i,
+    ip: 'Lumo',
+    plain: 'There is no camera or light, or the camera points away from the objects.',
+    symptoms: ['visual-blank']
+  },
+  'object-missing-in-render': {
+    raw: /object.*(missing|not).*(render|rendered)/i,
+    ip: 'Lumo',
+    plain: 'The object is hidden from the render or outside the camera frame.',
+    symptoms: ['visual-blank']
+  },
+  'mesh-looks-broken': {
+    raw: /mesh.*(broken|inside out|stretched)|recalculate normals/i,
+    ip: 'Lumo',
+    plain: 'The normals or scale are wrong, so the faces look dark or inside out.',
+    symptoms: ['visual-wrong']
+  },
+  'texture-not-showing': {
+    raw: /texture.*(not showing|missing|stretched)/i,
+    ip: 'Lumo',
+    plain: 'The image is not packed, or the UVs or material node are not connected.',
+    symptoms: ['visual-wrong']
+  },
+  'export-failed-or-empty': {
+    raw: /export.*(failed|empty|missing)|exported.*empty/i,
+    ip: 'Lumo',
+    plain: 'The export missed the objects or their modifiers were not applied.',
+    symptoms: ['logic-not-responding']
+  },
+  'mod-not-loading': {
+    raw: /mod.*(not loading|not appear|not showing)/i,
+    ip: 'Lumo',
+    plain: 'The mod is in the wrong folder, or its version does not match the game.',
+    symptoms: ['logic-not-responding']
+  },
+  'json-syntax-error': {
+    raw: /json.*(syntax|error|invalid)|syntax.*json/i,
+    ip: 'Lumo',
+    plain: 'A recipe or model JSON has a missing comma, quote or bracket.',
+    symptoms: ['logic-not-responding']
+  },
+  'texture-missing': {
+    raw: /texture.*(missing|not found)|missing texture/i,
+    ip: 'Lumo',
+    plain: 'The texture path or file name is wrong, or the pack format does not match.',
+    symptoms: ['visual-wrong']
+  },
+  'game-crashes-on-launch': {
+    raw: /(game|minecraft).*(crash|closes).*(launch|loading)/i,
+    ip: 'Lumo',
+    plain: 'A mod or file fails while loading, often a version or dependency problem.',
+    symptoms: ['logic-not-responding']
+  },
+  'function-does-not-run': {
+    raw: /function.*(does not run|not running)|datapack.*(not|disabled)/i,
+    ip: 'Lumo',
+    plain: 'The function path or namespace is wrong, or the data pack is not enabled.',
+    symptoms: ['logic-not-responding']
   }
 };
 
@@ -450,7 +720,7 @@ function divBlock(src, start) {
 
 const html = fs.readFileSync(PAGE, 'utf8');
 const engines = {};
-const sectionRe = /<div class="engine-section[^"]*"[^>]*id="engine-([a-z]+)"[^>]*>/g;
+const sectionRe = /<div class="engine-section[^"]*"[^>]*id="engine-([a-z0-9]+)"[^>]*>/g;
 const sections = [];
 let sm;
 while ((sm = sectionRe.exec(html))) {

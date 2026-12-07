@@ -13,6 +13,7 @@ self.onmessage = function (event) {
     var groups = [];
     var hit = false;
     var isWeak = false;
+    var weakScore = 0;
 
     if (card.raw_signature) {
       try {
@@ -33,20 +34,27 @@ self.onmessage = function (event) {
       ].join(' ').toLowerCase();
       hit = haystack.indexOf(needle) !== -1;
       if (!hit) {
+        var score = 0;
         for (var w = 0; w < words.length; w++) {
-          if (haystack.indexOf(words[w]) !== -1) { hit = true; isWeak = true; break; }
+          if (haystack.indexOf(words[w]) !== -1) score++;
         }
+        if (score > 0) { hit = true; isWeak = true; weakScore = score; }
       }
     }
 
     if (hit) {
       var entry = { id: card.id, groups: groups };
-      if (isWeak) weak.push(entry);
+      if (isWeak) weak.push({ id: entry.id, groups: entry.groups, score: weakScore });
       else strong.push(entry);
     }
   }
 
-  self.postMessage({ id: id, matches: strong.length ? strong : weak });
+  var matches = strong;
+  if (!strong.length) {
+    weak.sort(function (a, b) { return b.score - a.score; });
+    matches = weak.slice(0, 12).map(function (entry) { return { id: entry.id, groups: entry.groups }; });
+  }
+  self.postMessage({ id: id, matches: matches });
 };
 
 var STOP_WORDS = {
@@ -55,11 +63,35 @@ var STOP_WORDS = {
   was: 1, were: 1, will: 1, with: 1, your: 1
 };
 
+var SYNONYM_SETS = [
+  ['crash', 'crashes', 'crashed', 'error', 'exception', 'stops'],
+  ['freeze', 'freezes', 'frozen', 'stuck', 'loop'],
+  ['blank', 'black', 'empty', 'invisible'],
+  ['hidden', 'disappear', 'invisible', 'gone'],
+  ['broken', 'error', 'crash'],
+  ['silent', 'sound', 'muted', 'audio'],
+  ['missing', 'undefined', 'nil', 'null', 'gone'],
+  ['syntax', 'syntaxerror', 'bracket', 'colon', 'quote']
+];
+
 function searchTokens(query) {
-  return String(query == null ? '' : query)
-    .toLowerCase()
+  var lower = String(query == null ? '' : query).toLowerCase();
+  var base = lower
     .split(/[^a-z0-9_]+/)
     .filter(function (word) {
       return word.length >= 4 && word.length <= 40 && !STOP_WORDS[word];
     });
+  var out = base.slice();
+  for (var i = 0; i < SYNONYM_SETS.length; i++) {
+    var set = SYNONYM_SETS[i];
+    var hit = false;
+    for (var j = 0; j < set.length; j++) {
+      if (base.indexOf(set[j]) !== -1 || lower.indexOf(set[j]) !== -1) { hit = true; break; }
+    }
+    if (!hit) continue;
+    for (var k = 0; k < set.length; k++) {
+      if (set[k].length >= 4 && out.indexOf(set[k]) === -1) out.push(set[k]);
+    }
+  }
+  return out;
 }

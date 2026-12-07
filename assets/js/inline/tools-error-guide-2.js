@@ -7,7 +7,16 @@
     godot: '/data/error-guide/errors-godot.json',
     unity: '/data/error-guide/errors-unity.json',
     python: '/data/error-guide/errors-python.json',
-    javascript: '/data/error-guide/errors-javascript.json'
+    javascript: '/data/error-guide/errors-javascript.json',
+    cpp: '/data/error-guide/errors-cpp.json',
+    java: '/data/error-guide/errors-java.json',
+    gml: '/data/error-guide/errors-gml.json',
+    gdevelop: '/data/error-guide/errors-gdevelop.json',
+    defold: '/data/error-guide/errors-defold.json',
+    pico8: '/data/error-guide/errors-pico8.json',
+    unreal: '/data/error-guide/errors-unreal.json',
+    blender: '/data/error-guide/errors-blender.json',
+    minecraft: '/data/error-guide/errors-minecraft.json'
   };
   var ENGINE_LABELS = {
     scratch: 'Scratch',
@@ -15,7 +24,16 @@
     godot: 'Godot',
     unity: 'Unity',
     python: 'Python / Pygame',
-    javascript: 'JavaScript'
+    javascript: 'JavaScript',
+    cpp: 'C++',
+    java: 'Java',
+    gml: 'GameMaker',
+    gdevelop: 'GDevelop',
+    defold: 'Defold',
+    pico8: 'PICO-8',
+    unreal: 'Unreal',
+    blender: 'Blender',
+    minecraft: 'Minecraft'
   };
   var SYMPTOM_LABELS = {
     'physics-fall': 'falls through the floor',
@@ -275,10 +293,12 @@
     ].join(' ').toLowerCase();
     if (haystack.indexOf(String(query).toLowerCase()) !== -1) return { hit: true, groups: groups, weak: false };
     var words = searchTokens(query);
+    var score = 0;
     for (var i = 0; i < words.length; i++) {
-      if (haystack.indexOf(words[i]) !== -1) return { hit: true, groups: groups, weak: true };
+      if (haystack.indexOf(words[i]) !== -1) score++;
     }
-    return { hit: false, groups: groups, weak: false };
+    if (score > 0) return { hit: true, groups: groups, weak: true, score: score };
+    return { hit: false, groups: groups, weak: false, score: 0 };
   }
 
   var STOP_WORDS = {
@@ -287,13 +307,36 @@
     was: 1, were: 1, will: 1, with: 1, your: 1
   };
 
+  /* Kid words that mean the same thing as the words in the cards. If a learner
+     says "it crashes" or "the screen is black", add the matching card words so
+     the fallback search still finds a fix. */
+  var SYNONYM_SETS = [
+    ['crash', 'crashes', 'crashed', 'error', 'exception', 'stops'],
+    ['freeze', 'freezes', 'frozen', 'stuck', 'loop'],
+    ['blank', 'black', 'empty', 'invisible'],
+    ['hidden', 'disappear', 'invisible', 'gone'],
+    ['broken', 'error', 'crash'],
+    ['silent', 'sound', 'muted', 'audio'],
+    ['missing', 'undefined', 'nil', 'null', 'gone'],
+    ['syntax', 'syntaxerror', 'bracket', 'colon', 'quote']
+  ];
+
   function searchTokens(query) {
-    return String(query == null ? '' : query)
-      .toLowerCase()
+    var lower = String(query == null ? '' : query).toLowerCase();
+    var base = lower
       .split(/[^a-z0-9_]+/)
       .filter(function (word) {
         return word.length >= 4 && word.length <= 40 && !STOP_WORDS[word];
       });
+    var out = base.slice();
+    SYNONYM_SETS.forEach(function (set) {
+      var hit = set.some(function (word) { return base.indexOf(word) !== -1 || lower.indexOf(word) !== -1; });
+      if (!hit) return;
+      set.forEach(function (word) {
+        if (word.length >= 4 && out.indexOf(word) === -1) out.push(word);
+      });
+    });
+    return out;
   }
 
   function localSearch(query, cards) {
@@ -303,10 +346,19 @@
       var matched = matchCard(card, query);
       if (!matched.hit) return;
       var entry = { id: card.id, groups: matched.groups };
-      if (matched.weak) weak.push(entry);
+      if (matched.weak) weak.push({ id: entry.id, groups: entry.groups, score: matched.score });
       else strong.push(entry);
     });
-    return strong.length ? strong : weak;
+    if (strong.length) return strong;
+    return rankWeak(weak);
+  }
+
+  var MAX_WEAK = 12;
+  function rankWeak(weak) {
+    weak.sort(function (a, b) { return b.score - a.score; });
+    return weak.slice(0, MAX_WEAK).map(function (entry) {
+      return { id: entry.id, groups: entry.groups };
+    });
   }
 
   function workerSearch(query, cards) {
