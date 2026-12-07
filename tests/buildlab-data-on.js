@@ -87,6 +87,47 @@ const EXPECTED = ['toggleKidMode','startChallenge','startChallengeTimer','mobCop
   const back = await page.evaluate(()=>({ cls: document.body.classList.contains('kid-mode'), val: localStorage.getItem('buildlab_kidmode') }));
   check('clicking Kid Mode again restores the previous state', back.cls === before.cls && back.val === (before.cls ? '1' : '0'), JSON.stringify(back));
 
+  // 5. A3276: BuildLab opts out of the shared first-run tour. Wait past the
+  // tour's 1800ms delay and assert it never mounted over the canvas.
+  await new Promise(r=>setTimeout(r,2200));
+  const tour = await page.evaluate(()=>({
+    tour: !!document.querySelector('.jvs-tour'),
+    firstMission: window._firstMission === true
+  }));
+  check('shared first-run tour is suppressed on BuildLab', tour.tour === false && tour.firstMission === true, JSON.stringify(tour));
+
+  // 6. A3276: the Godot starter and grid export buttons are wired end to end,
+  // not just resolvable. Build something first so both exports have content.
+  await page.evaluate(async()=>{ window.quickBuild('house'); await new Promise(r=>setTimeout(r,600)); try{ localStorage.removeItem('jvds_buildlab_grid'); }catch(e){} });
+  await page.evaluate(()=>document.querySelector('[data-on="exportBuildLabGrid"]').click());
+  await new Promise(r=>setTimeout(r,300));
+  const grid = await page.evaluate(()=>{
+    const raw = localStorage.getItem('jvds_buildlab_grid');
+    let parses = false; try { parses = !!raw && !!JSON.parse(raw); } catch(e) {}
+    return { saved: !!raw, parses: parses };
+  });
+  check('Export grid button saves a grid for the Level Designer', grid.saved && grid.parses, JSON.stringify(grid));
+
+  const beforeToast = await page.evaluate(()=>{ const t = document.getElementById('toast'); return t ? t.textContent : ''; });
+  await page.evaluate(()=>document.querySelector('[data-on="exportGodotStarter"]').click());
+  const godotToast = await page.waitForFunction((prev)=>{
+    const t = document.getElementById('toast');
+    const txt = t ? t.textContent : '';
+    return txt && txt !== prev && /Godot starter (downloaded|failed)|Nothing to export/i.test(txt) ? txt : false;
+  }, {timeout:20000}, beforeToast).then(h=>h.jsonValue()).catch(()=>null);
+  check('Godot starter button runs and reports status', !!godotToast && /Godot starter downloaded/i.test(godotToast), String(godotToast));
+
+  // 7. A3276: the export panel closes the loop with real next-step links.
+  const nextSteps = await page.evaluate(()=>({
+    levelDesigner: !!document.querySelector('[data-on="exportGridToLevelDesigner"]'),
+    godotWorkshop: !!document.querySelector('a[href="/workshops/godot-gatekeeper-3d-part1.html"]'),
+    remix: !!document.querySelector('[data-on="remixTemplate"]'),
+    share: !!document.querySelector('[data-on="shareBuild"]')
+  }));
+  check('export panel offers Level Designer, Godot, remix and share next steps',
+    nextSteps.levelDesigner && nextSteps.godotWorkshop && nextSteps.remix && nextSteps.share,
+    JSON.stringify(nextSteps));
+
   check('no uncaught page errors', errors.length === 0, errors.join(' | '));
 
   await browser.close();

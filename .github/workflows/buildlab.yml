@@ -1,0 +1,55 @@
+name: BuildLab regression
+
+# A3276: BuildLab had no behavioural coverage in CI, so two dead export buttons
+# and a first-run overlay that covered the canvas shipped unnoticed. This lane
+# runs the full BuildLab browser test suite and the page smoke whenever the tool,
+# its shared tour (studio-core.js) or the tests change.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/buildlab.html'
+      - 'style-tool-buildlab.css'
+      - 'assets/js/studio-core.js'
+      - 'tests/buildlab-*.js'
+      - 'scripts/tool-smoke-buildlab.cjs'
+      - '.github/workflows/buildlab.yml'
+  pull_request:
+    paths:
+      - 'tools/buildlab.html'
+      - 'style-tool-buildlab.css'
+      - 'assets/js/studio-core.js'
+      - 'tests/buildlab-*.js'
+      - 'scripts/tool-smoke-buildlab.cjs'
+      - '.github/workflows/buildlab.yml'
+  workflow_dispatch:
+
+jobs:
+  buildlab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Every tests/buildlab-*.js suite, run in order. Each test starts its own
+      # local server and headless browser, so a failure names the exact file.
+      - name: BuildLab browser test suite
+        run: |
+          set -e
+          for f in tests/buildlab-*.js; do
+            echo "::group::$f"
+            node "$f"
+            echo "::endgroup::"
+          done
+
+      - name: Page smoke at phone and desktop
+        run: node scripts/tool-smoke-buildlab.cjs

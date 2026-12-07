@@ -98,6 +98,16 @@ function createServer() {
           let widest = null;
           document.querySelectorAll('body *').forEach(el => {
             if (el.classList && el.classList.contains('skip-link')) return;
+            // Elements inside a horizontally scrolling/hidden container do not push
+            // the page wide. The Save view camera-bookmark row is an intentional
+            // scroll strip, so ignore its children and rely on the document width
+            // fallback below for real page overflow.
+            let ancestor = el.parentElement, clipped = false;
+            while (ancestor && ancestor !== body) {
+              if (getComputedStyle(ancestor).overflowX !== 'visible') { clipped = true; break; }
+              ancestor = ancestor.parentElement;
+            }
+            if (clipped) return;
             const rect = el.getBoundingClientRect();
             const overflow = Math.max(0, rect.right - viewportWidth);
             if (overflow > 4 && (!widest || overflow > widest.overflow)) {
