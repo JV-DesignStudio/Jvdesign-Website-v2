@@ -135,6 +135,7 @@ function buildGltf() {
         m.position.copy(b.position); m.quaternion.copy(b.quaternion); m.scale.copy(b.scale);
         g.add(m);
       });
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
       const exporter = new GLTFExporter();
       const result = await new Promise((res, rej) => exporter.parse(g, res, rej, { binary: true }));
       return result instanceof ArrayBuffer ? result.byteLength : 0;

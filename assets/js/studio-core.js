@@ -1783,6 +1783,8 @@
     // tour card sits over the canvas on a phone, so the learner taps the card
     // instead of drawing and the mission never advances.
     if (s.seenWalkthrough || !S.tool || window._firstMission) return;
+    // A3290: a tool with its own onboarding can opt out of the generic tour.
+    if (D.body && D.body.getAttribute('data-studio-tour') === 'off') return;
     // A2995: Pixel Studio already opens with its own start panel and first
     // mission. The generic tour card duplicated that, arrived late (it was the
     // largest paint at ~5 s) and pushed the page's LCP budget over.

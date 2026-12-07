@@ -92,9 +92,9 @@ const EXPECTED = ['toggleKidMode','startChallenge','startChallengeTimer','mobCop
   await new Promise(r=>setTimeout(r,2200));
   const tour = await page.evaluate(()=>({
     tour: !!document.querySelector('.jvs-tour'),
-    firstMission: window._firstMission === true
+    optOut: document.body.getAttribute('data-studio-tour') === 'off'
   }));
-  check('shared first-run tour is suppressed on BuildLab', tour.tour === false && tour.firstMission === true, JSON.stringify(tour));
+  check('shared first-run tour is suppressed on BuildLab', tour.tour === false && tour.optOut === true, JSON.stringify(tour));
 
   // 6. A3276: the Godot starter and grid export buttons are wired end to end,
   // not just resolvable. Build something first so both exports have content.
@@ -127,6 +127,18 @@ const EXPECTED = ['toggleKidMode','startChallenge','startChallengeTimer','mobCop
   check('export panel offers Level Designer, Godot, remix and share next steps',
     nextSteps.levelDesigner && nextSteps.godotWorkshop && nextSteps.remix && nextSteps.share,
     JSON.stringify(nextSteps));
+
+  // 8. A3290: the first-build mission ticks paint, resize and export, then
+  // persists so the coach stays hidden on return visits.
+  const mission = await page.evaluate(async () => {
+    try { localStorage.removeItem('buildlab_firstbuild_done'); } catch (e) {}
+    document.querySelectorAll('#quickCoach .qc-step').forEach(s => s.classList.add('done'));
+    document.querySelector('[data-on="exportBuildLabGrid"]').click();
+    await new Promise(r => setTimeout(r, 300));
+    let done = null; try { done = localStorage.getItem('buildlab_firstbuild_done'); } catch (e) {}
+    return { done };
+  });
+  check('first-build mission completes and persists after export', mission.done === '1', JSON.stringify(mission));
 
   check('no uncaught page errors', errors.length === 0, errors.join(' | '));
 

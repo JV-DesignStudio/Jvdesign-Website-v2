@@ -3,9 +3,6 @@
 
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CSM } from 'three/addons/csm/CSM.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
@@ -15,9 +12,6 @@ THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 // expose for inline handlers and non-module scripts
 window.THREE = THREE;
-window.OBJLoader = OBJLoader;
-window.GLTFLoader = GLTFLoader;
-window.GLTFExporter = GLTFExporter;
 window.CSM = CSM;
 window.TransformControls = TransformControls;
 
@@ -1666,6 +1660,7 @@ function buildLabGridData() {
 }
 
 function exportBuildLabGrid() {
+  try { coachStep('export'); } catch (e) {}
   const data = buildLabGridData();
   const text = JSON.stringify(data);
   try { localStorage.setItem('jvds_buildlab_grid', text); } catch (e) {}
@@ -2161,14 +2156,30 @@ function selectionStack() {
 }
 
 // Complete one step in the post-template coaching panel.
+function firstBuildDone() {
+  try { return localStorage.getItem('buildlab_firstbuild_done') === '1'; } catch (e) { return false; }
+}
+
+function completeFirstBuild() {
+  const el = document.getElementById('quickCoach');
+  if (!el || firstBuildDone()) return;
+  const steps = el.querySelectorAll('.qc-step');
+  if (!steps.length) return;
+  for (const s of steps) { if (!s.classList.contains('done')) return; }
+  try { localStorage.setItem('buildlab_firstbuild_done', '1'); } catch (e) {}
+  setTimeout(() => toast('Echo says: first build done. Now change one thing and export it again, or share the link.'), 900);
+  setTimeout(dismissQuickCoach, 2400);
+}
+
 function coachStep(name) {
   const step = document.querySelector('#quickCoach .qc-step[data-qc="' + name + '"]');
   if (step) step.classList.add('done');
+  completeFirstBuild();
 }
 
 function showQuickCoach() {
   const el = document.getElementById('quickCoach');
-  if (!el) return;
+  if (!el || firstBuildDone()) return;
   el.querySelectorAll('.qc-step').forEach(s => s.classList.remove('done'));
   el.classList.add('show');
 }
@@ -4768,10 +4779,12 @@ function exportRBXM() {
 function exportGLTF() {
   prepareTexturesForExport().catch(() => {}).then(() => exportGLTFNow());
 }
-function exportGLTFNow() {
+async function exportGLTFNow() {
   if (!blocks.some(b => !b.userData.hidden)) { toast('Nothing to export!'); return; }
   blocks.forEach(b => { if (b.material && b.material.map) ensureMeshUVs(b); });
 
+  const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+  window.GLTFExporter = GLTFExporter;
   const exporter = new GLTFExporter();
   const profile = currentExportProfile();
 
@@ -5028,6 +5041,7 @@ function buildSTLBinary(opts) {
 
 function exportSTL() {
   if (!blocks.some(b => !b.userData.hidden)) { toast('Nothing to export!'); return; }
+  try { coachStep('export'); } catch (e) {}
   let stl;
   try { stl = buildSTLBinary(); } catch (e) { toast('Could not build the STL. Try a smaller model.'); return; }
   if (!stl) { toast('Nothing to export!'); return; }
@@ -5111,12 +5125,15 @@ function handleImportOBJ(input) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = async function(e) {
     const text = e.target.result;
 
-    // OBJLoader may not be available, graceful fallback
-    if (!OBJLoader) {
-      toast('OBJLoader failed to load, check connection');
+    let OBJLoader;
+    try {
+      ({ OBJLoader } = await import('three/addons/loaders/OBJLoader.js'));
+      window.OBJLoader = OBJLoader;
+    } catch (err) {
+      toast('OBJ import could not load, check connection');
       return;
     }
 
@@ -5220,11 +5237,6 @@ function handleImportGLTF(input) {
   const file = input.files[0];
   if (!file) return;
 
-  if (!GLTFLoader) {
-    toast('GLTFLoader failed to load, check connection');
-    return;
-  }
-
   // .glb is a binary container; .gltf is JSON text (often with embedded data
   // URIs). GLTFLoader.parse only treats an ArrayBuffer as GLB binary, so a
   // .gltf read as binary fails. Pick the reader from the extension/type.
@@ -5239,7 +5251,15 @@ function handleImportGLTF(input) {
   }
 
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = async function(e) {
+    let GLTFLoader;
+    try {
+      ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+      window.GLTFLoader = GLTFLoader;
+    } catch (err) {
+      toast('GLTF import could not load, check connection');
+      return;
+    }
     const loader = new GLTFLoader();
     let payload = e.target.result;
     if (!isGlb && typeof payload === 'string') {
@@ -9829,7 +9849,9 @@ function setEngineContext(engine) {
     hintEl.style.background = 'rgba(91,192,248,.08)';
     hintEl.style.border = '1px solid rgba(91,192,248,.2)';
     hintEl.style.color = 'var(--text)';
-    hintEl.innerHTML = info.hint;
+    hintEl.innerHTML = info.hint + (info.workshopUrl
+      ? ' <a href="' + info.workshopUrl + '" target="_blank" rel="noopener" style="color:#8ad4ff;font-weight:700;text-decoration:none;white-space:nowrap;">Open the workshop &rarr;</a>'
+      : '');
   }
 
   // Update the export guide in the quick-export panel
@@ -10165,6 +10187,7 @@ function renderCleanPreviewBlob() {
 }
 
 function exportScreenshot() {
+  try { coachStep('export'); } catch (e) {}
   renderPreviewBlob().then(blob => {
     if (!blob) { toast('Screenshot failed'); return; }
     coachStep('export');
@@ -10367,7 +10390,9 @@ async function buildBundleZip() {
   return { blob, files: [modelName, collisionName, 'README.txt', 'preview.png', 'manifest.json'] };
 }
 // A2302: a runnable Godot 4 starter project with the learner's model.
-function buildGodotGLB() {
+async function buildGodotGLB() {
+  const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+  window.GLTFExporter = GLTFExporter;
   return new Promise((resolve, reject) => {
     const group = new THREE.Group();
     group.name = buildName || 'BuildLab';
@@ -10400,6 +10425,7 @@ async function buildGodotStarterZip() {
 
 async function exportGodotStarter() {
   if (!blocks.some(b => !b.userData.hidden)) { toast('Nothing to export!'); return null; }
+  try { coachStep('export'); } catch (e) {}
   toast('Packing Godot starter...');
   try {
     const pack = await buildGodotStarterZip();
@@ -10422,6 +10448,7 @@ window.exportGodotStarter = exportGodotStarter;
 
 async function exportBundle() {
   if (!blocks.length) { toast('Nothing to export!'); return null; }
+  try { coachStep('export'); } catch (e) {}
   toast('Packing asset bundle…');
   try {
     const pack = await buildBundleZip();
