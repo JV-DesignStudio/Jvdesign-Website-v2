@@ -340,13 +340,13 @@ function renderSetup(engine) {
       <h3>School computer: free browser compiler</h3>
       <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
       <ul class="hub-setup-ides">
-        <li><a href="https://www.programiz.com/cpp-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz</a><span>no account needed</span></li>
-        <li><a href="https://www.jdoodle.com/online-compiler-c++/" target="_blank" rel="noopener noreferrer">JDoodle</a><span>no account needed</span></li>
-        <li><a href="https://www.onlinegdb.com/online_c++_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB</a><span>runs without a login</span></li>
-        <li><a href="https://onecompiler.com/cpp" target="_blank" rel="noopener noreferrer">OneCompiler</a><span>share a link to your code</span></li>
-        <li><a href="https://cpp.sh/" target="_blank" rel="noopener noreferrer">cpp.sh</a><span>quick plain C++ runner</span></li>
-        <li><a href="https://godbolt.org/" target="_blank" rel="noopener noreferrer">Compiler Explorer</a><span>see how the code compiles</span></li>
-        <li><a href="https://replit.com/languages/cplusplus" target="_blank" rel="noopener noreferrer">Replit</a><span>free account to save</span></li>
+        <li class="is-start"><a href="https://www.programiz.com/cpp-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Programiz ↗</a><span class="hub-setup-start">Start here</span><span>no account needed</span></li>
+        <li><a href="https://www.jdoodle.com/online-compiler-c++/" target="_blank" rel="noopener noreferrer">JDoodle ↗</a><span>no account needed</span></li>
+        <li><a href="https://www.onlinegdb.com/online_c++_compiler" target="_blank" rel="noopener noreferrer">OnlineGDB ↗</a><span>runs without a login</span></li>
+        <li><a href="https://onecompiler.com/cpp" target="_blank" rel="noopener noreferrer">OneCompiler ↗</a><span>share a link to your code</span></li>
+        <li><a href="https://cpp.sh/" target="_blank" rel="noopener noreferrer">cpp.sh ↗</a><span>quick plain C++ runner</span></li>
+        <li><a href="https://godbolt.org/" target="_blank" rel="noopener noreferrer">Compiler Explorer ↗</a><span>see how the code compiles</span></li>
+        <li><a href="https://replit.com/languages/cplusplus" target="_blank" rel="noopener noreferrer">Replit ↗</a><span>free account to save</span></li>
       </ul>
     </article>
     <article class="hub-setup-card hub-setup-card--home">
@@ -355,6 +355,16 @@ function renderSetup(engine) {
       <p>The full games use SFML graphics, so install a free compiler and SFML once with a grown-up. The Pong workshop walks you through the setup step by step.</p>
       <p class="hub-setup-links"><a href="cpp-pong-workshop.html">Follow the Pong setup</a>, <a href="https://www.msys2.org/" target="_blank" rel="noopener noreferrer">install MSYS2</a> or <a href="https://www.sfml-dev.org/download.php" target="_blank" rel="noopener noreferrer">download SFML</a></p>
     </article>
+  </div>
+  <div class="hub-setup-try">
+    <div class="hub-setup-try-head"><span>Try this first: it runs in any browser compiler</span><button type="button" class="hub-setup-copy" data-on="hubCopy" data-copy-target="#cpp-try-code">Copy</button></div>
+    <pre><code id="cpp-try-code">#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; "Hello from C++!\\n";
+    return 0;
+}</code></pre>
+    <p>Browser compilers run the C++ language. The full SFML games (window, sprites, sound) need the local set-up at home.</p>
   </div>
   <p class="hub-setup-note">Not sure which to pick? Start with the browser compiler for the language basics. The full SFML games need the local set-up, but playing a canvas needs no setup at all. Some school networks block one site, so the list gives you a few to try.</p>
 </section>
@@ -511,6 +521,14 @@ function renderPage(engine, byId) {
       + '.hub-setup-ides li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:.9rem;line-height:1.4}\n'
       + '.hub-setup-ides a{color:var(--teal-dk);font-weight:800}\n'
       + '.hub-setup-ides span{font-size:.78rem;color:var(--text-secondary)}\n'
+      + '.hub-setup-ides li.is-start a{color:var(--teal-dk)}\n'
+      + '.hub-setup-start{font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--teal-dk);border-radius:999px;padding:2px 8px}\n'
+      + '.hub-setup-try{margin:14px 0 0;padding:14px 16px;background:var(--bg-secondary);border:1.5px solid var(--border-lt);border-radius:12px}\n'
+      + '.hub-setup-try-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-size:.9rem;font-weight:800;color:var(--text-primary)}\n'
+      + '.hub-setup-copy{font:800 .76rem Inter,system-ui,sans-serif;padding:5px 12px;border-radius:8px;border:1.5px solid var(--border-lt);background:var(--card);color:var(--teal-dk);cursor:pointer}\n'
+      + '.hub-setup-copy:hover,.hub-setup-copy:focus-visible{border-color:var(--teal);outline:none}\n'
+      + '.hub-setup-try pre{margin:0;padding:12px 14px;background:#0c1018;color:#e6edf3;border-radius:9px;overflow:auto;font:500 .78rem/1.6 \'JetBrains Mono\',monospace}\n'
+      + '.hub-setup-try p{margin:8px 0 0;font-size:.82rem;line-height:1.5;color:var(--text-secondary)}\n'
       + '.hub-setup-note{max-width:760px;margin:12px auto 0;text-align:center;font-size:.82rem;line-height:1.5;color:var(--text-secondary)}\n'
       + '@media(min-width:700px){.hub-setup-grid{grid-template-columns:1fr 1fr}}'
     : '';

@@ -2,6 +2,23 @@
    Filters the engine hub cards. Progressive enhancement: with no JS every
    card stays visible and the buttons simply do nothing. */
 (function () {
+  window.hubCopy = function (btn) {
+    var sel = btn && btn.getAttribute('data-copy-target');
+    var code = sel ? document.querySelector(sel) : null;
+    if (!code) return;
+    var label = btn.textContent;
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code.textContent).then(done, function () {});
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  };
+
   var bar = document.getElementById('hubFilter');
   if (!bar) return;
 
