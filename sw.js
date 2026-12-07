@@ -64,7 +64,9 @@
 // companion and readable tip bubble reach returning visitors.
 // v67 - A3197: precache Echo's Casebook and Pip's Bakery Rush now they are in the arcade.
 // v69 - Lumo's Firefly Garden polish: clearer guide, capped Sunflower burst, one boss hit per match and a setup screen after a run.
-const CACHE='jvds-v69';
+// v70 - A3269: refresh Tabletop Studio so the custom-terrain fix (no palette duplication, saved on reload) reaches returning visitors.
+// v71 - A3278: refresh the Game Planner onboarding and the shared Ember tour so returning and offline visitors get the fixed guide.
+const CACHE='jvds-v71';
 const CORE=[
   '/',
   '/offline.html',
@@ -155,6 +157,7 @@ const CORE=[
   '/tools/csg-worker.js',
   '/tools/csg-explainers.js',
   '/tools/csg-starters.js',
+  '/tools/csg-workshop-snippets.js',
   '/tools/error-guide.html',
   '/style-tool-error-guide.css',
   '/assets/js/inline/tools-error-guide-2.js',
