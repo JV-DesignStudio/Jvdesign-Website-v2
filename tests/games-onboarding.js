@@ -85,6 +85,24 @@ async function gameCheck(browser, base, g) {
       return { hasModule: typeof window.JVDSOnboarding, hasNode: !!n, hidden: n ? n.hidden : null, disp: n ? getComputedStyle(n).display : null };
     });
     check(g.id + ': Echo tip shows after a run', /Echo says/.test(tip) && /Next run:/.test(tip), tip ? tip.slice(0, 80) : JSON.stringify(tipDebug));
+
+    const planBtn = await page.evaluate(() => {
+      const b = document.querySelector('#jvds-echo-tip .jvds-plan');
+      return { present: !!b, text: b ? b.textContent.trim() : '' };
+    });
+    check(g.id + ': Echo tip offers a Game Planner handoff', planBtn.present, planBtn.text);
+    if (planBtn.present) {
+      await page.evaluate(() => { const b = document.querySelector('#jvds-echo-tip .jvds-plan'); if (b) b.click(); });
+      await page.waitForFunction(() => {
+        try { const d = JSON.parse(localStorage.getItem('qb-data-v1') || '{}'); return (d.cards || []).some(c => /^My next game after/.test(c.title)); } catch (e) { return false; }
+      }, { timeout: 5000 }).catch(() => {});
+      const planned = await page.evaluate(() => {
+        const d = JSON.parse(localStorage.getItem('qb-data-v1') || '{}');
+        const c = (d.cards || []).find(x => /^My next game after/.test(x.title));
+        return { ok: !!c, title: c ? c.title : '', link: c ? c.link : '' };
+      });
+      check(g.id + ': planner handoff writes a card', planned.ok && planned.link === '/tools/quest-board.html', JSON.stringify(planned));
+    }
     check(g.id + ': no page errors', errors.length === 0, errors.join(' | '));
   } catch (e) {
     check(g.id + ': onboarding harness', false, e.message.slice(0, 80));

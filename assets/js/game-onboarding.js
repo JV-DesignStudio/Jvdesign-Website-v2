@@ -69,6 +69,15 @@
     (document.head || document.documentElement).appendChild(l);
   }
 
+  function loadPlannerBridge(cb) {
+    if (window.GamePlannerBridge) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = '/assets/js/game-planner-bridge.js';
+    s.onload = function () { cb(); };
+    s.onerror = function () { cb(); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -113,6 +122,22 @@
     ['Next run:', tipFor(game)]
   ]);
   tipCard.hidden = true;
+  var planBtn = el('button', 'jvds-plan', 'Plan my next game');
+  planBtn.type = 'button';
+  planBtn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:8px 8px 0 0;padding:8px 14px;border-radius:999px;border:2px solid var(--teal,#70A3A7);background:#fff;color:var(--teal-dk,#4e7d80);font:700 .82rem Inter,system-ui,sans-serif;cursor:pointer;pointer-events:auto;';
+  planBtn.addEventListener('click', function () {
+    loadPlannerBridge(function () {
+      var api = window.GamePlannerBridge;
+      var title = 'My next game after ' + game.title;
+      if (!api) { window.location.href = '/tools/quest-board.html'; return; }
+      var res = api.add({ title: title, desc: 'I played ' + game.title + '. Next I want to make or improve: ', priority: 'high', link: '/tools/quest-board.html' });
+      if (res && res.added) { planBtn.textContent = 'Added to your Game Planner'; planBtn.disabled = true; }
+      else if (res && res.duplicate) { planBtn.textContent = 'Already in your Game Planner'; planBtn.disabled = true; }
+      else { planBtn.textContent = 'Could not reach the Game Planner'; }
+    });
+  });
+  var planHide = tipCard.querySelector('.jvds-hide');
+  if (planHide) tipCard.insertBefore(planBtn, planHide); else tipCard.appendChild(planBtn);
   document.body.appendChild(tipCard);
 
   var tipShown = false;
