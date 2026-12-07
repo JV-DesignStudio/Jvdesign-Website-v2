@@ -79,6 +79,19 @@
       openRules();
     };
 
+    /* Shared arcade pause. The duel is turn-based, so a pause overlay that
+       blocks input and holds the table is enough; the AI timer is short and
+       does not need its own clock. */
+    var cocPause = (typeof GameUI !== 'undefined' && GameUI.autoPause) ? GameUI.autoPause({
+      pause: function () { return true; },
+      resume: function () {}
+    }) : null;
+    if (cocPause && window.JVDSArcade && typeof window.JVDSArcade.register === 'function') {
+      window.JVDSArcade.register({
+        pause: function () { cocPause.paused ? cocPause.resume() : cocPause.pause(); }
+      });
+    }
+
     /* Start on the rival picker so the game owns the screen at load. */
     if (typeof window.launchGame === 'function') window.launchGame();
     else board.style.display = 'block';

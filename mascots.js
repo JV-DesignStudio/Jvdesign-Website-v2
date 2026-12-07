@@ -127,19 +127,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const path = location.pathname.toLowerCase();
   const isWorkshop = path.includes('/workshops/') || path.includes('/workshop');
   const isTool = path.includes('/tools/');
-  const isGame = path.includes('/games/');
-  if (isWorkshop || isTool || isGame){
+  if (isWorkshop || isTool){
     const coachHost = document.querySelector('.page-hero, .hero, #main-content, main');
     if (coachHost && !document.querySelector('.mascot-coach')){
       const isScratchLike = path.includes('scratch') || path.includes('tiny-learners') || path.includes('learning-lab');
-      const mascot = isScratchLike ? 'lumo' : (isTool ? 'ember' : (isGame ? 'pip' : 'lumo'));
-      const img = mascot==='ember' ? '/assets/mascots/ember-hero.webp' : (mascot==='pip' ? '/assets/mascots/pip-hero.webp' : '/assets/mascots/lumo-hero.webp');
-      const name = mascot==='ember' ? 'Ember' : (mascot==='pip' ? 'Pip' : 'Lumo');
+      const mascot = isScratchLike ? 'lumo' : (isTool ? 'ember' : 'lumo');
+      const img = mascot==='ember' ? '/assets/mascots/ember-hero.webp' : '/assets/mascots/lumo-hero.webp';
+      const name = mascot==='ember' ? 'Ember' : 'Lumo';
       const line = mascot==='ember'
         ? "Need a hand? Try me. I love happy accidents. Hit the tool, tweak a knob, and see what happens."
-        : (mascot==='pip'
-          ? "Go on, have a play. Break it, beat your best, then have one more go."
-          : "Psst: follow me step by step. Tap the blocks, try it your way, no wrong answers.");
+        : "Psst: follow me step by step. Tap the blocks, try it your way, no wrong answers.";
       const coach = document.createElement('div');
       coach.className = 'mascot-coach' + (isTool ? ' mascot-coach--tool' : '');
       coach.style.setProperty('--mascot-accent', mascot==='ember' ? 'var(--mascot-ember)' : (mascot==='pip' ? 'var(--mascot-pip)' : 'var(--mascot-lumo)'));

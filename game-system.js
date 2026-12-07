@@ -762,7 +762,11 @@ class GameUI {
       if (paused) return true;
       let hid = false;
       try { hid = typeof handlers.pause === 'function' ? handlers.pause() : true; } catch (e) {}
-      if (hid !== false) { paused = true; showResume(); }
+      if (hid !== false) {
+        paused = true;
+        showResume();
+        syncChrome();
+      }
       return paused;
     }
     function resume() {
@@ -770,11 +774,17 @@ class GameUI {
       if (overlay) { overlay.remove(); overlay = null; }
       try { if (typeof handlers.resume === 'function') handlers.resume(); } catch (e) {}
       paused = false;
+      syncChrome();
+    }
+    // Keep the injected Arcade pause button honest when the game resumes from
+    // its own overlay, not just from the shared control.
+    function syncChrome() {
+      if (typeof GameUI !== 'undefined' && GameUI.syncPauseChrome) GameUI.syncPauseChrome(paused);
     }
     function onVisibility() { if (document.visibilityState === 'hidden') pause(); }
     const controller = { pause, resume, toggle: () => paused ? resume() : pause(),
       get paused() { return paused; },
-      destroy: () => { document.removeEventListener('visibilitychange', onVisibility); if (overlay) overlay.remove(); overlay = null; paused = false; }
+      destroy: () => { document.removeEventListener('visibilitychange', onVisibility); if (overlay) overlay.remove(); overlay = null; paused = false; document.documentElement.classList.remove('gs-paused'); }
     };
     GameUI._autoPauseController = controller;
     if (typeof document !== 'undefined') {
@@ -793,6 +803,70 @@ class GameUI {
       }
     }
     return controller;
+  }
+
+  /* Find a pause control the game already ships. The shared Arcade pause
+     button delegates to it so every game pauses, even the ones that never
+     registered autoPause. */
+  static nativePauseControl() {
+    if (typeof document === 'undefined') return null;
+    return document.querySelector(
+      '#pauseBtn,#pause,#pause-btn,.hud-pause-btn,[data-on="openPause"],' +
+      '#btnPause,#gamePauseBtn'
+    );
+  }
+
+  /* One pause path for the whole arcade:
+       1. a registered autoPause controller (best: shows the resume overlay)
+       2. an action the game registered with JVDSArcade.register({ pause })
+       3. the game's own pause button (click it so its menu appears)
+       4. a legacy global pause function
+       5. a gs-toggle-pause event for any last listeners
+     Returns true when paused, false when resumed, or null when the result
+     cannot be known (native button / legacy function). */
+  static togglePause() {
+    const controller = GameUI._autoPauseController;
+    if (controller) {
+      controller.toggle();
+      return controller.paused;
+    }
+    const instance = (typeof GameSystem !== 'undefined') ? GameSystem.lastInstance : null;
+    const action = instance && instance.arcadeActions && instance.arcadeActions.pause;
+    if (typeof action === 'function') {
+      try { action(); } catch (e) {}
+      return null;
+    }
+    // Explicit toggle functions the game exposes beat clicking its button,
+    // because some buttons only open the menu and never close it.
+    const legacy = (typeof window !== 'undefined') &&
+      (window.togglePause || window.toggleLumoPause || window.__citadelTogglePause ||
+       window.__rustfallTogglePause);
+    if (typeof legacy === 'function') {
+      try { legacy(); } catch (e) {}
+      return null;
+    }
+    const native = GameUI.nativePauseControl();
+    if (native) {
+      try { native.click(); } catch (e) {}
+      return null;
+    }
+    if (typeof document !== 'undefined') {
+      document.dispatchEvent(new CustomEvent('gs-toggle-pause'));
+    }
+    return null;
+  }
+
+  /* Paint the shared pause control to match the real state. Called by
+     autoPause and whenever a game's own Resume/Keep playing button is used. */
+  static syncPauseChrome(paused) {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('gs-paused', !!paused);
+    const b = document.getElementById('gs-pause-btn');
+    if (!b) return;
+    b.textContent = paused ? '▶' : '⏸';
+    b.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+    b.title = paused ? 'Resume' : 'Pause';
+    b.setAttribute('aria-pressed', paused ? 'true' : 'false');
   }
 
   static updateHUD(stats) {
@@ -1601,9 +1675,13 @@ if (typeof document !== 'undefined') {
           try{ if(window.GameSystem&&GameSystem.lastInstance) GameSystem.lastInstance.updateSetting('soundEnabled', muted); }catch(e){}
           if(window.JVDS) JVDS.announce(muted?'Sound on':'Sound off');
         } else {
-          // Pause: prefer GameUI.autoPause handler if game registered one, else just toggle a simple overlay via visibility
-          var ev=new CustomEvent('gs-toggle-pause'); document.dispatchEvent(ev);
-          if(window.JVDS) JVDS.announce('Game '+(document.hidden?'paused':'resumed'));
+          // Pause everything through the one shared path: autoPause, a
+          // registered action, or the game's own pause button.
+          var wasPaused = document.documentElement.classList.contains('gs-paused');
+          var nowPaused = GameUI.togglePause();
+          if (nowPaused === null) nowPaused = !wasPaused;
+          GameUI.syncPauseChrome(!!nowPaused);
+          if(window.JVDS) JVDS.announce(nowPaused ? 'Game paused' : 'Game resumed');
         }
       });
       return b;
@@ -1611,6 +1689,7 @@ if (typeof document !== 'undefined') {
     var muted=localStorage.getItem('jvds_sound')==='0';
     var mute=mkBtn('gs-mute-btn', muted?'🔇':'🔊', muted?'Unmute':'Mute');
     var pause=mkBtn('gs-pause-btn', '⏸', 'Pause');
+    pause.setAttribute('aria-pressed', 'false');
     // Haptics toggle if supported
     var canHaptic='vibrate' in navigator;
     var hapticBtn=null;
@@ -1628,6 +1707,20 @@ if (typeof document !== 'undefined') {
     }
     bar.appendChild(mute); bar.appendChild(pause); if(hapticBtn) bar.appendChild(hapticBtn);
     document.body.appendChild(bar);
+    // Games resume from their own overlay ("Resume", "Keep playing"). When
+    // they do, keep the shared button from staying stuck on "Resume".
+    document.addEventListener('click', function(e){
+      var t=e.target;
+      if(!t||typeof t.closest!=='function') return;
+      var surface=t.closest('#pauseOverlay,#pauseScreen,#pause-overlay,#citadel-pause-overlay,.pause-overlay,.pause-screen,.gs-resume');
+      if(!surface) return;
+      var resumeControl=t.closest('[data-on="closePause"],[data-on="resumeFromPause"],[data-on="HG.resumeFromPause"],.pause-resume,#citadel-resume,#resumeBtn,#pauseResume,#pauseResumeBtn,#pause-resume');
+      if(resumeControl){ GameUI.syncPauseChrome(false); return; }
+      var label=(t.textContent||'').replace(/\s+/g,' ').trim();
+      if(t.matches('button,[role="button"],a') && /\b(resume|keep playing|continue|back|got it|close)\b/i.test(label)){
+        GameUI.syncPauseChrome(false);
+      }
+    }, true);
     // The bar is fixed at top-right; on phones that overlapped the lifecycle
     // (intro / game over) title. Hide it while a lifecycle screen is showing
     // and bring it back once gameplay is on screen.
@@ -1712,7 +1805,7 @@ if (typeof document !== 'undefined') {
       var action=e.target.closest('[data-arcade-action]'); if(!action) return;
       var game=GameSystem.lastInstance, custom=game && game.arcadeActions && game.arcadeActions[action.dataset.arcadeAction];
       if(typeof custom==='function') { custom(); close(); return; }
-      if(action.dataset.arcadeAction==='pause') document.dispatchEvent(new CustomEvent('gs-toggle-pause'));
+      if(action.dataset.arcadeAction==='pause') GameUI.togglePause();
       if(action.dataset.arcadeAction==='sound') { var sound=document.getElementById('gs-mute-btn')||document.getElementById('muteBtn'); if(sound) sound.click(); }
       if(action.dataset.arcadeAction==='fullscreen') { var fs=document.getElementById('btn-fullscreen')||document.getElementById('fsToggleBtn'); if(fs) fs.click(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
       if(action.dataset.arcadeAction==='share') {

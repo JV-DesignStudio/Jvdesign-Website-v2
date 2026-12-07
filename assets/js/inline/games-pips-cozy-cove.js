@@ -85,7 +85,7 @@ let fly={t:0,dur:0.75,x0:490,y0:750,x1:450,y1:580};
 let cur=null;
 let castT=0,casting=false;
 let particles=[],weatherPtx=[],bubbles=[],bgJumps=[],floatTexts=[];
-let last=0,playing=false;
+let last=0,playing=false,arcadePaused=false;
 let bait=0,weather='clear',lossStreak=0;
 let catchLog=[];
 let revealData=null,revealT=0;
@@ -1227,7 +1227,7 @@ function hideModal(){document.getElementById('modal').classList.remove('show');t
 
 function frame(t){
   const dt=Math.min(0.05,(t-last)/1000||0.016);last=t;
-  if(playing)step(dt);
+  if(playing&&!arcadePaused)step(dt);
   draw();
   requestAnimationFrame(frame);
 }
@@ -1242,4 +1242,13 @@ sv=loadSv();catchLog=sv.log||[];
 showModal('🎣',"Pip's Cozy Cove",
   'Cast into the cove and reel in a catch! Flick up to cast, hold for more power. Tap fast when the bobber dips - but watch the tension!',
   [['Spots',LEVELS.length],['Best',sv.best],['Caught',(sv.total||0)+' total'],['Rod',RODS[sv.rodLevel||0].name]],'Start Fishing',()=>startLevel(sv.bestLevel||0));
+
+// Shared arcade pause: freeze the fishing loop and the ambience, then resume.
+var covePause=(typeof GameUI!=='undefined'&&GameUI.autoPause)?GameUI.autoPause({
+  pause:function(){ if(!playing) return false; arcadePaused=true; try{stopAmbient();}catch(e){} return true; },
+  resume:function(){ arcadePaused=false; if(playing){ try{startAmbient();}catch(e){} } }
+}):null;
+if(covePause&&typeof JVDSArcade!=='undefined'&&JVDSArcade.register){
+  JVDSArcade.register({pause:function(){ covePause.paused?covePause.resume():covePause.pause(); }});
+}
 requestAnimationFrame(frame);
