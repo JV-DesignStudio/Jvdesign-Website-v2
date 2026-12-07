@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-DI9ZhAB2OYHzeME0qaI6Z/y2NYU+dovB9/nWfzlYtO0=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-GV+JQwDhN/ukzU5VelwIFrUroSQ6cjTWEsCJsFwJiS8=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -185,6 +185,7 @@
    <button type="button" class="qs-step" data-tab="export">4. Save or export</button>
   </div>
   <button type="button" class="qs-starter" data-on="loadStarterDeck" data-on-plain>Start from a ready deck</button>
+  <a class="qs-starter" style="display:block;text-align:center;text-decoration:none" href="/workshops/make-a-trading-card.html">Learn how to design a card</a>
  </div>
 
  <div class="ctrl-tabs" role="tablist" aria-label="Card controls">
@@ -353,6 +354,12 @@
    <option value="none">Plain</option>
   </select>
  </div>
+ </div>
+
+ <div class="ctrl-section" data-cat="style">
+ <h2>Custom Frame</h2>
+ <div class="field"><label for="frameInput">Frame image (PNG with transparency)</label><input type="file" id="frameInput" accept="image/*" data-on="loadFrame" data-on-event="change" data-on-args="this"></div>
+ <div class="art-clear-row"><button type="button" class="type-btn" data-on="removeFrame" data-on-plain>Remove frame</button></div>
  </div>
 
  <div class="ctrl-section" data-cat="text">
@@ -532,6 +539,7 @@ const ART_H={small:150,classic:200,big:250,item:140,trainer:120};
 const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 let transparentExport=false;
 let artImage=null;
+let frameImage=null, frameDataUrl=null;
 var stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}];
 let infoMode='stats';
 let abilities=[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
@@ -790,6 +798,39 @@ function setArtFromCanvas(cv){
   im.onload=()=>{artImage=im;artDataUrl=url;render();};
   im.onerror=()=>toast('Could not update the artwork');
   im.src=url;
+}
+function setFrameFromDataUrl(url){
+  if(!url){frameImage=null;frameDataUrl=null;render();return;}
+  const im=new Image();
+  im.onload=()=>{frameImage=im;frameDataUrl=url;render();};
+  im.onerror=()=>toast('Could not load the frame');
+  im.src=url;
+}
+function loadFrame(input){
+  const file=input.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=900;
+      const sc=Math.min(1,max/Math.max(img.width,img.height));
+      const cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cardPushUndo();
+      setFrameFromDataUrl(canvasDataUrl(cv));
+      toast('Frame added');
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+function removeFrame(){
+  if(!frameImage&&!frameDataUrl)return toast('No frame to remove');
+  cardPushUndo();
+  frameImage=null;frameDataUrl=null;
+  if(id('frameInput'))id('frameInput').value='';
+  render();toast('Frame removed');
 }
 function rotateArt(){
   if(!artImage)return toast('Add artwork first');
@@ -1459,6 +1500,13 @@ function render(targetCtx){
   drawCornerOrn(c,14,CH-14,12,borderColors[0]);
   drawCornerOrn(c,CW-14,CH-14,12,borderColors[0]);
 
+  if(frameImage){
+    c.save();
+    c.beginPath();roundRectPath(c,4,4,CW-8,CH-8,corner-2);c.clip();
+    c.drawImage(frameImage,4,4,CW-8,CH-8);
+    c.restore();
+  }
+
   // Foil overlay  -  always on for export frames; animation loop handles preview
   if(targetCtx && id('foilOn') && id('foilOn').checked) drawFoilOverlay(c,corner);
   else if(!targetCtx && reduceMotion && id('foilOn') && id('foilOn').checked && cardView==='front') drawFoilOverlay(c,corner);
@@ -1578,6 +1626,7 @@ function collectCardData(){
     rarityColor:rarityInfo().color,rarityLabel:rarityInfo().label,rarityStars:rarityInfo().stars,
     showHP,showType,showInfo,showFlavour,showFooter,
     art:artDataUrl||null,
+    frameArt:frameDataUrl||null,
   };
 }
 
@@ -1646,6 +1695,7 @@ function applyCardData(d){
     im.onload=()=>{artImage=im;render();};
     im.src=d.art;
   } else {artImage=null;artDataUrl=null;}
+  if(d.frameArt)setFrameFromDataUrl(d.frameArt); else {frameImage=null;frameDataUrl=null;}
   buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();
   render();
 }
@@ -1909,6 +1959,8 @@ function newCard(){
   abilities=[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
   infoMode='stats';cardView='front';
   stickers=[];
+  frameImage=null;frameDataUrl=null;
+  if(id('frameInput'))id('frameInput').value='';
   artImage=null;artDataUrl=null;
   id('cardName').value='Shadow Knight';
   id('cardSub').value='Legendary Warrior';
@@ -1944,11 +1996,21 @@ function shareArtData(){
   cv.getContext('2d').drawImage(artImage,0,0,cv.width,cv.height);
   return canvasDataUrl(cv);
 }
+function shareFrameData(){
+  if(!(id('shareArt')&&id('shareArt').checked))return null;
+  if(!frameImage)return frameDataUrl||null;
+  const max=512;
+  const sc=Math.min(1,max/Math.max(frameImage.width,frameImage.height));
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(frameImage.width*sc));cv.height=Math.max(1,Math.round(frameImage.height*sc));
+  cv.getContext('2d').drawImage(frameImage,0,0,cv.width,cv.height);
+  return canvasDataUrl(cv);
+}
 function packShare(d){
   return {v:2,t:d.cardTemplate,y:d.cardType,c:(d.cardColor||'#1a0a2e').replace('#',''),r:d.cardRarity,
     n:d.cardName,s:d.cardSub,hp:d.cardHP,f:d.cardFlavour,e:d.artEmoji,
     as:+d.artScale,ay:+d.artY,ax:+(d.artXOff||0),ab:+(d.artBright||100),ac:+(d.artContrast||100),at:+(d.artSat||100),af:d.artFit||'fill',
-    cl:d.cardLayout||'classic',a:shareArtData(),
+    cl:d.cardLayout||'classic',a:shareArtData(),fa:shareFrameData(),
     cr:+d.cornerR,gi:+d.glowI,nf:d.nameFont||'auto',im:d.infoMode||'stats',
     se:d.cardSeries||'',sn:d.cardSetNum||'',il:d.cardIllust||'',fo:d.foilOn?1:0,
     fr:d.cardFrame,fs:d.foilStyle,bt:d.cardBackText||'',bp:d.backPattern||'dots',
@@ -1972,7 +2034,8 @@ function expandShare(p){
     stats:Array.isArray(p.st)?p.st.map(x=>({name:x.n,val:x.v})):undefined,
     stickers:Array.isArray(p.sk)?p.sk.map(s=>({emoji:s.e||'⭐',x:+s.x||0,y:+s.y||0,scale:+s.s||1})):undefined,
     abilities:Array.isArray(p.mv)?p.mv.map(a=>({icon:a.i||'⚔️',name:a.n||'Move',dmg:+a.d||0,desc:a.x||''})):undefined,
-    art:p.a||null};
+    art:p.a||null,
+    frameArt:p.fa||null};
 }
 function buildShareUrl(){
   const packed=packShare(collectCardData());
@@ -2050,7 +2113,7 @@ var _hdWorkerSrc = [
 'function wt(c,txt,x,y,mw,lh){const ws=txt.split(" ");let ln="";ws.forEach(w=>{const t=ln+w+" ";if(c.measureText(t).width>mw&&ln!==""){c.fillText(ln.trim(),x,y);ln=w+" ";y+=lh;}else ln=t;});c.fillText(ln.trim(),x,y);}',
 'function wl(c,txt,mw){const ws=txt.split(/\\s+/);let ln="";const out=[];ws.forEach(w=>{const t=ln?ln+" "+w:w;if(c.measureText(t).width>mw&&ln){out.push(ln);ln=w;}else ln=t;});if(ln)out.push(ln);return out;}',
 'function orn(c,x,y,r,col){c.save();c.fillStyle=col;c.globalAlpha=.6;c.beginPath();c.arc(x,y,r/2,0,Math.PI*2);c.fill();c.restore();}',
-'function renderCard(c,d,art,CW,CH){',
+'function renderCard(c,d,art,CW,CH,frame){',
 '  c.clearRect(0,0,CW,CH);',
 '  const style=TS[d.cardTemplate]||TS.classic;const bgr=d.borderGrad||style.borderGrad;',
 '  const ra0=RA.find(r=>r.id===d.cardRarity)||RA[2];const rarity={color:d.rarityColor||ra0.color,label:d.rarityLabel||ra0.label,stars:(d.rarityStars!=null?+d.rarityStars:(({common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6}[d.cardRarity])||3))};',
@@ -2133,13 +2196,14 @@ var _hdWorkerSrc = [
 '  if(illust||setNum||seriesV){const sl=[illust?"Illus. "+illust:"",setNum,seriesV].filter(Boolean).join(" · ");c.font="7px JetBrains Mono,monospace";c.fillStyle="rgba(255,255,255,.3)";c.textAlign="center";c.fillText(sl.substring(0,55),CW/2,footY+26);c.textAlign="left";}',
 '  c.restore();}',
 '  orn(c,14,14,12,bgr[0]);orn(c,CW-14,14,12,bgr[0]);orn(c,14,CH-14,12,bgr[0]);orn(c,CW-14,CH-14,12,bgr[0]);',
+'  if(frame){c.save();c.beginPath();rp(c,4,4,CW-8,CH-8,corner);c.clip();c.drawImage(frame,4,4,CW-8,CH-8);c.restore();}',
 '  if(d.foilOn){c.save();c.globalCompositeOperation="screen";const fg=c.createLinearGradient(0,0,CW,CH);const gg=d.foilStyle==="gold"||d.foilStyle==="glitter";fg.addColorStop(0,"hsla("+(gg?45:200)+",100%,65%,0)");fg.addColorStop(.5,"hsla("+(gg?45:280)+",100%,70%,.18)");fg.addColorStop(1,"hsla("+(gg?45:340)+",100%,65%,0)");c.beginPath();rp(c,4,4,CW-8,CH-8,corner);c.fillStyle=fg;c.fill();c.restore();}',
 '}',
 'self.onmessage=async function(e){',
-'  const{canvas,data,scale,artBitmap}=e.data;',
+'  const{canvas,data,scale,artBitmap,frameBitmap}=e.data;',
 '  const ctx=canvas.getContext("2d");',
 '  ctx.setTransform(scale,0,0,scale,0,0);',
-'  renderCard(ctx,data,artBitmap,400,560);',
+'  renderCard(ctx,data,artBitmap,400,560,frameBitmap||null);',
 '  const blob=await canvas.convertToBlob({type:"image/png"});',
 '  self.postMessage({blob});',
 '};'
@@ -2160,14 +2224,16 @@ function exportHD(){
   var btn=id('exportHDBtn');
   if(btn){btn.disabled=true;btn.textContent='Rendering…';}
   toast('Rendering 300 DPI…');
-  var prepare=artImage?createImageBitmap(artImage):Promise.resolve(null);
-  prepare.then(function(artBitmap){
+  var prepare=Promise.all([artImage?createImageBitmap(artImage):Promise.resolve(null),frameImage?createImageBitmap(frameImage):Promise.resolve(null)]);
+  prepare.then(function(bmps){
+    var artBitmap=bmps[0],frameBitmap=bmps[1];
     var oc=new OffscreenCanvas(400*scale,560*scale);
     var wblob=new Blob([_hdWorkerSrc],{type:'application/javascript'});
     var wurl=URL.createObjectURL(wblob);
     var worker=new Worker(wurl);
     var transfer=[oc];
     if(artBitmap) transfer.push(artBitmap);
+    if(frameBitmap) transfer.push(frameBitmap);
     worker.onmessage=function(ev){
       var a=document.createElement('a');
       a.href=URL.createObjectURL(ev.data.blob);
@@ -2184,7 +2250,7 @@ function exportHD(){
       downloadCanvas(renderScaled(3),name);
       toast('HD export (fallback)');
     };
-    worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:artBitmap||null},transfer);
+    worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:artBitmap||null,frameBitmap:frameBitmap||null},transfer);
   }).catch(function(){
     if(btn){btn.disabled=false;btn.textContent='🖨️ Print HD (300 DPI)';}
     downloadCanvas(renderScaled(3),name);
@@ -2241,32 +2307,47 @@ function normHex(c){
 function blobToImage(blob){
   return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bad image'));};im.src=u;});
 }
-function renderDataCardAsync(d,art,scale){
-  return new Promise((resolve,reject)=>{
+let _deckWorker=null,_deckWorkerUrl='',_deckQueue=Promise.resolve(),_deckIdle=null;
+function resetDeckWorker(){
+  if(_deckWorker){try{_deckWorker.terminate();}catch(e){}_deckWorker=null;}
+  if(_deckWorkerUrl){URL.revokeObjectURL(_deckWorkerUrl);_deckWorkerUrl='';}
+}
+function getDeckWorker(){
+  if(_deckWorker)return _deckWorker;
+  _deckWorkerUrl=URL.createObjectURL(new Blob([_hdWorkerSrc],{type:'application/javascript'}));
+  _deckWorker=new Worker(_deckWorkerUrl);
+  return _deckWorker;
+}
+function renderDataCardAsync(d,art,scale,frame){
+  const run=()=>new Promise((resolve,reject)=>{
     if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'){reject(new Error('No worker canvas'));return;}
-    let wurl='';
-    try{
-      const data=Object.assign({},d);
-      delete data.art;
-      data.cardColor=normHex(data.cardColor);
-      const wblob=new Blob([_hdWorkerSrc],{type:'application/javascript'});
-      wurl=URL.createObjectURL(wblob);
-      const worker=new Worker(wurl);
+    clearTimeout(_deckIdle);
+    const data=Object.assign({},d);
+    delete data.art;
+    delete data.frameArt;
+    data.cardColor=normHex(data.cardColor);
+    const prep=Promise.all([art?createImageBitmap(art):Promise.resolve(null),frame?createImageBitmap(frame):Promise.resolve(null)]);
+    prep.then(bmps=>{
+      const artBitmap=bmps[0],frameBitmap=bmps[1];
+      let worker;
+      try{worker=getDeckWorker();}catch(err){reject(err);return;}
       const oc=new OffscreenCanvas(CW*scale,CH*scale);
       const transfer=[oc];
-      const prep=art?createImageBitmap(art):Promise.resolve(null);
-      prep.then(bitmap=>{
-        if(bitmap)transfer.push(bitmap);
-        worker.onmessage=async e=>{
-          worker.terminate();URL.revokeObjectURL(wurl);
-          try{resolve(await createImageBitmap(e.data.blob));}
-          catch(err){try{resolve(await blobToImage(e.data.blob));}catch(err2){reject(err2);}}
-        };
-        worker.onerror=()=>{worker.terminate();URL.revokeObjectURL(wurl);reject(new Error('Card worker failed'));};
-        worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:bitmap||null},transfer);
-      }).catch(err=>{worker.terminate();URL.revokeObjectURL(wurl);reject(err);});
-    }catch(err){if(wurl)URL.revokeObjectURL(wurl);reject(err);}
+      if(artBitmap)transfer.push(artBitmap);
+      if(frameBitmap)transfer.push(frameBitmap);
+      worker.onmessage=async e=>{
+        worker.onmessage=null;worker.onerror=null;
+        try{resolve(await createImageBitmap(e.data.blob));}
+        catch(err){try{resolve(await blobToImage(e.data.blob));}catch(err2){reject(err2);}}
+      };
+      worker.onerror=()=>{worker.onmessage=null;worker.onerror=null;resetDeckWorker();reject(new Error('Card worker failed'));};
+      try{worker.postMessage({canvas:oc,data:data,scale:scale,artBitmap:artBitmap||null,frameBitmap:frameBitmap||null},transfer);}
+      catch(err){worker.onmessage=null;worker.onerror=null;resetDeckWorker();reject(err);}
+    }).catch(err=>{resetDeckWorker();reject(err);});
   });
+  const p=_deckQueue.then(run,run);
+  _deckQueue=p.catch(()=>{});
+  return p;
 }
 function buildDeckSlots(){
   const lib=getLibrary();
@@ -2310,6 +2391,7 @@ async function exportDeckSheet(){
   const hint=id('deckHint');
   const slots=buildDeckSlots();
   const cache=new Map();
+  const frameCache=new Map();
   const rendered=[];
   let usedFallback=false;
   if(btn){btn.disabled=true;btn.textContent='Building…';}
@@ -2320,12 +2402,13 @@ async function exportDeckSheet(){
       const key=e.ts||e.name||i;
       if(!cache.has(key)){
         const d=Object.assign({},e.data||{});
-        let art=null;
+        let art=null,frame=null;
         try{
           if(d.art){art=await loadImage(d.art);d.art=null;}
           else if(e.artKey){const url=await idbGet(e.artKey);if(url)art=await loadImage(url);}
-        }catch(err){art=null;}
-        try{cache.set(key,await renderDataCardAsync(d,art,3));}
+          if(d.frameArt){if(!frameCache.has(d.frameArt))frameCache.set(d.frameArt,await loadImage(d.frameArt));frame=frameCache.get(d.frameArt);}
+        }catch(err){art=null;frame=null;}
+        try{cache.set(key,await renderDataCardAsync(d,art,3,frame));}
         catch(err){usedFallback=true;cache.set(key,await renderDeckCardFallback(e));}
       }
       rendered.push(cache.get(key));
@@ -2347,6 +2430,7 @@ async function exportDeckSheet(){
   }finally{
     if(btn){btn.disabled=false;btn.textContent='Print deck sheet';}
     updateDeckHint();
+    clearTimeout(_deckIdle);_deckIdle=setTimeout(resetDeckWorker,15000);
   }
 }
 function printCard(){
@@ -2609,8 +2693,8 @@ document.addEventListener('keydown',e=>{
 });
 
 // Undo everywhere: snapshot before a control is used, from mouse, touch or keyboard.
-const NO_UNDO=new Set(['exportPNG','exportHD','exportPrint','exportSheet','copyShareLink','showQR','downloadQR','closeQR','closeTradingWelcome','saveToLibrary','newCard','exportDeck','importDeck','makeSet','exportTabletop','downloadRules','setView','clickArtUpload','surpriseMe','removeArt','removeArtBackground','copyCardImage','exportDeckSheet','printCard','toggleFullscreen','loadStarterDeck','rotateArt','flipArtH','flipArtV']);
-const NO_UNDO_FIELDS=new Set(['libSearch','artBgTol','pngScale','transparentPng','printSize','printBleed','deckCopies','sheetBacks','shareArt']);
+const NO_UNDO=new Set(['exportPNG','exportHD','exportPrint','exportSheet','copyShareLink','showQR','downloadQR','closeQR','closeTradingWelcome','saveToLibrary','newCard','exportDeck','importDeck','makeSet','exportTabletop','downloadRules','setView','clickArtUpload','surpriseMe','removeArt','removeArtBackground','copyCardImage','exportDeckSheet','printCard','toggleFullscreen','loadStarterDeck','rotateArt','flipArtH','flipArtV','removeFrame']);
+const NO_UNDO_FIELDS=new Set(['libSearch','artBgTol','pngScale','transparentPng','printSize','printBleed','deckCopies','sheetBacks','shareArt','frameInput']);
 let _undoSnapAt=0;
 function undoSnapshot(e){
   const t=e.target;

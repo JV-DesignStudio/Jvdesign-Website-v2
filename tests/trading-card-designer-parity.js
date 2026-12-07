@@ -414,6 +414,23 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     }));
     check('background removal only clears the connected edge', flood.removed > 0 && flood.edgeAlpha === 0 && flood.centreAlpha > 0, JSON.stringify(flood));
 
+    const frame = await page.evaluate(() => new Promise(resolve => {
+      const cv = document.createElement('canvas'); cv.width = 40; cv.height = 56;
+      const cx = cv.getContext('2d');
+      cx.strokeStyle = '#ff00ff'; cx.lineWidth = 6; cx.strokeRect(3, 3, 34, 50);
+      window.setFrameFromDataUrl(cv.toDataURL('image/png'));
+      setTimeout(() => {
+        const url = window.collectCardData().frameArt || '';
+        const chk = document.getElementById('shareArt');
+        chk.checked = true;
+        const shared = window.shareFrameData();
+        chk.checked = false;
+        window.removeFrame();
+        resolve({ url: /^data:image\//.test(url), shared: /^data:image\//.test(shared || ''), after: window.collectCardData().frameArt || null });
+      }, 400);
+    }));
+    check('custom frame adds, shares and removes', frame.url && frame.shared && !frame.after, JSON.stringify(frame));
+
     const character = await page.evaluate(async () => {
       try { localStorage.setItem('jvds_character', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='); } catch (e) {}
       const btn = document.querySelector('[data-on="useCharacterArt"]');
