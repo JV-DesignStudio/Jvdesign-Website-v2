@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-WcEeNit6enLCWm51f2sqPAYk86NNqcC2O1gdOEFS2dY=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-HyJb7Kh0AxDF4dqDjoMTE1Uvc1c6xO8UJt5bg6lCvho=' 'sha256-7LImmoPg7sa+EQ69A7q72U+b/CqG7huVwSa/O1CG8SQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -1228,6 +1228,14 @@ body.play-only .ss-modes{display:none!important;}
       <button class="ss-btn" data-on="setLoopFromCursor" data-on-arg="end" data-on-plain title="Set loop end to the keyboard cursor">End here</button>
       <button class="ss-btn" data-on="resetLoopRegion" data-on-plain title="Loop the whole pattern">Full loop</button>
     </div>
+    <div id="midi-out" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0;">
+      <span style="font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">MIDI out</span>
+      <button class="ss-btn" data-on="initMidiOut" data-on-plain title="Connect to a MIDI instrument or app">Connect</button>
+      <select id="midiOutSelect" data-on="setMidiOut" data-on-event="change" data-on-args="this" aria-label="MIDI output" style="background:var(--panel3);color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:6px 8px;font-size:.68rem;font-family:inherit;min-height:32px;">
+        <option value="">Off</option>
+      </select>
+      <span id="midiOutStatus" role="status" aria-live="polite" style="font-size:.62rem;color:var(--muted);">Not connected</span>
+    </div>
     <label style="display:inline-flex;align-items:center;gap:7px;font-size:.72rem;color:var(--muted);margin:8px 0 0;cursor:pointer;"><input type="checkbox" id="kitBuiltins"> Include the 32 built-in SFX too</label>
     <p class="ss-lead" style="margin:8px 0 0;">The sound kit packs your song loop, My Sounds and your current Sound Lab sound, with a sounds.json manifest and a README. The built-in pack is optional.</p>
     <div class="ss-sec" style="margin-top:16px;">Game pack</div>
@@ -2187,6 +2195,56 @@ function handleMidiMessage(e){
   else { try { playNote(activeTrack, getCtx().currentTime + 0.01, 0.2, null); } catch (err) {} }
 }
 
+// A3302: send the sequence to a connected MIDI instrument.
+let midiAccessOut=null, midiOutPort=null, midiOutOn=false;
+function setMidiOutStatus(msg){ const el=document.getElementById('midiOutStatus'); if(el) el.textContent=msg; }
+function midiOutPanic(){
+  if(!midiOutPort) return;
+  [0,9].forEach(ch=>{ try{ midiOutPort.send([0xb0|ch,123,0]); }catch(e){} });
+}
+function initMidiOut(){
+  if(!navigator.requestMIDIAccess){ setMidiOutStatus('This browser cannot send MIDI'); showToast('This browser cannot send MIDI'); return; }
+  navigator.requestMIDIAccess({ sysex:false }).then(access=>{
+    midiAccessOut=access;
+    const fill=()=>{
+      const sel=document.getElementById('midiOutSelect'); if(!sel) return;
+      const cur=sel.value;
+      sel.innerHTML='<option value="">Off</option>';
+      access.outputs.forEach(o=>{ const opt=document.createElement('option'); opt.value=o.id; opt.textContent=o.name||o.id; sel.appendChild(opt); });
+      if(cur && access.outputs.get(cur)) sel.value=cur;
+      setMidiOutStatus(access.outputs.size?('Found '+access.outputs.size+' output'+(access.outputs.size===1?'':'s')):'No MIDI outputs found');
+    };
+    fill();
+    access.onstatechange=fill;
+    showToast('MIDI output ready');
+  }).catch(()=>{ setMidiOutStatus('MIDI permission was blocked'); showToast('MIDI permission was blocked','warn'); });
+}
+function setMidiOut(el){
+  const id=el&&el.value;
+  if(midiOutPort){ try{ midiOutPanic(); }catch(e){} }
+  midiOutPort=(midiAccessOut&&id)?midiAccessOut.outputs.get(id):null;
+  midiOutOn=!!midiOutPort;
+  setMidiOutStatus(midiOutPort?('Sending to '+(midiOutPort.name||midiOutPort.id)):'Off');
+}
+function sendMidiStep(p,s,bpmUse){
+  if(!midiOutOn||!midiOutPort) return;
+  const pat=patterns[p]||patterns[currentPattern];
+  const pg=pat?pat.grid:grid;
+  if(!pg) return;
+  const midi=window.StudioMIDI;
+  const tempo=Math.max(60,Math.min(200,+bpmUse||bpm));
+  tracks.forEach((t,ti)=>{
+    const c=pg[ti]&&pg[ti][s];
+    if(!c||!c.on||t.muted) return;
+    const note=(midi&&midi.noteToMidi)?midi.noteToMidi(c.note,c.oct!=null?c.oct:t.oct):60;
+    const vel=Math.max(1,Math.min(127,Math.round((c.vel==null?1:c.vel)*127)));
+    const ch=(t.drum&&t.drum!=='none')?9:0;
+    try{ midiOutPort.send([0x90|ch,note,vel]); }catch(e){ return; }
+    const ms=Math.max(40,(60/tempo)*1000*0.9*Math.max(1,c.len||1));
+    setTimeout(()=>{ try{ midiOutPort.send([0x80|ch,note,0]); }catch(e){} }, ms);
+  });
+}
+
 function pipBeat(strong){
   const el = document.getElementById('beat-pip');
   if(!el) return;
@@ -2940,6 +2998,7 @@ function scheduler(){
     const st=stepQueue.shift();
     currentStep=st.step;
     highlightStep(st.step);
+    try{ sendMidiStep(st.p, st.step, st.bpm); }catch(e){}
   }
 }
 // A2715: background tabs throttle timers, so nudge the scheduler the moment the
@@ -2975,7 +3034,7 @@ function scheduleStepAt(time){
       }
     });
   }
-  stepQueue.push({step:s,time:time+swingOffset(s,secPerStep)});
+  stepQueue.push({step:s,time:time+swingOffset(s,secPerStep),p,bpm:stepBpm});
   playIdx=(playIdx+1)%playList.length;
   if(playIdx===0 && !songMode && isPlaying) _loopCompleted();
   return secPerStep;
@@ -3055,6 +3114,7 @@ function stopAll(){
   schedTimer=null;
   currentStep=-1;
   stepQueue=[];
+  try{ midiOutPanic(); }catch(e){}
   trackLevel.fill(0);
   // A2759: fade, cut sounding sources, then restore the bus for previews.
   fadeOutMaster();
@@ -4484,7 +4544,10 @@ async function renderMixdown(exactLoop, opts){
   const anySolo=opts.only==null && tracks.some(t=>t.solo);
   const bus={master:master, reverb:sends.reverb, delay:sends.delay};
   let tStart=0;
-  seq.forEach((item)=>{
+  // A3302: OfflineAudioContext renders on its own thread but is not exposed in a
+  // Worker, so yield while scheduling long songs to keep the page responsive.
+  for(let _si=0;_si<seq.length;_si++){
+    const item=seq[_si];
     const secPerStep=stepSeconds(item);
     const t_start=tStart+swingOffset(item.s,secPerStep);
     const pat=patterns[item.p]||patterns[currentPattern];
@@ -4496,7 +4559,8 @@ async function renderMixdown(exactLoop, opts){
       renderNote(offline, ti, t_start, secPerStep*0.9*(c.len||1), item.s, pg, bus);
     });
     tStart+=secPerStep;
-  });
+    if((_si+1)%64===0) await new Promise(r=>setTimeout(r,0));
+  }
   _renderDepth++;
   showRenderBar(opts.label || 'Rendering your song\u2026');
   let rendered;
@@ -6142,6 +6206,21 @@ function stopRecording(){
   if(_recTimer){ clearTimeout(_recTimer); _recTimer=null; }
   if(_recMedia&&_recMedia.state!=='inactive'){ try{ _recMedia.stop(); }catch(e){} }
 }
+function trimLeadingSilence(buf){
+  try{
+    const th=0.004;
+    let first=buf.length;
+    for(let c=0;c<buf.numberOfChannels;c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<d.length;i++){ if(Math.abs(d[i])>th){ if(i<first) first=i; break; } }
+    }
+    if(first<=0 || first>=buf.length) return {buffer:buf, trimmed:0, rate:buf.sampleRate};
+    const ac=getCtx();
+    const out=ac.createBuffer(buf.numberOfChannels, buf.length-first, buf.sampleRate);
+    for(let c=0;c<buf.numberOfChannels;c++){ out.getChannelData(c).set(buf.getChannelData(c).subarray(first)); }
+    return {buffer:out, trimmed:first, rate:buf.sampleRate};
+  }catch(e){ return {buffer:buf, trimmed:0, rate:buf.sampleRate}; }
+}
 async function toggleRecord(){
   if(_recMedia){ stopRecording(); return; }
   if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'||typeof MediaRecorder==='undefined'){
@@ -6179,7 +6258,9 @@ async function toggleRecord(){
     cleanupRecording();
     try{
       const buf=await getCtx().decodeAudioData(await blob.arrayBuffer());
-      addMySample(_resampleBuffer(buf,getCtx().sampleRate),_recBase);
+      const cut=trimLeadingSilence(buf);
+      addMySample(_resampleBuffer(cut.buffer,getCtx().sampleRate),_recBase);
+      if(cut.trimmed>0) mySfxStatus('Recording trimmed '+Math.round(cut.trimmed/(cut.rate||buf.sampleRate)*1000)+' ms of silence. It is ready to use.');
     }catch(e){
       mySfxStatus('Recorded, but this browser could not open the take. Load a WAV file instead.',true);
     }
