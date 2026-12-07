@@ -151,7 +151,7 @@ function renderHeroCta(engine) {
   const c = engine.heroCta;
   if (!c || !c.href) return '';
   const second = c.secondary && c.secondary.href
-    ? '      <a class="hub-cta-secondary" href="' + esc(c.secondary.href) + '">' + esc(c.secondary.label) + '</a>\n'
+    ? '      <a class="hub-cta-secondary" href="' + esc(c.secondary.href) + '"' + (c.secondary.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(c.secondary.label) + '</a>\n'
     : '';
   return '    <div class="hub-cta-row">\n'
     + '      <a class="hub-cta-primary" href="' + esc(c.href) + '">' + esc(c.label || 'Start') + ' &rarr;</a>\n'
@@ -172,7 +172,7 @@ function renderSpotlight(engine) {
       + (step.time ? '<span class="hub-path-time">' + esc(step.time) + '</span>' : '')
       + '</div>\n'
       + '          <p>' + esc(step.text) + '</p>\n'
-      + '          <a class="hub-path-cta" href="' + esc(step.href || '#') + '">' + esc(step.label || 'Open') + ' &rarr;</a>\n'
+      + '          <a class="hub-path-cta" href="' + esc(step.href || '#') + '"' + (step.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(step.label || 'Open') + ' &rarr;</a>\n'
       + '        </div>\n'
       + '      </li>';
   }).join('\n');
@@ -289,6 +289,37 @@ function renderReadiness(engine) {
     + '  </section>';
 }
 
+// A3260 follow-up: Java has no browser studio, so the hub gives a clear setup
+// path instead. Browser IDE first, so it still works on a locked-down school
+// computer with nothing installed, then the JDK for home machines.
+function renderJavaSetup(engine) {
+  if (engine.id !== 'java') return '';
+  return `<!-- JAVA-SETUP:START -->
+<section class="hub-setup" id="setup" aria-labelledby="s-setup">
+  <div class="hub-setup-head">
+    <p class="hub-setup-kicker">Set up once</p>
+    <h2 id="s-setup">Two ways to run your Java code</h2>
+    <p class="hub-setup-sub">Every canvas in these workshops runs in the browser with nothing installed. When you want to type and run the code yourself, pick the path that fits your computer.</p>
+  </div>
+  <div class="hub-setup-grid">
+    <article class="hub-setup-card">
+      <span class="hub-setup-icon" aria-hidden="true">🌐</span>
+      <h3>School computer: free browser IDE</h3>
+      <p>Use a free online editor in the browser. No install, no admin rights, and no account needed to start. Paste the code from a step and press Run.</p>
+      <p class="hub-setup-links"><a href="https://www.jdoodle.com/online-java-compiler" target="_blank" rel="noopener noreferrer">Open JDoodle</a> or <a href="https://replit.com/languages/java" target="_blank" rel="noopener noreferrer">try Replit</a></p>
+    </article>
+    <article class="hub-setup-card hub-setup-card--home">
+      <span class="hub-setup-icon" aria-hidden="true">💻</span>
+      <h3>Home computer: install the JDK</h3>
+      <p>Install the free Java Development Kit once, then run every workshop project on your own machine. Most versions already include a compiler.</p>
+      <p class="hub-setup-links"><a href="https://adoptium.net/" target="_blank" rel="noopener noreferrer">Download the free JDK</a></p>
+    </article>
+  </div>
+  <p class="hub-setup-note">Not sure which to pick? Start with the browser IDE. You can copy the same code into the JDK later. Playing a canvas needs no setup at all.</p>
+</section>
+<!-- JAVA-SETUP:END -->`;
+}
+
 function renderSections(engine, byId, showInstallPill) {
   const blocks = [];
   engine.sections.forEach((s, si) => {
@@ -330,6 +361,8 @@ function renderPage(engine, byId) {
   const allIds = [...new Set([...spotlightIds, ...sections.flatMap((s) => s.workshops)])];
   const total = allIds.length;
   const band = ageBand(allIds, byId);
+  const extraFactsHtml = (Array.isArray(engine.extraFacts) ? engine.extraFacts : [])
+    .map((f) => '      <span class="hub-fact">' + esc(f) + '</span>').join('\n');
 
   const hasPart = allIds.map((wid) => {
     const w = byId.get(wid);
@@ -391,6 +424,24 @@ function renderPage(engine, byId) {
       + '.hp-route-label{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--teal-dk)}\n'
       + '.hp-route-text{display:block;margin-top:3px;font-size:.86rem;line-height:1.45;color:var(--text-primary)}\n'
       + '@media(min-width:640px){.hp-routes{grid-template-columns:1fr 1fr}}'
+    : '';
+  const javaSetup = renderJavaSetup(engine);
+  const javaSetupCss = javaSetup
+    ? '.hub-setup{max-width:1000px;margin:22px auto 0;padding:0 20px}\n'
+      + '.hub-setup-head{max-width:720px;margin:0 auto 14px;text-align:center}\n'
+      + '.hub-setup-kicker{margin:0 0 4px;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dk)}\n'
+      + '.hub-setup-head h2{margin:0 0 6px;font-family:Fredoka,\'Baloo 2\',cursive;font-size:clamp(1.3rem,3.4vw,1.7rem);color:var(--text-primary)}\n'
+      + '.hub-setup-sub{margin:0;font-size:.94rem;line-height:1.55;color:var(--text-secondary)}\n'
+      + '.hub-setup-grid{display:grid;gap:12px}\n'
+      + '.hub-setup-card{background:var(--card);border:1.5px solid var(--border-lt);border-left:4px solid var(--teal);border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}\n'
+      + '.hub-setup-card--home{border-left-color:var(--tan)}\n'
+      + '.hub-setup-icon{font-size:1.6rem;line-height:1}\n'
+      + '.hub-setup-card h3{margin:6px 0 6px;font-family:Fredoka,\'Baloo 2\',cursive;font-size:1.08rem;color:var(--text-primary)}\n'
+      + '.hub-setup-card p{margin:0 0 8px;font-size:.9rem;line-height:1.5;color:var(--text-secondary)}\n'
+      + '.hub-setup-card p:last-child{margin-bottom:0}\n'
+      + '.hub-setup-links a{color:var(--teal-dk);font-weight:800}\n'
+      + '.hub-setup-note{max-width:760px;margin:12px auto 0;text-align:center;font-size:.82rem;line-height:1.5;color:var(--text-secondary)}\n'
+      + '@media(min-width:700px){.hub-setup-grid{grid-template-columns:1fr 1fr}}'
     : '';
 
   const spotlightCss = engine.spotlight
@@ -501,7 +552,7 @@ function renderPage(engine, byId) {
 <meta property="og:url" content="${SITE}/workshops/engine-${id}.html">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${SITE}/og/learn.png">
+<meta property="og:image" content="${SITE}${esc(engine.ogImage || '/og/learn.png')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../logo.png" type="image/png">
 ${marker('head-icons', readPartial('head-icons'))}
@@ -554,7 +605,7 @@ ${legacyCss ? legacyCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px 
 .hp-skill input{flex:0 0 auto;width:18px;height:18px;margin-top:2px;accent-color:var(--teal-dk)}
 .hp-next{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border-lt);font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
 .hp-next a{font-weight:800;color:var(--teal-dk)}
-${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
+${javaSetupCss ? javaSetupCss + '\n' : ''}${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
 </style>
 ${jsonld}
 </head>
@@ -572,15 +623,15 @@ ${marker('nav-content', readPartial('nav-content'))}
     <p class="hub-hero-sub">${esc(heroSub)}</p>
     <div class="hub-facts">
       <span class="hub-fact">${esc(band)}</span>
-      <span class="hub-fact">Free, no account</span>
-      <span class="hub-fact">${total} workshops</span>
+      <span class="hub-fact">${esc(engine.access || 'Free, no account')}</span>
+${extraFactsHtml ? extraFactsHtml + '\n' : ''}      <span class="hub-fact">${total} workshops</span>
       ${hasApp ? '' : '<span class="hub-fact">Nothing to install</span>'}
     </div>
 ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote) + '</p>' : ''}
   </section>
 
 ${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}
-${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
+${javaSetup ? '\n' + javaSetup + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
 ${spotlight ? '' : checkpoint}
@@ -607,10 +658,12 @@ ${labJs}</body>
   return applyCsp(page);
 }
 
-function generate({ checkOnly = false } = {}) {
+function generate({ checkOnly = false, only = null } = {}) {
   const { config, byId } = load();
+  const wanted = Array.isArray(only) && only.length ? new Set(only) : null;
   const results = [];
   for (const engine of config.engines) {
+    if (wanted && !wanted.has(engine.id)) continue;
     const file = path.join(OUTDIR, 'engine-' + engine.id + '.html');
     let want = renderPage(engine, byId);
     const have = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
@@ -630,7 +683,11 @@ function generate({ checkOnly = false } = {}) {
 
 function main() {
   const checkOnly = process.argv.includes('--check');
-  const results = generate({ checkOnly });
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const only = onlyArg
+    ? onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean)
+    : null;
+  const results = generate({ checkOnly, only });
   const changed = results.filter((r) => r.changed);
   if (checkOnly) {
     if (changed.length) {
