@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-eojuWLSheGto017wDmgnOkfcuS0wnC2XZOc7PaGfi4I=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-4a1xhDLNgcAoAh20rOkgTR9NHwp368kws3wlXHzSv8o=' 'sha256-rrnjpaIPzmrmuRqK7mXAAHaTnxgpIUZethy8yVHXGSQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -631,6 +631,14 @@ body.play-only .ss-modes{display:none!important;}
     <option value="32">32</option>
     <option value="64">64</option>
     <option value="128">128</option>
+  </select>
+  <label for="meterSelect" class="t-label">Meter</label>
+  <select id="meterSelect" data-on="setMeterValue" data-on-event="change" data-on-args="this" aria-label="Time signature" style="background:var(--panel3);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:3px 5px;font-size:.6rem;font-family:inherit;">
+    <option value="4/4" selected>4/4</option>
+    <option value="3/4">3/4</option>
+    <option value="5/4">5/4</option>
+    <option value="6/8">6/8</option>
+    <option value="7/8">7/8</option>
   </select>
   <label for="swingSlider" class="t-label" title="Delay every second step for a shuffle feel">Swing</label>
   <input type="range" class="t-slider" id="swingSlider" min="0" max="50" step="5" value="0" aria-label="Swing amount" data-on="setSwing" data-on-event="input" data-on-args="nval" style="width:64px;">
@@ -1580,7 +1588,30 @@ const FEELS = {
 // GAME CUES, REMIX STYLES, CHORDS AND GAME EXPORT
 // (A2934 / A2936 / A2937 / A2941 / A2946)
 // ------------------------------------------
-const STEPS_PER_BAR = 16;
+const STEPS_4_4 = 16; // reference bar for 4/4; live bar comes from stepsPerBar()
+const METERS = [
+  { v:'4/4', n:4, d:4 },
+  { v:'3/4', n:3, d:4 },
+  { v:'5/4', n:5, d:4 },
+  { v:'6/8', n:6, d:8 },
+  { v:'7/8', n:7, d:8 }
+];
+let meterNum = 4, meterDen = 4;
+function stepsPerBeat(){ return Math.max(1, Math.round(16 / meterDen)); }
+function stepsPerBar(){ return Math.max(1, meterNum * stepsPerBeat()); }
+function meterLabel(){ return meterNum + '/' + meterDen; }
+function setMeterValue(el){ if(el) setMeter(el.value); }
+function setMeter(v, opts){
+  const m = METERS.find(x => x.v === String(v));
+  if(!m) return;
+  meterNum = m.n; meterDen = m.d;
+  const sel = document.getElementById('meterSelect');
+  if(sel) sel.value = m.v;
+  buildGrid();
+  updateArrangeBar();
+  try{ syncTransportUI(); }catch(e){}
+  if(!(opts && opts.silent)){ queueAutosave(); showToast('Meter: ' + m.v); }
+}
 
 const GAME_ENGINES = {
   unity:  {label:'Unity',   mono:false, sampleRate:44100, normalize:true, musicName:'music.wav', loopName:'music_loop.wav', introName:'music_intro.wav'},
@@ -1671,13 +1702,13 @@ function applyProgression(key){
   const melodic=tracks.map((t,ti)=>({t,ti})).filter(x=>x.t.drum==='none');
   if(!melodic.length){ showToast('Add a melody track first'); return; }
   pushHistory();
-  const bars=Math.max(1,Math.ceil(steps/STEPS_PER_BAR));
+  const bars=Math.max(1,Math.ceil(steps/stepsPerBar()));
   melodic.forEach((m,mi)=>{
     _clearRow(m.ti);
     for(let b=0;b<bars;b++){
       const tones=chordPitchClasses(prog.degrees[b%prog.degrees.length]);
       const note=tones[Math.min(mi,tones.length-1)]||tones[0];
-      const s=b*STEPS_PER_BAR;
+      const s=b*stepsPerBar();
       if(s<steps&&note) _stampHit(m.ti,s,note);
     }
   });
@@ -1851,7 +1882,7 @@ async function exportGameLoop(){
     const bodySteps=loopSecs.reduce((n,s)=>n+Math.max(1,Math.min(8,s.rep||1)),0)*steps;
     const manifest={
       name,generator:'JVDesignStudio Audio Studio',engine:gameEngine,engineLabel:preset.label,
-      bpm,bars:+(bodySteps/STEPS_PER_BAR).toFixed(2),steps,timeSignature:'4/4',
+      bpm,bars:+(bodySteps/stepsPerBar()).toFixed(2),steps,timeSignature:meterLabel(),
       key:musicalKey,scale:musicalScale,sampleRate,channels:mono?1:2,
       music:preset.musicName,loop:preset.loopName,intro:introSecs.length?preset.introName:null,
       loopStart:+loopStart.toFixed(4),loopSeconds:+(loopBuf.length/loopBuf.sampleRate).toFixed(4)
@@ -2036,20 +2067,21 @@ function playClick(time, accent){
 }
 function metronomeTick(step, time){
   if(!metronomeOn) return;
-  try { playClick(time, step === 0); _metroClicks++; } catch (e) {}
+  try { playClick(time, step%stepsPerBar()===0); _metroClicks++; } catch (e) {}
 }
 function startCountIn(done){
   const ac = getCtx();
   countInActive = true;
   _countInCancel = false;
   const beat = 60 / bpm;
-  for(let i = 0; i < 4; i++){ try { playClick(ac.currentTime + 0.05 + i * beat, i === 0); } catch (e) {} }
-  showToast('Count in: 1 2 3 4');
+  const clicks = Math.max(1, Math.min(8, meterNum));
+  for(let i = 0; i < clicks; i++){ try { playClick(ac.currentTime + 0.05 + i * beat, i === 0); } catch (e) {} }
+  showToast('Count in: ' + Array.from({length:clicks},(_,i)=>i+1).join(' '));
   clearTimeout(_countInTimer);
   _countInTimer = setTimeout(() => {
     countInActive = false;
     if(!_countInCancel && !isPlaying) done();
-  }, beat * 4 * 1000 + 30);
+  }, beat * clicks * 1000 + 30);
 }
 function toggleMetronome(){
   metronomeOn = !metronomeOn;
@@ -2193,7 +2225,7 @@ async function exportGamePack(){
 // ------------------------------------------
 function setBars(n){
   n = Math.max(1, Math.min(8, Math.round(+n || 1)));
-  if(steps !== n * STEPS_PER_BAR) setSteps(n * STEPS_PER_BAR);
+  if(steps !== n * stepsPerBar()) setSteps(n * stepsPerBar());
   const bs = document.getElementById('barsSel');
   if(bs) bs.value = String(n);
   updateLoopReadout();
@@ -2204,18 +2236,19 @@ function updateLoopReadout(){
   let total = steps;
   if(songMode && song.length) total = song.reduce((n, s) => n + Math.max(1, s.rep || 1), 0) * steps;
   else total = loops * steps;
-  const bars = Math.round((total / STEPS_PER_BAR) * 10) / 10;
+  const bars = Math.round((total / stepsPerBar()) * 10) / 10;
   const el = document.getElementById('loopBarsReadout');
   if(el) el.textContent = 'Loop: ' + bars + ' bar' + (bars === 1 ? '' : 's');
 }
 function syncBarsUI(){
-  const b = steps / STEPS_PER_BAR;
+  const b = steps / stepsPerBar();
   const bs = document.getElementById('barsSel');
   if(bs && [1, 2, 4, 8].indexOf(b) >= 0) bs.value = String(b);
   updateLoopReadout();
 }
 function moveSongSection(from, to){
   if(from === to || from < 0 || to < 0 || from >= song.length || to >= song.length) return;
+  pushHistory();
   const [sec] = song.splice(from, 1);
   song.splice(to, 0, sec);
   updateArrangeBar();
@@ -2232,7 +2265,7 @@ function enterPlayOnly(){
   const title = document.getElementById('play-view-title');
   if(title) title.textContent = projectName || 'Shared song';
   const meta = document.getElementById('play-view-meta');
-  if(meta) meta.textContent = (projectName || 'Shared song') + ' \u00b7 ' + bpm + ' BPM \u00b7 ' + Math.round(steps / STEPS_PER_BAR) + ' bar' + ((steps / STEPS_PER_BAR) === 1 ? '' : 's');
+  if(meta) meta.textContent = (projectName || 'Shared song') + ' \u00b7 ' + bpm + ' BPM \u00b7 ' + Math.round(steps / stepsPerBar()) + ' bar' + ((steps / stepsPerBar()) === 1 ? '' : 's');
 }
 function exitPlayOnly(){
   document.body.classList.remove('play-only');
@@ -2285,7 +2318,7 @@ function startChallenge(theme, minutes){
   _loadSoundTemplate(cfg.cue);
   applyRemixStyle(cfg.style);
   _trimTracksTo([0, 3, 4]);
-  if(steps !== STEPS_PER_BAR) setSteps(STEPS_PER_BAR);
+  if(steps !== stepsPerBar()) setSteps(stepsPerBar());
   _challengeActive = true;
   const strip = document.getElementById('challenge-strip');
   if(strip) strip.hidden = false;
@@ -2874,8 +2907,8 @@ function scheduleStepAt(time){
   if(!playList.length) return;
   const item=playList[playIdx];
   const p=item.p, s=item.s;
-  if(metronomeOn && s%4===0) metronomeTick(s,time);
-  if(s%4===0) pipBeat(s===0);
+  if(metronomeOn && s%stepsPerBeat()===0) metronomeTick(s,time);
+  if(s%stepsPerBeat()===0) pipBeat(s%stepsPerBar()===0);
   if(songMode && p!==currentPattern) switchPattern(p,{silent:true});
   const pat=patterns[p]||patterns[currentPattern];
   const pg=pat?pat.grid:grid;
@@ -3089,10 +3122,11 @@ function buildSeqGrid(){
     const cells=document.createElement('div');
     cells.className='sst-cells';
     for(let s=0;s<steps;s++){
-      if(s>0&&s%4===0){
+      if(s>0 && s%stepsPerBeat()===0){
+        const isBar=(s%stepsPerBar()===0);
         const div=document.createElement('div');
-        div.className='beat-line';
-        div.style.cssText='width:2px;height:36px;background:rgba(255,255,255,.08);flex-shrink:0;';
+        div.className='beat-line'+(isBar?' bar-line':'');
+        div.style.cssText='width:2px;height:36px;background:'+(isBar?'rgba(255,255,255,.22)':'rgba(255,255,255,.08)')+';flex-shrink:0;';
         cells.appendChild(div);
       }
       const cell=document.createElement('div');
@@ -3100,9 +3134,10 @@ function buildSeqGrid(){
       cell.dataset.track=ti; cell.dataset.step=s;
       cell.style.width=cell.style.height=CELL_SIZE+'px';
       cell.setAttribute('role','button');
-      cell.setAttribute('aria-label',`Beat ${s+1}, ${t.name}`);
+      const noteName=(grid[ti][s].on && t.drum==='none')?((grid[ti][s].note||'C')+grid[ti][s].oct):'';
+      cell.setAttribute('aria-label',`Beat ${s+1}, ${t.name}${noteName?', note '+noteName:''}`);
       cell.setAttribute('aria-pressed',grid[ti][s].on?'true':'false');
-      cell.setAttribute('tabindex','0');
+      cell.setAttribute('tabindex','-1');
       if(grid[ti][s].on){
         cell.style.background=t.color;
         if(t.drum==='none') cell.innerHTML=`<span class="note-label">${grid[ti][s].note}${grid[ti][s].oct}</span>`;
@@ -3115,7 +3150,23 @@ function buildSeqGrid(){
         toggleCell(ti,s,cell,t);
       });
       cell.addEventListener('keydown',e=>{
-        if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleCell(ti,s,cell,t);}
+        if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();toggleCell(ti,s,cell,t);return;}
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'){
+          e.preventDefault(); e.stopPropagation();
+          let nt=ti, ns=s;
+          if(e.key==='ArrowLeft') ns=(s-1+steps)%steps;
+          else if(e.key==='ArrowRight') ns=(s+1)%steps;
+          else if(e.key==='ArrowUp') nt=Math.max(0,ti-1);
+          else nt=Math.min(tracks.length-1,ti+1);
+          keyboardStep=ns;
+          if(nt!==ti) selectTrack(nt); else renderKeyboardCursor();
+          const next=document.querySelector('.step-cell[data-track="'+nt+'"][data-step="'+ns+'"]');
+          if(next) next.focus();
+        }
+      });
+      cell.addEventListener('focus',()=>{
+        keyboardStep=s;
+        if(activeTrack!==ti) selectTrack(ti); else renderKeyboardCursor();
       });
       cells.appendChild(cell);
     }
@@ -3140,9 +3191,10 @@ function buildSeqGrid(){
 
 function renderKeyboardCursor(){
   document.querySelectorAll('.step-cell.kb-cursor').forEach(el=>el.classList.remove('kb-cursor'));
+  document.querySelectorAll('.step-cell').forEach(el=>{ el.tabIndex=-1; });
   if(typeof keyboardStep!=='number') return;
   const el=document.querySelector('.step-cell[data-track="'+activeTrack+'"][data-step="'+keyboardStep+'"]');
-  if(el) el.classList.add('kb-cursor');
+  if(el){ el.classList.add('kb-cursor'); el.tabIndex=0; }
 }
 
 function toggleCell(ti,s,cell,t){
@@ -3177,6 +3229,8 @@ function toggleCell(ti,s,cell,t){
     cell.style.background='';
     cell.innerHTML='';
   }
+  const noteName=(cur.on && t.drum==='none')?((cur.note||'C')+cur.oct):'';
+  cell.setAttribute('aria-label',`Beat ${s+1}, ${t.name}${noteName?', note '+noteName:''}`);
   selectTrack(ti);
   if(!isPlaying){
     announce(cur.on ? ('Beat '+(s+1)+': '+cur.note+cur.oct) : ('Beat '+(s+1)+' off'));
@@ -3418,25 +3472,35 @@ function duplicatePattern(){
   showToast('Duplicated to pattern '+patternName(currentPattern));
 }
 function toggleSongMode(){
+  pushHistory();
   songMode=!songMode;
   document.body.classList.toggle('song-mode',songMode);
   if(isPlaying) stopAll();
   updateArrangeBar();
+  queueAutosave();
   showToast(songMode?'Song mode: plays your sections in order':'Loop mode: repeats the current pattern');
 }
 function addSection(){
+  pushHistory();
   song.push({p:currentPattern,rep:1});
   updateArrangeBar();
+  queueAutosave();
 }
 function removeSection(i){
+  pushHistory();
   song.splice(i,1);
   if(!song.length) song=[{p:currentPattern,rep:1}];
   updateArrangeBar();
+  queueAutosave();
 }
 function changeSection(i,d){
   if(!song[i]) return;
-  song[i].rep=Math.max(1,Math.min(8,(song[i].rep||1)+d));
+  const next=Math.max(1,Math.min(8,(song[i].rep||1)+d));
+  if(next===(song[i].rep||1)) return;
+  pushHistory();
+  song[i].rep=next;
   updateArrangeBar();
+  queueAutosave();
 }
 function updateArrangeBar(){
   const tabs=document.getElementById('patternTabs');
@@ -3469,10 +3533,10 @@ function updateArrangeBar(){
       name.className='ab-sec-name';
       name.textContent=patternName(sec.p);
       name.title='Section '+patternName(sec.p);
-      const dn=document.createElement('button'); dn.textContent='−'; dn.title='Fewer repeats'; dn.onclick=()=>changeSection(i,-1);
+      const dn=document.createElement('button'); dn.textContent='−'; dn.title='Fewer repeats'; dn.setAttribute('aria-label','Fewer repeats for section '+(i+1)+' ('+patternName(sec.p)+')'); dn.onclick=()=>changeSection(i,-1);
       const rep=document.createElement('span'); rep.textContent='×'+(sec.rep||1);
-      const up=document.createElement('button'); up.textContent='+'; up.title='More repeats'; up.onclick=()=>changeSection(i,1);
-      const del=document.createElement('button'); del.textContent='✕'; del.title='Remove section'; del.onclick=()=>removeSection(i);
+      const up=document.createElement('button'); up.textContent='+'; up.title='More repeats'; up.setAttribute('aria-label','More repeats for section '+(i+1)+' ('+patternName(sec.p)+')'); up.onclick=()=>changeSection(i,1);
+      const del=document.createElement('button'); del.textContent='✕'; del.title='Remove section'; del.setAttribute('aria-label','Remove section '+(i+1)+' ('+patternName(sec.p)+')'); del.onclick=()=>removeSection(i);
       el.appendChild(name); el.appendChild(dn); el.appendChild(rep); el.appendChild(up); el.appendChild(del);
       chain.appendChild(el);
     });
@@ -4211,7 +4275,7 @@ async function exportStems(){
     const summary={
       name:songName,
       generator:'JVDesignStudio Audio Studio',
-      bpm, steps, timeSignature:'4/4',
+      bpm, steps, timeSignature:meterLabel(),
       loopSeconds:+((stemSeconds||(steps*(60/bpm)/4))).toFixed(4),
       key:musicalKey, scale:musicalScale,
       sampleRate:KIT_SR,
@@ -4522,7 +4586,7 @@ let _undoPanelOpen = false;
 function historyLabel(){
   return 'Pattern '+patternName(currentPattern)+' \u00b7 '+bpm+' BPM \u00b7 '+steps+' steps';
 }
-function snapshotState(){ patterns[currentPattern].grid=grid; return JSON.stringify({bpm,steps,swing,tracks,patterns,currentPattern,song,songMode,musicalKey,musicalScale,scaleLock}); }
+function snapshotState(){ patterns[currentPattern].grid=grid; return JSON.stringify({bpm,steps,swing,tracks,patterns,currentPattern,song,songMode,musicalKey,musicalScale,scaleLock,meterNum,meterDen}); }
 function pushHistory(){
   histUndo.push({json:snapshotState(), label:historyLabel(), at:Date.now()});
   if(histUndo.length>HIST_MAX) histUndo.shift();
@@ -4798,6 +4862,7 @@ function syncTransportUI(){
   document.getElementById('bpmVal').textContent=bpm;
   document.getElementById('bpmSlider').value=bpm;
   document.getElementById('stepsSelect').value=steps;
+  const ms=document.getElementById('meterSelect'); if(ms) ms.value=meterLabel();
   const sw=document.getElementById('swingSlider');
   if(sw) sw.value=Math.round(swing*100);
   const swl=document.getElementById('swingVal');
@@ -4811,6 +4876,8 @@ function restoreState(json){
   if(KEY_NAMES.indexOf(d.musicalKey)>=0) musicalKey=d.musicalKey;
   if(SCALES[d.musicalScale]) musicalScale=d.musicalScale;
   if(typeof d.scaleLock==='boolean') scaleLock=d.scaleLock;
+  const _mm=METERS.find(x=>x.n===+d.meterNum&&x.d===+d.meterDen)||METERS.find(x=>x.v===d.meter);
+  if(_mm){ meterNum=_mm.n; meterDen=_mm.d; }
   if(Array.isArray(d.patterns)&&d.patterns.length){
     patterns=d.patterns;
     currentPattern=Math.min(Math.max(0,d.currentPattern||0),patterns.length-1);
@@ -4959,7 +5026,7 @@ function exportMIDI(){
   if(!window.StudioMIDI){ showToast('MIDI helper did not load'); return; }
   try{
     const g=songExportGrid();
-    const bytes=StudioMIDI.encode({bpm, steps:g.steps, tracks, grid:g.grid, name:projectName});
+    const bytes=StudioMIDI.encode({bpm, steps:g.steps, tracks, grid:g.grid, name:projectName, meter:{num:meterNum, den:meterDen}});
     _downloadAudio(new Blob([bytes],{type:'audio/midi'}), g.full?'sound_studio_song.mid':'sound_studio_pattern.mid');
     showToast(g.full?'Song exported as MIDI ✓':'Pattern exported as MIDI ✓');
   }catch(e){ showToast('MIDI export failed'); }
@@ -5024,6 +5091,8 @@ function applyProject(d){
   if(KEY_NAMES.indexOf(d.musicalKey)>=0) musicalKey=d.musicalKey;
   if(SCALES[d.musicalScale]) musicalScale=d.musicalScale;
   if(typeof d.scaleLock==='boolean') scaleLock=d.scaleLock;
+  const _mm=METERS.find(x=>x.n===+d.meterNum&&x.d===+d.meterDen)||METERS.find(x=>x.v===d.meter);
+  if(_mm){ meterNum=_mm.n; meterDen=_mm.d; }
   tracks=(d.tracks||[]).map(ensureMixTrack);
   if(Array.isArray(d.patterns)&&d.patterns.length){
     patterns=d.patterns.map((p,i)=>({name:p.name||String.fromCharCode(65+i), grid:normalizeGrid(p.grid,tracks)}));
@@ -5058,7 +5127,7 @@ let projectName='Untitled song';
 let _shareHashLock=false;
 
 function songData(){
-  const d={v:2,bpm,steps,tracks,name:projectName,musicalKey,musicalScale,scaleLock};
+  const d={v:3,bpm,steps,tracks,name:projectName,musicalKey,musicalScale,scaleLock,meterNum,meterDen};
   if(typeof patterns!=='undefined'&&patterns&&patterns.length){
     patterns[currentPattern].grid=grid;
     d.patterns=patterns; d.currentPattern=currentPattern; d.song=song; d.songMode=songMode;

@@ -130,6 +130,34 @@ function check(name, ok, detail) {
     check('song MIDI contains every section', midi.songNotes === 3, JSON.stringify(midi));
     check('loop MIDI still exports one pattern', /_pattern\.mid$/.test(midi.patternName) && midi.patternNotes === 1, JSON.stringify(midi));
 
+    const arrangement = await page.evaluate(async () => {
+      histUndo = []; histRedo = [];
+      const start = { song: song.length, rep: song[0].rep, mode: songMode };
+      addSection();
+      const added = song.length;
+      undo();
+      const undoAdd = song.length;
+      const repBefore = song[0].rep;
+      changeSection(0, 1);
+      const repAfter = song[0].rep;
+      undo();
+      const repUndo = song[0].rep;
+      const modeBefore = songMode;
+      toggleSongMode();
+      const modeAfter = songMode;
+      undo();
+      const modeUndo = songMode;
+      const addBefore = song.length;
+      addSection();
+      await new Promise((r) => setTimeout(r, 1700));
+      const raw = JSON.parse(localStorage.getItem('jvds_sound_auto') || '{}');
+      return { start, added, undoAdd, repBefore, repAfter, repUndo, modeBefore, modeAfter, modeUndo, addBefore, autoSong: (raw.song || []).length };
+    });
+    check('undo reverts adding a section', arrangement.added === arrangement.start.song + 1 && arrangement.undoAdd === arrangement.start.song, JSON.stringify(arrangement));
+    check('undo reverts a repeat change', arrangement.repAfter === Math.min(8, arrangement.repBefore + 1) && arrangement.repUndo === arrangement.repBefore, JSON.stringify(arrangement));
+    check('undo reverts Song mode', arrangement.modeAfter === !arrangement.modeBefore && arrangement.modeUndo === arrangement.modeBefore, JSON.stringify(arrangement));
+    check('arrangement changes queue autosave within 1.5s', arrangement.autoSong === arrangement.addBefore + 1, JSON.stringify(arrangement));
+
     check('no runtime errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     await sleep(50);
   } finally {

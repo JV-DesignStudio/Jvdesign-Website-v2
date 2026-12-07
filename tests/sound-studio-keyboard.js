@@ -57,6 +57,48 @@ function check(name, ok, detail) {
     const moved = await page.evaluate(() => keyboardStep);
     check('arrow keys move the step cursor', moved === 3, String(moved));
 
+    const roving = await page.evaluate(() => {
+      keyboardStep = 0; selectTrack(0); renderKeyboardCursor();
+      const tabbableBefore = document.querySelectorAll('.step-cell[tabindex="0"]').length;
+      const cell = document.querySelector('.step-cell[data-track="0"][data-step="0"]');
+      cell.focus();
+      const before = { step: keyboardStep, track: activeTrack, focused: document.activeElement === cell };
+      cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      const right = {
+        step: keyboardStep,
+        focusTrack: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.track : '',
+        focusStep: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.step : '',
+        tabbable: document.querySelectorAll('.step-cell[tabindex="0"]').length
+      };
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+      const down = {
+        track: activeTrack,
+        focusTrack: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.track : '',
+        tabbable: document.querySelectorAll('.step-cell[tabindex="0"]').length
+      };
+      return { tabbableBefore, before, right, down };
+    });
+    check('only one sequencer cell is in the tab order', roving.tabbableBefore === 1, JSON.stringify(roving));
+    check('arrow right moves focus along the row', roving.before.focused && roving.right.step === 1 && roving.right.focusStep === '1' && roving.right.tabbable === 1, JSON.stringify(roving));
+    check('arrow down moves focus to the next track', roving.down.track === 1 && roving.down.focusTrack === '1' && roving.down.tabbable === 1, JSON.stringify(roving));
+
+    const cellA11y = await page.evaluate(() => {
+      const ti = tracks.findIndex((t) => t.drum === 'none');
+      selectTrack(ti); keyboardStep = 2; renderKeyboardCursor();
+      const cell = document.querySelector('.step-cell[data-track="' + ti + '"][data-step="2"]');
+      cell.focus();
+      cell.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+      return { on: grid[ti][2].on, note: (grid[ti][2].note || '') + grid[ti][2].oct, label: cell.getAttribute('aria-label') || '', playing: isPlaying };
+    });
+    check('a melody cell announces its note', cellA11y.on && new RegExp('note ' + cellA11y.note.replace('#', '\\#')).test(cellA11y.label), JSON.stringify(cellA11y));
+    check('Space on a cell toggles the beat, not playback', cellA11y.playing === false, JSON.stringify(cellA11y));
+
+    const arrangementA11y = await page.evaluate(() => {
+      const sec = document.querySelector('#songChain .ab-sec');
+      return sec ? Array.from(sec.querySelectorAll('button')).map((b) => b.getAttribute('aria-label') || '') : [];
+    });
+    check('arrangement buttons have aria-labels', arrangementA11y.length === 3 && arrangementA11y.every(Boolean), JSON.stringify(arrangementA11y));
+
     await page.evaluate(() => { histUndo = []; histRedo = []; updateUndoRedoBtns(); });
     await page.evaluate(() => { toggleCell(activeTrack, 5, document.querySelector('.step-cell[data-track="' + activeTrack + '"][data-step="5"]'), tracks[activeTrack]); });
     const panel = await page.evaluate(() => {
