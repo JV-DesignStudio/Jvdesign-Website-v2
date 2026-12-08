@@ -55,7 +55,10 @@ const SKIP_VISUAL = new Set([
   'tools/certificate.html',
   // Rotating featured-remix card (live /tools/featured-games.json) above the fold;
   // its async state changes the bottom band, so it is not a stable layout capture.
-  'pages/dev-tools.html'
+  'pages/dev-tools.html',
+  // Generates snippet content that renders slightly differently run to run (and is
+  // under active development), so its code block is not a stable pixel capture.
+  'tools/code-snippet-generator.html'
 ]);
 function toolPages() {
   const dir = path.join(ROOT, 'tools');

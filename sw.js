@@ -68,9 +68,11 @@
 // v71 - A3278: refresh the Game Planner onboarding and the shared Ember tour so returning and offline visitors get the fixed guide.
 // v72 - A3317: refresh the cached code snippet packs after the self-contained snippet pass.
 // v73 - A3323: precache the split base snippet pack and the refreshed starters.
-// v74 - A3331: drop the legacy r128 three.min.js/GLTFExporter precache now the
+// v74 - A3333: drop the legacy r128 three.min.js/GLTFExporter precache now the
 // skin editor and Roblox Creator Journey load the shared r160 global build.
-const CACHE='jvds-v74';
+// v75 - A3336: refresh the cached workshop snippet pack with the Gate Keeper 3D code.
+// v76 - A3340: refresh the generator for the workshop filter and platform badges.
+const CACHE='jvds-v76';
 const CORE=[
   '/',
   '/offline.html',

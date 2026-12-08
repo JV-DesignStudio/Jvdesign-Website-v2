@@ -223,10 +223,12 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
    const alphaAt=(x,y)=>pd[(y*64+x)*4+3];
    const pinchPainted=alphaAt(8,8)>0||alphaAt(40,40)>0;
 
-   // export from the thumb bar saves and downloads
-   document.getElementById('msStripExport').click();
-   await sleep(450);
-   const confetti=document.querySelectorAll('.ms-confetti-piece').length;
+    // export from the thumb bar saves and downloads
+    document.getElementById('msStripExport').click();
+    await sleep(450);
+    document.getElementById('msExport3DBtn').click();
+    await sleep(350);
+    const confetti=document.querySelectorAll('.ms-confetti-piece').length;
    const reducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
    let saved=null; try{ saved=localStorage.getItem('jvds_minecraft_skin'); }catch(e){}
    const savedOk=!!saved&&saved.indexOf('data:image/png')===0;
@@ -323,12 +325,81 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
    let cardOk=false;
    try{ const card=api.buildPolaroid(); cardOk=card.width===800&&card.height===600; }catch(e){}
 
-   document.getElementById('msTab2D').click();
-   await sleep(120);
-   const pausedOn2D=api.getView().threeVisible===false;
+    document.getElementById('msTab2D').click();
+    await sleep(120);
+    const pausedOn2D=api.getView().threeVisible===false;
 
-   return {
-     title:document.title,
+    // share code, HD export and smart tones
+    api.setMode('full');
+    await sleep(70);
+    api.applyTemplate('blank');
+    api.setColor('#123456'); api.setTool('pencil'); api.setBrush(1);
+    api.paintPixel(5,5);
+    const shareCode = api.buildShareCode();
+    api.applyTemplate('blank');
+    api.applyShareCode(shareCode);
+    await sleep(450);
+    const sd = api.getData(); const si = (5*64+5)*4;
+    const shareRoundTrip = sd[si]>0 && Math.abs(sd[si]-0x12)<6 && Math.abs(sd[si+1]-0x34)<6 && Math.abs(sd[si+2]-0x56)<6;
+    api.setColor('#336699'); await sleep(30);
+    const toneCount = document.querySelectorAll('#msToneRow .ms-swatch').length;
+    const hdCanvas = api.buildHD(); const hdW = hdCanvas ? hdCanvas.width : 0;
+    document.getElementById('msExportHDBtn').click();
+    await sleep(300);
+
+    // ready check + surprise + model + drop import
+    api.setMode('full'); await sleep(50);
+    api.applyTemplate('blank');
+    const checkBefore = api.checkSkin();
+    api.setColor('#c9905f');
+    document.getElementById('msCheckBtn').click();
+    await sleep(120);
+    const checkAfter = api.checkSkin();
+    api.applyTemplate('surprise');
+    const sd2 = api.getData(); let surpriseFilled = 0;
+    for (let k=3;k<sd2.length;k+=4){ if (sd2[k]>0) surpriseFilled++; }
+    const modelInitial = api.getModel();
+    document.getElementById('msAlexBtn').click(); await sleep(50);
+    const modelSlim = api.getModel();
+    document.getElementById('msAlexBtn').click(); await sleep(30);
+    await (async () => {
+      const dc=document.createElement('canvas'); dc.width=dc.height=64;
+      const dg=dc.getContext('2d'); dg.fillStyle='#00ff00'; dg.fillRect(0,0,64,64);
+      const blob=await new Promise(r=>dc.toBlob(r,'image/png'));
+      const file=new File([blob],'drop.png',{type:'image/png'});
+      const dt=new DataTransfer(); dt.items.add(file);
+      const stage=document.getElementById('msPaintStage');
+      const ev=new Event('drop',{bubbles:true,cancelable:true});
+      Object.defineProperty(ev,'dataTransfer',{value:dt});
+      stage.dispatchEvent(ev);
+      await sleep(450);
+    })();
+    const dd = api.getData(); const di=(10*64+10)*4;
+    const dropImported = dd[di+1]>200 && dd[di+3]>200;
+
+    // shade/light brush + colourblind palette
+    api.setMode('full'); await sleep(40);
+    api.applyTemplate('classic'); api.setBrush(1);
+    const shadeBefore = api.getData()[(10*64+10)*4];
+    api.setTool('shade'); api.paintPixel(10,10);
+    const shadeAfter = api.getData()[(10*64+10)*4];
+    const shadeDarkened = shadeAfter < shadeBefore;
+    api.setTool('light'); api.paintPixel(10,10);
+    const lightAfter = api.getData()[(10*64+10)*4];
+    const lightLightened = lightAfter > shadeAfter;
+    api.setTool('pencil');
+    const crayonFirst = () => { const e=document.querySelector('#msCrayons .ms-crayon'); return e ? (e.getAttribute('data-color')||'') : ''; };
+    const crayonFirstBefore = crayonFirst();
+    document.getElementById('msCbBtn').click(); await sleep(40);
+    const cbOn = api.getCbPalette();
+    const crayonFirstCb = crayonFirst();
+    const crayonAfter = document.querySelectorAll('#msCrayons .ms-crayon').length;
+    document.getElementById('msCbBtn').click(); await sleep(20);
+    const cbOff = api.getCbPalette();
+    const paletteChanged = crayonFirstBefore && crayonFirstCb && crayonFirstBefore !== crayonFirstCb;
+
+    return {
+      title:document.title,
      apiSize:api.size,
      kidDefaults,
      uvMap,
@@ -368,8 +439,25 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
      thumbHasPixels,
      miniHasPixels,
      miniOpens3D,
-     previewVisible,
-     pausedOn2D,
+      previewVisible,
+      pausedOn2D,
+      shareRoundTrip,
+      shareCodePrefix: shareCode.slice(0, 6),
+      toneCount,
+      hdW,
+      checkBeforeOk: checkBefore.ok,
+      checkTransparent: checkBefore.transparent,
+      checkAfterOk: checkAfter.ok,
+      surpriseFilled,
+      modelInitial,
+      modelSlim,
+      dropImported,
+      shadeDarkened,
+      lightLightened,
+      cbOn,
+      cbOff,
+      crayonAfter,
+      paletteChanged,
      fallbackPresent:!!document.querySelector('.ms-prev-fallback'),
      cleanText:!/â|Ã|ï|�|\?\?/.test(document.body.innerText),
      scrollWidth:document.documentElement.scrollWidth,
@@ -420,11 +508,24 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
  check('primary strip targets are at least 44px', data.stripBtns.every(h=>h>=44), data.stripBtns.join(','));
  check('part buttons are at least 44px', data.partBtns.every(h=>h>=44), data.partBtns.join(','));
  check('hint text is readable at 12px or more', data.hintFont>=12, data.hintFont+'px');
- check('export downloads minecraft-skin.png', data.downloads.includes('minecraft-skin.png'), data.downloads.join(', '));
+  check('export downloads minecraft-skin.png', data.downloads.includes('minecraft-skin.png'), data.downloads.join(', '));
+  check('export downloads a 3D keepsake picture', data.downloads.includes('minecraft-skin-3d.png'), data.downloads.join(', '));
+  check('share code round-trips the skin', data.shareRoundTrip===true, 'prefix '+data.shareCodePrefix);
+  check('HD export is 128x128', data.hdW===128, String(data.hdW));
+  check('export downloads an HD skin', data.downloads.includes('minecraft-skin-hd.png'), data.downloads.join(', '));
+  check('smart tones derive from the colour', data.toneCount>=5, String(data.toneCount));
+  check('check flags a see-through blank skin', data.checkBeforeOk===false && data.checkTransparent>0, 'transparent '+data.checkTransparent);
+  check('check & fix fills the base layer', data.checkAfterOk===true);
+  check('Surprise fills a whole skin', data.surpriseFilled>1200, String(data.surpriseFilled));
+  check('model type follows the Slim toggle', data.modelInitial==='classic' && data.modelSlim==='slim', data.modelInitial+'/'+data.modelSlim);
+  check('dropping a PNG imports it', data.dropImported===true);
+  check('Shade brush darkens painted pixels', data.shadeDarkened===true);
+  check('Light brush brightens painted pixels', data.lightLightened===true);
+  check('Colourblind palette toggles and stays 24 crayons', data.cbOn===true && data.cbOff===false && data.crayonAfter===24 && data.paletteChanged===true, JSON.stringify({on:data.cbOn,off:data.cbOff,n:data.crayonAfter,changed:data.paletteChanged}));
  check('save writes the skin to localStorage', data.savedOk);
  check('two-finger pinch does not paint', data.pinchPainted===false, JSON.stringify(data.pinchPainted));
  check('hand tool pans without painting', data.handPainted===false && data.handPanned===true, JSON.stringify({painted:data.handPainted,panned:data.handPanned}));
- check('base skin thumbnails render', data.templateCount===11 && data.thumbHasPixels===true, JSON.stringify({count:data.templateCount,pixels:data.thumbHasPixels}));
+  check('base skin thumbnails render', data.templateCount===12 && data.thumbHasPixels===true, JSON.stringify({count:data.templateCount,pixels:data.thumbHasPixels}));
  check('mini player renders the current skin', data.miniHasPixels===true);
  check('mini player opens the 3D preview', data.miniOpens3D===true);
  check('More opens the controls sheet with the file card', data.sheetOpen && data.exportCardVisible, JSON.stringify({open:data.sheetOpen,card:data.exportCardVisible}));

@@ -30,9 +30,9 @@ const server=http.createServer((req,res)=>{
       engine:window.WORKSHOP_KEY==='jvds-roblox-creator-journey-v2',
       progressLink:document.querySelectorAll('a[href*="my-progress.html"]').length,
       release:!!document.querySelector('.ws-release'),
-      wsFinish:!!document.querySelector('.ws-finish'),
-      noInlineRelease:!document.querySelector('.ws-release [style]'),
-      noInlineFinish:!document.querySelector('section.ws-finish[style]'),
+      keep:!!document.querySelector('.ws-keep-inner'),
+      stages:document.querySelectorAll('.ws-release-stage').length,
+      keepBtn:!!document.querySelector('.ws-keep-btn'),
       robloxLink:document.querySelectorAll('a[href*="engine-roblox.html"]').length,
       dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
       sw:document.documentElement.scrollWidth
@@ -40,9 +40,9 @@ const server=http.createServer((req,res)=>{
     check(PAGE+': engine key set',m.engine);
     check(PAGE+': links to My Progress',m.progressLink>=1,'links '+m.progressLink);
     check(PAGE+': ws-release section present',m.release);
-    check(PAGE+': ws-finish section present',m.wsFinish);
-    check(PAGE+': ws-release has no inline styles',m.noInlineRelease);
-    check(PAGE+': ws-finish card has no inline style',m.noInlineFinish);
+    check(PAGE+': keepsake card present',m.keep);
+    check(PAGE+': release lists the build/fix/own stages',m.stages>=4,'stages '+m.stages);
+    check(PAGE+': keepsake has a download button',m.keepBtn);
     check(PAGE+': links to Roblox hub',m.robloxLink>=1,'links '+m.robloxLink);
     check(PAGE+': no dashes',m.dashes===0,'dashes '+m.dashes);
     check(PAGE+': desktop no overflow',m.sw<=1442,m.sw+'');

@@ -5,7 +5,11 @@
 (function () {
   'use strict';
 
-  var SIZE = 64; // skin texture is 64x64
+  // 64 = Java's standard skin; 128 = Bedrock HD (picked on the Skin file card and
+  // applied on reload, because the whole part layout is built for one size).
+  var SKIN_HD = false;
+  try { SKIN_HD = localStorage.getItem('jvds_minecraft_skin_hd') === '1'; } catch (e) {}
+  var SIZE = SKIN_HD ? 128 : 64;
   var SCALE = 8; // internal pixels per skin pixel
 
   // ---- DOM ----------------------------------------------------------------
@@ -325,7 +329,30 @@
       }
     }
   }
+  function adjustPixelShade(x, y, factor) {
+    if (!maskAllows(x, y)) return;
+    var i = (y * SIZE + x) * 4;
+    if (data[i + 3] === 0) return;
+    var t = factor > 0 ? 255 : 0, amt = Math.abs(factor);
+    data[i] = Math.round(data[i] + (t - data[i]) * amt);
+    data[i + 1] = Math.round(data[i + 1] + (t - data[i + 1]) * amt);
+    data[i + 2] = Math.round(data[i + 2] + (t - data[i + 2]) * amt);
+  }
+  function shadeDotAt(cx, cy, factor) {
+    var half = Math.floor(state.brush / 2);
+    for (var dy = -half; dy < state.brush - half; dy++) {
+      for (var dx = -half; dx < state.brush - half; dx++) {
+        adjustPixelShade(cx + dx, cy + dy, factor);
+      }
+    }
+  }
   function paintDot(cx, cy) {
+    if (state.tool === 'shade' || state.tool === 'light') {
+      var f = state.tool === 'light' ? 0.24 : -0.24;
+      shadeDotAt(cx, cy, f);
+      if (state.symmetry) { var sp2 = symmetricPixel(cx, cy); if (sp2) shadeDotAt(sp2[0], sp2[1], f); }
+      return;
+    }
     var r = state.rgba[0], g = state.rgba[1], b = state.rgba[2], a = state.rgba[3];
     paintDotAt(cx, cy, r, g, b, a);
     if (state.symmetry) {
@@ -525,7 +552,7 @@
   }
 
   // ---- region rectangles (skin layout, 64x64) -----------------------------
-  function R(x, y, w, h) { return [x, y, w, h]; }
+  function R(x, y, w, h) { var s = SIZE / 64; return [x * s, y * s, w * s, h * s]; }
   var HEAD = {
     top: R(8, 0, 8, 8), bottom: R(16, 0, 8, 8), right: R(0, 8, 8, 8),
     front: R(8, 8, 8, 8), left: R(16, 8, 8, 8), back: R(24, 8, 8, 8)
@@ -650,7 +677,7 @@
     facePixel(10, 12, glow); facePixel(11, 12, glow); facePixel(13, 12, glow); facePixel(14, 12, glow);
     fillRect([20, 22, 8, 2], hexToRgb('#3a4048'));
   }
-  function facePixel(x, y, rgb) { setPixel(x, y, rgb[0], rgb[1], rgb[2], 255); }
+  function facePixel(x, y, rgb) { var s = SIZE / 64; setPixel(Math.floor(x * s), Math.floor(y * s), rgb[0], rgb[1], rgb[2], 255); }
   function clearData() { for (var i = 0; i < data.length; i++) data[i] = 0; }
 
   function templateKnight() {
@@ -775,6 +802,7 @@
     { id: 'wizard',     label: 'Wizard',     fn: templateWizard },
     { id: 'astronaut',  label: 'Astronaut',  fn: templateAstronaut },
     { id: 'fox',        label: 'Fox',        fn: templateFox },
+    { id: 'surprise',   label: 'Surprise',   fn: templateSurprise },
     { id: 'blank',      label: 'Blank',      fn: templateBlank }
   ];
   // Guided starters keep the crayon inside the character. The mask is built
@@ -791,6 +819,7 @@
     });
   }
   function applyTemplate(id) {
+    if (SKIN_HD) { toast('Starter toys are made for the 64 skin. In HD, paint freely.'); return; }
     var t = TEMPLATES.filter(function (x) { return x.id === id; })[0];
     if (!t) return;
     pushUndo();
@@ -1396,6 +1425,7 @@
     if (state.tool === 'eraser' || state.tool === 'eyedropper') setTool('pencil');
     addToHistory(hex);
     updateHslSliders();
+    renderTones(hex);
   }
   function highlightSwatch(hex) {
     var want = String(hex || '').toLowerCase();
@@ -1427,6 +1457,8 @@
   var EMBER_LINES = {
     pencil: 'tap the player to paint. Drag to turn it around.',
     fill: 'tap a part to fill it with your colour.',
+    shade: 'drag over a part to add shadows.',
+    light: 'drag over a part to add highlights.',
     eraser: 'tap to rub the colour away.',
     eyedropper: 'tap a colour to copy it.',
     hand: 'drag to move the flat picture.'
@@ -1488,6 +1520,17 @@
     '#7cb342', '#5decf5', '#e8c34a', '#b03a5b', '#3b5ea8', '#2f6f3f'
   ];
 
+  // Colourblind-friendly crayon box: the Okabe-Ito palette plus skin tones and
+  // greys, so red/green pairs are never the only way to tell colours apart.
+  var CB_CRAYONS = [
+    '#000000', '#ffffff', '#999999', '#E69F00', '#56B4E9', '#009E73',
+    '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#8a6d3b', '#ffd9b3',
+    '#e8b88a', '#c9905f', '#9b6343', '#6b3e26', '#4a2a7a', '#b03a5b',
+    '#2f6f3f', '#5decf5', '#7cb342', '#3b5ea8', '#e07a6b', '#3a2a1a'
+  ];
+  var cbPalette = false;
+  function activeCrayons() { return cbPalette ? CB_CRAYONS : CRAYONS; }
+
   // Sticker stamps. Each pixel is a character in the rows below; '.' is clear.
   var STAMPS = [
     { id: 'creeper', label: 'Creeper face', w: 8, h: 8, colors: { c: '#111111' }, rows: [
@@ -1545,6 +1588,8 @@
       { id: 'pencil', label: 'Pencil', emoji: '✏️' },
       { id: 'eraser', label: 'Eraser', emoji: '🧽' },
       { id: 'fill', label: 'Fill', emoji: '🪣' },
+      { id: 'shade', label: 'Shade', emoji: '🌑' },
+      { id: 'light', label: 'Light', emoji: '☀️' },
       { id: 'eyedropper', label: 'Pick', emoji: '💧' },
       { id: 'hand', label: 'Move', emoji: '✋' }
     ];
@@ -1582,7 +1627,7 @@
         swatchWrap.appendChild(b);
       });
     }
-    if (templateGrid) {
+    if (templateGrid && !SKIN_HD) {
       TEMPLATES.forEach(function (t) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -1609,7 +1654,7 @@
     }
     highlightSwatch(state.color);
     buildCrayons();
-    buildStamps();
+    if (!SKIN_HD) buildStamps();
   }
 
   // ---- crayon box + sticker stamps ----------------------------------------
@@ -1627,9 +1672,23 @@
   function buildCrayons() {
     var side = document.getElementById('msCrayons');
     var strip = document.getElementById('msCrayonsStrip');
-    if (side) { side.innerHTML = ''; CRAYONS.forEach(function (h) { side.appendChild(makeCrayon(h)); }); }
-    if (strip) { strip.innerHTML = ''; CRAYONS.forEach(function (h) { strip.appendChild(makeCrayon(h)); }); }
+    if (side) { side.innerHTML = ''; activeCrayons().forEach(function (h) { side.appendChild(makeCrayon(h)); }); }
+    if (strip) { strip.innerHTML = ''; activeCrayons().forEach(function (h) { strip.appendChild(makeCrayon(h)); }); }
     highlightSwatch(state.color);
+  }
+  function setCbPalette(on) {
+    cbPalette = !!on;
+    var b = document.getElementById('msCbBtn');
+    if (b) { b.classList.toggle('on', cbPalette); b.setAttribute('aria-pressed', cbPalette ? 'true' : 'false'); }
+    buildCrayons();
+    toast(cbPalette ? 'Colourblind-friendly colours on' : 'Colours back to normal');
+  }
+  // The part layout is built once at load, so HD is a reload: save the current
+  // skin, store the size, and let the page rebuild at 128 (or back to 64).
+  function setHdMode(on) {
+    try { localStorage.setItem('jvds_minecraft_skin_hd', on ? '1' : '0'); } catch (e) {}
+    try { syncOffscreen(); localStorage.setItem(LS_KEY, off.toDataURL('image/png')); } catch (e) {}
+    location.reload();
   }
 
   function drawStampPreview(ctx, s) {
@@ -1690,6 +1749,7 @@
     updateEmberLine();
   }
   function applyStamp(name, px, py) {
+    if (SKIN_HD) { toast('Stickers are made for the 64 skin.'); return; }
     var s = STAMP_MAP[name];
     if (!s) return;
     var info = findFace(px, py);
@@ -1864,7 +1924,7 @@
         var d = document.createElement('i');
         d.className = 'ms-confetti-piece';
         d.style.left = (Math.random() * 100) + '%';
-        d.style.background = CRAYONS[i % CRAYONS.length];
+        d.style.background = activeCrayons()[i % activeCrayons().length];
         d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
         d.style.animationDelay = (Math.random() * 0.3) + 's';
         host.appendChild(d);
@@ -1967,6 +2027,180 @@
     renderAll(); scheduleAutosave();
     toast(w === 64 && h === 32 ? 'Old skin converted' : 'Skin imported');
   }
+  // ---- share codes --------------------------------------------------------
+  function buildShareCode() {
+    syncOffscreen();
+    var url = off.toDataURL('image/png');
+    return 'JVSK1.' + url.slice(url.indexOf(',') + 1);
+  }
+  function applyShareCode(code) {
+    code = String(code || '').trim();
+    var m = /[#?&]skin=([^&]+)/.exec(code);
+    if (m) { try { code = decodeURIComponent(m[1]); } catch (e) { code = m[1]; } }
+    if (!code) { toast('Paste a share code first'); return; }
+    var body = code.indexOf('JVSK1.') === 0 ? code.slice(6) : code;
+    var url = body.indexOf('data:') === 0 ? body : ('data:image/png;base64,' + body);
+    var img = new Image();
+    img.onload = function () { importImage(img); };
+    img.onerror = function () { toast('That share code could not be read'); };
+    img.src = url;
+  }
+  function promptShare(code) {
+    try { window.prompt('Copy your skin share code:', code); } catch (e) {}
+    toast('Share code ready');
+  }
+  function copyShareCode() {
+    var code = buildShareCode();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () { toast('Share code copied'); }, function () { promptShare(code); });
+        return;
+      }
+    } catch (e) {}
+    promptShare(code);
+  }
+  function promptLoadCode() {
+    var code = '';
+    try { code = window.prompt('Paste a skin share code:', '') || ''; } catch (e) { code = ''; }
+    if (code.trim()) applyShareCode(code);
+  }
+
+  // ---- HD (128x128) export ------------------------------------------------
+  function buildHDCanvas() {
+    var hd = document.createElement('canvas');
+    hd.width = hd.height = SIZE * 2;
+    var g = hd.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    if (off) g.drawImage(off, 0, 0, SIZE, SIZE, 0, 0, SIZE * 2, SIZE * 2);
+    return hd;
+  }
+  function exportHD() {
+    syncOffscreen();
+    var c = buildHDCanvas();
+    if (c.toBlob) {
+      c.toBlob(function (blob) { if (blob) { saveBlob(blob, 'minecraft-skin-hd.png'); toast('Saved a 128x128 HD skin'); } }, 'image/png');
+    } else {
+      var url = c.toDataURL('image/png');
+      var bin = atob(url.split(',')[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      saveBlob(new Blob([arr], { type: 'image/png' }), 'minecraft-skin-hd.png');
+    }
+  }
+
+  // ---- smart shade tones --------------------------------------------------
+  function tintMix(hex, target, amount) {
+    var rgb = hexToRgb(hex);
+    function m(i) { return Math.round(rgb[i] + (target[i] - rgb[i]) * amount); }
+    function h(v) { v = Math.max(0, Math.min(255, v)); var s = v.toString(16); return s.length < 2 ? '0' + s : s; }
+    return '#' + h(m(0)) + h(m(1)) + h(m(2));
+  }
+  function renderTones(hex) {
+    var row = document.getElementById('msToneRow');
+    if (!row || !/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+    var white = [255, 255, 255], black = [0, 0, 0];
+    var tones = [tintMix(hex, white, 0.5), tintMix(hex, white, 0.25), hex, tintMix(hex, black, 0.22), tintMix(hex, black, 0.42)];
+    row.innerHTML = '';
+    tones.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ms-swatch' + (c.toLowerCase() === String(hex).toLowerCase() ? ' on' : '');
+      b.style.background = c;
+      b.setAttribute('data-color', c);
+      b.setAttribute('aria-label', 'Shade ' + c);
+      b.title = c;
+      b.addEventListener('click', function () { setColor(c); playClick(); });
+      row.appendChild(b);
+    });
+  }
+
+  // ---- ready-for-Minecraft check -----------------------------------------
+  function baseFaceRects() {
+    var arms = alexModel ? [RARM_ALEX, LARM_ALEX] : [RARM, LARM];
+    var groups = [HEAD, BODY, arms[0], arms[1], RLEG, LLEG];
+    var rects = [];
+    groups.forEach(function (g) { facesOf(g).forEach(function (r) { rects.push(r); }); });
+    return rects;
+  }
+  function checkSkin() {
+    var rects = baseFaceRects(), transparent = 0, total = 0;
+    rects.forEach(function (r) {
+      for (var y = r[1]; y < r[1] + r[3]; y++) {
+        for (var x = r[0]; x < r[0] + r[2]; x++) {
+          total++;
+          if (data[(y * SIZE + x) * 4 + 3] === 0) transparent++;
+        }
+      }
+    });
+    return { ok: transparent === 0, transparent: transparent, total: total, model: alexModel ? 'slim' : 'classic' };
+  }
+  function fillTransparentBase() {
+    var r = (state.rgba && state.rgba[3]) ? state.rgba : hexToRgb('#c9905f').concat([255]);
+    baseFaceRects().forEach(function (rect) {
+      for (var y = rect[1]; y < rect[1] + rect[3]; y++) {
+        for (var x = rect[0]; x < rect[0] + rect[2]; x++) {
+          var i = (y * SIZE + x) * 4;
+          if (data[i + 3] === 0) { data[i] = r[0]; data[i + 1] = r[1]; data[i + 2] = r[2]; data[i + 3] = 255; }
+        }
+      }
+    });
+  }
+  function checkAndFixSkin() {
+    var before = checkSkin();
+    if (before.ok) { toast('Ready for Minecraft (' + (alexModel ? 'Slim' : 'Classic') + ')'); return before; }
+    pushUndo(); fillTransparentBase(); renderAll(); scheduleAutosave();
+    toast('Filled ' + before.transparent + ' see-through pixel' + (before.transparent === 1 ? '' : 's'));
+    return checkSkin();
+  }
+
+  // ---- paste / drag-drop import -----------------------------------------
+  function importDropFile(file) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('Drop a PNG image'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () { importImage(img); try { URL.revokeObjectURL(url); } catch (e) {} };
+    img.onerror = function () { toast('Could not read that image'); try { URL.revokeObjectURL(url); } catch (e) {} };
+    img.src = url;
+  }
+  function initImportDrop() {
+    document.addEventListener('paste', function (e) {
+      var items = e.clipboardData && e.clipboardData.items; if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          var f = items[i].getAsFile();
+          if (f) { importDropFile(f); e.preventDefault(); return; }
+        }
+      }
+    });
+    var stage = document.getElementById('msPaintStage') || document.body;
+    ['dragover', 'dragenter'].forEach(function (t) { stage.addEventListener(t, function (e) { e.preventDefault(); }); });
+    stage.addEventListener('drop', function (e) {
+      e.preventDefault();
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) importDropFile(f);
+    });
+  }
+
+  // ---- surprise skin -----------------------------------------------------
+  function templateSurprise() {
+    var skinList = ['#f2c9a0', '#e8b88a', '#c9905f', '#9b6343', '#6b3e26', '#dce8f0', '#b6e07a', '#f0a0c0'];
+    var hairList = ['#2a1a0a', '#e8c34a', '#3a2a1a', '#d4622a', '#4a2a7a'];
+    var topList = ['#1e5bd8', '#e53935', '#4c9a2a', '#7a1a2a', '#4a2a7a', '#e07a6b', '#2f7fa8'];
+    var legList = ['#3b5ea8', '#2f4a6a', '#3a3a44', '#4c9a2a', '#7a1a2a'];
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var skin = hexToRgb(pick(skinList)), hair = hexToRgb(pick(hairList));
+    var top = hexToRgb(pick(topList)), legs = hexToRgb(pick(legList));
+    var dark = [22, 22, 34], white = [245, 245, 245];
+    clearData();
+    fillGroup(HEAD, skin); fillGroup(BODY, top); fillGroup(RARM, top); fillGroup(LARM, top);
+    fillGroup(RLEG, legs); fillGroup(LLEG, legs);
+    fillGroup(HAT, hair);
+    fillRect(HEAD.top, hair); fillRect(HEAD.back, hair);
+    fillRect([20, 20, 8, 2], hexToRgb(pick(['#ffffff', '#e8c34a', '#3a4048'])));
+    facePixel(10, 12, white); facePixel(11, 12, dark); facePixel(13, 12, dark); facePixel(14, 12, white);
+    facePixel(10, 14, dark); facePixel(13, 14, dark);
+  }
+
   function exportSkin() {
     syncOffscreen();
     var finish = function (blob) {
@@ -2073,6 +2307,7 @@
     g.fillText('minecraft-skin.png', 152, 512);
     g.font = '400 11px Inter, sans-serif';
     g.fillText('choose this file', 152, 530);
+    g.fillText('Model: ' + (alexModel ? 'Slim (Alex)' : 'Classic (Steve)'), 152, 548);
 
     var x = 470, y = 120;
     g.textAlign = 'left';
@@ -2122,6 +2357,49 @@
         saveBlob(new Blob([arr], { type: 'image/png' }), 'minecraft-skin-card.png');
       }
     } catch (e) {}
+  }
+
+  // ---- 3D keepsake picture ------------------------------------------------
+  // A standalone PNG of the painted player, for a thumbnail or keepsake. It
+  // re-renders the shared 3D scene at a square size, then restores the preview.
+  function buildThreeDCanvas() {
+    var size = 800, pad = 60, panel = size - pad * 2;
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, '#141a12');
+    grad.addColorStop(1, '#22301a');
+    g.fillStyle = grad; g.fillRect(0, 0, size, size);
+    var drew = false;
+    if (threeOk && renderer && scene && camera) {
+      try {
+        clearIsolation();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(panel, panel, false);
+        camera.aspect = 1; camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+        g.drawImage(renderer.domElement, pad, pad, panel, panel);
+        drew = true;
+      } catch (e) { drew = false; }
+      try { resize3D(); renderer.render(scene, camera); } catch (e) {}
+    }
+    if (!drew) {
+      g.drawImage(frontViewCanvas(panel), pad, pad, panel, panel);
+    }
+    return c;
+  }
+  function exportThreeD() {
+    var c = buildThreeDCanvas();
+    if (c.toBlob) {
+      c.toBlob(function (blob) { if (blob) { saveBlob(blob, 'minecraft-skin-3d.png'); toast('Saved a 3D picture of your skin'); } }, 'image/png');
+    } else {
+      var url = c.toDataURL('image/png');
+      var bin = atob(url.split(',')[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      saveBlob(new Blob([arr], { type: 'image/png' }), 'minecraft-skin-3d.png');
+    }
   }
 
   // ---- localStorage -------------------------------------------------------
@@ -2770,6 +3048,22 @@
       if (loadSkin()) toast('Loaded your saved skin'); else toast('No saved skin yet');
     });
     if (byId('msExportBtn')) byId('msExportBtn').addEventListener('click', exportSkin);
+    if (byId('msExport3DBtn')) byId('msExport3DBtn').addEventListener('click', exportThreeD);
+    if (byId('msExportHDBtn')) byId('msExportHDBtn').addEventListener('click', exportHD);
+    if (byId('msShareCodeBtn')) byId('msShareCodeBtn').addEventListener('click', copyShareCode);
+    if (byId('msLoadCodeBtn')) byId('msLoadCodeBtn').addEventListener('click', promptLoadCode);
+    if (byId('msCheckBtn')) byId('msCheckBtn').addEventListener('click', function () { checkAndFixSkin(); playClick(); });
+    if (byId('msCbBtn')) byId('msCbBtn').addEventListener('click', function () { setCbPalette(!cbPalette); playClick(); });
+    initImportDrop();
+    if (byId('msHdBtn')) {
+      if (SKIN_HD) { byId('msHdBtn').textContent = 'Back to standard (64)'; byId('msHdBtn').classList.add('on'); byId('msHdBtn').setAttribute('aria-pressed', 'true'); }
+      byId('msHdBtn').addEventListener('click', function () { setHdMode(!SKIN_HD); });
+    }
+    if (SKIN_HD) {
+      var tg = document.getElementById('msTemplateGrid');
+      if (tg) { var tc = tg.closest('.ms-card'); if (tc) tc.style.display = 'none'; }
+      ['msKidStamps', 'msStampDrawer', 'msExportHDBtn'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    }
     if (byId('msImportBtn') && fileInput) byId('msImportBtn').addEventListener('click', function () { fileInput.click(); });
     if (fileInput) fileInput.addEventListener('change', function () {
       var f = fileInput.files && fileInput.files[0];
@@ -3134,6 +3428,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
+  // A #skin= / ?skin= link reopens a shared skin once the editor is ready.
+  (function loadSharedSkin() {
+    try {
+      var m = /[#?&]skin=([^&]+)/.exec(location.hash) || /[?&]skin=([^&]+)/.exec(location.search);
+      if (m) setTimeout(function () { applyShareCode(decodeURIComponent(m[1])); }, 300);
+    } catch (e) {}
+  })();
+
   // small public surface for tests and cross-tool integration
   window.JVDSMinecraftSkin = {
     size: SIZE,
@@ -3172,6 +3474,20 @@
     getIsolated: function () { return _isolatedPart; },
     has3DTarget: function () { return !!(_targetMesh && _hoverBox); },
     buildPolaroid: buildPolaroidCanvas,
+    buildThreeD: buildThreeDCanvas,
+    exportThreeD: exportThreeD,
+    buildShareCode: buildShareCode,
+    applyShareCode: applyShareCode,
+    buildHD: buildHDCanvas,
+    exportHD: exportHD,
+    checkSkin: checkSkin,
+    fixSkin: checkAndFixSkin,
+    importFile: importDropFile,
+    getModel: function () { return alexModel ? 'slim' : 'classic'; },
+    setCbPalette: setCbPalette,
+    getCbPalette: function () { return cbPalette; },
+    getHD: function () { return SKIN_HD; },
+    setHdMode: setHdMode,
     wash: washToy,
     setSound: setSound,
     getMask: function () { return paintMask; },
