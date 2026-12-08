@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U0BI8Jete55mjtkWqJGbPZHkqsPdQBtCNbszyVLZRRc=' 'sha256-Y2dMsrWKUFuWNBDRJpqjkjZHQDkStncwsOspM4Z5+wA=' 'sha256-I3wxX21tOTZgKsl/E7Y/Q1bydeZsNYFp0gW0d3LS9Oc=' 'sha256-hYLzjqEuZZiformgWJx/tCPvhR9t8X1BZ2jDk6uLEEs=' 'sha256-6nfVCErowMZ+WYYymBLZCZkJFUANEaZKceniF0QHgIw=' 'sha256-h/L2vPw3SyzFYgdGz8AgwkETVtR5oUKJlRY5E9bBayo=' 'sha256-S4HrUrho6FyPugosPIFWy2Xm5rngi+Lz6jRiohdYO3A=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U0BI8Jete55mjtkWqJGbPZHkqsPdQBtCNbszyVLZRRc=' 'sha256-Y2dMsrWKUFuWNBDRJpqjkjZHQDkStncwsOspM4Z5+wA=' 'sha256-I3wxX21tOTZgKsl/E7Y/Q1bydeZsNYFp0gW0d3LS9Oc=' 'sha256-hYLzjqEuZZiformgWJx/tCPvhR9t8X1BZ2jDk6uLEEs=' 'sha256-8DdgObZ8RivG2WKV4/rug6PXIqFbxIYL8PAs7SFs05Q=' 'sha256-h/L2vPw3SyzFYgdGz8AgwkETVtR5oUKJlRY5E9bBayo=' 'sha256-S4HrUrho6FyPugosPIFWy2Xm5rngi+Lz6jRiohdYO3A=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
 <meta name="description" content="Rustfall is a wasteland roguelike shooter. Auto-aim your way through mutant-infested zones, grab scrap and mutations, and survive as long as you can. Play free in your browser.">
 <meta name="theme-color" content="#0a0810">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -1778,11 +1778,11 @@ const CW = ROOM_W * TILE, CH = ROOM_H * TILE;
 const MAX_FLOORS = 21;
 // Single source of truth for the build number -- shown in Settings and used by
 // the Insights export, so builds self-report instead of a hand-edited string.
-const GAME_VERSION = '9.96.0';
+const GAME_VERSION = '9.96.1';
 const CODENAME = 'FIRST STEPS';
 // Flip to true for store/release builds: hides the hidden dev panel (perf
 // cheats, save wipe) entirely. Keep false while playtesting (npm run release seals it).
-const RELEASE_BUILD = false;
+const RELEASE_BUILD = true;
 const DASH_SPEED = 17;   // strong FIXED burst -- reads the same no matter how fast you normally move
 const DASH_DURATION = 170; // ms; i-frames cover this whole window plus a little recovery
 const PLAYER_BULLET_SPEED = 7, PLAYER_BULLET_LIFE = 55;
@@ -2813,7 +2813,15 @@ function chooseBossForBiome(floorNum){
     const fi=BOSSES.findIndex(b=>b.final); return fi>=0?fi:BOSSES.length-1;
   }
   const fam=getBiome(floorNum).family;
-  const all=BOSSES.map((b,i)=>({b,i})).filter(o=>!o.b.final&&!o.b.gate);
+  // Early floors open gently: the very first boss is always one of the two intro
+  // bosses, and floor 2 avoids dash/summon bruisers, so a fresh low-HP hero is not
+  // burst before earning an upgrade.
+  const bossRush=(typeof bossRushMode!=='undefined'&&bossRushMode);
+  const EARLY_INTRO=['Raider Warlord','The Rustlord'];
+  const introOpen=floorNum===0&&!bossRush;
+  const gentle=floorNum<=1&&!bossRush;
+  const openOK=b=>introOpen?EARLY_INTRO.includes(b.name):(!gentle||((b.behavior!=='boss_dash'&&b.behavior!=='boss_summon')&&(b.speed||1)<=1.5&&(b.hp||0)<=170));
+  const all=BOSSES.map((b,i)=>({b,i})).filter(o=>!o.b.final&&!o.b.gate&&openOK(o.b));
   let pool=all.filter(o=>o.b.fam===fam&&!usedBosses.includes(o.b.name));
   // 🔓 Signature Six join the pool only after deep-run milestones.
   pool=pool.filter(o=>{ const gte=BOSS_GATE[o.b.name]; return !gte||gte(gameStats.deep||{z6:0,z11:0,z16:0}); });
@@ -2823,6 +2831,7 @@ function chooseBossForBiome(floorNum){
   if(!pool.length) pool=all.filter(o=>!usedBosses.includes(o.b.name)); // any fresh boss, any family
   if(!pool.length) pool=all.filter(o=>o.b.fam===fam);                  // everything fought -> cycle this family
   if(!pool.length) pool=all;
+  if(!pool.length) pool=BOSSES.map((b,i)=>({b,i})).filter(o=>!o.b.final&&!o.b.gate);
   const pick=pool[Math.floor(Math.random()*pool.length)];
   usedBosses.push(pick.b.name);
   return pick.i;
@@ -8372,7 +8381,7 @@ function _killPerkEffects(o){
 // Bare kill cleanup (loot/XP/bestiary/splice) with NO power triggers -- used by
 // nova/thorns so those finishers don't recurse into more novas.
 function _simpleKill(o){
-  if(o.hp>0)return;
+  if(o.hp>0||o._dead)return; o._dead=true; // re-entrancy guard: a kill effect must not re-process an already-dead boss
   _killPerkEffects(o);
   creditElemKills(o); totalKills++; bumpStat('totalKills',1);
   if(o.typeName){ if(!gameStats.bestiary)gameStats.bestiary={}; gameStats.bestiary[o.typeName]=true; }
@@ -8656,7 +8665,8 @@ function dealPlayerDamage(e,b){
   // crit, but crit chance applies to every shot and a boss absorbs many hits
   // over a long fight, so that retriggered constantly and dragged the whole
   // fight into slow motion instead of the odd punchy freeze-frame.
-  if(e.hp<=0){
+  if(e.hp<=0&&!e._dead){
+    e._dead=true;
     _killPerkEffects(e); // Killswitch / Frost Nova / Death's Mark on direct kills too
     if(e.isBoss){spawnParticles(e.x,e.y,e.color,44);spawnParticles(e.x,e.y,'#b6ff3c',28);spawnParticles(e.x,e.y,'#fff',12);screenShake=16;cryptFx.playLevelUp();hitStopTimer=7;spawnRing(e.x,e.y,'#ffd85c',e.size,e.size+96,28,5.5);spawnRing(e.x,e.y,'#fff',e.size,e.size+56,20,3.5);}
     else{
@@ -8725,7 +8735,7 @@ function dealPlayerDamage(e,b){
     // ── PEARL KILL NOVA ── on any kill with this weapon, detonate a 120px death-burst.
     if(b.pearlKillNova){
       const _nR=120, _nDmg=b.dmg*0.7, _nKills=[];
-      for(const _ne of enemies){ if(_ne.submerged)continue;
+      for(const _ne of enemies){ if(_ne===e||_ne._dead||_ne.submerged)continue;
         const _nd=Math.hypot(_ne.x-e.x,_ne.y-e.y);
         if(_nd<_nR){ _ne.hp-=_nDmg; _ne.flash=10; damageNumbers.push({x:_ne.x,y:_ne.y-_ne.size,text:Math.ceil(_nDmg),life:30,color:'#ff2d53',size:13}); if(_ne.hp<=0)_nKills.push(_ne); }
       }
