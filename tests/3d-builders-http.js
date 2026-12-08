@@ -37,7 +37,7 @@ const visibleCards = (page) => page.evaluate(() =>
   const opens = (raw.match(/<a[\s>]/g) || []).length;
   const closes = (raw.match(/<\/a>/g) || []).length;
   check('every anchor is closed', opens === closes, opens + ' open vs ' + closes + ' close');
-  check('13 builder cards in source', (raw.match(/class="bcard"/g) || []).length === 13);
+  check('15 builder cards in source', (raw.match(/class="bcard"/g) || []).length === 15);
 
   server.listen(0); await new Promise(r => server.once('listening', r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -49,7 +49,7 @@ const visibleCards = (page) => page.evaluate(() =>
     await page.waitForSelector('.builders-grid > .bcard');
 
     const total = await page.evaluate(() => document.querySelectorAll('.builders-grid > .bcard').length);
-    check('13 cards render', total === 13, 'cards=' + total);
+    check('15 cards render', total === 15, 'cards=' + total);
     check('no card nests another card', await page.evaluate(() =>
       document.querySelectorAll('.bcard .bcard, a.bcard a').length) === 0);
 
@@ -62,7 +62,7 @@ const visibleCards = (page) => page.evaluate(() =>
     });
     check('every builder link resolves', missing.length === 0, missing.join(', '));
 
-    check('filter shows all by default', await visibleCards(page) === 13);
+    check('filter shows all by default', await visibleCards(page) === 15);
     await page.click('#bf-chips .bf-chip[data-type="vehicles"]');
     await new Promise(r => setTimeout(r, 60));
     check('Vehicles filter narrows to 5', await visibleCards(page) === 5);
@@ -75,13 +75,13 @@ const visibleCards = (page) => page.evaluate(() =>
       q.value = ''; q.dispatchEvent(new Event('input'));
     });
     await new Promise(r => setTimeout(r, 60));
-    check('clearing search restores all', await visibleCards(page) === 13);
+    check('clearing search restores all', await visibleCards(page) === 15);
     check('count readout updates', await page.evaluate(() => {
       const q = document.getElementById('bf-q');
       q.value = 'zzz'; q.dispatchEvent(new Event('input'));
       const t = document.getElementById('bf-count').textContent;
       q.value = ''; q.dispatchEvent(new Event('input'));
-      return /0 of 13/.test(t);
+      return /0 of 15/.test(t);
     }));
 
     // A1919: every builder carries an age recommendation and a challenge level,

@@ -21,7 +21,9 @@
     'fairy-tale-builder': 'building',
     'phone-stand-builder': 'print3d',
     'voxel-studio': 'studio',
-    'world-builder-3d': 'studio'
+    'world-builder-3d': 'studio',
+    'buildlab': 'studio',
+    'minecraft-skin-editor': 'studio'
   };
 
   var cards = [].slice.call(document.querySelectorAll('.builders-grid > .bcard'));
