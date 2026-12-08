@@ -5480,47 +5480,6 @@ window.JVDS_CONTENT = {
       "tools": []
     },
     {
-      "id": "barnaby",
-      "name": "Barnaby",
-      "role": "Guest",
-      "verb": "Play",
-      "species": "Arctic fox",
-      "emoji": "❄️",
-      "color": "#3B5B7A",
-      "colorName": "Arctic blue",
-      "palette": [
-        {
-          "name": "Snow",
-          "hex": "#FFFFFF"
-        },
-        {
-          "name": "Cream",
-          "hex": "#F8F0E6"
-        },
-        {
-          "name": "Light fur",
-          "hex": "#E6D5C3"
-        },
-        {
-          "name": "Eyes",
-          "hex": "#3B5B7A"
-        },
-        {
-          "name": "Socks",
-          "hex": "#FF6B6B"
-        }
-      ],
-      "art": {
-        "badge": "/assets/mascots/barnaby-badge.webp",
-        "hero": "/assets/mascots/barnaby-hero.webp",
-        "sheet": "/assets/mascots/barnaby-sheet.png"
-      },
-      "desc": "The arctic fox who forgot how to play while sorting socks. Barnaby is a guest crew member, kept visually separate from Lumo the purple fox.",
-      "books": [],
-      "games": [],
-      "tools": []
-    },
-    {
       "id": "elara",
       "name": "Elara",
       "role": "Guest",
@@ -5757,7 +5716,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-07T21:59:19.000Z",
+    "generated": "2026-12-08T11:59:52.000Z",
     "workshops": 277,
     "games": 18,
     "tools": 51,
