@@ -77,7 +77,7 @@ async function tap(page, selector) {
     await new Promise(r => setTimeout(r, 300));
     const built = await page.evaluate(() => ({ count: window.WLD_count ? window.WLD_count() : 0, obj: window.WLD_buildOBJ ? window.WLD_buildOBJ() : '' }));
     check('a touch tap builds the example level', built.count > 0, 'pieces=' + built.count);
-    check('the level exports a real OBJ', /^o level/m.test(built.obj) && /^v /m.test(built.obj), 'len=' + (built.obj || '').length);
+    check('the level exports a real OBJ', /^mtllib /m.test(built.obj) && /^v /m.test(built.obj) && /^f \d+ \d+ \d+$/m.test(built.obj), 'len=' + (built.obj || '').length);
 
     // Touch-drag the canvas: the camera yaw must change and the canvas repaint.
     const orbit = await page.evaluate(async () => {

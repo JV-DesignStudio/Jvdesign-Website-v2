@@ -312,6 +312,181 @@
     return { obj: out, mtl: mtl, name: name + '.obj', mtlName: name + '.mtl' };
   }
 
+  /* ---------- framework-free mesh input (canvas builders) ----------
+     Voxel Studio and the 3D World Builder draw with canvas-2D and never load
+     Three.js, so they cannot hand collect() a live scene graph. fromParts takes
+     plain triangle parts ({ name, positions:[x,y,z,...], colour }) and runs the
+     same unit / axis / pivot pass collect() uses, so every builder exports the
+     same way. Normals are computed flat per triangle. */
+
+  function fromParts(parts, opts) {
+    opts = opts || {};
+    if (!parts || !parts.length) throw new Error('JVExporter: nothing built yet.');
+    var units = opts.units === 'mm' ? 'mm' : 'm';
+    var profile = opts.profile ? profileById(opts.profile) : PROFILES[0];
+    var model = (opts.name || 'model');
+    var prepped = [];
+    var tris = 0, verts = 0;
+    var min = [Infinity, Infinity, Infinity];
+    var max = [-Infinity, -Infinity, -Infinity];
+
+    for (var i = 0; i < parts.length; i++) {
+      var src = parts[i];
+      var pos = src.positions || src.P || [];
+      if (pos.length < 9) continue;
+      var n = pos.length - (pos.length % 9);
+      var P = new Float32Array(n), N = new Float32Array(n);
+      for (var t = 0; t < n; t += 9) {
+        var ax = pos[t], ay = pos[t + 1], az = pos[t + 2];
+        var bx = pos[t + 3], by = pos[t + 4], bz = pos[t + 5];
+        var cx = pos[t + 6], cy = pos[t + 7], cz = pos[t + 8];
+        var ux = bx - ax, uy = by - ay, uz = bz - az;
+        var vx = cx - ax, vy = cy - ay, vz = cz - az;
+        var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        var len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nx /= len; ny /= len; nz /= len;
+        P[t] = ax; P[t + 1] = ay; P[t + 2] = az;
+        P[t + 3] = bx; P[t + 4] = by; P[t + 5] = bz;
+        P[t + 6] = cx; P[t + 7] = cy; P[t + 8] = cz;
+        N[t] = nx; N[t + 1] = ny; N[t + 2] = nz;
+        N[t + 3] = nx; N[t + 4] = ny; N[t + 5] = nz;
+        N[t + 6] = nx; N[t + 7] = ny; N[t + 8] = nz;
+        if (ax < min[0]) min[0] = ax; if (ax > max[0]) max[0] = ax;
+        if (ay < min[1]) min[1] = ay; if (ay > max[1]) max[1] = ay;
+        if (az < min[2]) min[2] = az; if (az > max[2]) max[2] = az;
+        if (bx < min[0]) min[0] = bx; if (bx > max[0]) max[0] = bx;
+        if (by < min[1]) min[1] = by; if (by > max[1]) max[1] = by;
+        if (bz < min[2]) min[2] = bz; if (bz > max[2]) max[2] = bz;
+        if (cx < min[0]) min[0] = cx; if (cx > max[0]) max[0] = cx;
+        if (cy < min[1]) min[1] = cy; if (cy > max[1]) max[1] = cy;
+        if (cz < min[2]) min[2] = cz; if (cz > max[2]) max[2] = cz;
+        tris++;
+      }
+      var c = src.colour || {};
+      prepped.push({
+        name: safeName(src.name, 'part_' + prepped.length),
+        authored: !!(src.name && String(src.name).trim()),
+        P: P, N: N, U: new Float32Array(0), hasUV: false,
+        colour: {
+          r: c.r != null ? c.r : 0.6, g: c.g != null ? c.g : 0.6, b: c.b != null ? c.b : 0.6,
+          opacity: c.opacity != null ? c.opacity : 1,
+          metalness: c.metalness != null ? c.metalness : 0,
+          roughness: c.roughness != null ? c.roughness : 0.6,
+          transparent: false
+        }
+      });
+      verts += n / 3;
+    }
+    if (!prepped.length) throw new Error('JVExporter: no mesh parts found in the build.');
+
+    // Apply the engine profile exactly like collect(): scale, Z-up rotation.
+    var scale = profileScale(profile, units);
+    var axis = profile && profile.axis === 'z' ? 'z' : 'y';
+    if (scale !== 1 || axis === 'z') {
+      min = [Infinity, Infinity, Infinity];
+      max = [-Infinity, -Infinity, -Infinity];
+      for (var pi = 0; pi < prepped.length; pi++) {
+        var pt = prepped[pi];
+        for (var vi = 0; vi < pt.P.length; vi += 3) {
+          var px = pt.P[vi] * scale, py = pt.P[vi + 1] * scale, pz = pt.P[vi + 2] * scale;
+          var ox, oy, oz;
+          if (axis === 'z') { ox = px; oy = -pz; oz = py; } else { ox = px; oy = py; oz = pz; }
+          pt.P[vi] = ox; pt.P[vi + 1] = oy; pt.P[vi + 2] = oz;
+          if (ox < min[0]) min[0] = ox; if (ox > max[0]) max[0] = ox;
+          if (oy < min[1]) min[1] = oy; if (oy > max[1]) max[1] = oy;
+          if (oz < min[2]) min[2] = oz; if (oz > max[2]) max[2] = oz;
+        }
+        if (axis === 'z') {
+          for (var ni = 0; ni < pt.N.length; ni += 3) {
+            var nx = pt.N[ni], ny = pt.N[ni + 1], nz = pt.N[ni + 2];
+            pt.N[ni] = nx; pt.N[ni + 1] = -nz; pt.N[ni + 2] = ny;
+          }
+        }
+      }
+    }
+
+    var size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    var centre = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+    var offset = [0, 0, 0];
+    if (opts.pivotToBase) offset = [-centre[0], -min[1], -centre[2]];
+    var outUnit = profile.target ? profile.target : units;
+
+    return {
+      name: model,
+      fileBase: fileSafe(model, 'model'),
+      units: outUnit,
+      unitLabel: profile.target ? TARGET_LABEL[profile.target] : (units === 'mm' ? 'millimetres' : 'metres'),
+      authoredUnits: units,
+      profile: profile.id,
+      engine: profile.engine,
+      axis: axis,
+      pivotToBase: !!opts.pivotToBase,
+      offset: offset,
+      parts: prepped,
+      min: min, max: max, size: size, centre: centre,
+      stats: { parts: prepped.length, triangles: tris, vertices: verts, named: prepped.filter(function (p) { return p.authored; }).length }
+    };
+  }
+
+  /* ---------- welded OBJ ----------
+     Same OBJ data as obj(), but vertices are shared across the whole model and
+     faces are grouped by colour material. The canvas builders emit a cube face
+     at a time, so without this every cube would carry its own 8 corners and the
+     shared edges would double up. This writes one watertight-ish vertex pool. */
+
+  function objWelded(model, tool) {
+    var name = model.fileBase;
+    var out = header(model, tool || 'the 3D builder');
+    out += 'mtllib ' + name + '.mtl\n';
+    out += '# Welded mesh: shared vertices, faces grouped by colour material.\n';
+    var mtl = header(model, tool || 'the 3D builder');
+    var ox = model.offset[0], oy = model.offset[1], oz = model.offset[2];
+    var verts = [], vmap = {}, order = [], cols = {}, keyOf = {}, faces = [];
+
+    function vid(x, y, z) {
+      var k = Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
+      if (vmap[k] === undefined) { vmap[k] = verts.length / 3; verts.push(x, y, z); }
+      return vmap[k];
+    }
+
+    for (var p = 0; p < model.parts.length; p++) {
+      var part = model.parts[p], c = part.colour;
+      var key = [c.r, c.g, c.b, c.opacity].join(',');
+      if (keyOf[key] === undefined) { keyOf[key] = order.length; order.push(key); cols[key] = c; faces.push([]); }
+      var mi = keyOf[key], P = part.P;
+      for (var t = 0; t + 8 < P.length; t += 9) {
+        faces[mi].push([
+          vid(P[t] + ox, P[t + 1] + oy, P[t + 2] + oz),
+          vid(P[t + 3] + ox, P[t + 4] + oy, P[t + 5] + oz),
+          vid(P[t + 6] + ox, P[t + 7] + oy, P[t + 8] + oz)
+        ]);
+      }
+    }
+
+    out += 'o ' + safeName(model.name, 'model') + '\n';
+    for (var v = 0; v < verts.length; v += 3) {
+      out += 'v ' + num(verts[v]) + ' ' + num(verts[v + 1]) + ' ' + num(verts[v + 2]) + '\n';
+    }
+    for (var m = 0; m < order.length; m++) {
+      var cc = cols[order[m]];
+      out += 'usemtl mat_' + m + '\n';
+      var fl = faces[m];
+      for (var f = 0; f < fl.length; f++) {
+        out += 'f ' + (fl[f][0] + 1) + ' ' + (fl[f][1] + 1) + ' ' + (fl[f][2] + 1) + '\n';
+      }
+      mtl += '\nnewmtl mat_' + m + '\n';
+      mtl += 'Kd ' + num(cc.r, 4) + ' ' + num(cc.g, 4) + ' ' + num(cc.b, 4) + '\n';
+      mtl += 'Ka 0 0 0\n';
+      var sp = num(0.15 + (cc.metalness || 0) * 0.4, 3);
+      mtl += 'Ks ' + sp + ' ' + sp + ' ' + sp + '\n';
+      mtl += 'Ns ' + num(Math.max(1, Math.round((1 - (cc.roughness != null ? cc.roughness : 0.6)) * 220)), 0) + '\n';
+      mtl += 'Ni 1.45\nillum 2\n';
+      if (cc.opacity < 1) mtl += 'd ' + num(cc.opacity, 4) + '\n';
+    }
+
+    return { obj: out, mtl: mtl, name: name + '.obj', mtlName: name + '.mtl' };
+  }
+
   /* ---------- STL (ASCII) ----------
      STL has no materials and no part names, so it is the one format where a
      named build cannot survive. The UI says so rather than pretending. */
@@ -1408,7 +1583,9 @@
 
   global.JVExporter = {
     collect: collect,
+    fromParts: fromParts,
     obj: obj,
+    objWelded: objWelded,
     stl: stl,
     glb: glb,
     fbx: fbx,

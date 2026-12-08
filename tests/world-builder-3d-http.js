@@ -51,12 +51,24 @@ const server=http.createServer((req,res)=>{
     const count=await page.evaluate(()=>window.WLD_count&&window.WLD_count());
     check('example builds a level',count>0,'pieces '+count);
     const obj=await page.evaluate(()=>window.WLD_buildOBJ&&window.WLD_buildOBJ());
-    check('builds a real OBJ mesh',/^o level/m.test(obj)&&/^v /m.test(obj)&&/^f [\d ]+$/m.test(obj),'len '+(obj||'').length);
+    check('builds a real OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl /m.test(obj)&&/^v /m.test(obj)&&/^f \d+ \d+ \d+$/m.test(obj),'len '+(obj||'').length);
     const vCount=(obj.match(/^v /gm)||[]).length, fCount=(obj.match(/^f /gm)||[]).length;
     check('OBJ has vertices and faces',vCount>0&&fCount>0,vCount+'v '+fCount+'f for '+count+' pieces');
+    const mtl=await page.evaluate(()=>window.WLD_buildMTL&&window.WLD_buildMTL());
+    check('OBJ has an MTL with piece colours',/^newmtl /m.test(mtl)&&/^Kd /m.test(mtl),'materials '+((mtl.match(/^newmtl /gm)||[]).length));
+    const stl=await page.evaluate(()=>window.WLD_buildSTL&&window.WLD_buildSTL());
+    const fbx=await page.evaluate(()=>window.WLD_buildFBX&&window.WLD_buildFBX());
+    check('STL and FBX are produced for engines',/^solid /m.test(stl)&&/FBXHeaderExtension/.test(fbx),'stl '+(stl||'').length+' fbx '+(fbx||'').length);
+    const heights=await page.evaluate(()=>window.WLD_pieceHeights&&window.WLD_pieceHeights());
+    check('every piece fills its grid cell so stacking is flush',Array.isArray(heights)&&heights.every(h=>h===1),JSON.stringify(heights));
+    const ys=(obj.match(/^v \S+ (\S+) /gm)||[]).map(l=>parseFloat(l.split(/\s+/)[2]));
+    const minY=Math.min(...ys), maxY=Math.max(...ys);
+    check('example sits on the floor with no vertical gap',Math.abs(minY)<1e-6&&Math.abs(maxY-2)<1e-6,'minY '+minY+' maxY '+maxY);
     const json=await page.evaluate(()=>window.WLD_buildLevelJson&&window.WLD_buildLevelJson());
     let parsed=null; try{parsed=JSON.parse(json);}catch(e){}
-    check('builds a valid level.json',parsed&&Array.isArray(parsed.pieces)&&parsed.pieces.length===count,json?('pieces '+(parsed&&parsed.pieces&&parsed.pieces.length)):'no json');
+    check('level.json lists every piece and the units',parsed&&Array.isArray(parsed.pieces)&&parsed.pieces.length===count&&parsed.units==='metres'&&parsed.cell===1,json?('pieces '+(parsed&&parsed.pieces&&parsed.pieces.length)+' units '+(parsed&&parsed.units)):'no json');
+    const sum=await page.evaluate(()=>window.WLD_exportSummary&&window.WLD_exportSummary());
+    check('export declares units and triangles',!!sum&&sum.units==='m'&&sum.triangles>0,JSON.stringify(sum&&{units:sum.units,tris:sum.triangles,axis:sum.axis}));
     const names=await page.evaluate(()=>window.WLD_methodNames&&window.WLD_methodNames());
     check('lists the used pieces',Array.isArray(names)&&names.length>0,JSON.stringify(names));
 

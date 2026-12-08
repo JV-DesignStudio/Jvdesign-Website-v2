@@ -51,9 +51,19 @@ const server=http.createServer((req,res)=>{
     const count=await page.evaluate(()=>window.VOX_count&&window.VOX_count());
     check('example builds a voxel model',count>0,'cubes '+count);
     const obj=await page.evaluate(()=>window.VOX_buildOBJ&&window.VOX_buildOBJ());
-    check('builds a real OBJ mesh',/^o voxel_model/m.test(obj)&&/^v /m.test(obj)&&/^f \d+ \d+ \d+ \d+$/m.test(obj),'len '+(obj||'').length);
+    check('builds a real OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl /m.test(obj)&&/^v /m.test(obj)&&/^f \d+ \d+ \d+$/m.test(obj),'len '+(obj||'').length);
     const vCount=(obj.match(/^v /gm)||[]).length, fCount=(obj.match(/^f /gm)||[]).length;
-    check('OBJ has 8 vertices and 6 faces per cube',vCount===count*8&&fCount===count*6,vCount+'v '+fCount+'f for '+count+' cubes');
+    check('OBJ welds vertices and drops interior faces',vCount<count*8&&fCount<count*12,
+      vCount+'v '+fCount+'f for '+count+' cubes (naive '+count*8+'v '+(count*12)+'f)');
+    const faces=[...obj.matchAll(/^f (\d+) (\d+) (\d+)$/gm)];
+    check('every OBJ face index is in range',faces.length>0&&faces.every(m=>[+m[1],+m[2],+m[3]].every(i=>i>=1&&i<=vCount)),'v='+vCount);
+    const mtl=await page.evaluate(()=>window.VOX_buildMTL&&window.VOX_buildMTL());
+    check('OBJ has an MTL that keeps the block colours',/^newmtl /m.test(mtl)&&/^Kd /m.test(mtl),'materials '+((mtl.match(/^newmtl /gm)||[]).length));
+    const stl=await page.evaluate(()=>window.VOX_buildSTL&&window.VOX_buildSTL());
+    const fbx=await page.evaluate(()=>window.VOX_buildFBX&&window.VOX_buildFBX());
+    check('STL and FBX are produced for engines',/^solid /m.test(stl)&&/FBXHeaderExtension/.test(fbx),'stl '+(stl||'').length+' fbx '+(fbx||'').length);
+    const sum=await page.evaluate(()=>window.VOX_exportSummary&&window.VOX_exportSummary());
+    check('export declares units and triangles',!!sum&&sum.units==='m'&&sum.triangles>0,JSON.stringify(sum&&{units:sum.units,tris:sum.triangles,axis:sum.axis}));
     const mc=await page.evaluate(()=>window.VOX_buildMcFunction&&window.VOX_buildMcFunction());
     check('builds a Minecraft mcfunction',/setblock ~\d+ ~\d+ ~\d+ minecraft:\w+/.test(mc),'len '+(mc||'').length);
     const names=await page.evaluate(()=>window.VOX_methodNames&&window.VOX_methodNames());

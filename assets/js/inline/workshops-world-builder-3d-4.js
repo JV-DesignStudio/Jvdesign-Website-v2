@@ -4,15 +4,19 @@
 var GRID = 12, MAXH = 12;
 var CX = 280, CY = 300;
 
+/* Every piece is exactly one grid cell tall (h: 1) so clicking to stack puts
+   the next piece flush on top of the one below. Only the footprint (w/d) and
+   colour change between pieces, which stops walls and ramps floating above a
+   thin floor slab. */
 var PIECES = [
-  { id: 'floor',    n: 'Floor',    c: [0.56, 0.59, 0.63], w: 1,   h: 0.2, d: 1,   shape: 'box' },
-  { id: 'wall',     n: 'Wall',     c: [0.74, 0.72, 0.66], w: 1,   h: 1,   d: 0.3, shape: 'box' },
-  { id: 'platform', n: 'Platform', c: [0.50, 0.56, 0.62], w: 2,   h: 0.3, d: 2,   shape: 'box' },
-  { id: 'pillar',   n: 'Pillar',   c: [0.64, 0.60, 0.52], w: 0.5, h: 2,   d: 0.5, shape: 'box' },
-  { id: 'crate',    n: 'Crate',    c: [0.76, 0.55, 0.30], w: 0.9, h: 0.9, d: 0.9, shape: 'box' },
-  { id: 'ramp',     n: 'Ramp',     c: [0.45, 0.68, 0.52], w: 1,   h: 1,   d: 1,   shape: 'wedge' },
-  { id: 'spawn',    n: 'Spawn',    c: [0.30, 0.78, 0.45], w: 0.7, h: 0.7, d: 0.7, shape: 'box' },
-  { id: 'goal',     n: 'Goal',     c: [0.92, 0.80, 0.28], w: 0.7, h: 0.7, d: 0.7, shape: 'box' }
+  { id: 'floor',    n: 'Floor',    c: [0.56, 0.59, 0.63], w: 1,   h: 1, d: 1,   shape: 'box' },
+  { id: 'wall',     n: 'Wall',     c: [0.74, 0.72, 0.66], w: 1,   h: 1, d: 0.3, shape: 'box' },
+  { id: 'platform', n: 'Platform', c: [0.50, 0.56, 0.62], w: 1,   h: 1, d: 1,   shape: 'box' },
+  { id: 'pillar',   n: 'Pillar',   c: [0.64, 0.60, 0.52], w: 0.5, h: 1, d: 0.5, shape: 'box' },
+  { id: 'crate',    n: 'Crate',    c: [0.76, 0.55, 0.30], w: 0.9, h: 1, d: 0.9, shape: 'box' },
+  { id: 'ramp',     n: 'Ramp',     c: [0.45, 0.68, 0.52], w: 1,   h: 1, d: 1,   shape: 'wedge' },
+  { id: 'spawn',    n: 'Spawn',    c: [0.30, 0.78, 0.45], w: 0.7, h: 1, d: 0.7, shape: 'box' },
+  { id: 'goal',     n: 'Goal',     c: [0.92, 0.80, 0.28], w: 0.7, h: 1, d: 0.7, shape: 'box' }
 ];
 
 var S = {
@@ -210,27 +214,69 @@ function setupVoxelCanvas() {
 }
 
 /* ---------- exports ---------- */
-function buildOBJ() {
-  var lines = ['# World Builder level', '# ' + voxCount() + ' pieces', 'o level'];
-  var off = GRID / 2, n = 0;
+function levelParts() {
+  var off = GRID / 2, parts = [];
   Object.keys(S.voxels).forEach(function (k) {
-    var cell = k.split(',').map(Number);
-    var pc = pieceAt(k);
+    var cell = k.split(',').map(Number), pc = pieceAt(k);
     var verts = pieceVerts(pc), pfaces = pieceFaces(pc);
-    verts.forEach(function (v) { lines.push('v ' + (cell[0] - off + 0.5 + v[0]) + ' ' + (cell[1] + v[1]) + ' ' + (cell[2] - off + 0.5 + v[2])); });
-    var b = n * verts.length;
-    pfaces.forEach(function (f) { lines.push('f ' + f.idx.map(function (i) { return b + i + 1; }).join(' ')); });
-    n++;
+    var world = verts.map(function (v) { return [cell[0] - off + 0.5 + v[0], cell[1] + v[1], cell[2] - off + 0.5 + v[2]]; });
+    var poss = [];
+    pfaces.forEach(function (f) {
+      for (var i = 1; i + 1 < f.idx.length; i++) {
+        var a = world[f.idx[0]], b = world[f.idx[i]], c = world[f.idx[i + 1]];
+        poss.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      }
+    });
+    if (!poss.length) return;
+    parts.push({ name: pc.id + '_' + cell[0] + '_' + cell[1] + '_' + cell[2], positions: poss,
+      colour: { r: pc.c[0], g: pc.c[1], b: pc.c[2], opacity: 1, metalness: 0.1, roughness: 0.8 } });
   });
-  return lines.join('\n') + '\n';
+  return parts;
 }
+
+var _expCache = null;
+function resetExportCache() { _expCache = null; }
+function exportModel() {
+  if (_expCache !== null) return _expCache;
+  if (typeof JVExporter === 'undefined' || !JVExporter.fromParts || !voxCount()) { _expCache = false; return false; }
+  var sel = document.getElementById('wbProfile');
+  var piv = document.getElementById('wbPivot');
+  try {
+    _expCache = JVExporter.fromParts(levelParts(), {
+      units: 'm', name: S.project || 'level',
+      profile: (sel && sel.value) || 'generic', pivotToBase: !!(piv && piv.checked)
+    });
+  } catch (e) { _expCache = false; }
+  return _expCache;
+}
+function buildOBJ() {
+  var m = exportModel();
+  if (!m) return '# World Builder level\n# place at least one piece, then export\no level\n';
+  return JVExporter.objWelded(m, '3D World Builder').obj;
+}
+function buildMTL() { var m = exportModel(); return m ? JVExporter.objWelded(m, '3D World Builder').mtl : ''; }
+function buildSTL() { var m = exportModel(); return m ? JVExporter.stl(m, '3D World Builder').text : ''; }
+function buildFBX() { var m = exportModel(); return m ? JVExporter.fbx(m, '3D World Builder').text : ''; }
 function buildLevelJson() {
   var off = GRID / 2;
   var list = Object.keys(S.voxels).map(function (k) {
     var cell = k.split(',').map(Number);
-    return { piece: pieceAt(k).id, x: cell[0] - off, y: cell[1], z: cell[2] - off };
+    var pc = pieceAt(k);
+    return {
+      piece: pc.id,
+      cell: [cell[0], cell[1], cell[2]],
+      position: [ +(cell[0] - off + 0.5).toFixed(3), cell[1], +(cell[2] - off + 0.5).toFixed(3) ],
+      size: [pc.w, pc.h, pc.d]
+    };
   });
-  return JSON.stringify({ name: S.project, engine: 'any', pieces: list }, null, 2) + '\n';
+  return JSON.stringify({
+    name: S.project,
+    units: 'metres',
+    grid: GRID,
+    cell: 1,
+    origin: 'position is each piece base-centre in metres, matching level.obj; cell is the 0-based grid slot.',
+    pieces: list
+  }, null, 2) + '\n';
 }
 function usedPiece(i) { return Object.keys(S.voxels).some(function (k) { return S.voxels[k] === i; }); }
 function scriptFiles() {
@@ -430,17 +476,30 @@ function projectFiles() {
   var folder = slug(S.project, 'my_level');
   return [
     { name: folder + '/level.obj', text: buildOBJ() },
+    { name: folder + '/level.mtl', text: buildMTL() },
+    { name: folder + '/level.stl', text: buildSTL() },
+    { name: folder + '/level.fbx', text: buildFBX() },
     { name: folder + '/level.json', text: buildLevelJson() },
     { name: folder + '/README.txt', text: readmeText(folder) }
   ];
 }
 function readmeText(folder) {
   var by = (S.author || '').trim();
+  var m = exportModel();
+  var s = m ? JVExporter.summary(m) : { parts: 0, triangles: 0, units: 'm', size: [0, 0, 0], profile: 'generic', engine: 'Any engine', axis: 'y' };
   return S.project + ' - a 3D level blockout made in the JVDesignStudio 3D World Builder.\n' +
     (by ? 'Made by: ' + by + '\n' : '') + '\n' +
     'WHAT IS INSIDE:\n' +
-    '  level.obj   a standard 3D mesh (vertices and faces). Import it into Godot, Unity or Blender.\n' +
-    '  level.json  every piece with its grid position, so you can rebuild the level with your own objects.\n\n' +
+    '  level.obj   a standard 3D mesh. Import it into Godot, Unity or Blender.\n' +
+    '  level.mtl   the piece colours for the .obj (keep it next to level.obj).\n' +
+    '  level.stl   a shape-only mesh for 3D printing or CAD.\n' +
+    '  level.fbx   for Unreal, Blender and Maya.\n' +
+    '  level.json  every piece with its grid slot and base-centre, so you can rebuild the level with your own objects.\n\n' +
+    'THIS LEVEL:\n' +
+    '  Pieces: ' + s.parts + '\n' +
+    '  Triangles: ' + s.triangles + '\n' +
+    '  Size: ' + s.size[0].toFixed(2) + ' x ' + s.size[1].toFixed(2) + ' x ' + s.size[2].toFixed(2) + ' ' + s.units + '\n' +
+    '  Engine: ' + s.engine + ' (' + (s.axis === 'z' ? 'Z-up' : 'Y-up') + ')\n\n' +
     'HOW TO USE IT:\n' +
     '1. In Godot, Unity or Blender, import level.obj as a mesh.\n' +
     '2. Use level.json to place your real objects (floors, walls, ramps) at the same spots.\n' +
@@ -451,16 +510,16 @@ function renderExport() {
   var folder = slug(S.project, 'my_level');
   var tree = document.getElementById('gmExportTree');
   if (tree) {
-    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── level.obj', '    ├── level.json', '    └── README.txt'];
+    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── level.obj', '    ├── level.mtl', '    ├── level.stl', '    ├── level.fbx', '    ├── level.json', '    └── README.txt'];
     tree.textContent = lines.join('\n');
   }
   var ul = document.getElementById('gmExportCheck');
   if (ul) {
     var checks = [
-      ['level.obj will be included', true],
+      ['level.obj + level.mtl will be included', true],
+      ['level.stl and level.fbx will be included', true],
       ['level.json will be included', true],
-      ['The level has pieces', voxCount() > 0],
-      [voxCount() + ' piece(s) will be exported', voxCount() > 0]
+      ['The level has pieces', voxCount() > 0]
     ];
     ul.innerHTML = '';
     checks.forEach(function (ch) { var li = document.createElement('li'); li.className = ch[1] ? 'done' : ''; li.textContent = ch[0]; ul.appendChild(li); });
@@ -520,6 +579,7 @@ function fallback(text, done) {
 
 /* ---------- render all ---------- */
 function renderAll() {
+  resetExportCache();
   var pn = document.getElementById('gmProjectName'); if (pn && pn.value !== S.project) pn.value = S.project;
   var au = document.getElementById('gmAuthor'); if (au && au.value !== S.author) au.value = S.author;
   var b = document.getElementById('vxBuild'); if (b) b.classList.toggle('is-active', !S.erase);
@@ -547,7 +607,7 @@ var TOUR = [
   { t: 'Welcome to the 3D World Builder', b: 'Every level starts as a blockout. In a few steps you will place plain shapes on a grid, spin the view to check the space, then download a real OBJ mesh and a level.json.' },
   { t: '1. Block out', b: 'Pick a piece, then click the canvas to place it. Drag to spin the view, scroll to zoom, and use Erase to remove a piece.' },
   { t: '2. Pieces', b: 'Floors and platforms are walkable, ramps join heights, and spawn and goal mark the start and end of your level.' },
-  { t: '3. Your files', b: 'Give your level a name and check the ready list. The Studio writes level.obj and level.json for you.' },
+  { t: '3. Your files', b: 'Give your level a name. The Studio writes level.obj with its colours, plus STL, FBX and a level.json you can open in your engine.' },
   { t: '4. Fix the log', b: 'Real levels have small problems. Practise reading the log and choosing the fix, the same skill you use in your engine.' },
   { t: '5. Download', b: 'Download the zip, then import level.obj into Godot, Unity or Blender and use level.json to place your real objects.' }
 ];
@@ -563,10 +623,29 @@ function renderTour() {
 function openTour() { tourIndex = 0; renderTour(); document.getElementById('tourOverlay').hidden = false; }
 function closeTour() { document.getElementById('tourOverlay').hidden = true; }
 
+/* ---------- export options ---------- */
+function ensureExportControls() {
+  var panel = document.getElementById('panel-export');
+  var dl = document.getElementById('gmDownload');
+  if (!panel || !dl || document.getElementById('wbProfileRow')) return;
+  var profs = (typeof JVExporter !== 'undefined' && JVExporter.profiles) ? JVExporter.profiles : [{ id: 'generic', label: 'As built (any engine)' }];
+  var opts = profs.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('');
+  var wrap = document.createElement('div');
+  wrap.id = 'wbProfileRow';
+  wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:.9rem';
+  wrap.innerHTML = '<label style="display:flex;gap:6px;align-items:center">Engine <select id="wbProfile" aria-label="Which engine is this for?">' + opts + '</select></label>' +
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wbPivot"> Sit flat on the floor</label>';
+  dl.parentNode.insertBefore(wrap, dl);
+  function changed() { resetExportCache(); renderFiles(); renderExport(); }
+  var p = wrap.querySelector('#wbProfile'); if (p) p.addEventListener('change', changed);
+  var v = wrap.querySelector('#wbPivot'); if (v) v.addEventListener('change', changed);
+}
+
 /* ---------- init ---------- */
 function init() {
   restore();
   initTabs();
+  ensureExportControls();
   ['gmProjectName', 'gmAuthor'].forEach(function (id) {
     var el = document.getElementById(id); if (!el) return;
     el.addEventListener('input', function () {
@@ -598,8 +677,14 @@ function init() {
 
 /* expose for tests */
 window.WLD_buildOBJ = buildOBJ;
+window.WLD_buildMTL = buildMTL;
+window.WLD_buildSTL = buildSTL;
+window.WLD_buildFBX = buildFBX;
 window.WLD_buildLevelJson = buildLevelJson;
 window.WLD_count = function () { return voxCount(); };
+window.WLD_partCount = function () { return levelParts().length; };
+window.WLD_pieceHeights = function () { return PIECES.map(function (p) { return p.h; }); };
+window.WLD_exportSummary = function () { var m = exportModel(); return m ? JVExporter.summary(m) : null; };
 window.WLD_methodNames = function () { return scriptFiles().map(function (f) { return f.file; }); };
 
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }

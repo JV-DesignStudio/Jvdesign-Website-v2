@@ -178,18 +178,59 @@ function setupVoxelCanvas() {
 }
 
 /* ---------- exports ---------- */
-function buildOBJ() {
-  var lines = ['# Voxel Studio model', '# ' + voxCount() + ' cubes', 'o voxel_model'];
-  var off = GRID / 2, n = 0;
+/* The six cube faces: the neighbour offset that would cover each one and the
+   four corner indices into CORNERS. Faces hidden by a neighbouring cube are
+   skipped, so two stacked cubes share one wall instead of writing two. */
+var OBJ_FACES = [
+  { d: [0, 1, 0],  idx: [4, 5, 6, 7] },
+  { d: [0, -1, 0], idx: [0, 3, 2, 1] },
+  { d: [0, 0, -1], idx: [0, 1, 5, 4] },
+  { d: [0, 0, 1],  idx: [3, 7, 6, 2] },
+  { d: [-1, 0, 0], idx: [0, 4, 7, 3] },
+  { d: [1, 0, 0],  idx: [1, 2, 6, 5] }
+];
+function voxelParts() {
+  var off = GRID / 2, parts = [];
   Object.keys(S.voxels).forEach(function (k) {
-    var p = k.split(',').map(Number); var x = p[0] - off, y = p[1], z = p[2] - off;
-    for (var i = 0; i < 8; i++) { var c = CORNERS[i]; lines.push('v ' + (x + c[0]) + ' ' + (y + c[1]) + ' ' + (z + c[2])); }
-    var b = n * 8;
-    FACES.forEach(function (f) { lines.push('f ' + (b + f.idx[0] + 1) + ' ' + (b + f.idx[1] + 1) + ' ' + (b + f.idx[2] + 1) + ' ' + (b + f.idx[3] + 1)); });
-    n++;
+    var p = k.split(',').map(Number), x = p[0], y = p[1], z = p[2];
+    var blk = BLOCKS[S.voxels[k]] || BLOCKS[0];
+    var poss = [];
+    OBJ_FACES.forEach(function (f) {
+      if (Object.prototype.hasOwnProperty.call(S.voxels, voxKey(x + f.d[0], y + f.d[1], z + f.d[2]))) return;
+      var q = f.idx.map(function (i) { var c = CORNERS[i]; return [x - off + c[0], y + c[1], z - off + c[2]]; });
+      poss.push(q[0][0], q[0][1], q[0][2], q[1][0], q[1][1], q[1][2], q[2][0], q[2][1], q[2][2]);
+      poss.push(q[0][0], q[0][1], q[0][2], q[2][0], q[2][1], q[2][2], q[3][0], q[3][1], q[3][2]);
+    });
+    if (!poss.length) return;
+    parts.push({ name: 'voxel_' + x + '_' + y + '_' + z, positions: poss,
+      colour: { r: blk.c[0], g: blk.c[1], b: blk.c[2], opacity: 1, metalness: 0.1, roughness: 0.75 } });
   });
-  return lines.join('\n') + '\n';
+  return parts;
 }
+
+var _expCache = null;
+function resetExportCache() { _expCache = null; }
+function exportModel() {
+  if (_expCache !== null) return _expCache;
+  if (typeof JVExporter === 'undefined' || !JVExporter.fromParts || !voxCount()) { _expCache = false; return false; }
+  var sel = document.getElementById('vxProfile');
+  var piv = document.getElementById('vxPivot');
+  try {
+    _expCache = JVExporter.fromParts(voxelParts(), {
+      units: 'm', name: S.project || 'voxel_model',
+      profile: (sel && sel.value) || 'generic', pivotToBase: !!(piv && piv.checked)
+    });
+  } catch (e) { _expCache = false; }
+  return _expCache;
+}
+function buildOBJ() {
+  var m = exportModel();
+  if (!m) return '# Voxel Studio model\n# stack at least one cube, then export\no voxel_model\n';
+  return JVExporter.objWelded(m, 'Voxel Studio').obj;
+}
+function buildMTL() { var m = exportModel(); return m ? JVExporter.objWelded(m, 'Voxel Studio').mtl : ''; }
+function buildSTL() { var m = exportModel(); return m ? JVExporter.stl(m, 'Voxel Studio').text : ''; }
+function buildFBX() { var m = exportModel(); return m ? JVExporter.fbx(m, 'Voxel Studio').text : ''; }
 function buildMcFunction() {
   var lines = ['# Voxel Studio model - run with /function <name>', '# Placed relative to where you stand'];
   var keys = Object.keys(S.voxels);
@@ -397,17 +438,30 @@ function projectFiles() {
   var folder = slug(S.project, 'my_voxel_model');
   return [
     { name: folder + '/model.obj', text: buildOBJ() },
+    { name: folder + '/model.mtl', text: buildMTL() },
+    { name: folder + '/model.stl', text: buildSTL() },
+    { name: folder + '/model.fbx', text: buildFBX() },
     { name: folder + '/model.mcfunction', text: buildMcFunction() },
     { name: folder + '/README.txt', text: readmeText(folder) }
   ];
 }
 function readmeText(folder) {
   var by = (S.author || '').trim();
+  var m = exportModel();
+  var s = m ? JVExporter.summary(m) : { parts: 0, triangles: 0, units: 'm', size: [0, 0, 0], profile: 'generic', engine: 'Any engine', axis: 'y' };
   return S.project + ' - a voxel model made in the JVDesignStudio Voxel Studio.\n' +
     (by ? 'Made by: ' + by + '\n' : '') + '\n' +
     'WHAT IS INSIDE:\n' +
-    '  model.obj         a standard 3D mesh (vertices and faces). Open it in Blender, TinkerCAD or a slicer.\n' +
+    '  model.obj         a standard 3D mesh. Interior faces are removed and the block colours are kept in model.mtl.\n' +
+    '  model.mtl         the colours for the .obj (keep it next to model.obj).\n' +
+    '  model.stl         a shape-only mesh for 3D printing or CAD.\n' +
+    '  model.fbx         for Unreal, Blender and Maya.\n' +
     '  model.mcfunction  a Minecraft function made of setblock commands.\n\n' +
+    'THIS MODEL:\n' +
+    '  Parts: ' + s.parts + '\n' +
+    '  Triangles: ' + s.triangles + '\n' +
+    '  Size: ' + s.size[0].toFixed(2) + ' x ' + s.size[1].toFixed(2) + ' x ' + s.size[2].toFixed(2) + ' ' + s.units + '\n' +
+    '  Engine: ' + s.engine + ' (' + (s.axis === 'z' ? 'Z-up' : 'Y-up') + ')\n\n' +
     'HOW TO USE THE MINECRAFT FILE:\n' +
     '1. In Minecraft Java, open your world folder > datapacks > (your pack) > data > (namespace) > functions.\n' +
     '2. Copy model.mcfunction there.\n' +
@@ -419,16 +473,16 @@ function renderExport() {
   var folder = slug(S.project, 'my_voxel_model');
   var tree = document.getElementById('gmExportTree');
   if (tree) {
-    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── model.obj', '    ├── model.mcfunction', '    └── README.txt'];
+    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── model.obj', '    ├── model.mtl', '    ├── model.stl', '    ├── model.fbx', '    ├── model.mcfunction', '    └── README.txt'];
     tree.textContent = lines.join('\n');
   }
   var ul = document.getElementById('gmExportCheck');
   if (ul) {
     var checks = [
-      ['model.obj will be included', true],
+      ['model.obj + model.mtl will be included', true],
+      ['model.stl and model.fbx will be included', true],
       ['model.mcfunction will be included', true],
-      ['The model has cubes', voxCount() > 0],
-      [voxCount() + ' cube(s) will be exported', voxCount() > 0]
+      ['The model has cubes', voxCount() > 0]
     ];
     ul.innerHTML = '';
     checks.forEach(function (ch) { var li = document.createElement('li'); li.className = ch[1] ? 'done' : ''; li.textContent = ch[0]; ul.appendChild(li); });
@@ -488,6 +542,7 @@ function fallback(text, done) {
 
 /* ---------- render all ---------- */
 function renderAll() {
+  resetExportCache();
   var pn = document.getElementById('gmProjectName'); if (pn && pn.value !== S.project) pn.value = S.project;
   var au = document.getElementById('gmAuthor'); if (au && au.value !== S.author) au.value = S.author;
   var b = document.getElementById('vxBuild'); if (b) b.classList.toggle('is-active', !S.erase);
@@ -515,7 +570,7 @@ var TOUR = [
   { t: 'Welcome to Voxel Studio', b: 'A voxel is a 3D pixel. In a few steps you will stack cubes into a model, spin it to see every side, then download a real OBJ mesh and a Minecraft file.' },
   { t: '1. Build', b: 'Click the canvas to stack a cube on top. Drag to spin the model, scroll to zoom, and use Erase to remove a cube.' },
   { t: '2. Colours', b: 'Pick a colour before you build. Each colour is a real Minecraft block, like grass_block or gold_block.' },
-  { t: '3. Your files', b: 'Give your model a name and check the ready list. The Studio writes model.obj and model.mcfunction for you.' },
+  { t: '3. Your files', b: 'Give your model a name. The Studio writes model.obj with its colours, plus STL, FBX and a Minecraft file, ready for a game or a printer.' },
   { t: '4. Fix the log', b: 'Real builds have small problems. Practise reading the log and choosing the fix, the same skill you use in Minecraft.' },
   { t: '5. Download', b: 'Download the zip, then open model.obj in Blender, or drop model.mcfunction into a Minecraft world and run /function.' }
 ];
@@ -531,10 +586,29 @@ function renderTour() {
 function openTour() { tourIndex = 0; renderTour(); document.getElementById('tourOverlay').hidden = false; }
 function closeTour() { document.getElementById('tourOverlay').hidden = true; }
 
+/* ---------- export options ---------- */
+function ensureExportControls() {
+  var panel = document.getElementById('panel-export');
+  var dl = document.getElementById('gmDownload');
+  if (!panel || !dl || document.getElementById('vxProfileRow')) return;
+  var profs = (typeof JVExporter !== 'undefined' && JVExporter.profiles) ? JVExporter.profiles : [{ id: 'generic', label: 'As built (any engine)' }];
+  var opts = profs.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('');
+  var wrap = document.createElement('div');
+  wrap.id = 'vxProfileRow';
+  wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:.9rem';
+  wrap.innerHTML = '<label style="display:flex;gap:6px;align-items:center">Engine <select id="vxProfile" aria-label="Which engine is this for?">' + opts + '</select></label>' +
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vxPivot"> Sit flat on the floor</label>';
+  dl.parentNode.insertBefore(wrap, dl);
+  function changed() { resetExportCache(); renderFiles(); renderExport(); }
+  var p = wrap.querySelector('#vxProfile'); if (p) p.addEventListener('change', changed);
+  var v = wrap.querySelector('#vxPivot'); if (v) v.addEventListener('change', changed);
+}
+
 /* ---------- init ---------- */
 function init() {
   restore();
   initTabs();
+  ensureExportControls();
   ['gmProjectName', 'gmAuthor'].forEach(function (id) {
     var el = document.getElementById(id); if (!el) return;
     el.addEventListener('input', function () {
@@ -566,8 +640,13 @@ function init() {
 
 /* expose for tests */
 window.VOX_buildOBJ = buildOBJ;
+window.VOX_buildMTL = buildMTL;
+window.VOX_buildSTL = buildSTL;
+window.VOX_buildFBX = buildFBX;
 window.VOX_buildMcFunction = buildMcFunction;
 window.VOX_count = function () { return voxCount(); };
+window.VOX_partCount = function () { return voxelParts().length; };
+window.VOX_exportSummary = function () { var m = exportModel(); return m ? JVExporter.summary(m) : null; };
 window.VOX_methodNames = function () { return scriptFiles().map(function (f) { return f.file; }); };
 
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
