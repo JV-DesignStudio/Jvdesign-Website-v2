@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // A2455: Release gate system checks.
-// Verifies the status ledger exists, the CLI works, and the admin tool is present.
+// Verifies the status ledger exists and the CLI works.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -54,13 +54,7 @@ try {
 }
 check('scripts/release-gate.cjs:report-output', cliOutput.includes('Total items:'), 'output: ' + cliOutput.slice(0, 80));
 
-// 5. Admin tool exists
-check('tools/release-gate.html:exists', fs.existsSync(path.join(ROOT, 'tools/release-gate.html')));
-const toolSrc = fs.readFileSync(path.join(ROOT, 'tools/release-gate.html'), 'utf8');
-check('tools/release-gate.html:noindex', /noindex/.test(toolSrc), 'admin tool must be noindex');
-check('tools/release-gate.html:loads-ledger', /release-status\.json/.test(toolSrc), 'must reference ledger');
-
-// 6. Status ladder fields on items
+// 5. Status ladder fields on items
 const sample = ledger.items[0];
 check('ledger-items:have-id', typeof sample.id === 'string', 'id: ' + typeof sample.id);
 check('ledger-items:have-type', typeof sample.type === 'string', 'type: ' + typeof sample.type);

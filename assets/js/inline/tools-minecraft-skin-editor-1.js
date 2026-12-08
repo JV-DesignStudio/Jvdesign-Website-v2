@@ -11,6 +11,10 @@
   try { SKIN_HD = localStorage.getItem('jvds_minecraft_skin_hd') === '1'; } catch (e) {}
   var SIZE = SKIN_HD ? 128 : 64;
   var SCALE = 8; // internal pixels per skin pixel
+  // Lite mode: skip the 3D player for slow or low-power school devices, and
+  // paint on the flat skin only. Persisted so a returning learner keeps it.
+  var LITE = false;
+  try { LITE = localStorage.getItem('jvds_mc_lite') === '1'; } catch (e) {}
 
   // ---- DOM ----------------------------------------------------------------
   var skinCanvas = document.getElementById('msSkin');
@@ -284,6 +288,49 @@
       b = hue2rgb(p, q, h - 1 / 3);
     }
     return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+
+  // Friendly colour names so a pre-reader or a screen reader hears "sky blue"
+  // instead of "#3FA9D8". Exact matches first, then a hue/lum fallback so every
+  // shade and tone still gets a usable name.
+  var NAMED_COLOURS = {
+    '#d1477a': 'ember pink', '#e8608a': 'bubblegum pink', '#f2637a': 'coral pink',
+    '#2f8a55': 'leaf green', '#5ec47e': 'mint green', '#3db850': 'grass green',
+    '#7c3aed': 'stardust purple', '#6d28d9': 'deep purple', '#8b5cf6': 'violet',
+    '#ffd23c': 'gold', '#ffc733': 'sunny yellow', '#fdd835': 'lemon yellow',
+    '#e53935': 'red', '#fb8c00': 'orange', '#43a047': 'green', '#1e88e5': 'blue',
+    '#8e24aa': 'purple', '#d81b60': 'pink', '#00acc1': 'teal', '#6d4c41': 'brown',
+    '#000000': 'black', '#ffffff': 'white', '#9e9e9e': 'grey',
+    '#fddbb4': 'light skin tone', '#e8b88a': 'medium-light skin tone',
+    '#c9905f': 'medium skin tone', '#9b6343': 'medium-dark skin tone',
+    '#6b3e26': 'dark skin tone', '#3a2a1a': 'deep skin tone',
+    '#5decf5': 'sky blue', '#e8c34a': 'golden', '#b03a5b': 'raspberry',
+    '#3b5ea8': 'royal blue', '#7cb342': 'lime green', '#e07a6b': 'salmon'
+  };
+  function colourName(hex) {
+    var key = String(hex || '').toLowerCase();
+    if (NAMED_COLOURS[key]) return NAMED_COLOURS[key];
+    var rgb = hexToRgb(key), hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    if (s < 12) {
+      if (l < 12) return 'black';
+      if (l > 90) return 'white';
+      if (l < 35) return 'dark grey';
+      if (l > 70) return 'light grey';
+      return 'grey';
+    }
+    var base;
+    if (h < 15 || h >= 345) base = 'red';
+    else if (h < 40) base = 'orange';
+    else if (h < 65) base = 'yellow';
+    else if (h < 160) base = 'green';
+    else if (h < 200) base = 'teal';
+    else if (h < 250) base = 'blue';
+    else if (h < 290) base = 'purple';
+    else base = 'pink';
+    if (l > 78) return 'light ' + base;
+    if (l < 28) return 'dark ' + base;
+    return base;
   }
 
   function updateSliderGradients(h, s, l) {
@@ -791,7 +838,45 @@
     fillRect([20, 20, 8, 1], accent); fillRect([20, 30, 8, 1], accent);
   }
 
+  // Character-coloured starters so Ember, Pip and Stardust show up as part of
+  // the make, not just as pet mascots on the page.
+  function templateEmber() {
+    var rose = hexToRgb('#d1477a'), deep = hexToRgb('#b23a67'), gold = hexToRgb('#ffd23c');
+    var skin = hexToRgb('#e8b88a'), dark = [40, 16, 28];
+    clearData();
+    fillGroup(HEAD, skin); fillGroup(BODY, rose); fillGroup(RARM, rose); fillGroup(LARM, rose);
+    fillGroup(RLEG, deep); fillGroup(LLEG, deep);
+    fillGroup(HAT, deep); fillRect(HEAD.top, deep);
+    facePixel(10, 12, dark); facePixel(13, 12, dark);
+    // little flame badge on the chest
+    fillRect([22, 21, 4, 6], gold); fillRect([23, 19, 2, 2], gold);
+  }
+  function templatePip() {
+    var green = hexToRgb('#2f8a55'), light = hexToRgb('#5ec47e'), dark = [18, 44, 28];
+    clearData();
+    fillGroup(HEAD, green); fillGroup(BODY, green); fillGroup(RARM, green); fillGroup(LARM, green);
+    fillGroup(RLEG, light); fillGroup(LLEG, light);
+    fillRect(BODY.front, light);
+    facePixel(10, 12, dark); facePixel(13, 12, dark);
+    facePixel(11, 14, dark); facePixel(12, 14, dark);
+    fillRect([40, 0, 2, 2], light); fillRect([46, 0, 2, 2], light);
+  }
+  function templateStardust() {
+    var purple = hexToRgb('#7c3aed'), deep = hexToRgb('#6d28d9'), gold = hexToRgb('#ffd23c');
+    var skin = hexToRgb('#e8b88a'), dark = [26, 12, 52];
+    clearData();
+    fillGroup(HEAD, skin); fillGroup(BODY, purple); fillGroup(RARM, purple); fillGroup(LARM, purple);
+    fillGroup(RLEG, deep); fillGroup(LLEG, deep);
+    facePixel(23, 21, gold); facePixel(22, 22, gold); facePixel(23, 22, gold); facePixel(24, 22, gold);
+    facePixel(23, 23, gold);
+    facePixel(10, 12, dark); facePixel(13, 12, dark);
+    fillRect([44, 20, 2, 2], gold);
+  }
+
   var TEMPLATES = [
+    { id: 'ember',      label: 'Ember',      fn: templateEmber },
+    { id: 'pip',        label: 'Pip',        fn: templatePip },
+    { id: 'stardust',   label: 'Stardust',   fn: templateStardust },
     { id: 'superhero',  label: 'Superhero',  fn: templateSuperhero },
     { id: 'dino',       label: 'Dino',       fn: templateDino },
     { id: 'space',      label: 'Space',      fn: templateSpace },
@@ -814,7 +899,7 @@
     knight:    { block: [[9, 12, 6, 2], [21, 22, 6, 1], [23, 20, 2, 5]] }
   };
   function markTemplate(id) {
-    Array.prototype.forEach.call(document.querySelectorAll('.ms-template-btn'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('.ms-template-btn, .ms-starter'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-template') === id);
     });
   }
@@ -830,6 +915,52 @@
     markTemplate(id);
     toast(t.label + (paintMask ? ' ready. Colour inside the lines.' : ' base applied'));
     playPop();
+  }
+
+  // Shared builder so the side "Dress up" grid and the on-stage starter strip
+  // show the same miniature plus label.
+  function makeTemplateButton(t, className) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = className || 'ms-template-btn';
+    b.setAttribute('data-template', t.id);
+    b.setAttribute('aria-label', t.label + ' starter skin');
+    var cv = document.createElement('canvas');
+    cv.width = 32; cv.height = 64;
+    var saved = data;
+    data = new Uint8ClampedArray(SIZE * SIZE * 4);
+    try {
+      t.fn();
+      drawFrontView(skinCanvasFromData(), cv.getContext('2d'), 2, 0, 0);
+    } finally {
+      data = saved;
+    }
+    var label = document.createElement('span');
+    label.textContent = t.label;
+    b.appendChild(cv);
+    b.appendChild(label);
+    b.addEventListener('click', function () { applyTemplate(t.id); });
+    return b;
+  }
+
+  // #2: a one-tap "Pick a toy" strip on the stage so a first-timer never has to
+  // find the starter grid inside the More sheet.
+  var STARTER_IDS = ['ember', 'pip', 'stardust', 'superhero', 'dino', 'space', 'surprise'];
+  function buildStarters() {
+    var row = document.getElementById('msStartersRow');
+    if (!row || row.getAttribute('data-built') === '1' || SKIN_HD) return;
+    STARTER_IDS.forEach(function (id) {
+      var t = TEMPLATES.filter(function (x) { return x.id === id; })[0];
+      if (!t) return;
+      row.appendChild(makeTemplateButton(t, 'ms-starter'));
+    });
+    row.setAttribute('data-built', '1');
+  }
+  function updateStartersVisibility() {
+    var wrap = document.getElementById('msStarters');
+    if (!wrap) return;
+    var show = state.mode === 'kid' && !SKIN_HD;
+    if (show) wrap.removeAttribute('hidden'); else wrap.setAttribute('hidden', '');
   }
 
   // ---- rendering ----------------------------------------------------------
@@ -1622,39 +1753,21 @@
         b.className = 'ms-swatch';
         b.style.background = hex;
         b.setAttribute('data-color', hex);
-        b.setAttribute('aria-label', 'Colour ' + hex);
+        b.setAttribute('aria-label', 'Colour ' + colourName(hex) + ', ' + hex);
         b.addEventListener('click', function () { setColor(hex); playClick(); });
         swatchWrap.appendChild(b);
       });
     }
     if (templateGrid && !SKIN_HD) {
       TEMPLATES.forEach(function (t) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ms-template-btn';
-        b.setAttribute('data-template', t.id);
-        b.setAttribute('aria-label', t.label + ' base skin');
-        var cv = document.createElement('canvas');
-        cv.width = 32; cv.height = 64;
-        var saved = data;
-        data = new Uint8ClampedArray(SIZE * SIZE * 4);
-        try {
-          t.fn();
-          drawFrontView(skinCanvasFromData(), cv.getContext('2d'), 2, 0, 0);
-        } finally {
-          data = saved;
-        }
-        var label = document.createElement('span');
-        label.textContent = t.label;
-        b.appendChild(cv);
-        b.appendChild(label);
-        b.addEventListener('click', function () { applyTemplate(t.id); });
-        templateGrid.appendChild(b);
+        templateGrid.appendChild(makeTemplateButton(t, 'ms-template-btn'));
       });
     }
+    buildStarters();
     highlightSwatch(state.color);
     buildCrayons();
     if (!SKIN_HD) buildStamps();
+    updateStartersVisibility();
   }
 
   // ---- crayon box + sticker stamps ----------------------------------------
@@ -1664,8 +1777,8 @@
     b.className = 'ms-crayon';
     b.style.background = hex;
     b.setAttribute('data-color', hex);
-    b.setAttribute('aria-label', 'Colour ' + hex);
-    b.title = hex;
+    b.setAttribute('aria-label', 'Colour ' + colourName(hex));
+    b.title = colourName(hex) + ' ' + hex;
     b.addEventListener('click', function () { setColor(hex); playClick(); });
     return b;
   }
@@ -1958,15 +2071,16 @@
       clearIsolation();
       setAutoRotate(false);
       if (state.brush < 2) setBrush(2);
-      if (applyView) applyView('3d');
+      if (applyView) applyView(LITE ? '2d' : '3d');
       update3DVisibility();
       setTimeout(resize3D, 60);
     } else if (applyView) {
-      if (isCompact()) applyView('2d');
+      if (LITE || isCompact()) applyView('2d');
       update3DVisibility();
       setTimeout(resize3D, 60);
     }
     if (!silent) toast(state.mode === 'kid' ? 'Big buttons on' : 'Full editor on');
+    updateStartersVisibility();
   }
 
   // ---- import / export ----------------------------------------------------
@@ -2107,8 +2221,8 @@
       b.className = 'ms-swatch' + (c.toLowerCase() === String(hex).toLowerCase() ? ' on' : '');
       b.style.background = c;
       b.setAttribute('data-color', c);
-      b.setAttribute('aria-label', 'Shade ' + c);
-      b.title = c;
+      b.setAttribute('aria-label', 'Shade ' + colourName(c));
+      b.title = colourName(c) + ' ' + c;
       b.addEventListener('click', function () { setColor(c); playClick(); });
       row.appendChild(b);
     });
@@ -2201,6 +2315,21 @@
     facePixel(10, 14, dark); facePixel(13, 14, dark);
   }
 
+  // #3: after an export, tell a first-timer exactly how to put the skin in the
+  // game, and let Echo suggest one small improvement.
+  function openMinecraftModal() {
+    var m = document.getElementById('msMinecraftModal');
+    if (m) m.classList.add('open');
+    try { localStorage.setItem('jvds_mc_steps_seen', '1'); } catch (e) {}
+  }
+  function closeMinecraftModal() {
+    var m = document.getElementById('msMinecraftModal');
+    if (m) m.classList.remove('open');
+  }
+  function shouldAutoOpenSteps() {
+    try { return localStorage.getItem('jvds_mc_steps_seen') !== '1'; } catch (e) { return true; }
+  }
+
   function exportSkin() {
     syncOffscreen();
     var finish = function (blob) {
@@ -2210,6 +2339,7 @@
       celebrate();
       playChime();
       exportPolaroid();
+      if (shouldAutoOpenSteps()) setTimeout(openMinecraftModal, 700);
       if (window.ToolXP && typeof window.ToolXP.award === 'function') {
         window.ToolXP.award('export', 25, 3, 'Skin exported');
       }
@@ -2464,7 +2594,7 @@
       b.className = 'ms-swatch';
       b.style.background = hex;
       b.setAttribute('data-color', hex);
-      b.setAttribute('aria-label', 'Recent colour ' + hex);
+      b.setAttribute('aria-label', 'Recent colour ' + colourName(hex));
       b.addEventListener('click', function () { setColor(hex); playClick(); });
       el.appendChild(b);
     });
@@ -3048,6 +3178,29 @@
       if (loadSkin()) toast('Loaded your saved skin'); else toast('No saved skin yet');
     });
     if (byId('msExportBtn')) byId('msExportBtn').addEventListener('click', exportSkin);
+    if (byId('msMinecraftHelpBtn')) byId('msMinecraftHelpBtn').addEventListener('click', openMinecraftModal);
+    var mcModalEl = byId('msMinecraftModal');
+    if (mcModalEl) mcModalEl.addEventListener('click', function (e) { if (e.target === mcModalEl) closeMinecraftModal(); });
+    if (byId('msMinecraftModalClose')) byId('msMinecraftModalClose').addEventListener('click', closeMinecraftModal);
+    if (byId('msEchoMirror')) byId('msEchoMirror').addEventListener('click', function () {
+      setSymmetry(true); toast('Mirror painting on'); playClick(); closeMinecraftModal();
+    });
+    if (byId('msEchoCopyArm')) byId('msEchoCopyArm').addEventListener('click', function () {
+      copyPart('RARM'); pastePart('LARM'); toast('Copied the right arm onto the left'); playClick(); closeMinecraftModal();
+    });
+    if (byId('msLiteBtn')) {
+      var liteBtn = byId('msLiteBtn');
+      liteBtn.setAttribute('aria-pressed', LITE ? 'true' : 'false');
+      liteBtn.textContent = LITE ? 'Lite on' : 'Lite mode';
+      liteBtn.classList.toggle('on', LITE);
+      liteBtn.addEventListener('click', function () {
+        try { localStorage.setItem('jvds_mc_lite', LITE ? '0' : '1'); } catch (e) {}
+        location.reload();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMinecraftModal();
+    });
     if (byId('msExport3DBtn')) byId('msExport3DBtn').addEventListener('click', exportThreeD);
     if (byId('msExportHDBtn')) byId('msExportHDBtn').addEventListener('click', exportHD);
     if (byId('msShareCodeBtn')) byId('msShareCodeBtn').addEventListener('click', copyShareCode);
@@ -3337,16 +3490,31 @@
       if (window.EmberGuide) {
         try {
           var small = window.matchMedia && window.matchMedia('(max-width:760px)').matches;
-          var steps = small ? [
-            { target: '#msPartStrip', title: 'Pick a part', text: 'Tap Head, Body, Arms or Legs to zoom in. Each square is one skin pixel.' },
-            { target: '#msPaintStage', title: 'Paint the texture', text: 'Drag to paint. Pinch with two fingers to zoom, and the bottom bar has your tools.' },
-            { target: '#msStripExport', title: 'Save and export', text: 'Press Save & Export to keep the PNG and use it in Minecraft.' }
-          ] : [
-            { target: '#msPaintStage', title: 'Paint the texture', text: 'This is your skin laid flat. Drag to paint, and use the tools on the left.' },
-            { target: '#ms3DStage', title: 'See it in 3D', text: 'Your player updates as you paint. Drag the model to turn it around.' },
-            { target: '#msExportBtn', title: 'Export your skin', text: 'Press Export PNG to keep the file and use it in Minecraft.' }
-          ];
-          window.EmberGuide.init({ id: 'minecraft-skin-editor', steps: steps });
+          var kid = state.mode === 'kid';
+          var steps;
+          if (kid) {
+            var pick = { target: '#msStarters', title: 'Pick a toy', text: 'Tap a starter to dress up a hero, dino or space explorer. Then colour it in.' };
+            var paint = LITE
+              ? { target: '#msPaintStage', title: 'Colour it in', text: 'Pick a crayon, then drag on the flat skin. Oops undoes, and Wash starts again.' }
+              : (small
+                ? { target: '#msKidToolbar', title: 'Colour it in', text: 'Pick a crayon, then tap the player. Oops undoes, and Wash starts again.' }
+                : { target: '#ms3DStage', title: 'See it in 3D', text: 'Tap the player to add colour. Drag it to turn it around.' });
+            var save = small
+              ? { target: '#msStripExport', title: 'Save your skin', text: 'Tap Save and Export. We show you how to put it in Minecraft.' }
+              : { target: '#msExportBtn', title: 'Save your skin', text: 'Press Export PNG, then follow the three steps to put it in Minecraft.' };
+            steps = [pick, paint, save];
+          } else {
+            steps = small ? [
+              { target: '#msPartStrip', title: 'Pick a part', text: 'Tap Head, Body, Arms or Legs to zoom in. Each square is one skin pixel.' },
+              { target: '#msPaintStage', title: 'Paint the texture', text: 'Drag to paint. Pinch with two fingers to zoom, and the bottom bar has your tools.' },
+              { target: '#msStripExport', title: 'Save and export', text: 'Press Save and Export to keep the PNG and use it in Minecraft.' }
+            ] : [
+              { target: '#msPaintStage', title: 'Paint the texture', text: 'This is your skin laid flat. Drag to paint, and use the tools on the left.' },
+              { target: '#ms3DStage', title: 'See it in 3D', text: 'Your player updates as you paint. Drag the model to turn it around.' },
+              { target: '#msExportBtn', title: 'Export your skin', text: 'Press Export PNG to keep the file and use it in Minecraft.' }
+            ];
+          }
+          window.EmberGuide.init({ id: 'minecraft-skin-editor-2', steps: steps });
         } catch (e) {}
         return;
       }
@@ -3363,6 +3531,7 @@
   }
 
   function boot() {
+    try { var appEl = document.querySelector('.ms-app'); if (appEl && LITE) appEl.classList.add('ms-lite'); } catch (e) {}
     initPartGroups();
     loadZoom();
     // On small screens with no saved zoom preference, default to 16x so each pixel
@@ -3397,8 +3566,7 @@
     renderColorHistory();
     updateHslSliders();
     initCanvasPanZoom();
-    init3DControls();
-    init3D();
+    if (!LITE) { init3DControls(); init3D(); }
     try { _emberImg = new Image(); _emberImg.src = '../games/chars/ember.png'; } catch (e) {}
     applyZoom(); // resize canvases to stored zoom level before first render
     var hadSaved = loadSkin();

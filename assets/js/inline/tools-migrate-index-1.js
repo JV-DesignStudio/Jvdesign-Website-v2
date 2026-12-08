@@ -1,1 +1,1 @@
-location.replace("../storage-migrate.html")
+location.replace("../backup-restore.html")

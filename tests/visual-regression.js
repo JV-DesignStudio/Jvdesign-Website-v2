@@ -29,6 +29,9 @@ const ROOT = path.resolve(__dirname, '..');
 const BASELINE_DIR = path.join(__dirname, 'visual-baseline');
 const ACTUAL_DIR = path.join(__dirname, 'visual-actual');
 const UPDATE = process.argv.includes('--update');
+// Optional substring filter so a single page can be refreshed in isolation:
+//   node tests/visual-regression.js --update --filter=minecraft-skin-editor
+const FILTER = ((process.argv.find(a => a.startsWith('--filter=')) || '').split('=')[1] || '').trim();
 
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml',
@@ -50,7 +53,6 @@ const SKIP_PAGE = /<(?:meta[^>]+http-equiv=["']refresh|script[^>]*location\.repl
 const SKIP_VISUAL = new Set([
   'tools/gallery.html',
   'tools/story-player.html',
-  'tools/storage-migrate.html',
   'tools/backup-restore.html',
   'tools/certificate.html',
   // Rotating featured-remix card (live /tools/featured-games.json) above the fold;
@@ -75,7 +77,7 @@ function toolPages() {
   }
   return out;
 }
-const PAGES = [...new Set([...BASE_PAGES, ...toolPages()])].filter(rel => !SKIP_VISUAL.has(rel));
+const PAGES = [...new Set([...BASE_PAGES, ...toolPages()])].filter(rel => !SKIP_VISUAL.has(rel)).filter(rel => !FILTER || rel.includes(FILTER));
 const VIEWPORTS = [{ w: 1440, h: 900, label: 'desktop' }, { w: 390, h: 844, label: 'mobile' }];
 
 // Pages whose main content is rendered by script after DOMContentLoaded need an

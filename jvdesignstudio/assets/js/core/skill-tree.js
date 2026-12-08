@@ -19,9 +19,10 @@ const ROW_H    = 120;
 const PAD      = 60;
 
 export class SkillTreeRenderer {
-  constructor(containerId, trackData) {
+  constructor(containerId, trackData, opts = {}) {
     this._container = document.getElementById(containerId);
     this._track     = trackData;
+    this._workspacePath = opts.workspacePath ?? 'workspace.html';
   }
 
   render() {
@@ -134,7 +135,8 @@ export class SkillTreeRenderer {
 
       if (isClickable) {
         g.addEventListener('click', () => {
-          window.location.href = `workspace.html?node=${encodeURIComponent(node.id)}`;
+          const sep = this._workspacePath.includes('?') ? '&' : '?';
+          window.location.href = `${this._workspacePath}${sep}node=${encodeURIComponent(node.id)}`;
         });
       }
 

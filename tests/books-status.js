@@ -58,7 +58,10 @@ check('no book uses a vague or outdated status badge',
 
 // a preview is a teaser, never sold as a finished read
 for (const c of preview) {
-  check('preview book "' + c.title + '" is offered as a peek inside', /peek inside|teaser/i.test(c.cta), c.cta);
+  // A book with a reader section (#read) legitimately says "Read now"; the rest
+  // are a peek inside. Neither may promise the finished book on the shelf.
+  const ok = /#read\b/.test(c.href) ? /read now|read inside/i.test(c.cta) : /peek inside|teaser/i.test(c.cta);
+  check('preview book "' + c.title + '" is offered as a peek inside', ok, c.cta);
 }
 for (const c of published) {
   check('published book "' + c.title + '" is not a teaser',
@@ -81,7 +84,8 @@ check('shelf preview count matches content/books.json',
 
 // each card links to a real page
 for (const c of cards) {
-  const target = path.join(ROOT, 'pages', c.href);
+  const cleanHref = c.href.split('#')[0].split('?')[0];
+  const target = path.join(ROOT, 'pages', cleanHref);
   check('card "' + c.title + '" links to an existing page', fs.existsSync(target), c.href);
 }
 

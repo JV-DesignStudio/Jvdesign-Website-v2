@@ -23,17 +23,27 @@ const CARD_DB = {
     { id:'captain',   name:'Captain of the Guard', emoji:'🧙', cost:3, power:4, type:'companion', text:'While the Captain is in play, your party gains +1 Power.', effect:'aura_captain' },
     { id:'engineer',  name:'Siege Engineer',   emoji:'🏗️', cost:3, power:4, type:'companion', text:'When recruited, deal 1 damage to the Rival\'s strongest companion.', effect:'on_play_damage1' },
     { id:'thief',     name:'Shadow Thief',     emoji:'🦇', cost:2, power:2, type:'companion', text:'When recruited, the Rival discards 1 card.', effect:'rival_discard' },
+    { id:'berserker', name:'Berserker',        emoji:'🪓', cost:3, power:3, type:'companion', text:'When recruited, deal 2 damage to the Rival\'s strongest companion.', effect:'on_play_damage2' },
+    { id:'pyromancer',name:'Pyromancer',       emoji:'🔥', cost:3, power:2, type:'companion', text:'When recruited, deal 1 damage to every Rival companion.', effect:'on_play_damage_all1' },
+    { id:'guardian',  name:'Fortress Guardian',emoji:'🛡️', cost:3, power:3, type:'companion', text:'While the Guardian is in play, single-target attacks must hit it first.', effect:'guard' },
     { id:'knight',    name:'Dragon Knight',    emoji:'🐲', cost:4, power:5, type:'companion', text:'The biggest hitter in the deck.' }
   ],
+  attacks: [
+    { id:'cheap_shot', name:'Cheap Shot',   emoji:'👊', cost:1, type:'attack', effect:'damage1_draw',    text:'Deal 1 damage to the Rival\'s strongest companion, then draw 1 card.' },
+    { id:'ambush',     name:'Ambush',       emoji:'🗡️', cost:1, type:'attack', effect:'damage2',         text:'Deal 2 damage to the Rival\'s strongest companion. If they have none, draw 1 card.' },
+    { id:'cleave',     name:'Cleave',       emoji:'🪓', cost:2, type:'attack', effect:'damage_two2',     text:'Deal 2 damage to the Rival\'s two strongest companions.' },
+    { id:'sweep',      name:'Sneak Attack', emoji:'🥷', cost:2, type:'attack', effect:'damage_all1',     text:'Deal 1 damage to every Rival companion.' },
+    { id:'fireball',   name:'Fireball',     emoji:'🔥', cost:2, type:'attack', effect:'damage3',         text:'Deal 3 damage to the Rival\'s strongest companion.' },
+    { id:'volley',     name:'Volley',       emoji:'🏹', cost:3, type:'attack', effect:'damage_all1_draw',text:'Deal 1 damage to every Rival companion, then draw 1 card.' },
+    { id:'assassinate',name:'Assassinate',  emoji:'☠️', cost:3, type:'attack', effect:'destroy_weakest', text:'Destroy the Rival\'s weakest companion. If they have none, draw 1 card.' },
+    { id:'sunder',     name:'Sunder',       emoji:'💥', cost:3, type:'attack', effect:'destroy_artifact',text:'Destroy one of the Rival\'s artifacts. If they have none, draw 1 card.' }
+  ],
   tricks: [
-    { id:'ambush',    name:'Ambush',        emoji:'🗡️', cost:1, type:'trick', effect:'damage2',      text:'Deal 2 damage to the Rival\'s strongest companion. If they have none, draw 1 card.' },
     { id:'rally',     name:'Rally',         emoji:'📯', cost:1, type:'trick', effect:'rally2',       text:'Your party gains +2 Power for this turn and the next.' },
     { id:'reinforce', name:'Reinforce',     emoji:'⚔️', cost:2, type:'trick', effect:'reinforce2',   text:'Give your strongest companion +2 Power for good.' },
     { id:'scout_ahead', name:'Scout Ahead', emoji:'🧭', cost:1, type:'trick', effect:'draw2',        text:'Draw 2 cards.' },
     { id:'fortify',   name:'Fortify',       emoji:'🏰', cost:2, type:'trick', effect:'fortify3',     text:'Your party gains +3 Power for this turn and the next.' },
-    { id:'bribe',     name:'Bribe',         emoji:'💰', cost:2, type:'trick', effect:'rival_discard',text:'The Rival discards 1 random card.' },
-    { id:'sweep',     name:'Sneak Attack',  emoji:'🥷', cost:2, type:'trick', effect:'damage_all1',  text:'Deal 1 damage to every Rival companion.' },
-    { id:'fireball',  name:'Fireball',      emoji:'🔥', cost:2, type:'trick', effect:'damage3',      text:'Deal 3 damage to the Rival\'s strongest companion.' }
+    { id:'bribe',     name:'Bribe',         emoji:'💰', cost:2, type:'trick', effect:'rival_discard',text:'The Rival discards 1 random card.' }
   ],
   artifacts: [
     { id:'ring',   name:'Ring of Courage',   emoji:'💍', cost:3, type:'artifact', effect:'allies_plus_1', text:'While in play, each of your companions gains +1 Power.' },
@@ -48,6 +58,15 @@ const CARD_DB = {
 const STORM_POWER = 18;
 const GOLD_PER_TURN = 3;
 const MAX_HAND = 8;
+const SIEGE_START_TURN = 10;
+const SIEGE_FLOOR = 10;
+
+const COC_LEADERS = {
+  lumo:  { key:'lumo',  name:'Lumo',  emoji:'🔮', tag:'Learn',   passive:'Draw 1 extra card at the start of your turn.' },
+  pip:   { key:'pip',   name:'Pip',   emoji:'🎮', tag:'Play',    passive:'Your attacks cost 1 less Gold (minimum 1).' },
+  ember: { key:'ember', name:'Ember', emoji:'🔥', tag:'Create',  passive:'The first companion you recruit each turn gains +1 Power.' },
+  echo:  { key:'echo',  name:'Echo',  emoji:'💨', tag:'Improve', passive:'When you cycle, draw 2 cards instead of 1.', unlockWins: 1 }
+};
 
 function cocShuffle(arr, rand) {
   rand = rand || Math.random;
@@ -59,7 +78,8 @@ function cocShuffle(arr, rand) {
 }
 
 class CallOfCardsGame {
-  constructor(mode) {
+  constructor(mode, options) {
+    options = options || {};
     this.mode = mode || 'ai'; // 'ai', 'pvp' or 'online'
     this.state = null;
     this.turnPhase = 'main';
@@ -72,11 +92,19 @@ class CallOfCardsGame {
     this.localPlayer = null;
     this.onlineConnected = false;
     this.isHost = false;
+    this.leaders = { p1: 'lumo', p2: 'pip' };
+    if (options.leaders) {
+      if (options.leaders.p1) this.leaders.p1 = options.leaders.p1;
+      if (options.leaders.p2) this.leaders.p2 = options.leaders.p2;
+    }
+    this.bonusCardIds = Array.isArray(options.bonusCardIds) ? options.bonusCardIds.slice() : [];
     this._seeded = false;
     this._rngState = 0;
     this.cycledThisTurn = false;
     this._recruitsThisTurn = 0;
     this._aiActing = false;
+    this._mulliganUsed = false;
+    this._emberBuffedThisTurn = false;
   }
 
   /* ---- deterministic RNG (online sync) ---- */
@@ -99,7 +127,7 @@ class CallOfCardsGame {
   }
 
   /* ---- setup ---- */
-  buildDeck() {
+  buildDeck(bonusCardIds) {
     const deck = [];
     CARD_DB.companions.forEach(c => {
       for (let i = 0; i < 3; i++) deck.push({ ...c, uid: c.id + '_' + i + '_' + Math.random().toString(36).slice(2, 7) });
@@ -107,14 +135,22 @@ class CallOfCardsGame {
     CARD_DB.tricks.forEach(t => {
       for (let i = 0; i < 2; i++) deck.push({ ...t, uid: t.id + '_t' + i + '_' + Math.random().toString(36).slice(2, 7) });
     });
+    (CARD_DB.attacks || []).forEach(a => {
+      for (let i = 0; i < 2; i++) deck.push({ ...a, uid: a.id + '_k' + i + '_' + Math.random().toString(36).slice(2, 7) });
+    });
     CARD_DB.artifacts.forEach(a => {
       deck.push({ ...a, uid: a.id + '_a_' + Math.random().toString(36).slice(2, 7) });
+    });
+    (bonusCardIds || []).forEach(id => {
+      const pool = (CARD_DB.attacks || []).concat(CARD_DB.companions, CARD_DB.tricks, CARD_DB.artifacts);
+      const card = pool.find(c => c.id === id);
+      if (card) deck.push({ ...card, uid: card.id + '_bonus_' + Math.random().toString(36).slice(2, 7) });
     });
     return this.shuffle(deck);
   }
 
-  makePlayer(name, handSize) {
-    const deck = this.buildDeck();
+  makePlayer(name, handSize, bonusCardIds) {
+    const deck = this.buildDeck(bonusCardIds);
     return {
       name,
       hand: deck.splice(0, handSize == null ? 5 : handSize),
@@ -134,7 +170,7 @@ class CallOfCardsGame {
 
   initGame(seed) {
     if (seed != null) this.seedRng(seed);
-    const p1 = this.makePlayer(this.mode === 'ai' ? 'You' : 'Player 1', 5);
+    const p1 = this.makePlayer(this.mode === 'ai' ? 'You' : 'Player 1', 5, this.bonusCardIds);
     const p2 = this.makePlayer(this.mode === 'ai' ? 'Rival' : 'Player 2', 5);
 
     this.state = {
@@ -146,11 +182,14 @@ class CallOfCardsGame {
       actionSeq: 0,
       log: [],
       winTarget: 1,
-      stormPower: STORM_POWER
+      stormPower: STORM_POWER,
+      leaders: { p1: this.leaders.p1, p2: this.leaders.p2 }
     };
 
     this.turnNumber = 1;
     this.gameOver = false;
+    this._mulliganUsed = false;
+    this._emberBuffedThisTurn = false;
     this.log('Both rivals take their seats. Reach ' + STORM_POWER + ' Power on your turn, then storm the Fortress.');
     this.startTurn();
     this.emit();
@@ -162,6 +201,60 @@ class CallOfCardsGame {
   isAI() { return this.mode === 'ai' && this.state.activePlayer === 'p2'; }
   isOnline() { return this.mode === 'online'; }
   getAvailableGold(p) { return p.gold; }
+
+  playerKey(p) { return p === this.state.p2 ? 'p2' : 'p1'; }
+  leaderOf(p) {
+    const key = this.playerKey(p);
+    const fromState = this.state && this.state.leaders && this.state.leaders[key];
+    return fromState || this.leaders[key] || 'lumo';
+  }
+
+  cardCost(p, card) {
+    if (!card) return 0;
+    let cost = card.cost || 0;
+    if (card.type === 'attack' && this.leaderOf(p) === 'pip') cost = Math.max(1, cost - 1);
+    return cost;
+  }
+
+  isSingleTarget(card) {
+    return !!(card && (card.effect === 'damage1_draw' || card.effect === 'damage2' || card.effect === 'damage3'));
+  }
+
+  validTargets(target, card) {
+    if (!target) return [];
+    const guards = target.field.filter(c => c.effect === 'guard');
+    if (this.isSingleTarget(card) && guards.length) return guards;
+    return target.field.slice();
+  }
+
+  pickTarget(target, card, chosenUid) {
+    const valid = this.validTargets(target, card);
+    if (!valid.length) return null;
+    if (chosenUid) {
+      const chosen = valid.find(c => c.uid === chosenUid);
+      if (chosen) return chosen;
+    }
+    return valid.slice().sort((a, b) => b.power - a.power)[0];
+  }
+
+  canMulligan() {
+    return !!(this.state && !this.gameOver && !this._mulliganUsed
+      && this.state.turn === 1 && this.state.activePlayer === 'p1');
+  }
+
+  mulligan() {
+    if (!this.canMulligan()) return false;
+    const p = this.state.p1;
+    const count = p.hand.length;
+    p.deck = this.shuffle(p.deck.concat(p.hand.splice(0)));
+    this.drawCards(p, count, 'Mulligan');
+    this._mulliganUsed = true;
+    this.log('You shuffle your opening hand back for a fresh one.');
+    this.updateStormReady(p);
+    this.emit();
+    if (this.mode === 'online' && this.onAction) this._broadcastAction('mulligan', {});
+    return true;
+  }
 
   setLocalPlayer(key) {
     this.localPlayer = key === 'p2' ? 'p2' : 'p1';
@@ -181,6 +274,8 @@ class CallOfCardsGame {
       gameOver: this.gameOver,
       cycledThisTurn: !!this.cycledThisTurn,
       recruitsThisTurn: this._recruitsThisTurn || 0,
+      mulliganUsed: !!this._mulliganUsed,
+      emberBuffed: !!this._emberBuffedThisTurn,
       seeded: this._seeded,
       rngState: this._rngState
     };
@@ -190,10 +285,13 @@ class CallOfCardsGame {
     if (!snap || !snap.state) return false;
     this.state = snap.state;
     if (!this.state.actionSeq) this.state.actionSeq = 0;
+    if (this.state.leaders) this.leaders = Object.assign({}, this.leaders, this.state.leaders);
     this.turnNumber = snap.turnNumber || this.turnNumber || 1;
     this.gameOver = !!snap.gameOver;
     this.cycledThisTurn = !!snap.cycledThisTurn;
     this._recruitsThisTurn = snap.recruitsThisTurn || 0;
+    this._mulliganUsed = !!snap.mulliganUsed;
+    this._emberBuffedThisTurn = !!snap.emberBuffed;
     this._seeded = !!snap.seeded;
     this._rngState = snap.rngState >>> 0;
     this.turnPhase = 'main';
@@ -222,7 +320,7 @@ class CallOfCardsGame {
     switch (action.kind) {
       case 'play': {
         const index = p.hand.findIndex(c => c.uid === action.uid);
-        return index >= 0 ? this.playCard(index, false, true) : false;
+        return index >= 0 ? this.playCard(index, false, true, action.targetUid) : false;
       }
       case 'cycle': {
         const index = p.hand.findIndex(c => c.uid === action.uid);
@@ -266,8 +364,9 @@ class CallOfCardsGame {
   }
 
   stormReq(p) {
+    const base = (this.state && this.state.stormPower) || STORM_POWER;
     const shield = p && p.artifacts.some(a => a.effect === 'storm_minus_1');
-    return Math.max(4, STORM_POWER - (shield ? 1 : 0));
+    return Math.max(4, base - (shield ? 1 : 0));
   }
 
   getTotalPower(p) {
@@ -340,6 +439,12 @@ class CallOfCardsGame {
     this.turnPhase = 'main';
     this.cycledThisTurn = false;
     this._recruitsThisTurn = 0;
+    this._emberBuffedThisTurn = false;
+
+    if (this.state.turn >= SIEGE_START_TURN && p === this.state.p1 && this.state.stormPower > SIEGE_FLOOR) {
+      this.state.stormPower -= 1;
+      this.log(`The long siege weakens the gate: the Fortress now needs ${this.state.stormPower} Power.`);
+    }
 
     let gold = GOLD_PER_TURN;
     if (p.artifacts.some(a => a.effect === 'gold_1')) gold += 1;
@@ -352,6 +457,7 @@ class CallOfCardsGame {
 
     let draws = 1;
     if (p.artifacts.some(a => a.effect === 'draw_1')) draws += 1;
+    if (this.leaderOf(p) === 'lumo') draws += 1;
     const oppPower = this.getTotalPower(this.inactive());
     if (oppPower - this.getTotalPower(p) >= 3) {
       draws += 1;
@@ -414,26 +520,33 @@ class CallOfCardsGame {
   }
 
   /* ---- player actions ---- */
-  playCard(index, fromAI, fromNetwork) {
+  playCard(index, fromAI, fromNetwork, targetUid) {
     if (this.gameOver || this.turnPhase !== 'main') return false;
     if (!fromAI && this.mode === 'ai' && this.state.activePlayer !== 'p1') return false;
     if (this.mode === 'online' && !fromNetwork && !this.canLocalAct()) return false;
     const p = this.active();
     const card = p.hand[index];
     if (!card) return false;
-    if (card.cost > p.gold) return false;
+    const cost = this.cardCost(p, card);
+    if (cost > p.gold) return false;
     const playedUid = card.uid;
 
     p.hand.splice(index, 1);
-    p.gold -= card.cost;
+    p.gold -= cost;
 
     if (card.type === 'companion') {
       const alliesBefore = p.field.slice();
       const opponent = this.inactive();
       const played = { ...card, basePower: card.power };
+      if (this.leaderOf(p) === 'ember' && !this._emberBuffedThisTurn) {
+        played.power += 1;
+        played.basePower = card.power + 1;
+        this._emberBuffedThisTurn = true;
+        this.log(`Ember sparks ${card.name}: +1 Power.`);
+      }
       p.field.push(played);
       this._recruitsThisTurn = (this._recruitsThisTurn || 0) + 1;
-      this.log(`${p.name} recruited ${card.name} (${card.power} Power).`);
+      this.log(`${p.name} recruited ${card.name} (${played.power} Power).`);
       switch (card.effect) {
         case 'draw1':
           this.drawCards(p, 1, card.name);
@@ -470,6 +583,25 @@ class CallOfCardsGame {
           }
           break;
         }
+        case 'on_play_damage2': {
+          const victim = opponent.field.slice().sort((a, b) => b.power - a.power)[0];
+          if (victim) {
+            this._damage(opponent, victim, 2);
+            this.log(`${card.name} dealt 2 damage to ${victim.name}.`);
+          } else {
+            this.log(`${card.name} found no target.`);
+          }
+          break;
+        }
+        case 'on_play_damage_all1': {
+          if (opponent.field.length) {
+            opponent.field.slice().forEach(c => this._damage(opponent, c, 1, true));
+            this.log(`${card.name} scorched the whole Rival party for 1.`);
+          } else {
+            this.log(`${card.name} found no target.`);
+          }
+          break;
+        }
         case 'rival_discard': {
           const lost = this.discardRandom(opponent);
           if (lost) this.log(`${card.name} struck! ${opponent.name} discarded ${lost.name}.`);
@@ -485,30 +617,30 @@ class CallOfCardsGame {
         this.drawCards(p, 2, card.name);
         this.log(`${card.name} revealed 2 cards.`);
       }
-    } else if (card.type === 'trick') {
+    } else if (card.type === 'trick' || card.type === 'attack') {
       p.discard.push(card);
-      this._applyTrick(card, p, this.inactive());
+      this._applyTrick(card, p, this.inactive(), targetUid);
     } else {
       p.discard.push(card);
     }
 
     this.updateStormReady(this.inactive());
     this.emit();
-    if (this.mode === 'online' && !fromNetwork) this._broadcastAction('play', { uid: playedUid });
+    if (this.mode === 'online' && !fromNetwork) this._broadcastAction('play', { uid: playedUid, targetUid: targetUid || null });
     return true;
   }
 
-  _applyTrick(card, caster, target) {
+  _applyTrick(card, caster, target, chosenUid) {
     const log = (m) => this.log(m);
     switch (card.effect) {
       case 'damage2': {
-        const victim = target.field.slice().sort((a, b) => b.power - a.power)[0];
+        const victim = this.pickTarget(target, card, chosenUid);
         if (victim) { this._damage(target, victim, 2); log(`${caster.name} played Ambush for 2 damage on ${victim.name}.`); }
         else { this.drawCards(caster, 1, 'Ambush'); log(`${caster.name} played Ambush, but there was no target, so drew 1.`); }
         break;
       }
       case 'damage3': {
-        const victim = target.field.slice().sort((a, b) => b.power - a.power)[0];
+        const victim = this.pickTarget(target, card, chosenUid);
         if (victim) { this._damage(target, victim, 3); log(`${caster.name} hurled a Fireball at ${victim.name} for 3 damage.`); }
         else { log(`${caster.name} cast Fireball at an empty field.`); }
         break;
@@ -548,6 +680,58 @@ class CallOfCardsGame {
         } else log(`${caster.name} had no one to reinforce.`);
         break;
       }
+      case 'damage1_draw': {
+        const victim = this.pickTarget(target, card, chosenUid);
+        if (victim) { this._damage(target, victim, 1); log(`${caster.name} hit ${victim.name} for 1.`); }
+        this.drawCards(caster, 1, 'Cheap Shot');
+        break;
+      }
+      case 'damage_two2': {
+        const victims = target.field.slice().sort((a, b) => b.power - a.power).slice(0, 2);
+        if (victims.length) {
+          victims.forEach(v => this._damage(target, v, 2));
+          log(`${caster.name} cleaved ${victims.map(v => v.name).join(' and ')} for 2 each.`);
+        } else {
+          this.drawCards(caster, 1, 'Cleave');
+          log(`${caster.name} found no one to cleave, so drew 1.`);
+        }
+        break;
+      }
+      case 'damage_all1_draw': {
+        if (target.field.length) {
+          target.field.slice().forEach(c => this._damage(target, c, 1, true));
+          log(`${caster.name} volleyed the Rival party for 1 each.`);
+        }
+        this.drawCards(caster, 1, 'Volley');
+        break;
+      }
+      case 'destroy_weakest': {
+        const weakest = target.field.slice().sort((a, b) => a.power - b.power)[0];
+        if (weakest) {
+          const i = target.field.indexOf(weakest);
+          if (i >= 0) target.field.splice(i, 1);
+          const restored = Math.max(0, weakest.basePower != null ? weakest.basePower : weakest.power);
+          target.discard.push({ ...weakest, power: restored });
+          log(`${caster.name} assassinated ${weakest.name}.`);
+        } else {
+          this.drawCards(caster, 1, 'Assassinate');
+          log(`${caster.name} found no target, so drew 1.`);
+        }
+        break;
+      }
+      case 'destroy_artifact': {
+        if (target.artifacts.length) {
+          const i = Math.floor(this.random() * target.artifacts.length);
+          const lost = target.artifacts.splice(i, 1)[0];
+          target.discard.push(lost);
+          this.updateStormReady(target);
+          log(`${caster.name} sundered ${lost.name}.`);
+        } else {
+          this.drawCards(caster, 1, 'Sunder');
+          log(`${caster.name} found no artifact, so drew 1.`);
+        }
+        break;
+      }
       default:
         break;
     }
@@ -563,7 +747,7 @@ class CallOfCardsGame {
       const restored = Math.max(0, companion.basePower != null ? companion.basePower : companion.power);
       owner.discard.push({ ...companion, power: restored });
       if (!quiet) this.log(`${companion.name} was defeated and left the field.`);
-      else this.log(`${companion.name} fell in the sneak attack.`);
+      else this.log(`${companion.name} was defeated.`);
     }
   }
 
@@ -576,9 +760,10 @@ class CallOfCardsGame {
     if (!card) return false;
     const cycledUid = card.uid;
     p.discard.push(card);
-    const drew = this.drawCards(p, 1, 'Cycle');
+    const drawCount = this.leaderOf(p) === 'echo' ? 2 : 1;
+    const drew = this.drawCards(p, drawCount, 'Cycle');
     this.cycledThisTurn = true;
-    this.log(drew ? `${p.name} cycled ${card.name} and drew a replacement.` : `${p.name} cycled ${card.name}.`);
+    this.log(drew ? `${p.name} cycled ${card.name} and drew ${drew} card${drew === 1 ? '' : 's'}.` : `${p.name} cycled ${card.name}.`);
     this.updateStormReady(this.inactive());
     this.emit();
     if (this.mode === 'online' && !fromNetwork) this._broadcastAction('cycle', { uid: cycledUid });
@@ -611,10 +796,20 @@ class CallOfCardsGame {
     const choice = this._aiChoose(ai, opp);
     if (!choice) return this._finishAITurn();
 
-    if (!this.playCard(choice.index, true)) return this._finishAITurn();
+    const chosenCard = ai.hand[choice.index];
+    if (!this.playCard(choice.index, true, false, this._aiTarget(opp, chosenCard))) return this._finishAITurn();
     if (this.gameOver) { this._aiActing = false; return; }
     this._aiTurnTimer = setTimeout(() => this._aiStep(depth + 1), 550);
     return;
+  }
+
+  _aiTarget(opp, card) {
+    if (!this.isSingleTarget(card)) return null;
+    const valid = this.validTargets(opp, card);
+    if (!valid.length) return null;
+    const damage = card.effect === 'damage3' ? 3 : (card.effect === 'damage2' ? 2 : 1);
+    const kill = valid.filter(c => c.power <= damage).sort((a, b) => b.power - a.power)[0];
+    return (kill || valid.slice().sort((a, b) => b.power - a.power)[0]).uid;
   }
 
   _aiChoose(ai, opp) {
@@ -629,10 +824,11 @@ class CallOfCardsGame {
       || ai.artifacts.some(a => a.effect === 'allies_plus_1');
 
     ai.hand.forEach((card, index) => {
-      if (card.cost > ai.gold) return;
+      const cost = this.cardCost(ai, card);
+      if (cost > ai.gold) return;
       let score = 0;
       if (card.type === 'companion') {
-        score = (card.power || 0) / Math.max(1, card.cost) * 1.4;
+        score = (card.power || 0) / Math.max(1, cost) * 1.4;
         if (myPower + (card.power || 0) >= need) score += 3;
         if (card.effect === 'aura_heal') score += ai.field.length >= 1 ? 2.2 : 1.0;
         if (card.effect === 'aura_captain') score += ai.field.length >= 1 ? 1.6 : 0.9;
@@ -643,8 +839,17 @@ class CallOfCardsGame {
           score += strongestOpp ? (1 + (strongestOpp.power <= 1 ? 1.1 : 0.2)) : 0.2;
           if (oppThreat) score += 0.8;
         }
+        if (card.effect === 'on_play_damage2') {
+          score += strongestOpp ? (1.5 + (strongestOpp.power <= 2 ? 1.2 : 0.3)) : 0.2;
+          if (oppThreat) score += 1.0;
+        }
+        if (card.effect === 'on_play_damage_all1') {
+          score += opp.field.length
+            ? 1.1 + opp.field.filter(c => c.power <= 1).length * 0.6 + (oppThreat ? 0.8 : 0)
+            : 0.2;
+        }
         if (card.effect === 'rival_discard') score += opp.hand.length >= 3 ? 1.3 : 0.6;
-      } else if (card.type === 'trick') {
+      } else if (card.type === 'trick' || card.type === 'attack') {
         if (card.effect === 'rally2' || card.effect === 'fortify3') {
           const boost = card.effect === 'rally2' ? 2 : 3;
           score = myPower + boost >= need ? 4.2 : 0.9;
@@ -653,16 +858,30 @@ class CallOfCardsGame {
         } else if (card.effect === 'reinforce2') {
           score = ai.field.length ? 2.0 : 0.2;
           if (oppThreat) score += 0.6;
-        } else if (card.effect === 'damage3' || card.effect === 'damage2' || card.effect === 'damage_all1') {
+        } else if (card.effect === 'damage3' || card.effect === 'damage2' || card.effect === 'damage_all1'
+          || card.effect === 'damage1_draw' || card.effect === 'damage_two2' || card.effect === 'damage_all1_draw') {
           if (!opp.field.length) {
-            score = card.effect === 'damage2' ? 1.0 : 0.3;
+            score = (card.effect === 'damage_all1' ? 0.3 : 1.0);
           } else {
             const damage = card.effect === 'damage3' ? 3 : (card.effect === 'damage2' ? 2 : 1);
-            const kills = card.effect === 'damage_all1'
-              ? opp.field.filter(c => c.power <= 1).length
-              : (strongestOpp && damage >= strongestOpp.power ? 1 : 0);
+            let kills;
+            if (card.effect === 'damage_all1' || card.effect === 'damage_all1_draw') {
+              kills = opp.field.filter(c => c.power <= 1).length;
+            } else if (card.effect === 'damage_two2') {
+              const sorted = opp.field.slice().sort((a, b) => b.power - a.power);
+              kills = (sorted[0] && sorted[0].power <= 2 ? 1 : 0) + (sorted[1] && sorted[1].power <= 2 ? 1 : 0);
+            } else {
+              kills = (strongestOpp && damage >= strongestOpp.power ? 1 : 0);
+            }
             score = 1.7 + (oppThreat ? 2.2 : 0) + kills * 0.6 + (damage >= 2 ? 0.3 : 0);
+            if (card.effect === 'damage1_draw' || card.effect === 'damage_all1_draw') score += 0.7;
+            if (card.effect === 'damage_two2') score += 0.4;
           }
+        } else if (card.effect === 'destroy_weakest') {
+          const weakest = opp.field.slice().sort((a, b) => a.power - b.power)[0];
+          score = weakest ? 2.0 + (oppThreat ? 1.2 : 0) + (weakest.power <= 2 ? 0.5 : 0) : 0.9;
+        } else if (card.effect === 'destroy_artifact') {
+          score = opp.artifacts.length ? 1.8 + (oppThreat ? 1.0 : 0) : 0.7;
         } else if (card.effect === 'rival_discard') {
           score = opp.hand.length >= 3 ? 1.9 : 0.8;
         }
@@ -675,8 +894,8 @@ class CallOfCardsGame {
         else if (card.effect === 'draw_on_play_2') score = 1.8;
       }
       // Keep a little gold for a storm-turn trick if it is close.
-      if (card.cost >= ai.gold && myPower < need && myPower >= need - 2) score -= 0.6;
-      score -= card.cost * 0.15;
+      if (cost >= ai.gold && myPower < need && myPower >= need - 2) score -= 0.6;
+      score -= cost * 0.15;
       if (!best || score > best.score) best = { index, score };
     });
 
@@ -708,3 +927,4 @@ class CallOfCardsGame {
 window.CallOfCardsGame = CallOfCardsGame;
 window.CARD_DB = CARD_DB;
 window.COC_STORM_POWER = STORM_POWER;
+window.COC_LEADERS = COC_LEADERS;

@@ -1,5 +1,5 @@
 // A1588: a backup must include all three JVDS key families (jvds_*, jv_*, qb-*)
-// and restore them on a clean profile; storage-migrate must be reversible.
+// and restore them on a clean profile.
 const fs = require('fs');
 const os = require('os');
 const http = require('http');
@@ -98,39 +98,6 @@ const SEED = {
     check('backup: leaves unrelated keys alone', restored.unrelatedKept);
     check('backup: zero runtime errors', errors.length === 0, errors.join(' | '));
     fs.unlinkSync(tmpFile);
-    await page.close();
-  }
-
-  // ---- Storage Migrate (1440) -------------------------------------------
-  {
-    const errors = [];
-    const page = await browser.newPage();
-    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-    page.on('console', (m) => { if (m.type() === 'error') { const t = m.text(); if (!/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|net::ERR|ServiceWorker|sw\.js/i.test(t)) errors.push('console: ' + t); } });
-    page.on('dialog', (d) => d.accept());
-    await page.setViewport({ width: 1440, height: 900 });
-    await page.goto(`http://127.0.0.1:${port}/tools/storage-migrate.html`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await page.waitForFunction('typeof isJVDSKey === "function"');
-    await page.evaluate((seed) => { Object.entries(seed).forEach(([k, v]) => localStorage.setItem(k, v)); }, SEED);
-
-    const keyFam = await page.evaluate(() => ({ arcade: isJVDSKey('jv_arcade_slot_0'), pixel: isJVDSKey('jvds_pixel'), planner: isJVDSKey('qb-cards'), other: isJVDSKey('unrelated-key') }));
-    check('migrate: recognises jvds_*, jv_* and qb-* keys', keyFam.arcade && keyFam.pixel && keyFam.planner && !keyFam.other, JSON.stringify(keyFam));
-
-    await page.click('#btnMigrate');
-    await page.waitForFunction('document.getElementById("status").textContent.indexOf("Migrated") === 0 || document.getElementById("status").textContent.indexOf("Migrated") >= 0', { timeout: 15000 });
-    await page.evaluate(() => { ['jvds_pixel', 'jv_arcade_slot_0', 'qb-cards'].forEach((k) => localStorage.removeItem(k)); });
-    await page.click('#btnRestoreIDB');
-    await page.waitForFunction('localStorage.getItem("jv_arcade_slot_0") !== null', { timeout: 15000 });
-    const back = await page.evaluate(() => ({
-      pixel: localStorage.getItem('jvds_pixel') !== null,
-      arcade: localStorage.getItem('jv_arcade_slot_0') !== null,
-      planner: localStorage.getItem('qb-cards') !== null,
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth
-    }));
-    check('migrate: is reversible (restores all three families to localStorage)', back.pixel && back.arcade && back.planner, JSON.stringify(back));
-    check('migrate: 1440 no overflow', back.scrollWidth <= back.clientWidth + 2, `${back.scrollWidth}/${back.clientWidth}`);
-    check('migrate: zero runtime errors', errors.length === 0, errors.join(' | '));
     await page.close();
   }
 

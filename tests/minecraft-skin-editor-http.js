@@ -525,7 +525,7 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
  check('save writes the skin to localStorage', data.savedOk);
  check('two-finger pinch does not paint', data.pinchPainted===false, JSON.stringify(data.pinchPainted));
  check('hand tool pans without painting', data.handPainted===false && data.handPanned===true, JSON.stringify({painted:data.handPainted,panned:data.handPanned}));
-  check('base skin thumbnails render', data.templateCount===12 && data.thumbHasPixels===true, JSON.stringify({count:data.templateCount,pixels:data.thumbHasPixels}));
+  check('base skin thumbnails render', data.templateCount===15 && data.thumbHasPixels===true, JSON.stringify({count:data.templateCount,pixels:data.thumbHasPixels}));
  check('mini player renders the current skin', data.miniHasPixels===true);
  check('mini player opens the 3D preview', data.miniOpens3D===true);
  check('More opens the controls sheet with the file card', data.sheetOpen && data.exportCardVisible, JSON.stringify({open:data.sheetOpen,card:data.exportCardVisible}));

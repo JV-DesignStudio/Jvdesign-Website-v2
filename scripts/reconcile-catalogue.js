@@ -33,8 +33,8 @@ const HUB_FILES = new Set([
   'arcade-game-maker-landing.html', 'level-designer-landing.html',
   'map-generator-landing.html', 'pixel-studio-landing.html',
   'sfx-generator-landing.html', 'quest-board-page.html', 'quest-card.html',
-  'parent-guide.html', 'subscription.html', 'release-gate.html',
-  'storage-migrate.html', 'backup-restore.html', 'certificate.html',
+  'parent-guide.html', 'subscription.html',
+  'backup-restore.html', 'certificate.html',
   // Redirect/moved pages - legacy URLs kept for inbound links
   'arcane_citadel_page.html', 'critter-whack-page.html', 'lumo-dash-page.html',
   'lumo-run.html', 'nibble-quest-page.html', 'sky_high_squirt.html',

@@ -5,7 +5,7 @@
   <meta name="robots" content="noindex, follow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fr5mixkffXSJ8Nf6upp09Ec00+F4Q8mRWhcZoHCl3Cw=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-przCtyEMqMbFlL/3d+6uIKlNK2x02j18gp0TQBQjSCw=' 'unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
   <title>JV-Engine Starter</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,8 +45,10 @@
   </div>
 </header>
 <main>
-  <h2 id="track-title">Loading track...</h2>
-  <p class="hint">Click an unlocked node to open its quest in the workspace.</p>
+  <div id="track-picker" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem"></div>
+  <h2 id="track-title">Loading tracks...</h2>
+  <p id="track-desc" class="hint"></p>
+  <p class="hint" style="margin-bottom:.5rem">Click an unlocked node to open its quest in the workspace.</p>
   <div id="tree-container"></div>
 </main>
 
@@ -59,15 +61,39 @@
   document.getElementById('xp-display').textContent    = `${state.xp ?? 0} XP`;
   document.getElementById('level-display').textContent = `Lvl ${level}`;
 
-  const res   = await fetch('./example-track.json');
-  const track = await res.json();
-  document.getElementById('track-title').textContent = track.title;
+  const res   = await fetch('../data/tracks.json');
+  const data  = await res.json();
+  const tracks = data.tracks ?? [];
 
-  // Override workspace URL so nodes link to the engine workspace
-  const renderer = new SkillTreeRenderer('tree-container', track, {
-    workspacePath: './workspace.html',
+  function showTrack(track) {
+    document.getElementById('track-title').textContent = `${track.mascotAvatar ?? ''} ${track.title}`;
+    document.getElementById('track-desc').textContent = track.description ?? '';
+    document.getElementById('tree-container').innerHTML = '';
+
+    const renderer = new SkillTreeRenderer('tree-container', track, {
+      workspacePath: `./workspace.html?track=${encodeURIComponent(track.id)}`,
+    });
+    renderer.render();
+
+    document.querySelectorAll('#track-picker button').forEach(btn => {
+      btn.style.borderColor = btn.dataset.id === track.id ? '#70A3A7' : '#403B33';
+      btn.style.color = btn.dataset.id === track.id ? '#F0EAD6' : '#70A3A7';
+    });
+  }
+
+  const picker = document.getElementById('track-picker');
+  tracks.forEach(t => {
+    const btn = document.createElement('button');
+    btn.dataset.id = t.id;
+    btn.textContent = `${t.mascotAvatar ?? ''} ${t.title}`;
+    btn.style.cssText = `background:#242424;border:1px solid #403B33;color:#70A3A7;
+      border-radius:6px;padding:.35rem .75rem;font-size:.8rem;cursor:pointer;
+      font-family:inherit;font-weight:600;transition:border-color .15s,color .15s;`;
+    btn.onclick = () => showTrack(t);
+    picker.appendChild(btn);
   });
-  renderer.render();
+
+  if (tracks.length) showTrack(tracks[0]);
 </script>
 </body>
 </html>

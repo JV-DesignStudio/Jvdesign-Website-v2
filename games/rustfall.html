@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U0BI8Jete55mjtkWqJGbPZHkqsPdQBtCNbszyVLZRRc=' 'sha256-Y2dMsrWKUFuWNBDRJpqjkjZHQDkStncwsOspM4Z5+wA=' 'sha256-I3wxX21tOTZgKsl/E7Y/Q1bydeZsNYFp0gW0d3LS9Oc=' 'sha256-hYLzjqEuZZiformgWJx/tCPvhR9t8X1BZ2jDk6uLEEs=' 'sha256-8DdgObZ8RivG2WKV4/rug6PXIqFbxIYL8PAs7SFs05Q=' 'sha256-h/L2vPw3SyzFYgdGz8AgwkETVtR5oUKJlRY5E9bBayo=' 'sha256-S4HrUrho6FyPugosPIFWy2Xm5rngi+Lz6jRiohdYO3A=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U0BI8Jete55mjtkWqJGbPZHkqsPdQBtCNbszyVLZRRc=' 'sha256-Y2dMsrWKUFuWNBDRJpqjkjZHQDkStncwsOspM4Z5+wA=' 'sha256-I3wxX21tOTZgKsl/E7Y/Q1bydeZsNYFp0gW0d3LS9Oc=' 'sha256-hYLzjqEuZZiformgWJx/tCPvhR9t8X1BZ2jDk6uLEEs=' 'sha256-6ynx7F22ZiSPYXLJyLxIwRSiUGNV4U5MybL5OUfqhnM=' 'sha256-h/L2vPw3SyzFYgdGz8AgwkETVtR5oUKJlRY5E9bBayo=' 'sha256-S4HrUrho6FyPugosPIFWy2Xm5rngi+Lz6jRiohdYO3A=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
 <meta name="description" content="Rustfall is a wasteland roguelike shooter. Auto-aim your way through mutant-infested zones, grab scrap and mutations, and survive as long as you can. Play free in your browser.">
 <meta name="theme-color" content="#0a0810">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -1778,7 +1778,7 @@ const CW = ROOM_W * TILE, CH = ROOM_H * TILE;
 const MAX_FLOORS = 21;
 // Single source of truth for the build number -- shown in Settings and used by
 // the Insights export, so builds self-report instead of a hand-edited string.
-const GAME_VERSION = '9.96.1';
+const GAME_VERSION = '9.96.2';
 const CODENAME = 'FIRST STEPS';
 // Flip to true for store/release builds: hides the hidden dev panel (perf
 // cheats, save wipe) entirely. Keep false while playtesting (npm run release seals it).
@@ -8382,6 +8382,7 @@ function _killPerkEffects(o){
 // nova/thorns so those finishers don't recurse into more novas.
 function _simpleKill(o){
   if(o.hp>0||o._dead)return; o._dead=true; // re-entrancy guard: a kill effect must not re-process an already-dead boss
+  { const _si=enemies.indexOf(o); if(_si>=0)enemies.splice(_si,1); } // unlist first: a throwing reward must not strand the corpse (crash storm)
   _killPerkEffects(o);
   creditElemKills(o); totalKills++; bumpStat('totalKills',1);
   if(o.typeName){ if(!gameStats.bestiary)gameStats.bestiary={}; gameStats.bestiary[o.typeName]=true; }
@@ -8409,7 +8410,6 @@ function _simpleKill(o){
     else if(Math.random()<0.02) offerPerkDrop();
   }
   spawnParticles(o.x,o.y,o.color,8);
-  const i=enemies.indexOf(o); if(i>=0)enemies.splice(i,1);
 }
 // ORBITALS (Orbital Shard mutation): shards circle the player, shredding foes
 // they brush. Damage is throttled per enemy so it chips, not deletes instantly.
@@ -8440,6 +8440,7 @@ function drawOrbitals(){
 function dealPlayerDamage(e,b){
   if(!e||!b)return;
   if(e.faction==='player')return; // player-owned pets (turret) are never hurt by the player
+  if(e._dead)return; // already finished this frame -- never re-damage a corpse still in the list
   // Pierce/splash used to read b.dmg, which this function overwrote with each
   // target's modified value -- so a piercing round multiplied by every enemy it
   // passed through. baseDmg is the immutable spawn damage; every target starts
@@ -8667,6 +8668,7 @@ function dealPlayerDamage(e,b){
   // fight into slow motion instead of the odd punchy freeze-frame.
   if(e.hp<=0&&!e._dead){
     e._dead=true;
+    { const _ei=enemies.indexOf(e); if(_ei>=0)enemies.splice(_ei,1); } // unlist first: a throwing reward must not strand the corpse (crash storm)
     _killPerkEffects(e); // Killswitch / Frost Nova / Death's Mark on direct kills too
     if(e.isBoss){spawnParticles(e.x,e.y,e.color,44);spawnParticles(e.x,e.y,'#b6ff3c',28);spawnParticles(e.x,e.y,'#fff',12);screenShake=16;cryptFx.playLevelUp();hitStopTimer=7;spawnRing(e.x,e.y,'#ffd85c',e.size,e.size+96,28,5.5);spawnRing(e.x,e.y,'#fff',e.size,e.size+56,20,3.5);}
     else{
@@ -8807,7 +8809,7 @@ function dealPlayerDamage(e,b){
     // THE ARCHIVIST: whatever it stole comes back to you when it falls.
     let _recover=null;
     if(e._stash&&e._stash.length)_recover=e._stash.slice();
-    enemies.splice(enemies.indexOf(e),1);
+    { const _ei2=enemies.indexOf(e); if(_ei2>=0)enemies.splice(_ei2,1); } // guard: a nested kill may have already removed e (-1 would delete the wrong enemy)
     if(player.wildfire&&_wBurn)_wildfireBlast(_wx,_wy);
     if(player.shatterPoint&&_wChill)_frostBurst(_wx,_wy);
     if(_recover){
@@ -12449,7 +12451,7 @@ function draw(){
     ctx.beginPath();ctx.arc(p.x,p.y,_r,0,Math.PI*2);ctx.fill();
   }
   ctx.shadowBlur=0;ctx.globalAlpha=1;
-  for(const d of damageNumbers){d._age=(d._age||0)+1;const pop=1+0.55*Math.max(0,1-d._age/5)-(d._age>26?0.12:0);ctx.globalAlpha=Math.min(1,d.life/28);const fs=Math.round((d.size||18)*pop);ctx.font='bold '+fs+'px Outfit,sans-serif';ctx.textAlign='center';if(d.crit){ctx.shadowColor='#ffdd33';ctx.shadowBlur=8*FX;}ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeText(d.text,d.x,d.y+1);ctx.fillStyle='#000';ctx.fillText(d.text,d.x+1,d.y+1);ctx.fillStyle=d.color;ctx.fillText(d.text,d.x,d.y);ctx.shadowBlur=0;}ctx.globalAlpha=1;
+  for(const d of damageNumbers){d._age=(d._age||0)+1;const pop=1+0.55*Math.max(0,1-d._age/5)-(d._age>26?0.12:0);ctx.globalAlpha=Math.min(1,d.life/28);const fs=Math.round((d.size||18)*pop);ctx.font='bold '+fs+'px Outfit,sans-serif';ctx.textAlign='center';if(d.crit){ctx.shadowColor='#ffdd33';ctx.shadowBlur=8*FX;}ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.lineJoin='round';const _dt=(function(t){try{let s=String(t),o='';for(const c of s){if((c.codePointAt(0)||0)<=0xFFFF)o+=c;}return o;}catch(_){return String(t);}})(d.text);ctx.strokeText(_dt,d.x,d.y+1);ctx.fillStyle='#000';ctx.fillText(_dt,d.x+1,d.y+1);ctx.fillStyle=d.color;ctx.fillText(_dt,d.x,d.y);ctx.shadowBlur=0;}ctx.globalAlpha=1;
 
   // (run-scrap counter removed: the HUD already shows banked + run scrap, and
   // the canvas top-left belongs to the boss bar era now -- cleaner sightline.)
