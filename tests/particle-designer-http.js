@@ -80,8 +80,37 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
  check('generic JSON is engine-neutral', (()=>{try{const j=JSON.parse(data.generic);return !!j.generator&&!!j.emission&&!!j.velocity&&Array.isArray(j.colors)&&j.colors.length>=2;}catch(e){return false;}})(), (data.generic||'').slice(0,70));
  check('Godot 3 export is a v2 ParticleMaterial', /gd_resource type="ParticleMaterial"/.test(data.godot3Tres||'') && /format=2/.test(data.godot3Tres||''));
  check('Phaser 3 export has an emitter config', (()=>{try{const j=JSON.parse(data.phaser);return j.engine==='Phaser 3'&&!!j.config&&!!j.config.lifespan&&!!j.config.speed;}catch(e){return false;}})(), (data.phaser||'').slice(0,70));
- check('visible text has no broken placeholders', data.cleanText);
- check('mobile does not overflow viewport', data.scrollWidth<=data.clientWidth+2, `${data.scrollWidth}/${data.clientWidth}`);
+  check('visible text has no broken placeholders', data.cleanText);
+  check('mobile does not overflow viewport', data.scrollWidth<=data.clientWidth+2, `${data.scrollWidth}/${data.clientWidth}`);
+  // Starter templates, accessible header labels, My Effects keepsake, Pip quest
+  const extras = await page.evaluate(() => {
+    const out = {};
+    out.presets = document.querySelectorAll('.preset-btn').length;
+    out.headerLabels = ['btnUndo','btnRedo','btnHelp','btnDevMode'].every(id => document.getElementById(id).getAttribute('aria-label'));
+    out.helpTemplates = document.querySelectorAll('[data-help-preset]').length;
+    const magic = document.querySelector('[data-help-preset="magic"]');
+    if (magic) magic.click();
+    out.magicRate = (typeof P !== 'undefined' && P) ? P.rate : null;
+    out.helpClosed = !document.getElementById('helpModal').classList.contains('open');
+    sbTab('saves');
+    document.getElementById('saveName').value = 'Keepstar';
+    saveCurrentEffect();
+    out.keepsakeBtns = document.querySelectorAll('#keepsakeList button').length;
+    out.keepsakeText = document.getElementById('keepsakeList').textContent;
+    out.pip = typeof pipQuestCheck === 'function';
+    try { localStorage.setItem('jvds_tool_export_particle-designer', '1'); } catch (e) {}
+    pipQuestCheck();
+    out.questDone = /unlocked/i.test(document.getElementById('pipQuestStatus').textContent);
+    return out;
+  });
+  check('starter presets include themed templates', extras.presets >= 12, String(extras.presets));
+  check('header controls are labelled', extras.headerLabels === true);
+  check('help offers quick-start templates', extras.helpTemplates >= 4, String(extras.helpTemplates));
+  check('quick-start template applies a preset and closes help', extras.magicRate === 50 && extras.helpClosed === true, String(extras.magicRate));
+  check('My Effects keepsake lists saved effects', extras.keepsakeBtns >= 1 && /Keepstar/.test(extras.keepsakeText), extras.keepsakeText.slice(0, 60));
+  check('Pip quest check is wired', extras.pip === true);
+  check('Pip quest completes after an export', extras.questDone === true);
+
  check('zero runtime errors', errors.length===0, errors.join(' | '));
  await page.setViewport({width:1440,height:900});
  await new Promise(r=>setTimeout(r,250));

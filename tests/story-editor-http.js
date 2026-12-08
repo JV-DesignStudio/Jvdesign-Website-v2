@@ -106,8 +106,48 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
  check('preview reaches a clean ending', flow.endPreview);
  check('save slot records the story', flow.savedSlot);
  check('save state is visible and updates', data.keepState==='Kept on this device' && /browser/i.test(data.keepNote), data.keepState);
- check('saved slot name escaped', data.escapedSlot);
- check('mobile does not overflow viewport', data.scrollWidth<=data.clientWidth+2, `${data.scrollWidth}/${data.clientWidth}`);
+  check('saved slot name escaped', data.escapedSlot);
+  check('mobile does not overflow viewport', data.scrollWidth<=data.clientWidth+2, `${data.scrollWidth}/${data.clientWidth}`);
+  // Starter templates, keepsake, accessible labels and the Pip quest
+  const extras = await page.evaluate(() => {
+    window.confirm = () => true;
+    const out = {};
+    out.templateBtns = document.querySelectorAll('[data-on="applyStoryTemplate"]').length;
+    applyStoryTemplate('mystery');
+    out.mysteryName = storyName;
+    out.mysteryNodes = nodes.length;
+    out.hasChoice = nodes.some(n => n.type === 'choice');
+    applyStoryTemplate('blank');
+    out.blankNodes = nodes.length;
+    out.emptyShown = document.getElementById('canvasEmptyState').classList.contains('show');
+    applyStoryTemplate('forest');
+    out.forestNodes = nodes.length;
+    const nodeEl = document.querySelector('.node-list-item');
+    out.nodeRole = nodeEl && nodeEl.getAttribute('role');
+    out.connectLabel = document.getElementById('connectBtn').getAttribute('aria-label');
+    out.connectPressed = document.getElementById('connectBtn').getAttribute('aria-pressed');
+    storyName = 'Keepsake Test';
+    const orig = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {};
+    exportJSON();
+    HTMLAnchorElement.prototype.click = orig;
+    out.keepsake = JSON.parse(localStorage.getItem('jvds_story_keepsake') || '[]');
+    out.keepsakeText = document.getElementById('keepsakeList').textContent;
+    out.pip = typeof pipQuestCheck === 'function';
+    try { localStorage.setItem('jvds_tool_export_story-editor', '1'); } catch (e) {}
+    pipQuestCheck();
+    out.questDone = /unlocked/i.test(document.getElementById('pipQuestStatus').textContent);
+    return out;
+  });
+  check('starter template buttons are present', extras.templateBtns >= 4, String(extras.templateBtns));
+  check('mystery template loads with choices', extras.mysteryName === 'The Mystery Door' && extras.mysteryNodes >= 5 && extras.hasChoice, JSON.stringify({ name: extras.mysteryName, nodes: extras.mysteryNodes }));
+  check('blank template shows the empty-state prompt', extras.blankNodes === 0 && extras.emptyShown === true);
+  check('forest template restores a full story', extras.forestNodes >= 10, String(extras.forestNodes));
+  check('toolbar and node list carry accessible labels', extras.connectLabel === 'Connect nodes' && extras.connectPressed === 'false' && extras.nodeRole === 'button', JSON.stringify({ connect: extras.connectLabel, role: extras.nodeRole }));
+  check('export records a keepsake', extras.keepsake.some(k => k.title === 'Keepsake Test') && /Keepsake Test/.test(extras.keepsakeText), extras.keepsakeText.slice(0, 60));
+  check('Pip quest check is wired', extras.pip);
+  check('Pip quest completes after an export', extras.questDone === true);
+
  // A3063: standalone playable HTML export
  const playable = await page.evaluate(async () => {
    nodes = [
@@ -154,6 +194,9 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
  await browser.close(); server.close();
  if(failures){console.log(`\n${failures} FAILURE(S)`);process.exit(1);} console.log('\nALL STORY EDITOR CHECKS PASSED');
 })().catch(e=>{console.error(e);server.close();process.exit(1);});
+
+
+
 
 
 

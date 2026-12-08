@@ -475,6 +475,38 @@ const QUESTS = {
       ], minCount: 12 }
     ],
     rewards: { xp: 400, badge: '🧑‍🌾 Farm Architect', achievement: 'farmArchitect' }
+  },
+
+  'quest-28-pip-storyteller': {
+    id: 'quest-28-pip-storyteller',
+    title: 'Pip\'s Storyteller',
+    description: 'Write a branching story in Story Editor and export it, so Pip can play a tale with real choices. No account needed, works offline.',
+    icon: '📖🐢',
+    toolId: 'story-editor',
+    character: 'Pip',
+    category: 'create',
+    difficulty: 'beginner',
+    order: 28,
+    requirements: [
+      { type: 'tool-export', toolId: 'story-editor', minCount: 1 }
+    ],
+    rewards: { xp: 75, badge: '📖 Pip Storyteller', cosmetic: { gameId: 'story-editor', cosmeticId: 'pip-story-badge' } }
+  },
+
+  'quest-29-ember-spark': {
+    id: 'quest-29-ember-spark',
+    title: 'Ember\'s Spark',
+    description: 'Design a particle effect in Particle Designer and export it for a game. Give Ember a burst of magic that moves.',
+    icon: '✨🔥',
+    toolId: 'particle-designer',
+    character: 'Ember',
+    category: 'create',
+    difficulty: 'beginner',
+    order: 29,
+    requirements: [
+      { type: 'tool-export', toolId: 'particle-designer', minCount: 1 }
+    ],
+    rewards: { xp: 75, badge: '✨ Ember Spark', cosmetic: { gameId: 'particle-designer', cosmeticId: 'ember-spark-badge' } }
   }
 };
 
