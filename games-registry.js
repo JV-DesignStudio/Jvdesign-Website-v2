@@ -475,10 +475,10 @@ window.JVDS_GAME_QUALITY = {
   "stardust-snake": "READY",
   "lumo-hive": "READY",
   "lumo-firefly": "READY",
-  "pips-cozy-cove": "BETA",
+  "pips-cozy-cove": "READY",
   "echo-casebook": "READY",
   "pips-bakery-empire": "READY",
-  "call-of-cards": "EXPERIMENT"
+  "call-of-cards": "READY"
 };
 /* ── Release test records (A1956) ─────────────────────────────────────────
    Every READY game must have an entry here with a testDate (ISO date) and
@@ -501,7 +501,9 @@ window.JVDS_GAME_TESTS = {
   "rustfall":        { testDate: "2026-12-01", version: "c0d8bb35", checklist: "PASS" },
   "sky-high-friends": { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
   "echo-casebook":   { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
-  "pips-bakery-empire": { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" }
+  "pips-bakery-empire": { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
+  "pips-cozy-cove":  { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
+  "call-of-cards":   { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" }
 };
 (function () {
   var labels = window.JVDS_GAME_QUALITY || {};
