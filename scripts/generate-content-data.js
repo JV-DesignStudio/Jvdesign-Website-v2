@@ -522,28 +522,6 @@ function generateCharacters() {
       tools: []
     },
     {
-      id: 'barnaby',
-      name: 'Barnaby',
-      role: 'Guest',
-      verb: 'Play',
-      species: 'Arctic fox',
-      emoji: '\u2744\uFE0F',
-      color: '#3B5B7A',
-      colorName: 'Arctic blue',
-      palette: [
-        { name: 'Snow', hex: '#FFFFFF' },
-        { name: 'Cream', hex: '#F8F0E6' },
-        { name: 'Light fur', hex: '#E6D5C3' },
-        { name: 'Eyes', hex: '#3B5B7A' },
-        { name: 'Socks', hex: '#FF6B6B' }
-      ],
-      art: { badge: '/assets/mascots/barnaby-badge.webp', hero: '/assets/mascots/barnaby-hero.webp', sheet: '/assets/mascots/barnaby-sheet.png' },
-      desc: 'The arctic fox who forgot how to play while sorting socks. Barnaby is a guest crew member, kept visually separate from Lumo the purple fox.',
-      books: [],
-      games: [],
-      tools: []
-    },
-    {
       id: 'elara',
       name: 'Elara',
       role: 'Guest',

@@ -34,7 +34,12 @@ var JVDS_QUOTES = {
       "Look up. There is always room for one more star.",
       "You do not need the whole plan. Start with a flicker.",
       "Made from dreams, kindness and tiny pieces of stars.",
-      "The best stories begin with a 'what if'."
+      "The best stories begin with a 'what if'.",
+      "Close your eyes. What do you see? That is where we start.",
+      "Even the darkest sky has room for one more light.",
+      "Your imagination is the most powerful tool in the studio.",
+      "Not every spark becomes a fire. Some become stars.",
+      "If it makes you wonder, it matters."
     ]
   },
   lumo: {
@@ -48,7 +53,12 @@ var JVDS_QUOTES = {
       "Ask the question. The answer can wait.",
       "Nobody starts as an expert. Everyone starts as a beginner.",
       "It is okay to go slowly if you keep going.",
-      "Psst. Let's learn something brilliant together!"
+      "Psst. Let's learn something brilliant together!",
+      "Confused is not stuck. Confused is learning in disguise.",
+      "Read it again. Something new will click this time.",
+      "The only silly question is the one you kept inside.",
+      "Mistakes are just lessons wearing funny hats.",
+      "You already know more than you did five minutes ago."
     ]
   },
   ember: {
@@ -62,7 +72,12 @@ var JVDS_QUOTES = {
       "Try it. If it breaks, that is a clue.",
       "This is your studio. Make it yours!",
       "Make something today that did not exist yesterday.",
-      "No wrong answers, just wild experiments."
+      "No wrong answers, just wild experiments.",
+      "Blank canvas? Perfect. That means anything is possible.",
+      "The undo button is the bravest button in the studio.",
+      "Build it weird. Build it yours.",
+      "Finished beats perfect every single time.",
+      "If nobody has made it yet, maybe it is waiting for you."
     ]
   },
   pip: {
@@ -76,7 +91,12 @@ var JVDS_QUOTES = {
       "The best way to understand a game is to play it.",
       "Little and brave beats big and bored.",
       "Adventure is just curiosity with muddy boots.",
-      "Two players? Twice the chaos!"
+      "Two players? Twice the chaos!",
+      "Rules are just suggestions until you find the fun.",
+      "Losing is just winning in slow motion.",
+      "Press start. Figure it out as you go.",
+      "The best levels are the ones you nearly did not finish.",
+      "Fun first. Score later."
     ]
   },
   echo: {
@@ -90,7 +110,12 @@ var JVDS_QUOTES = {
       "You improved just by noticing.",
       "The first try is brave. The next try is wiser.",
       "One more run? I want to see what you improve.",
-      "Progress is quiet. Keep listening for it."
+      "Progress is quiet. Keep listening for it.",
+      "Compare yourself to yesterday, not to anyone else.",
+      "You did not fail. You found one way that does not work yet.",
+      "Tiny tweaks, big difference. Trust the process.",
+      "The compass says forward. Even one step counts.",
+      "Review what you built. You will surprise yourself."
     ]
   }
 };

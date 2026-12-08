@@ -1121,3 +1121,144 @@
     /\b(rocket|robot|race|pirate|castle|submarine|airship|station|fairy|cannon|phone)\b.*builder/i.test(document.title));
   if (isBuilderPage) loadScript('/assets/js/builder-test-btn.js');
 })();
+
+/* ── MAKE IT YOURS CHALLENGE CARDS ─────────────────────────────────────────
+   Injected into the finish banner when the workshop is complete.
+   Challenges are keyed by data-profile-id on <body>. */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'jvds_make_yours';
+  var CHALLENGES = {
+    'scratch-catch-workshop': [
+      { emoji: '⏱️', name: 'Add a Timer', desc: 'Give the player 60 seconds. Show the countdown on stage and end the game when it hits zero.', diff: 'easy' },
+      { emoji: '⭐', name: 'Bonus Star', desc: 'Spawn a rare golden star worth 5 points. Make it smaller and faster than the fruit.', diff: 'medium' },
+      { emoji: '🌈', name: 'Power-Up Basket', desc: 'Catch a special item that makes the basket wider for 5 seconds, then shrink it back.', diff: 'stretch' }
+    ],
+    'scratch-platformer-workshop': [
+      { emoji: '🪙', name: 'Collectible Coins', desc: 'Place coins around the level. Add a counter that goes up when the player touches one.', diff: 'easy' },
+      { emoji: '👾', name: 'Moving Enemy', desc: 'Add a sprite that patrols left and right. If the player touches it, restart the level.', diff: 'medium' },
+      { emoji: '🚪', name: 'Second Level', desc: 'When the player reaches the door, switch to a new backdrop with a harder layout.', diff: 'stretch' }
+    ],
+    'scratch-maze-workshop': [
+      { emoji: '🔑', name: 'Key & Lock', desc: 'Add a key the player must collect before the exit door opens.', diff: 'easy' },
+      { emoji: '👻', name: 'Patrol Guard', desc: 'Create a sprite that moves along a fixed path. Touch it and you restart.', diff: 'medium' },
+      { emoji: '🗺️', name: 'Three Rooms', desc: 'Design three maze backdrops. Each door leads to the next room.', diff: 'stretch' }
+    ],
+    'scratch-clicker-workshop': [
+      { emoji: '🎁', name: 'Double Points', desc: 'Every 10 clicks, give a bonus burst of 5 extra points with a sound effect.', diff: 'easy' },
+      { emoji: '🏪', name: 'Simple Shop', desc: 'Let the player spend points to buy an auto-clicker that adds 1 point every second.', diff: 'medium' },
+      { emoji: '🎨', name: 'Costume Swap', desc: 'Change the sprite\'s costume at every 10-point milestone so it evolves as you click.', diff: 'stretch' }
+    ],
+    'scratch-quiz-workshop': [
+      { emoji: '📝', name: 'More Questions', desc: 'Add 3 new questions on a topic you like. Use the same ask-and-check pattern.', diff: 'easy' },
+      { emoji: '🏆', name: 'High Score', desc: 'Save the best score in a variable and show "New record!" when the player beats it.', diff: 'medium' },
+      { emoji: '⏳', name: 'Speed Round', desc: 'Add a 10-second timer per question. If time runs out, skip to the next one.', diff: 'stretch' }
+    ],
+    'python-catch-workshop': [
+      { emoji: '💣', name: 'Avoid the Bomb', desc: 'Spawn a red circle that costs a life if you catch it. Make the player choose carefully.', diff: 'easy' },
+      { emoji: '🌟', name: 'Combo Streak', desc: 'Track consecutive catches. Show a "x3 combo!" message and award bonus points.', diff: 'medium' },
+      { emoji: '🎵', name: 'Sound Effects', desc: 'Play a sound on catch, miss, and game over using pygame.mixer.', diff: 'stretch' }
+    ],
+    'python-maze-workshop': [
+      { emoji: '🔦', name: 'Fog of War', desc: 'Only show a small circle of light around the player. The rest of the maze is dark.', diff: 'medium' },
+      { emoji: '🗝️', name: 'Collect & Escape', desc: 'Place 3 keys in the maze. The exit only opens once all keys are collected.', diff: 'easy' },
+      { emoji: '⏱️', name: 'Best Time', desc: 'Show a timer and save the fastest completion to a file. Display "New record!" when beaten.', diff: 'stretch' }
+    ],
+    'python-dodge-workshop': [
+      { emoji: '🛡️', name: 'Shield Power-Up', desc: 'Spawn a blue circle. Catch it to become invincible for 3 seconds.', diff: 'easy' },
+      { emoji: '📈', name: 'Difficulty Curve', desc: 'Make enemies spawn faster every 10 seconds. Show the current wave number.', diff: 'medium' },
+      { emoji: '🏅', name: 'Leaderboard', desc: 'Write the top 5 scores to a text file and display them on the game over screen.', diff: 'stretch' }
+    ],
+    'godot-autoclicker-workshop': [
+      { emoji: '🏪', name: 'Upgrade Shop', desc: 'Add a button that spends coins to increase coins-per-click by 1.', diff: 'easy' },
+      { emoji: '🤖', name: 'Auto-Clicker', desc: 'Buy a helper that adds 1 coin per second automatically using a Timer node.', diff: 'medium' },
+      { emoji: '🎨', name: 'Prestige Reset', desc: 'At 1000 coins, let the player reset for a permanent 2x multiplier.', diff: 'stretch' }
+    ],
+    'unity-pong-workshop': [
+      { emoji: '🎯', name: 'Score Limit', desc: 'End the match when a player reaches 5 points. Show a "Player 1 Wins!" message.', diff: 'easy' },
+      { emoji: '⚡', name: 'Speed Up', desc: 'Increase the ball speed by 10% every 3 rallies so games get intense.', diff: 'medium' },
+      { emoji: '🧊', name: 'Power-Up Spawner', desc: 'Spawn a pickup that freezes the opponent\'s paddle for 2 seconds when collected.', diff: 'stretch' }
+    ],
+    'unity-breakout-workshop': [
+      { emoji: '🌈', name: 'Colour Rows', desc: 'Give each row of bricks a different colour and point value.', diff: 'easy' },
+      { emoji: '💥', name: 'Exploding Brick', desc: 'One brick destroys its neighbours when hit. Mark it with a special sprite.', diff: 'medium' },
+      { emoji: '🔥', name: 'Fire Ball', desc: 'Catch a power-up that lets the ball smash through bricks without bouncing for 5 seconds.', diff: 'stretch' }
+    ]
+  };
+
+  function getChecked() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function setChecked(map) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function inject(banner) {
+    if (banner.querySelector('.make-yours')) return;
+    var pid = (document.body.dataset.profileId || '').replace(/-canvas$/, '');
+    var list = CHALLENGES[pid];
+    if (!list || !list.length) return;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'make-yours';
+    wrap.innerHTML =
+      '<div class="make-yours-head">' +
+        '<img src="/assets/mascots/stardust-badge.webp" alt="" width="28" height="28" loading="lazy">' +
+        '<h3 class="make-yours-title">Make It Yours</h3>' +
+      '</div>' +
+      '<p class="make-yours-sub">You built it. Now change it. Pick a challenge and make something nobody else has.</p>' +
+      '<div class="make-yours-grid"></div>';
+
+    var grid = wrap.querySelector('.make-yours-grid');
+    var saved = getChecked();
+    var key = pid;
+
+    list.forEach(function (c, i) {
+      var id = key + '-' + i;
+      var done = !!saved[id];
+      var card = document.createElement('div');
+      card.className = 'my-card' + (done ? ' checked' : '');
+      card.innerHTML =
+        '<span class="my-card-emoji">' + c.emoji + '</span>' +
+        '<p class="my-card-name">' + c.name + '</p>' +
+        '<p class="my-card-desc">' + c.desc + '</p>' +
+        '<span class="my-card-diff" data-diff="' + c.diff + '">' + c.diff + '</span>' +
+        (done ? '' : '<button class="my-card-check" aria-label="Mark done" title="I did this!">✓</button>');
+
+      var btn = card.querySelector('.my-card-check');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          card.classList.add('checked');
+          btn.style.display = 'none';
+          saved[id] = true;
+          setChecked(saved);
+        });
+      }
+      grid.appendChild(card);
+    });
+
+    var stats = banner.querySelector('.final-stats');
+    var nextBtn = banner.querySelector('.next-ep-btn, .ws-finish-next, [class*="next-ep"]');
+    if (nextBtn) {
+      nextBtn.parentNode.insertBefore(wrap, nextBtn);
+    } else if (stats && stats.nextSibling) {
+      stats.parentNode.insertBefore(wrap, stats.nextSibling);
+    } else {
+      banner.appendChild(wrap);
+    }
+  }
+
+  function init() {
+    var banner = document.getElementById('finishBanner');
+    if (!banner) return;
+    if (banner.classList.contains('show')) { inject(banner); return; }
+    var obs = new MutationObserver(function (muts) {
+      if (banner.classList.contains('show')) { obs.disconnect(); inject(banner); }
+    });
+    obs.observe(banner, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
