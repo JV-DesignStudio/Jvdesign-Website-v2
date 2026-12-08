@@ -33,7 +33,7 @@
       cat: 'Physics',
       lang: 'phaser',
       title: 'Phaser 3: Arcade Physics Config',
-      desc: 'Turn on arcade physics with gravity for a platform or falling game.',
+      desc: 'Turn on arcade physics with gravity. Uses the PlayScene from the Phaser scene starter.',
       code: "const config = {\n  type: Phaser.AUTO,\n  width: 800,\n  height: 600,\n  physics: {\n    default: 'arcade',\n    arcade: { gravity: { y: 600 }, debug: false }\n  },\n  scene: [PlayScene]\n};\n\nnew Phaser.Game(config);\n"
     },
     {
@@ -42,15 +42,15 @@
       lang: 'phaser',
       title: 'Phaser 3: Animation Mapping',
       desc: 'Create a run animation from a sprite sheet and play it on the player.',
-      code: "this.anims.create({\n  key: 'run',\n  frames: this.anims.generateFrameNumbers('player', { start: 0, end: 5 }),\n  frameRate: 10,\n  repeat: -1\n});\n\nthis.player.anims.play('run', true);\n"
+      code: "// Call this after loading the sprite sheet and creating the player\nfunction createRunAnimation(scene, player) {\n  scene.anims.create({\n    key: 'run',\n    frames: scene.anims.generateFrameNumbers('player', { start: 0, end: 5 }),\n    frameRate: 10,\n    repeat: -1\n  });\n\n  player.anims.play('run', true);\n}\n"
     },
     {
       id: 'starter-python-discord',
       cat: 'Pattern',
       lang: 'py',
       title: 'Python: Discord Bot Commands',
-      desc: 'A tiny Discord bot with a ping command, ready for your own token.',
-      code: 'import discord\nfrom discord.ext import commands\n\nbot = commands.Bot(command_prefix="!")\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send("Pong!")\n\nbot.run("YOUR_TOKEN_HERE")\n'
+      desc: 'A tiny Discord bot with a ping command. Set DISCORD_TOKEN in your environment before running.',
+      code: 'import os\nimport discord\nfrom discord.ext import commands\n\nbot = commands.Bot(command_prefix="!")\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send("Pong!")\n\nbot.run(os.environ["DISCORD_TOKEN"])\n'
     },
     {
       id: 'starter-python-adventure',

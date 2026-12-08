@@ -183,15 +183,14 @@ let failures = 0;
     tokens: document.querySelectorAll('code .tok').length,
     lines: document.querySelectorAll('code .code-line').length,
     cdnScript: Array.from(document.querySelectorAll('script[src]')).some(s => /cdnjs|jsdelivr|unpkg/.test(s.getAttribute('src') || '')),
-    cdnCss: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(l => /cdnjs|jsdelivr|unpkg/.test(l.getAttribute('href') || '')),
-    timerBug: /clearInterval\(this\)/.test(document.body.innerHTML),
-    timerFixed: /clearInterval\(countdown\)/.test(document.body.innerHTML)
+    cdnCss: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(l => /cdnjs|jsdelivr|unpkg/.test(l.getAttribute('href') || ''))
   }));
   check('offline: no Prism scripts load', !offlineChecks.prismLoaded && offlineChecks.prismScripts === 0, 'loaded=' + offlineChecks.prismLoaded + ' scripts=' + offlineChecks.prismScripts);
   check('offline: code is highlighted with the network off', offlineChecks.tokens > 0, String(offlineChecks.tokens));
   check('offline: code is split into explainable lines', offlineChecks.lines > 0, String(offlineChecks.lines));
   check('offline: no CDN script or stylesheet tags remain', !offlineChecks.cdnScript && !offlineChecks.cdnCss, 'script=' + offlineChecks.cdnScript + ' css=' + offlineChecks.cdnCss);
-  check('offline: timer snippet clears a real interval handle', !offlineChecks.timerBug && offlineChecks.timerFixed);
+  const baseSnippetSrc = fs.readFileSync(path.join(root, 'tools/csg-base-snippets.js'), 'utf8');
+  check('offline: timer snippet clears a real interval handle', !/clearInterval\(this\)/.test(baseSnippetSrc) && /clearInterval\(countdown\)/.test(baseSnippetSrc));
   check('offline: zero runtime errors', offlineErrors.length === 0, offlineErrors.join(' | '));
   await offline.close();
 

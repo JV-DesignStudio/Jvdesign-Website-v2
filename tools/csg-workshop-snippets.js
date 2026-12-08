@@ -21,6 +21,7 @@ func _process(delta):
     {id:'gd-pause-menu',cat:'UI',lang:'gdscript',title:'Pause Menu Toggle',desc:'Freeze the game, show a menu and resume it.',
      code:`extends CanvasLayer
 
+# Add a Control node called PauseMenu with Resume and Quit buttons
 @onready var menu = $PauseMenu
 
 func _unhandled_input(event):
@@ -222,7 +223,8 @@ function playTone(frequency, duration) {
   osc.stop(audioCtx.currentTime + duration);
 }
 
-playTone({{frequency}}, 0.15);`},
+// Browsers only allow audio after a click, so play on the first tap
+document.addEventListener('click', () => playTone({{frequency}}, 0.15), { once: true });`},
     {id:'js-touch',cat:'Input',lang:'js',title:'Mobile Touch Buttons',desc:'Turn on-screen buttons into game input.',
      code:`const buttons = { left: false, right: false, jump: false };
 
@@ -239,6 +241,10 @@ addTouchButton('btnJump', 'jump');`},
     {id:'js-state-machine',cat:'Level',lang:'js',title:'Game State Switch',desc:'Move between menu, play and game over cleanly.',
      code:`const GameState = { MENU: 'menu', PLAY: 'play', OVER: 'over' };
 let state = GameState.MENU;
+
+function showMenu() { console.log('Menu'); }
+function startPlaying() { console.log('Playing'); }
+function showGameOver() { console.log('Game over'); }
 
 function setState(next) {
   state = next;
@@ -279,6 +285,7 @@ def draw_health_bar(screen, x, y, health, max_health={{max_health}}):
      params:[{key:'volume',label:'Volume',type:'number',def:0.6,min:0,max:1,step:0.1}],
      code:`import pygame
 
+# Put jump.wav next to this script
 pygame.mixer.init()
 jump_sound = pygame.mixer.Sound("jump.wav")
 
@@ -290,6 +297,8 @@ play_jump()`},
     {id:'py-text',cat:'UI',lang:'py',title:'Pygame Text',desc:'Draw a line of text on the screen.',
      code:`import pygame
 
+pygame.init()
+screen = pygame.display.set_mode((800, 600))
 pygame.font.init()
 font = pygame.font.SysFont("arial", 24)
 
@@ -297,7 +306,62 @@ def draw_text(screen, text, x, y, colour=(240, 234, 214)):
     surface = font.render(text, True, colour)
     screen.blit(surface, (x, y))
 
-draw_text(screen, "Score: 0", 20, 20)`},
+draw_text(screen, "Score: 0", 20, 20)
+pygame.display.flip()`},
+    {id:'py-score',cat:'Score',lang:'py',title:'Pygame Score Display',desc:'Track a score and draw it on screen.',
+     params:[{key:'points',label:'Points',type:'number',def:10,min:1,max:100,step:1}],
+     code:`import pygame
+
+score = 0
+
+def add_points(points={{points}}):
+    global score
+    score += points
+
+def draw_score(screen, font):
+    text = font.render("Score: " + str(score), True, (240, 234, 214))
+    screen.blit(text, (20, 20))
+
+# Example: call add_points() when the player collects a coin
+add_points()`},
+    {id:'py-save',cat:'Saving',lang:'py',title:'Python Save to JSON',desc:'Save and load a dictionary in a JSON file.',
+     params:[{key:'path',label:'File name',type:'text',def:'savegame.json'}],
+     code:`import json
+
+def save_game(data, path="{{path}}"):
+    with open(path, "w") as f:
+        json.dump(data, f)
+
+def load_game(path="{{path}}"):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+# Usage
+save_game({"score": 1200, "level": 5})
+print(load_game()["score"])`},
+    {id:'py-enemy',cat:'Enemies',lang:'py',title:'Pygame Enemy Chase',desc:'Move an enemy towards the player each frame.',
+     params:[{key:'speed',label:'Speed',type:'number',def:2,min:0.5,max:10,step:0.5}],
+     code:`import math
+
+class Enemy:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.speed = {{speed}}
+
+    def chase(self, player):
+        dx = player.x - self.x
+        dy = player.y - self.y
+        distance = math.hypot(dx, dy) or 1
+        self.x += dx / distance * self.speed
+        self.y += dy / distance * self.speed
+
+# Usage
+# enemy = Enemy(600, 300)
+# enemy.chase(player)`},
 
     /* ── Java depth ── */
     {id:'java-camera',cat:'Camera',lang:'java',title:'Java Camera Scroll',desc:'Smoothly follow a target around the level.',
@@ -318,6 +382,8 @@ draw_text(screen, "Score: 0", 20, 20)`},
      code:`public class Health {
     private final int max;
     private int current;
+
+    public Health() { this({{max}}); }
 
     public Health(int max) {
         this.max = max;
@@ -398,6 +464,7 @@ void tick() {
      params:[{key:'smooth',label:'Smooth',type:'number',def:0.1,min:0.01,max:1,step:0.01}],
      code:`/// Create event
 cam = camera_create_view(0, 0, room_width, room_height);
+view_camera[0] = cam;
 
 /// Step event
 var _px = obj_Player.x - camera_get_view_width(cam) / 2;
@@ -412,11 +479,19 @@ alarm[0] = room_speed * {{seconds}};
 
 /// Alarm 0 event
 spawn_enemy();
-alarm[0] = room_speed * {{seconds}};`},
+alarm[0] = room_speed * {{seconds}};
+
+/// Script asset (or put this in another object)
+function spawn_enemy() {
+    instance_create_layer(room_width / 2, 0, "Instances", obj_Enemy);
+}`},
     {id:'gml-healthbar',cat:'Health',lang:'gml',title:'GML Health Bar',desc:'Draw a health bar in the GUI layer.',
      params:[{key:'max_hp',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
-     code:`/// Draw GUI event
-var _fraction = hp / {{max_hp}};
+     code:`/// Create event
+hp = {{max_hp}};
+
+/// Draw GUI event
+var _fraction = clamp(hp / {{max_hp}}, 0, 1);
 draw_set_colour(c_black);
 draw_rectangle(15, 15, 215, 35, false);
 draw_set_colour(c_red);
@@ -438,7 +513,7 @@ audio_sound_pitch(_snd, random_range(0.9, 1.1));`},
 end`},
     {id:'defold-sound',cat:'Audio',lang:'defold',title:'Defold Play Sound',desc:'Send a message to a sound component.',
      code:`function play_hit()
-    msg.post("#sound", "play_sound", { sound = "hit" })
+    sound.play("#sound", { gain = 1.0 })
 end`},
     {id:'defold-health',cat:'Health',lang:'defold',title:'Defold GUI Health',desc:'Fill a GUI bar as health changes.',
      params:[{key:'max_health',label:'Max health',type:'number',def:100,min:10,max:1000,step:10}],
@@ -540,11 +615,13 @@ public partial class SfxPlayer : AudioStreamPlayer2D {
      params:[{key:'jump',label:'Jump power',type:'number',def:520,min:100,max:900,step:20}],
      code:`// Paste straight into the Arcade Game Maker Code tab.
 function onCreate(scene) {
-  scene.jumpPower = {{jump}};
+  scene.jumpKey = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 }
 function onUpdate(scene) {
-  if (scene.jumpPressed && scene.player.body.blocked.down) {
-    scene.player.setVelocityY(-scene.jumpPower);
+  const player = scene.player || scene.actor;
+  if (!player || !player.body) return;
+  if (Phaser.Input.Keyboard.JustDown(scene.jumpKey) && player.body.blocked.down) {
+    player.setVelocityY(-{{jump}});
   }
 }`},
     {id:'maker-hud',cat:'UI',lang:'maker',title:'Game Maker HUD',desc:'Show and update the score in the corner.',
@@ -627,7 +704,16 @@ shake({{strength}}, 0.3)`},
     /* ── Unreal Engine (C++) ── */
     {id:'unreal-move',cat:'Movement',lang:'unreal',title:'Unreal C++ Movement',desc:'Forward and right movement to bind to your input.',
      params:[{key:'speed',label:'Speed',type:'number',def:600,min:50,max:2000,step:50}],
-     code:`// MyPlayerCharacter.cpp (Unreal Engine 5)
+     code:`// MyPlayerCharacter.h
+UCLASS()
+class MYGAME_API AMyPlayerCharacter : public ACharacter {
+    GENERATED_BODY()
+public:
+    void MoveForward(float Value);
+    void MoveRight(float Value);
+};
+
+// MyPlayerCharacter.cpp
 void AMyPlayerCharacter::MoveForward(float Value) {
     if (Controller && Value != 0.0f)
         AddMovementInput(GetActorForwardVector(), Value * {{speed}});
@@ -639,11 +725,27 @@ void AMyPlayerCharacter::MoveRight(float Value) {
 }`},
     {id:'unreal-collide',cat:'Collision',lang:'unreal',title:'Unreal Overlap Pickup',desc:'Detect an overlap and award points.',
      params:[{key:'tag',label:'Player tag',type:'text',def:'Player'},{key:'points',label:'Points',type:'number',def:10,min:1,max:100,step:1}],
-     code:`// In the actor constructor
-Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
-Trigger->SetBoxExtent(FVector(64.f, 64.f, 64.f));
-Trigger->OnComponentBeginOverlap.AddDynamic(this, &AMyPickup::OnOverlap);
-RootComponent = Trigger;
+     code:`// MyPickup.h
+UCLASS()
+class MYGAME_API AMyPickup : public AActor {
+    GENERATED_BODY()
+public:
+    AMyPickup();
+    UPROPERTY(VisibleAnywhere) UBoxComponent* Trigger;
+
+    UFUNCTION()
+    void OnOverlap(UPrimitiveComponent* Overlapped, AActor* Other,
+                   UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+                   bool bFromSweep, const FHitResult& Sweep);
+};
+
+// MyPickup.cpp
+AMyPickup::AMyPickup() {
+    Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
+    Trigger->SetBoxExtent(FVector(64.f, 64.f, 64.f));
+    Trigger->OnComponentBeginOverlap.AddDynamic(this, &AMyPickup::OnOverlap);
+    RootComponent = Trigger;
+}
 
 void AMyPickup::OnOverlap(UPrimitiveComponent* Overlapped, AActor* Other,
                           UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
@@ -696,7 +798,14 @@ UMySaveGame* Loaded = Cast<UMySaveGame>(
 if (Loaded) CurrentScore = Loaded->Score;`},
     {id:'unreal-camera',cat:'Camera',lang:'unreal',title:'Unreal Spring Arm Camera',desc:'A third-person camera on a spring arm.',
      params:[{key:'distance',label:'Arm length',type:'number',def:300,min:50,max:1000,step:10}],
-     code:`// In the character constructor
+     code:`// MyCharacter.h
+UPROPERTY(VisibleAnywhere)
+USpringArmComponent* SpringArm;
+
+UPROPERTY(VisibleAnywhere)
+UCameraComponent* Camera;
+
+// MyCharacter.cpp (constructor)
 SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
 SpringArm->TargetArmLength = {{distance}};
 SpringArm->bUsePawnControlRotation = true;
@@ -760,6 +869,19 @@ function loadGame() {
 }
 
 saveGame(runtimeScene.getGame().getVariables().get("Score").getAsNumber());`},
+    {id:'gdevelop-audio',cat:'Audio',lang:'gdevelop',title:'GDevelop JS Sound',desc:'Play a sound file at a set volume.',
+     params:[{key:'file',label:'Sound file',type:'text',def:'hit.wav'},{key:'volume',label:'Volume',type:'number',def:0.6,min:0,max:1,step:0.1}],
+     code:`// Add this as a JavaScript code event in GDevelop
+// Project > Resources must contain the sound file first
+gdjs.evtTools.sound.playSound(runtimeScene, "{{file}}", {{volume}}, false, 1);`},
+    {id:'gdevelop-camera',cat:'Camera',lang:'gdevelop',title:'GDevelop JS Camera Follow',desc:'Keep the camera centred on the player.',
+     code:`// Add this as a JavaScript code event in GDevelop
+const players = runtimeScene.getObjects("Player");
+if (players.length) {
+  const player = players[0];
+  gdjs.evtTools.camera.setCameraX(runtimeScene, player.getX(), "", 0);
+  gdjs.evtTools.camera.setCameraY(runtimeScene, player.getY(), "", 0);
+}`},
 
     /* ── PICO-8 (Lua) ── */
     {id:'pico8-move',cat:'Movement',lang:'pico8',title:'PICO-8 Player Movement',desc:'Move a circle with the D-pad buttons.',
@@ -785,6 +907,11 @@ end`},
     {id:'pico8-collide',cat:'Collision',lang:'pico8',title:'PICO-8 Circle Collision',desc:'Check when the player touches an enemy.',
      params:[{key:'radius',label:'Hit radius',type:'number',def:8,min:1,max:32,step:1}],
      code:`-- PICO-8: circle collision with an enemy
+px = px or 64
+py = py or 64
+ex = ex or 100
+ey = ey or 64
+
 function hit(ax, ay, bx, by, r)
   return (ax - bx) * (ax - bx) + (ay - by) * (ay - by) < r * r
 end
@@ -815,6 +942,7 @@ end`},
 cartdata("jvds_game")
 
 function _init()
+  score = score or 0
   high = dget(0)
 end
 
@@ -883,6 +1011,14 @@ end
 add (score) to [high scores v]
 if <(length of [high scores v]) > (5)> then
   delete (1) of [high scores v]
+end`},
+    {id:'scratch-audio',cat:'Audio',lang:'scratch',title:'Scratch Sound Effect',desc:'Play a sound when a key is pressed.',
+     code:`when green flag clicked
+forever
+  if <key [space v] pressed?> then
+    play sound [pop v]
+    wait (0.2) seconds
+  end
 end`},
 
     /* ── Minecraft commands / datapacks ── */

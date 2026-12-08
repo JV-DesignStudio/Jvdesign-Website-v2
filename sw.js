@@ -66,7 +66,11 @@
 // v69 - Lumo's Firefly Garden polish: clearer guide, capped Sunflower burst, one boss hit per match and a setup screen after a run.
 // v70 - A3269: refresh Tabletop Studio so the custom-terrain fix (no palette duplication, saved on reload) reaches returning visitors.
 // v71 - A3278: refresh the Game Planner onboarding and the shared Ember tour so returning and offline visitors get the fixed guide.
-const CACHE='jvds-v71';
+// v72 - A3317: refresh the cached code snippet packs after the self-contained snippet pass.
+// v73 - A3323: precache the split base snippet pack and the refreshed starters.
+// v74 - A3331: drop the legacy r128 three.min.js/GLTFExporter precache now the
+// skin editor and Roblox Creator Journey load the shared r160 global build.
+const CACHE='jvds-v74';
 const CORE=[
   '/',
   '/offline.html',
@@ -84,8 +88,6 @@ const CORE=[
   '/logo.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/assets/vendor/three/three.min.js',
-  '/assets/vendor/three/GLTFExporter.js',
   '/tools/pixel-studio.html',
   '/tools/pixel-studio-landing.html',
   '/style-tool-pixel-studio.css',
@@ -145,7 +147,6 @@ const CORE=[
   '/assets/fonts/fredoka-400-normal-latin-a4a694ae.woff2',
   '/assets/mascots/echo-badge.webp',
   '/assets/mascots/stardust-badge.webp',
-  '/assets/mascots/barnaby-badge.webp',
   '/favicon.ico',
   '/apple-touch-icon.png',
   '/tools/story-editor.html',
@@ -157,6 +158,7 @@ const CORE=[
   '/tools/csg-worker.js',
   '/tools/csg-explainers.js',
   '/tools/csg-starters.js',
+  '/tools/csg-base-snippets.js',
   '/tools/csg-workshop-snippets.js',
   '/tools/error-guide.html',
   '/style-tool-error-guide.css',
