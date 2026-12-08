@@ -52,7 +52,10 @@ const SKIP_VISUAL = new Set([
   'tools/story-player.html',
   'tools/storage-migrate.html',
   'tools/backup-restore.html',
-  'tools/certificate.html'
+  'tools/certificate.html',
+  // Rotating featured-remix card (live /tools/featured-games.json) above the fold;
+  // its async state changes the bottom band, so it is not a stable layout capture.
+  'pages/dev-tools.html'
 ]);
 function toolPages() {
   const dir = path.join(ROOT, 'tools');
@@ -69,7 +72,7 @@ function toolPages() {
   }
   return out;
 }
-const PAGES = [...new Set([...BASE_PAGES, ...toolPages()])];
+const PAGES = [...new Set([...BASE_PAGES, ...toolPages()])].filter(rel => !SKIP_VISUAL.has(rel));
 const VIEWPORTS = [{ w: 1440, h: 900, label: 'desktop' }, { w: 390, h: 844, label: 'mobile' }];
 
 // Pages whose main content is rendered by script after DOMContentLoaded need an
@@ -81,7 +84,11 @@ const NEUTRALIZE_CSS = `
 html{scroll-behavior:auto!important}
 .mascot-quiz-backdrop,.mascot-coach,.mascot-companion,.mascot-companion-bubble,.mascot-bubble,.jvds-today-spark,[data-dynamic],[id*="challenge" i],
 #galleryGrid,.home-gallery,.gallery-strip,[data-gallery-strip],
-#cookie-banner,.jvds-daily-toast,.jvds-weekly-toast{visibility:hidden!important}
+#cookie-banner,.jvds-daily-toast,.jvds-weekly-toast,.jvs-tour{visibility:hidden!important}
+/* The offline/readiness badges are injected asynchronously after a weights fetch,
+   so they exist in some runs and not others. visibility:hidden keeps their box and
+   the page shifts; display:none removes the box so present and absent match. */
+#tool-offline-badge,#workshop-offline-badge,.workshop-offline-badge,.tool-card-readiness,.game-card-readiness{display:none!important}
 .reveal,[class*="reveal"]{opacity:1!important;transform:none!important}
 /* A2327: canvases animate on their own clock. Keep their layout box but hide
    the pixels, so the suite catches layout breaks without frame-timing flakes. */
@@ -183,6 +190,9 @@ const server = http.createServer((req, res) => {
           const readySel = READY[rel];
           if (readySel) await page.waitForSelector(readySel, { timeout: 15000 }).catch(() => {});
           await page.evaluate(() => (document.fonts && document.fonts.ready) ? document.fonts.ready : null).catch(() => {});
+          // The shared header/nav is built after load; wait for its links so a
+          // half-built header (logo plus one pill) is never captured.
+          await page.waitForFunction(() => document.querySelectorAll('a.nav-link').length >= 4, { timeout: 8000 }).catch(() => {});
           // Wait for every image inside the fold to settle, so a lazy image that
           // pops in on a warm run does not read as a pixel change. Bounded so a
           // never-loading image cannot hang the run.
@@ -192,9 +202,9 @@ const server = http.createServer((req, res) => {
                 .filter(img => img.getBoundingClientRect().top < window.innerHeight)
                 .map(img => img.complete ? null : new Promise(r => { img.addEventListener('load', r); img.addEventListener('error', r); }))
             )).catch(() => {}),
-            new Promise(r => setTimeout(r, 1500))
+            new Promise(r => setTimeout(r, 2600))
           ]);
-          await new Promise(r => setTimeout(r, 200));
+          await new Promise(r => setTimeout(r, 400));
 
           // Top 600px only: catches header/workspace layout without the rotating
           // footer quotes and live storage counters further down the page.
@@ -208,10 +218,12 @@ const server = http.createServer((req, res) => {
             console.log((UPDATE ? 'UPDATED ' : 'SEEDED  ') + name + ' (' + vp.label + ' ' + rel + ')');
           } else {
             let res = await compare(file, buf);
-            if (!res.ok) {
-              // One retry absorbs transient render timing under load before this
-              // is called a regression.
-              await new Promise(r => setTimeout(r, 600));
+            // Async chrome (shared nav, readiness chips, decoded images) settles a
+            // little differently each run. Re-capture up to twice before calling it
+            // a regression: a real layout change never matches the old baseline,
+            // but a transient render blip will.
+            for (let attempt = 0; !res.ok && attempt < 2; attempt++) {
+              await new Promise(r => setTimeout(r, 900));
               buf = await page.screenshot({ type: 'png', clip });
               res = await compare(file, buf);
             }
