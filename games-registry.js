@@ -469,15 +469,15 @@ window.JVDS_GAME_QUALITY = {
   "ember-smash": "READY",
   "gem-match": "READY",
   "highway-dodge": "READY",
-  "sky-high-friends": "HIDDEN",
+  "sky-high-friends": "READY",
   "critter-whack": "READY",
   "crossy-crew": "READY",
   "stardust-snake": "READY",
   "lumo-hive": "READY",
   "lumo-firefly": "READY",
   "pips-cozy-cove": "BETA",
-  "echo-casebook": "BETA",
-  "pips-bakery-empire": "BETA",
+  "echo-casebook": "READY",
+  "pips-bakery-empire": "READY",
   "call-of-cards": "EXPERIMENT"
 };
 /* ── Release test records (A1956) ─────────────────────────────────────────
@@ -498,7 +498,10 @@ window.JVDS_GAME_TESTS = {
   "stardust-snake":  { testDate: "2026-10-30", version: "f38b7585", checklist: "PASS" },
   "lumo-hive":       { testDate: "2026-11-10", version: "a2920", checklist: "PASS" },
   "lumo-firefly":    { testDate: "2026-11-10", version: "a2920", checklist: "PASS" },
-  "rustfall":        { testDate: "2026-12-01", version: "c0d8bb35", checklist: "PASS" }
+  "rustfall":        { testDate: "2026-12-01", version: "c0d8bb35", checklist: "PASS" },
+  "sky-high-friends": { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
+  "echo-casebook":   { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" },
+  "pips-bakery-empire": { testDate: "2026-12-08", version: "37443894+dirty", checklist: "PASS" }
 };
 (function () {
   var labels = window.JVDS_GAME_QUALITY || {};

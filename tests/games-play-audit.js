@@ -47,7 +47,7 @@ const START = {
   'ember-smash': ['#playBtn'],
   'gem-match': ['#btnStart'],
   'highway-dodge': ['#playBtn'],
-  'sky-high-friends': ['#startBtn'],
+  'sky-high-friends': ['#play-btn', '#ftue-go', '#mod-skip-btn'],
   'critter-whack': ['#startBtn'],
   'crossy-crew': ['#playBtn'],
   'lumo-hive': ['#playBtn'],
@@ -89,7 +89,7 @@ async function pauseSignal(page) {
     const visible = el => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('hidden') && el.offsetParent !== null;
+      return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('hidden') && (el.offsetParent !== null || s.position === 'fixed');
     };
     // Any visible pause surface: known overlay containers and the shared resume
     // overlay. Buttons are handled separately so a "Pause" button does not
@@ -106,7 +106,8 @@ async function pauseSignal(page) {
           /resume/i.test(b.textContent || '') || /resume/.test(label);
       });
     const bodyPaused = /\bpaused\b/i.test(document.body.innerText || '');
-    return { overlay, cls, pressed, bodyPaused, any: overlay || cls || pressed };
+    const mode = document.body.dataset.mode || '';
+    return { overlay, cls, pressed, bodyPaused, mode, any: overlay || cls || pressed };
   });
 }
 
@@ -132,7 +133,7 @@ async function clickPauseControl(page) {
     const visible = el => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+      return s.display !== 'none' && s.visibility !== 'hidden' && (el.offsetParent !== null || s.position === 'fixed');
     };
     const shared = document.getElementById('gs-pause-btn');
     if (shared && visible(shared)) { shared.click(); return 'shared'; }
@@ -164,6 +165,13 @@ async function clickPauseControl(page) {
       await sleep(1800);
       row.checks.loads = true;
 
+      // Sky High's splash auto-continues after 3.6s; skip it so the menu is
+      // ready before the generic start clicks (its Play flow is menu -> FTUE -> chooser).
+      if (game.id === 'sky-high-friends') {
+        await page.evaluate(() => { try { if (typeof skipToMenu === 'function') skipToMenu(); } catch (e) {} });
+        await sleep(600);
+      }
+
       const steps = START[game.id] || [];
       let started = false;
       for (const sel of steps) {
@@ -194,7 +202,7 @@ async function clickPauseControl(page) {
         const visible = el => {
           if (!el) return false;
           const s = getComputedStyle(el);
-          return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+          return s.display !== 'none' && s.visibility !== 'hidden' && (el.offsetParent !== null || s.position === 'fixed');
         };
         if (visible(document.getElementById('gs-pause-btn'))) return 'shared';
         if ([...document.querySelectorAll('#pauseBtn,#pause,#pause-btn,.hud-pause-btn,[data-on="openPause"]')].some(visible)) return 'own';
@@ -218,7 +226,7 @@ async function clickPauseControl(page) {
           const vis = el => {
             if (!el) return false;
             const s = getComputedStyle(el);
-            return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+            return s.display !== 'none' && s.visibility !== 'hidden' && (el.offsetParent !== null || s.position === 'fixed');
           };
           const r = document.querySelector('.gs-resume');
           if (r && vis(r)) { r.click(); return 'overlay'; }
@@ -239,7 +247,9 @@ async function clickPauseControl(page) {
         if (!resumedVia) await clickPauseControl(page);
         await sleep(700);
         const after = await pauseSignal(page);
-        row.checks.resumes = !after.any;
+        // Games that expose a body mode (Sky High) report it directly; the
+        // rest fall back to the absence of any pause surface.
+        row.checks.resumes = after.mode ? after.mode === 'playing' : !after.any;
       }
     } catch (e) {
       row.errors.push('audit: ' + String(e.message || e).slice(0, 160));

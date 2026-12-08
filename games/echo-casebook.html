@@ -25,79 +25,149 @@
 <link rel="stylesheet" href="../game-system.css?v=18">
 <link rel="stylesheet" href="../story-run.css">
 <link rel="stylesheet" href="../style-mascots.css">
-<style>
+<style>/* Echo's Casebook: a detective case file on a dark desk.
+   Same generated DOM, re-skinned as paper, polaroids and brass. */
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden;min-height:100dvh}
-.game-wrap{max-width:640px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;min-height:100dvh}
-.top-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
-.top-bar a{color:#94a3b8;text-decoration:none;font-size:14px}
-.top-bar .title{font-weight:800;font-size:16px;color:#2dd4bf}
-.hud{display:flex;justify-content:space-around;padding:8px 0;font-size:13px}
-.hud div{text-align:center}
-.hud b{display:block;font-size:18px;color:#5eead4}
-.case-card{background:rgba(13,148,136,.1);border:1px solid rgba(45,212,191,.2);border-radius:16px;padding:16px;margin:12px 0}
-.case-card h2{font-size:20px;color:#2dd4bf;margin-bottom:8px}
-.clues{display:grid;gap:8px;margin:12px 0}
-.clue{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5;color:#cbd5e1}
-.clue.revealed{border-color:rgba(45,212,191,.3);background:rgba(13,148,136,.1)}
-.clue.hidden{color:#475569;font-style:italic;cursor:pointer}
-.suspects{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.suspect{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:all .15s}
-.suspect:hover{border-color:rgba(45,212,191,.4);background:rgba(13,148,136,.08)}
-.suspect.eliminated{opacity:.3;text-decoration:line-through;pointer-events:none}
-.suspect.wrong{border-color:#ef4444;background:rgba(239,68,68,.1)}
-.suspect .emoji{font-size:32px;display:block;margin-bottom:6px}
-.suspect .name{font-weight:700;font-size:15px}
-.suspect .trait{font-size:12px;color:#94a3b8;margin-top:4px}
-.actions{display:flex;gap:10px;margin:8px 0;flex-wrap:wrap}
-.btn{background:#0d9488;color:#fff;border:none;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
-.btn:hover{background:#14b8a6}
-.btn-ghost{background:transparent;border:2px solid #334155;color:#94a3b8;padding:8px 16px;border-radius:10px;font-size:13px;cursor:pointer}
-.btn-accuse{background:#dc2626;color:#fff}
-.btn-accuse:hover{background:#ef4444}
-.feedback{text-align:center;padding:12px;border-radius:10px;font-weight:700;font-size:16px;margin:8px 0}
-.feedback.correct{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
-.feedback.wrong{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
-.timer-bar{height:6px;background:#1e293b;border-radius:3px;margin:8px 0;overflow:hidden}
-.timer-bar span{display:block;height:100%;background:#2dd4bf;transition:width .5s linear}
-.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.8);z-index:20;gap:14px;padding:24px;text-align:center}
-.overlay h1,.overlay #endTitle{font-size:28px;color:#2dd4bf}
-.overlay p{color:#94a3b8;max-width:360px;line-height:1.5}
-.overlay .stats{display:flex;gap:20px;margin:10px 0}
-.overlay .stats div{text-align:center}
-.overlay .stats b{display:block;font-size:20px;color:#5eead4}
-.overlay .stats small{color:#94a3b8;font-size:12px}
-.hidden{display:none}
-.streak{color:#fbbf24;font-size:14px;font-weight:700;text-align:center}
+:root{--desk:#17100c;--desk-2:#241812;--paper:#f4e7ca;--paper-2:#e8d6ac;--paper-3:#fbf3df;--ink:#2c2117;--ink-soft:#6d5b44;--brass:#c79a5b;--brass-2:#e0bb7d;--red:#b23a33;--red-2:#8e2722;--teal:#2f8f83}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(640px 420px at 78% 0%,rgba(255,196,120,.14),transparent 62%),
+    radial-gradient(520px 380px at 12% 100%,rgba(178,58,51,.08),transparent 60%),
+    repeating-linear-gradient(92deg,rgba(255,255,255,.015) 0 2px,transparent 2px 7px),
+    linear-gradient(160deg,var(--desk-2),var(--desk) 58%,#0e0906)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(120% 90% at 50% 34%,transparent 52%,rgba(0,0,0,.55) 100%)}
+.game-wrap{position:relative;z-index:6;display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(8px,1.5vw,14px) 8px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;flex:none}
+.top-bar a{color:#b9a68d;text-decoration:none;font-size:.8rem;font-weight:800;border:1px solid rgba(224,187,125,.18);border-radius:999px;padding:5px 11px}
+.top-bar a:hover{color:#fff;border-color:rgba(224,187,125,.5)}
+.top-bar .title{font-family:'Fredoka',system-ui,sans-serif;font-size:1.05rem;color:var(--brass-2);letter-spacing:.02em;text-shadow:0 0 18px rgba(224,187,125,.25)}
 .top-actions{display:flex;gap:6px;align-items:center}
-button.suspect,button.clue{font:inherit;color:inherit;width:100%;appearance:none;-webkit-appearance:none}
-button.suspect{display:block;margin:0}
-button.clue{display:block;text-align:left;cursor:pointer}
-.suspect:focus-visible,.clue:focus-visible,.btn:focus-visible,.btn-ghost:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
-/* A3197: keep the whole case on one screen so the catalogue game owns the viewport. */
-.game-wrap{padding:0 10px}
-.top-bar{padding:6px 0}
-.hud{padding:4px 0}
-.hud b{font-size:16px}
-.case-card{padding:10px;margin:6px 0}
-.case-card h2{font-size:17px;margin-bottom:4px}
-.clues{gap:6px;margin:6px 0}
-.clue{padding:7px 10px;font-size:13px;line-height:1.35}
-.suspects{gap:6px;margin:6px 0}
-.suspect{padding:9px}
-.suspect .emoji{font-size:24px;margin-bottom:2px}
-.suspect .trait{font-size:11px}
-.actions{margin:4px 0}
-.timer-bar{margin:4px 0}
-html,body{height:100%;overflow:hidden}
-.game-wrap{height:100dvh;min-height:0}
-#gameArea{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.btn-ghost{background:rgba(255,255,255,.04);border:1px solid rgba(224,187,125,.2);color:#e6d6b8;padding:6px 12px;border-radius:999px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.btn-ghost:hover{border-color:rgba(224,187,125,.55);color:#fff}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 0 8px;flex:none}
+.hud div{text-align:center;background:linear-gradient(180deg,rgba(48,31,21,.78),rgba(14,9,6,.86));border:1px solid rgba(224,187,125,.16);border-radius:11px;padding:5px 3px;box-shadow:0 8px 18px rgba(0,0,0,.26)}
+.hud small{display:block;font-size:.5rem;letter-spacing:.11em;text-transform:uppercase;color:#b9a68d;font-weight:900}
+.hud b{display:block;font-family:'Fredoka',system-ui,sans-serif;font-size:1.05rem;color:var(--brass-2);line-height:1.2;font-variant-numeric:tabular-nums}
+.case-desk{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);flex:1;min-height:0;position:relative}
+.echo-detective{flex:none;width:180px;text-align:center;transform:rotate(-2deg);position:relative}
+.echo-detective img{width:152px;height:152px;object-fit:cover;border-radius:50%;border:3px solid var(--brass);box-shadow:0 0 0 8px rgba(224,187,125,.06),0 0 36px rgba(224,187,125,.22),0 18px 30px rgba(0,0,0,.45);background:#0a0705}
+.echo-detective strong{display:block;font-family:'Fredoka',system-ui,sans-serif;color:var(--brass-2);font-size:1.15rem;margin-top:8px;letter-spacing:.03em}
+.echo-detective span{display:block;font-size:.6rem;letter-spacing:.17em;text-transform:uppercase;color:#b9a68d;font-weight:900;margin-top:2px}
+.echo-detective::before{content:'';position:absolute;top:-10px;left:50%;width:72px;height:20px;transform:translateX(-50%) rotate(3deg);background:rgba(224,187,125,.28);border-left:1px dashed rgba(60,40,20,.25);border-right:1px dashed rgba(60,40,20,.25)}
+#gameArea{flex:1;min-width:0;max-width:760px;overflow-y:auto;overflow-x:hidden;padding:6px 4px 10px;scrollbar-width:thin}
+.case-card{position:relative;background:
+    repeating-linear-gradient(0deg,rgba(140,110,70,.04) 0 2px,transparent 2px 5px),
+    linear-gradient(180deg,var(--paper-3),var(--paper) 45%,var(--paper-2));
+  border:1px solid #cdb48a;border-radius:7px 18px 18px 7px;padding:26px clamp(14px,2.4vw,24px) 20px;color:var(--ink);
+  box-shadow:0 2px 0 #b99f76,0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.case-card::before{content:'CASE FILE';position:absolute;top:-13px;left:22px;background:linear-gradient(180deg,#e8d6ac,#d8c093);border:1px solid #c6ac82;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 14px;font-size:.58rem;font-weight:900;letter-spacing:.14em;color:var(--ink-soft)}
+.case-card::after{content:'';position:absolute;top:-9px;right:28px;width:76px;height:20px;background:rgba(224,187,125,.42);box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(7deg)}
+.case-card h2{position:relative;font-family:'Fredoka',system-ui,sans-serif;font-size:clamp(1.15rem,2.3vw,1.55rem);line-height:1.15;color:var(--ink);border-bottom:1px dashed rgba(80,58,35,.35);padding:0 0 8px 0;margin-bottom:8px}
+.case-card h2::after{content:'CONFIDENTIAL';position:absolute;right:0;top:0;color:var(--red);border:2px solid var(--red);border-radius:3px;padding:1px 5px;font-family:Inter,sans-serif;font-size:.48rem;font-weight:900;letter-spacing:.07em;transform:rotate(-7deg);opacity:.8}
+.timer-bar{height:8px;background:#d6c19a;border-radius:999px;margin:6px 0 3px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.timer-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brass),var(--red));transition:width .5s linear}
+#timerText{font-size:.68rem!important;font-weight:900;color:var(--ink-soft)!important;text-align:right!important;letter-spacing:.04em}
+.case-card > p{font-size:.72rem!important;color:var(--ink-soft)!important;margin:2px 0 8px!important;font-weight:800}
+.clues{display:grid;gap:9px;margin:10px 0 12px}
+.clue{position:relative;background:var(--paper-3);border:1px solid #d8c49c;border-radius:4px;padding:9px 12px 9px 30px;font-size:.84rem;line-height:1.5;color:var(--ink);box-shadow:0 2px 5px rgba(70,45,20,.12)}
+.clue::before{content:'';position:absolute;left:11px;top:14px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,var(--red) 60%,var(--red-2));box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.clue.revealed{border-left:3px solid var(--teal)}
+.clue.hidden{background:linear-gradient(180deg,#e6d7b8,#dccaa4);border:1px dashed rgba(80,58,35,.4);color:var(--ink-soft);font-style:italic;text-align:left;cursor:pointer;font-weight:800;width:100%;font:inherit;font-size:.82rem;appearance:none}
+.clue.hidden::before{background:radial-gradient(circle at 35% 30%,#c9b48a,#9c8561)}
+.clue.hidden:hover{border-color:var(--brass);color:var(--ink);background:#f0e2c1}
+button.clue{display:block;width:100%;appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:left}
+button.suspect{display:block;margin:0;appearance:none;-webkit-appearance:none;font:inherit;color:inherit}
+.suspects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.suspect{position:relative;background:#fffaf0;border:1px solid #d8c49c;border-radius:4px;padding:8px 8px 10px;text-align:center;cursor:pointer;color:var(--ink);box-shadow:0 4px 10px rgba(70,45,20,.18);transition:transform .15s,box-shadow .15s,border-color .15s;appearance:none;font:inherit;width:100%}
+.suspect:nth-child(odd){transform:rotate(-1.1deg)}
+.suspect:nth-child(even){transform:rotate(1.1deg)}
+.suspect::before{content:'';position:absolute;top:-6px;left:50%;width:44px;height:14px;transform:translateX(-50%);background:rgba(224,187,125,.5);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.suspect:hover{transform:rotate(0) translateY(-4px);box-shadow:0 12px 22px rgba(70,45,20,.26);border-color:var(--brass)}
+.suspect .emoji{display:grid;place-items:center;height:86px;font-size:2.5rem;line-height:1;border-radius:3px;background:radial-gradient(circle at 50% 35%,#4b5e72,#1b2430 70%);box-shadow:inset 0 0 18px rgba(0,0,0,.55);margin-bottom:6px}
+.suspect .name{display:block;font-family:'Fredoka',system-ui,sans-serif;font-size:.95rem;font-weight:700;color:var(--ink)}
+.suspect .trait{display:block;font-size:.63rem;line-height:1.35;color:var(--ink-soft);margin-top:3px;font-weight:700}
+.suspect.eliminated{opacity:.38;filter:grayscale(1);pointer-events:none;text-decoration:line-through}
+.actions{display:flex;gap:10px;margin:8px 0 4px;flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,#cf4a42,var(--red));color:#fff;border:2px solid var(--red-2);padding:9px 22px;border-radius:5px;font:inherit;font-size:.86rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 5px 0 #6f1d19,0 10px 18px rgba(0,0,0,.22)}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-accuse{background:linear-gradient(180deg,#cf4a42,var(--red));border-color:var(--red-2)}
+.feedback{padding:9px 12px;border-radius:4px;font-weight:800;font-size:.84rem;margin:8px 0 0;background:var(--paper-3);border:1px solid #d8c49c;color:var(--ink);text-align:left}
+.feedback.correct{background:#e4f2e2;border-color:#8dbb86;color:#245a2b}
+.feedback.wrong{background:#f7e1de;border-color:#d79a92;color:#7e211b}
+.streak{color:var(--red);font-size:.78rem;font-weight:900;text-align:center;margin-top:6px;letter-spacing:.04em}
+.overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;background:rgba(8,5,3,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.overlay.hidden{display:none}
+.overlay-card{width:min(520px,94vw);max-height:none;overflow:visible;text-align:center;padding:20px 22px 22px;background:
+    repeating-linear-gradient(0deg,rgba(140,110,70,.04) 0 2px,transparent 2px 5px),
+    linear-gradient(180deg,var(--paper-3),var(--paper) 45%,var(--paper-2));
+  border:1px solid #cdb48a;border-radius:7px 18px 18px 7px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6);color:var(--ink);position:relative}
+.overlay-card::before{content:'DETECTIVE DESK';position:absolute;top:-13px;left:22px;background:linear-gradient(180deg,#e8d6ac,#d8c093);border:1px solid #c6ac82;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 14px;font-size:.58rem;font-weight:900;letter-spacing:.14em;color:var(--ink-soft)}
+.start-echo{display:block;width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--brass);margin:2px auto 4px;box-shadow:0 0 0 7px rgba(224,187,125,.08),0 0 30px rgba(224,187,125,.25)}
+.overlay h1,.overlay h2{font-family:'Fredoka',system-ui,sans-serif;font-size:clamp(1.6rem,4.6vw,2.1rem);color:var(--ink);line-height:1.05;margin-bottom:6px}
+.overlay p{color:var(--ink-soft);max-width:340px;line-height:1.55;font-size:.83rem;font-weight:700;margin:0 auto 8px}
+.overlay p[style]{color:var(--ink-soft)!important}
+.overlay .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.overlay .stats div{background:var(--paper-3);border:1px solid #d8c49c;border-radius:4px;padding:8px 6px}
+.overlay .stats b{display:block;font-family:'Fredoka',system-ui,sans-serif;font-size:1.15rem;color:var(--red)}
+.overlay .stats small{color:var(--ink-soft);font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.overlay .btn-ghost{margin-top:8px;border-color:#c6ac82;color:var(--ink-soft);background:rgba(255,255,255,.35)}
+.overlay .btn-ghost:hover{background:#fffaf0;color:var(--ink)}
+.hidden{display:none}
+/* Story-run bar: dark desk strip, no duplicate story card. */
+.casebook-page .storyrun{--sr-ink:#f1e4c7;--sr-panel:rgba(22,14,9,.84);--sr-line:rgba(224,187,125,.18);--sr-accent:#c79a5b}
+.casebook-page .sr-bar{border-color:rgba(224,187,125,.16);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.casebook-page .sr-guide{background:linear-gradient(180deg,#c79a5b,#8c6231);color:#1b1008}
+.casebook-page .sr-title{color:#f1e4c7}
+.casebook-page .sr-clock{background:rgba(255,255,255,.06);color:#f1e4c7}
+.casebook-page .sr-story{display:none}
+.casebook-page .sr-modal-card{background:linear-gradient(165deg,#2b1b12,#120b07);border:1px solid rgba(224,187,125,.24);color:#f1e4c7}
+.casebook-page .sr-modal-card h2{color:var(--brass-2)}
+.casebook-page .sr-result{color:#cdbb9e}
+.casebook-page .sr-stats > div{background:rgba(255,255,255,.05)}
+.casebook-page .sr-stats span{color:#b9a68d}
+.casebook-page .sr-back{background:rgba(255,255,255,.06);color:#f1e4c7}
+.jvds-kit-panel,.jvds-kit-daily,.jvds-kit-coach,.jvds-float,#jvds-onboard,.jvds-tip,#jvds-tip{display:none!important}
+body:has(#cookie-banner) .game-wrap{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(max-width:860px){
+  .echo-detective{display:none}
+  #gameArea{max-width:none}
+}
+@media(max-width:600px){
+  .game-wrap{padding:0 6px 6px}
+  .top-bar{display:none}
+  .casebook-page #gs-controls{top:auto!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;right:10px!important}
+  .hud{gap:4px;padding:4px 0 5px}
+  .hud div{padding:3px 2px;border-radius:8px}
+  .hud b{font-size:.86rem}
+  .hud small{font-size:.42rem}
+  .case-desk{display:block;padding-top:6px}
+  .case-card{padding:19px 10px 10px;border-radius:6px 12px 12px 6px}
+  .case-card h2{font-size:1.02rem;padding-right:0}
+  .case-card h2::after{display:none}
+  .clues{gap:6px;margin:8px 0 9px}
+  .clue{font-size:.75rem;padding:6px 8px 6px 25px;line-height:1.4}
+  .clue::before{left:9px;top:11px;width:8px;height:8px}
+  .clue.hidden{font-size:.74rem}
+  .suspects{grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+  .suspect{padding:5px 5px 7px}
+  .suspect .emoji{height:54px;font-size:1.65rem;margin-bottom:4px}
+  .suspect .name{font-size:.78rem}
+  .suspect .trait{font-size:.52rem;line-height:1.3}
+  .actions{position:sticky;bottom:0;z-index:3;margin:6px 0 0;padding:6px 0;background:linear-gradient(0deg,rgba(23,16,12,.98) 58%,rgba(23,16,12,0))}
+  .btn{padding:8px 18px;font-size:.8rem}
+  .feedback{font-size:.76rem;padding:7px 9px}
+  .overlay-card{padding:18px 14px}
+  .start-echo{width:92px;height:92px}
+  body:has(#cookie-banner) .game-wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <meta name="twitter:image" content="https://jvdesignstudio.co.uk/og/games/echo-casebook.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 </head>
-<body>
+<body class="casebook-page">
 <main id="main-content" tabindex="-1">
 <div class="game-wrap">
   <div class="top-bar">
@@ -111,23 +181,25 @@ html,body{height:100%;overflow:hidden}
     <div><small>Streak</small><b id="streakHud">0</b></div>
     <div><small>Best</small><b id="bestHud">0</b></div>
   </div>
-  <div role="application" aria-label="Echo&apos;s Casebook play field" id="gameArea"></div>
+  <div class="case-desk">
+    <aside class="echo-detective" aria-hidden="true"><img src="/assets/mascots/echo-hero.webp" alt="" width="152" height="152"><strong>Echo</strong><span>Lead Detective</span></aside>
+    <div role="application" aria-label="Echo&apos;s Casebook play field" id="gameArea"></div>
+  </div>
 
-  <div class="overlay" id="startScreen">
-    <h1>🔎 Echo's Casebook</h1>
+  <div class="overlay" id="startScreen"><div class="overlay-card"><img class="start-echo" src="/assets/mascots/echo-hero.webp" alt="" width="104" height="104"><h1>Echo's Casebook</h1>
     <p>Solve mystery cases by reading clues and eliminating suspects. Each case gives you 4 clues and 4 suspects. Read carefully, eliminate the innocent, and accuse the guilty one.</p>
     <p style="font-size:13px;color:#64748b">Tap suspects to eliminate. Hit Accuse when you are sure. Wrong accusations cost a life.</p>
     <p style="font-size:13px;color:#94a3b8">Tip: a clue that says the culprit does not do something clears one innocent suspect. Cross out the ones you can clear, then accuse whoever is left.</p>
     <button class="btn" id="playBtn">Open Casebook</button>
     <button class="btn-ghost" data-go="../arcade.html">Back to Games</button>
-  </div>
+  </div></div>
 
-  <div class="overlay hidden" id="endScreen">
+  <div class="overlay hidden" id="endScreen"><div class="overlay-card">
     <h2 id="endTitle">Casebook Closed</h2>
     <div class="stats" id="endStats"></div>
     <button class="btn" id="againBtn">New Casebook</button>
     <button class="btn-ghost" data-go="../arcade.html">Back to Games</button>
-  </div>
+  </div></div>
 </div>
 
 <script src="../story-run.js"></script>
