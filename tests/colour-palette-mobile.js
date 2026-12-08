@@ -73,6 +73,9 @@ async function tap(page, selector) {
       swatches: document.querySelectorAll('.swatch').length,
       pickers: document.querySelectorAll('.swatch-pick').length,
       pickerLabels: Array.from(document.querySelectorAll('.swatch-pick')).every(el => (el.getAttribute('aria-label') || '').length > 0),
+      visionBtns: document.querySelectorAll('.vision-btn').length,
+      imageDrop: !!document.getElementById('imageDrop'),
+      contrastRows: document.querySelectorAll('#contrastReport .contrast-row').length,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     }));
     check('page title loads', /Palette Studio|Colour Palette/i.test(shell.title), shell.title);
@@ -80,6 +83,9 @@ async function tap(page, selector) {
     check('default palette shows swatches', shell.swatches >= 6, String(shell.swatches));
     check('every swatch has a colour picker', shell.pickers === shell.swatches, shell.pickers + '/' + shell.swatches);
     check('colour pickers carry labels', shell.pickerLabels);
+    check('vision preview buttons present', shell.visionBtns === 4, String(shell.visionBtns));
+    check('image drop zone present', shell.imageDrop);
+    check('contrast report renders at 390', shell.contrastRows >= 4, String(shell.contrastRows));
     check('390 no horizontal overflow', shell.overflow <= 2, 'overflow=' + shell.overflow);
 
     // Tap a mood card to generate a fresh palette.

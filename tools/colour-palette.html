@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c8PAhwtL7yHAgAedpXxk9iWfPIFzPsnPQkiIfRduGhE=' 'sha256-phBkRNpaPwXO/xzId/FDMTWgqU1Oan68PZ3jwSBgucM=' 'sha256-TZeqVntfGdY+8pjZkuFCk9TvLmTf7ul3DKw2NGZy/jA=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c8PAhwtL7yHAgAedpXxk9iWfPIFzPsnPQkiIfRduGhE=' 'sha256-phBkRNpaPwXO/xzId/FDMTWgqU1Oan68PZ3jwSBgucM=' 'sha256-LAzVyCIBbU2aX1Bd8UDUbYf0DveH3NTXomF6ZHpqZmw=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -38,8 +38,8 @@
 <!-- /BUILD:head-icons -->
 
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="../style-tool-colour-palette.css?v=17">
-<noscript><link rel="stylesheet" href="../style-tool-colour-palette.css?v=17"></noscript>
+<link rel="stylesheet" href="../style-tool-colour-palette.css?v=18">
+<noscript><link rel="stylesheet" href="../style-tool-colour-palette.css?v=18"></noscript>
 
  <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="/style-mascots.css">
@@ -141,6 +141,16 @@
  <div class="section-title section-title--on-dark">🎨 Pick a Mood</div>
  <div class="mood-grid" id="moodGrid"></div>
 
+ <div class="image-section">
+ <div class="section-title section-title--on-dark" style="margin-bottom:12px;">🖼️ Palette from a Picture</div>
+ <div id="imageDrop" class="image-drop" role="button" tabindex="0" aria-label="Choose or drop a picture to pull colours from">
+ <span>Drop a picture here, or <strong>choose one</strong></span>
+ <span class="image-drop-hint">We pull the main colours out for you.</span>
+ </div>
+ <input type="file" id="paletteImageFile" accept="image/*" style="display:none" aria-label="Choose a picture" data-on="extractFromImageFile" data-on-event="change" data-on-args="this">
+ <canvas id="paletteImgCanvas" style="display:none"></canvas>
+ </div>
+
  <div style="background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:20px;">
  <div class="section-title section-title--on-dark" style="margin-bottom:12px;">🔄 Harmony Mode</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -149,6 +159,12 @@
  <button data-on="setHarmonyMode" data-on-arg="triadic" data-on-plain class="pal-btn harmony-mode-btn" id="harmony-triadic">Triadic</button>
  <button data-on="setHarmonyMode" data-on-arg="split" data-on-plain class="pal-btn harmony-mode-btn" id="harmony-split">Split-Comp</button>
  <button data-on="setHarmonyMode" data-on-arg="analogous" data-on-plain class="pal-btn harmony-mode-btn" id="harmony-analogous">Analogous</button>
+ </div>
+ <div class="base-colour-row">
+ <label for="baseColour">Harmony uses:</label>
+ <input type="color" id="baseColour" value="#f59e0b" data-on="onBaseColourChange" data-on-event="input" data-on-args="value" aria-label="Harmony base colour">
+ <button class="pal-btn" data-on="clearBaseColour" data-on-plain>First swatch</button>
+ <span class="hint" id="baseColourHint">Locked colours stay put while the rest follow the harmony.</span>
  </div>
  </div>
 
@@ -159,11 +175,15 @@
  <button class="pal-btn" data-on="shufflePalette" data-on-plain>🔀 Shuffle</button>
  <button class="pal-btn" data-on="shuffleUnlocked" data-on-plain>🔀 Shuffle Unlocked</button>
  <button class="pal-btn primary" data-on="savePalette" data-on-plain>💾 Save Palette</button>
+ <button class="pal-btn" data-on="sendToGameMaker" data-on-plain>🎮 Send to Game Maker</button>
  <button class="pal-btn" data-on="exportPaletteDesignJSON" data-on-plain>⬇️ Export .json</button>
  <button class="pal-btn" data-on="importPaletteDesignClick" data-on-plain>⬆️ Import .json</button>
  <input type="file" id="paletteDesignFile" accept=".json,application/json" style="display:none" aria-label="Import a palette design JSON" data-on="importPaletteDesignFile" data-on-event="change" data-on-args="this">
  <button class="pal-btn" data-on="copyPaletteLink" data-on-plain>📤 Share Link</button>
  </div>
+ </div>
+ <div class="palette-name-row">
+ <input type="text" id="paletteNameInput" class="palette-name-input" maxlength="40" placeholder="Name your palette (optional)" aria-label="Palette name" autocomplete="off">
  </div>
  <div class="swatches-row" id="swatchesRow"></div>
  <div style="font-size:.55rem;color:var(--muted);">Click a swatch to lock it 🔒 , Click the hex to copy it</div>
@@ -193,6 +213,14 @@
 
  <div class="preview-section">
  <div class="section-title section-title--on-dark" style="margin-bottom:12px;">🎮 Game Preview</div>
+ <div class="vision-row" role="group" aria-label="Colour blindness preview">
+ <span class="vision-label">Preview as</span>
+ <button class="pal-btn vision-btn on" data-on="setVisionMode" data-on-arg="none" data-on-plain id="vision-none">Normal</button>
+ <button class="pal-btn vision-btn" data-on="setVisionMode" data-on-arg="protanopia" data-on-plain id="vision-protanopia">Protanopia</button>
+ <button class="pal-btn vision-btn" data-on="setVisionMode" data-on-arg="deuteranopia" data-on-plain id="vision-deuteranopia">Deuteranopia</button>
+ <button class="pal-btn vision-btn" data-on="setVisionMode" data-on-arg="tritanopia" data-on-plain id="vision-tritanopia">Tritanopia</button>
+ </div>
+ <div class="vision-note" id="visionNote"></div>
  <div class="preview-grid" id="previewGrid"></div>
  </div>
 
@@ -203,6 +231,11 @@
  <button class="pal-btn" style="background:var(--accent3);color:#000;" data-on="exportSwatchesImage" data-on-plain>🖼️ Swatch Image</button>
  </div>
  <div class="export-formats" id="exportFormats"></div>
+ </div>
+
+ <div class="contrast-section">
+ <div class="section-title section-title--on-dark" style="margin-bottom:12px;">🔎 Contrast Report</div>
+ <div id="contrastReport" class="contrast-report"></div>
  </div>
 
  <div class="saved-section">
@@ -309,6 +342,97 @@ function genFromHues(hues,s,l,count){
     out.push(hslToHex(h,s,Math.max(8,Math.min(92,l+off))));
   }
   return out;
+}
+
+function hexToRgb(hex){
+  const h=(hex||'#000000').replace('#','');
+  return [parseInt(h.slice(0,2),16)||0,parseInt(h.slice(2,4),16)||0,parseInt(h.slice(4,6),16)||0];
+}
+function rgbToHex(r,g,b){
+  const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');
+  return '#'+c(r)+c(g)+c(b);
+}
+
+// Colour-blindness simulation, using the common linear approximations of the
+// protan/deutan/tritan confusion lines. Good enough to preview a palette.
+const VISION_MATRIX={
+  protanopia:[[0.567,0.433,0],[0.558,0.442,0],[0,0.242,0.758]],
+  deuteranopia:[[0.625,0.375,0],[0.70,0.30,0],[0,0.30,0.70]],
+  tritanopia:[[0.95,0.05,0],[0,0.433,0.567],[0,0.475,0.525]]
+};
+function simulateHex(hex,mode){
+  const m=VISION_MATRIX[mode];
+  if(!m) return hex;
+  const[r,g,b]=hexToRgb(hex);
+  const o=m.map(row=>row[0]*r+row[1]*g+row[2]*b);
+  return rgbToHex(o[0],o[1],o[2]);
+}
+
+// Pull the dominant colours out of an image with a small k-means pass.
+function extractPaletteFromImage(img,count){
+  const canvas=document.getElementById('paletteImgCanvas');
+  if(!canvas) return [];
+  const nw=img.naturalWidth||img.width, nh=img.naturalHeight||img.height;
+  if(!nw||!nh) return [];
+  const maxDim=140;
+  const scale=Math.min(1,maxDim/Math.max(nw,nh));
+  const w=Math.max(1,Math.round(nw*scale)), h=Math.max(1,Math.round(nh*scale));
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  let data;
+  try{ data=ctx.getImageData(0,0,w,h).data; }catch(e){ return []; }
+  const pts=[];
+  for(let i=0;i<data.length;i+=4){
+    if(data[i+3]<125) continue; // skip see-through pixels
+    pts.push([data[i],data[i+1],data[i+2]]);
+  }
+  if(!pts.length) return [];
+  const k=Math.max(2,Math.min(8,count||6));
+  // k-means++ style seeding: start from the first pixel, then repeatedly pick
+  // the pixel furthest from the centroids so far. Stops early when the image
+  // only has a handful of distinct colours (bestD reaches 0).
+  const centroids=[pts[0].slice()];
+  while(centroids.length<k){
+    let bestPt=pts[0], bestD=-1;
+    for(let p=0;p<pts.length;p++){
+      const px=pts[p]; let dmin=Infinity;
+      for(let c=0;c<centroids.length;c++){
+        const cc=centroids[c];
+        const dr=px[0]-cc[0],dg=px[1]-cc[1],db=px[2]-cc[2];
+        const d=dr*dr+dg*dg+db*db;
+        if(d<dmin) dmin=d;
+      }
+      if(dmin>bestD){ bestD=dmin; bestPt=px; }
+    }
+    if(bestD<=0) break;
+    centroids.push(bestPt.slice());
+  }
+  const K=centroids.length;
+  const counts=new Array(K).fill(0);
+  for(let iter=0;iter<10;iter++){
+    const sums=[]; for(let c=0;c<K;c++) sums.push([0,0,0,0]);
+    for(let p=0;p<pts.length;p++){
+      const px=pts[p]; let best=0,bd=Infinity;
+      for(let c=0;c<K;c++){
+        const cc=centroids[c];
+        const dr=px[0]-cc[0],dg=px[1]-cc[1],db=px[2]-cc[2];
+        const d=dr*dr+dg*dg+db*db;
+        if(d<bd){bd=d;best=c;}
+      }
+      sums[best][0]+=px[0];sums[best][1]+=px[1];sums[best][2]+=px[2];sums[best][3]++;
+    }
+    for(let c=0;c<K;c++){
+      const s=sums[c]; counts[c]=s[3];
+      if(s[3]) centroids[c]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]];
+    }
+  }
+  return centroids
+    .map((c,i)=>({c,i,count:counts[i]}))
+    .filter(o=>o.count>0)
+    .sort((a,b)=>b.count-a.count)
+    .map(o=>rgbToHex(o.c[0],o.c[1],o.c[2]));
 }
 
 // --------------------------------------------------
@@ -424,6 +548,23 @@ const MOODS = [
   },
 ];
 
+// A palette pulled from a picture is not one of the fixed moods, so it gets a
+// synthetic mood object built from the extracted colours.
+function imageMood(){
+  return {
+    id:'image',name:'From Image',emoji:'🖼️',desc:'Colours pulled from your picture',
+    gen:(n)=>Array.from({length:n},(_,i)=>imageColours[i%Math.max(1,imageColours.length)]||'#888888'),
+    preview:imageColours.slice(0,5)
+  };
+}
+function resolveMood(id,cols){
+  if(id==='image'){
+    imageColours=(cols||[]).map(c=>typeof c==='string'?c:(c&&c.hex)||'#888888').filter(Boolean);
+    return imageMood();
+  }
+  return MOODS.find(x=>x.id===id)||null;
+}
+
 // --------------------------------------------------
 // STATE
 // --------------------------------------------------
@@ -435,6 +576,9 @@ let saved = (function(){
   catch(e){ return []; }
 })();
 let harmonyMode = 'none';
+let baseColor = null;      // harmony anchor; null means "use swatch 1"
+let visionMode = 'none';   // colour-blindness preview
+let imageColours = [];     // colours last pulled from a picture
 
 // --------------------------------------------------
 // AUTOSAVE current palette state
@@ -445,7 +589,7 @@ function schedulePaletteAutosave(){
   palAutosaveT = setTimeout(()=>{
     try{
       const cols = palette.map(p=>p.adjHex||p.hex);
-      localStorage.setItem('jvds_palette_current',JSON.stringify({mood:currentMood?.id||null,cols,paletteSize,harmonyMode}));
+      localStorage.setItem('jvds_palette_current',JSON.stringify({mood:currentMood?.id||null,cols,paletteSize,harmonyMode,baseColor}));
     }catch(e){}
   },600);
 }
@@ -453,12 +597,14 @@ function restorePaletteCurrent(){
   try{
     const d=JSON.parse(localStorage.getItem('jvds_palette_current'));
     if(d&&Array.isArray(d.cols)&&d.cols.length){
-      if(d.mood){const m=MOODS.find(x=>x.id===d.mood);if(m)currentMood=m;}
+      const m=resolveMood(d.mood,d.cols);if(m)currentMood=m;
       palette=d.cols.map(hex=>({hex,locked:false}));
       paletteSize=d.paletteSize||6;
       harmonyMode=d.harmonyMode||'none';
+      baseColor=d.baseColor||null;
       const s=document.getElementById('adjSize');if(s)s.value=paletteSize;
       const v=document.getElementById('sizeVal');if(v)v.textContent=paletteSize;
+      syncBaseInput();
       document.querySelectorAll('.mood-card').forEach(c=>c.classList.toggle('active',c.id==='mood-'+(currentMood?.id||'')));
     }
   }catch(e){}
@@ -469,29 +615,31 @@ function restorePaletteCurrent(){
 // --------------------------------------------------
 let palUndoStack=[], palRedoStack=[];
 function palPushUndo(){
-  palUndoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode}));
+  palUndoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode,baseColor}));
   if(palUndoStack.length>30) palUndoStack.shift();
   palRedoStack=[];
 }
 function palUndo(){
   if(!palUndoStack.length){showToast('Nothing to undo');return;}
-  palRedoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode}));
+  palRedoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode,baseColor}));
   const d=JSON.parse(palUndoStack.pop());
-  if(d.mood){const m=MOODS.find(x=>x.id===d.mood);if(m)currentMood=m;}
-  palette=d.palette;paletteSize=d.paletteSize;harmonyMode=d.harmonyMode||'none';
+  const _m=resolveMood(d.mood,(d.palette||[]).map(p=>p.hex));if(_m)currentMood=_m;
+  palette=d.palette;paletteSize=d.paletteSize;harmonyMode=d.harmonyMode||'none';baseColor=d.baseColor||null;
   const s=document.getElementById('adjSize');if(s)s.value=paletteSize;
   const v=document.getElementById('sizeVal');if(v)v.textContent=paletteSize;
+  syncBaseInput();
   document.querySelectorAll('.mood-card').forEach(c=>c.classList.toggle('active',c.id==='mood-'+(currentMood?.id||'')));
   applyAdjust();showToast('Undo');
 }
 function palRedo(){
   if(!palRedoStack.length){showToast('Nothing to redo');return;}
-  palUndoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode}));
+  palUndoStack.push(JSON.stringify({mood:currentMood?.id||null,palette:palette.map(p=>({hex:p.hex,locked:p.locked})),paletteSize,harmonyMode,baseColor}));
   const d=JSON.parse(palRedoStack.pop());
-  if(d.mood){const m=MOODS.find(x=>x.id===d.mood);if(m)currentMood=m;}
-  palette=d.palette;paletteSize=d.paletteSize;harmonyMode=d.harmonyMode||'none';
+  const _m=resolveMood(d.mood,(d.palette||[]).map(p=>p.hex));if(_m)currentMood=_m;
+  palette=d.palette;paletteSize=d.paletteSize;harmonyMode=d.harmonyMode||'none';baseColor=d.baseColor||null;
   const s=document.getElementById('adjSize');if(s)s.value=paletteSize;
   const v=document.getElementById('sizeVal');if(v)v.textContent=paletteSize;
+  syncBaseInput();
   document.querySelectorAll('.mood-card').forEach(c=>c.classList.toggle('active',c.id==='mood-'+(currentMood?.id||'')));
   applyAdjust();showToast('Redo');
 }
@@ -569,18 +717,20 @@ function contrastBadge(hex){
 function renderPalette(sat,bri,con){
   if(!currentMood) return;
 
-  let baseColors=palette;
+  let baseHexes=palette.map(p=>p.hex);
   if(harmonyMode!=='none'&&palette[0]){
-    const harmonyColors=applyHarmony(palette[0].hex,palette.length);
+    const anchor=baseColor||palette[0].hex;
+    const harmonyColors=applyHarmony(anchor,palette.length);
     if(harmonyColors){
-      baseColors=harmonyColors.map((hex,i)=>({hex,locked:palette[i]?.locked||false}));
+      // Locked swatches keep their colour; the rest follow the harmony.
+      baseHexes=palette.map((p,i)=>p.locked?p.hex:(harmonyColors[i]||p.hex));
     }
   }
 
-  const adjusted=baseColors.map(p=>({
-    hex: hslAdjust(p.hex,sat,bri,con),
-    locked: p.locked,
-    base: p.hex
+  const adjusted=baseHexes.map((hex,i)=>({
+    hex: hslAdjust(hex,sat,bri,con),
+    locked: palette[i]?.locked,
+    base: hex
   }));
 
   document.getElementById('paletteName').textContent=currentMood.emoji+' '+currentMood.name;
@@ -631,6 +781,8 @@ function renderPalette(sat,bri,con){
 
   renderPreview(adjusted.map(p=>p.hex));
   renderExport(adjusted.map(p=>p.hex));
+  renderContrast(adjusted.map(p=>p.hex));
+  syncBaseInput();
 }
 
 function toggleLock(i){
@@ -689,6 +841,13 @@ function colourName(h,s,l){
 function renderPreview(cols){
   const grid=document.getElementById('previewGrid');
   if(!cols||cols.length<3){grid.innerHTML='';return;}
+  const note=document.getElementById('visionNote');
+  if(note){
+    note.textContent=(visionMode&&visionMode!=='none')
+      ? 'Previewing the game mockup as someone with '+visionMode+' would see it. The swatches above stay true.'
+      : '';
+  }
+  if(visionMode&&visionMode!=='none'){ cols=cols.map(c=>simulateHex(c,visionMode)); }
   const[bg,dark,mid,...accents]=cols;
   const acc1=accents[0]||cols[2];
   const acc2=accents[1]||cols[1];
@@ -745,6 +904,38 @@ function renderPreview(cols){
 // --------------------------------------------------
 let lastExports={};
 
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function contrastLines(cols){
+  return cols.map(hex=>{
+    const onWhite=contrastWith(hex,'#ffffff');
+    const onBlack=contrastWith(hex,'#000000');
+    const best=Math.max(onWhite,onBlack);
+    return {hex,onWhite,onBlack,best,pass:best>=4.5};
+  });
+}
+function buildContrastText(cols){
+  const lines=contrastLines(cols);
+  const passCount=lines.filter(l=>l.pass).length;
+  const body=lines.map(l=>`${l.hex}: white text ${l.onWhite.toFixed(1)}:1, black text ${l.onBlack.toFixed(1)}:1 ${l.pass?'AA pass':'below AA'}`).join('\n');
+  return `Contrast (WCAG AA needs 4.5:1 for normal text)\n${body}\n${passCount} of ${lines.length} colours readable as a background at AA.`;
+}
+function renderContrast(cols){
+  const el=document.getElementById('contrastReport');
+  if(!el) return;
+  if(!cols||!cols.length){el.innerHTML='<div class="empty-state">Make a palette to see the contrast report</div>';return;}
+  const lines=contrastLines(cols);
+  const passCount=lines.filter(l=>l.pass).length;
+  el.innerHTML=lines.map(l=>`
+    <div class="contrast-row">
+      <span class="contrast-dot" style="background:${l.hex}"></span>
+      <span class="contrast-hex">${l.hex}</span>
+      <span class="contrast-ratio ${l.onWhite>=4.5?'ok':'warn'}">white ${l.onWhite.toFixed(1)}:1</span>
+      <span class="contrast-ratio ${l.onBlack>=4.5?'ok':'warn'}">black ${l.onBlack.toFixed(1)}:1</span>
+    </div>`).join('')
+    +`<div class="contrast-summary">${passCount} of ${lines.length} colours are readable as a background with at least one text colour at AA (4.5:1).</div>`;
+}
+
 function renderExport(cols){
   const fmt=document.getElementById('exportFormats');
   if(!cols||!cols.length){fmt.innerHTML='';return;}
@@ -753,8 +944,12 @@ function renderExport(cols){
   const cssArr=`[${cols.map(c=>`"${c}"`).join(', ')}]`;
   const json=JSON.stringify({palette:cols,name:currentMood?.name||'palette',generator:'JVDesignStudio',site:'jvdesignstudio.co.uk'},null,2);
   const godot=cols.map((c,i)=>`var color_${i+1} = Color("${c.replace('#','')}")`).join('\n');
+  const tailwind='module.exports = {\n  theme: {\n    extend: {\n      colors: {\n'+cols.map((c,i)=>`        brand${i+1}: '${c}',`).join('\n')+'\n      }\n    }\n  }\n};';
+  const unity='// C# palette for Unity. Paste into a script.\npublic static class GamePalette {\n'+cols.map((c,i)=>{const[r,g,b]=hexToRgb(c);return `    public static readonly Color32 C${i+1} = new Color32(${r}, ${g}, ${b}, 255); // ${c}`;}).join('\n')+'\n}';
+  const tres='[gd_resource type="Resource" format=3]\n\n[resource]\ncolors = PackedColorArray('+cols.map(c=>{const[r,g,b]=hexToRgb(c);return 'Color('+(r/255).toFixed(3)+', '+(g/255).toFixed(3)+', '+(b/255).toFixed(3)+', 1)';}).join(', ')+')\n';
+  const contrastText=buildContrastText(cols);
 
-  lastExports={css:`:root {\n${cssVars}\n}`,js:`const palette = ${cssArr};`,json,gd:godot};
+  lastExports={css:`:root {\n${cssVars}\n}`,js:`const palette = ${cssArr};`,json,gd:godot,tailwind,unity,tres,contrast:contrastText};
 
   fmt.innerHTML=`
     <div class="export-box">
@@ -776,6 +971,31 @@ function renderExport(cols){
       <div class="export-box-title">GDScript (Godot)</div>
       <div class="export-code">${godot.replace(/\n/g,'<br>')}</div>
       <button class="copy-btn" data-export="gd">📋 Copy</button>
+    </div>
+    <div class="export-box">
+      <div class="export-box-title">Tailwind (JS)</div>
+      <div class="export-code" style="max-height:100px;overflow:hidden;">${tailwind.replace(/\n/g,'<br>')}</div>
+      <button class="copy-btn" data-export="tailwind">📋 Copy</button>
+    </div>
+    <div class="export-box">
+      <div class="export-box-title">Unity (C#)</div>
+      <div class="export-code" style="max-height:100px;overflow:hidden;">${unity.replace(/\n/g,'<br>')}</div>
+      <button class="copy-btn" data-export="unity">📋 Copy</button>
+    </div>
+    <div class="export-box">
+      <div class="export-box-title">Godot .tres</div>
+      <div class="export-code" style="max-height:80px;overflow:hidden;">${tres.replace(/\n/g,'<br>')}</div>
+      <button class="copy-btn" data-export="download-tres">⬇ Download .tres</button>
+    </div>
+    <div class="export-box">
+      <div class="export-box-title">GIMP / Aseprite (.gpl)</div>
+      <div class="export-code">${cols.length} colours</div>
+      <button class="copy-btn" data-export="download-gpl">⬇ Download .gpl</button>
+    </div>
+    <div class="export-box">
+      <div class="export-box-title">Contrast Report</div>
+      <div class="export-code" style="max-height:80px;overflow:hidden;">${escapeHtml(contrastText).replace(/\n/g,'<br>')}</div>
+      <button class="copy-btn" data-export="contrast">📋 Copy</button>
     </div>
   `;
 }
@@ -804,6 +1024,28 @@ function downloadCurrentJSON(){
   showToast('JSON downloaded!');
 }
 
+function paletteSlug(){ return (currentMood?.name||'palette').replace(/\s+/g,'_').toLowerCase(); }
+function downloadText(filename,text,mime){
+  try{
+    const blob=new Blob([text],{type:mime||'text/plain'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+    setTimeout(()=>{try{URL.revokeObjectURL(a.href);}catch(e){}},4000);
+    return true;
+  }catch(e){ return false; }
+}
+function downloadGPL(){
+  if(!palette.length){showToast('Generate a palette first!');return;}
+  const cols=palette.map(p=>p.adjHex||p.hex);
+  const rows=cols.map(c=>{const[r,g,b]=hexToRgb(c);return `${r} ${g} ${b}\t${c.toUpperCase()}`;});
+  const gpl=`GIMP Palette\nName: ${currentMood?.name||'Palette'}\nColumns: ${cols.length}\n#\n${rows.join('\n')}\n`;
+  if(downloadText(paletteSlug()+'.gpl',gpl,'text/plain')) showToast('.gpl exported, open it in Pixel Studio or Aseprite');
+}
+function downloadTres(){
+  if(!lastExports.tres){showToast('Generate a palette first!');return;}
+  if(downloadText(paletteSlug()+'.tres',lastExports.tres,'text/plain')) showToast('.tres exported');
+}
+
 // --------------------------------------------------
 // SAVE / LOAD
 // --------------------------------------------------
@@ -811,15 +1053,18 @@ function sendToGameMaker(){
   if(!palette.length||!currentMood){showToast('Generate a palette first!');return;}
   const cols=palette.map(p=>p.adjHex||p.hex);
   localStorage.setItem('jvds_palette_last',JSON.stringify({name:currentMood.name,mood:currentMood.id,cols}));
-  showToast('Sent to Game Maker ?, your palette will theme the game colours');
+  showToast('Sent to Game Maker, your palette will theme the game colours');
 }
 
 function savePalette(){
   if(!currentMood||!palette.length){showToast('Generate a palette first!');return;}
   const cols=palette.map(p=>p.adjHex||p.hex);
-  saved.unshift({name:currentMood.name,mood:currentMood.id,cols,date:new Date().toLocaleDateString()});
+  const nameInput=document.getElementById('paletteNameInput');
+  const typed=nameInput?nameInput.value.trim():'';
+  saved.unshift({name:typed||currentMood.name,mood:currentMood.id,cols,date:new Date().toLocaleDateString()});
   saved=saved.slice(0,20);
   localStorage.setItem('jvds_palettes',JSON.stringify(saved));
+  if(nameInput) nameInput.value='';
   renderSaved();
   showToast('Palette saved!');
 }
@@ -841,7 +1086,7 @@ function importPaletteDesignFile(input){
   r.onload=()=>{ try{
     const d=JSON.parse(r.result); const st=(d&&d.state)?d.state:d;
     if(!st||!Array.isArray(st.cols)||!st.cols.length) throw 0;
-    if(st.mood){ const m=MOODS.find(x=>x.id===st.mood); if(m) currentMood=m; }
+    const m=resolveMood(st.mood,st.cols); if(m) currentMood=m;
     palette=st.cols.map(c=>typeof c==='string'?{hex:c,locked:false}:{hex:c.hex,locked:!!c.locked,adjHex:c.adjHex});
     paletteSize=st.paletteSize||palette.length||6;
     harmonyMode=st.harmonyMode||'none';
@@ -875,9 +1120,10 @@ function renderSaved(){
 
 function loadSaved(i){
   const s=saved[i];
-  currentMood=MOODS.find(m=>m.id===s.mood)||MOODS[0];
+  currentMood=resolveMood(s.mood,s.cols)||MOODS[0];
   palette=s.cols.map(hex=>({hex,locked:false}));
   paletteSize=s.cols.length;
+  const nameInput=document.getElementById('paletteNameInput'); if(nameInput) nameInput.value=s.name||'';
   document.getElementById('adjSize').value=paletteSize;
   document.getElementById('sizeVal').textContent=paletteSize;
   document.querySelectorAll('.mood-card').forEach(c=>c.classList.toggle('active',c.id==='mood-'+currentMood.id));
@@ -908,6 +1154,71 @@ function setHarmonyMode(mode){
   const el=document.getElementById('harmony-'+mode);
   if(el) el.classList.add('on');
   applyAdjust();
+}
+
+// --------------------------------------------------
+// BASE COLOUR (harmony anchor) + VISION PREVIEW
+// --------------------------------------------------
+function syncBaseInput(){
+  const bc=document.getElementById('baseColour');
+  if(!bc) return;
+  const hex=baseColor||palette[0]?.hex;
+  if(hex&&/^#[0-9a-f]{6}$/i.test(hex)) bc.value=hex;
+}
+function onBaseColourChange(value){
+  baseColor=value||null;
+  if(harmonyMode==='none'){ showToast('Turn on a harmony mode to use the base colour'); }
+  applyAdjust();
+  schedulePaletteAutosave();
+}
+function clearBaseColour(){
+  baseColor=null;
+  syncBaseInput();
+  applyAdjust();
+  schedulePaletteAutosave();
+  showToast('Harmony now follows the first swatch');
+}
+function setVisionMode(mode){
+  visionMode=mode||'none';
+  document.querySelectorAll('.vision-btn').forEach(b=>b.classList.toggle('on',b.id==='vision-'+visionMode));
+  applyAdjust();
+}
+
+// --------------------------------------------------
+// IMAGE TO PALETTE
+// --------------------------------------------------
+function applyExtractedPalette(hexes){
+  if(!hexes||!hexes.length){ showToast('Could not find colours in that picture'); return; }
+  palPushUndo();
+  imageColours=hexes.slice();
+  currentMood=imageMood();
+  const target=Math.max(4,Math.min(8,hexes.length));
+  paletteSize=target;
+  const s=document.getElementById('adjSize'); if(s) s.value=paletteSize;
+  const v=document.getElementById('sizeVal'); if(v) v.textContent=paletteSize;
+  palette=Array.from({length:target},(_,i)=>({hex:hexes[i%hexes.length],locked:false}));
+  document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('active'));
+  applyAdjust();
+  schedulePaletteAutosave();
+  showToast('Pulled '+palette.length+' colours from your picture');
+}
+function openImagePicker(){ const el=document.getElementById('paletteImageFile'); if(el){ el.value=''; el.click(); } }
+function readImageFile(file){
+  if(!file||!/^image\//.test(file.type||'')){ showToast('Please choose an image'); return; }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{ try{ applyExtractedPalette(extractPaletteFromImage(img,paletteSize)); }catch(e){ showToast('Could not read that picture'); } };
+    img.onerror=()=>showToast('Could not open that picture');
+    img.src=reader.result;
+  };
+  reader.onerror=()=>showToast('Could not read that picture');
+  reader.readAsDataURL(file);
+}
+function extractFromImageFile(input){
+  const f=input.files&&input.files[0];
+  if(input.value!==undefined) input.value='';
+  readImageFile(f);
 }
 
 function applyHarmony(baseHex,paletteSize){
@@ -1002,7 +1313,7 @@ function tryRestorePaletteShare(){
     while(b.length%4) b+='=';
     const d=JSON.parse(decodeURIComponent(escape(atob(b))));
     if(d&&Array.isArray(d.cols)&&d.cols.length){
-      const mood=MOODS.find(x=>x.id===d.m);
+      const mood=resolveMood(d.m,d.cols);
       if(mood) currentMood=mood;
       palette=d.cols.map(hex=>({hex,locked:false}));
       paletteSize=d.cols.length;
@@ -1045,9 +1356,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('exportFormats').addEventListener('click',e=>{
     const btn=e.target.closest('[data-export]');
     if(!btn) return;
-    if(btn.dataset.export==='download-json') downloadCurrentJSON();
-    else copyText(lastExports[btn.dataset.export]||'');
+    const k=btn.dataset.export;
+    if(k==='download-json') downloadCurrentJSON();
+    else if(k==='download-gpl') downloadGPL();
+    else if(k==='download-tres') downloadTres();
+    else copyText(lastExports[k]||'');
   });
+
+  // Picture drop zone
+  const drop=document.getElementById('imageDrop');
+  if(drop){
+    drop.addEventListener('click',openImagePicker);
+    drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openImagePicker(); } });
+    ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave','dragend'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop',e=>{
+      e.preventDefault(); drop.classList.remove('over');
+      const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      readImageFile(f);
+    });
+  }
 
   const hadShare=tryRestorePaletteShare();
   if(hadShare) applyAdjust();
