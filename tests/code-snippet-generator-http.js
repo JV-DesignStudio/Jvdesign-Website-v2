@@ -110,6 +110,27 @@ let failures = 0;
   const persisted = await page.evaluate(()=>document.getElementById('langSel').value);
   check('filters persist across reloads', persisted==='py', persisted);
 
+  // A3340: workshop filter, workshop deep link and platform badges
+  await page.evaluate(()=>{
+    currentLang='all'; currentCat='all'; currentQuery=''; currentWorkshop='all';
+    document.getElementById('langSel').value='all';
+    document.getElementById('wsSel').value='godot-gatekeeper-3d-part1.html';
+    filterWorkshop();
+  });
+  const wsFilter = await page.evaluate(()=>({
+    cards:document.querySelectorAll('.snippet-card').length,
+    expected:SNIPPETS.filter(s=>{const w=workshopFor(s);return w&&w.slug==='godot-gatekeeper-3d-part1.html';}).length,
+    badges:document.querySelectorAll('.platform-badge').length,
+    labels:[...new Set([...document.querySelectorAll('.platform-badge')].map(b=>b.textContent.trim()))]
+  }));
+  check('workshop filter narrows to the Gate Keeper pack', wsFilter.cards===wsFilter.expected && wsFilter.cards>0, JSON.stringify(wsFilter));
+  check('every card has a platform badge', wsFilter.badges===wsFilter.cards && wsFilter.labels.every(Boolean), JSON.stringify(wsFilter.labels));
+  await page.goto('http://127.0.0.1:'+port+'/tools/code-snippet-generator.html#workshop=godot-gatekeeper-3d-part2.html', {waitUntil:'domcontentloaded'});
+  await new Promise(resolve=>setTimeout(resolve, 700));
+  const wsDeep = await page.evaluate(()=>({ws:document.getElementById('wsSel').value,cards:document.querySelectorAll('.snippet-card').length}));
+  check('workshop deep link restores the filter', wsDeep.ws==='godot-gatekeeper-3d-part2.html' && wsDeep.cards>0, JSON.stringify(wsDeep));
+  await page.evaluate(()=>{ currentLang='all'; currentCat='all'; currentQuery=''; currentWorkshop='all'; document.getElementById('langSel').value='all'; document.getElementById('wsSel').value='all'; filterWorkshop(); });
+
   // A830: new languages and coverage
   const langs = await page.evaluate(()=>{
     const opts=[...document.querySelectorAll('#langSel option')].map(o=>o.value);

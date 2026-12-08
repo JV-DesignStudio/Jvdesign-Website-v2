@@ -76,6 +76,415 @@ func heal(amount: int):
     health = min(health + amount, max_health)
     health_changed.emit(health)`},
 
+    /* ── Gate Keeper 3D workshop (A3336) ──
+       Every code file taught in godot-gatekeeper-3d-part1 and part2 gets a
+       ready-to-use snippet. Each card links back to the matching workshop. */
+    {id:'gd-3d-player-move',cat:'Movement',lang:'gdscript',title:'3D Player Movement',desc:'Walk a CharacterBody3D around the checkpoint with gravity.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'speed',label:'Speed',type:'number',def:5,min:1,max:20,step:0.5}],
+     code:`extends CharacterBody3D
+
+const SPEED = {{speed}}
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+func _physics_process(delta: float) -> void:
+    if not is_on_floor():
+        velocity.y -= gravity * delta
+
+    var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    var dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+
+    if dir:
+        velocity.x = dir.x * SPEED
+        velocity.z = dir.z * SPEED
+    else:
+        velocity.x = move_toward(velocity.x, 0, SPEED)
+        velocity.z = move_toward(velocity.z, 0, SPEED)
+
+    move_and_slide()`},
+    {id:'gd-multiplayer-host',cat:'Pattern',lang:'gdscript',title:'ENet Host and Join',desc:'Host or join a desktop co-op game on your local network.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'port',label:'Port',type:'number',def:7777,min:1024,max:65535,step:1},{key:'maxPlayers',label:'Max players',type:'number',def:4,min:2,max:8,step:1},{key:'address',label:'Join address',type:'text',def:'127.0.0.1'}],
+     code:`# Desktop co-op only: browsers cannot open ENet UDP sockets.
+extends Control
+
+const PORT := {{port}}
+
+func _on_host_pressed() -> void:
+    var peer := ENetMultiplayerPeer.new()
+    peer.create_server(PORT, {{maxPlayers}})
+    multiplayer.multiplayer_peer = peer
+    get_tree().change_scene_to_file("res://world.tscn")
+
+func _on_join_pressed() -> void:
+    var peer := ENetMultiplayerPeer.new()
+    peer.create_client("{{address}}", PORT)
+    multiplayer.multiplayer_peer = peer
+    get_tree().change_scene_to_file("res://world.tscn")`},
+    {id:'gd-survivor-walk',cat:'Enemies',lang:'gdscript',title:'3D Survivor Walks In',desc:'A visitor with secret stats walks up to the gate window.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'walkSpeed',label:'Walk speed',type:'number',def:2,min:0.5,max:10,step:0.5}],
+     code:`extends CharacterBody3D
+
+var hidden_stats: Dictionary = {
+    "temperature": 102.0,
+    "has_spots": true
+}
+
+var walk_speed: float = {{walkSpeed}}
+var gate_pos: Vector3 = Vector3(0.0, 0.0, 2.0)
+
+func _process(delta: float) -> void:
+    if position.distance_to(gate_pos) > 0.2:
+        var dir := (gate_pos - position).normalized()
+        position += dir * walk_speed * delta`},
+    {id:'gd-thermometer-scan',cat:'Collision',lang:'gdscript',title:'3D Thermometer Scan',desc:'Show a survivor temperature when the tool touches them.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`extends Node3D
+
+@onready var floating_label: Label3D = $FloatingLabel
+
+func _ready() -> void:
+    floating_label.visible = false
+
+func _on_area_3d_body_entered(body: Node3D) -> void:
+    if body.is_in_group("survivor"):
+        var temp: float = body.hidden_stats["temperature"]
+        floating_label.text = "%.1f F" % temp
+        floating_label.visible = true
+
+func _on_area_3d_body_exited(body: Node3D) -> void:
+    if body.is_in_group("survivor"):
+        floating_label.visible = false`},
+    {id:'gd-rulebook',cat:'UI',lang:'gdscript',title:'Daily Rule Board',desc:'Show the current day rules on a 3D sign in the booth.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`extends Node3D
+
+@onready var rule_sign: Label3D = $RuleSign
+
+var daily_rules: Dictionary = {
+    1: "DO NOT let anyone in\\nwith temp over 100F!",
+    2: "DO NOT let anyone in\\nwith green spots!\\nAND: no temp over 100F!",
+    3: "ADMIT anyone from District 7.\\nDeny all others with temp > 100F."
+}
+
+func _ready() -> void:
+    update_for_day(GameManager.current_day)
+
+func update_for_day(day: int) -> void:
+    if day in daily_rules:
+        rule_sign.text = daily_rules[day]
+    else:
+        rule_sign.text = "Check ALL rules from previous days!"`},
+    {id:'gd-gate-controller',cat:'Collision',lang:'gdscript',title:'Gate Levers and Mistake Check',desc:'Open the gate for safe visitors and flag a wrong call.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'safeTemp',label:'Safe temp',type:'number',def:100,min:80,max:120,step:1}],
+     code:`extends Node3D
+
+@onready var gate_mesh: MeshInstance3D = $GateMesh
+@onready var alarm_light: OmniLight3D = $AlarmLight
+var current_survivor: Node3D = null
+
+func _on_gate_area_body_entered(body: Node3D) -> void:
+    if body.is_in_group("survivor"):
+        current_survivor = body
+
+func is_safe(survivor: Node3D) -> bool:
+    return survivor.hidden_stats["temperature"] <= {{safeTemp}}
+
+func _on_green_area_body_entered(body: Node3D) -> void:
+    if not body.is_in_group("players") or current_survivor == null:
+        return
+    if not is_safe(current_survivor):
+        GameManager.mistake_made()
+    var y := gate_mesh.position.y
+    var tw := create_tween()
+    tw.tween_property(gate_mesh, "position:y", y + 3.0, 1.0)
+    tw.tween_interval(2.0)
+    tw.tween_property(gate_mesh, "position:y", y, 1.0)
+    _finish_visitor()
+
+func _on_red_area_body_entered(body: Node3D) -> void:
+    if not body.is_in_group("players") or current_survivor == null:
+        return
+    if is_safe(current_survivor):
+        GameManager.mistake_made()
+    _finish_visitor()
+    alarm_light.visible = true
+    await get_tree().create_timer(2.0).timeout
+    alarm_light.visible = false
+
+func _finish_visitor() -> void:
+    current_survivor.queue_free()
+    current_survivor = null`},
+    {id:'gd-base-health',cat:'Health',lang:'gdscript',title:'Base Health and Game Over',desc:'Lose base health on a mistake and end the run at zero.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'maxHealth',label:'Max health',type:'number',def:100,min:10,max:1000,step:10},{key:'damage',label:'Mistake damage',type:'number',def:20,min:1,max:100,step:1}],
+     code:`extends Node
+
+var base_health: int = {{maxHealth}}
+
+func mistake_made() -> void:
+    base_health -= {{damage}}
+    _update_health_display()
+    if base_health <= 0:
+        game_over()
+
+func _update_health_display() -> void:
+    var lbl = get_tree().get_first_node_in_group("health_label")
+    if lbl:
+        lbl.text = "Base: %d / {{maxHealth}}" % base_health
+
+func game_over() -> void:
+    get_tree().change_scene_to_file("res://game_over.tscn")`},
+    {id:'gd-day-cycle',cat:'Timer',lang:'gdscript',title:'End of Day Cycle',desc:'Start the day timer, send players to the safe room and begin the next day.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'seconds',label:'Day seconds',type:'number',def:120,min:30,max:600,step:10}],
+     code:`extends Node
+
+@onready var day_timer: Timer = %DayTimer
+@onready var clock_lbl: Label3D = %ClockLabel
+@onready var safe_room: Node3D = %SafeRoomMarker
+
+func _ready() -> void:
+    day_timer.wait_time = {{seconds}}
+    day_timer.one_shot = true
+    day_timer.start()
+
+func _process(_delta: float) -> void:
+    var s := int(day_timer.time_left)
+    clock_lbl.text = "%02d:%02d" % [s / 60, s % 60]
+
+func _on_day_timer_timeout() -> void:
+    end_day()
+
+func end_day() -> void:
+    for player in get_tree().get_nodes_in_group("players"):
+        player.global_position = safe_room.global_position
+    print("Day %d complete! Rest up." % GameManager.current_day)
+    GameManager.current_day += 1
+
+func start_next_day() -> void:
+    day_timer.start()`},
+    {id:'gd-world-ready',cat:'Pattern',lang:'gdscript',title:'World Ready Check',desc:'Confirm the 3D world scene loaded before the gate opens.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`extends Node3D
+
+func _ready() -> void:
+    print("Checkpoint is live, Day 1 begins!")`},
+    {id:'gd-day-clock',cat:'Timer',lang:'gdscript',title:'3D Day Clock',desc:'Count the day down and flash red near the end.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     params:[{key:'seconds',label:'Day seconds',type:'number',def:120,min:30,max:600,step:10}],
+     code:`extends Label3D
+
+@onready var day_timer: Timer = %DayTimer
+
+func _ready() -> void:
+    day_timer.wait_time = {{seconds}}
+    day_timer.one_shot = true
+    day_timer.start()
+
+func _process(_delta: float) -> void:
+    var s_left := int(day_timer.time_left)
+    text = "%02d:%02d" % [s_left / 60, s_left % 60]
+    modulate = Color.RED if s_left < 30 else Color.WHITE`},
+    {id:'gd-queue-spawn',cat:'Spawning',lang:'gdscript',title:'Visitor Queue Spawner',desc:'Spawn survivors with random hidden stats until the line runs out.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     params:[{key:'startLine',label:'Starting line',type:'number',def:5,min:1,max:20,step:1},{key:'spawnZ',label:'Spawn Z',type:'number',def:15,min:1,max:60,step:1}],
+     code:`extends Node
+
+var visitors_in_line: int = {{startLine}}
+
+func next_visitor() -> void:
+    if visitors_in_line > 0:
+        visitors_in_line -= 1
+        spawn_survivor()
+    else:
+        print("Line is empty, the day is nearly over!")
+
+func spawn_survivor() -> void:
+    var s = preload("res://survivor_3d.tscn").instantiate()
+    s.position = Vector3(0, 0, {{spawnZ}})
+    s.hidden_stats["temperature"] = randf_range(96.0, 105.0)
+    s.hidden_stats["has_spots"] = randf() > 0.5
+    get_tree().current_scene.add_child(s)`},
+    {id:'gd-credits',cat:'Score',lang:'gdscript',title:'Shared Co-op Credits',desc:'A piggy bank for the team, with correct and mistaken stamps.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     params:[{key:'reward',label:'Correct reward',type:'number',def:10,min:1,max:100,step:1},{key:'penalty',label:'Mistake penalty',type:'number',def:20,min:1,max:100,step:1}],
+     code:`extends Node
+
+var shared_credits: int = 50
+var base_health: int = 100
+
+func correct_stamp() -> void:
+    shared_credits += {{reward}}
+    _update_credits_display()
+
+func mistake_made() -> void:
+    shared_credits -= {{penalty}}
+    base_health -= {{penalty}}
+    _update_credits_display()
+    _update_health_display()
+    if shared_credits <= 0 or base_health <= 0:
+        game_over()
+
+func _update_credits_display() -> void:
+    var lbl = get_tree().get_first_node_in_group("credits_label")
+    if lbl:
+        lbl.text = "%d coins" % shared_credits
+
+func _update_health_display() -> void:
+    var lbl = get_tree().get_first_node_in_group("health_label")
+    if lbl:
+        lbl.text = "Base: %d / 100" % base_health
+
+func game_over() -> void:
+    get_tree().change_scene_to_file("res://game_over.tscn")`},
+    {id:'gd-end-of-day-bills',cat:'Level',lang:'gdscript',title:'End of Day Bills',desc:'Pay rent and food at the end of the day and show the summary.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     params:[{key:'rent',label:'Base rent',type:'number',def:20,min:0,max:200,step:1},{key:'food',label:'Food cost',type:'number',def:10,min:0,max:200,step:1}],
+     code:`extends Node3D
+
+const BASE_RENT: int = {{rent}}
+const FOOD_COST: int = {{food}}
+
+@onready var summary: Label3D = $SummaryScreen
+
+func pay_bills() -> void:
+    var before := GameManager.shared_credits
+    GameManager.shared_credits -= BASE_RENT
+    GameManager.shared_credits -= FOOD_COST
+    GameManager._update_credits_display()
+
+    summary.text = "DAY %d COMPLETE\\nCoins before bills: %d\\nBase Rent: -%d\\nFood: -%d\\nCoins left: %d" % [
+        GameManager.current_day, before, BASE_RENT, FOOD_COST, GameManager.shared_credits
+    ]`},
+    {id:'gd-rule-generator',cat:'Pattern',lang:'gdscript',title:'Rule Generator Match',desc:'Swap the day rules with a match statement as difficulty rises.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     code:`extends Node
+
+func get_rules(day: int) -> String:
+    match day:
+        1:
+            return "DO NOT let in anyone\\nwith temp > 100F!"
+        2:
+            return "NO temp > 100F!\\nNO green spots allowed!"
+        3:
+            return "ADMIT District 7 residents.\\nDeny all others with temp > 100F."
+        4:
+            return "DENY anyone with green spots\\nOR temp > 99F, stricter today!"
+        _:
+            return "Check ALL previous rules.\\nStay alert, rules are stacking!"`},
+    {id:'gd-magnifying-glass',cat:'Collision',lang:'gdscript',title:'3D Magnifying Glass',desc:'Reveal whether a survivor has green spots.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     code:`extends Node3D
+
+@onready var result_label: Label3D = $ResultLabel
+
+func _ready() -> void:
+    result_label.visible = false
+
+func _on_area_3d_body_entered(body: Node3D) -> void:
+    if body.is_in_group("survivor"):
+        var spots: bool = body.hidden_stats.get("has_spots", false)
+        if spots:
+            result_label.text = "GREEN SPOTS DETECTED!"
+            result_label.modulate = Color.RED
+        else:
+            result_label.text = "No spots. Clear."
+            result_label.modulate = Color.GREEN
+        result_label.visible = true
+
+func _on_area_3d_body_exited(body: Node3D) -> void:
+    if body.is_in_group("survivor"):
+        result_label.visible = false`},
+    {id:'gd-win-lose-checker',cat:'Pattern',lang:'gdscript',title:'Win and Lose Checker',desc:'Check credits, health and the final day, then show the ending.',
+     workshop:{slug:'godot-gatekeeper-3d-part2.html',name:'Who Goes There? Part 2'},
+     params:[{key:'finalDay',label:'Final day',type:'number',def:10,min:1,max:30,step:1}],
+     code:`extends Node3D
+
+@onready var banner: Label3D = $ResultBanner
+@onready var fireworks: GPUParticles3D = $Fireworks
+@onready var sfx: AudioStreamPlayer = $VictorySound
+
+func check_game_state() -> void:
+    if GameManager.shared_credits <= 0 or GameManager.base_health <= 0:
+        show_game_over()
+    elif GameManager.current_day > {{finalDay}}:
+        show_victory()
+
+func show_game_over() -> void:
+    banner.text = "GAME OVER!\\nThe base has fallen."
+    banner.modulate = Color.RED
+    fireworks.emitting = false
+
+func show_victory() -> void:
+    banner.text = "YOU SURVIVED!\\n{{finalDay}} DAYS COMPLETE!"
+    banner.modulate = Color(1.0, 0.84, 0.0)
+    fireworks.emitting = true
+    sfx.play()`},
+    {id:'gd-character-swap',cat:'Pattern',lang:'gdscript',title:'Swap Grey Box for Real Model',desc:'Hide the placeholder box and show your imported character.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`extends Node3D
+
+@onready var placeholder: MeshInstance3D = $PlaceholderBox
+@onready var real_model: Node3D = $LumoFoxModel
+
+func _ready() -> void:
+    placeholder.visible = false
+    real_model.visible = true
+    print("Lumo is ready at the gate!")`},
+    {id:'gd-raycast-interact',cat:'Input',lang:'gdscript',title:'RayCast3D Interact',desc:'Use a camera ray to press buttons and pick up tools without physics contact.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     params:[{key:'action',label:'Input action',type:'text',def:'interact'}],
+     code:`extends CharacterBody3D
+
+@onready var ray: RayCast3D = $Camera3D/RayCast3D
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("{{action}}"):
+        ray.force_raycast_update()
+        if ray.is_colliding():
+            var hit = ray.get_collider()
+            if hit and hit.has_method("interact"):
+                hit.interact()`},
+    {id:'gd-multiplayer-spawner',cat:'Pattern',lang:'gdscript',title:'MultiplayerSpawner Players',desc:'Spawn one player per peer and let the spawner replicate them.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`# World.gd: add a MultiplayerSpawner node named PlayerSpawner,
+# set its spawn_path to the Players node, then run this.
+extends Node3D
+
+@onready var spawner: MultiplayerSpawner = $PlayerSpawner
+@export var player_scene: PackedScene
+
+func _ready() -> void:
+    spawner.spawn_function = _spawn_player
+    if multiplayer.is_server():
+        spawner.spawn(multiplayer.get_unique_id())
+
+func _spawn_player(id: int) -> Node:
+    var player := player_scene.instantiate()
+    player.name = str(id)
+    return player`},
+    {id:'gd-multiplayer-sync',cat:'Pattern',lang:'gdscript',title:'Authority-Only Movement',desc:'Only the owning player moves, while a MultiplayerSynchronizer copies the result.',
+     workshop:{slug:'godot-gatekeeper-3d-part1.html',name:'Who Goes There? Part 1'},
+     code:`# Add a MultiplayerSynchronizer under the player and sync
+# position, rotation and held_tool. Only the owner writes the values.
+extends CharacterBody3D
+
+@export var held_tool: String = ""
+@export var speed: float = 5.0
+
+func _physics_process(_delta: float) -> void:
+    if not is_multiplayer_authority():
+        return
+
+    var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    var dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+    velocity.x = dir.x * speed
+    velocity.z = dir.z * speed
+    move_and_slide()`},
+
     /* ── Unity C# depth ── */
     {id:'cs-camera-follow',cat:'Camera',lang:'csharp',title:'Unity Smooth Camera',desc:'Follow a target with a LateUpdate lerp.',
      params:[{key:'smoothSpeed',label:'Smooth speed',type:'number',def:5,min:1,max:20,step:1}],

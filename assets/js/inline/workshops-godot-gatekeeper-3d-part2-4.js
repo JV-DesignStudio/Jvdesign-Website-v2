@@ -404,9 +404,23 @@ function refreshUI() {
   document.getElementById("completion-banner").classList.toggle("visible", allDone);
 }
 
+const STEP_SNIPPETS = {
+  "game_manager.gd (add the queue)": "gd-queue-spawn",
+  "game_manager.gd (update)": "gd-credits",
+  "clock_display.gd": "gd-day-clock",
+  "end_of_day.gd": "gd-end-of-day-bills",
+  "rule_generator.gd": "gd-rule-generator",
+  "magnifying_glass.gd": "gd-magnifying-glass",
+  "win_lose_checker.gd": "gd-win-lose-checker"
+};
+function snippetIdFor(filename) {
+  const raw = String(filename || "");
+  return STEP_SNIPPETS[raw] || STEP_SNIPPETS[raw.replace(/\s*\([^)]*\)\s*$/, "").trim()] || "";
+}
 function buildCard(step, i) {
   const prevDone = i === 0 || state.completed.includes(i - 1);
   const done = state.completed.includes(i);
+  const snippetId = snippetIdFor(step.code && step.code.filename);
 
   const card = document.createElement("div");
   card.id = `gk-gk-card-${i}`;
@@ -460,6 +474,7 @@ function buildCard(step, i) {
       <div class="code-topbar">
         <span class="code-filename">${step.code.filename}</span>
         <span class="code-lang">GDScript</span>
+        ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
       </div>
       <div class="code-block"><pre>${step.code.body}</pre></div>
     </div>

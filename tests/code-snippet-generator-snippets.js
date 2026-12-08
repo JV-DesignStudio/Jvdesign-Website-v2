@@ -106,6 +106,19 @@ for (const lang of Object.keys(REQUIRED)) {
 const thin = langs.filter(l => all.filter(s => s.lang === l).length < 3);
 check('every language has at least 3 snippets', thin.length === 0, thin.join(', '));
 
+// A3336: every code file taught in the Godot Gate Keeper 3D workshop has a snippet.
+const GATEKEEPER_IDS = [
+  'gd-3d-player-move', 'gd-multiplayer-host', 'gd-survivor-walk', 'gd-thermometer-scan',
+  'gd-rulebook', 'gd-gate-controller', 'gd-base-health', 'gd-day-cycle', 'gd-world-ready',
+  'gd-day-clock', 'gd-queue-spawn', 'gd-credits', 'gd-end-of-day-bills', 'gd-rule-generator',
+  'gd-magnifying-glass', 'gd-win-lose-checker', 'gd-character-swap',
+  'gd-raycast-interact', 'gd-multiplayer-spawner', 'gd-multiplayer-sync'
+];
+const gatekeeperMissing = GATEKEEPER_IDS.filter(id => !all.some(s => s.id === id));
+check('Gatekeeper 3D workshop pack is complete', gatekeeperMissing.length === 0, gatekeeperMissing.join(', '));
+const gatekeeperLinks = all.filter(s => GATEKEEPER_IDS.includes(s.id) && s.workshop && /godot-gatekeeper-3d-part[12]\.html$/.test(s.workshop.slug));
+check('Gatekeeper snippets link to the workshop pages', gatekeeperLinks.length === GATEKEEPER_IDS.length, gatekeeperLinks.length + '/' + GATEKEEPER_IDS.length);
+
 const seededBad = validate([
   { id: 'bad', cat: 'Nonsense', lang: 'js', title: 'Bad', desc: 'short', code: '{{nope}}', params: [{ key: 'unused', def: 1 }] },
   { id: 'bad', cat: 'Score', lang: 'js', title: 'Bad again', desc: 'a long enough description', code: 'still ok' }

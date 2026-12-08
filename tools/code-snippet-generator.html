@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uXVrEx8nxQo5AB9AkTCWzuqHHklCGquN4ANUQ+IfnO8=' 'sha256-dTT5xJPQkXSkHw3fSvawidsnBMsiWP7aaImatvkskKE=' 'sha256-AznY2/jcR4xn4/dsgPbME9KUZlmhdGKEP8+RzHtmdug=' 'sha256-h9tim976Wvoa6q7+CKzmWn9sUPc3sHFq4ykjRgaCN8c=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uXVrEx8nxQo5AB9AkTCWzuqHHklCGquN4ANUQ+IfnO8=' 'sha256-dTT5xJPQkXSkHw3fSvawidsnBMsiWP7aaImatvkskKE=' 'sha256-w+pp3NGuIciTusRmyWgh7AWXo2L5rRqByeUwreDkXRk=' 'sha256-h9tim976Wvoa6q7+CKzmWn9sUPc3sHFq4ykjRgaCN8c=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -39,9 +39,9 @@
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="/style-mascots.css">
 <link rel="stylesheet" href="/ember-guide.css">
-<link rel="stylesheet" href="../style-tool-code-snippet-generator.css?v=17">
+<link rel="stylesheet" href="../style-tool-code-snippet-generator.css?v=18">
 <link rel="stylesheet" href="../style-code-snippet-theme.css?v=1">
-<noscript><link rel="stylesheet" href="../style-tool-code-snippet-generator.css?v=17"></noscript>
+<noscript><link rel="stylesheet" href="../style-tool-code-snippet-generator.css?v=18"></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -166,6 +166,12 @@
           <option value="terraria">Terraria (C#)</option>
         </select>
       </label>
+      <label class="lang-pick">
+        <span class="lang-pick-label">Workshop</span>
+        <select aria-label="Workshop" class="lang-sel" id="wsSel" data-on="filterWorkshop" data-on-event="change">
+          <option value="all">All Workshops</option>
+        </select>
+      </label>
     </div>
     <div class="snippet-search">
       <label class="search-wrap">
@@ -237,9 +243,21 @@ let cats=[...new Set(SNIPPETS.map(s=>s.cat))];
 let currentLang='all';
 let currentCat='all';
 let currentQuery='';
+let currentWorkshop='all';
 const CSG_FILTER_KEY='jvds_code_snippet_filters';
 const CSG_PIN_KEY='jvds_code_snippet_pins';
 let pinned=new Set();
+
+function workshopKey(s){ const w=workshopFor(s); return w&&w.slug?w.slug:'all'; }
+function buildWorkshopOptions(){
+  const sel=document.getElementById('wsSel');
+  if(!sel) return;
+  const map=new Map();
+  SNIPPETS.forEach(s=>{ const w=workshopFor(s); if(w&&w.slug) map.set(w.slug,w.name||w.slug); });
+  const opts=[...map.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  sel.innerHTML='<option value="all">All Workshops</option>'+opts.map(([slug,name])=>'<option value="'+slug.replace(/"/g,'&quot;')+'">'+name.replace(/</g,'&lt;')+'</option>').join('');
+  sel.value=currentWorkshop;
+}
 
 function loadPins(){
   try{
@@ -266,6 +284,7 @@ function togglePin(id){
 }
 function matchesFilters(s){
   if(currentLang!=='all' && s.lang!==currentLang) return false;
+  if(currentWorkshop!=='all' && workshopKey(s)!==currentWorkshop) return false;
   if(!queryMatches(s)) return false;
   if(currentCat==='__saved') return pinned.has(s.id);
   if(currentCat==='all') return true;
@@ -274,12 +293,14 @@ function matchesFilters(s){
 function queryMatches(s){
   const q=currentQuery.trim().toLowerCase();
   if(!q) return true;
-  return (s.title+' '+s.desc+' '+s.cat+' '+s.lang+' '+s.code).toLowerCase().indexOf(q)>=0;
+  const w=workshopFor(s);
+  return (s.title+' '+s.desc+' '+s.cat+' '+s.lang+' '+(w?w.name:'')+' '+s.code).toLowerCase().indexOf(q)>=0;
 }
 function langCatMatches(s){ return (currentLang==='all'||s.lang===currentLang) && queryMatches(s); }
 function countFor(cat){
   return SNIPPETS.filter(function(s){
     if(currentLang!=='all' && s.lang!==currentLang) return false;
+    if(currentWorkshop!=='all' && workshopKey(s)!==currentWorkshop) return false;
     if(!queryMatches(s)) return false;
     if(cat==='__saved') return pinned.has(s.id);
     if(cat==='all') return true;
@@ -316,6 +337,13 @@ function filterLang(){
   buildCats();
   renderSnippets();
 }
+function filterWorkshop(){
+  currentWorkshop=document.getElementById('wsSel').value;
+  saveFilters();
+  updateHash();
+  buildCats();
+  renderSnippets();
+}
 function onSearch(){
   const el=document.getElementById('search');
   currentQuery=el?el.value:'';
@@ -327,7 +355,7 @@ function onSearch(){
 function saveFilters(){
   try{
     localStorage.setItem('jvds_code_snippet_lang',currentLang);
-    localStorage.setItem(CSG_FILTER_KEY,JSON.stringify({lang:currentLang,cat:currentCat,q:currentQuery}));
+    localStorage.setItem(CSG_FILTER_KEY,JSON.stringify({lang:currentLang,cat:currentCat,q:currentQuery,workshop:currentWorkshop}));
   }catch(e){}
 }
 function loadFilters(){
@@ -337,6 +365,7 @@ function loadFilters(){
       if(saved.lang) currentLang=saved.lang;
       if(saved.cat) currentCat=saved.cat;
       if(saved.q) currentQuery=saved.q;
+      if(saved.workshop) currentWorkshop=saved.workshop;
     } else {
       const l=localStorage.getItem('jvds_code_snippet_lang'); if(l) currentLang=l;
     }
@@ -378,6 +407,7 @@ function shareConfig(){
 }
 function updateHash(){
   const parts=[];
+  if(currentWorkshop!=='all') parts.push('workshop='+encodeURIComponent(currentWorkshop));
   if(currentLang!=='all') parts.push('lang='+encodeURIComponent(currentLang));
   if(currentCat!=='all') parts.push('cat='+encodeURIComponent(currentCat));
   if(currentQuery) parts.push('q='+encodeURIComponent(currentQuery));
@@ -389,13 +419,25 @@ function applyHash(){
   if(!h) return false;
   const p=new URLSearchParams(h);
   let any=false;
-  if(p.has('lang')){ currentLang=p.get('lang')||'all'; any=true; }
-  if(p.has('cat')){ currentCat=p.get('cat')||'all'; any=true; }
-  if(p.has('q')){ currentQuery=p.get('q')||''; any=true; }
+  const hasWorkshop=p.has('workshop');
+  if(hasWorkshop){
+    currentWorkshop=p.get('workshop')||'all';
+    if(!p.has('lang')) currentLang='all';
+    if(!p.has('cat')) currentCat='all';
+    if(!p.has('q')) currentQuery='';
+    any=true;
+  }
+  if(p.has('lang')){
+    currentLang=p.get('lang')||'all';
+    if(!hasWorkshop) currentWorkshop='all';
+    any=true;
+  }
+  if(p.has('cat')){ currentCat=p.get('cat')||'all'; if(!hasWorkshop) currentWorkshop='all'; any=true; }
+  if(p.has('q')){ currentQuery=p.get('q')||''; if(!hasWorkshop) currentWorkshop='all'; any=true; }
   const templateId=p.get('snippet')||p.get('template');
   if(templateId){
     const snippet=snippetById(templateId);
-    if(snippet){ currentQuery=snippet.title; currentCat='all'; currentLang=snippet.lang; any=true; }
+    if(snippet){ currentQuery=snippet.title; currentCat='all'; currentLang=snippet.lang; currentWorkshop='all'; any=true; }
   }
   if(p.has('opts')){
     try{
@@ -461,6 +503,19 @@ function optionsPanel(s){
   return `<div class="snippet-opts"><div class="opts-head" style="flex:1 0 100%;display:flex;align-items:baseline;gap:8px;font-size:.68rem"><strong style="color:var(--text)">Tweak it</strong><span style="color:var(--muted)">changes update the code</span></div>${s.params.map(p=>paramField(s,p,vals[p.key])).join('')}<button class="opt-reset" data-on="resetSnippet" data-on-args="s:${encodeURIComponent(s.id)}" title="Reset this snippet to its default values">Reset all</button></div>`;
 }
 function pasteHint(s){
+  if(s.paste) return s.paste;
+  const c=String(s.code||'');
+  if(/extends\s+CharacterBody3D/.test(c)) return 'a CharacterBody3D script in Godot';
+  if(/extends\s+CharacterBody2D/.test(c)) return 'a CharacterBody2D script in Godot';
+  if(/extends\s+Area3D/.test(c)) return 'an Area3D script in Godot';
+  if(/extends\s+Area2D/.test(c)) return 'an Area2D script in Godot';
+  if(/extends\s+Label3D/.test(c)) return 'a Label3D node in Godot';
+  if(/extends\s+Label\b/.test(c)) return 'a Label node in Godot';
+  if(/extends\s+Node3D/.test(c)) return 'a Node3D script in Godot';
+  if(/extends\s+CanvasLayer/.test(c)) return 'a CanvasLayer scene in Godot';
+  if(/extends\s+Control\b/.test(c)) return 'a Control scene in Godot';
+  if(/extends\s+Node\b/.test(c)) return 'a Node script in Godot';
+  if(/class\s+\w+\s*:\s*MonoBehaviour/.test(c)) return 'a MonoBehaviour on a GameObject in Unity';
   const hints={
     gdscript:'a CharacterBody2D or Node script in Godot',
     godotcs:'a Godot C# script on a node',
@@ -487,6 +542,13 @@ function pasteHint(s){
   };
   return hints[s.lang]||'your project';
 }
+const DESKTOP_ONLY_LANGS=new Set(['unreal','stardew','terraria','mugen','blender','openrct2','minecraft','java','cpp','py','luau']);
+function platformFor(s){
+  if(s.platform) return s.platform;
+  if(/ENetMultiplayerPeer/.test(String(s.code))) return 'Desktop co-op';
+  if(/OS\.has_feature\("web"\)/.test(String(s.code))) return 'Desktop only';
+  return DESKTOP_ONLY_LANGS.has(s.lang)?'Desktop only':'Browser-ready';
+}
 function cardHtml(s){
   const w=workshopFor(s);
   const learn=w?`<div class="snippet-learn"><a class="learn-link" href="/workshops/${w.slug}">📚 Learn this in ${w.name}</a><span class="build-next">Build next: use it in a real game in that workshop.</span></div>`:'';
@@ -498,6 +560,7 @@ function cardHtml(s){
         <div class="snippet-tools">
           <button class="pin-btn${on?' on':''}" type="button" data-pin-id="${s.id}" aria-pressed="${on?'true':'false'}" aria-label="${on?'Remove '+s.title+' from saved snippets':'Save '+s.title+' to saved snippets'}" title="${on?'Saved':'Save to favourites'}">${on?'★':'☆'}</button>
           <span class="lang-badge">${s.lang.toUpperCase()}</span>
+          <span class="platform-badge ${platformFor(s)==='Browser-ready'?'ready':'desktop'}">${platformFor(s)}</span>
           <button class="mini-btn save-img-btn" type="button" data-img-id="${s.id}" title="Save this snippet as an image">Image</button>
           <button class="mini-btn board-btn" type="button" data-board-id="${s.id}" title="Send this snippet to your Game Planner">Board</button>
           ${s.lang==='js' ? '<button class="mini-btn preview-btn" type="button" data-on="previewCode" data-on-args="this|s:'+encodeURIComponent(s.id)+'" title="Run this snippet in a safe sandbox">Preview</button>' : ''}
@@ -968,6 +1031,7 @@ function mergeStarters(list){
   });
   if(!added) return;
   cats=[...new Set(SNIPPETS.map(function(s){ return s.cat; }))];
+  buildWorkshopOptions();
   buildCats();
   renderSnippets();
   fillHeroStats();
@@ -1055,14 +1119,18 @@ loadPins();
 loadFilters();
 loadOpts();
 applyHash();
+buildWorkshopOptions();
 const _searchEl=document.getElementById('search');
 if(_searchEl){ _searchEl.value=currentQuery; _searchEl.addEventListener('input',onSearch); }
 document.getElementById('langSel').value=currentLang;
+document.getElementById('wsSel').value=currentWorkshop;
 buildCats();renderSnippets();
 window.addEventListener('hashchange',()=>{
   if(applyHash()){
     if(_searchEl) _searchEl.value=currentQuery;
+    buildWorkshopOptions();
     document.getElementById('langSel').value=currentLang;
+    document.getElementById('wsSel').value=currentWorkshop;
     buildCats();renderSnippets();
   }
 });

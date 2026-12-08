@@ -549,11 +549,28 @@ function refreshUI() {
 }
 
 // ─── BUILD STEP CARD ──────────────────────────────────────
+const STEP_SNIPPETS = {
+  "world.gd": "gd-world-ready",
+  "menu.gd": "gd-multiplayer-host",
+  "player.gd": "gd-3d-player-move",
+  "survivor_3d.gd": "gd-survivor-walk",
+  "thermometer.gd": "gd-thermometer-scan",
+  "rulebook.gd": "gd-rulebook",
+  "gate_controller.gd": "gd-gate-controller",
+  "game_manager.gd": "gd-base-health",
+  "day_manager.gd": "gd-day-cycle",
+  "character_swap.gd": "gd-character-swap"
+};
+function snippetIdFor(filename) {
+  const raw = String(filename || "");
+  return STEP_SNIPPETS[raw] || STEP_SNIPPETS[raw.replace(/\s*\([^)]*\)\s*$/, "").trim()] || "";
+}
 function buildCard(step, i) {
   const isFirst = i === 0;
   const prevDone = i === 0 || state.completed.includes(i - 1);
   const done = state.completed.includes(i);
   const lockText = done ? "" : (prevDone ? "" : "🔒 LOCKED");
+  const snippetId = snippetIdFor(step.code && step.code.filename);
 
   const card = document.createElement("div");
   card.id = `gk-gk-card-${i}`;
@@ -614,6 +631,7 @@ function buildCard(step, i) {
       <div class="code-topbar">
         <span class="code-filename">${step.code.filename}</span>
         <span class="code-lang">GDScript</span>
+        ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
       </div>
       <div class="code-block"><pre>${step.code.body}</pre></div>
     </div>
