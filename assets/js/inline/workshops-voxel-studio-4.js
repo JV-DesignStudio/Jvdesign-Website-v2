@@ -210,16 +210,64 @@ function voxelParts() {
 
 var _expCache = null;
 function resetExportCache() { _expCache = null; }
+function rgbHex(c) {
+  function h(v) { var s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16); return s.length < 2 ? '0' + s : s; }
+  return '#' + h(c.r) + h(c.g) + h(c.b);
+}
+function dataURLBytes(url) {
+  var bin = atob(url.slice(url.indexOf(',') + 1));
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function makePalette(parts) {
+  var seen = {}, cols = [];
+  parts.forEach(function (p) {
+    var k = p.colour.r + ',' + p.colour.g + ',' + p.colour.b;
+    if (!seen[k]) { seen[k] = true; cols.push({ r: p.colour.r, g: p.colour.g, b: p.colour.b, key: k }); }
+  });
+  var cell = 8, w = Math.max(1, cols.length) * cell, h = cell;
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var g = cv.getContext('2d'), index = {};
+  cols.forEach(function (c, i) {
+    index[c.key] = i;
+    g.fillStyle = 'rgb(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ')';
+    g.fillRect(i * cell, 0, cell, cell);
+  });
+  return { cell: cell, width: w, height: h, canvas: cv, index: index, cols: cols };
+}
+function applyPaletteUVs(parts, pal) {
+  parts.forEach(function (p) {
+    var i = pal.index[p.colour.r + ',' + p.colour.g + ',' + p.colour.b];
+    if (i == null) return;
+    var u = (i * pal.cell + pal.cell / 2) / pal.width, v = 0.5;
+    var n = p.positions.length / 3, uv = new Array(n * 2);
+    for (var c = 0; c < n; c++) { uv[c * 2] = u; uv[c * 2 + 1] = v; }
+    p.uvs = uv;
+  });
+  return parts;
+}
 function exportModel() {
   if (_expCache !== null) return _expCache;
   if (typeof JVExporter === 'undefined' || !JVExporter.fromParts || !voxCount()) { _expCache = false; return false; }
   var sel = document.getElementById('vxProfile');
   var piv = document.getElementById('vxPivot');
   try {
-    _expCache = JVExporter.fromParts(voxelParts(), {
+    var parts = voxelParts();
+    var pal = makePalette(parts);
+    applyPaletteUVs(parts, pal);
+    var m = JVExporter.fromParts(parts, {
       units: 'm', name: S.project || 'voxel_model',
       profile: (sel && sel.value) || 'generic', pivotToBase: !!(piv && piv.checked)
     });
+    m.fileBase = 'model';
+    m.palette = {
+      imageName: 'model_palette.png',
+      width: pal.width, height: pal.height, canvas: pal.canvas,
+      dataURL: pal.canvas.toDataURL('image/png'),
+      json: pal.cols.map(function (c, i) { return { index: i, rgb: [c.r, c.g, c.b], hex: rgbHex(c) }; })
+    };
+    _expCache = m;
   } catch (e) { _expCache = false; }
   return _expCache;
 }
@@ -231,6 +279,38 @@ function buildOBJ() {
 function buildMTL() { var m = exportModel(); return m ? JVExporter.objWelded(m, 'Voxel Studio').mtl : ''; }
 function buildSTL() { var m = exportModel(); return m ? JVExporter.stl(m, 'Voxel Studio').text : ''; }
 function buildFBX() { var m = exportModel(); return m ? JVExporter.fbx(m, 'Voxel Studio').text : ''; }
+
+var _threeLoading = null;
+function loadThree() {
+  if (window.THREE && window.THREE.GLTFExporter) return Promise.resolve(window.THREE);
+  if (_threeLoading) return _threeLoading;
+  _threeLoading = new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = '/assets/vendor/three-0.160.0/build/three.global.js';
+    s.onload = function () {
+      if (window.THREE && window.THREE.GLTFExporter) resolve(window.THREE);
+      else reject(new Error('The 3D engine loaded without the GLB exporter.'));
+    };
+    s.onerror = function () { reject(new Error('Could not load the 3D engine for GLB.')); };
+    document.head.appendChild(s);
+  });
+  return _threeLoading;
+}
+function buildGLBBytes() {
+  var m = exportModel();
+  if (!m) return Promise.reject(new Error('Build something first.'));
+  return loadThree().then(function (THREE) {
+    if (m.palette && m.palette.canvas) {
+      try {
+        var tex = new THREE.CanvasTexture(m.palette.canvas);
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        m.paletteTexture = tex;
+      } catch (e) { /* colour materials still work without the texture */ }
+    }
+    return JVExporter.glb(m);
+  }).then(function (r) { return new Uint8Array(r.buffer); });
+}
 function buildMcFunction() {
   var lines = ['# Voxel Studio model - run with /function <name>', '# Placed relative to where you stand'];
   var keys = Object.keys(S.voxels);
@@ -436,14 +516,19 @@ function nextProblem() { dbgIndex = (dbgIndex + 1) % SCENARIOS.length; renderDeb
 /* ---------- export ---------- */
 function projectFiles() {
   var folder = slug(S.project, 'my_voxel_model');
-  return [
+  var m = exportModel();
+  var files = [
     { name: folder + '/model.obj', text: buildOBJ() },
     { name: folder + '/model.mtl', text: buildMTL() },
     { name: folder + '/model.stl', text: buildSTL() },
     { name: folder + '/model.fbx', text: buildFBX() },
     { name: folder + '/model.mcfunction', text: buildMcFunction() },
+    { name: folder + '/manifest.json', text: m ? JSON.stringify(JVExporter.manifest(m, { tool: 'Voxel Studio' }), null, 2) : '{}' },
+    { name: folder + '/model_collision.obj', text: m ? JVExporter.collisionOBJ(m, 'Voxel Studio').text : '' },
     { name: folder + '/README.txt', text: readmeText(folder) }
   ];
+  if (m && m.palette && m.palette.dataURL) files.push({ name: folder + '/' + m.palette.imageName, data: dataURLBytes(m.palette.dataURL) });
+  return files;
 }
 function readmeText(folder) {
   var by = (S.author || '').trim();
@@ -452,11 +537,15 @@ function readmeText(folder) {
   return S.project + ' - a voxel model made in the JVDesignStudio Voxel Studio.\n' +
     (by ? 'Made by: ' + by + '\n' : '') + '\n' +
     'WHAT IS INSIDE:\n' +
-    '  model.obj         a standard 3D mesh. Interior faces are removed and the block colours are kept in model.mtl.\n' +
-    '  model.mtl         the colours for the .obj (keep it next to model.obj).\n' +
+    '  model.obj         a textured 3D mesh. Interior faces are removed.\n' +
+    '  model.mtl         the material for model.obj (keep it next to the .obj).\n' +
+    '  model_palette.png the single colour palette the .obj samples.\n' +
     '  model.stl         a shape-only mesh for 3D printing or CAD.\n' +
     '  model.fbx         for Unreal, Blender and Maya.\n' +
-    '  model.mcfunction  a Minecraft function made of setblock commands.\n\n' +
+    '  model.mcfunction  a Minecraft function made of setblock commands.\n' +
+    '  manifest.json     parts, bounds, triangle counts and the palette.\n' +
+    '  model_collision.obj  one collision box per cube, for game physics.\n' +
+    '  model.glb         only when you tick GLB before downloading.\n\n' +
     'THIS MODEL:\n' +
     '  Parts: ' + s.parts + '\n' +
     '  Triangles: ' + s.triangles + '\n' +
@@ -473,15 +562,18 @@ function renderExport() {
   var folder = slug(S.project, 'my_voxel_model');
   var tree = document.getElementById('gmExportTree');
   if (tree) {
-    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── model.obj', '    ├── model.mtl', '    ├── model.stl', '    ├── model.fbx', '    ├── model.mcfunction', '    └── README.txt'];
+    var glbOn = document.getElementById('vxGLB');
+    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── model.obj', '    ├── model.mtl', '    ├── model_palette.png', '    ├── model.stl', '    ├── model.fbx', '    ├── model.mcfunction', '    ├── manifest.json', '    ├── model_collision.obj'];
+    if (glbOn && glbOn.checked) lines.push('    ├── model.glb');
+    lines.push('    └── README.txt');
     tree.textContent = lines.join('\n');
   }
   var ul = document.getElementById('gmExportCheck');
   if (ul) {
     var checks = [
-      ['model.obj + model.mtl will be included', true],
-      ['model.stl and model.fbx will be included', true],
-      ['model.mcfunction will be included', true],
+      ['model.obj + model.mtl + palette will be included', true],
+      ['model.stl, model.fbx and collision proxy will be included', true],
+      ['manifest.json and model.mcfunction will be included', true],
       ['The model has cubes', voxCount() > 0]
     ];
     ul.innerHTML = '';
@@ -513,21 +605,33 @@ function makeZip(files) {
 }
 function download() {
   var msg = document.getElementById('gmExportMsg');
-  try {
-    var enc = new TextEncoder();
-    var folder = slug(S.project, 'my_voxel_model');
-    if (voxCount() === 0) { msg.className = 'vxs-msg bad'; msg.textContent = 'Stack at least one cube first.'; showTab('scene'); return; }
-    var files = projectFiles().map(function (f) { return { name: f.name, data: enc.encode(f.text) }; });
-    var zip = makeZip(files);
-    var blob = new Blob([zip], { type: 'application/zip' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = folder + '.zip';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
-    try { var c = parseInt(localStorage.getItem('jvds_tool_export_voxel-studio') || '0', 10) + 1; localStorage.setItem('jvds_tool_export_voxel-studio', String(c)); } catch (e) {}
-    award(25, 'export');
-    blip(740, 0.12, 'triangle');
-    msg.className = 'vxs-msg ok'; msg.textContent = 'Downloaded ' + folder + '.zip. Open model.obj in Blender, or drop model.mcfunction into Minecraft.';
-  } catch (e) { msg.className = 'vxs-msg bad'; msg.textContent = 'Something went wrong building the zip. Try again.'; }
+  var enc = new TextEncoder();
+  var folder = slug(S.project, 'my_voxel_model');
+  if (voxCount() === 0) { msg.className = 'vxs-msg bad'; msg.textContent = 'Stack at least one cube first.'; showTab('scene'); return; }
+  var glbBox = document.getElementById('vxGLB');
+  var wantGlb = !!(glbBox && glbBox.checked);
+  function finish(glbBytes) {
+    try {
+      var files = projectFiles().map(function (f) { return f.data ? { name: f.name, data: f.data } : { name: f.name, data: enc.encode(f.text) }; });
+      if (glbBytes) files.push({ name: folder + '/model.glb', data: glbBytes });
+      var zip = makeZip(files);
+      var blob = new Blob([zip], { type: 'application/zip' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = folder + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+      try { var c = parseInt(localStorage.getItem('jvds_tool_export_voxel-studio') || '0', 10) + 1; localStorage.setItem('jvds_tool_export_voxel-studio', String(c)); } catch (e) {}
+      award(25, 'export');
+      blip(740, 0.12, 'triangle');
+      msg.className = 'vxs-msg ok'; msg.textContent = 'Downloaded ' + folder + '.zip with OBJ, STL, FBX, palette, manifest and collision' + (glbBytes ? ' plus GLB' : '') + '. Open model.obj in Blender, or drop model.mcfunction into Minecraft.';
+    } catch (e) { msg.className = 'vxs-msg bad'; msg.textContent = 'Something went wrong building the zip. Try again.'; }
+  }
+  if (!wantGlb) { finish(null); return; }
+  msg.className = 'vxs-msg'; msg.textContent = 'Loading the 3D engine to make the GLB...';
+  buildGLBBytes().then(function (bytes) { finish(bytes); }, function (err) {
+    finish(null);
+    msg.className = 'vxs-msg bad';
+    msg.textContent = (err && err.message ? err.message : 'Could not make the GLB.') + ' Downloaded the rest without the GLB.';
+  });
 }
 
 /* ---------- copy ---------- */
@@ -597,11 +701,13 @@ function ensureExportControls() {
   wrap.id = 'vxProfileRow';
   wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:.9rem';
   wrap.innerHTML = '<label style="display:flex;gap:6px;align-items:center">Engine <select id="vxProfile" aria-label="Which engine is this for?">' + opts + '</select></label>' +
-    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vxPivot"> Sit flat on the floor</label>';
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vxPivot"> Sit flat on the floor</label>' +
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vxGLB"> Add a GLB (loads the 3D engine)</label>';
   dl.parentNode.insertBefore(wrap, dl);
   function changed() { resetExportCache(); renderFiles(); renderExport(); }
   var p = wrap.querySelector('#vxProfile'); if (p) p.addEventListener('change', changed);
   var v = wrap.querySelector('#vxPivot'); if (v) v.addEventListener('change', changed);
+  var g = wrap.querySelector('#vxGLB'); if (g) g.addEventListener('change', renderExport);
 }
 
 /* ---------- init ---------- */
@@ -643,9 +749,13 @@ window.VOX_buildOBJ = buildOBJ;
 window.VOX_buildMTL = buildMTL;
 window.VOX_buildSTL = buildSTL;
 window.VOX_buildFBX = buildFBX;
+window.VOX_buildGLB = function () { return buildGLBBytes().then(function (b) { return Array.from(b); }); };
 window.VOX_buildMcFunction = buildMcFunction;
 window.VOX_count = function () { return voxCount(); };
 window.VOX_partCount = function () { return voxelParts().length; };
+window.VOX_palette = function () { var m = exportModel(); return m && m.palette ? { name: m.palette.imageName, width: m.palette.width, height: m.palette.height, colours: m.palette.json.length } : null; };
+window.VOX_manifest = function () { var m = exportModel(); return m ? JVExporter.manifest(m, { tool: 'Voxel Studio' }) : null; };
+window.VOX_collision = function () { var m = exportModel(); return m ? JVExporter.collisionOBJ(m, 'Voxel Studio').text : ''; };
 window.VOX_exportSummary = function () { var m = exportModel(); return m ? JVExporter.summary(m) : null; };
 window.VOX_methodNames = function () { return scriptFiles().map(function (f) { return f.file; }); };
 

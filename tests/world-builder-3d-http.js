@@ -51,11 +51,17 @@ const server=http.createServer((req,res)=>{
     const count=await page.evaluate(()=>window.WLD_count&&window.WLD_count());
     check('example builds a level',count>0,'pieces '+count);
     const obj=await page.evaluate(()=>window.WLD_buildOBJ&&window.WLD_buildOBJ());
-    check('builds a real OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl /m.test(obj)&&/^v /m.test(obj)&&/^f \d+ \d+ \d+$/m.test(obj),'len '+(obj||'').length);
+    check('builds a textured OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl palette/m.test(obj)&&/^v /m.test(obj)&&/^vt /m.test(obj)&&/^f \d+\/\d+ \d+\/\d+ \d+\/\d+$/m.test(obj),'len '+(obj||'').length);
     const vCount=(obj.match(/^v /gm)||[]).length, fCount=(obj.match(/^f /gm)||[]).length;
     check('OBJ has vertices and faces',vCount>0&&fCount>0,vCount+'v '+fCount+'f for '+count+' pieces');
     const mtl=await page.evaluate(()=>window.WLD_buildMTL&&window.WLD_buildMTL());
-    check('OBJ has an MTL with piece colours',/^newmtl /m.test(mtl)&&/^Kd /m.test(mtl),'materials '+((mtl.match(/^newmtl /gm)||[]).length));
+    check('MTL samples the palette texture',/^newmtl palette/m.test(mtl)&&/^map_Kd \S*_palette\.png/m.test(mtl),'map '+((mtl.match(/^map_Kd .*/m)||[''])[0]));
+    const pal=await page.evaluate(()=>window.WLD_palette&&window.WLD_palette());
+    check('exports a palette atlas',!!pal&&/\.png$/.test(pal.name)&&pal.colours>0,JSON.stringify(pal));
+    const man=await page.evaluate(()=>window.WLD_manifest&&window.WLD_manifest());
+    check('exports a manifest with parts and palette',!!man&&man.counts.triangles>0&&Array.isArray(man.palette),JSON.stringify(man&&{tris:man.counts.triangles}));
+    const col=await page.evaluate(()=>window.WLD_collision&&window.WLD_collision());
+    check('exports a collision proxy',/^o collision_/m.test(col)&&/^f /m.test(col),'len '+(col||'').length);
     const stl=await page.evaluate(()=>window.WLD_buildSTL&&window.WLD_buildSTL());
     const fbx=await page.evaluate(()=>window.WLD_buildFBX&&window.WLD_buildFBX());
     check('STL and FBX are produced for engines',/^solid /m.test(stl)&&/FBXHeaderExtension/.test(fbx),'stl '+(stl||'').length+' fbx '+(fbx||'').length);
@@ -64,6 +70,10 @@ const server=http.createServer((req,res)=>{
     const ys=(obj.match(/^v \S+ (\S+) /gm)||[]).map(l=>parseFloat(l.split(/\s+/)[2]));
     const minY=Math.min(...ys), maxY=Math.max(...ys);
     check('example sits on the floor with no vertical gap',Math.abs(minY)<1e-6&&Math.abs(maxY-2)<1e-6,'minY '+minY+' maxY '+maxY);
+    const glb=await page.evaluate(()=>window.WLD_buildGLB&&window.WLD_buildGLB());
+    let glbOk=false,glbTris=0;
+    try{const buf=Buffer.from(glb);glbOk=buf.slice(0,4).toString('ascii')==='glTF';const jl=buf.readUInt32LE(12);const j=JSON.parse(buf.slice(20,20+jl).toString('utf8'));glbTris=(j.nodes||[]).reduce((a,n)=>{const me=j.meshes[n.mesh];if(!me)return a;return a+(me.primitives||[]).reduce((b,p)=>b+(p.indices!=null?j.accessors[p.indices].count:j.accessors[p.attributes.POSITION].count)/3,0);},0);}catch(e){}
+    check('GLB exports and round-trips a real glTF',glbOk&&glbTris===fCount,'glb tris '+glbTris+' obj '+fCount+' len '+(glb&&glb.length));
     const json=await page.evaluate(()=>window.WLD_buildLevelJson&&window.WLD_buildLevelJson());
     let parsed=null; try{parsed=JSON.parse(json);}catch(e){}
     check('level.json lists every piece and the units',parsed&&Array.isArray(parsed.pieces)&&parsed.pieces.length===count&&parsed.units==='metres'&&parsed.cell===1,json?('pieces '+(parsed&&parsed.pieces&&parsed.pieces.length)+' units '+(parsed&&parsed.units)):'no json');

@@ -236,16 +236,64 @@ function levelParts() {
 
 var _expCache = null;
 function resetExportCache() { _expCache = null; }
+function rgbHex(c) {
+  function h(v) { var s = Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16); return s.length < 2 ? '0' + s : s; }
+  return '#' + h(c.r) + h(c.g) + h(c.b);
+}
+function dataURLBytes(url) {
+  var bin = atob(url.slice(url.indexOf(',') + 1));
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function makePalette(parts) {
+  var seen = {}, cols = [];
+  parts.forEach(function (p) {
+    var k = p.colour.r + ',' + p.colour.g + ',' + p.colour.b;
+    if (!seen[k]) { seen[k] = true; cols.push({ r: p.colour.r, g: p.colour.g, b: p.colour.b, key: k }); }
+  });
+  var cell = 8, w = Math.max(1, cols.length) * cell, h = cell;
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var g = cv.getContext('2d'), index = {};
+  cols.forEach(function (c, i) {
+    index[c.key] = i;
+    g.fillStyle = 'rgb(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ')';
+    g.fillRect(i * cell, 0, cell, cell);
+  });
+  return { cell: cell, width: w, height: h, canvas: cv, index: index, cols: cols };
+}
+function applyPaletteUVs(parts, pal) {
+  parts.forEach(function (p) {
+    var i = pal.index[p.colour.r + ',' + p.colour.g + ',' + p.colour.b];
+    if (i == null) return;
+    var u = (i * pal.cell + pal.cell / 2) / pal.width, v = 0.5;
+    var n = p.positions.length / 3, uv = new Array(n * 2);
+    for (var c = 0; c < n; c++) { uv[c * 2] = u; uv[c * 2 + 1] = v; }
+    p.uvs = uv;
+  });
+  return parts;
+}
 function exportModel() {
   if (_expCache !== null) return _expCache;
   if (typeof JVExporter === 'undefined' || !JVExporter.fromParts || !voxCount()) { _expCache = false; return false; }
   var sel = document.getElementById('wbProfile');
   var piv = document.getElementById('wbPivot');
   try {
-    _expCache = JVExporter.fromParts(levelParts(), {
+    var parts = levelParts();
+    var pal = makePalette(parts);
+    applyPaletteUVs(parts, pal);
+    var m = JVExporter.fromParts(parts, {
       units: 'm', name: S.project || 'level',
       profile: (sel && sel.value) || 'generic', pivotToBase: !!(piv && piv.checked)
     });
+    m.fileBase = 'level';
+    m.palette = {
+      imageName: 'level_palette.png',
+      width: pal.width, height: pal.height, canvas: pal.canvas,
+      dataURL: pal.canvas.toDataURL('image/png'),
+      json: pal.cols.map(function (c, i) { return { index: i, rgb: [c.r, c.g, c.b], hex: rgbHex(c) }; })
+    };
+    _expCache = m;
   } catch (e) { _expCache = false; }
   return _expCache;
 }
@@ -257,6 +305,38 @@ function buildOBJ() {
 function buildMTL() { var m = exportModel(); return m ? JVExporter.objWelded(m, '3D World Builder').mtl : ''; }
 function buildSTL() { var m = exportModel(); return m ? JVExporter.stl(m, '3D World Builder').text : ''; }
 function buildFBX() { var m = exportModel(); return m ? JVExporter.fbx(m, '3D World Builder').text : ''; }
+
+var _threeLoading = null;
+function loadThree() {
+  if (window.THREE && window.THREE.GLTFExporter) return Promise.resolve(window.THREE);
+  if (_threeLoading) return _threeLoading;
+  _threeLoading = new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = '/assets/vendor/three-0.160.0/build/three.global.js';
+    s.onload = function () {
+      if (window.THREE && window.THREE.GLTFExporter) resolve(window.THREE);
+      else reject(new Error('The 3D engine loaded without the GLB exporter.'));
+    };
+    s.onerror = function () { reject(new Error('Could not load the 3D engine for GLB.')); };
+    document.head.appendChild(s);
+  });
+  return _threeLoading;
+}
+function buildGLBBytes() {
+  var m = exportModel();
+  if (!m) return Promise.reject(new Error('Build something first.'));
+  return loadThree().then(function (THREE) {
+    if (m.palette && m.palette.canvas) {
+      try {
+        var tex = new THREE.CanvasTexture(m.palette.canvas);
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        m.paletteTexture = tex;
+      } catch (e) { /* colour materials still work without the texture */ }
+    }
+    return JVExporter.glb(m);
+  }).then(function (r) { return new Uint8Array(r.buffer); });
+}
 function buildLevelJson() {
   var off = GRID / 2;
   var list = Object.keys(S.voxels).map(function (k) {
@@ -474,14 +554,19 @@ function nextProblem() { dbgIndex = (dbgIndex + 1) % SCENARIOS.length; renderDeb
 /* ---------- export ---------- */
 function projectFiles() {
   var folder = slug(S.project, 'my_level');
-  return [
+  var m = exportModel();
+  var files = [
     { name: folder + '/level.obj', text: buildOBJ() },
     { name: folder + '/level.mtl', text: buildMTL() },
     { name: folder + '/level.stl', text: buildSTL() },
     { name: folder + '/level.fbx', text: buildFBX() },
     { name: folder + '/level.json', text: buildLevelJson() },
+    { name: folder + '/manifest.json', text: m ? JSON.stringify(JVExporter.manifest(m, { tool: '3D World Builder' }), null, 2) : '{}' },
+    { name: folder + '/level_collision.obj', text: m ? JVExporter.collisionOBJ(m, '3D World Builder').text : '' },
     { name: folder + '/README.txt', text: readmeText(folder) }
   ];
+  if (m && m.palette && m.palette.dataURL) files.push({ name: folder + '/' + m.palette.imageName, data: dataURLBytes(m.palette.dataURL) });
+  return files;
 }
 function readmeText(folder) {
   var by = (S.author || '').trim();
@@ -490,11 +575,15 @@ function readmeText(folder) {
   return S.project + ' - a 3D level blockout made in the JVDesignStudio 3D World Builder.\n' +
     (by ? 'Made by: ' + by + '\n' : '') + '\n' +
     'WHAT IS INSIDE:\n' +
-    '  level.obj   a standard 3D mesh. Import it into Godot, Unity or Blender.\n' +
-    '  level.mtl   the piece colours for the .obj (keep it next to level.obj).\n' +
+    '  level.obj   a textured 3D mesh. Import it into Godot, Unity or Blender.\n' +
+    '  level.mtl   the material for level.obj (keep it next to the .obj).\n' +
+    '  level_palette.png  the single colour palette the .obj samples.\n' +
     '  level.stl   a shape-only mesh for 3D printing or CAD.\n' +
     '  level.fbx   for Unreal, Blender and Maya.\n' +
-    '  level.json  every piece with its grid slot and base-centre, so you can rebuild the level with your own objects.\n\n' +
+    '  level.json  every piece with its grid slot and base-centre, so you can rebuild the level with your own objects.\n' +
+    '  manifest.json  parts, bounds, triangle counts and the palette.\n' +
+    '  level_collision.obj  one collision box per piece, for game physics.\n' +
+    '  level.glb   only when you tick GLB before downloading.\n\n' +
     'THIS LEVEL:\n' +
     '  Pieces: ' + s.parts + '\n' +
     '  Triangles: ' + s.triangles + '\n' +
@@ -510,15 +599,18 @@ function renderExport() {
   var folder = slug(S.project, 'my_level');
   var tree = document.getElementById('gmExportTree');
   if (tree) {
-    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── level.obj', '    ├── level.mtl', '    ├── level.stl', '    ├── level.fbx', '    ├── level.json', '    └── README.txt'];
+    var glbOn = document.getElementById('wbGLB');
+    var lines = [folder + '.zip', '└── ' + folder + '/', '    ├── level.obj', '    ├── level.mtl', '    ├── level_palette.png', '    ├── level.stl', '    ├── level.fbx', '    ├── level.json', '    ├── manifest.json', '    ├── level_collision.obj'];
+    if (glbOn && glbOn.checked) lines.push('    ├── level.glb');
+    lines.push('    └── README.txt');
     tree.textContent = lines.join('\n');
   }
   var ul = document.getElementById('gmExportCheck');
   if (ul) {
     var checks = [
-      ['level.obj + level.mtl will be included', true],
-      ['level.stl and level.fbx will be included', true],
-      ['level.json will be included', true],
+      ['level.obj + level.mtl + palette will be included', true],
+      ['level.stl, level.fbx and collision proxy will be included', true],
+      ['level.json and manifest.json will be included', true],
       ['The level has pieces', voxCount() > 0]
     ];
     ul.innerHTML = '';
@@ -550,21 +642,33 @@ function makeZip(files) {
 }
 function download() {
   var msg = document.getElementById('gmExportMsg');
-  try {
-    var enc = new TextEncoder();
-    var folder = slug(S.project, 'my_level');
-    if (voxCount() === 0) { msg.className = 'wbs-msg bad'; msg.textContent = 'Place at least one piece first.'; showTab('scene'); return; }
-    var files = projectFiles().map(function (f) { return { name: f.name, data: enc.encode(f.text) }; });
-    var zip = makeZip(files);
-    var blob = new Blob([zip], { type: 'application/zip' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = folder + '.zip';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
-    try { var c = parseInt(localStorage.getItem('jvds_tool_export_world-builder-3d') || '0', 10) + 1; localStorage.setItem('jvds_tool_export_world-builder-3d', String(c)); } catch (e) {}
-    award(25, 'export');
-    blip(740, 0.12, 'triangle');
-    msg.className = 'wbs-msg ok'; msg.textContent = 'Downloaded ' + folder + '.zip. Import level.obj into Godot, Unity or Blender.';
-  } catch (e) { msg.className = 'wbs-msg bad'; msg.textContent = 'Something went wrong building the zip. Try again.'; }
+  var enc = new TextEncoder();
+  var folder = slug(S.project, 'my_level');
+  if (voxCount() === 0) { msg.className = 'wbs-msg bad'; msg.textContent = 'Place at least one piece first.'; showTab('scene'); return; }
+  var glbBox = document.getElementById('wbGLB');
+  var wantGlb = !!(glbBox && glbBox.checked);
+  function finish(glbBytes) {
+    try {
+      var files = projectFiles().map(function (f) { return f.data ? { name: f.name, data: f.data } : { name: f.name, data: enc.encode(f.text) }; });
+      if (glbBytes) files.push({ name: folder + '/level.glb', data: glbBytes });
+      var zip = makeZip(files);
+      var blob = new Blob([zip], { type: 'application/zip' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = folder + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+      try { var c = parseInt(localStorage.getItem('jvds_tool_export_world-builder-3d') || '0', 10) + 1; localStorage.setItem('jvds_tool_export_world-builder-3d', String(c)); } catch (e) {}
+      award(25, 'export');
+      blip(740, 0.12, 'triangle');
+      msg.className = 'wbs-msg ok'; msg.textContent = 'Downloaded ' + folder + '.zip with OBJ, STL, FBX, palette, manifest and collision' + (glbBytes ? ' plus GLB' : '') + '. Import level.obj into Godot, Unity or Blender.';
+    } catch (e) { msg.className = 'wbs-msg bad'; msg.textContent = 'Something went wrong building the zip. Try again.'; }
+  }
+  if (!wantGlb) { finish(null); return; }
+  msg.className = 'wbs-msg'; msg.textContent = 'Loading the 3D engine to make the GLB...';
+  buildGLBBytes().then(function (bytes) { finish(bytes); }, function (err) {
+    finish(null);
+    msg.className = 'wbs-msg bad';
+    msg.textContent = (err && err.message ? err.message : 'Could not make the GLB.') + ' Downloaded the rest without the GLB.';
+  });
 }
 
 /* ---------- copy ---------- */
@@ -634,11 +738,13 @@ function ensureExportControls() {
   wrap.id = 'wbProfileRow';
   wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0;font-size:.9rem';
   wrap.innerHTML = '<label style="display:flex;gap:6px;align-items:center">Engine <select id="wbProfile" aria-label="Which engine is this for?">' + opts + '</select></label>' +
-    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wbPivot"> Sit flat on the floor</label>';
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wbPivot"> Sit flat on the floor</label>' +
+    '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wbGLB"> Add a GLB (loads the 3D engine)</label>';
   dl.parentNode.insertBefore(wrap, dl);
   function changed() { resetExportCache(); renderFiles(); renderExport(); }
   var p = wrap.querySelector('#wbProfile'); if (p) p.addEventListener('change', changed);
   var v = wrap.querySelector('#wbPivot'); if (v) v.addEventListener('change', changed);
+  var g = wrap.querySelector('#wbGLB'); if (g) g.addEventListener('change', renderExport);
 }
 
 /* ---------- init ---------- */
@@ -680,10 +786,14 @@ window.WLD_buildOBJ = buildOBJ;
 window.WLD_buildMTL = buildMTL;
 window.WLD_buildSTL = buildSTL;
 window.WLD_buildFBX = buildFBX;
+window.WLD_buildGLB = function () { return buildGLBBytes().then(function (b) { return Array.from(b); }); };
 window.WLD_buildLevelJson = buildLevelJson;
 window.WLD_count = function () { return voxCount(); };
 window.WLD_partCount = function () { return levelParts().length; };
 window.WLD_pieceHeights = function () { return PIECES.map(function (p) { return p.h; }); };
+window.WLD_palette = function () { var m = exportModel(); return m && m.palette ? { name: m.palette.imageName, width: m.palette.width, height: m.palette.height, colours: m.palette.json.length } : null; };
+window.WLD_manifest = function () { var m = exportModel(); return m ? JVExporter.manifest(m, { tool: '3D World Builder' }) : null; };
+window.WLD_collision = function () { var m = exportModel(); return m ? JVExporter.collisionOBJ(m, '3D World Builder').text : ''; };
 window.WLD_exportSummary = function () { var m = exportModel(); return m ? JVExporter.summary(m) : null; };
 window.WLD_methodNames = function () { return scriptFiles().map(function (f) { return f.file; }); };
 

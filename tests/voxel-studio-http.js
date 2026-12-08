@@ -51,17 +51,27 @@ const server=http.createServer((req,res)=>{
     const count=await page.evaluate(()=>window.VOX_count&&window.VOX_count());
     check('example builds a voxel model',count>0,'cubes '+count);
     const obj=await page.evaluate(()=>window.VOX_buildOBJ&&window.VOX_buildOBJ());
-    check('builds a real OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl /m.test(obj)&&/^v /m.test(obj)&&/^f \d+ \d+ \d+$/m.test(obj),'len '+(obj||'').length);
+    check('builds a textured OBJ mesh',/^mtllib /m.test(obj)&&/^o /m.test(obj)&&/^usemtl palette/m.test(obj)&&/^v /m.test(obj)&&/^vt /m.test(obj)&&/^f \d+\/\d+ \d+\/\d+ \d+\/\d+$/m.test(obj),'len '+(obj||'').length);
     const vCount=(obj.match(/^v /gm)||[]).length, fCount=(obj.match(/^f /gm)||[]).length;
     check('OBJ welds vertices and drops interior faces',vCount<count*8&&fCount<count*12,
       vCount+'v '+fCount+'f for '+count+' cubes (naive '+count*8+'v '+(count*12)+'f)');
-    const faces=[...obj.matchAll(/^f (\d+) (\d+) (\d+)$/gm)];
+    const faces=[...obj.matchAll(/^f (\d+)\/\d+ (\d+)\/\d+ (\d+)\/\d+$/gm)];
     check('every OBJ face index is in range',faces.length>0&&faces.every(m=>[+m[1],+m[2],+m[3]].every(i=>i>=1&&i<=vCount)),'v='+vCount);
     const mtl=await page.evaluate(()=>window.VOX_buildMTL&&window.VOX_buildMTL());
-    check('OBJ has an MTL that keeps the block colours',/^newmtl /m.test(mtl)&&/^Kd /m.test(mtl),'materials '+((mtl.match(/^newmtl /gm)||[]).length));
+    check('MTL samples the palette texture',/^newmtl palette/m.test(mtl)&&/^map_Kd \S*_palette\.png/m.test(mtl),'map '+((mtl.match(/^map_Kd .*/m)||[''])[0]));
+    const pal=await page.evaluate(()=>window.VOX_palette&&window.VOX_palette());
+    check('exports a palette atlas',!!pal&&/\.png$/.test(pal.name)&&pal.colours>0&&pal.width>=8,JSON.stringify(pal));
+    const man=await page.evaluate(()=>window.VOX_manifest&&window.VOX_manifest());
+    check('exports a manifest with parts and palette',!!man&&man.counts.triangles>0&&Array.isArray(man.palette),JSON.stringify(man&&{tris:man.counts.triangles,palette:man.palette&&man.palette.length}));
+    const col=await page.evaluate(()=>window.VOX_collision&&window.VOX_collision());
+    check('exports a collision proxy',/^o collision_/m.test(col)&&/^f /m.test(col),'len '+(col||'').length);
     const stl=await page.evaluate(()=>window.VOX_buildSTL&&window.VOX_buildSTL());
     const fbx=await page.evaluate(()=>window.VOX_buildFBX&&window.VOX_buildFBX());
     check('STL and FBX are produced for engines',/^solid /m.test(stl)&&/FBXHeaderExtension/.test(fbx),'stl '+(stl||'').length+' fbx '+(fbx||'').length);
+    const glb=await page.evaluate(()=>window.VOX_buildGLB&&window.VOX_buildGLB());
+    let glbOk=false,glbTris=0;
+    try{const buf=Buffer.from(glb);glbOk=buf.slice(0,4).toString('ascii')==='glTF';const jl=buf.readUInt32LE(12);const j=JSON.parse(buf.slice(20,20+jl).toString('utf8'));glbTris=(j.nodes||[]).reduce((a,n)=>{const me=j.meshes[n.mesh];if(!me)return a;return a+(me.primitives||[]).reduce((b,p)=>b+(p.indices!=null?j.accessors[p.indices].count:j.accessors[p.attributes.POSITION].count)/3,0);},0);}catch(e){}
+    check('GLB exports and round-trips a real glTF',glbOk&&glbTris===fCount,'glb tris '+glbTris+' obj '+fCount+' len '+(glb&&glb.length));
     const sum=await page.evaluate(()=>window.VOX_exportSummary&&window.VOX_exportSummary());
     check('export declares units and triangles',!!sum&&sum.units==='m'&&sum.triangles>0,JSON.stringify(sum&&{units:sum.units,tris:sum.triangles,axis:sum.axis}));
     const mc=await page.evaluate(()=>window.VOX_buildMcFunction&&window.VOX_buildMcFunction());

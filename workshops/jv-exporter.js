@@ -336,6 +336,10 @@
       if (pos.length < 9) continue;
       var n = pos.length - (pos.length % 9);
       var P = new Float32Array(n), N = new Float32Array(n);
+      var us = src.uvs || null;
+      var corners = n / 3;
+      var U = (us && us.length >= corners * 2) ? new Float32Array(corners * 2) : null;
+      if (U) { for (var uu = 0; uu < corners * 2; uu++) U[uu] = us[uu]; }
       for (var t = 0; t < n; t += 9) {
         var ax = pos[t], ay = pos[t + 1], az = pos[t + 2];
         var bx = pos[t + 3], by = pos[t + 4], bz = pos[t + 5];
@@ -366,7 +370,7 @@
       prepped.push({
         name: safeName(src.name, 'part_' + prepped.length),
         authored: !!(src.name && String(src.name).trim()),
-        P: P, N: N, U: new Float32Array(0), hasUV: false,
+        P: P, N: N, U: U || new Float32Array(0), hasUV: !!U,
         colour: {
           r: c.r != null ? c.r : 0.6, g: c.g != null ? c.g : 0.6, b: c.b != null ? c.b : 0.6,
           opacity: c.opacity != null ? c.opacity : 1,
@@ -435,6 +439,10 @@
      shared edges would double up. This writes one watertight-ish vertex pool. */
 
   function objWelded(model, tool) {
+    if (model.palette && model.palette.imageName &&
+        model.parts.length && model.parts.every(function (p) { return p.hasUV; })) {
+      return objWeldedPalette(model, tool);
+    }
     var name = model.fileBase;
     var out = header(model, tool || 'the 3D builder');
     out += 'mtllib ' + name + '.mtl\n';
@@ -485,6 +493,107 @@
     }
 
     return { obj: out, mtl: mtl, name: name + '.obj', mtlName: name + '.mtl' };
+  }
+
+  // One texture, one material: every face samples its colour from a palette
+  // atlas, so a blocky model drops into a voxel/art workflow as a single
+  // textured mesh instead of a material per colour.
+  function objWeldedPalette(model, tool) {
+    var name = model.fileBase;
+    var imageName = model.palette.imageName;
+    var out = header(model, tool || 'the 3D builder');
+    out += 'mtllib ' + name + '.mtl\n';
+    out += '# Textured mesh: one palette atlas, shared vertices.\n';
+    var mtl = header(model, tool || 'the 3D builder');
+    mtl += '\nnewmtl palette\nKd 1 1 1\nKa 0 0 0\nKs 0 0 0\nNs 1\nillum 2\n';
+    mtl += 'map_Kd ' + imageName + '\n';
+
+    var ox = model.offset[0], oy = model.offset[1], oz = model.offset[2];
+    var verts = [], vmap = {}, uvs = [], faceLines = [];
+    function vid(x, y, z) {
+      var k = Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
+      if (vmap[k] === undefined) { vmap[k] = verts.length / 3; verts.push(x, y, z); }
+      return vmap[k];
+    }
+    for (var p = 0; p < model.parts.length; p++) {
+      var part = model.parts[p], P = part.P, U = part.U;
+      for (var t = 0; t + 8 < P.length; t += 9) {
+        var fv = [], ft = [];
+        for (var j = 0; j < 3; j++) {
+          var po = t + j * 3;
+          fv.push(vid(P[po] + ox, P[po + 1] + oy, P[po + 2] + oz) + 1);
+          var ci = t / 3 + j;
+          uvs.push(U[ci * 2], 1 - U[ci * 2 + 1]);
+          ft.push(uvs.length / 2);
+        }
+        faceLines.push('f ' + fv[0] + '/' + ft[0] + ' ' + fv[1] + '/' + ft[1] + ' ' + fv[2] + '/' + ft[2]);
+      }
+    }
+    out += 'o ' + safeName(model.name, 'model') + '\n';
+    for (var v = 0; v < verts.length; v += 3) out += 'v ' + num(verts[v]) + ' ' + num(verts[v + 1]) + ' ' + num(verts[v + 2]) + '\n';
+    for (var w = 0; w < uvs.length; w += 2) out += 'vt ' + num(uvs[w]) + ' ' + num(uvs[w + 1]) + '\n';
+    out += 'usemtl palette\n';
+    out += faceLines.join('\n') + (faceLines.length ? '\n' : '');
+    return { obj: out, mtl: mtl, name: name + '.obj', mtlName: name + '.mtl' };
+  }
+
+  /* ---------- collision proxy + manifest ----------
+     One axis-aligned box per part (same profile units as the model) and a
+     machine-readable manifest. Cheap extras that let an export drop into a
+     game pipeline without hand-measuring anything. */
+  function collisionOBJ(model, tool) {
+    var out = header(model, tool || 'the 3D builder');
+    out += '# Collision proxy: one axis-aligned box per part.\n';
+    var ox = model.offset[0], oy = model.offset[1], oz = model.offset[2];
+    var vOff = 1;
+    var faces = [
+      [0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6],
+      [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2],
+      [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]
+    ];
+    for (var p = 0; p < model.parts.length; p++) {
+      var P = model.parts[p].P;
+      var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+      for (var i = 0; i < P.length; i += 3) {
+        var x = P[i] + ox, y = P[i + 1] + oy, z = P[i + 2] + oz;
+        if (x < mn[0]) mn[0] = x; if (x > mx[0]) mx[0] = x;
+        if (y < mn[1]) mn[1] = y; if (y > mx[1]) mx[1] = y;
+        if (z < mn[2]) mn[2] = z; if (z > mx[2]) mx[2] = z;
+      }
+      out += '\no collision_' + safeName(model.parts[p].name, 'part' + p) + '\n';
+      var pts = [[mn[0], mn[1], mn[2]], [mx[0], mn[1], mn[2]], [mx[0], mn[1], mx[2]], [mn[0], mn[1], mx[2]],
+        [mn[0], mx[1], mn[2]], [mx[0], mx[1], mn[2]], [mx[0], mx[1], mx[2]], [mn[0], mx[1], mx[2]]];
+      for (var q = 0; q < 8; q++) out += 'v ' + num(pts[q][0]) + ' ' + num(pts[q][1]) + ' ' + num(pts[q][2]) + '\n';
+      for (var f = 0; f < faces.length; f++) out += 'f ' + (faces[f][0] + vOff) + ' ' + (faces[f][1] + vOff) + ' ' + (faces[f][2] + vOff) + '\n';
+      vOff += 8;
+    }
+    return { text: out, name: model.fileBase + '_collision.obj' };
+  }
+
+  function manifest(model, extra) {
+    var s = summary(model);
+    var r3 = function (n) { return round(n, 3); };
+    return {
+      tool: (extra && extra.tool) || 'JVDesignStudio',
+      name: model.name,
+      units: model.units,
+      unitLabel: model.unitLabel,
+      profile: model.profile,
+      engine: model.engine,
+      axis: model.axis,
+      pivotToBase: model.pivotToBase,
+      counts: { parts: s.parts, triangles: s.triangles, vertices: s.corners },
+      bounds: { min: model.min.map(r3), max: model.max.map(r3), size: model.size.map(r3) },
+      palette: model.palette && model.palette.json ? model.palette.json : null,
+      parts: model.parts.map(function (p) {
+        return {
+          name: p.name,
+          triangles: Math.round(p.P.length / 9),
+          colour: p.colour ? [r3(p.colour.r), r3(p.colour.g), r3(p.colour.b)] : null
+        };
+      }),
+      extra: (extra && extra.extra) || null
+    };
   }
 
   /* ---------- STL (ASCII) ----------
@@ -541,11 +650,17 @@
       geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(part.N), 3));
       if (part.hasUV) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(part.U), 2));
       var c = part.colour;
-      var mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(c.r, c.g, c.b),
+      var matOpts = {
         metalness: c.metalness, roughness: c.roughness,
         transparent: c.opacity < 1, opacity: c.opacity
-      });
+      };
+      if (model.paletteTexture && part.hasUV) {
+        matOpts.color = 0xffffff;
+        matOpts.map = model.paletteTexture;
+      } else {
+        matOpts.color = new THREE.Color(c.r, c.g, c.b);
+      }
+      var mat = new THREE.MeshStandardMaterial(matOpts);
       var mesh = new THREE.Mesh(geo, mat);
       mesh.name = part.name;
       sceneRoot.add(mesh);
@@ -1586,6 +1701,8 @@
     fromParts: fromParts,
     obj: obj,
     objWelded: objWelded,
+    collisionOBJ: collisionOBJ,
+    manifest: manifest,
     stl: stl,
     glb: glb,
     fbx: fbx,
