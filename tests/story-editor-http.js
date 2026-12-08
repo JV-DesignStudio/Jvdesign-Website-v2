@@ -148,6 +148,51 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
   check('Pip quest check is wired', extras.pip);
   check('Pip quest completes after an export', extras.questDone === true);
 
+  // Story Check, duplicate node/branch, play-from-here, stats, keyboard nudge
+  const feats = await page.evaluate(() => {
+    const out = {};
+    applyStoryTemplate('forest');
+    out.stats = (document.getElementById('storyStats') || {}).textContent || '';
+    out.hasGroup = !!document.querySelector('details.lgroup');
+    checkStory();
+    out.checkOpened = document.getElementById('checkModal').classList.contains('open');
+    out.checkErrors = document.querySelectorAll('#checkResults .check-item.error').length;
+    closeModal('checkModal');
+    const n2 = nodes.find(n => n.id === 'n2');
+    n2.to = 'missing';
+    renderAll();
+    checkStory();
+    out.checkBroken = document.querySelectorAll('#checkResults .check-item.error').length;
+    closeModal('checkModal');
+    n2.to = 'n3';
+    const before = nodes.length;
+    duplicateNode('n2');
+    out.dupCount = nodes.length - before;
+    const dup = nodes.find(n => n.id === selectedNode);
+    out.dupNoLink = !!dup && !dup.to && (dup.choices || []).every(c => !c.to);
+    out.dupNewId = !!dup && dup.id !== 'n2';
+    const before2 = nodes.length;
+    duplicateBranch('n2');
+    out.branchCount = nodes.length - before2;
+    previewFrom('n3');
+    out.previewOpen = document.getElementById('previewModal').classList.contains('open');
+    out.previewText = (document.getElementById('previewScene') || {}).textContent || '';
+    closeModal('previewModal');
+    selectNode('n2');
+    const x0 = nodes.find(n => n.id === 'n2').x;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    out.nudged = nodes.find(n => n.id === 'n2').x > x0;
+    return out;
+  });
+  check('stats line shows counts', /\d+ passages/.test(feats.stats) && /words/.test(feats.stats), feats.stats);
+  check('export panel is collapsible', feats.hasGroup === true);
+  check('Story Check opens and reports a clean story', feats.checkOpened === true && feats.checkErrors === 0, JSON.stringify({ opened: feats.checkOpened, errors: feats.checkErrors }));
+  check('Story Check finds a broken link', feats.checkBroken >= 1, String(feats.checkBroken));
+  check('duplicate node makes an unlinked copy', feats.dupCount === 1 && feats.dupNoLink === true && feats.dupNewId === true, JSON.stringify({ count: feats.dupCount, noLink: feats.dupNoLink, newId: feats.dupNewId }));
+  check('duplicate branch copies downstream passages', feats.branchCount >= 2, String(feats.branchCount));
+  check('Play from here opens preview at the passage', feats.previewOpen === true && /Wizard|riddle|Halt/.test(feats.previewText), feats.previewText.slice(0, 60));
+  check('arrow key nudges the selected passage', feats.nudged === true);
+
  // A3063: standalone playable HTML export
  const playable = await page.evaluate(async () => {
    nodes = [

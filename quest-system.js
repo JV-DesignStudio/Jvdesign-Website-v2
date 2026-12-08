@@ -106,16 +106,16 @@ const QUESTS = {
     title: 'Pip\'s Baker Empire',
     description: 'Reach level 5 in Pip\'s Bakery Empire idle game.',
     icon: '🥐',
-    gameId: 'bakery-empire',
+    gameId: 'pips-bakery-empire',
     category: 'gaming',
     difficulty: 'beginner',
     order: 6,
     requirements: [
-      { type: 'game-level', gameId: 'bakery-empire', minLevel: 5 }
+      { type: 'game-level', gameId: 'pips-bakery-empire', minLevel: 5 }
     ],
     rewards: {
       xp: 125,
-      cosmetic: { gameId: 'bakery-empire', cosmeticId: 'golden-apron' },
+      cosmetic: { gameId: 'pips-bakery-empire', cosmeticId: 'golden-apron' },
       badge: '🥐 Baker\'s Pride'
     }
   },
