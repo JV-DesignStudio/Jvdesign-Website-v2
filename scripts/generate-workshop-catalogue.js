@@ -57,6 +57,29 @@ const ENGINE_META = {
   'General': { emoji: '🧭', color: '#70A3A7' }
 };
 
+// A3279: engines with a Code Snippet Generator pack (lang key in the hash).
+const CODE_LANG = {
+  'Roblox': 'luau',
+  'Godot': 'gdscript',
+  'Minecraft': 'minecraft',
+  'MUGEN': 'mugen',
+  'Terraria': 'terraria',
+  'Stardew Valley': 'stardew',
+  'OpenRCT2': 'openrct2',
+  'Blender': 'blender',
+  'Python': 'py',
+  'Unreal': 'unreal',
+  'C++': 'cpp',
+  'Unity': 'csharp',
+  'Scratch': 'scratch',
+  'Java': 'java',
+  'JavaScript': 'js',
+  'PICO-8': 'pico8',
+  'Defold': 'defold',
+  'GDevelop': 'gdevelop',
+  'GML/GameMaker': 'gml'
+};
+
 function loadOutcomes() {
   try {
     const list = JSON.parse(fs.readFileSync(OUTCOMES, 'utf8'));
@@ -312,14 +335,18 @@ function browse(entries) {
     const meta = ENGINE_META[eng] || { emoji: '🎮', color: '#70A3A7' };
     const n = counts.get(eng);
     const hub = engineHubs().get(eng);
-    return '      <button type="button" class="ws-engine-tile" data-engine="' + esc(eng) + '"'
+    const code = CODE_LANG[eng];
+    return '      <div class="ws-engine-cell">\n'
+      + '        <button type="button" class="ws-engine-tile" data-engine="' + esc(eng) + '"'
       + (hub ? ' data-hub="' + esc(hub) + '"' : '')
       + ' style="--eng-color:' + meta.color + '"'
       + ' aria-label="Open the ' + esc(eng) + ' engine hub">\n'
-      + '        <span class="ws-engine-emoji" aria-hidden="true">' + meta.emoji + '</span>\n'
-      + '        <span class="ws-engine-name">' + esc(eng) + '</span>\n'
-      + '        <span class="ws-engine-count">' + n + (n === 1 ? ' workshop' : ' workshops') + '</span>\n'
-      + '      </button>';
+      + '          <span class="ws-engine-emoji" aria-hidden="true">' + meta.emoji + '</span>\n'
+      + '          <span class="ws-engine-name">' + esc(eng) + '</span>\n'
+      + '          <span class="ws-engine-count">' + n + (n === 1 ? ' workshop' : ' workshops') + '</span>\n'
+      + '        </button>\n'
+      + (code ? '        <a class="ws-engine-code" href="/tools/code-snippet-generator.html#lang=' + code + '">Code snippets</a>\n' : '')
+      + '      </div>';
   }).join('\n');
   return '<section class="ws-browse" id="browse-engines" aria-labelledby="ws-browse-title">\n'
     + '  <div class="ws-browse-inner">\n'

@@ -78,6 +78,24 @@ for (const [name, tool, diff, age, expected] of cases) {
   ok('filter ' + name + ' returns ' + expected, got === expected, 'got ' + got);
 }
 
+// 5. A3279: every code engine tile links to its Code Snippet Generator pack.
+const browseHtml = hub.slice(hub.indexOf('<!-- BROWSE:START -->'), hub.indexOf('<!-- BROWSE:END -->'));
+const cells = [...browseHtml.matchAll(/<div class="ws-engine-cell">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+const noCode = new Set(['TinkerCAD', 'General']);
+const codeProblems = [];
+for (const cell of cells) {
+  const eng = (cell.match(/data-engine="([^"]+)"/) || [])[1];
+  const link = (cell.match(/class="ws-engine-code" href="([^"]+)"/) || [])[1];
+  if (!eng) continue;
+  if (noCode.has(eng)) {
+    if (link) codeProblems.push(eng + ' should not link a code pack');
+    continue;
+  }
+  if (!link) { codeProblems.push(eng + ' has no code link'); continue; }
+  if (!/^\/tools\/code-snippet-generator\.html#lang=[a-z0-9]+$/.test(link)) codeProblems.push(eng + ' bad link ' + link);
+}
+ok('every code engine tile links a snippet pack', cells.length >= 20 && codeProblems.length === 0, codeProblems.slice(0, 4).join(', '));
+
 if (failures) {
   console.log('\nFAIL workshop-hub-qa: ' + failures + ' check(s) failed');
   process.exit(1);
