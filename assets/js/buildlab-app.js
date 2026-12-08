@@ -9396,6 +9396,7 @@ async function showQrCode(text, title, copyLabel, maxLen, kind) {
   const modal = document.getElementById('qrModal');
   const holder = document.getElementById('qrHolder');
   const fallback = document.getElementById('qrFallback');
+  const hint = document.getElementById('qrHint');
   const heading = document.getElementById('qrTitle');
   const copyBtn = document.getElementById('qrCopyBtn');
   if (!modal || !holder || !fallback) return null;
@@ -9405,6 +9406,7 @@ async function showQrCode(text, title, copyLabel, maxLen, kind) {
   blSyncModalClass();
   holder.innerHTML = '<div style="color:#666;font-size:.72rem;padding:20px;">Building QR code...</div>';
   fallback.style.display = 'none';
+  if (hint) hint.textContent = '';
   _lastQr = null;
   if (!text) {
     holder.innerHTML = '';
@@ -9418,6 +9420,7 @@ async function showQrCode(text, title, copyLabel, maxLen, kind) {
     holder.innerHTML = '';
     fallback.textContent = 'This is too big for a QR code. Use the copy button instead.';
     fallback.style.display = 'block';
+    if (hint) hint.textContent = 'Tip: Save the build to a slot, or use Share to copy a link.';
     _lastQr = { ready: false, fallback: true, payload: text, kind: kind || 'share' };
     qrFocusTarget();
     return _lastQr;
@@ -9435,10 +9438,16 @@ async function showQrCode(text, title, copyLabel, maxLen, kind) {
     holder.innerHTML = qr.createSvgTag(4, 4, 'QR code', title || 'Scan this code');
     const svg = holder.querySelector('svg');
     if (svg) {
+      // Draw as large as the dialog allows so dense codes stay scannable.
+      const maxPx = Math.min(Math.round(window.innerWidth * 0.88), 420);
       svg.style.width = '100%';
       svg.style.height = 'auto';
-      svg.style.maxWidth = '260px';
+      svg.style.maxWidth = maxPx + 'px';
+      svg.setAttribute('shape-rendering', 'crispEdges');
     }
+    if (hint) hint.textContent = modules > 90
+      ? 'Dense code: hold the phone steady, and move a little closer if it will not scan.'
+      : 'Open your camera app and point it at the code.';
     _lastQr = { ready: true, modules, dark, payload: text, kind: kind || 'share' };
     qrFocusTarget();
     return _lastQr;
@@ -9446,6 +9455,7 @@ async function showQrCode(text, title, copyLabel, maxLen, kind) {
     holder.innerHTML = '';
     fallback.textContent = 'QR code could not be made here. Use the copy button instead.';
     fallback.style.display = 'block';
+    if (hint) hint.textContent = '';
     _lastQr = { ready: false, fallback: true, payload: text, kind: kind || 'share', error: String(err && err.message || err) };
     qrFocusTarget();
     return _lastQr;
@@ -10740,7 +10750,9 @@ function markProOnly(el) {
 
 function markProSections() {
   // Whole right-panel sections that are more than a first-time learner needs.
-  const wanted = ['Stats', 'History', 'Lighting & Rendering', 'Save & Export', 'Asset Library', 'Groups', 'Mirror', 'Array / Repeat', 'Sculpt', 'Combine', 'Vertex Edit', 'Texture Paint'];
+  // Save & Share stays visible for everyone; the heavier Export & Import section
+  // is collapsed for everyone instead of being hidden.
+  const wanted = ['Stats', 'History', 'Lighting & Rendering', 'Asset Library', 'Groups', 'Mirror', 'Array / Repeat', 'Sculpt', 'Combine', 'Vertex Edit', 'Texture Paint'];
   document.querySelectorAll('#right-panel .panel-section').forEach(sec => {
     const title = (sec.querySelector('.panel-title')?.textContent || '').trim().toLowerCase();
     if (wanted.some(w => title.startsWith(w.toLowerCase()))) sec.setAttribute('data-pro-only', '');
