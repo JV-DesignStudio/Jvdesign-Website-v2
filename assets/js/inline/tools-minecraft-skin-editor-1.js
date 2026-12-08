@@ -1,7 +1,7 @@
 /* tools/minecraft-skin-editor.html , Minecraft Skin Editor runtime.
    External script (no inline handlers, no inline <script>) so the page keeps a
    strict CSP. Paints the 64x64 skin texture, renders a 3D player preview with
-   the vendored three.js r128, imports/exports PNG and saves to localStorage. */
+   the vendored three.js (r160 global build), imports/exports PNG and saves to localStorage. */
 (function () {
   'use strict';
 
@@ -2321,7 +2321,8 @@
     if (!renderer) { showPreviewFallback(); return; }
 
     renderer.setClearColor(0x000000, 0);
-    if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
@@ -2338,7 +2339,8 @@
     skinTexture.magFilter = THREE.NearestFilter;
     skinTexture.minFilter = THREE.NearestFilter;
     skinTexture.generateMipmaps = false;
-    if (THREE.sRGBEncoding) skinTexture.encoding = THREE.sRGBEncoding;
+    if (THREE.SRGBColorSpace) skinTexture.colorSpace = THREE.SRGBColorSpace;
+  else if (THREE.sRGBEncoding) skinTexture.encoding = THREE.sRGBEncoding;
 
     _baseMat = new THREE.MeshLambertMaterial({ map: skinTexture, alphaTest: 0.02, side: THREE.FrontSide });
     _overMat = new THREE.MeshLambertMaterial({ map: skinTexture, alphaTest: 0.5, side: THREE.FrontSide });
