@@ -42,8 +42,8 @@
 
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="../style-shared.css?v=17">
-<link rel="stylesheet" href="../style-tool-minecraft-skin-editor.css?v=12">
-<noscript><link rel="stylesheet" href="../style-tool-minecraft-skin-editor.css?v=12"></noscript>
+<link rel="stylesheet" href="../style-tool-minecraft-skin-editor.css?v=14">
+<noscript><link rel="stylesheet" href="../style-tool-minecraft-skin-editor.css?v=14"></noscript>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Minecraft Skin Editor","applicationCategory":"DesignApplication","operatingSystem":"Any (browser-based)","url":"https://jvdesignstudio.co.uk/tools/minecraft-skin-editor.html","description":"Paint a Minecraft skin pixel by pixel in the browser, preview it on a 3D player and export a PNG. Free, no install, no account.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"creator":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"}}
 </script>
@@ -141,9 +141,14 @@
         <span>Tools and files</span>
         <button type="button" class="ms-sheet-close" id="msSheetClose" aria-label="Close controls">×</button>
       </div>
+      <div class="ms-side-quick">
+        <button type="button" class="ms-btn" id="msSheetLite">Lite mode</button>
+        <button type="button" class="ms-btn" id="msSheetHelp">How it works</button>
+        <button type="button" class="ms-btn" id="msSheetMode">Full editor</button>
+      </div>
       <div class="ms-card ms-ember">
-        <img src="../games/chars/ember.png" alt="" width="42" height="42" loading="lazy">
-        <p><strong>Ember says:</strong> <span id="msEmberLine">tap the player to paint. Drag to turn it around.</span></p>
+        <img id="msGuideImg" src="../games/chars/ember.png" alt="" width="42" height="42" loading="lazy">
+        <p><strong id="msGuideName">Ember says:</strong> <span id="msEmberLine">tap the player to paint. Drag to turn it around.</span></p>
       </div>
 
       <div class="ms-card ms-advanced">
@@ -166,6 +171,8 @@
       <div class="ms-card">
         <h2>Colours</h2>
         <div class="ms-crayons" id="msCrayons" role="group" aria-label="Crayon colours"></div>
+        <label class="ms-fieldlabel" style="margin-top:10px">Character colours</label>
+        <div class="ms-swatches" id="msCharColours" role="group" aria-label="Character colours"></div>
         <div class="ms-advanced">
           <div class="ms-color-hero">
             <input type="color" id="msColor" value="#3fa9d8" aria-label="Paint colour">
@@ -222,8 +229,12 @@
           <button type="button" class="ms-btn" id="msHdBtn" style="grid-column:1 / -1" title="Switch the whole skin to the 128x128 HD grid">HD skin (128)</button>
           <button type="button" class="ms-btn" id="msShareCodeBtn">Copy share code</button>
           <button type="button" class="ms-btn" id="msLoadCodeBtn">Load code</button>
+          <button type="button" class="ms-btn" id="msShareSkinBtn" style="grid-column:1 / -1">Share my skin</button>
+          <button type="button" class="ms-btn" id="msSaveFileBtn" style="grid-column:1 / -1">Save file (.jvsk)</button>
+          <button type="button" class="ms-btn" id="msLoadFileBtn" style="grid-column:1 / -1">Open file (.jvsk)</button>
         </div>
         <input type="file" id="msFile" accept="image/png,image/*" hidden>
+        <input type="file" id="msJvskFile" accept=".jvsk,application/json" hidden>
         <p class="ms-hint" id="msSizeHint">Skins are 64x64 pixels. Older 64x32 skins are converted for you.</p>
         <p class="ms-hint">On a phone, export the PNG then import it in Minecraft: Dressing Room, Classic Skins, Owned, then Import.</p>
         <button type="button" class="ms-btn" id="msMinecraftHelpBtn" style="margin-top:8px;width:100%">How to put it in Minecraft</button>
@@ -469,8 +480,7 @@
 <script defer src="../tool-xp.js"></script>
 <script defer src="../tool-analytics.js"></script>
 <script defer src="/ember-guide.js"></script>
-<script src="../assets/vendor/three-0.160.0/build/three.global.js"></script>
-<script src="../assets/js/inline/tools-minecraft-skin-editor-1.js?v=7"></script>
+<script src="../assets/js/inline/tools-minecraft-skin-editor-1.js?v=9"></script>
 <script defer src="/mascots.js"></script>
 <script defer src="/feedback-widget.js"></script>
 <script defer src="/jvds-funnel.js"></script>

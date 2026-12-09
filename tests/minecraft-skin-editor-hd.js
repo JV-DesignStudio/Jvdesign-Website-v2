@@ -49,6 +49,7 @@ const server=http.createServer((req,res)=>{
         templateBtns:document.querySelectorAll('#msTemplateGrid .ms-template-btn').length,
         dressUpHidden:!card||getComputedStyle(card).display==='none',
         check:api.checkSkin(),
+        hdStarterFilled:(function(){ api.applyTemplate('ember'); var hd=api.getData(),n=0; for(var k=3;k<hd.length;k+=4) if(hd[k]>0) n++; return n; })(),
         scrollWidth:document.documentElement.scrollWidth,
         clientWidth:document.documentElement.clientWidth
       };
@@ -60,7 +61,7 @@ const server=http.createServer((req,res)=>{
       check('HD paint canvas is sized to the 128 grid', d.canvasW % 128 === 0 && d.canvasW >= 512, String(d.canvasW));
       check('painting works on the 128 grid', d.painted.r>200 && d.painted.a>200, JSON.stringify(d.painted));
       check('UV centre maps to pixel 64,64', d.uv[0]===64 && d.uv[1]===64, JSON.stringify(d.uv));
-      check('64-only starters are hidden in HD', d.templateBtns===0 && d.dressUpHidden===true, JSON.stringify({btns:d.templateBtns,hidden:d.dressUpHidden}));
+      check('HD offers the starter skins', d.templateBtns>=17 && d.dressUpHidden===false && d.hdStarterFilled>2000, JSON.stringify({btns:d.templateBtns,hidden:d.dressUpHidden,filled:d.hdStarterFilled}));
       check('ready-check runs at 128', d.check && d.check.total>0 && d.check.model, JSON.stringify(d.check));
       check('HD no overflow', d.scrollWidth<=d.clientWidth+2, d.scrollWidth+'/'+d.clientWidth);
     }

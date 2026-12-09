@@ -14,7 +14,19 @@
   // Lite mode: skip the 3D player for slow or low-power school devices, and
   // paint on the flat skin only. Persisted so a returning learner keeps it.
   var LITE = false;
-  try { LITE = localStorage.getItem('jvds_mc_lite') === '1'; } catch (e) {}
+  try {
+    var _litePref = localStorage.getItem('jvds_mc_lite');
+    if (_litePref === null) {
+      // First visit on a very low-memory device (often a cheap school
+      // Chromebook): start in Lite mode so the editor stays usable.
+      if (!navigator.webdriver && navigator.deviceMemory && navigator.deviceMemory <= 2) {
+        LITE = true;
+        localStorage.setItem('jvds_mc_lite', '1');
+      }
+    } else {
+      LITE = _litePref === '1';
+    }
+  } catch (e) {}
 
   // ---- DOM ----------------------------------------------------------------
   var skinCanvas = document.getElementById('msSkin');
@@ -537,9 +549,12 @@
         paintMask[y * SIZE + x] = data[(y * SIZE + x) * 4 + 3] > 0 ? 1 : 0;
       }
     }
+    var ms = SIZE / 64;   // mask rects are authored at 64, scale for the HD grid
     (spec.block || []).forEach(function (r) {
-      for (var yy = r[1]; yy < r[1] + r[3]; yy++) {
-        for (var xx = r[0]; xx < r[0] + r[2]; xx++) {
+      var x0 = Math.round(r[0] * ms), y0 = Math.round(r[1] * ms);
+      var x1 = Math.round((r[0] + r[2]) * ms), y1 = Math.round((r[1] + r[3]) * ms);
+      for (var yy = y0; yy < y1; yy++) {
+        for (var xx = x0; xx < x1; xx++) {
           if (xx >= 0 && yy >= 0 && xx < SIZE && yy < SIZE) paintMask[yy * SIZE + xx] = 0;
         }
       }
@@ -686,197 +701,406 @@
   function fillGroup(group, rgba) { facesOf(group).forEach(function (r) { fillRect(r, rgba); }); }
 
   // ---- templates ----------------------------------------------------------
-  function templateClassic() {
-    var skin = hexToRgb('#c9905f'), hair = hexToRgb('#3a2a1a'), shirt = hexToRgb('#3fa9d8');
-    var pants = hexToRgb('#3b5ea8'), shoe = hexToRgb('#3a3a44'), white = [245, 245, 245], dark = [26, 26, 34];
-    clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, shirt); fillGroup(RARM, skin); fillGroup(LARM, skin);
-    fillGroup(RLEG, pants); fillGroup(LLEG, pants);
-    fillRect(HEAD.top, hair);
-    fillRect(HEAD.right, skin); fillRect(HEAD.left, skin); fillRect(HEAD.back, hair);
-    // hair fringe on the side/back top rows
-    var topRow = function (r) { fillRect([r[0], r[1], r[2], 2], hair); };
-    topRow(HEAD.right); topRow(HEAD.left); topRow(HEAD.back);
-    // eyes + mouth on the front face (x 8..16, y 8..16)
-    facePixel(10, 12, white); facePixel(11, 12, dark); facePixel(14, 12, dark); facePixel(13, 12, white);
-    facePixel(10, 14, dark); facePixel(13, 14, dark);
-    // shirt collar + shoes
-    fillRect([20, 20, 8, 2], hexToRgb('#2f7fa8'));
-    fillRect([4, 30, 4, 2], shoe); fillRect([8, 30, 4, 2], shoe);
-    fillRect([20, 30, 4, 2], shoe); fillRect([24, 30, 4, 2], shoe);
+  // Richer starter skins. Each one is drawn from a small palette with shading,
+  // hair or helmet shapes, a proper face, clothing bands and boots or gloves, so
+  // the thumbnails and the 3D player look like finished characters instead of
+  // flat colour blocks. Outer layers (hat/jacket) only fill the top, back and
+  // sides, so they never hide the face.
+  function tint(rgb, f) {
+    var t = f >= 0 ? 255 : 0, k = Math.abs(f);
+    return [rgb[0], rgb[1], rgb[2]].map(function (v) { return Math.round(v + (t - v) * k); });
   }
-  function templateBlank() { clearData(); }
-  function templateZombie() {
-    var skin = hexToRgb('#5a8a4a'), shirt = hexToRgb('#3f5f8a'), pants = hexToRgb('#2f4a6a'), dark = [20, 40, 20];
-    clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, shirt); fillGroup(RARM, skin); fillGroup(LARM, skin);
-    fillGroup(RLEG, pants); fillGroup(LLEG, pants);
-    fillRect(HEAD.top, hexToRgb('#3f6a34'));
-    facePixel(10, 12, dark); facePixel(11, 12, dark); facePixel(13, 12, dark); facePixel(14, 12, dark);
-    facePixel(11, 14, dark); facePixel(12, 14, dark);
+  function box(x, y, w, h, rgb) { fillRect(R(x, y, w, h), rgb); }
+  function shell(group, rgb) {
+    fillRect(group.top, rgb); fillRect(group.back, rgb);
+    fillRect(group.right, rgb); fillRect(group.left, rgb);
   }
-  function templateRobot() {
-    var metal = hexToRgb('#9aa3ad'), metal2 = hexToRgb('#6f7885'), glow = hexToRgb('#6fe6dc');
-    clearData();
-    fillGroup(HEAD, metal); fillGroup(BODY, metal2); fillGroup(RARM, metal); fillGroup(LARM, metal);
-    fillGroup(RLEG, metal2); fillGroup(LLEG, metal2);
-    fillRect(HEAD.top, metal2);
-    facePixel(10, 12, glow); facePixel(11, 12, glow); facePixel(13, 12, glow); facePixel(14, 12, glow);
-    fillRect([20, 22, 8, 2], hexToRgb('#3a4048'));
+  function lowerFill(group, rows, rgb) {
+    var n = rows * (SIZE / 64);
+    [group.right, group.front, group.left, group.back].forEach(function (r) {
+      fillRect([r[0], r[1] + r[3] - n, r[2], n], rgb);
+    });
+    fillRect(group.bottom, rgb);
+  }
+  function upperFill(group, rows, rgb) {
+    var n = rows * (SIZE / 64);
+    [group.right, group.front, group.left, group.back].forEach(function (r) {
+      fillRect([r[0], r[1], r[2], n], rgb);
+    });
+    fillRect(group.top, rgb);
   }
   function facePixel(x, y, rgb) { var s = SIZE / 64; setPixel(Math.floor(x * s), Math.floor(y * s), rgb[0], rgb[1], rgb[2], 255); }
   function clearData() { for (var i = 0; i < data.length; i++) data[i] = 0; }
+  var EYE_W = [244, 244, 244], INK = [24, 20, 30];
+  // Friendly face: hair on the sides/back plus a fringe, eyes with white glints,
+  // a nose shade and a small mouth. The front centre stays clear so eyes read.
+  function drawFace(skin, hair, iris) {
+    fillRect(HEAD.top, hair);     // hair on top of the head
+    box(8, 8, 8, 2, hair);        // fringe above the eyes
+    box(0, 8, 8, 6, hair);        // right side hair
+    box(16, 8, 8, 6, hair);       // left side hair
+    box(24, 8, 8, 8, hair);       // back hair
+    facePixel(10, 11, EYE_W); facePixel(10, 12, iris);
+    facePixel(13, 11, EYE_W); facePixel(13, 12, iris);
+    facePixel(10, 10, tint(hair, -0.1)); facePixel(13, 10, tint(hair, -0.1));
+    facePixel(11, 13, tint(skin, -0.16)); facePixel(12, 13, tint(skin, -0.16));
+    facePixel(11, 14, tint(skin, -0.42)); facePixel(12, 14, tint(skin, -0.42));
+    facePixel(9, 13, tint(skin, 0.1)); facePixel(14, 13, tint(skin, 0.1));
+  }
+  function templateClassic() {
+    var skin = hexToRgb('#d9a066'), hair = hexToRgb('#4a2f1a'), shirt = hexToRgb('#3fa9d8');
+    var shirtDk = tint(shirt, -0.2), pants = hexToRgb('#3b5ea8'), shoe = hexToRgb('#2b2b34');
+    var belt = hexToRgb('#4a3520'), iris = hexToRgb('#2f4a6a');
+    clearData();
+    fillGroup(HEAD, skin); drawFace(skin, hair, iris);
+    fillGroup(BODY, shirt);
+    box(16, 20, 24, 1, tint(shirt, 0.16)); box(16, 21, 24, 1, shirtDk);
+    box(23, 22, 2, 8, shirtDk); box(24, 24, 1, 1, tint(shirt, 0.45)); box(23, 27, 1, 1, tint(shirt, 0.45));
+    box(16, 30, 24, 1, belt);
+    fillGroup(RARM, shirt); fillGroup(LARM, shirt);
+    lowerFill(RARM, 4, skin); lowerFill(LARM, 4, skin);
+    fillGroup(RLEG, pants); fillGroup(LLEG, pants);
+    lowerFill(RLEG, 3, shoe); lowerFill(LLEG, 3, shoe);
+  }
+  function templateBlank() { clearData(); }
+  function templateZombie() {
+    var skin = hexToRgb('#7aa85a'), hair = hexToRgb('#2f3a22'), shirt = hexToRgb('#3f5f8a');
+    var shirtDk = tint(shirt, -0.2), pants = hexToRgb('#2f4a6a'), shoe = hexToRgb('#20232a');
+    var eye = [190, 222, 156], mouth = [40, 30, 24];
+    clearData();
+    fillGroup(HEAD, skin);
+    fillRect(HEAD.top, tint(hair, 0.05));
+    box(8, 8, 8, 1, hair); box(0, 9, 8, 2, hair); box(24, 9, 8, 2, hair); box(12, 8, 3, 1, tint(hair, 0.12));
+    facePixel(10, 11, eye); facePixel(10, 12, INK); facePixel(13, 11, eye); facePixel(13, 12, INK);
+    facePixel(11, 14, mouth); facePixel(12, 14, mouth); facePixel(11, 15, mouth);
+    facePixel(14, 13, tint(skin, -0.3)); facePixel(15, 13, tint(skin, -0.3)); facePixel(14, 14, tint(skin, -0.3));
+    fillGroup(BODY, shirt); box(16, 20, 24, 1, shirtDk);
+    box(21, 25, 2, 2, skin); box(25, 27, 2, 3, skin); // torn holes show skin
+    fillGroup(RARM, shirt); fillGroup(LARM, shirt);
+    lowerFill(RARM, 3, skin); lowerFill(LARM, 3, skin);
+    fillGroup(RLEG, pants); fillGroup(LLEG, pants);
+    lowerFill(RLEG, 3, shoe); lowerFill(LLEG, 3, shoe);
+  }
+  function templateRobot() {
+    var metal = hexToRgb('#a9b4bf'), metalDk = tint(metal, -0.25), metalLt = tint(metal, 0.14);
+    var dark = hexToRgb('#2a3038'), glow = hexToRgb('#6fe6dc'), glowLt = tint(glow, 0.35);
+    clearData();
+    fillGroup(HEAD, metal);
+    shell(HAT, metalDk);
+    box(8, 8, 8, 1, metalLt);
+    box(8, 10, 8, 4, dark);              // visor screen
+    box(9, 11, 6, 2, tint(glow, -0.1));  // eye bar
+    facePixel(10, 11, glowLt); facePixel(12, 11, glowLt); facePixel(13, 11, glowLt);
+    box(10, 14, 4, 1, metalDk);          // mouth vent
+    box(43, 0, 2, 4, metalDk); box(43, 0, 2, 1, glow); // antenna
+    fillGroup(BODY, metal);
+    box(16, 20, 24, 1, metalLt);
+    box(21, 22, 6, 5, dark);
+    facePixel(22, 23, glow); facePixel(24, 23, glow); facePixel(26, 23, tint(glow, 0.2));
+    facePixel(22, 25, glowLt); facePixel(23, 25, glowLt);
+    fillGroup(RARM, metal); fillGroup(LARM, metal);
+    lowerFill(RARM, 2, metalDk); lowerFill(LARM, 2, metalDk);
+    box(40, 28, 16, 1, metalDk); box(32, 60, 16, 1, metalDk);
+    fillGroup(RLEG, metalDk); fillGroup(LLEG, metalDk);
+    lowerFill(RLEG, 2, dark); lowerFill(LLEG, 2, dark);
+  }
 
   function templateKnight() {
-    var steel = hexToRgb('#8fa3b4'), dark = hexToRgb('#3a4a56'), visor = hexToRgb('#c8e0f4');
-    var cape = hexToRgb('#7a1a2a'), gold = hexToRgb('#e8c34a');
+    var steel = hexToRgb('#a7bccd'), steelDk = tint(steel, -0.24), steelLt = tint(steel, 0.14);
+    var visor = hexToRgb('#2a3640'), plume = hexToRgb('#c0334d'), gold = hexToRgb('#e8c34a');
     clearData();
-    fillGroup(HEAD, steel); fillGroup(BODY, steel); fillGroup(RARM, steel); fillGroup(LARM, steel);
-    fillGroup(RLEG, steel); fillGroup(LLEG, steel);
-    fillRect(HEAD.top, dark); fillRect(HEAD.back, dark);
-    // visor slit
-    fillRect([9, 12, 6, 2], visor);
-    // chest cross
-    fillRect([21, 22, 6, 1], gold); fillRect([23, 20, 2, 5], gold);
-    // cape (jacket layer back)
-    fillRect(JACKET.back, cape); fillRect(JACKET.top, cape);
+    fillGroup(HEAD, steel);
+    shell(HAT, steelDk);
+    box(8, 8, 8, 1, steelLt);
+    box(9, 12, 6, 2, visor);             // visor slit (mask-blocked)
+    box(8, 14, 8, 1, steelDk);
+    fillRect(HAT.top, plume);            // helmet plume
+    fillGroup(BODY, steel);
+    box(16, 20, 24, 1, steelLt);
+    box(21, 22, 6, 1, gold); box(23, 20, 2, 5, gold); // gold cross (mask-blocked)
+    box(21, 26, 6, 1, steelDk);
+    fillGroup(RARM, steel); fillGroup(LARM, steel);
+    fillGroup(RARM_OUT, steelDk); fillGroup(LARM_OUT, steelDk);
+    lowerFill(RARM, 3, steelDk); lowerFill(LARM, 3, steelDk);
+    fillGroup(RLEG, steelDk); fillGroup(LLEG, steelDk);
+    lowerFill(RLEG, 3, tint(steel, -0.35)); lowerFill(LLEG, 3, tint(steel, -0.35));
+    fillRect(JACKET.back, plume); fillRect(JACKET.top, plume);
   }
   function templateWizard() {
-    var robe = hexToRgb('#4a2a7a'), robe2 = hexToRgb('#3a1f60'), star = hexToRgb('#e8c34a');
-    var skin = hexToRgb('#f0c090'), beard = hexToRgb('#e0e0d0');
+    var robe = hexToRgb('#53308c'), robeDk = tint(robe, -0.22), robeLt = tint(robe, 0.14);
+    var skin = hexToRgb('#f0c9a0'), beard = hexToRgb('#e4e0d2'), beardDk = tint(beard, -0.18);
+    var gold = hexToRgb('#e8c34a'), iris = hexToRgb('#3a2060');
     clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, robe); fillGroup(RARM, robe); fillGroup(LARM, robe);
-    fillGroup(RLEG, robe2); fillGroup(LLEG, robe2);
-    // hat (hat layer = very tall)
-    fillGroup(HAT, hexToRgb('#4a2a7a'));
-    fillRect(HEAD.top, hexToRgb('#4a2a7a'));
-    // eyes
-    facePixel(10, 12, hexToRgb('#3a2060')); facePixel(13, 12, hexToRgb('#3a2060'));
-    // beard
-    fillRect([8, 14, 8, 2], beard);
-    // star on chest
-    facePixel(23, 22, star); facePixel(22, 23, star); facePixel(23, 23, star); facePixel(24, 23, star);
-    facePixel(22, 24, star); facePixel(23, 24, star); facePixel(24, 24, star);
+    fillGroup(HEAD, skin); drawFace(skin, hexToRgb('#dfe3ee'), iris);
+    box(8, 14, 8, 2, beard); box(9, 13, 6, 1, beardDk);
+    shell(HAT, robe); box(40, 8, 8, 1, robeLt); // tall hat, face stays open
+    facePixel(43, 0, gold); facePixel(44, 0, gold);
+    fillGroup(BODY, robe); box(16, 20, 24, 1, robeLt); box(16, 29, 24, 1, gold);
+    facePixel(23, 21, gold); facePixel(22, 22, gold); facePixel(23, 22, gold); facePixel(24, 22, gold); facePixel(23, 23, gold);
+    fillGroup(RARM, robe); fillGroup(LARM, robe);
+    upperFill(RARM_OUT, 8, robe); upperFill(LARM_OUT, 8, robe);
+    lowerFill(RARM, 3, skin); lowerFill(LARM, 3, skin);
+    fillGroup(RLEG, robeDk); fillGroup(LLEG, robeDk);
+    lowerFill(RLEG, 2, hexToRgb('#2a1a3a')); lowerFill(LLEG, 2, hexToRgb('#2a1a3a'));
   }
   function templateAstronaut() {
-    var suit = hexToRgb('#dce8f0'), visor = hexToRgb('#6fd6e8'), dark = hexToRgb('#3a4a56');
-    var accent = hexToRgb('#e07a6b'), pack = hexToRgb('#9aa3ad');
+    var suit = hexToRgb('#e7eff5'), visor = hexToRgb('#5fd0e6'), visorLt = tint(visor, 0.35);
+    var dark = hexToRgb('#33424e'), accent = hexToRgb('#e07a6b');
+    var pack = hexToRgb('#9aa3ad'), packDk = tint(pack, -0.2);
     clearData();
-    fillGroup(HEAD, suit); fillGroup(BODY, suit); fillGroup(RARM, suit); fillGroup(LARM, suit);
+    fillGroup(HEAD, suit);
+    box(8, 8, 8, 1, dark); box(8, 15, 8, 1, dark);
+    box(8, 9, 1, 6, dark); box(15, 9, 1, 6, dark);   // helmet opening
+    box(9, 9, 6, 5, visor); box(9, 9, 6, 1, visorLt); box(9, 9, 2, 2, tint(visor, 0.5)); // glare
+    shell(HAT, suit);
+    fillGroup(BODY, suit);
+    box(16, 20, 24, 1, accent); box(16, 29, 24, 1, accent);
+    box(21, 23, 6, 4, tint(suit, -0.16));
+    facePixel(22, 24, accent); facePixel(24, 24, [120, 220, 255]); facePixel(26, 24, tint(accent, 0.2));
+    fillGroup(RARM, suit); fillGroup(LARM, suit);
+    lowerFill(RARM, 3, dark); lowerFill(LARM, 3, dark);
     fillGroup(RLEG, suit); fillGroup(LLEG, suit);
-    // visor
-    fillRect([9, 9, 6, 5], visor);
-    fillRect([8, 11, 1, 3], visor); fillRect([15, 11, 1, 3], visor);
-    // helmet outline
-    fillRect([8, 8, 8, 1], dark); fillRect([8, 15, 8, 1], dark);
-    // accent stripes
-    fillRect([20, 20, 8, 1], accent); fillRect([20, 30, 8, 1], accent);
-    // backpack
-    fillRect(JACKET.back, pack);
+    lowerFill(RLEG, 3, dark); lowerFill(LLEG, 3, dark);
+    fillRect(JACKET.back, pack); box(16, 36, 24, 2, packDk);
   }
   function templateFox() {
-    var fur = hexToRgb('#d4622a'), darkfur = hexToRgb('#2a1a0a'), white = hexToRgb('#f0ede8');
-    var chest = hexToRgb('#f0d0a0');
+    var fur = hexToRgb('#d4622a'), furDk = tint(fur, -0.22), white = hexToRgb('#f2efe8');
+    var cream = hexToRgb('#f0d6a8'), dark = hexToRgb('#2a1a0a');
     clearData();
-    fillGroup(HEAD, fur); fillGroup(BODY, fur); fillGroup(RARM, fur); fillGroup(LARM, fur);
-    fillGroup(RLEG, darkfur); fillGroup(LLEG, darkfur);
-    // white muzzle
-    fillRect([9, 12, 6, 4], white);
-    // dark nose
-    facePixel(11, 13, darkfur); facePixel(12, 13, darkfur);
-    // eyes
-    facePixel(10, 11, darkfur); facePixel(13, 11, darkfur);
-    // ear tips (hat layer top)
-    fillRect(HAT.top, fur);
-    fillRect([40, 0, 2, 2], darkfur); fillRect([46, 0, 2, 2], darkfur);
-    // chest
-    fillRect(BODY.front, chest); fillRect(JACKET.front, chest);
-    // tail tip (jacket back bottom)
-    fillRect([32, 44, 8, 4], white);
+    fillGroup(HEAD, fur);
+    box(9, 12, 6, 4, white); facePixel(8, 13, white); facePixel(15, 13, white);
+    fillRect(HAT.top, fur); box(40, 8, 8, 2, furDk);
+    box(40, 0, 2, 3, dark); box(46, 0, 2, 3, dark); // ear tips
+    facePixel(10, 11, dark); facePixel(13, 11, dark);
+    facePixel(11, 13, dark); facePixel(12, 13, dark);
+    fillGroup(BODY, fur); box(20, 22, 8, 10, cream);
+    fillGroup(RARM, fur); fillGroup(LARM, fur);
+    lowerFill(RARM, 3, white); lowerFill(LARM, 3, white);
+    fillGroup(RLEG, furDk); fillGroup(LLEG, furDk);
+    lowerFill(RLEG, 3, dark); lowerFill(LLEG, 3, dark);
+    fillRect(JACKET.back, fur); box(32, 44, 8, 4, white); // tail tip
   }
 
   // Half-finished heroes: the suit is filled in but a key detail is left plain
   // so the child can add a logo, spots or a face with stamps.
   function templateSuperhero() {
-    var blue = hexToRgb('#1e5bd8'), red = hexToRgb('#e53935'), skin = hexToRgb('#e8b88a');
-    var white = [245, 245, 245], dark = [22, 22, 34];
+    var blue = hexToRgb('#1e5bd8'), blueLt = tint(blue, 0.16), red = hexToRgb('#e53935');
+    var redDk = tint(red, -0.2), skin = hexToRgb('#e8b88a'), gold = hexToRgb('#ffd23c');
+    var hair = hexToRgb('#3a2a1a');
     clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, blue); fillGroup(RARM, blue); fillGroup(LARM, blue);
-    fillGroup(RLEG, red); fillGroup(LLEG, red);
-    // eye mask across the front
-    fillRect([8, 11, 8, 3], red);
-    facePixel(10, 12, white); facePixel(11, 12, dark); facePixel(13, 12, dark); facePixel(14, 12, white);
-    // plain chest panel waiting for a logo sticker
-    fillRect([21, 21, 6, 6], hexToRgb('#2f6fd8'));
-    // cape on the jacket layer
-    fillRect(JACKET.back, red); fillRect(JACKET.top, red);
+    fillGroup(HEAD, skin);
+    fillRect(HEAD.top, hair);
+    box(8, 8, 8, 1, hair); box(0, 8, 8, 4, hair); box(16, 8, 8, 4, hair); box(24, 8, 8, 6, hair);
+    box(8, 11, 8, 3, red);                       // eye mask
+    facePixel(10, 12, EYE_W); facePixel(10, 13, INK); facePixel(13, 12, EYE_W); facePixel(13, 13, INK);
+    facePixel(11, 14, tint(skin, -0.4)); facePixel(12, 14, tint(skin, -0.4));
+    fillGroup(BODY, blue); box(16, 20, 24, 1, blueLt); box(16, 29, 24, 1, redDk);
+    box(21, 21, 6, 6, red);
+    facePixel(23, 22, gold); facePixel(22, 23, gold); facePixel(23, 23, gold); facePixel(24, 23, gold); facePixel(23, 24, gold);
+    fillGroup(RARM, blue); fillGroup(LARM, blue);
+    lowerFill(RARM, 3, red); lowerFill(LARM, 3, red);
+    fillGroup(RLEG, blue); fillGroup(LLEG, blue);
+    lowerFill(RLEG, 3, red); lowerFill(LLEG, 3, red);
+    fillRect(JACKET.back, red); box(16, 36, 24, 1, redDk); fillRect(JACKET.top, red);
   }
   function templateDino() {
-    var green = hexToRgb('#4c9a2a'), green2 = hexToRgb('#3a7a1f'), belly = hexToRgb('#c8e6a0');
-    var dark = [20, 40, 18];
+    var green = hexToRgb('#4c9a2a'), greenDk = tint(green, -0.22), greenLt = tint(green, 0.14);
+    var belly = hexToRgb('#c8e6a0'), spike = hexToRgb('#e8e08a'), dark = [20, 40, 18];
     clearData();
-    fillGroup(HEAD, green); fillGroup(BODY, green); fillGroup(RARM, green); fillGroup(LARM, green);
-    fillGroup(RLEG, green2); fillGroup(LLEG, green2);
-    // plain belly, ready for spots
-    fillRect(BODY.front, belly);
-    // eyes and nostrils stay put
-    facePixel(10, 11, dark); facePixel(11, 11, dark); facePixel(13, 11, dark); facePixel(14, 11, dark);
+    fillGroup(HEAD, green);
+    box(0, 10, 8, 5, greenDk); box(16, 10, 8, 5, greenDk); box(24, 10, 8, 5, greenDk);
+    box(8, 8, 8, 2, greenLt);
+    facePixel(10, 11, EYE_W); facePixel(10, 12, dark); facePixel(13, 11, EYE_W); facePixel(13, 12, dark);
     facePixel(11, 13, dark); facePixel(12, 13, dark);
-    // little tail on the jacket back
-    fillRect([32, 44, 8, 4], green2);
+    box(24, 9, 8, 1, spike); box(24, 12, 8, 1, spike); box(24, 15, 8, 1, spike);
+    fillGroup(BODY, green); box(20, 22, 8, 10, belly);
+    box(32, 21, 8, 1, spike); box(32, 24, 8, 1, spike); box(32, 27, 8, 1, spike);
+    fillGroup(RARM, green); fillGroup(LARM, green); lowerFill(RARM, 3, greenDk); lowerFill(LARM, 3, greenDk);
+    fillGroup(RLEG, greenDk); fillGroup(LLEG, greenDk); lowerFill(RLEG, 3, dark); lowerFill(LLEG, 3, dark);
+    fillRect(JACKET.back, greenDk); box(32, 44, 8, 4, greenDk);
   }
   function templateSpace() {
-    var suit = hexToRgb('#dce8f0'), dark = hexToRgb('#3a4a56'), skin = hexToRgb('#e8b88a');
-    var accent = hexToRgb('#e07a6b');
+    var suit = hexToRgb('#2a3a6e'), suitDk = tint(suit, -0.22), suitLt = tint(suit, 0.16);
+    var star = hexToRgb('#ffe566'), glass = hexToRgb('#9fd8ff'), skin = hexToRgb('#e8b88a');
+    var dark = hexToRgb('#10162e'), iris = hexToRgb('#3fa9d8');
     clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, suit); fillGroup(RARM, suit); fillGroup(LARM, suit);
-    fillGroup(RLEG, suit); fillGroup(LLEG, suit);
-    // helmet rim with a bare face waiting for eyes and a mouth
-    fillRect([8, 8, 8, 1], dark); fillRect([8, 15, 8, 1], dark);
-    fillRect([8, 9, 1, 6], dark); fillRect([15, 9, 1, 6], dark);
-    // chest stripes
-    fillRect([20, 20, 8, 1], accent); fillRect([20, 30, 8, 1], accent);
+    fillGroup(HEAD, skin);
+    box(8, 8, 8, 1, dark); box(8, 15, 8, 1, dark);
+    facePixel(8, 9, dark); facePixel(15, 9, dark);
+    facePixel(10, 11, [240, 240, 255]); facePixel(10, 12, iris); facePixel(13, 11, [240, 240, 255]); facePixel(13, 12, iris);
+    facePixel(11, 14, tint(skin, -0.4)); facePixel(12, 14, tint(skin, -0.4));
+    fillGroup(BODY, suit); box(16, 20, 24, 1, suitLt);
+    facePixel(22, 24, star); facePixel(26, 27, star); facePixel(24, 22, star);
+    fillGroup(RARM, suit); fillGroup(LARM, suit); lowerFill(RARM, 3, glass); lowerFill(LARM, 3, glass);
+    fillGroup(RLEG, suit); fillGroup(LLEG, suit); lowerFill(RLEG, 3, dark); lowerFill(LLEG, 3, dark);
+    box(32, 22, 8, 1, suitLt); facePixel(35, 25, star); facePixel(38, 28, star);
+    fillRect(JACKET.back, suitDk); facePixel(36, 40, star); facePixel(33, 44, star);
   }
 
-  // Character-coloured starters so Ember, Pip and Stardust show up as part of
-  // the make, not just as pet mascots on the page.
+  // The five JVDS characters as starter skins, drawn to match their real
+  // designs: Ember the pink tiger, Lumo the purple fox, Pip the green turtle,
+  // Stardust the golden dream spirit, Echo the pink axolotl in a green cloak.
   function templateEmber() {
-    var rose = hexToRgb('#d1477a'), deep = hexToRgb('#b23a67'), gold = hexToRgb('#ffd23c');
-    var skin = hexToRgb('#e8b88a'), dark = [40, 16, 28];
+    var fur = hexToRgb('#E8608A'), furLt = hexToRgb('#F8A8BE'), stripe = hexToRgb('#B0335E');
+    var eye = hexToRgb('#3DB850'), white = hexToRgb('#FFF0F5'), nose = hexToRgb('#7A1F3D');
+    var cape = hexToRgb('#2A2A2A'), trim = hexToRgb('#C04070');
     clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, rose); fillGroup(RARM, rose); fillGroup(LARM, rose);
-    fillGroup(RLEG, deep); fillGroup(LLEG, deep);
-    fillGroup(HAT, deep); fillRect(HEAD.top, deep);
-    facePixel(10, 12, dark); facePixel(13, 12, dark);
-    // little flame badge on the chest
-    fillRect([22, 21, 4, 6], gold); fillRect([23, 19, 2, 2], gold);
+    fillGroup(HEAD, fur);
+    // tiger ears on the hat layer (top + a hint on the front corners)
+    box(40, 0, 3, 3, fur); box(45, 0, 3, 3, fur);
+    box(41, 1, 1, 1, furLt); box(46, 1, 1, 1, furLt);
+    box(40, 8, 2, 2, fur); box(46, 8, 2, 2, fur);
+    // face stripes
+    box(8, 8, 8, 1, stripe);
+    facePixel(9, 9, stripe); facePixel(12, 9, stripe); facePixel(15, 9, stripe);
+    box(0, 10, 1, 4, stripe); box(16, 10, 1, 4, stripe); box(24, 10, 8, 1, stripe);
+    // muzzle + eyes
+    box(9, 12, 6, 3, white);
+    facePixel(10, 10, stripe); facePixel(13, 10, stripe);    // brows
+    facePixel(10, 11, white); facePixel(10, 12, eye); facePixel(13, 11, white); facePixel(13, 12, eye);
+    facePixel(8, 12, furLt); facePixel(15, 12, furLt);       // cheek fluff
+    facePixel(11, 13, nose); facePixel(12, 13, nose);
+    facePixel(11, 14, nose); facePixel(12, 14, nose);
+    facePixel(9, 13, white); facePixel(14, 13, white);       // whisker dots
+    // body: pink fur with stripes and a light chest
+    fillGroup(BODY, fur); box(16, 20, 24, 1, furLt); box(20, 22, 8, 9, furLt);
+    box(21, 22, 1, 8, stripe); box(26, 22, 1, 8, stripe);
+    box(16, 23, 1, 6, stripe); box(28, 23, 1, 6, stripe);
+    facePixel(23, 24, stripe); facePixel(24, 27, stripe);
+    // cape with a trim, and a tiger tail over it
+    fillRect(JACKET.back, cape); fillRect(JACKET.top, cape); box(16, 36, 24, 1, trim);
+    box(34, 43, 3, 5, fur); box(34, 46, 3, 2, white); box(34, 44, 3, 1, stripe);
+    // arms + legs with tiger bands and light paws
+    fillGroup(RARM, fur); fillGroup(LARM, fur);
+    box(40, 23, 16, 1, stripe); box(40, 27, 16, 1, stripe);
+    box(32, 55, 16, 1, stripe); box(32, 59, 16, 1, stripe);
+    lowerFill(RARM, 3, furLt); lowerFill(LARM, 3, furLt);
+    fillGroup(RLEG, fur); fillGroup(LLEG, fur);
+    box(0, 23, 16, 1, stripe); box(0, 27, 16, 1, stripe);
+    box(16, 55, 16, 1, stripe); box(16, 59, 16, 1, stripe);
+    lowerFill(RLEG, 3, furLt); lowerFill(LLEG, 3, furLt);
+  }
+  function templateLumo() {
+    var fur = hexToRgb('#8B5CF6'), furDk = hexToRgb('#4A1A90'), furLt = hexToRgb('#D0B0FF');
+    var white = hexToRgb('#F3EFFF'), eye = hexToRgb('#FFC733'), nose = hexToRgb('#2A1A3A');
+    var cloak = hexToRgb('#1C1C1C');
+    clearData();
+    fillGroup(HEAD, fur);
+    // pointed fox ears
+    box(40, 0, 3, 3, fur); box(45, 0, 3, 3, fur);
+    box(40, 0, 2, 1, furDk); box(46, 0, 2, 1, furDk);
+    facePixel(41, 1, furLt); facePixel(46, 1, furLt);
+    box(40, 8, 2, 2, fur); box(46, 8, 2, 2, fur);
+    // face
+    box(8, 8, 8, 1, furDk);
+    box(9, 12, 6, 3, white);                                 // white muzzle
+    facePixel(10, 10, furDk); facePixel(13, 10, furDk);
+    facePixel(10, 11, white); facePixel(10, 12, eye); facePixel(13, 11, white); facePixel(13, 12, eye);
+    facePixel(8, 12, furLt); facePixel(15, 12, furLt);
+    facePixel(11, 13, nose); facePixel(12, 13, nose); facePixel(11, 14, nose);
+    // fur body with a cream chest and a dark cloak
+    fillGroup(BODY, fur); box(20, 22, 8, 9, white); box(16, 20, 24, 1, furLt);
+    fillRect(JACKET.back, cloak); fillRect(JACKET.right, cloak); fillRect(JACKET.left, cloak); fillRect(JACKET.top, cloak);
+    box(16, 36, 24, 1, furLt);
+    // bushy tail with a white tip over the cloak
+    box(33, 42, 5, 6, fur); box(33, 46, 5, 2, white); box(33, 44, 5, 1, furDk);
+    // limbs with dark paws
+    fillGroup(RARM, fur); fillGroup(LARM, fur);
+    lowerFill(RARM, 3, furDk); lowerFill(LARM, 3, furDk);
+    fillGroup(RLEG, fur); fillGroup(LLEG, fur);
+    lowerFill(RLEG, 3, furDk); lowerFill(LLEG, 3, furDk);
   }
   function templatePip() {
-    var green = hexToRgb('#2f8a55'), light = hexToRgb('#5ec47e'), dark = [18, 44, 28];
+    var skin = hexToRgb('#5EC47E'), skinDk = hexToRgb('#3D9A63'), shellC = hexToRgb('#3D6830');
+    var cell = hexToRgb('#2A5538'), rim = hexToRgb('#2A5538'), plastron = hexToRgb('#B8E8CA');
+    var plastronDk = hexToRgb('#8FCBA8'), dark = [22, 58, 36];
     clearData();
-    fillGroup(HEAD, green); fillGroup(BODY, green); fillGroup(RARM, green); fillGroup(LARM, green);
-    fillGroup(RLEG, light); fillGroup(LLEG, light);
-    fillRect(BODY.front, light);
-    facePixel(10, 12, dark); facePixel(13, 12, dark);
+    fillGroup(HEAD, skin);
+    box(8, 8, 8, 1, skinDk);
+    facePixel(10, 10, skinDk); facePixel(13, 10, skinDk);
+    facePixel(10, 11, [245, 245, 240]); facePixel(10, 12, dark); facePixel(11, 12, dark);
+    facePixel(13, 11, [245, 245, 240]); facePixel(13, 12, dark); facePixel(14, 12, dark);
     facePixel(11, 14, dark); facePixel(12, 14, dark);
-    fillRect([40, 0, 2, 2], light); fillRect([46, 0, 2, 2], light);
+    facePixel(9, 13, plastron); facePixel(14, 13, plastron);
+    // plastron belly with segment lines
+    fillGroup(BODY, skin); box(20, 22, 8, 9, plastron);
+    box(20, 25, 8, 1, plastronDk); box(20, 28, 8, 1, plastronDk); box(23, 22, 1, 9, plastronDk);
+    // mossy shell on the back/sides with a rim and cells
+    fillRect(JACKET.back, shellC); fillRect(JACKET.right, shellC); fillRect(JACKET.left, shellC); fillRect(JACKET.top, shellC);
+    box(32, 36, 8, 1, rim); box(32, 47, 8, 1, rim); box(32, 36, 1, 12, rim); box(39, 36, 1, 12, rim);
+    box(34, 38, 2, 2, cell); box(37, 38, 2, 2, cell); box(35, 41, 3, 2, cell); box(34, 44, 2, 2, cell); box(37, 44, 2, 2, cell);
+    // limbs
+    fillGroup(RARM, skin); fillGroup(LARM, skin);
+    lowerFill(RARM, 3, skinDk); lowerFill(LARM, 3, skinDk);
+    fillGroup(RLEG, skin); fillGroup(LLEG, skin);
+    lowerFill(RLEG, 3, skinDk); lowerFill(LLEG, 3, skinDk);
   }
   function templateStardust() {
-    var purple = hexToRgb('#7c3aed'), deep = hexToRgb('#6d28d9'), gold = hexToRgb('#ffd23c');
-    var skin = hexToRgb('#e8b88a'), dark = [26, 12, 52];
+    var gold = hexToRgb('#FFC733'), core = hexToRgb('#FFE566'), edge = hexToRgb('#FF9800');
+    var sparkle = hexToRgb('#FFF4B8'), deep = hexToRgb('#E07800');
     clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, purple); fillGroup(RARM, purple); fillGroup(LARM, purple);
-    fillGroup(RLEG, deep); fillGroup(LLEG, deep);
-    facePixel(23, 21, gold); facePixel(22, 22, gold); facePixel(23, 22, gold); facePixel(24, 22, gold);
-    facePixel(23, 23, gold);
-    facePixel(10, 12, dark); facePixel(13, 12, dark);
-    fillRect([44, 20, 2, 2], gold);
+    fillGroup(HEAD, gold);
+    // forehead star + glowing eyes
+    facePixel(11, 9, sparkle); facePixel(12, 9, sparkle); facePixel(11, 10, sparkle);
+    facePixel(10, 11, sparkle); facePixel(10, 12, sparkle); facePixel(13, 11, sparkle); facePixel(13, 12, sparkle);
+    facePixel(10, 13, core); facePixel(13, 13, core);
+    facePixel(11, 14, edge); facePixel(12, 14, edge);
+    facePixel(9, 12, core); facePixel(14, 12, core);
+    // glowing body with a bright core and constellation sparkles
+    fillGroup(BODY, gold);
+    box(16, 20, 24, 1, core); box(16, 21, 24, 1, tint(gold, 0.16)); box(16, 29, 24, 1, deep);
+    box(22, 23, 4, 4, core); facePixel(23, 24, sparkle); facePixel(24, 25, sparkle);
+    facePixel(22, 27, sparkle); facePixel(26, 24, sparkle); facePixel(21, 23, sparkle); facePixel(26, 28, sparkle);
+    fillGroup(RARM, gold); fillGroup(LARM, gold);
+    lowerFill(RARM, 2, edge); lowerFill(LARM, 2, edge);
+    fillGroup(RLEG, edge); fillGroup(LLEG, edge);
+    lowerFill(RLEG, 2, deep); lowerFill(LLEG, 2, deep);
+    // glowing halo + floating sparkles on the outer layer
+    fillRect(HAT.top, core); facePixel(43, 1, sparkle); facePixel(46, 4, sparkle);
+    facePixel(34, 9, sparkle); facePixel(37, 13, sparkle); facePixel(51, 9, sparkle); facePixel(54, 12, sparkle); facePixel(58, 10, sparkle);
+    // sparkle trail down the back
+    fillRect(JACKET.back, tint(gold, 0.1)); facePixel(35, 40, sparkle); facePixel(38, 44, sparkle); facePixel(33, 46, sparkle);
+  }
+  function templateEcho() {
+    var skin = hexToRgb('#F2A8BC'), skinLt = hexToRgb('#F8C6D4'), gill = hexToRgb('#FF90A8');
+    var gillDk = hexToRgb('#E0708C'), cloak = hexToRgb('#2D6B3A'), cloakDk = hexToRgb('#1F4E2A');
+    var eye = hexToRgb('#5B2D8A'), brass = hexToRgb('#B8860B'), brassLt = hexToRgb('#E0B040');
+    var white = [245, 245, 245];
+    clearData();
+    fillGroup(HEAD, skin);
+    // axolotl gills: frilly fronds around the sides and back (outer layer)
+    fillRect(HAT.right, gill); fillRect(HAT.left, gill); fillRect(HAT.back, gill);
+    box(32, 9, 8, 1, gillDk); box(48, 9, 8, 1, gillDk); box(56, 9, 8, 1, gillDk);
+    box(32, 13, 8, 1, gillDk); box(48, 13, 8, 1, gillDk); box(56, 13, 8, 1, gillDk);
+    facePixel(33, 8, gillDk); facePixel(38, 8, gillDk); facePixel(49, 8, gillDk); facePixel(54, 8, gillDk);
+    box(42, 0, 4, 2, gill); box(43, 0, 2, 1, gillDk);        // little head fin
+    box(0, 10, 1, 4, gill); box(16, 10, 1, 4, gill);
+    // face
+    facePixel(10, 10, skinLt); facePixel(13, 10, skinLt);
+    facePixel(10, 11, white); facePixel(10, 12, eye); facePixel(13, 11, white); facePixel(13, 12, eye);
+    facePixel(9, 13, skinLt); facePixel(14, 13, skinLt);
+    facePixel(11, 14, tint(skin, -0.35)); facePixel(12, 14, tint(skin, -0.35));
+    // dark green cloak with a brass compass on the chest
+    fillGroup(BODY, cloak); box(16, 20, 24, 1, cloakDk);
+    facePixel(23, 22, brass); facePixel(22, 23, brass); facePixel(24, 23, brass);
+    facePixel(22, 25, brass); facePixel(24, 25, brass); facePixel(23, 26, brass);
+    facePixel(23, 23, brassLt); facePixel(23, 24, tint(brass, -0.35)); facePixel(23, 25, brassLt);
+    // hood/cape on the outer layer + a little tail fin
+    fillRect(JACKET.back, cloakDk); fillRect(JACKET.top, cloakDk); fillRect(JACKET.right, cloakDk); fillRect(JACKET.left, cloakDk);
+    box(34, 44, 4, 4, gill); box(35, 47, 2, 1, gillDk);
+    // limbs: pink skin with cloak sleeves and boots
+    fillGroup(RARM, skin); fillGroup(LARM, skin);
+    lowerFill(RARM, 3, cloak); lowerFill(LARM, 3, cloak);
+    fillGroup(RLEG, skin); fillGroup(LLEG, skin);
+    lowerFill(RLEG, 3, cloakDk); lowerFill(LLEG, 3, cloakDk);
   }
 
   var TEMPLATES = [
+    { id: 'stardust',   label: 'Stardust',   fn: templateStardust },
+    { id: 'lumo',       label: 'Lumo',       fn: templateLumo },
     { id: 'ember',      label: 'Ember',      fn: templateEmber },
     { id: 'pip',        label: 'Pip',        fn: templatePip },
-    { id: 'stardust',   label: 'Stardust',   fn: templateStardust },
+    { id: 'echo',       label: 'Echo',       fn: templateEcho },
     { id: 'superhero',  label: 'Superhero',  fn: templateSuperhero },
     { id: 'dino',       label: 'Dino',       fn: templateDino },
     { id: 'space',      label: 'Space',      fn: templateSpace },
@@ -904,15 +1128,20 @@
     });
   }
   function applyTemplate(id) {
-    if (SKIN_HD) { toast('Starter toys are made for the 64 skin. In HD, paint freely.'); return; }
     var t = TEMPLATES.filter(function (x) { return x.id === id; })[0];
     if (!t) return;
     pushUndo();
-    t.fn();
+    if (SKIN_IMAGES[id] && SKIN_IMAGES[id].complete && SKIN_IMAGES[id].naturalWidth) {
+      drawImageToData(SKIN_IMAGES[id]);   // real hand-painted skin art, if supplied
+    } else {
+      t.fn();
+    }
     buildMaskFromTemplate(id);
     _lastTouchTap = { part: null, t: 0, x: 0, y: 0, painted: false, undoLenBefore: 0 };
     renderAll(); scheduleAutosave();
     markTemplate(id);
+    setGuideCharacter(CHAR_VOICE[id] ? id : null);
+    try { if (window.ToolAnalytics && ToolAnalytics.event) ToolAnalytics.event('template_used', id); } catch (e) {}
     toast(t.label + (paintMask ? ' ready. Colour inside the lines.' : ' base applied'));
     playPop();
   }
@@ -945,10 +1174,10 @@
 
   // #2: a one-tap "Pick a toy" strip on the stage so a first-timer never has to
   // find the starter grid inside the More sheet.
-  var STARTER_IDS = ['ember', 'pip', 'stardust', 'superhero', 'dino', 'space', 'surprise'];
+  var STARTER_IDS = ['stardust', 'lumo', 'ember', 'pip', 'echo', 'superhero', 'dino', 'surprise'];
   function buildStarters() {
     var row = document.getElementById('msStartersRow');
-    if (!row || row.getAttribute('data-built') === '1' || SKIN_HD) return;
+    if (!row || row.getAttribute('data-built') === '1') return;
     STARTER_IDS.forEach(function (id) {
       var t = TEMPLATES.filter(function (x) { return x.id === id; })[0];
       if (!t) return;
@@ -959,7 +1188,7 @@
   function updateStartersVisibility() {
     var wrap = document.getElementById('msStarters');
     if (!wrap) return;
-    var show = state.mode === 'kid' && !SKIN_HD;
+    var show = state.mode === 'kid';
     if (show) wrap.removeAttribute('hidden'); else wrap.setAttribute('hidden', '');
   }
 
@@ -1594,11 +1823,32 @@
     eyedropper: 'tap a colour to copy it.',
     hand: 'drag to move the flat picture.'
   };
+  // Each character has a voice line shown in the guide card when their starter
+  // is picked, so the cast feels like part of making the skin.
+  var CHAR_VOICE = {
+    ember:    { name: 'Ember',    img: '../games/chars/ember.png',    line: 'tap a colour, then tap your tiger to paint. Drag to turn it.' },
+    lumo:     { name: 'Lumo',     img: '../games/chars/lumo.png',     line: 'take it one step at a time. Try painting the head first.' },
+    pip:      { name: 'Pip',      img: '../games/chars/pip.png',      line: 'give it a go. Oops fixes any mistake, and Wash starts again.' },
+    stardust: { name: 'Stardust', img: '../games/chars/stardust.png', line: 'add a sparkle and make it your own.' },
+    echo:     { name: 'Echo',     img: '../games/chars/echo.png',     line: 'look at it, then try one small change to make it better.' }
+  };
+  var _voiceChar = null;
+  function setGuideCharacter(id) {
+    _voiceChar = id && CHAR_VOICE[id] ? id : null;
+    var v = _voiceChar ? CHAR_VOICE[_voiceChar] : null;
+    var img = document.getElementById('msGuideImg');
+    var name = document.getElementById('msGuideName');
+    if (img) img.src = v ? v.img : '../games/chars/ember.png';
+    if (name) name.textContent = (v ? v.name : 'Ember') + ' says:';
+    updateEmberLine();
+  }
   function updateEmberLine() {
     var line = document.getElementById('msEmberLine');
     if (!line) return;
     if (state.stamp) {
       line.textContent = 'pick a sticker, then tap the player.';
+    } else if (_voiceChar && CHAR_VOICE[_voiceChar]) {
+      line.textContent = CHAR_VOICE[_voiceChar].line;
     } else {
       line.textContent = EMBER_LINES[state.tool] || 'tap the player to paint.';
     }
@@ -1758,7 +2008,7 @@
         swatchWrap.appendChild(b);
       });
     }
-    if (templateGrid && !SKIN_HD) {
+    if (templateGrid) {
       TEMPLATES.forEach(function (t) {
         templateGrid.appendChild(makeTemplateButton(t, 'ms-template-btn'));
       });
@@ -1782,11 +2032,28 @@
     b.addEventListener('click', function () { setColor(hex); playClick(); });
     return b;
   }
+  var CHAR_COLOURS = [
+    { name: 'Ember pink', hex: '#E8608A' },
+    { name: 'Lumo purple', hex: '#8B5CF6' },
+    { name: 'Pip green', hex: '#5EC47E' },
+    { name: 'Stardust gold', hex: '#FFC733' },
+    { name: 'Echo pink', hex: '#F2A8BC' }
+  ];
   function buildCrayons() {
     var side = document.getElementById('msCrayons');
     var strip = document.getElementById('msCrayonsStrip');
     if (side) { side.innerHTML = ''; activeCrayons().forEach(function (h) { side.appendChild(makeCrayon(h)); }); }
     if (strip) { strip.innerHTML = ''; activeCrayons().forEach(function (h) { strip.appendChild(makeCrayon(h)); }); }
+    var cc = document.getElementById('msCharColours');
+    if (cc) {
+      cc.innerHTML = '';
+      CHAR_COLOURS.forEach(function (c) {
+        var b = makeCrayon(c.hex);
+        b.setAttribute('aria-label', 'Colour ' + c.name);
+        b.title = c.name;
+        cc.appendChild(b);
+      });
+    }
     highlightSwatch(state.color);
   }
   function setCbPalette(on) {
@@ -1930,6 +2197,7 @@
 
   function show3DCursor(hit) {
     if (!_targetMesh) return;
+    _needs3D = true;
     if (!hit) { _targetMesh.visible = false; return; }
     _targetMesh.position.copy(hit.point).addScaledVector(hit.normal, 0.06);
     _targetMesh.lookAt(hit.point.clone().add(hit.normal));
@@ -1947,6 +2215,7 @@
   }
   function set3DHighlight(hit) {
     if (!_hoverBox) return;
+    _needs3D = true;
     if (hit && hit.object) {
       _hoverBox.setFromObject(hit.object);
       _hoverBox.visible = true;
@@ -2091,6 +2360,33 @@
     cx.clearRect(0, 0, SIZE, SIZE);
     cx.drawImage(srcCanvas, 0, 0, SIZE, SIZE);
     return cx.getImageData(0, 0, SIZE, SIZE).data;
+  }
+  // Optional hand-painted skins: if assets/skins/manifest.json lists an id and
+  // assets/skins/<id>.png exists, that real art replaces the procedural drawing.
+  // With no art supplied, everything falls back to the drawn starters above.
+  var SKIN_IMAGES = {};
+  function drawImageToData(img) {
+    var c = document.createElement('canvas'); c.width = c.height = SIZE;
+    var cx = c.getContext('2d');
+    cx.imageSmoothingEnabled = false;
+    cx.clearRect(0, 0, SIZE, SIZE);
+    cx.drawImage(img, 0, 0, SIZE, SIZE);
+    var d = cx.getImageData(0, 0, SIZE, SIZE).data;
+    for (var i = 0; i < data.length; i++) data[i] = d[i];
+  }
+  function loadSkinArt() {
+    try {
+      fetch('../assets/skins/manifest.json', { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (j) {
+        if (!j || !Array.isArray(j.skins)) return;
+        j.skins.forEach(function (id) {
+          var img = new Image();
+          img.onload = function () { SKIN_IMAGES[id] = img; };
+          img.src = '../assets/skins/' + encodeURIComponent(id) + '.png';
+        });
+      }).catch(function () {});
+    } catch (e) {}
   }
   // Old 64x32 skins keep the same top half as modern skins; the game mirrors the
   // right arm and leg into the lower half. Rebuild that here instead of stretching.
@@ -2297,22 +2593,14 @@
 
   // ---- surprise skin -----------------------------------------------------
   function templateSurprise() {
-    var skinList = ['#f2c9a0', '#e8b88a', '#c9905f', '#9b6343', '#6b3e26', '#dce8f0', '#b6e07a', '#f0a0c0'];
-    var hairList = ['#2a1a0a', '#e8c34a', '#3a2a1a', '#d4622a', '#4a2a7a'];
-    var topList = ['#1e5bd8', '#e53935', '#4c9a2a', '#7a1a2a', '#4a2a7a', '#e07a6b', '#2f7fa8'];
-    var legList = ['#3b5ea8', '#2f4a6a', '#3a3a44', '#4c9a2a', '#7a1a2a'];
-    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
-    var skin = hexToRgb(pick(skinList)), hair = hexToRgb(pick(hairList));
-    var top = hexToRgb(pick(topList)), legs = hexToRgb(pick(legList));
-    var dark = [22, 22, 34], white = [245, 245, 245];
-    clearData();
-    fillGroup(HEAD, skin); fillGroup(BODY, top); fillGroup(RARM, top); fillGroup(LARM, top);
-    fillGroup(RLEG, legs); fillGroup(LLEG, legs);
-    fillGroup(HAT, hair);
-    fillRect(HEAD.top, hair); fillRect(HEAD.back, hair);
-    fillRect([20, 20, 8, 2], hexToRgb(pick(['#ffffff', '#e8c34a', '#3a4048'])));
-    facePixel(10, 12, white); facePixel(11, 12, dark); facePixel(13, 12, dark); facePixel(14, 12, white);
-    facePixel(10, 14, dark); facePixel(13, 14, dark);
+    // Pick one of the finished starters so "Surprise" is always a coherent skin,
+    // not a random mix of unrelated colours.
+    var pool = ['stardust', 'lumo', 'ember', 'pip', 'echo', 'superhero', 'dino', 'space', 'knight', 'wizard', 'astronaut', 'fox', 'robot', 'zombie', 'classic'];
+    var id = pool[Math.floor(Math.random() * pool.length)];
+    for (var i = 0; i < TEMPLATES.length; i++) {
+      if (TEMPLATES[i].id === id) { TEMPLATES[i].fn(); return; }
+    }
+    templateClassic();
   }
 
   // #3: after an export, tell a first-timer exactly how to put the skin in the
@@ -2339,6 +2627,7 @@
       celebrate();
       playChime();
       exportPolaroid();
+      try { if (window.ToolAnalytics && ToolAnalytics.event) ToolAnalytics.event('export', 'png'); } catch (e) {}
       if (shouldAutoOpenSteps()) setTimeout(openMinecraftModal, 700);
       if (window.ToolXP && typeof window.ToolXP.award === 'function') {
         window.ToolXP.award('export', 25, 3, 'Skin exported');
@@ -2364,6 +2653,50 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  // Portable project file: the skin plus its size/model, so work survives a
+  // wiped school computer even when the share code is too long to copy.
+  function saveProjectFile() {
+    syncOffscreen();
+    var payload = {
+      format: 'jvds-minecraft-skin', v: 1,
+      size: SIZE, model: alexModel ? 'slim' : 'classic',
+      png: off.toDataURL('image/png')
+    };
+    try {
+      saveBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), 'my-skin.jvsk');
+      toast('Saved my-skin.jvsk');
+    } catch (e) { toast('Could not save the file'); }
+  }
+  function openProjectFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result || ''));
+        if (!obj || obj.format !== 'jvds-minecraft-skin' || typeof obj.png !== 'string') throw new Error('bad');
+        var img = new Image();
+        img.onload = function () { importImage(img); toast('Loaded your skin file'); };
+        img.onerror = function () { toast('Could not read that skin file'); };
+        img.src = obj.png;
+      } catch (e) { toast('That is not a skin file'); }
+    };
+    reader.onerror = function () { toast('Could not read that file'); };
+    reader.readAsText(file);
+  }
+  // Share a link that reopens this exact skin (the #skin= handler restores it).
+  function shareSkin() {
+    var url = location.origin + location.pathname + '#skin=' + encodeURIComponent(buildShareCode());
+    var done = function () { try { window.dispatchEvent(new CustomEvent('jvds:shared', { detail: { tool: 'minecraft-skin-editor' } })); } catch (e) {} };
+    if (navigator.share) {
+      navigator.share({ title: 'My Minecraft skin', text: 'I made a Minecraft skin with JVDesignStudio.', url: url }).then(done, function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('Share link copied'); done(); }, function () { promptShare(url); });
+      return;
+    }
+    promptShare(url);
   }
 
   // ---- parent handoff card -------------------------------------------------
@@ -2505,7 +2838,7 @@
     if (threeOk && renderer && scene && camera) {
       try {
         clearIsolation();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(threeDPixelRatio());
         renderer.setSize(panel, panel, false);
         camera.aspect = 1; camera.updateProjectionMatrix();
         renderer.render(scene, camera);
@@ -2703,7 +3036,7 @@
     try {
       texCtx.clearRect(0, 0, SIZE, SIZE);
       texCtx.putImageData(makeImageData(), 0, 0);
-      if (skinTexture) skinTexture.needsUpdate = true;
+      if (skinTexture) { skinTexture.needsUpdate = true; _needs3D = true; }
     } catch (e) {}
   }
 
@@ -2720,6 +3053,16 @@
     return gm;
   }
 
+  // Load three.js only when the 3D player is actually used, so Lite and 2D
+  // learners (and slow school networks) never download it.
+  function loadThree(cb) {
+    if (window.THREE) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = '../assets/vendor/three-0.160.0/build/three.global.js';
+    s.onload = function () { try { cb(); } catch (e) {} };
+    s.onerror = function () { try { showPreviewFallback(); } catch (e) {} };
+    document.head.appendChild(s);
+  }
   function init3D() {
     var canvas = document.getElementById('ms3D');
     if (!canvas || !window.THREE) { showPreviewFallback(); return; }
@@ -2873,43 +3216,70 @@
     var stage = document.getElementById('ms3DStage');
     if (!stage) return;
     var w = stage.clientWidth || 320, h = stage.clientHeight || 320;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(threeDPixelRatio());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    _needs3D = true;
   }
 
   var lastFrame = 0;
   var threeVisible = true;
+  var _needs3D = true;       // render only when something actually changed
+  var _threeInView = true;   // pause while the preview is scrolled off-screen
+  var _renderCount = 0;      // exposed for tests: proves idle frames are skipped
+  function request3D() { _needs3D = true; }
   function update3DVisibility() {
     var main = document.querySelector('.ms-main');
+    var was = threeVisible;
     threeVisible = window.innerWidth > 760 || !main || main.getAttribute('data-view') === '3d';
+    if (threeVisible && !was) _needs3D = true;
+  }
+  // Cap the 3D buffer a little lower on phones: the player is blocky, so 1.5x
+  // looks the same but is much cheaper for the GPU and battery.
+  function threeDPixelRatio() {
+    var dpr = window.devicePixelRatio || 1;
+    return Math.min(dpr, window.innerWidth <= 760 ? 1.5 : 2);
   }
   function animate3D(t) {
     requestAnimationFrame(animate3D);
-    if (!threeOk || !threeVisible || document.hidden) return;
+    if (!threeOk || !threeVisible || !_threeInView || document.hidden) return;
     var now = t || 0;
+    var moving = state.autoRotate || state.walkAnim;
     if (state.autoRotate && !dragging) pivot.rotation.y += 0.008;
     if (state.autoRotate) pivot.position.y = 16 + Math.sin(now * 0.0018) * 0.35;
-    // Walk animation - arms and legs swing in opposite phase
+    var settling = false;
     if (state.walkAnim) {
       var ta = now * 0.003, amp = 0.6;
       if (_rArmPivot) _rArmPivot.rotation.x =  Math.sin(ta) * amp;
       if (_lArmPivot) _lArmPivot.rotation.x = -Math.sin(ta) * amp;
       if (_rLegPivot) _rLegPivot.rotation.x = -Math.sin(ta) * amp;
       if (_lLegPivot) _lLegPivot.rotation.x =  Math.sin(ta) * amp;
+      settling = true;
     } else {
-      // Ease limbs back to rest
-      if (_rArmPivot && Math.abs(_rArmPivot.rotation.x) > 0.001) _rArmPivot.rotation.x *= 0.85;
-      else if (_rArmPivot) _rArmPivot.rotation.x = 0;
-      if (_lArmPivot && Math.abs(_lArmPivot.rotation.x) > 0.001) _lArmPivot.rotation.x *= 0.85;
-      else if (_lArmPivot) _lArmPivot.rotation.x = 0;
-      if (_rLegPivot && Math.abs(_rLegPivot.rotation.x) > 0.001) _rLegPivot.rotation.x *= 0.85;
-      else if (_rLegPivot) _rLegPivot.rotation.x = 0;
-      if (_lLegPivot && Math.abs(_lLegPivot.rotation.x) > 0.001) _lLegPivot.rotation.x *= 0.85;
-      else if (_lLegPivot) _lLegPivot.rotation.x = 0;
+      // Ease limbs back to rest, then stop redrawing while idle.
+      if (_rArmPivot) { if (Math.abs(_rArmPivot.rotation.x) > 0.001) { _rArmPivot.rotation.x *= 0.85; settling = true; } else _rArmPivot.rotation.x = 0; }
+      if (_lArmPivot) { if (Math.abs(_lArmPivot.rotation.x) > 0.001) { _lArmPivot.rotation.x *= 0.85; settling = true; } else _lArmPivot.rotation.x = 0; }
+      if (_rLegPivot) { if (Math.abs(_rLegPivot.rotation.x) > 0.001) { _rLegPivot.rotation.x *= 0.85; settling = true; } else _rLegPivot.rotation.x = 0; }
+      if (_lLegPivot) { if (Math.abs(_lLegPivot.rotation.x) > 0.001) { _lLegPivot.rotation.x *= 0.85; settling = true; } else _lLegPivot.rotation.x = 0; }
     }
+    if (!moving && !settling && !_needs3D) return;
     renderer.render(scene, camera);
+    _renderCount++;
+    _needs3D = false;
+  }
+
+  // Pause rendering while the 3D preview is scrolled out of view (common on
+  // phones where the cards sit below the player).
+  function watch3DStage() {
+    var stage = document.getElementById('ms3DStage');
+    if (!stage || !window.IntersectionObserver) return;
+    try {
+      new IntersectionObserver(function (entries) {
+        _threeInView = entries[0] ? entries[0].isIntersecting : true;
+        if (_threeInView) _needs3D = true;
+      }, { threshold: 0.01 }).observe(stage);
+    } catch (e) {}
   }
 
   var dragging = false, lastX = 0, lastY = 0;
@@ -3010,6 +3380,7 @@
           pivot.rotation.x = Math.max(-0.5, Math.min(0.5, pivot.rotation.x + (mid.y - _touchGesture.mid.y) * 0.006));
           camDist = Math.max(28, Math.min(110, camDist * (_touchGesture.dist / dist)));
           if (camera) camera.position.z = camDist;
+          _needs3D = true;
         }
         _touchGesture = { dist: dist, mid: mid };
         return;
@@ -3074,6 +3445,7 @@
       lastX = e.clientX; lastY = e.clientY;
       pivot.rotation.y += dx * 0.01;
       pivot.rotation.x = Math.max(-0.5, Math.min(0.5, pivot.rotation.x + dy * 0.006));
+      _needs3D = true;
     });
     function stop(e) {
       if (e.pointerType === 'touch') { touchUp(e); return; }
@@ -3096,6 +3468,7 @@
       e.preventDefault();
       camDist = Math.max(28, Math.min(110, camDist + (e.deltaY > 0 ? 4 : -4)));
       camera.position.z = camDist;
+      _needs3D = true;
     }, { passive: false });
     // 3D hover: show where the tap lands and outline the part it belongs to
     canvas.addEventListener('pointermove', function (e) {
@@ -3133,6 +3506,7 @@
       if (t2) { t2.classList.toggle('active', view === '2d'); t2.setAttribute('aria-selected', view === '2d' ? 'true' : 'false'); }
       if (t3) { t3.classList.toggle('active', view === '3d'); t3.setAttribute('aria-selected', view === '3d' ? 'true' : 'false'); }
       update3DVisibility();
+      _needs3D = true;
       if (view === '3d') setTimeout(resize3D, 60);
     }
     applyView = setView;
@@ -3205,6 +3579,14 @@
     if (byId('msExportHDBtn')) byId('msExportHDBtn').addEventListener('click', exportHD);
     if (byId('msShareCodeBtn')) byId('msShareCodeBtn').addEventListener('click', copyShareCode);
     if (byId('msLoadCodeBtn')) byId('msLoadCodeBtn').addEventListener('click', promptLoadCode);
+    if (byId('msShareSkinBtn')) byId('msShareSkinBtn').addEventListener('click', shareSkin);
+    if (byId('msSaveFileBtn')) byId('msSaveFileBtn').addEventListener('click', saveProjectFile);
+    if (byId('msLoadFileBtn') && byId('msJvskFile')) byId('msLoadFileBtn').addEventListener('click', function () { byId('msJvskFile').click(); });
+    if (byId('msJvskFile')) byId('msJvskFile').addEventListener('change', function () {
+      var jf = byId('msJvskFile').files && byId('msJvskFile').files[0];
+      if (jf) openProjectFile(jf);
+      byId('msJvskFile').value = '';
+    });
     if (byId('msCheckBtn')) byId('msCheckBtn').addEventListener('click', function () { checkAndFixSkin(); playClick(); });
     if (byId('msCbBtn')) byId('msCbBtn').addEventListener('click', function () { setCbPalette(!cbPalette); playClick(); });
     initImportDrop();
@@ -3213,8 +3595,6 @@
       byId('msHdBtn').addEventListener('click', function () { setHdMode(!SKIN_HD); });
     }
     if (SKIN_HD) {
-      var tg = document.getElementById('msTemplateGrid');
-      if (tg) { var tc = tg.closest('.ms-card'); if (tc) tc.style.display = 'none'; }
       ['msKidStamps', 'msStampDrawer', 'msExportHDBtn'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
     }
     if (byId('msImportBtn') && fileInput) byId('msImportBtn').addEventListener('click', function () { fileInput.click(); });
@@ -3451,6 +3831,16 @@
     function openModal() { if (modal) modal.classList.add('open'); }
     function closeModal() { if (modal) modal.classList.remove('open'); }
     if (byId('msHelpBtn')) byId('msHelpBtn').addEventListener('click', openModal);
+    if (byId('msSheetHelp')) byId('msSheetHelp').addEventListener('click', function () { closeSheet(); openModal(); });
+    if (byId('msSheetMode')) byId('msSheetMode').addEventListener('click', function () { setMode(state.mode === 'kid' ? 'full' : 'kid'); closeSheet(); });
+    if (byId('msSheetLite')) byId('msSheetLite').addEventListener('click', function () {
+      try { localStorage.setItem('jvds_mc_lite', LITE ? '0' : '1'); } catch (e) {}
+      location.reload();
+    });
+    ['ms3D', 'msOverlay'].forEach(function (id) {
+      var el = byId(id);
+      if (el) el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    });
     if (byId('msModalClose')) byId('msModalClose').addEventListener('click', closeModal);
     if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
     document.addEventListener('keydown', function (e) {
@@ -3566,7 +3956,12 @@
     renderColorHistory();
     updateHslSliders();
     initCanvasPanZoom();
-    if (!LITE) { init3DControls(); init3D(); }
+    if (!LITE) {
+      init3DControls();
+      loadThree(function () { init3D(); setTimeout(resize3D, 400); });
+    }
+    watch3DStage();
+    loadSkinArt();
     try { _emberImg = new Image(); _emberImg.src = '../games/chars/ember.png'; } catch (e) {}
     applyZoom(); // resize canvases to stored zoom level before first render
     var hadSaved = loadSkin();
@@ -3607,6 +4002,7 @@
   // small public surface for tests and cross-tool integration
   window.JVDSMinecraftSkin = {
     size: SIZE,
+    getRenderCount: function () { return _renderCount; },
     getData: function () { return data; },
     setColor: setColor,
     setTool: setTool,
