@@ -1060,10 +1060,13 @@ function drawFishShadow(){
   const alpha=Math.max(0,Math.min(0.4,(240-dist)/180));
   const sx=bob.x+Math.cos(cur.shadowAngle||0)*dist*0.6;
   const sy=bob.y+Math.sin(cur.shadowAngle||0)*dist*0.25;
-  const r=cur.fish.shadowR*(cur.sizeM?.reel||1)*0.9;
+  const isRare=cur.fish.shadowR>=28;
+  const pulse=isRare?1+Math.sin(t*3)*0.18:1;
+  const r=cur.fish.shadowR*(cur.sizeM?.reel||1)*0.9*pulse;
   ctx.save();
   if(cur.fish.legendary){ctx.shadowColor='#c084fc';ctx.shadowBlur=18;}
-  ctx.globalAlpha=alpha;ctx.fillStyle=cur.fish.legendary?'rgba(192,132,252,0.5)':'rgba(0,10,30,0.7)';
+  else if(isRare&&dist<120){ctx.shadowColor='rgba(251,191,36,0.4)';ctx.shadowBlur=12;}
+  ctx.globalAlpha=alpha*(isRare?1.15:1);ctx.fillStyle=cur.fish.legendary?'rgba(192,132,252,0.5)':isRare?'rgba(0,10,30,0.85)':'rgba(0,10,30,0.7)';
   ctx.beginPath();ctx.ellipse(sx,sy,r*1.8,r*0.75,Math.sin(t*0.4)*0.3,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.ellipse(sx-r*1.4,sy,r*0.5,r*0.3,Math.sin(t*2)*0.4,0,Math.PI*2);ctx.fill();
   ctx.restore();

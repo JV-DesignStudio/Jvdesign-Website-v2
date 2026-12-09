@@ -169,6 +169,13 @@
       feedback.textContent = 'Match! ' + capitalise(h.item.name) + ' fits this clue.';
       say(feedback.textContent + ' Score ' + score + '.');
       if (window.JVDSAudio && window.JVDSAudio.success) window.JVDSAudio.success();
+      if (streak >= 2) {
+        var pop = document.createElement('div');
+        pop.className = 'streak-pop';
+        pop.textContent = '+' + streak + ' streak!';
+        document.body.appendChild(pop);
+        setTimeout(function () { pop.remove(); }, 750);
+      }
     } else {
       streak = 0;
       lives -= 1;
@@ -179,6 +186,8 @@
       say(feedback.textContent + ' Lives ' + lives + '.');
       if (window.JVDSAudio && window.JVDSAudio.error) window.JVDSAudio.error();
       if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+      var wrap = document.querySelector('.wrap');
+      if (wrap) { wrap.classList.remove('critter-shaking'); void wrap.offsetWidth; wrap.classList.add('critter-shaking'); }
     }
     const flashed = h.el;
     hide(h);

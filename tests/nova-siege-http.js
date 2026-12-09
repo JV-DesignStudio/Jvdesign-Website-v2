@@ -263,7 +263,8 @@ async function progression(browser, base) {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto(base + '/games/nova-siege.html', { waitUntil: 'load', timeout: 30000 });
   // Equip the Verdant hull (index 2) then start: its +1 health bonus must apply.
-  await page.evaluate(() => { window.__nova.meta.hull = 2; });
+  // Pin Pilot difficulty so this isolates the hull bonus (Assist adds +2 health).
+  await page.evaluate(() => { window.__nova.meta.hull = 2; window.__nova.meta.diff = 'pilot'; });
   await page.evaluate(() => document.getElementById('startBtn').click());
   await sleep(300);
   const hp = await page.evaluate(() => window.__nova.run.health);
@@ -336,8 +337,9 @@ async function roguelike(browser, base) {
   await page.evaluate(() => document.getElementById('startBtn').click());
   await sleep(250);
 
-  // Clearing a wave pauses the run and opens the station shop with stock.
-  await page.evaluate(() => { const r = window.__nova.run; r.waveKills = r.waveTarget; window.__nova.forceWave(); });
+  // A3363: the shop opens once per stage on the boss wave (wave 4 of 4).
+  // Advance from wave 3 so clearing it reaches the boss/shop wave.
+  await page.evaluate(() => { const r = window.__nova.run; r.wave = 3; r.waveKills = r.waveTarget; window.__nova.forceWave(); });
   await sleep(160);
   const shop = await page.evaluate(() => ({
     paused: window.__nova.paused,
@@ -356,8 +358,9 @@ async function roguelike(browser, base) {
 
   await page.click('#shopLeave');
   await sleep(130);
-  const left = await page.evaluate(() => ({ paused: window.__nova.paused, open: window.__nova.shopOpen }));
+  const left = await page.evaluate(() => ({ paused: window.__nova.paused, open: window.__nova.shopOpen, bossActive: window.__nova.run.bossActive }));
   check('roguelike: Depart closes the shop and resumes the run', !left.paused && !left.open, JSON.stringify(left));
+  check('roguelike: the boss launches when the pre-boss shop is left', left.bossActive, JSON.stringify(left));
 
   // A run upgrade must feed the in-run stat (not the permanent meta shop).
   const dmg = await page.evaluate(() => {
@@ -402,16 +405,21 @@ async function depth(browser, base) {
 
   // Run level starts at 1 and rises whenever a run upgrade is taken.
   const lv0 = await page.evaluate(() => window.__nova.runLevel);
-  await page.evaluate(() => { window.__nova.run.waveKills = window.__nova.run.waveTarget; window.__nova.forceWave(); });
+  // A3363: the shop opens on the boss wave (wave 4), so start from wave 3.
+  await page.evaluate(() => { const r = window.__nova.run; r.wave = 3; r.waveKills = r.waveTarget; window.__nova.forceWave(); });
   await sleep(140);
   const shopAfterWave = await page.evaluate(() => window.__nova.shopOpen);
-  check('depth: a cleared wave opens the shop', shopAfterWave, 'shopOpen=' + shopAfterWave);
-  await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); });
+  check('depth: the pre-boss wave opens the shop', shopAfterWave, 'shopOpen=' + shopAfterWave);
+  await page.evaluate(() => { const r = window.__nova.run; r.pendingBoss = false; if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); });
   await sleep(120);
+  // A3363: levelling takes longer, so a run level now needs two upgrades.
   await page.evaluate(() => window.__nova.applyRunUpgrade('damage'));
+  await sleep(60);
+  const lvMid = await page.evaluate(() => window.__nova.runLevel);
+  await page.evaluate(() => window.__nova.applyRunUpgrade('rate'));
   await sleep(80);
   const lv1 = await page.evaluate(() => window.__nova.runLevel);
-  check('depth: run level rises when an upgrade is taken', lv1 === lv0 + 1, lv0 + '->' + lv1);
+  check('depth: run level needs two upgrades to rise', lvMid === lv0 && lv1 === lv0 + 1, lv0 + '->' + lvMid + '->' + lv1);
 
   // Wingman drone: added by the upgrade, orbits and fires at a target.
   await page.evaluate(() => { const n = window.__nova, r = n.run; r.enemies.push({ kind: 'ufo', pattern: 'straight', x: r.px, y: r.py - 160, vy: 0, t: 0, hp: 999, r: 8, spr: n.sprites.ufo, dir: 1, amp: 0, freq: 0, fire: 999 }); n.applyRunUpgrade('drone'); });

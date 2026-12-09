@@ -14,7 +14,7 @@ let vw = 0, vh = 0, dpr = 1;
 let state = 'menu';               // menu | waiting | playing | over
 let paused = false;
 let echo, gates, bubbles, sparkles, trail, pops;
-let score = 0, passed = 0, collected = 0;
+let score = 0, passed = 0, collected = 0, bestBeaten = false;
 let spawnX = 0, speed = 0, last = 0, trailTimer = 0, scroll = 0, shake = 0;
 const MAX_HEARTS = 3;
 let hearts = MAX_HEARTS, invuln = 0;
@@ -93,14 +93,25 @@ function gapSize(cleared){
   const base = Math.max(200, Math.min(262, vh * 0.36));
   return Math.max(172, base - Math.min(48, (cleared || 0) * 2.3));
 }
+function checkNewBest(){
+  if (!bestBeaten && echoBest > 0 && score > echoBest){
+    bestBeaten = true;
+    var nb = document.getElementById('newBestBanner');
+    if (nb){ nb.classList.remove('hidden'); nb.classList.add('show');
+      setTimeout(function(){ nb.classList.remove('show'); nb.classList.add('hidden'); }, 2000);
+    }
+  }
+}
 function currentSpeed(){ return Math.min(286, 148 + passed * 1.9); }
 function spawnGap(){ return Math.max(272, Math.min(400, vw * 0.7)); }
 
 // ---- reset / start -----------------------------------------------------
 function reset(){
   fit();
-  score = 0; passed = 0; collected = 0;
+  score = 0; passed = 0; collected = 0; bestBeaten = false;
   hearts = MAX_HEARTS; invuln = 0;
+  var nb = document.getElementById('newBestBanner');
+  if (nb) { nb.classList.add('hidden'); nb.classList.remove('show'); }
   echo = { x: vw * 0.32, y: vh * 0.45, vy: 0, rot: 0, r: 20, bob: Math.random() * 6.28 };
   gates = [];
   bubbles = [];
@@ -197,6 +208,7 @@ function step(dt){
       if (audio) { try { audio.playSuccess(); } catch(e){} }
       sparkle(echo.x, echo.y);
       if (passed % 5 === 0) announce('Score ' + score + '. ' + passed + ' gates.');
+      checkNewBest();
     }
   }
   for (const b of bubbles){
@@ -206,6 +218,7 @@ function step(dt){
       pops.push({ x: b.x, y: b.y, text: '+5', life: .9 });
       if (audio) { try { audio.playPop(); } catch(e){} }
       for (let i = 0; i < 6; i++) sparkle(b.x, b.y);
+      checkNewBest();
     }
   }
 

@@ -173,6 +173,7 @@ let driftFloatTimer = 0;     // periodic drift score float
 let driftWindowEarned = 0;   // coins earned in current drift window
 let crashCamTimer = 0;       // crash slow-mo duration
 let crashCamEarned = 0;      // earned coins deferred until crash cam ends
+let coinFlyers = [];
 let boostSmokeTimer = 0;     // nitro exhaust particle timer
 let driftSmokeTimer = 0;     // drift tire-smoke particle timer
 let lightningTimer = 0;      // seconds until next lightning strike
@@ -1433,6 +1434,8 @@ function update(dt) {
   floats.forEach(f => { f.y += f.vy * dt; f.life -= dt * 1.5; });
   floats = floats.filter(f => f.life > 0);
   if (floats.length > 14) floats.splice(0, floats.length - 14);
+  coinFlyers.forEach(cf => { cf.t += dt * 2.5; });
+  coinFlyers = coinFlyers.filter(cf => cf.t < 1);
 
   updateGuide(dt);
 
@@ -1749,6 +1752,7 @@ function update(dt) {
         refreshCoins();
         toast('+' + p.value + ' 🪙');
         spawnFloat(p.x, p.y, '+' + p.value + ' 🪙', '#fbbf24');
+        if (!reduceMotion) coinFlyers.push({ x: p.x, y: p.y, t: 0 });
         score += 20;
       } else if (p.type === 'boost') {
         boostTimer = BOOST_TIME;
@@ -2442,6 +2446,15 @@ function draw() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(f.text, f.x, f.y);
+  });
+  coinFlyers.forEach(cf => {
+    var t = cf.t, sx = cf.x, sy = cf.y, ex = 60 * U, ey = 10 * U;
+    var mx = (sx + ex) / 2, my = sy - 100 * U;
+    var ix = (1-t)*(1-t)*sx + 2*(1-t)*t*mx + t*t*ex;
+    var iy = (1-t)*(1-t)*sy + 2*(1-t)*t*my + t*t*ey;
+    ctx.globalAlpha = 1 - t * t;
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(ix, iy, 4 * U, 0, Math.PI * 2); ctx.fill();
   });
   ctx.globalAlpha = 1;
 

@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-GV+JQwDhN/ukzU5VelwIFrUroSQ6cjTWEsCJsFwJiS8=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-NAPTl0RiW61ktTMx3FoLauJJCd3PNlHFGxOfl85NfZA=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -101,6 +101,11 @@
 .art-clear-row .type-btn{width:100%;padding:5px 4px;font-size:.58rem;}
 .art-edit-row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px;}
 .art-edit-row .type-btn{flex:1 1 30%;padding:5px 3px;font-size:.56rem;}
+.art-pack-title{font-family:Fredoka,cursive;font-size:.68rem;color:var(--muted);margin:0 0 6px;font-weight:700;}
+.art-pack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;}
+.art-pack-btn{aspect-ratio:1;border-radius:8px;border:1.5px solid var(--border2);background:rgba(0,0,0,.25) center/cover no-repeat;cursor:pointer;position:relative;overflow:hidden;padding:0;font-family:inherit;color:var(--text);transition:border-color .15s,transform .15s;}
+.art-pack-btn:hover{border-color:var(--accent);transform:translateY(-1px);}
+.art-pack-btn span{position:absolute;left:0;right:0;bottom:0;font-size:.5rem;font-weight:700;background:rgba(0,0,0,.62);padding:2px 0;text-align:center;}
 .lib-search{margin-bottom:8px;}
 .lib-row-actions{display:flex;gap:3px;align-items:center;flex-shrink:0;}
 .lib-act{width:20px;height:20px;border-radius:50%;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:.62rem;line-height:1;padding:0;}
@@ -248,6 +253,8 @@
    <button type="button" class="type-btn" data-on="useCharacterArt" data-on-plain>My character</button>
   </div>
   <div class="art-clear-row"><button type="button" class="type-btn" data-on="removeArt" data-on-plain>Remove art</button></div>
+  <div class="art-pack-title">Crew art pack</div>
+  <div class="art-pack-grid" id="artPackGrid"></div>
   <div class="art-edit-row">
    <button type="button" class="type-btn" data-on="rotateArt" data-on-plain>Rotate 90°</button>
    <button type="button" class="type-btn" data-on="flipArtH" data-on-plain>Flip H</button>
@@ -279,6 +286,11 @@
  <div class="field"><label for="cardName">Name</label><input type="text" id="cardName" value="Shadow Knight" data-on="render" data-on-event="input" data-on-args="" maxlength="24"></div>
  <div class="field"><label for="cardSub">Subtitle / Class</label><input type="text" id="cardSub" value="Legendary Warrior" data-on="render" data-on-event="input" data-on-args="" maxlength="28"></div>
  <div class="field"><label for="cardHP">HP</label><input type="number" id="cardHP" value="120" min="0" max="9999" data-on="render" data-on-event="input" data-on-args=""></div>
+ <div style="display:flex;gap:6px;">
+  <div class="field" style="flex:1;min-width:0;"><label for="cardCost">Cost</label><input type="number" id="cardCost" value="3" min="0" max="99" aria-label="Energy cost" data-on="render" data-on-event="input" data-on-args=""></div>
+  <div class="field" style="flex:1;min-width:0;"><label for="cardPow">Power</label><input type="number" id="cardPow" value="30" min="0" max="999" aria-label="Power" data-on="render" data-on-event="input" data-on-args=""></div>
+  <div class="field" style="flex:1;min-width:0;"><label for="cardTou">Toughness</label><input type="number" id="cardTou" value="40" min="0" max="999" aria-label="Toughness" data-on="render" data-on-event="input" data-on-args=""></div>
+ </div>
  <div class="field"><label for="cardFlavour">Flavour Text</label><textarea id="cardFlavour" data-on="render" data-on-event="input" data-on-args="" maxlength="120">Born from shadow, destined for glory.</textarea></div>
  <div class="field-warn" id="flavourWarn" hidden>Flavour text is long. It might not fit the card.</div>
  </div>
@@ -324,6 +336,8 @@
  </select></div>
  <div class="show-toggles">
   <label><input type="checkbox" id="showHP" checked data-on="toggleShow" data-on-event="change" data-on-arg="showHP" data-on-plain> HP badge</label>
+  <label><input type="checkbox" id="showCost" checked data-on="toggleShow" data-on-event="change" data-on-arg="showCost" data-on-plain> Cost gem</label>
+  <label><input type="checkbox" id="showPT" checked data-on="toggleShow" data-on-event="change" data-on-arg="showPT" data-on-plain> Power / toughness</label>
   <label><input type="checkbox" id="showType" checked data-on="toggleShow" data-on-event="change" data-on-arg="showType" data-on-plain> Type label</label>
   <label><input type="checkbox" id="showInfo" checked data-on="toggleShow" data-on-event="change" data-on-arg="showInfo" data-on-plain> Stats / moves</label>
   <label><input type="checkbox" id="showFlavour" checked data-on="toggleShow" data-on-event="change" data-on-arg="showFlavour" data-on-plain> Flavour text</label>
@@ -531,6 +545,7 @@ let cardRarity='rare';
 let customType={label:'Custom',symbol:'🎴',color:'#60a5fa'};
 let customRarity={label:'Custom',color:'#f472b6',stars:3};
 let showHP=true,showType=true,showInfo=true,showFlavour=true,showFooter=true;
+let showCost=true,showPT=true;
 let cardFrame='none',foilStyle='rainbow',cardBackText='',backPattern='dots';
 let artFit='fill';
 let cardLayout='classic';
@@ -569,6 +584,20 @@ const FRAMES=[
  {id:'echo',label:'Echo',icon:'🌊',grad:['#38bdf8','#0c4a6e','#38bdf8'],back:'#04121d'}
 ];
 function frameInfo(){return FRAMES.find(f=>f.id===cardFrame)||FRAMES[0];}
+function frameFor(fid){return FRAMES.find(f=>f.id===fid)||FRAMES[0];}
+
+// Built-in art pack: four crew cut-outs plus a keyed Stardust hero shot.
+// `fit:'fit'` keeps the whole character visible; `key` flood-removes the flat background.
+const ART_PACK=[
+ {id:'stardust',label:'Stardust',src:'../assets/mascots/stardust-hero.webp',frame:'stardust',fit:'fit',key:true,crop:{x:64,y:0,w:272,h:400}},
+ {id:'lumo',label:'Lumo',src:'../games/chars/lumo.png',frame:'lumo',fit:'fit'},
+ {id:'ember',label:'Ember',src:'../games/chars/ember.png',frame:'ember',fit:'fit'},
+ {id:'pip',label:'Pip',src:'../games/chars/pip.png',frame:'pip',fit:'fit'},
+ {id:'echo',label:'Echo',src:'../games/chars/echo.png',frame:'echo',fit:'fit'},
+ {id:'stars',label:'Stars',tex:'stars',fit:'fill'},
+ {id:'hexes',label:'Hexes',tex:'hexes',fit:'fill'},
+ {id:'rays',label:'Rays',tex:'rays',fit:'fill'}
+];
 
 const TYPES=[  {id:'warrior',label:'⚔️ Fighter'},{id:'mage',label:'🔮 Mage'},
   {id:'archer',label:'🏹 Archer'},{id:'healer',label:'💚 Healer'},
@@ -637,6 +666,8 @@ function toggleShow(name){
   else if(name==='showInfo')showInfo=el.checked;
   else if(name==='showFlavour')showFlavour=el.checked;
   else if(name==='showFooter')showFooter=el.checked;
+  else if(name==='showCost')showCost=el.checked;
+  else if(name==='showPT')showPT=el.checked;
   render();
 }
 const STARS={common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6};
@@ -661,7 +692,10 @@ function surpriseMe(){
   id('artEmoji').value=pick(emojis);
   id('cardName').value=(pick(first)+' '+pick(tail)).slice(0,24);
   id('cardSub').value=(pick(kinds)+' '+pick(roles)).slice(0,28);
+  if(id('cardCost'))id('cardCost').value=String(1+Math.floor(Math.random()*6));
   const r=()=>30+Math.floor(Math.random()*66);
+  if(id('cardPow'))id('cardPow').value=String(r());
+  if(id('cardTou'))id('cardTou').value=String(r());
   stats=[{name:'Attack',val:r()},{name:'Defense',val:r()},{name:'Speed',val:r()}];
   const moves=[
     {icon:'⚔️',name:'Quick Strike',dmg:20+Math.floor(Math.random()*30),desc:'A fast hit that catches foes off guard.'},
@@ -1028,6 +1062,76 @@ function useCharacterArt(){
   im.onerror=()=>toast('Could not load the character art');
   im.src=url;
 }
+function textureDataUrl(kind){
+  const cv=document.createElement('canvas');cv.width=420;cv.height=280;const x=cv.getContext('2d');
+  if(kind==='stars'){
+    const g=x.createLinearGradient(0,0,0,280);g.addColorStop(0,'#0b1230');g.addColorStop(1,'#241a3d');
+    x.fillStyle=g;x.fillRect(0,0,420,280);
+    for(let i=0;i<90;i++){const r=Math.random()*1.6+.3;x.globalAlpha=.35+Math.random()*.65;x.fillStyle='#fff';x.beginPath();x.arc(Math.random()*420,Math.random()*280,r,0,Math.PI*2);x.fill();}
+    x.globalAlpha=1;
+  } else if(kind==='hexes'){
+    x.fillStyle='#07231f';x.fillRect(0,0,420,280);
+    x.strokeStyle='rgba(74,222,128,.35)';x.lineWidth=1.5;const R=22;
+    for(let row=-1;row<10;row++)for(let col=-1;col<12;col++){
+      const cx=col*R*1.5,cy=row*R*Math.sqrt(3)+(col%2?R*Math.sqrt(3)/2:0);
+      x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);const px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);k?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.stroke();
+    }
+    const glow=x.createRadialGradient(210,140,10,210,140,190);glow.addColorStop(0,'rgba(74,222,128,.25)');glow.addColorStop(1,'rgba(74,222,128,0)');x.fillStyle=glow;x.fillRect(0,0,420,280);
+  } else {
+    const g=x.createLinearGradient(0,0,420,280);g.addColorStop(0,'#2a0d05');g.addColorStop(1,'#7c2d12');
+    x.fillStyle=g;x.fillRect(0,0,420,280);x.save();x.translate(210,150);
+    for(let i=0;i<18;i++){x.rotate(Math.PI/9);x.fillStyle=i%2?'rgba(251,146,60,.16)':'rgba(249,217,118,.13)';x.beginPath();x.moveTo(0,0);x.lineTo(320,-26);x.lineTo(320,26);x.closePath();x.fill();}
+    x.restore();
+  }
+  return canvasDataUrl(cv);
+}
+function buildArtPack(){
+  const g=id('artPackGrid');if(!g)return;g.innerHTML='';
+  ART_PACK.forEach(item=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='art-pack-btn';b.title='Use '+item.label+' art';
+    b.style.backgroundImage='url("'+(item.tex?textureDataUrl(item.tex):item.src)+'")';
+    const s=document.createElement('span');s.textContent=item.label;
+    b.appendChild(s);
+    b.addEventListener('click',()=>useArtPack(item));
+    g.appendChild(b);
+  });
+}
+function keyWhitePixels(cv,tol){
+  const x=cv.getContext('2d');
+  const im=x.getImageData(0,0,cv.width,cv.height);
+  const d=im.data,cut=tol||214;
+  for(let i=0;i<d.length;i+=4){
+    if(d[i]>=cut&&d[i+1]>=cut&&d[i+2]>=cut)d[i+3]=0;
+  }
+  x.putImageData(im,0,0);
+  return cv;
+}
+function useArtPack(item){
+  if(!item)return;
+  cardPushUndo();
+  const src=item.tex?textureDataUrl(item.tex):item.src;
+  const im=new Image();
+  im.onload=()=>{
+    const max=600;
+    const cr=item.crop||{x:0,y:0,w:im.width,h:im.height};
+    const sc=Math.min(1,max/Math.max(cr.w,cr.h));
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(cr.w*sc));cv.height=Math.max(1,Math.round(cr.h*sc));
+    cv.getContext('2d').drawImage(im,cr.x,cr.y,cr.w,cr.h,0,0,cv.width,cv.height);
+    const finish=finalCv=>{
+      artFit=item.fit||'fill';
+      if(id('artFitBtn'))id('artFitBtn').textContent='Fit: '+(artFit==='fill'?'Fill':'Fit');
+      if(item.frame){cardFrame=item.frame;buildFrameGrid();}
+      setArtFromCanvas(finalCv);
+      toast(item.frame?('Added '+item.label+' art and frame'):('Added '+item.label+' art'));
+    };
+    if(item.key){finish(keyWhitePixels(cv));}
+    else finish(cv);
+  };
+  im.onerror=()=>toast('Could not load '+item.label+' art');
+  im.src=src;
+}
 
 const artZone=id('artUploadZone');artZone.addEventListener('dragover',e=>{e.preventDefault();artZone.style.borderColor='var(--accent)';});
 artZone.addEventListener('dragleave',()=>{artZone.style.borderColor='';});
@@ -1234,6 +1338,7 @@ function render(targetCtx){
   const style=TEMPLATE_STYLES[cardTemplate];
   const rarity=rarityInfo();
   const frame=frameInfo();
+  const frameOn=!!(frame&&frame.id!=='none');
   const borderColors=(frame&&frame.grad)?frame.grad:style.borderGrad;
   const corner=+id('cornerR').value;
   const glowI=+id('glowI').value;
@@ -1274,11 +1379,32 @@ function render(targetCtx){
     c.restore();
   }
 
+  // Crew frame inner rail
+  if(frameOn){
+    c.save();
+    const railG=c.createLinearGradient(6,6,CW-6,CH-6);
+    railG.addColorStop(0,borderColors[0]);
+    railG.addColorStop(.5,borderColors[1]||borderColors[0]);
+    railG.addColorStop(1,borderColors[2]||borderColors[0]);
+    c.strokeStyle=railG;c.lineWidth=1.5;
+    roundRectStroke(c,9,9,CW-18,CH-18,Math.max(6,corner-6));
+    c.restore();
+  }
+
   // -- TOP BAR (name + HP) --
   const topBarH=56;
   const topGrad=c.createLinearGradient(0,0,0,topBarH);
   topGrad.addColorStop(0,'rgba(0,0,0,.7)');topGrad.addColorStop(1,'rgba(0,0,0,.3)');
   c.save();roundRect(c,6,6,CW-12,topBarH,corner-4,topGrad);c.restore();
+
+  // Crew name banner (tinted plate + crest gem)
+  if(frameOn){
+    const bannerG=c.createLinearGradient(6,6,CW-6,62);
+    bannerG.addColorStop(0,hexToRgba(borderColors[0],.55));
+    bannerG.addColorStop(.55,hexToRgba(borderColors[1]||borderColors[0],.32));
+    bannerG.addColorStop(1,'rgba(0,0,0,.22)');
+    c.save();roundRect(c,6,6,CW-12,topBarH,corner-4,bannerG);c.restore();
+  }
 
   // HP badge (measured first so the name can auto-fit beside it)
   const hp=id('cardHP').value||'0';
@@ -1297,17 +1423,30 @@ function render(targetCtx){
     c.restore();
   }
 
+  // Crest gem
+  if(frameOn){
+    c.save();
+    const gemG=c.createLinearGradient(12,18,40,44);
+    gemG.addColorStop(0,borderColors[0]);gemG.addColorStop(1,borderColors[1]||borderColors[0]);
+    c.beginPath();c.arc(26,30,13,0,Math.PI*2);c.fillStyle=gemG;c.fill();
+    c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.6)';c.stroke();
+    c.font='14px serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';
+    c.fillText(frame.icon||'★',26,31);
+    c.textAlign='left';c.textBaseline='alphabetic';c.restore();
+  }
+
   // Name (auto-shrinks so long names never run under the HP badge)
   const nameFont=id('nameFont')&&id('nameFont').value!=='auto'?id('nameFont').value:style.nameFont;
   const nameText=id('cardName').value||'Card Name';
+  const nameX=frameOn?44:18;
   let nameSize=style.nameFontSize;
-  const maxNameW=Math.max(60,(showHP?hpBadgeX-hpW-12:CW-18)-18);
+  const maxNameW=Math.max(60,(showHP?hpBadgeX-hpW-12:CW-18)-nameX);
   c.save();
   c.font=`bold ${nameSize}px ${nameFont}`;
   while(nameSize>12&&c.measureText(nameText).width>maxNameW){nameSize-=1;c.font=`bold ${nameSize}px ${nameFont}`;}
   c.fillStyle='#fff';
   c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=6;
-  c.fillText(nameText,18,38);
+  c.fillText(nameText,nameX,38);
   c.restore();
 
   // Type badge
@@ -1316,7 +1455,7 @@ function render(targetCtx){
     c.save();
     c.font='11px Fredoka,cursive';
     c.fillStyle=(cardType==='custom'&&customType.color)?customType.color:'rgba(255,255,255,.55)';
-    c.fillText(typeObj?.label||'',18,52);
+    c.fillText(typeObj?.label||'',nameX,52);
     c.restore();
   }
 
@@ -1383,15 +1522,37 @@ function render(targetCtx){
     c.globalAlpha=.8;c.fillText(tIcon,artX+artW-6,artY+6);
     c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';c.restore();
   }
-  if(frame&&frame.id!=='none'){
-    c.save();c.font='18px serif';c.textAlign='left';c.textBaseline='bottom';
-    c.globalAlpha=.9;c.fillText(frame.icon,artX+8,artY+artH-8);
-    c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';c.restore();
-  }
-
   // Art border
   c.save();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.15)';
   roundRectStroke(c,artX,artY,artW,artH,10);c.restore();
+
+  // Energy / cost gem
+  const costVal=id('cardCost')?id('cardCost').value:'';
+  if(showCost&&costVal!==''){
+    const ccx=artX+21,ccy=artY+21;
+    c.save();
+    const cg=c.createLinearGradient(ccx-14,ccy-14,ccx+14,ccy+14);
+    cg.addColorStop(0,lighten(rarity.color,20));cg.addColorStop(1,darken(rarity.color,25));
+    c.beginPath();c.arc(ccx,ccy,15,0,Math.PI*2);c.fillStyle=cg;c.fill();
+    c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.45)';c.stroke();
+    c.fillStyle='#111';c.font='bold 15px Fredoka,cursive';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(String(costVal),ccx,ccy+1);
+    c.textAlign='left';c.textBaseline='alphabetic';c.restore();
+  }
+
+  // Power / toughness corner
+  if(showPT&&id('cardPow')&&id('cardTou')){
+    const pt=`${id('cardPow').value||0} / ${id('cardTou').value||0}`;
+    const ptX=artX+artW-10,ptY=artY+artH-12;
+    c.save();c.font='bold 13px Fredoka,cursive';
+    const ptW=c.measureText(pt).width+18;
+    const pg=c.createLinearGradient(ptX-ptW,ptY-22,ptX,ptY);
+    pg.addColorStop(0,'rgba(0,0,0,.74)');pg.addColorStop(1,'rgba(0,0,0,.5)');
+    roundRect(c,ptX-ptW,ptY-22,ptW,22,8,pg);
+    c.strokeStyle=rarity.color;c.lineWidth=1.5;roundRectStroke(c,ptX-ptW,ptY-22,ptW,22,8);
+    c.fillStyle='#fff';c.textAlign='right';c.textBaseline='middle';c.fillText(pt,ptX-9,ptY-11);
+    c.textAlign='left';c.textBaseline='alphabetic';c.restore();
+  }
 
   // -- SUBTITLE --
   const subY=cardLayout==='full'?artY+artH-18:artY+artH+14;
@@ -1597,6 +1758,9 @@ function collectCardData(){
     cardTemplate,cardType,cardColor,cardRarity,
     cardName:id('cardName').value,cardSub:id('cardSub').value,
     cardHP:id('cardHP').value,cardFlavour:id('cardFlavour').value,
+    cardCost:id('cardCost')?id('cardCost').value:'',
+    cardPow:id('cardPow')?id('cardPow').value:'',
+    cardTou:id('cardTou')?id('cardTou').value:'',
     artEmoji:id('artEmoji').value,artScale:id('artScale').value,artY:id('artY').value,
     artFit,
     cardLayout,
@@ -1623,7 +1787,7 @@ function collectCardData(){
     customRarity:Object.assign({},customRarity),
     typeLabel:typeInfo().label,
     rarityColor:rarityInfo().color,rarityLabel:rarityInfo().label,rarityStars:rarityInfo().stars,
-    showHP,showType,showInfo,showFlavour,showFooter,
+    showHP,showType,showInfo,showFlavour,showFooter,showCost,showPT,
     art:artDataUrl||null,
     frameArt:frameDataUrl||null,
   };
@@ -1646,6 +1810,7 @@ function applyCardData(d){
   if(id('backPattern'))id('backPattern').value=d.backPattern||'dots';
   if(id('foilStyle'))id('foilStyle').value=d.foilStyle||'rainbow';
   showHP=d.showHP!==false;showType=d.showType!==false;showInfo=d.showInfo!==false;showFlavour=d.showFlavour!==false;showFooter=d.showFooter!==false;
+  showCost=d.showCost!==false;showPT=d.showPT!==false;
   if(id('typeLabel'))id('typeLabel').value=customType.label||'Custom';
   if(id('typeSymbol'))id('typeSymbol').value=customType.symbol||'🎴';
   if(id('typeColor'))id('typeColor').value=customType.color||'#60a5fa';
@@ -1657,9 +1822,14 @@ function applyCardData(d){
   if(id('showInfo'))id('showInfo').checked=showInfo;
   if(id('showFlavour'))id('showFlavour').checked=showFlavour;
   if(id('showFooter'))id('showFooter').checked=showFooter;
+  if(id('showCost'))id('showCost').checked=showCost;
+  if(id('showPT'))id('showPT').checked=showPT;
   id('cardName').value=d.cardName||'';
   id('cardSub').value=d.cardSub||'';
   id('cardHP').value=(d.cardHP!==undefined)?d.cardHP:'0';
+  if(id('cardCost'))id('cardCost').value=(d.cardCost!==undefined)?d.cardCost:'3';
+  if(id('cardPow'))id('cardPow').value=(d.cardPow!==undefined)?d.cardPow:'30';
+  if(id('cardTou'))id('cardTou').value=(d.cardTou!==undefined)?d.cardTou:'40';
   id('cardFlavour').value=d.cardFlavour||'';
   id('artEmoji').value=d.artEmoji||'🎮';
   id('artScale').value=(d.artScale!==undefined)?d.artScale:1;
@@ -1762,11 +1932,13 @@ function miniThumbFromData(d){
   const g=x.createLinearGradient(0,0,80,112);
   g.addColorStop(0,lighten(col,20));g.addColorStop(.5,col);g.addColorStop(1,darken(col,20));
   x.fillStyle=g;x.fillRect(0,0,80,112);
-  x.strokeStyle=(d.rarityColor||'#60a5fa');x.lineWidth=3;x.strokeRect(2,2,76,108);
+  const fg=(d.cardFrame&&d.cardFrame!=='none')?(frameFor(d.cardFrame).grad||[])[0]:null;
+  x.strokeStyle=(fg||d.rarityColor||'#60a5fa');x.lineWidth=3;x.strokeRect(2,2,76,108);
+  if(d.cardFrame&&d.cardFrame!=='none'){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.strokeRect(5,5,70,102);}
   x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
   x.font='30px serif';x.fillText(String(d.artEmoji||'🎴').slice(0,4),40,50);
-  x.font='bold 9px Fredoka,cursive';x.fillStyle='rgba(255,255,255,.9)';
-  x.fillText(String(d.cardName||'Card').slice(0,16),40,95);
+  x.font='bold 9px Fredoka,cursive';x.fillStyle=(d.rarityColor||'rgba(255,255,255,.9)');
+  x.fillText(String(d.cardName||'Card').slice(0,18),40,95);
   return t.toDataURL('image/jpeg',.72);
 }
 function saveToLibrary(){
@@ -1811,13 +1983,24 @@ function makeSet(){
   const ladder=['common','uncommon','rare','epic','legendary','mythic','rare','epic','legendary'];
   const additions=[];
   const artJobs=[];
+  const setFrame=(base.cardFrame&&base.cardFrame!=='none')?base.cardFrame:'stardust';
+  const fr=frameFor(setFrame);
+  const setBorder=fr.grad||TEMPLATE_STYLES[base.cardTemplate||'classic'].borderGrad;
   for(let i=0;i<9;i++){
     const d=JSON.parse(JSON.stringify(base));
     d.cardName=(String(base.cardName||'Card').replace(/\s+[IVX]+$/,'')+' '+roman[i]).slice(0,24);
     d.cardRarity=ladder[i%ladder.length];
     const rinfo=RARITIES.find(r=>r.id===d.cardRarity);
     if(rinfo){d.rarityColor=rinfo.color;d.rarityLabel=rinfo.label;d.rarityStars=STARS[d.cardRarity]||3;}
+    d.cardFrame=setFrame;d.borderGrad=setBorder;d.frameIcon=fr.icon||'';
+    d.cardSeries=base.cardSeries||'New Set';
+    d.cardSetNum=String(i+1).padStart(2,'0')+'/09';
+    d.foilOn=['legendary','mythic'].includes(d.cardRarity);
     const mul=0.55+i*0.06;
+    const pow=Math.max(10,Math.min(99,Math.round((((base.cardPow!==undefined)?+base.cardPow:30))*mul+Math.random()*10)));
+    d.cardCost=String(1+Math.round(i*0.55));
+    d.cardPow=String(pow);
+    d.cardTou=String(Math.max(10,Math.min(99,pow+Math.round(Math.random()*20-10))));
     d.stats=(base.stats||[]).map(s=>({name:s.name,val:Math.max(10,Math.min(99,Math.round((+s.val||50)*mul+Math.random()*15)))}));
     if(base.abilities&&base.abilities.length)d.abilities=[base.abilities[i%base.abilities.length]];
     const art=d.art;d.art=null;
@@ -1829,38 +2012,41 @@ function makeSet(){
   Promise.all(artJobs).then(()=>{
     const lib=getLibrary();
     lib.unshift(...additions);
-    try{ setLibrary(lib); hideStorageWarn(); toast('Made a set of 9 cards'); }
+    try{ setLibrary(lib); hideStorageWarn(); toast('Made a set of 9 matching cards'); }
     catch(e){ showStorageWarn('Storage is full. Export your deck to keep your cards.'); }
   }).catch(()=>{ renderLibrary(); toast('Set made, but some cards could not be saved'); });
 }
 function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function buildStarterCards(){
   const spec=[
-    {name:'Ember the Brave',sub:'Create Guardian',emoji:'🔥',color:'#1a0a0a',rarity:'rare',type:'⚔️ Fighter',stats:[['Power',82],['Heart',76],['Speed',64]],flavour:'Every good idea starts with one small spark.'},
-    {name:'Lumo the Wise',sub:'Learn Guide',emoji:'🦊',color:'#150a2e',rarity:'epic',type:'🔮 Mage',stats:[['Mind',88],['Calm',81],['Speed',52]],flavour:'A clear question is the first step to a clever answer.'},
-    {name:'Pip the Curious',sub:'Play Scout',emoji:'🐸',color:'#08200f',rarity:'uncommon',type:'🐾 Beast',stats:[['Bounce',74],['Luck',86],['Speed',79]],flavour:'Try it once. Then try it sideways.'},
-    {name:'Echo the Calm',sub:'Improve Healer',emoji:'🌊',color:'#04121d',rarity:'rare',type:'💚 Healer',stats:[['Calm',84],['Care',90],['Speed',58]],flavour:'Look again. The next version is often the better one.'},
-    {name:'Stardust the Bright',sub:'Imagine Spark',emoji:'✨',color:'#1a180a',rarity:'legendary',type:'✨ Spell',stats:[['Spark',94],['Wonder',88],['Speed',70]],flavour:'One small idea can light up a whole world.'},
-    {name:'Bramble the Bold',sub:'Wild Guardian',emoji:'🌿',color:'#0a1a0a',rarity:'common',type:'🐾 Beast',stats:[['Root',78],['Grit',72],['Speed',44]],flavour:'Slow and steady still reaches the finish.'},
-    {name:'Nova the Swift',sub:'Star Archer',emoji:'🚀',color:'#0a1a2e',rarity:'epic',type:'🏹 Archer',stats:[['Aim',87],['Speed',92],['Grit',55]],flavour:'Aim once, then trust the arrow.'},
-    {name:'Onyx the Quiet',sub:'Shadow Trickster',emoji:'🌑',color:'#2a2a2a',rarity:'uncommon',type:'⚔️ Fighter',stats:[['Stealth',83],['Power',67],['Speed',77]],flavour:'The quietest card often has the loudest move.'},
-    {name:'Rune the Clever',sub:'Puzzle Keeper',emoji:'🔮',color:'#1a0a18',rarity:'mythic',type:'🎒 Item',stats:[['Mind',91],['Luck',73],['Speed',61]],flavour:'Every puzzle is a promise that there is a way through.'}
+    {name:'Ember the Brave',sub:'Create Guardian',emoji:'🔥',color:'#1a0a0a',rarity:'rare',type:'⚔️ Fighter',frame:'ember',cost:2,stats:[['Power',82],['Heart',76],['Speed',64]],flavour:'Every good idea starts with one small spark.'},
+    {name:'Lumo the Wise',sub:'Learn Guide',emoji:'🦊',color:'#150a2e',rarity:'epic',type:'🔮 Mage',frame:'lumo',cost:3,stats:[['Mind',88],['Calm',81],['Speed',52]],flavour:'A clear question is the first step to a clever answer.'},
+    {name:'Pip the Curious',sub:'Play Scout',emoji:'🐸',color:'#08200f',rarity:'uncommon',type:'🐾 Beast',frame:'pip',cost:1,stats:[['Bounce',74],['Luck',86],['Speed',79]],flavour:'Try it once. Then try it sideways.'},
+    {name:'Echo the Calm',sub:'Improve Healer',emoji:'🌊',color:'#04121d',rarity:'rare',type:'💚 Healer',frame:'echo',cost:2,stats:[['Calm',84],['Care',90],['Speed',58]],flavour:'Look again. The next version is often the better one.'},
+    {name:'Stardust the Bright',sub:'Imagine Spark',emoji:'✨',color:'#1a180a',rarity:'legendary',type:'✨ Spell',frame:'stardust',cost:4,stats:[['Spark',94],['Wonder',88],['Speed',70]],flavour:'One small idea can light up a whole world.'},
+    {name:'Bramble the Bold',sub:'Wild Guardian',emoji:'🌿',color:'#0a1a0a',rarity:'common',type:'🐾 Beast',frame:'pip',cost:1,stats:[['Root',78],['Grit',72],['Speed',44]],flavour:'Slow and steady still reaches the finish.'},
+    {name:'Nova the Swift',sub:'Star Archer',emoji:'🚀',color:'#0a1a2e',rarity:'epic',type:'🏹 Archer',frame:'stardust',cost:3,stats:[['Aim',87],['Speed',92],['Grit',55]],flavour:'Aim once, then trust the arrow.'},
+    {name:'Onyx the Quiet',sub:'Shadow Trickster',emoji:'🌑',color:'#2a2a2a',rarity:'uncommon',type:'⚔️ Fighter',frame:'echo',cost:2,stats:[['Stealth',83],['Power',67],['Speed',77]],flavour:'The quietest card often has the loudest move.'},
+    {name:'Rune the Clever',sub:'Puzzle Keeper',emoji:'🔮',color:'#1a0a18',rarity:'mythic',type:'🎒 Item',frame:'lumo',cost:4,stats:[['Mind',91],['Luck',73],['Speed',61]],flavour:'Every puzzle is a promise that there is a way through.'}
   ];
   return spec.map((c,i)=>{
     const cut=c.type.indexOf(' ');
     const symbol=c.type.slice(0,cut), label=c.type.slice(cut+1);
     const rinfo=RARITIES.find(r=>r.id===c.rarity);
+    const fr=frameFor(c.frame);
     const d={
       v:3,cardTemplate:'classic',cardType:'custom',cardColor:c.color,cardRarity:c.rarity,
       cardName:c.name,cardSub:c.sub,cardHP:70+i*7,cardFlavour:c.flavour,artEmoji:c.emoji,
+      cardCost:String(c.cost),cardPow:String(c.stats[0][1]),cardTou:String(c.stats[1][1]),
       artScale:'1',artY:'0',artXOff:'0',artBright:'100',artContrast:'100',artSat:'100',artFit:'fill',
       cardLayout:'classic',cornerR:'18',glowI:'0.6',nameFont:'auto',infoMode:'stats',
       stats:c.stats.map(([name,val])=>({name,val})),abilities:[],
       cardSeries:'Starter Deck',cardSetNum:String(i+1).padStart(2,'0')+'/09',cardIllust:'JVDS',
-      foilOn:false,cardFrame:'none',foilStyle:'rainbow',cardBackText:'Starter Deck',backPattern:'stars',
+      foilOn:['legendary','mythic'].includes(c.rarity),cardFrame:c.frame,foilStyle:'rainbow',cardBackText:'Starter Deck',backPattern:'stars',
+      borderGrad:fr.grad||TEMPLATE_STYLES.classic.borderGrad,frameIcon:fr.icon||'',
       customType:{label,symbol,color:'#60a5fa'},customRarity:{label:'Custom',color:'#f472b6',stars:3},
       typeLabel:c.type,
-      showHP:true,showType:true,showInfo:true,showFlavour:true,showFooter:true,art:null
+      showHP:true,showType:true,showInfo:true,showFlavour:true,showFooter:true,showCost:true,showPT:true,art:null
     };
     if(rinfo){d.rarityColor=rinfo.color;d.rarityLabel=rinfo.label;d.rarityStars=STARS[c.rarity]||3;}
     return {name:c.name,ts:Date.now()+i,thumb:miniThumbFromData(d),data:d,artKey:null};
@@ -1941,6 +2127,7 @@ function newCard(){
   customType={label:'Custom',symbol:'🎴',color:'#60a5fa'};
   customRarity={label:'Custom',color:'#f472b6',stars:3};
   showHP=true;showType=true;showInfo=true;showFlavour=true;showFooter=true;
+  showCost=true;showPT=true;
   cardFrame='none';foilStyle='rainbow';
   artFit='fill';
   if(id('artFitBtn'))id('artFitBtn').textContent='Fit: Fill';
@@ -1953,7 +2140,7 @@ function newCard(){
   if(id('rarityName'))id('rarityName').value='Custom';
   if(id('rarityColor'))id('rarityColor').value='#f472b6';
   if(id('rarityStars'))id('rarityStars').value='3';
-  ['showHP','showType','showInfo','showFlavour','showFooter'].forEach(k=>{if(id(k))id(k).checked=true;});
+  ['showHP','showType','showInfo','showFlavour','showFooter','showCost','showPT'].forEach(k=>{if(id(k))id(k).checked=true;});
   stats=[{name:'Attack',val:85},{name:'Defense',val:60},{name:'Speed',val:70}];
   abilities=[{icon:'⚔️',name:'Quick Strike',dmg:30,desc:'A fast attack that hits twice.'}];
   infoMode='stats';cardView='front';
@@ -1964,6 +2151,9 @@ function newCard(){
   id('cardName').value='Shadow Knight';
   id('cardSub').value='Legendary Warrior';
   id('cardHP').value='120';
+  if(id('cardCost'))id('cardCost').value='3';
+  if(id('cardPow'))id('cardPow').value='30';
+  if(id('cardTou'))id('cardTou').value='40';
   id('cardFlavour').value='Born from shadow, destined for glory.';
   id('artEmoji').value='🎮';
   id('artScale').value='1';id('vArtScale').textContent='1.00';
@@ -2008,6 +2198,7 @@ function shareFrameData(){
 function packShare(d){
   return {v:2,t:d.cardTemplate,y:d.cardType,c:(d.cardColor||'#1a0a2e').replace('#',''),r:d.cardRarity,
     n:d.cardName,s:d.cardSub,hp:d.cardHP,f:d.cardFlavour,e:d.artEmoji,
+    co:d.cardCost,pw:d.cardPow,tu:d.cardTou,
     as:+d.artScale,ay:+d.artY,ax:+(d.artXOff||0),ab:+(d.artBright||100),ac:+(d.artContrast||100),at:+(d.artSat||100),af:d.artFit||'fill',
     cl:d.cardLayout||'classic',a:shareArtData(),fa:shareFrameData(),
     cr:+d.cornerR,gi:+d.glowI,nf:d.nameFont||'auto',im:d.infoMode||'stats',
@@ -2015,6 +2206,7 @@ function packShare(d){
     fr:d.cardFrame,fs:d.foilStyle,bt:d.cardBackText||'',bp:d.backPattern||'dots',
     ct:d.customType,crt:d.customRarity,
     shp:d.showHP?1:0,sht:d.showType?1:0,shi:d.showInfo?1:0,shf:d.showFlavour?1:0,sfo:d.showFooter?1:0,
+    shc:d.showCost?1:0,shpt:d.showPT?1:0,
     st:(d.stats||[]).map(x=>({n:x.name,v:x.v!==undefined?x.v:x.val})),
     mv:(d.abilities||[]).map(a=>({i:a.icon,n:a.name,d:+a.dmg||0,x:a.desc||''})),
     sk:(d.stickers||[]).map(s=>({e:s.emoji,x:+s.x||0,y:+s.y||0,s:+s.scale||1}))};
@@ -2023,6 +2215,7 @@ function expandShare(p){
   return {v:3,
     cardTemplate:p.t,cardType:p.y,cardColor:p.c?'#'+p.c:'#1a0a2e',cardRarity:p.r||'rare',
     cardName:p.n,cardSub:p.s,cardHP:p.hp,cardFlavour:p.f,artEmoji:p.e,
+    cardCost:(p.co!==undefined)?p.co:'',cardPow:(p.pw!==undefined)?p.pw:'',cardTou:(p.tu!==undefined)?p.tu:'',
     artScale:p.as,artY:p.ay,artXOff:p.ax,artBright:p.ab,artContrast:p.ac,artSat:p.at,artFit:p.af||'fill',
     cardLayout:p.cl||'classic',
     cornerR:p.cr,glowI:p.gi,nameFont:p.nf||'auto',infoMode:p.im||'stats',
@@ -2030,6 +2223,7 @@ function expandShare(p){
     cardFrame:p.fr||'none',foilStyle:p.fs||'rainbow',cardBackText:p.bt||'',backPattern:p.bp||'dots',
     customType:p.ct,customRarity:p.crt,
     showHP:p.shp!==0,showType:p.sht!==0,showInfo:p.shi!==0,showFlavour:p.shf!==0,showFooter:p.sfo!==0,
+    showCost:p.shc!==0,showPT:p.shpt!==0,
     stats:Array.isArray(p.st)?p.st.map(x=>({name:x.n,val:x.v})):undefined,
     stickers:Array.isArray(p.sk)?p.sk.map(s=>({emoji:s.e||'⭐',x:+s.x||0,y:+s.y||0,scale:+s.s||1})):undefined,
     abilities:Array.isArray(p.mv)?p.mv.map(a=>({icon:a.i||'⚔️',name:a.n||'Move',dmg:+a.d||0,desc:a.x||''})):undefined,
@@ -2118,6 +2312,7 @@ var _hdWorkerSrc = [
 '  const ra0=RA.find(r=>r.id===d.cardRarity)||RA[2];const rarity={color:d.rarityColor||ra0.color,label:d.rarityLabel||ra0.label,stars:(d.rarityStars!=null?+d.rarityStars:(({common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6}[d.cardRarity])||3))};',
 '  const corner=+d.cornerR||18; const glowI=+d.glowI||0.6;',
 '  const artScale=+d.artScale||1; const artYOffset=+d.artY||0;',
+'  const frameOn=!!(d.cardFrame&&d.cardFrame!=="none");',
 '  const bg=c.createLinearGradient(0,0,CW,CH);',
 '  bg.addColorStop(0,lt(d.cardColor,20));bg.addColorStop(.5,d.cardColor);bg.addColorStop(1,dk(d.cardColor,20));',
 '  rf(c,4,4,CW-8,CH-8,corner-2,bg);',
@@ -2126,17 +2321,21 @@ var _hdWorkerSrc = [
 '  bgr.forEach((gc,i)=>bg2.addColorStop(i/2,gc));',
 '  c.save();c.lineWidth=5;c.strokeStyle=bg2;rs(c,2,2,CW-4,CH-4,corner);c.restore();',
 '  if(glowI>0){c.save();c.shadowColor=rarity.color;c.shadowBlur=30*glowI;c.lineWidth=2;c.strokeStyle=rarity.color;rs(c,3,3,CW-6,CH-6,corner-1);c.restore();}',
+'  if(frameOn){c.save();const rg=c.createLinearGradient(6,6,CW-6,CH-6);rg.addColorStop(0,bgr[0]);rg.addColorStop(.5,bgr[1]||bgr[0]);rg.addColorStop(1,bgr[2]||bgr[0]);c.strokeStyle=rg;c.lineWidth=1.5;rs(c,9,9,CW-18,CH-18,Math.max(6,corner-6));c.restore();}',
 '  const topBarH=56;',
 '  const tg=c.createLinearGradient(0,0,0,topBarH);tg.addColorStop(0,"rgba(0,0,0,.7)");tg.addColorStop(1,"rgba(0,0,0,.3)");',
 '  c.save();rp(c,6,6,CW-12,topBarH,corner-4);c.fillStyle=tg;c.fill();c.restore();',
+'  if(frameOn){c.save();c.globalAlpha=.5;const bn=c.createLinearGradient(6,6,CW-6,62);bn.addColorStop(0,bgr[0]);bn.addColorStop(.55,bgr[1]||bgr[0]);bn.addColorStop(1,"rgba(0,0,0,.2)");rf(c,6,6,CW-12,topBarH,corner-4,bn);c.restore();}',
 '  const hp=d.cardHP||"0";const hbx=CW-14;',
 '  c.save();c.font="bold 13px Fredoka,cursive";const hpW=c.measureText("HP "+hp).width+16;c.restore();',
 '  const nf=d.nameFont&&d.nameFont!=="auto"?d.nameFont:style.nameFont;',
-'  const nameText=d.cardName||"Card";let nameSize=style.nameFontSize;const maxNameW=Math.max(60,(d.showHP!==false?hbx-hpW-12:CW-18)-18);',
-'  c.save();c.font="bold "+nameSize+"px "+nf;while(nameSize>12&&c.measureText(nameText).width>maxNameW){nameSize-=1;c.font="bold "+nameSize+"px "+nf;}c.fillStyle="#fff";c.shadowColor="rgba(0,0,0,.8)";c.shadowBlur=6;c.fillText(nameText,18,38);c.restore();',
+'  const nameX=frameOn?44:18;',
+'  const nameText=d.cardName||"Card";let nameSize=style.nameFontSize;const maxNameW=Math.max(60,(d.showHP!==false?hbx-hpW-12:CW-18)-nameX);',
+'  c.save();c.font="bold "+nameSize+"px "+nf;while(nameSize>12&&c.measureText(nameText).width>maxNameW){nameSize-=1;c.font="bold "+nameSize+"px "+nf;}c.fillStyle="#fff";c.shadowColor="rgba(0,0,0,.8)";c.shadowBlur=6;c.fillText(nameText,nameX,38);c.restore();',
 '  if(d.showHP!==false){c.save();const hg=c.createLinearGradient(hbx-hpW,20,hbx,44);hg.addColorStop(0,rarity.color);hg.addColorStop(1,dk(rarity.color,30));rf(c,hbx-hpW,20,hpW,24,8,hg);c.fillStyle="#000";c.font="bold 13px Fredoka,cursive";c.fillText("HP "+hp,hbx-hpW+8,37);c.restore();}',
+'  if(frameOn){c.save();const gg=c.createLinearGradient(12,18,40,44);gg.addColorStop(0,bgr[0]);gg.addColorStop(1,bgr[1]||bgr[0]);c.beginPath();c.arc(26,30,13,0,Math.PI*2);c.fillStyle=gg;c.fill();c.lineWidth=1.5;c.strokeStyle="rgba(255,255,255,.6)";c.stroke();c.font="14px serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#fff";c.fillText(d.frameIcon||"★",26,31);c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
 '  const typeObj=d.typeLabel?{label:d.typeLabel}:(TY.find(t=>t.id===d.cardType)||TY[0]);',
-'  if(d.showType!==false){c.save();c.font="11px Fredoka,cursive";c.fillStyle=(d.customType&&d.customType.color)?d.customType.color:"rgba(255,255,255,.55)";c.fillText(typeObj.label,18,52);c.restore();}',
+'  if(d.showType!==false){c.save();c.font="11px Fredoka,cursive";c.fillStyle=(d.customType&&d.customType.color)?d.customType.color:"rgba(255,255,255,.55)";c.fillText(typeObj.label,nameX,52);c.restore();}',
 '  let artH=AH[d.cardLayout]||200;if(d.cardLayout==="full")artH=CH-topBarH-12-44;else{if(d.infoMode==="moves"&&(d.abilities||[]).length>2)artH=Math.min(artH,200);if(d.infoMode==="stats"&&(d.stats||[]).length>4)artH=Math.min(artH,200);}',
 '  const artX=14,artY=topBarH+12,artW=CW-28;',
 '  c.save();rp(c,artX,artY,artW,artH,10);c.clip();',
@@ -2153,9 +2352,12 @@ var _hdWorkerSrc = [
 '  (d.stickers||[]).forEach(s=>{const sz=Math.min(artW,artH)*.35*(+s.scale||1);c.font=sz+"px serif";c.textAlign="center";c.textBaseline="middle";c.globalAlpha=.95;c.fillText(s.emoji||"⭐",artX+artW/2+(+s.x||0)*artScale,artY+artH/2+(+s.y||0)*artScale);});c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";',
 '  c.restore();',
 '  c.save();c.lineWidth=2;c.strokeStyle="rgba(255,255,255,.15)";rs(c,artX,artY,artW,artH,10);c.restore();',
+'  const costVal=(d.cardCost!==undefined&&d.cardCost!=="")?String(d.cardCost):"";',
+'  if(d.showCost!==false&&costVal!==""){const ccx=artX+21,ccy=artY+21;c.save();const cg=c.createLinearGradient(ccx-14,ccy-14,ccx+14,ccy+14);cg.addColorStop(0,lt(rarity.color,20));cg.addColorStop(1,dk(rarity.color,25));c.beginPath();c.arc(ccx,ccy,15,0,Math.PI*2);c.fillStyle=cg;c.fill();c.lineWidth=2;c.strokeStyle="rgba(0,0,0,.45)";c.stroke();c.fillStyle="#111";c.font="bold 15px Fredoka,cursive";c.textAlign="center";c.textBaseline="middle";c.fillText(costVal,ccx,ccy+1);c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
+'  if(d.showPT!==false&&d.cardPow!==undefined&&d.cardTou!==undefined){const pt=(d.cardPow||0)+" / "+(d.cardTou||0);const ptX=artX+artW-10,ptY=artY+artH-12;c.save();c.font="bold 13px Fredoka,cursive";const ptW=c.measureText(pt).width+18;const pg=c.createLinearGradient(ptX-ptW,ptY-22,ptX,ptY);pg.addColorStop(0,"rgba(0,0,0,.74)");pg.addColorStop(1,"rgba(0,0,0,.5)");rf(c,ptX-ptW,ptY-22,ptW,22,8,pg);c.strokeStyle=rarity.color;c.lineWidth=1.5;rs(c,ptX-ptW,ptY-22,ptW,22,8);c.fillStyle="#fff";c.textAlign="right";c.textBaseline="middle";c.fillText(pt,ptX-9,ptY-11);c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
 '  const tIcon=TI[d.cardTemplate];',
 '  if(tIcon){c.save();c.font="18px serif";c.textAlign="right";c.textBaseline="top";c.globalAlpha=.8;c.fillText(tIcon,artX+artW-6,artY+6);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
-'  if(d.frameIcon){c.save();c.font="18px serif";c.textAlign="left";c.textBaseline="bottom";c.globalAlpha=.9;c.fillText(d.frameIcon,artX+8,artY+artH-8);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
+'  if(d.frameIcon&&!frameOn){c.save();c.font="18px serif";c.textAlign="left";c.textBaseline="bottom";c.globalAlpha=.9;c.fillText(d.frameIcon,artX+8,artY+artH-8);c.globalAlpha=1;c.textAlign="left";c.textBaseline="alphabetic";c.restore();}',
 '  const subY=d.cardLayout==="full"?artY+artH-18:artY+artH+14;',
 '  c.save();if(d.cardLayout==="full")rf(c,10,subY-16,CW-20,22,8,"rgba(0,0,0,.5)");c.font="italic 13px JetBrains Mono,monospace";c.fillStyle=rarity.color;c.textAlign="center";c.fillText(d.cardSub||"",CW/2,subY);c.restore();',
 '  const infoY=subY+16;let infoAreaH=0;',
@@ -2648,7 +2850,7 @@ function closeTradingWelcome(){ try{localStorage.setItem(TRADING_WELCOME_KEY,'1'
 function maybeShowTradingWelcome(){ try{if(localStorage.getItem(TRADING_WELCOME_KEY)==='1') return;}catch{} const m=id('tradingWelcomeModal'); if(m) m.classList.add('open'); }
 
 // -- INIT --
-buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();
+buildTemplateGrid();buildTypeGrid();buildColorRow();buildRarity();buildFrameGrid();buildStats();buildAbilities();buildStickerRow();buildArtPack();
 document.querySelectorAll('.ctrl-tab,.qs-step').forEach(b=>b.addEventListener('click',()=>setCtrlTab(b.dataset.tab)));
 setCtrlTab('design');
 migrateLegacy();

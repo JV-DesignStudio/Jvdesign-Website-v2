@@ -21,7 +21,8 @@
     "age": "Ages 10-15",
     "learning": "Risk and reward · Resource choices · Reflexes",
     "learnHref": "/tools/gdd-builder.html",
-    "learnLabel": "Plan your own survival game"},
+    "learnLabel": "Plan your own survival game",
+    "tip": "Spend mutagen early  -  the first biome is the cheapest place to power up."},
   {
     "id": "echo-flight",
     "thumb": "assets/game-thumbs/echo-flight.webp",
@@ -45,7 +46,8 @@
     "age": "Ages 8-14",
     "learning": "Timing · Rhythm · Focus",
     "learnHref": "/workshops/scratch-catch-workshop.html",
-    "learnLabel": "Build a timing game in Scratch"},
+    "learnLabel": "Build a timing game in Scratch",
+    "tip": "Tap in rhythm with the gaps  -  steady beats carry you further than frantic tapping."},
   {
     "id": "nova-siege",
     "thumb": "assets/game-thumbs/nova-siege.webp",
@@ -68,6 +70,7 @@
     "learning": "Reflexes · Resource planning · Upgrade strategy",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own space shooter",
+    "tip": "Save credits for the shield upgrade before buying a new hull.",
     "description": "A remastered top-down pixel space shooter in the classic Seek and Destroy arcade style: drag to fly, dodge the swarm, shoot the galactic army, beat stage bosses, and spend banked credits on permanent ship upgrades and unlockable hulls.",
     "playPromise": "Fly your pixel ship, clear the swarm, drop a stage boss, then spend your credits on a stronger ship and launch again.",
     "storyHook": "The Swarm is streaming out of the Nova gate and Pip needs a pilot: fly the defence ship and hold the line.",
@@ -100,7 +103,8 @@
     "learning": "Strategy · Positioning · Upgrade planning"
   ,
     "learnHref": "/tools/gdd-builder.html",
-    "learnLabel": "Plan a strategy game"},
+    "learnLabel": "Plan a strategy game",
+    "tip": "Upgrade one spell fully before spreading upgrades  -  a maxed fireball clears faster than three weak ones."},
   {
     "id": "tower-defence",
     "thumb": "assets/game-thumbs/tower-defence.webp",
@@ -123,7 +127,8 @@
     "age": "Ages 9-15",
     "learning": "Planning · Resource management · Strategy",
     "learnHref": "/tools/level-designer.html",
-    "learnLabel": "Design a tower defence level"},
+    "learnLabel": "Design a tower defence level",
+    "tip": "Place defenders where the path bends  -  they hit enemies twice as they turn the corner."},
   {
     "id": "ember-smash",
     "thumb": "assets/game-thumbs/ember-smash.webp",
@@ -153,7 +158,8 @@
     "learnHref": "/workshops/scratch-catch-workshop.html",
     "learnLabel": "Build a reflex game in Scratch",
     "playPromise": "Bounce the spark off Ember's paddle, smash every glowing brick and clear all six forges.",
-    "searchText": "Ember Smash: Brick Forge Reflex · Bounce Bounce the spark off Ember's paddle, smash every glowing brick and clear all six forges. Brick Forge Reflex · Bounce Ages 8-12 educational improved learning"
+    "searchText": "Ember Smash: Brick Forge Reflex · Bounce Bounce the spark off Ember's paddle, smash every glowing brick and clear all six forges. Brick Forge Reflex · Bounce Ages 8-12 educational improved learning",
+    "tip": "Aim for the corners first  -  clearing the edges opens up better bounce angles."
   },
   {
     "id": "gem-match",
@@ -179,7 +185,8 @@
     "age": "Ages 7-13",
     "learning": "Pattern matching · Combo planning · Fast decisions",
     "learnHref": "/workshops/pico8-match3-workshop.html",
-    "learnLabel": "Build a match-3 game in PICO-8"},
+    "learnLabel": "Build a match-3 game in PICO-8",
+    "tip": "Set up an L-shape swap before matching  -  it triggers a cascade that fills the fever meter fast."},
   {
     "id": "highway-dodge",
     "thumb": "assets/game-thumbs/highway-dodge.webp",
@@ -206,7 +213,8 @@
     "character": "Ember",
     "finishLine": "The traffic finally catches up, but your best score is saved and the highway is waiting.",
     "arcadeSession": "3-5 min",
-    "status": "improved"
+    "status": "improved",
+    "tip": "Stay in the middle lanes  -  you can dodge left or right, but the edges trap you."
   },
   {
     "id": "sky-high-friends",
@@ -231,7 +239,8 @@
     "age": "Ages 8-14",
     "learning": "Timing · Coordination",
     "learnHref": "/workshops/scratch-platformer-workshop.html",
-    "learnLabel": "Build a platformer in Scratch"},
+    "learnLabel": "Build a platformer in Scratch",
+    "tip": "Ride the wind gusts  -  they give free height without costing a bounce."},
   {
     "id": "critter-whack",
     "thumb": "assets/game-thumbs/critter-whack.webp",
@@ -257,7 +266,8 @@
     "learning": "Reaction · Sorting"
   ,
     "learnHref": "/workshops/scratch-clicker-workshop.html",
-    "learnLabel": "Build a fast-tap game"},
+    "learnLabel": "Build a fast-tap game",
+    "tip": "Read the whole clue before tapping  -  the second word often rules out look-alikes."},
   {
     "id": "crossy-crew",
     "thumb": "assets/game-thumbs/crossy-crew.webp",
@@ -282,7 +292,8 @@
     "learning": "Timing · Looking ahead · Quick decisions"
   ,
     "learnHref": "/workshops/scratch-maze-workshop.html",
-    "learnLabel": "Build a road-crossing game"},
+    "learnLabel": "Build a road-crossing game",
+    "tip": "Wait for two cars to pass together  -  the gap behind a pair is always wider."},
   {
     "id": "lumo-hive",
     "thumb": "assets/game-thumbs/lumo-hive.webp",
@@ -305,7 +316,8 @@
     "age": "Ages 7-14",
     "learning": "Target priority · Planning · Pattern reading",
     "learnHref": "/tools/arcade-game-maker.html",
-    "learnLabel": "Make your own shooter"},
+    "learnLabel": "Make your own shooter",
+    "tip": "Focus on the linked clusters first  -  breaking links stops reinforcements from spawning."},
   {
     "id": "lumo-firefly",
     "thumb": "assets/game-thumbs/lumo-firefly.webp",
@@ -328,7 +340,8 @@
     "age": "Ages 7-12",
     "learning": "Pattern spotting · Planning · Chain reactions",
     "learnHref": "/tools/arcade-game-maker.html",
-    "learnLabel": "Make your own match game"},
+    "learnLabel": "Make your own match game",
+    "tip": "Aim where two same-colour bubbles already touch  -  one more completes the match."},
   {
     "id": "stardust-snake",
     "thumb": "assets/game-thumbs/stardust-snake.webp",
@@ -352,7 +365,8 @@
     "learning": "Planning · Hand-eye coordination · Patience"
   ,
     "learnHref": "/workshops/scratch-maze-workshop.html",
-    "learnLabel": "Build a grid game in Scratch"},
+    "learnLabel": "Build a grid game in Scratch",
+    "tip": "Hug the edge early so you have more open space for later turns."},
   {
     "id": "pips-cozy-cove",
     "thumb": "assets/game-thumbs/pips-cozy-cove.webp",
@@ -375,7 +389,8 @@
     "age": "Ages 6-12",
     "learning": "Patience · Timing · Focus",
     "learnHref": "/workshops/scratch-catch-workshop.html",
-    "learnLabel": "Build a catch game in Scratch"
+    "learnLabel": "Build a catch game in Scratch",
+    "tip": "Cast near the ripples  -  they mark where the rare fish are hiding."
   },
   {
     "id": "call-of-cards",
@@ -399,7 +414,8 @@
     "age": "Ages 8-14",
     "learning": "Planning · Resource choices · Reading a board",
     "learnHref": "/workshops/my-first-browser-game.html",
-    "learnLabel": "Build a card game in the browser"
+    "learnLabel": "Build a card game in the browser",
+    "tip": "Save your removal cards for when the Rival plays a high-power companion."
   },
   {
     "id": "echo-casebook",
@@ -423,7 +439,8 @@
     "age": "Ages 8-14",
     "learning": "Deduction · Reading clues · Logic",
     "learnHref": "/workshops/my-first-browser-game.html",
-    "learnLabel": "Build a mystery game in the browser"
+    "learnLabel": "Build a mystery game in the browser",
+    "tip": "Clear suspects early  -  fewer names on the board means each new clue narrows it faster."
   },
   {
     "id": "pips-bakery-empire",
@@ -447,7 +464,8 @@
     "age": "Ages 8-14",
     "learning": "Planning · Timing · Resource choices",
     "learnHref": "/workshops/scratch-clicker-workshop.html",
-    "learnLabel": "Build a service game in Scratch"
+    "learnLabel": "Build a service game in Scratch",
+    "tip": "Start the oven before you take the next order  -  baking runs in the background."
   }
 ];
 

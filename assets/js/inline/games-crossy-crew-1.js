@@ -974,19 +974,20 @@ function gameOver(reason) {
   toast(reason);
   const newlyUnlocked = CREW.find(c => c.unlock && prevBest < c.unlock.n && best >= c.unlock.n);
   announce('Run over. ' + reason + ' Score ' + score + ', distance ' + furthest + ' rows.' + (newlyUnlocked ? ' Unlocked ' + newlyUnlocked.name + '.' : ''));
-  if (storyRun) {
-    const outcome = recordable && score > 200 ? 'success' : (score > 80 ? 'partial' : 'fail');
-    const timedOut = !!(modeCfg && modeCfg.time && timeLeft <= 0);
-    // Practice must not feed the shared high score or XP: only the story card
-    // is useful there.
-    const storySystem = storyRun.gameSystem;
-    if (!recordable) storyRun.gameSystem = null;
-    storyRun.finish(outcome, score, timedOut);
-    storyRun.gameSystem = storySystem;
-    enhanceEndModal(reason);
-  } else {
-    showEnd(reason);
-  }
+  var showFn = function(){
+    if (storyRun) {
+      const outcome = recordable && score > 200 ? 'success' : (score > 80 ? 'partial' : 'fail');
+      const timedOut = !!(modeCfg && modeCfg.time && timeLeft <= 0);
+      const storySystem = storyRun.gameSystem;
+      if (!recordable) storyRun.gameSystem = null;
+      storyRun.finish(outcome, score, timedOut);
+      storyRun.gameSystem = storySystem;
+      enhanceEndModal(reason);
+    } else {
+      showEnd(reason);
+    }
+  };
+  if (reduceMotion) showFn(); else setTimeout(showFn, 200);
 }
 
 // Find the closest solid row and column so a revive never drops the player back
@@ -2718,12 +2719,19 @@ function draw() {
   if (running) drawGhostDelta();
   if (player.alive) drawEcho();
   if (player.alive) {
+    if (!reduceMotion && hopAnim > 0) {
+      var ht = Math.sin(hopAnim / .15 * Math.PI);
+      var sx = 1 - ht * .12, sy = 1 + ht * .12;
+      var ppx = player.x || player.targetX, ppy = (player.y || player.targetY) + cellH;
+      ctx.save(); ctx.translate(ppx, ppy); ctx.scale(sx, sy); ctx.translate(-ppx, -ppy);
+    }
     if (pixelSkinOn && pixelSkin && pixelSkin.complete && pixelSkin.naturalWidth) drawPixelSkin();
     else if (selectedChar === 'pip') drawPlayer();
     else if (selectedChar === 'echo') drawPlayerEcho();
     else if (selectedChar === 'stardust') drawPlayerStardust();
     else if (selectedChar === 'lumo') drawPlayerLumo();
     else drawPlayer();
+    if (!reduceMotion && hopAnim > 0) ctx.restore();
   }
 
   if (shield && player.alive) {

@@ -571,6 +571,10 @@
     if (dropped.length) {
       sound('playSuccess');
       toast(dropped.length + ' bubbles dropped');
+      if (!reduceMotion) for (const b of dropped) {
+        const bx = b.x || W / 2, by = b.y || H / 2;
+        for (let i = 0; i < 5; i++) bits.push({ x: bx, y: by, vx: (Math.random() - 0.5) * 200, vy: -40 - Math.random() * 160, a: 1, c: b.color || '#fef08a' });
+      }
     }
   }
 
@@ -1569,7 +1573,7 @@
 
     // aim guide
     if (run && !finished && !paused) {
-      ctx.strokeStyle = 'rgba(253,224,71,.45)'; ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = 'rgba(253,224,71,.45)'; ctx.lineWidth = coarsePointer ? 4 : 2; ctx.setLineDash([5, 6]);
       const a = Math.atan2(aim.y - (LAUNCHER.y - 20), aim.x - LAUNCHER.x);
       ctx.beginPath(); ctx.moveTo(LAUNCHER.x, LAUNCHER.y - 24);
       ctx.lineTo(LAUNCHER.x + Math.cos(a) * 120, LAUNCHER.y - 24 + Math.sin(a) * 120); ctx.stroke(); ctx.setLineDash([]);

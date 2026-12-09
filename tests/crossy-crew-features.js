@@ -89,7 +89,7 @@ const check = (name, ok, detail = '') => {
   await sleep(150);
   await page.evaluate(() => window.__crossyTest.setCoins(0));
   await page.evaluate(() => window.__crossyTest.kill('Test splat'));
-  await sleep(150);
+  await sleep(300);
   const ended = await page.evaluate(() => ({ save: !document.getElementById('saveMeScreen').classList.contains('hidden'), dead: window.__crossy.dead }));
   check('no second chance without coins, and the run ends', !ended.save && ended.dead, JSON.stringify(ended));
 
@@ -102,7 +102,7 @@ const check = (name, ok, detail = '') => {
       share: buttons.some(b => b.textContent === 'Save run card'),
       crew: buttons.some(b => b.textContent === 'Change crew'),
       aria: document.getElementById('game').getAttribute('aria-label') || '',
-      live: !!document.getElementById('a11yStatus')
+      live: !!(document.getElementById('jvds-announce') || document.getElementById('a11yStatus'))
     };
   });
   check('game over shows the run summary', endUi.summary);

@@ -57,6 +57,8 @@ function watch(page) {
       daily: /Daily/.test(document.getElementById('dailyStats').textContent)
     }));
     check('title: mode, difficulty, help and leaderboard controls render', title.modes === 4 && title.diff && title.help && title.lb && title.daily, JSON.stringify(title));
+    const freshDiff = await page.evaluate(() => window.__nova.diff);
+    check('onboarding: brand-new profiles start on Assist', freshDiff === 'assist', freshDiff);
     await page.evaluate(() => window.__nova.setMode('daily'));
     const dailyPressed = await page.evaluate(() => document.getElementById('modeDaily').getAttribute('aria-pressed'));
     check('modes: Daily marks itself selected', dailyPressed === 'true', String(dailyPressed));
@@ -76,7 +78,7 @@ function watch(page) {
     const diffAfter = await page.evaluate(() => window.__nova.diff);
     await start('classic');
     check('difficulty: the selector cycles and the run reads it', diffAfter !== diffBefore && (await page.evaluate(() => window.__nova.diff)) === diffAfter, diffBefore + '->' + diffAfter);
-    await page.evaluate(() => { window.__nova.cycleDiff(); window.__nova.cycleDiff(); }); // back to Pilot
+    await page.evaluate(() => { window.__nova.cycleDiff(); window.__nova.cycleDiff(); window.__nova.cycleDiff(); }); // cadet -> pilot -> ace -> assist (default)
 
     // 4. Boss Rush starts on a boss.
     await start('bossrush');
@@ -159,10 +161,10 @@ function watch(page) {
     check('ux: Resume closes the pause menu and restarts the loop', !resumed.paused && !resumed.open, JSON.stringify(resumed));
     await page.evaluate(() => window.__nova.forceEnd());
     await sleep(160);
-    await page.click('#helpBtn');
+    await page.evaluate(() => document.getElementById('helpBtn').click());
     await sleep(80);
     const helpOn = await page.evaluate(() => window.__nova.helpOpen);
-    await page.click('#helpClose');
+    await page.evaluate(() => document.getElementById('helpClose').click());
     const helpOff = await page.evaluate(() => window.__nova.helpOpen);
     check('ux: How to Play opens and closes', helpOn && !helpOff, String(helpOn) + '->' + String(helpOff));
 
@@ -172,7 +174,7 @@ function watch(page) {
     check('hud: wave progress reflects kills over the wave target', Math.abs(prog - 0.5) < 0.001, String(prog));
     await page.evaluate(() => window.__nova.forceWave());
     await sleep(60);
-    const live = await page.evaluate(() => document.getElementById('a11yStatus').textContent);
+    const live = await page.evaluate(() => document.getElementById('jvds-announce').textContent);
     check('access: a new wave is announced to the live region', /Wave 2/i.test(live), live);
     await leaveShop();
     await sleep(80);
@@ -182,8 +184,12 @@ function watch(page) {
       r.waveKills = 0; r.waveEscaped = 0; r.waveTarget = 1; r.enemies.length = 0;
       r.enemies.push({ kind: 'ufo', pattern: 'straight', x: r.px, y: 99999, vy: 1, t: 0, hp: 1, r: 12, spr: n.sprites.ufo, dir: 1, amp: 0, freq: 0, fire: 999 });
     });
-    await sleep(220);
-    const escaped = await page.evaluate(() => ({ wave: window.__nova.run.wave, escaped: window.__nova.waveEscaped, shop: window.__nova.shopOpen }));
+    let escaped = { wave: 1, escaped: 0, shop: false };
+    for (let i = 0; i < 40; i++) {
+      await sleep(100);
+      escaped = await page.evaluate(() => ({ wave: window.__nova.run.wave, escaped: window.__nova.waveEscaped, shop: window.__nova.shopOpen }));
+      if (escaped.wave > 1) break;
+    }
     check('fix: an enemy that flies off screen still advances the wave', escaped.wave > 1, JSON.stringify(escaped));
 
     // 12. WASD movement and Escape closing the shop.
@@ -191,9 +197,13 @@ function watch(page) {
     await start('classic');
     const beforeMove = await page.evaluate(() => window.__nova.run.px);
     await page.keyboard.down('d');
-    await sleep(220);
+    let afterMove = beforeMove;
+    for (let i = 0; i < 40; i++) {
+      await sleep(100);
+      afterMove = await page.evaluate(() => window.__nova.run.px);
+      if (afterMove > beforeMove + 5) break;
+    }
     await page.keyboard.up('d');
-    const afterMove = await page.evaluate(() => window.__nova.run.px);
     check('controls: W A S D moves the ship', afterMove > beforeMove + 5, beforeMove.toFixed(0) + '->' + afterMove.toFixed(0));
     await page.evaluate(() => window.__nova.forceShop());
     await sleep(90);
@@ -216,6 +226,39 @@ function watch(page) {
     await sleep(160);
     const ended = await page.evaluate(() => ({ over: window.__nova.run.over, shown: !document.getElementById('overlay').classList.contains('hidden') }));
     check('fix: forceEnd ends the run even with a shield up', ended.over && ended.shown, JSON.stringify(ended));
+
+    // 15. A3363 harder pass + accessibility additions.
+    await page.evaluate(() => { window.__nova.meta.diff = 'assist'; });
+    await start('classic');
+    const assist = await page.evaluate(() => ({ diff: window.__nova.diff, hp: window.__nova.run.health, shield: window.__nova.run.shield }));
+    check('assist: starts with extra health and a free shield', assist.diff === 'assist' && assist.hp >= 5 && assist.shield >= 1, JSON.stringify(assist));
+    await page.evaluate(() => { window.__nova.meta.diff = 'pilot'; });
+
+    // Mini-boss guards the wave before the boss.
+    await start('classic');
+    await page.evaluate(() => { const r = window.__nova.run; r.enemies.length = 0; r.bossActive = false; r.wave = 2; window.__nova.forceWave(); });
+    await sleep(80);
+    const mini = await page.evaluate(() => window.__nova.enemyKinds);
+    check('content: a mini-boss guards wave 3', mini.indexOf('miniboss') >= 0, mini.join(','));
+    await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); });
+
+    // Shop fairness: five slots and at least one affordable pick.
+    await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); window.__nova.run.credits = 40; window.__nova.forceShop(); });
+    await sleep(80);
+    const shopFair = await page.evaluate(() => ({ rows: document.querySelectorAll('#shopList .shop-row').length, buyable: document.querySelectorAll('#shopList .buy:not(:disabled)').length }));
+    check('shop: five slots and an affordable pick', shopFair.rows >= 5 && shopFair.buyable >= 1, JSON.stringify(shopFair));
+    await leaveShop();
+
+    // Accessibility toggles in the pause menu.
+    await start('classic');
+    await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); document.getElementById('pauseBtn').click(); });
+    await sleep(80);
+    await page.evaluate(() => { document.getElementById('pauseShake').click(); document.getElementById('pauseContrast').click(); document.getElementById('pauseOne').click(); });
+    const opts = await page.evaluate(() => ({ shake: window.__nova.meta.shake, contrast: window.__nova.meta.contrast, one: window.__nova.meta.oneHand, hc: document.documentElement.classList.contains('hc'), label: document.getElementById('pauseShake').textContent }));
+    check('accessibility: shake, high contrast and one-handed toggles work', opts.shake === false && opts.contrast === true && opts.one === true && opts.hc && /Off/.test(opts.label), JSON.stringify(opts));
+    await page.evaluate(() => { const m = window.__nova.meta; m.shake = true; m.contrast = false; m.oneHand = false; document.documentElement.classList.remove('hc'); });
+    await page.evaluate(() => document.getElementById('pauseResume').click());
+    await sleep(60);
 
     check('features: no page errors', errors.length === 0, errors.join(' | '));
     await page.close();

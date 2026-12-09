@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#BC4749">
 <script defer src="../analytics-loader.js"></script>
     
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Storm the Fortress: hold 18 Power at the start of your turn, then storm the Fortress.">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://jvdesignstudio.co.uk/games/call_of_the_cards.html">
@@ -35,7 +35,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly5t1DVV/ga3GP1Ed+moJICGjxBK57UMFmu7TnbjE0E=' 'sha256-sCqAS5OJjYjbABg987faHuhqGzw7B3yoX2tSd9qJgMc=' 'sha256-TH0v/4fsiCU2OIgfr+8cvuQ++ze8R2d6zWYiy/uPdds=' 'sha256-BhtFQ+baBrMa+V9T2TB2XXuEjb1NfkXVRVMLzee1lGw=' 'sha256-Rvwk4NK03VraNZZ4wadBxoPfFq/oEwiSxFzUtcD6EEg=' 'sha256-lZrFYX4L2PjUYDDtugBedf+Q5RfmtF43R3eqvG0BG2g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly5t1DVV/ga3GP1Ed+moJICGjxBK57UMFmu7TnbjE0E=' 'sha256-sCqAS5OJjYjbABg987faHuhqGzw7B3yoX2tSd9qJgMc=' 'sha256-TH0v/4fsiCU2OIgfr+8cvuQ++ze8R2d6zWYiy/uPdds=' 'sha256-BhtFQ+baBrMa+V9T2TB2XXuEjb1NfkXVRVMLzee1lGw=' 'sha256-V82yaH40sXQ0nyep6RRTAneIU38YubFr8FQERZANhwE=' 'sha256-lZrFYX4L2PjUYDDtugBedf+Q5RfmtF43R3eqvG0BG2g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -959,6 +959,15 @@ function loadCocProgress() {
 
 function saveCocProgress(p) {
   try { localStorage.setItem(COC_PROGRESS_KEY, JSON.stringify(p)); } catch (e) {}
+  try {
+    var arc = JSON.parse(localStorage.getItem('jvds_game_call-of-cards') || '{}');
+    arc.wins = p.wins || 0;
+    arc.streak = p.streak || 0;
+    arc.bestStreak = p.bestStreak || 0;
+    arc.gamesPlayed = (arc.gamesPlayed || 0) < (p.wins || 0) ? (p.wins || 0) : arc.gamesPlayed;
+    arc.lastPlayed = new Date().toISOString();
+    localStorage.setItem('jvds_game_call-of-cards', JSON.stringify(arc));
+  } catch (e) {}
 }
 
 function cocLeaderUnlocked(key, p) {

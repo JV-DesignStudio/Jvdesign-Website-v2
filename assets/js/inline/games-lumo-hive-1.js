@@ -79,7 +79,7 @@
   let shootCool = 0, waveClearT = 0;
   let rapidT = 0, multiT = 0;
   let won = false, wavePerfect = true, goldFlash = 0, shakeUntil = 0;
-  let finalWaveT = 0, hitStopT = 0;
+  let finalWaveT = 0, hitStopT = 0, slowMul = 1, slowTimer = 0;
   let focus = 0, beamT = 0, beamX = 0;
   let paused = false, helpOrigin = 'start', tookHit = false;
   let bestCombo = 1, perfectWaves = 0, bossesKilled = 0;
@@ -293,6 +293,9 @@
       burst(anchor.x, anchor.y, '#4cc9f0', '#fef08a', 14);
       spawnFloater(anchor.x, anchor.y - 18, 'LINK BROKEN', '#4cc9f0');
       addHoney(1 + Math.floor(freed / 2));
+      C.classList.remove('hive-link-flash');
+      void C.offsetWidth;
+      C.classList.add('hive-link-flash');
     }
     return freed;
   }
@@ -561,9 +564,13 @@
     if (!boss) return;
     boss.phaseFlash = 0.6;
     shakeUntil = performance.now() + 260;
+    slowMul = 0.3; slowTimer = 0.5;
     showToast(n === 2 ? '👑 Queen phase 2' : '👑 Queen phase 3');
     burst(boss.x, boss.y, '#f97316', '#fef08a', 18);
     sfx('playLevelUp');
+    C.classList.remove('queen-phase-flash');
+    void C.offsetWidth;
+    C.classList.add('queen-phase-flash');
     announce('Queen phase ' + n + '.');
   }
 
@@ -920,9 +927,11 @@
   let last = performance.now();
 
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    let dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (paused) { requestAnimationFrame(loop); return; }
+    if (slowTimer > 0) { slowTimer -= dt; if (slowTimer <= 0) slowMul = 1; }
+    dt *= slowMul;
     if (hitStopT > 0) {
       hitStopT -= dt;
       draw();
