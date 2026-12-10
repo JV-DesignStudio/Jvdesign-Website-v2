@@ -44,6 +44,42 @@
   };
   if (!CREATORS[TOOL]) return;
 
+  // After an export, offer the Export Doctor once per session.
+  var DOCTOR_KEY = 'jvds_export_doctor_offered';
+  function doctorToast() {
+    try { if (sessionStorage.getItem(DOCTOR_KEY)) return; sessionStorage.setItem(DOCTOR_KEY, '1'); } catch (e) {}
+    var t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;bottom:88px;right:16px;z-index:9002;max-width:280px;' +
+      'background:#28241e;color:#f5efe0;border:1px solid rgba(112,163,167,.55);border-radius:10px;' +
+      'padding:10px 14px;font:600 .8rem/1.45 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35);';
+    var span = document.createElement('span');
+    span.textContent = 'Exported a file? ';
+    var a = document.createElement('a');
+    a.href = '/tools/export-doctor.html';
+    a.textContent = 'Check it opens';
+    a.style.cssText = 'color:#9ee7ea;font-weight:800;text-decoration:underline';
+    var close = document.createElement('button');
+    close.type = 'button'; close.textContent = '\u2715'; close.setAttribute('aria-label', 'Dismiss');
+    close.style.cssText = 'background:transparent;border:0;color:#cbbf9f;font:inherit;cursor:pointer;margin-left:8px';
+    close.addEventListener('click', function () { t.remove(); });
+    t.appendChild(span); t.appendChild(a); t.appendChild(close);
+    document.body.appendChild(t);
+    setTimeout(function () {
+      if (!t.parentNode) return;
+      t.style.transition = 'opacity .3s'; t.style.opacity = '0';
+      setTimeout(function () { t.remove(); }, 320);
+    }, 7000);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[onclick],a[download],button,a[role="button"]') : null;
+    if (!el) return;
+    var s = ((el.textContent || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' +
+      (el.getAttribute('download') || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
+    if (!/export|download/.test(s)) return;
+    setTimeout(doctorToast, 1000);
+  }, true);
+
   // A2803: one specific Echo next step on every creator tool.
   (function loadEcho() {
     var s = document.createElement('script');

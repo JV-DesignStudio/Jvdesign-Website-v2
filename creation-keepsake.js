@@ -58,6 +58,8 @@
     '#jk-keep-export:focus-visible{outline:3px solid #BC4749;outline-offset:2px}',
     '#jk-keep-cert{color:#e7c98a;text-decoration:none;font-weight:700;white-space:nowrap}',
     '#jk-keep-cert:hover{text-decoration:underline}',
+    '#jk-check-file{color:#9ee7ea;text-decoration:none;font-weight:700;white-space:nowrap}',
+    '#jk-check-file:hover{text-decoration:underline}',
     '#jvds-keepsake-strip .jk-echo{font-size:.66rem;color:#e7c98a;font-weight:600;line-height:1.35;margin-top:2px;display:block}',
     '@media (max-width:560px){#jvds-keepsake-strip{padding:7px 10px;gap:8px}#jvds-keepsake-strip .jk-sub{display:none}}'
   ].join('');
@@ -202,7 +204,8 @@
       '<span class="jk-echo" id="jk-echo-line"></span>' +
       '</span>' +
       '<button id="jk-keep-export" type="button" title="Export to keep">Export to keep</button>' +
-      '<a id="jk-keep-cert" href="/tools/certificate.html" title="Get a certificate">Certificate</a>';
+      '<a id="jk-keep-cert" href="/tools/certificate.html" title="Get a certificate">Certificate</a>' +
+      '<a id="jk-check-file" href="/tools/export-doctor.html" title="Check an exported file opens">Check file</a>';
     /* A2902: no floating finish strip on tool pages. The tool's own save and
        export controls are the finish step; only a shared dock may host this. */
     if (window.JVDSDock) window.JVDSDock.add(strip);
