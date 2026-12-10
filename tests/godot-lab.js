@@ -75,7 +75,11 @@ const benign = /HTTPS proxy|set_https_proxy|Failed to load resource|net::ERR_FAI
       frameSrc: (document.getElementById('godot-frame') || {}).getAttribute('src'),
       loadButton: !!document.querySelector('[data-gl-load]'),
       download: !!document.querySelector('a[href$=".zip"]'),
-      fallback: !!document.querySelector('a[href="https://editor.godotengine.org/latest/"]')
+      fallback: !!document.querySelector('a[href="https://editor.godotengine.org/latest/"]'),
+      fullscreen: (() => {
+        const b = document.querySelector('[data-gl-fullscreen]');
+        return !!(b && !b.hidden && /fullscreen/i.test(b.textContent));
+      })()
     }));
     check('lab page is cross-origin isolated', lab.isolated === true);
     check('SharedArrayBuffer is available', lab.sab === 'function', lab.sab);
@@ -83,6 +87,7 @@ const benign = /HTTPS proxy|set_https_proxy|Failed to load resource|net::ERR_FAI
     check('load starter button present', lab.loadButton);
     check('project download fallback present', lab.download);
     check('official editor fallback present', lab.fallback);
+    check('fullscreen button present and enabled', lab.fullscreen);
 
     const editor = await page.evaluate(() => {
       const f = document.getElementById('godot-frame');

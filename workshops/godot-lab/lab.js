@@ -20,6 +20,8 @@
   };
   var pollTimer = null;
   var pollStarted = 0;
+  var fullscreenBtn = document.querySelector('[data-gl-fullscreen]');
+  var frameWrap = document.querySelector('.gl-frame');
 
   /* A3070: every Godot template and workshop is a real project in the Lab.
      projects.json holds the library; ?project=<id> opens one directly. The two
@@ -70,6 +72,7 @@
     if (mobileEl) mobileEl.hidden = false;
     if (preflightEl) preflightEl.hidden = true;
     if (loadBtn) loadBtn.hidden = true;
+    if (fullscreenBtn) fullscreenBtn.hidden = true;
     setStatus('You are on a small screen. Copy the project link above and open it on a computer.');
     setCheck(checkIso, 'Phone or tablet: read first', 'warn');
     setCheck(checkFrame, 'Editor not loaded', 'warn');
@@ -184,6 +187,43 @@
   function showFallback() {
     if (fallback) fallback.hidden = false;
   }
+
+  /* Fullscreen: expand the editor frame to the whole screen. The iframe already
+     allows fullscreen; this just asks for it and keeps the button label in step. */
+  function fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function setFullscreenLabel(on) {
+    if (!fullscreenBtn) return;
+    fullscreenBtn.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+    fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function toggleFullscreen() {
+    if (!frameWrap) return;
+    if (fullscreenElement()) {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+      return;
+    }
+    var request = frameWrap.requestFullscreen || frameWrap.webkitRequestFullscreen;
+    if (!request) return;
+    try {
+      var result = request.call(frameWrap);
+      if (result && typeof result.catch === 'function') result.catch(function () {});
+    } catch (e) {}
+  }
+
+  if (fullscreenBtn) {
+    var canFullscreen = !!(frameWrap && (frameWrap.requestFullscreen || frameWrap.webkitRequestFullscreen));
+    if (canFullscreen) {
+      fullscreenBtn.hidden = false;
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+    }
+  }
+  document.addEventListener('fullscreenchange', function () { setFullscreenLabel(!!fullscreenElement()); });
+  document.addEventListener('webkitfullscreenchange', function () { setFullscreenLabel(!!fullscreenElement()); });
 
   function editorDoc() {
     try { return frame && frame.contentDocument; } catch (e) { return null; }
