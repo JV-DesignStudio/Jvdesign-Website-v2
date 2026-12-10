@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_timer.gd" id="1_timer"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="2_car"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="3_cam"]
+[ext_resource type="Script" path="res://scripts/track_builder.gd" id="4_builder"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/edited_stage.gd" id="6_edited"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.16, 0.3, 0.5, 1)
+sky_horizon_color = Color(0.7, 0.78, 0.84, 1)
+ground_bottom_color = Color(0.16, 0.2, 0.16, 1)
+ground_horizon_color = Color(0.6, 0.62, 0.58, 1)
+ground_curve = 0.05
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.8, 0.86, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_light_energy = 0.8
+fog_density = 0.003
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(1128.68259, 0.2, 1128.68259)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.2, 0.34, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector3(1128.68259, 0.2, 1128.68259)
+
+[node name="RallyStageEdited" type="Node3D"]
+script = ExtResource("6_edited")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8480481, 0.41758206, -0.32625088, 0, 0.6156615, 0.7880107, 0.52991927, -0.668271, 0.5221106, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 180.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.76604444, -0.36868784, 0.5265408, 0, 0.81915206, 0.57357645, -0.64278764, 0.43938506, -0.62750685, 0, 0, 0)
+light_color = Color(0.65, 0.75, 0.9, 1)
+light_energy = 0.35
+
+[node name="Ground" type="StaticBody3D" parent="." groups=["grass"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="TrackBuilder" type="Node3D" parent="." node_paths=PackedStringArray("track_path")]
+script = ExtResource("4_builder")
+track_path = NodePath("TrackPath")
+road_width = 16.0
+sample_step = 6.0
+shoulder_width = 14.0
+
+[node name="TrackPath" type="Path3D" parent="TrackBuilder" groups=["track_path"]]
+
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.7, 35)
+
+[node name="CameraRig" parent="." instance=ExtResource("3_cam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 41)
+
+[node name="StageTimer" type="Node" parent="."]
+script = ExtResource("1_timer")
+stage_id = "custom_made_v1"
+ghost_enabled = false
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
