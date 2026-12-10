@@ -143,6 +143,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 5. Variables and ALL/ANY rules.
   const bootCustom = async (overrides) => {
+    // The next scenario's rules are already in liveConfig. Pause the running
+    // scene first, or it fires them during the 700ms boot guard and the new
+    // scene fires them a second time.
+    await page.evaluate(() => {
+      const g = window._phaserGame;
+      if (g && g.scene) g.scene.getScenes(true).forEach(s => s.scene.pause());
+    });
     await sleep(800); // compileAndBootEngine has a 700ms re-entry guard
     await page.evaluate((o) => {
       Object.assign(liveConfig, o);
