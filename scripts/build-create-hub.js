@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { processHtml } = require('./csp-hashes.js');
 
 const root = path.join(__dirname, '..');
 const sourcePath = path.join(root, 'pages/dev-tools.html');
@@ -25,7 +26,9 @@ function render(html) {
   if (!out.includes(breadcrumb)) throw new Error('source breadcrumb not found in pages/dev-tools.html');
   out = out.replace(breadcrumb, '"name":"Create","item":"https://jvdesignstudio.co.uk/create"');
 
-  return out;
+  // The breadcrumb lives in an inline JSON-LD script, so the copy needs its own
+  // CSP hash. Recompute them here so the generated page is ready to serve.
+  return processHtml(out);
 }
 
 function main() {
