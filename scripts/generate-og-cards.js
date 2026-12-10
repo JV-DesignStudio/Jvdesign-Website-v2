@@ -101,6 +101,8 @@ const CARDS = [
   { page: 'workshops/mugen-world-workshop.html', slug: 'mugen-world-workshop', title: 'MUGEN World Workshop', tag: 'Build your own fighter, stage and game.', accent: '#d32f2f', emoji: '🥊', eyebrow: 'JVDesignStudio Workshop · MUGEN' },
   { page: 'workshops/blender-world-workshop.html', slug: 'blender-world-workshop', title: 'Blender World Workshop', tag: 'Model, rig, animate and light your first 3D scene.', accent: '#ff70b8', emoji: '🎨', eyebrow: 'JVDesignStudio Workshop · Blender' },
   { page: 'workshops/godot-world-workshop.html', slug: 'godot-world-workshop', title: 'Godot World Workshop', tag: 'Build a platformer, a racer and a 3D level in Godot.', accent: '#478cbf', emoji: '🐙', eyebrow: 'JVDesignStudio Workshop · Godot' },
+  { page: 'workshops/traffic-dash-workshop.html', slug: 'traffic-dash-workshop', title: 'Traffic Dash', tag: 'Play it first, then build the 45-second traffic dodger in Godot.', accent: '#478cbf', emoji: '🚗', eyebrow: 'JVDesignStudio Workshop · Godot' },
+  { page: 'workshops/traffic-dash-play.html', slug: 'traffic-dash-play', title: 'Traffic Dash', tag: 'Dodge the traffic in your browser. No install, ages 10+.', accent: '#ff7700', emoji: '🚗', eyebrow: 'JVDesignStudio Play · Browser demo' },
   { page: 'workshops/python-world-workshop.html', slug: 'python-world-workshop', title: 'Python World Workshop', tag: 'Build seven Python games, step by step.', accent: '#3776ab', emoji: '🐍', eyebrow: 'JVDesignStudio Workshop · Python' },
   { page: 'workshops/cpp-world-workshop.html', slug: 'cpp-world-workshop', title: 'C++ World Workshop', tag: 'Build seven C++ games with SFML, step by step.', accent: '#00599c', emoji: '⚙️', eyebrow: 'JVDesignStudio Workshop · C++' },
 

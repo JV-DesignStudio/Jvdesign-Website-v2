@@ -104,7 +104,7 @@ function generateWorkshops() {
 
     // A1540: engine hub pages (workshops/engine-*.html) are navigation, not
     // workshops, so they must not be counted or listed in the catalogue.
-      if (/<meta\s+name=["']jvds-kind["']\s+content=["'](engine-hub|builder-shell)["']/i.test(html)) continue;
+      if (/<meta\s+name=["']jvds-kind["']\s+content=["'](engine-hub|builder-shell|demo)["']/i.test(html)) continue;
 
     // A1409: 3D asset builders are catalogued as Tools, not workshops.
     if (BUILDER_IDS.has(slug)) continue;
@@ -119,14 +119,15 @@ function generateWorkshops() {
        install. The page declares that explicitly so the catalogue and the needs
        banner do not tell a learner to install the app before they start. */
     const needs = extract(html, /<meta\s+name=["']jvds-needs["']\s+content=["']([^"']+)["']/);
+    const engineOverride = extract(html, /<meta\s+name=["']jvds-engine["']\s+content=["']([^"']+)["']/);
     /* A3100: an install workshop can name the browser page a school learner can
        use for the same step. The catalogue and kit read this instead of guessing
        from an engine studio that may not exist. */
     const alternative = extract(html, /<meta\s+name=["']jvds-alternative["']\s+content=["']([^"']+)["']/);
     const alternativeTitle = extract(html, /<meta\s+name=["']jvds-alternative-title["']\s+content=["']([^"']+)["']/);
 
-    // Determine engine from filename prefix
-    let engine = 'General';
+    // Determine engine from the page, then from the filename prefix.
+    let engine = engineOverride || 'General';
     const prefixes = {
       'godot': 'Godot', 'scratch': 'Scratch', 'unity': 'Unity',
       'unreal': 'Unreal', 'roblox': 'Roblox', 'python': 'Python',
