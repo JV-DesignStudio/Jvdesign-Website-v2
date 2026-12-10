@@ -72,7 +72,9 @@
 // skin editor and Roblox Creator Journey load the shared r160 global build.
 // v75 - A3336: refresh the cached workshop snippet pack with the Gate Keeper 3D code.
 // v76 - A3340: refresh the generator for the workshop filter and platform badges.
-const CACHE='jvds-v76';
+// v77 - precache the 9 smaller arcade games (under 50KB) so they open offline
+//       without a prior visit; the 5 largest games still cache on first play.
+const CACHE='jvds-v77';
 const CORE=[
   '/',
   '/offline.html',
@@ -235,6 +237,29 @@ const CORE=[
   '/games/echo-casebook.html',
   '/games/pips-bakery-empire.html',
   '/style-game-pips-bakery-empire.css',
+  '/games/echos-flight.html',
+  '/assets/js/inline/games-echos-flight-1.js',
+  '/games/nova-siege.html',
+  '/assets/js/inline/games-nova-siege-1.js',
+  '/games/ember-smash.html',
+  '/assets/js/inline/games-ember-smash-1.js',
+  '/style-game-ember-smash.css',
+  '/games/gem_match.html',
+  '/assets/js/inline/games-gem-match-4.js',
+  '/assets/js/inline/games-gem-match-5.js',
+  '/assets/js/inline/games-gem-match-6.js',
+  '/style-game-gem_match.css',
+  '/games/highway-dodge.html',
+  '/assets/js/inline/games-highway-dodge-1.js',
+  '/games/critter-whack.html',
+  '/assets/js/inline/games-critter-whack-1.js',
+  '/assets/js/inline/games-critter-whack-2.js',
+  '/games/crossy-crew.html',
+  '/assets/js/inline/games-crossy-crew-1.js',
+  '/games/lumo-hive.html',
+  '/assets/js/inline/games-lumo-hive-1.js',
+  '/games/stardust-snake.html',
+  '/assets/js/inline/games-stardust-snake-1.js',
   '/story-run.js',
   '/story-run.css',
   '/game-system.js',
