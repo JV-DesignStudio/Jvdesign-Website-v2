@@ -1319,44 +1319,6 @@ window.JVDS_CONTENT = {
       "url": "/workshops/start-here.html"
     },
     {
-      "id": "traffic-dash-workshop",
-      "title": "Traffic Dash: Build a Timed Godot Traffic Game",
-      "desc": "Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#0a0b10",
-      "cover": "og/learn.webp",
-      "url": "/workshops/traffic-dash-workshop.html",
-      "needs": "browser",
-      "alternative": {
-        "title": "Play Traffic Dash in the browser",
-        "url": "/workshops/traffic-dash-play.html"
-      }
-    },
-    {
-      "id": "traffic-dash-play",
-      "title": "Traffic Dash: Play the Godot Traffic Game in Your Browser",
-      "desc": "Play Traffic Dash in your browser. Steer between three lanes, dodge traffic and score before the 45-second clock runs out. Free, no install, ages 10+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#0a0b10",
-      "cover": "og/learn.webp",
-      "url": "/workshops/traffic-dash-play.html",
-      "needs": "browser",
-      "alternative": {
-        "title": "Build Traffic Dash in Godot",
-        "url": "/workshops/traffic-dash-workshop.html"
-      }
-    },
-    {
       "id": "voxel-studio",
       "title": "Voxel Studio",
       "desc": "A free browser 3D voxel builder. Spin a 3D grid, click to stack and paint cubes, then export a real OBJ mesh and a Minecraft .mcfunction of setblock commands. No install and no account needed to start.",
@@ -1732,6 +1694,25 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Godot Racing Build Canvas",
         "url": "/workshops/godot-racing-2-canvas.html"
+      }
+    },
+    {
+      "id": "traffic-dash-workshop",
+      "title": "Traffic Dash: Build a Timed Godot Traffic Game",
+      "desc": "Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#0a0b10",
+      "cover": "/og/traffic-dash-workshop.png",
+      "url": "/workshops/traffic-dash-workshop.html",
+      "needs": "browser",
+      "alternative": {
+        "title": "Play Traffic Dash in the browser",
+        "url": "/workshops/traffic-dash-play.html"
       }
     },
     {
@@ -4687,6 +4668,15 @@ window.JVDS_CONTENT = {
       "url": "/tools/error-guide.html"
     },
     {
+      "id": "export-doctor",
+      "title": "Export Doctor: Check a Game File Before You Use It",
+      "desc": "Free browser checker for exported game files: sprite sheets, WAV sounds, OBJ/GLB models, World Builder levels, tilesets and JSON. Plain-language fixes.",
+      "category": "Make Art",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/export-doctor.html"
+    },
+    {
       "id": "gallery",
       "title": "Tool Showcase Gallery: Free Browser Tools for Young Creators",
       "desc": "Browse every free JVDesignStudio browser tool: art, audio, code, world building and more. No install, no account needed.",
@@ -4994,6 +4984,15 @@ window.JVDS_CONTENT = {
       ]
     },
     {
+      "id": "store-page-builder",
+      "title": "Launch Studio",
+      "desc": "Create game logos, promo screenshots, store copy and release messaging from one launch workspace.",
+      "category": "General",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/store-page-builder.html"
+    },
+    {
       "id": "story-editor",
       "title": "Story Editor: Free Branching Story Maker for Games",
       "desc": "Write a branching story for your game with choices and endings, then play or share it. Free browser story editor.",
@@ -5029,6 +5028,15 @@ window.JVDS_CONTENT = {
         "tabletop simulator",
         "board maker"
       ]
+    },
+    {
+      "id": "tileset-builder",
+      "title": "Tileset Builder: Free Game Tileset Maker",
+      "desc": "Free browser tileset maker. Slice a spritesheet into tiles, arrange an atlas, tag solid tiles and export a PNG + JSON for World Builder.",
+      "category": "Make Art",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/tileset-builder.html"
     },
     {
       "id": "trading-card-designer",
@@ -5754,19 +5762,19 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-10T11:10:34.000Z",
-    "workshops": 279,
+    "generated": "2026-12-10T14:39:25.000Z",
+    "workshops": 278,
     "games": 18,
-    "tools": 51,
+    "tools": 54,
     "books": 5,
     "engines": {
       "Blender": 10,
       "C++": 9,
       "Defold": 6,
       "GDevelop": 6,
-      "General": 55,
+      "General": 53,
       "GML/GameMaker": 5,
-      "Godot": 19,
+      "Godot": 20,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,
@@ -5783,9 +5791,9 @@ window.JVDS_CONTENT = {
       "Unreal": 10
     },
     "toolCategories": {
-      "General": 6,
+      "General": 7,
       "Build & Ship": 3,
-      "Make Art": 5,
+      "Make Art": 7,
       "Reference": 19,
       "Plan & Write": 4,
       "Build Worlds": 13,

@@ -58,7 +58,7 @@ function check(name, ok, detail) {
 let covered = 0;
 for (const t of tools) {
   const id = t.id;
-  const target = norm(t.href) || ('tools/' + id + '.html');
+  const target = norm(t.href || t.url) || ('tools/' + id + '.html');
 
   if (GROUPED[id]) {
     const mapped = GROUPED[id];

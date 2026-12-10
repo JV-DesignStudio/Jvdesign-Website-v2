@@ -39,7 +39,6 @@ const EXCLUDE_FILES = new Set([
   'meet-the-crew.html', 'newsletter.html',
   'tools/dialogue-tree-builder.html',
   'games/sky_high_squirt.html',
-  'tools/tileset-builder.html',
   // Vendored Godot web editor export (workshops/godot-lab/editor). Its close
   // buttons, tabindex and heading come from the engine build, not our UI.
   'workshops/godot-lab/editor/index.html',
