@@ -56,7 +56,7 @@ const badPkg = [];
 const badPkgPage = [];
 for (const d of packages) {
   if (!d.id || !d.page || !d.url) badPkg.push(d.id || '?');
-  if (d.kind !== 'project' && d.kind !== 'notes') badPkg.push((d.id || '?') + ' bad kind');
+  if (d.kind !== 'project' && d.kind !== 'notes' && d.kind !== 'model') badPkg.push((d.id || '?') + ' bad kind');
   if (!d.label || !d.filename) badPkg.push((d.id || '?') + ' missing label/file');
   if (d.page && !fs.existsSync(path.join(ROOT, d.page.replace(/^\//, '').split('#')[0]))) badPkgPage.push(d.id + ' -> ' + d.page);
   if (d.url && !fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))) badPkg.push((d.id || '?') + ' missing zip ' + d.url);
@@ -76,6 +76,21 @@ ok('GameMaker references count as starter code (' + gml.length + ')', gml.length
 const scratch = packages.filter((d) => /^scratch-.+-workshop$/.test(d.id));
 ok('Scratch workshops ship a real .sb3 starter (' + scratch.length + ')',
   scratch.length > 0 && scratch.every((d) => d.kind === 'project' && /\.sb3$/.test(d.url) && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+
+// The Minecraft mod workshops ship the real CrystalMod (Fabric 1.21.1) starter.
+const mc = packages.filter((d) => /^minecraft-/.test(d.id));
+ok('Minecraft workshops ship a real Fabric starter (' + mc.length + ')',
+  mc.length >= 7 && mc.every((d) => d.kind === 'project' && /\.zip$/.test(d.url) && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+
+// The Tinkercad episodes ship the real finished model (.stl on disk).
+const tink = packages.filter((d) => /^tinkercad-/.test(d.id));
+ok('Tinkercad episodes ship a real model (' + tink.length + ')',
+  tink.length >= 8 && tink.every((d) => d.kind === 'model' && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+
+// The Roblox workshops ship a real baseplate place (.rbxlx).
+const rb = packages.filter((d) => /^roblox-/.test(d.id));
+ok('Roblox workshops ship a real place (' + rb.length + ')',
+  rb.length >= 9 && rb.every((d) => d.kind === 'project' && /\.rbxlx$/.test(d.url) && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
 
 ok('kit reads the generic download manifest', js.includes('/content/workshop-downloads.json'));
 ok('kit keeps the Godot Lab zip first', /if \(!doors\.download\)/.test(js));

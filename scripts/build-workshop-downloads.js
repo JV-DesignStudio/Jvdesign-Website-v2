@@ -27,8 +27,12 @@ const OUT = path.join(ROOT, 'content', 'workshop-downloads.json');
 const CHECK = process.argv.includes('--check');
 
 const NOTES_EXT = new Set(['.txt', '.md', '.markdown', '.rtf', '.pdf', '.doc', '.docx']);
+// Real 3D model files are a genuine download, but they are a model, not code.
+const MODEL_EXT = new Set(['.stl', '.glb', '.gltf', '.obj', '.3mf']);
+// Standalone engine projects/source files are a project without unzipping.
+const PROJECT_FILE_EXT = new Set(['.rbxlx', '.rbxl', '.rbxmx', '.sb3', '.p8', '.gd', '.lua', '.py', '.java', '.cpp', '.html', '.js']);
 
-// Explicit pairs where the zip name does not follow the id pattern.
+// Explicit pairs where the file name does not follow the id pattern.
 const OVERRIDES = {
   'night-watch-workshop': 'night-watch.zip',
   'pixel-quest-workshop': 'pixel-quest.zip',
@@ -36,7 +40,26 @@ const OVERRIDES = {
   'jump-jump-mario-workshop': 'jump-jump-platformer.zip',
   'space_invaders_tutorial': 'space_invaders.zip',
   'godot-racing-workshop': 'zoom-zoom-racing.zip',
-  'fairy-survivors-guide': 'fairy-survivors.zip'
+  'fairy-survivors-guide': 'fairy-survivors.zip',
+  // Tinkercad episodes have the real finished model on disk: ship that.
+  'tinkercad-ep1-spinner': 'workshops/models/ep1-fidget-spinner.stl',
+  'tinkercad-ep2-popit': 'workshops/models/ep2-popit.stl',
+  'tinkercad-ep3-blocks': 'workshops/models/ep3-magnetic-blocks.stl',
+  'tinkercad-ep4-pattern': 'workshops/models/ep4-heart-popit.stl',
+  'tinkercad-ep5-phonestand': 'workshops/models/ep5-phone-stand.stl',
+  'tinkercad-ep6-marblerun': 'workshops/models/ep6-marble-run.stl',
+  'tinkercad-ep7-keychain': 'workshops/models/ep7-keychain.stl',
+  'tinkercad-ep8-shapes': 'workshops/models/ep8-shape-set.stl',
+  // Roblox workshops all start from the Studio baseplate: ship a real place.
+  'roblox-adventure-workshop': 'downloads/roblox-adventure-workshop-starter.rbxlx',
+  'roblox-battle-workshop': 'downloads/roblox-battle-workshop-starter.rbxlx',
+  'roblox-corruption-obby-workshop': 'downloads/roblox-corruption-obby-workshop-starter.rbxlx',
+  'roblox-creator-journey': 'downloads/roblox-creator-journey-starter.rbxlx',
+  'roblox-horror-workshop': 'downloads/roblox-horror-workshop-starter.rbxlx',
+  'roblox-obby-workshop': 'downloads/roblox-obby-workshop-starter.rbxlx',
+  'roblox-pirate-workshop': 'downloads/roblox-pirate-workshop-starter.rbxlx',
+  'roblox-simulator-workshop': 'downloads/roblox-simulator-workshop-starter.rbxlx',
+  'roblox-tycoon-workshop': 'downloads/roblox-tycoon-workshop-starter.rbxlx'
 };
 
 function zipEntries(file) {
@@ -78,11 +101,6 @@ function isProjectPackage(names) {
   return names.some(isCodeEntry);
 }
 
-const PACKAGE_EXT = new Set(['.zip', '.sb3']);
-const downloadFiles = fs.existsSync(DOWNLOADS_DIR)
-  ? new Set(fs.readdirSync(DOWNLOADS_DIR).filter((f) => PACKAGE_EXT.has(path.extname(f).toLowerCase())))
-  : new Set();
-const rootFiles = new Set(fs.readdirSync(ROOT).filter((f) => PACKAGE_EXT.has(path.extname(f).toLowerCase())));
 
 function candidates(id) {
   const base = id.replace(/-workshop$/, '');
@@ -103,11 +121,7 @@ function candidates(id) {
 function resolveDownload(id) {
   const list = OVERRIDES[id] ? [OVERRIDES[id]].concat(candidates(id)) : candidates(id);
   for (const rel of list) {
-    if (rel.indexOf('/') >= 0) {
-      if (rel.startsWith('downloads/') && downloadFiles.has(rel.slice('downloads/'.length))) return rel;
-    } else if (rootFiles.has(rel)) {
-      return rel;
-    }
+    if (fs.existsSync(path.join(ROOT, rel))) return rel;
   }
   return null;
 }
@@ -123,15 +137,20 @@ function build() {
     const rel = resolveDownload(id);
     if (!rel) continue;
     const file = path.join(ROOT, rel);
-    const kind = isProjectPackage(zipEntries(file)) ? 'project' : 'notes';
+    const ext = path.extname(rel).toLowerCase();
+    let kind;
+    if (MODEL_EXT.has(ext)) kind = 'model';
+    else if (PROJECT_FILE_EXT.has(ext)) kind = 'project';
+    else kind = isProjectPackage(zipEntries(file)) ? 'project' : 'notes';
     const filename = path.basename(rel);
+    const label = kind === 'project' ? 'Download project' : (kind === 'model' ? 'Download model' : 'Download guide');
     downloads.push({
       id,
       page: w.url,
       url: '/' + rel.replace(/\\/g, '/'),
       filename,
       kind,
-      label: kind === 'project' ? 'Download project' : 'Download guide'
+      label
     });
   }
   downloads.sort((a, b) => a.id.localeCompare(b.id));
@@ -141,6 +160,7 @@ function build() {
       workshops: workshops.length,
       downloads: downloads.length,
       projects: downloads.filter((d) => d.kind === 'project').length,
+      models: downloads.filter((d) => d.kind === 'model').length,
       notes: downloads.filter((d) => d.kind === 'notes').length
     },
     downloads
@@ -162,7 +182,7 @@ function main() {
   }
   if (have !== json) fs.writeFileSync(OUT, json);
   console.log((have === json ? '  [PASS] workshop downloads already in sync' : '  [OK] wrote workshop downloads') +
-    ' (' + data.counts.downloads + ' packages: ' + data.counts.projects + ' projects, ' + data.counts.notes + ' guides)');
+    ' (' + data.counts.downloads + ' packages: ' + data.counts.projects + ' projects, ' + data.counts.models + ' models, ' + data.counts.notes + ' guides)');
 }
 
 if (require.main === module) main();

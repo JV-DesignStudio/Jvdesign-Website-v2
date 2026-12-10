@@ -112,8 +112,8 @@
         if (!dl) continue;
         var chip = document.createElement('span');
         chip.className = 'engine-dl' + (dl.kind === 'notes' ? ' engine-dl--notes' : '');
-        chip.textContent = dl.kind === 'notes' ? '\u2193 Reference guide' : '\u2193 Starter project';
-        chip.title = dl.kind === 'notes' ? 'Download the reference guide' : 'Download the starter project';
+        chip.textContent = '\u2193 ' + (dl.label || (dl.kind === 'notes' ? 'Reference guide' : 'Starter project'));
+        chip.title = (dl.label || 'Download') + ' for this workshop';
         chip.addEventListener('click', (function (entry) {
           return function (e) {
             e.preventDefault();
