@@ -108,6 +108,7 @@ const PROJECT_DEMOS = [
   { re: /flappy/i, demoRe: /flappy/i, name: 'flappy game' },
   { re: /memory/i, demoRe: /memory/i, name: 'memory game' },
   { re: /dungeon/i, demoRe: /dungeon/i, name: 'dungeon game' },
+  { re: /mugen|fighting/i, demoRe: /fighting/i, name: 'fighting game' },
   { re: /racing|rally/i, demoRe: /racing/i, name: 'racing game' },
   { re: /night[-_ ]?watch/i, demoRe: /night-watch/i, name: 'Night Watch' },
   { re: /obby/i, demoRe: /(obby|platformer)/i, name: 'obby' }
@@ -120,7 +121,11 @@ const SERIES_DEMOS = {
   'my-first-gamemaker-game': { url: '/workshops/demos/gml-breakout-workshop.html', label: 'Play a finished Breakout example from this series' },
   'my-first-java-game': { url: '/workshops/demos/java-platformer-workshop.html', label: 'Play a finished platformer example from this series' },
   'my-first-roblox-studio-game': { url: '/workshops/demos/roblox-tycoon-canvas.html', label: 'Play a finished Roblox-style example from this series' },
-  'my-first-video-game': { url: '/workshops/demos/godot-platformer-canvas.html', label: 'Play a finished platformer example from this series' }
+  'my-first-video-game': { url: '/workshops/demos/godot-platformer-canvas.html', label: 'Play a finished platformer example from this series' },
+  'my-first-fighting-game': { url: '/workshops/demos/fighting-game-demo.html', label: 'Play a finished fighting game example' },
+  'build-a-game-15-min': { url: '/games/critter-whack.html', label: 'Play a finished example: Critter Whack' },
+  'cyber-security': { url: '/games/garden-defense.html', label: 'Play a finished defence game example' },
+  'make-your-first-board-game': { url: '/games/call_of_the_cards.html', label: 'Play a finished example: Call of the Cards' }
 };
 
 let demoIdCache = null;
