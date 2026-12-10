@@ -98,6 +98,33 @@
   }
   function localReport() { return readLocal(); }
 
+  var studioHandoffShown = false;
+  function showStudioHandoff() {
+    if (studioHandoffShown) return;
+    var sec = section();
+    if (sec !== 'tools' && sec !== 'workshops' && sec !== 'games') return;
+    if (/(^|\/)me(\.html)?$/.test(location.pathname)) return;
+    studioHandoffShown = true;
+    var box = document.createElement('div');
+    box.id = 'jvds-studio-handoff';
+    box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#1a1208;color:#f5efe0;border:1px solid rgba(240,234,214,.22);box-shadow:0 10px 30px rgba(0,0,0,.4);font:600 .86rem/1.4 Inter,system-ui,sans-serif';
+    var a = document.createElement('a');
+    a.href = '/me.html';
+    a.textContent = 'Saved on this device. See it in My Studio';
+    a.style.cssText = 'flex:1;color:#7fd8cf;font-weight:800;text-decoration:none';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Close';
+    close.setAttribute('aria-label', 'Dismiss this note');
+    close.style.cssText = 'border:1px solid rgba(255,255,255,.25);background:transparent;color:#f5efe0;border-radius:999px;padding:4px 10px;font:700 .72rem Inter,system-ui,sans-serif;cursor:pointer';
+    close.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    box.appendChild(a);
+    box.appendChild(close);
+    (document.body || document.documentElement).appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 10000);
+  }
+
   var JVDSFunnel = {
     start: function (d) { return fire('start', d); },
     complete: function (d) { return fire('complete', d); },
@@ -133,7 +160,7 @@
     if (a) JVDSFunnel.complete({ trigger: 'download' });
   }, true);
 
-  window.addEventListener('jvds:created', function () { JVDSFunnel.complete({ trigger: 'event' }); });
+  window.addEventListener('jvds:created', function () { JVDSFunnel.complete({ trigger: 'event' }); showStudioHandoff(); });
   window.addEventListener('jvds:shared', function () {
     JVDSFunnel.share({ trigger: 'event' });
     localStep('first_share', { surface: section() });
@@ -141,6 +168,7 @@
   window.addEventListener('jvds:backpack-downloaded', function () {
     localStep('first_keep', { surface: 'site' });
     JVDSFunnel.keep({ trigger: 'keepsake' });
+    showStudioHandoff();
   });
 
   if (navigator.share && !navigator._jvdsFunnelWrapped) {
@@ -251,12 +279,13 @@
       var t = e.target && e.target.closest
         ? e.target.closest('[data-on="saveProject"],[data-on="saveStory"],[data-on="invokeSave"]')
         : null;
-      if (t) { localStep('first_save', { surface: section() }); JVDSFunnel.save({ trigger: 'save' }); }
+      if (t) { localStep('first_save', { surface: section() }); JVDSFunnel.save({ trigger: 'save' }); showStudioHandoff(); }
     }, true);
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         localStep('first_save', { surface: section() });
         JVDSFunnel.save({ trigger: 'shortcut' });
+        showStudioHandoff();
       }
     }, true);
 
@@ -266,11 +295,12 @@
       var t = e.target && e.target.closest
         ? e.target.closest('[data-on^="export"],a[download],[data-on="downloadProjectBundle"],[data-on="sendGameToFriend"]')
         : null;
-      if (t) { localStep('first_export', { surface: section() }); JVDSFunnel.export({ trigger: 'export' }); }
+      if (t) { localStep('first_export', { surface: section() }); JVDSFunnel.export({ trigger: 'export' }); showStudioHandoff(); }
     }, true);
     window.addEventListener('jvds:standalone-exported', function () {
       localStep('first_export', { surface: section() });
       JVDSFunnel.export({ trigger: 'standalone' });
+      showStudioHandoff();
     });
   })();
 
