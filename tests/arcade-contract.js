@@ -19,6 +19,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const GAME_DIR = path.join(ROOT, 'games');
 const REGISTRY = path.join(ROOT, 'games-registry.js');
+const EXTRAS = path.join(ROOT, 'games-extras.js');
 const ARCADE = path.join(ROOT, 'arcade.html');
 const ARCADE_CSS = path.join(ROOT, 'style-arcade.css');
 
@@ -39,6 +40,10 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(REGISTRY, 'utf8'), ctx);
 const games = ctx.window.JVDS_GAMES || [];
+const extrasCtx = { window: {} };
+vm.createContext(extrasCtx);
+vm.runInContext(fs.readFileSync(EXTRAS, 'utf8'), extrasCtx);
+const extras = extrasCtx.window.JVDS_EXTRA_GAMES || [];
 // Only non-hidden games are rendered (arcade.html filters HIDDEN and shows
 // classroom games in their own section). The contract applies to those.
 const liveGames = games.filter(g => String(g.quality || '').toUpperCase() !== 'HIDDEN');
@@ -70,6 +75,20 @@ for (const g of liveGames) {
   ok(g.id + ': arcade label matches its session label', g.session === g.arcadeSession, g.session + ' vs ' + g.arcadeSession);
 }
 ok('no game promises more than 10 minutes', !/1[5-9]-\d|\b[2-9]\d\s*min/.test(JSON.stringify(games.map(g => g.session))));
+
+/* ── 3b. the Beta shelf has a lighter but real contract ─────────── */
+ok('extra games have unique ids', new Set(extras.map(g => g.id)).size === extras.length);
+ok('extra games do not duplicate the curated line-up', extras.every(g => !games.some(c => c.id === g.id || c.file === g.file)));
+for (const g of extras) {
+  ok(g.id + ': extra page exists', fs.existsSync(path.join(GAME_DIR, g.file)), g.file);
+  ok(g.id + ': extra is labelled Beta or Experiment', ['BETA', 'EXPERIMENT'].includes(String(g.quality || '').toUpperCase()), g.quality);
+  ok(g.id + ': extra has a title and a tag or description', !!(g.title && (g.tag || g.desc)));
+  ok(g.id + ': extra session label is one of the three buckets', BUCKETS.includes(g.session), g.session);
+  ok(g.id + ': extra arcade label matches its session label', g.session === g.arcadeSession, g.session + ' vs ' + g.arcadeSession);
+  const full = path.join(GAME_DIR, g.file);
+  const html = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+  ok(g.id + ': extra is a real game page', !!html && !/<iframe\b/i.test(html) && !/<meta[^>]+http-equiv=["']refresh["']/i.test(html));
+}
 
 /* ── 4. the arcade app actually renders the line-up ───────────── */
 ok('arcade reads the registry line-up', /window\.JVDS_GAMES/.test(arcade));
@@ -127,10 +146,10 @@ if (process.env.SKIP_BROWSER === '1') {
             };
           });
           ok(vp.name + ': no sideways scrolling', m.scrollWidth <= m.innerWidth + 1, m.scrollWidth + ' > ' + m.innerWidth);
-          ok(vp.name + ': all line-up cards render', m.cards === liveGames.length, m.cards + ' cards');
+          ok(vp.name + ': all line-up cards render', m.cards === liveGames.length + extras.length, m.cards + ' cards');
           ok(vp.name + ': every card shows a title', m.withTitle === m.cards, m.withTitle + '/' + m.cards);
           ok(vp.name + ': every card shows a tag', m.withTag === m.cards, m.withTag + '/' + m.cards);
-          ok(vp.name + ': every card names its guide', m.withGuide === m.cards, m.withGuide + '/' + m.cards);
+          ok(vp.name + ': every curated card names its guide', m.withGuide === liveGames.length, m.withGuide + '/' + liveGames.length);
           ok(vp.name + ': every card links to an existing game file',
              m.hrefs.every(h => fs.existsSync(path.join(ROOT, h))), m.hrefs.join(', '));
           ok(vp.name + ': no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));

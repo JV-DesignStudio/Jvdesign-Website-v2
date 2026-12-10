@@ -69,6 +69,8 @@ const qBlock = registrySrc.match(/window\.JVDS_GAME_QUALITY\s*=\s*\{([\s\S]*?)\}
 const quality = {};
 if (qBlock) for (const m of qBlock[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) quality[m[1]] = m[2];
 const registryEntries = [...registrySrc.matchAll(/\{\s*"id"\s*:\s*"([^"]+)"[\s\S]*?"file"\s*:\s*"([^"]+\.html)"/g)].map(m => ({ id: m[1], file: m[2] }));
+const extrasSrc = fs.readFileSync(path.join(ROOT, 'games-extras.js'), 'utf8');
+for (const m of extrasSrc.matchAll(/\{\s*"id"\s*:\s*"([^"]+)"[\s\S]*?"file"\s*:\s*"([^"]+\.html)"/g)) registryEntries.push({ id: m[1], file: m[2] });
 let a11yChecked = 0;
 for (const { id, file } of registryEntries) {
   if (String(quality[id] || '').toUpperCase() === 'HIDDEN') continue;

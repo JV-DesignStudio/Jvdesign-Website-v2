@@ -36,6 +36,8 @@ const games = [...registry.matchAll(/\{\s*"id"\s*:\s*"([^"]+)"[\s\S]*?"file"\s*:
 const quality = {};
 const qBlock = registry.match(/window\.JVDS_GAME_QUALITY\s*=\s*\{([\s\S]*?)\}/);
 if (qBlock) for (const m of qBlock[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) quality[m[1]] = m[2];
+const extras = fs.readFileSync(path.join(ROOT, 'games-extras.js'), 'utf8');
+for (const m of extras.matchAll(/\{\s*"id"\s*:\s*"([^"]+)"[\s\S]*?"file"\s*:\s*"([^"]+\.html)"/g)) games.push({ id: m[1], file: m[2] });
 
 /* How each game reaches its first playable moment. Two entries run in order. */
 const START = {
@@ -56,7 +58,11 @@ const START = {
   'pips-cozy-cove': ['#modalPrimary'],
   'call-of-cards': ['#btnPlayNow', '.mode-btn.mode-ai'],
   'echo-casebook': ['#playBtn'],
-  'pips-bakery-empire': ['#startBtn']
+  'pips-bakery-empire': ['#startBtn'],
+  'dungeon-delve': ['#restart', '#newRun'],
+  'stack-attack': ['#startBtn'],
+  'garden-defense': ['#startBtn'],
+  'pip_star_connect': ['#next', '#reset']
 };
 const PAUSE_SELECTOR = '#gs-pause-btn:not([hidden]),#pauseBtn,#pause,#pause-btn,.hud-pause-btn,' +
   '[data-on="openPause"],#gs-pause-btn';
@@ -95,7 +101,7 @@ async function pauseSignal(page) {
     // overlay. Buttons are handled separately so a "Pause" button does not
     // count as the overlay. (Scanning by class catches hidden templates.)
     const overlay = ['#pause-overlay', '#pauseOverlay', '#pauseScreen', '#pause-screen',
-      '#citadel-pause-overlay', '.pause-overlay', '.pause-screen', '.gs-resume']
+      '#citadel-pause-overlay', '#pauseMenu', '.pause-overlay', '.pause-screen', '.pause-menu', '.gs-resume']
       .some(sel => [...document.querySelectorAll(sel)].some(el =>
         visible(el) || (el.classList && el.classList.contains('show'))));
     const cls = document.documentElement.classList.contains('gs-paused');
