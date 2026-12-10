@@ -155,6 +155,21 @@ async function browserChecks() {
     });
     assert.ok(/Done/.test(after.badge || ''), 'completed card shows a Done badge, got ' + after.badge);
     assert.equal(after.hero, '/workshops/js-snake-workshop.html', 'hero moves to the next episode after a finished step');
+
+    // A collapsed world series shows how many episodes are finished.
+    await page.evaluate(() => {
+      ['terraria-world-ep1-setup', 'terraria-world-ep2-world-file', 'terraria-world-ep3-first-change']
+        .forEach((id) => localStorage.setItem('jvds-' + id, JSON.stringify({ version: 1, completed: [1], total: 1 })));
+    });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.course-card[href*="terraria-world-workshop"] .ws-progress-badge', { timeout: 8000 });
+    const series = await page.evaluate(() => {
+      const card = document.querySelector('.course-card[href*="terraria-world-workshop"]');
+      const badge = card && card.querySelector('.ws-progress-badge');
+      return { badge: badge ? badge.textContent.trim() : null };
+    });
+    assert.ok(/3 of 12 done/.test(series.badge || ''), 'collapsed series shows episode progress, got ' + series.badge);
+
     await assertNoOverflow('learn hub');
 
     console.log('PASS browser: middle/first/last step links, learn resume, course map, 1440/390 clean');

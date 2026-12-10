@@ -12,6 +12,9 @@ const hub = fs.readFileSync(path.join(ROOT, 'pages', 'workshop.html'), 'utf8');
 const parents = fs.readFileSync(path.join(ROOT, 'parents.html'), 'utf8');
 const css = fs.readFileSync(path.join(ROOT, 'style-workshop-hub.css'), 'utf8');
 const entries = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8'));
+const { collapsedSeries } = require(path.join(ROOT, 'scripts', 'lib', 'workshop-series'));
+const { stepIds } = collapsedSeries(path.join(ROOT, 'content', 'courses.json'));
+const expectedCards = entries.length - stepIds.size;
 
 const start = hub.indexOf('<!-- CATALOGUE:START -->');
 const end = hub.indexOf('<!-- CATALOGUE:END -->');
@@ -19,7 +22,7 @@ assert.ok(start > -1 && end > start, 'catalogue block exists');
 const catalogue = hub.slice(start, end);
 
 const cards = [...catalogue.matchAll(/<a href="([^"]+)" class="course-card"[\s\S]*?<\/a>/g)];
-assert.equal(cards.length, entries.length, 'one card per workshop (' + cards.length + '/' + entries.length + ')');
+assert.equal(cards.length, expectedCards, 'one card per workshop or series (' + cards.length + '/' + expectedCards + ')');
 
 const fields = ['reading', 'typing', 'adult', 'software'];
 const missing = [];

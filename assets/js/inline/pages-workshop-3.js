@@ -10,6 +10,10 @@
       for(var c=0;c<cards.length;c++){
         var a=cards[c],href=a.getAttribute('href')||'',m=href.match(/workshops\/([^\/#?]+)\.html/);
         if(!m)continue;
+        // The catalogue grid is owned by workshop-course-nav.js (it also shows
+        // series progress), so leave those cards to it instead of adding a
+        // second, conflicting badge here.
+        if(a.closest && a.closest('#catalogueGrid'))continue;
         var id=m[1],old=a.querySelector('.ws-progress-badge');if(old)old.remove();
         a.classList.remove('ws-done','ws-inprogress');
         if(doneSet[id]){a.classList.add('ws-done');addBadge(a,'✓ Completed','ws-progress-badge--done');}

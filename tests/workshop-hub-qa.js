@@ -7,6 +7,11 @@ const path = require('path');
 const SITE = path.resolve(__dirname, '..');
 const entries = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'workshops.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8');
+const { collapsedSeries } = require(path.join(SITE, 'scripts', 'lib', 'workshop-series'));
+const { stepIds: collapsedSteps } = collapsedSeries(path.join(SITE, 'content', 'courses.json'));
+// Long series collapse into one hub card, so episodes are linked from the
+// series page rather than listed one-by-one in the catalogue.
+const renderEntries = entries.filter((e) => !collapsedSteps.has(e.id));
 
 let failures = 0;
 const ok = (name, cond, extra) => {
@@ -14,9 +19,10 @@ const ok = (name, cond, extra) => {
   if (!cond) failures++;
 };
 
-// 1. every JSON url is linked from the hub
-const missing = entries.filter((e) => !hub.includes('href="../' + e.url.replace(/^\//, '') + '"'));
-ok('every workshops.json id has a hub link (' + entries.length + ' entries)', missing.length === 0,
+// 1. every JSON url is linked from the hub (series episodes are linked from
+// their series page instead of appearing as their own card)
+const missing = renderEntries.filter((e) => !hub.includes('href="../' + e.url.replace(/^\//, '') + '"'));
+ok('every workshop or series has a hub link (' + renderEntries.length + ' cards)', missing.length === 0,
   missing.slice(0, 5).map((e) => e.id).join(', '));
 
 // 2. catalogue cards carry data matching their JSON entry
@@ -24,7 +30,7 @@ const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('
 // A2621: a cover thumb may sit between the card and the body, so allow it.
 const cards = [...catHtml.matchAll(/<a href="([^"]+)" class="course-card" data-engine="([^"]*)" data-difficulty="([^"]*)" data-age="([^"]*)"[^>]*>(?:\s*<div class="course-thumb[^>]*>[\s\S]*?<\/div>)?\s*<div class="course-body">\s*<div class="course-tag">([^<]*)<\/div>\s*<div class="course-title">([^<]*)<\/div>/g)]
   .map((m) => ({ href: m[1], engine: m[2], difficulty: m[3], age: m[4], badge: m[5], title: m[6] }));
-ok('catalogue holds all ' + entries.length + ' workshops', cards.length === entries.length,
+ok('catalogue holds all ' + renderEntries.length + ' workshops and series', cards.length === renderEntries.length,
   'found ' + cards.length);
 const byUrl = new Map(entries.map((e) => ['../' + e.url.replace(/^\//, ''), e]));
 let attrBad = [];
@@ -64,14 +70,14 @@ function visible(tool, difficulty, ageBand) {
 }
 const haystack = (e) => (sectionLabel + ' ' + e.engine + ' ' + e.difficulty + ' ' + e.ageRange + ' ' + e.title + ' ' + e.url).toLowerCase();
 const cases = [
-  ['engine Java', 'Java', '', 'all', entries.filter((e) => haystack(e).includes('java')).length],
-  ['engine C++', 'C++', '', 'all', entries.filter((e) => haystack(e).includes('c++')).length],
-  ['level advanced', '', 'advanced', 'all', entries.filter((e) => e.difficulty === 'advanced').length],
-  ['level intermediate', '', 'intermediate', 'all', entries.filter((e) => e.difficulty === 'intermediate').length],
-  ['age 4-5', '', '', '4-5', entries.filter((e) => minAge(e.ageRange) <= 5).length],
-  ['age 13+', '', '', '13+', entries.filter((e) => minAge(e.ageRange) <= 99).length],
+  ['engine Java', 'Java', '', 'all', renderEntries.filter((e) => haystack(e).includes('java')).length],
+  ['engine C++', 'C++', '', 'all', renderEntries.filter((e) => haystack(e).includes('c++')).length],
+  ['level advanced', '', 'advanced', 'all', renderEntries.filter((e) => e.difficulty === 'advanced').length],
+  ['level intermediate', '', 'intermediate', 'all', renderEntries.filter((e) => e.difficulty === 'intermediate').length],
+  ['age 4-5', '', '', '4-5', renderEntries.filter((e) => minAge(e.ageRange) <= 5).length],
+  ['age 13+', '', '', '13+', renderEntries.filter((e) => minAge(e.ageRange) <= 99).length],
   ['Python beginners age 9-12', 'Python', 'beginner', '9-12',
-    entries.filter((e) => haystack(e).includes('python') && e.difficulty === 'beginner' && minAge(e.ageRange) <= 12).length],
+    renderEntries.filter((e) => haystack(e).includes('python') && e.difficulty === 'beginner' && minAge(e.ageRange) <= 12).length],
 ];
 for (const [name, tool, diff, age, expected] of cases) {
   const got = visible(tool, diff, age);

@@ -9,6 +9,9 @@ const SITE = path.resolve(__dirname, '..');
 const entries = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'workshops.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8');
 const css = fs.readFileSync(path.join(SITE, 'style-workshop-hub.css'), 'utf8');
+const { collapsedSeries } = require(path.join(SITE, 'scripts', 'lib', 'workshop-series'));
+const { stepIds: collapsedSteps } = collapsedSeries(path.join(SITE, 'content', 'courses.json'));
+const expectedCards = entries.length - collapsedSteps.size;
 
 let failures = 0;
 const ok = (name, cond, extra) => {
@@ -45,7 +48,7 @@ const minutesFor = (e) => {
   return Math.max(10, Math.min(90, base));
 };
 
-ok('catalogue renders one card per workshop (' + entries.length + ')', cards.length === entries.length, 'found ' + cards.length);
+ok('catalogue renders a card for every workshop or series (' + expectedCards + ')', cards.length === expectedCards, 'found ' + cards.length);
 
 const byUrl = new Map(entries.map((e) => ['../' + e.url.replace(/^\//, ''), e]));
 const problems = [];
@@ -63,20 +66,29 @@ for (const c of cards) {
 }
 ok('every card carries duration, level and needs metadata', problems.length === 0, problems.slice(0, 5).join('; '));
 
+// Generic/stock covers are rendered as a designed engine tile instead of the
+// same repeated poster. Keep this in sync with GENERIC_COVERS in
+// scripts/generate-workshop-catalogue.js.
+const GENERIC_COVERS = new Set(['/og/learn.webp', '/og/learn.png', '/the-workshop.webp']);
 const thumbProblems = [];
 let thumbCount = 0;
+let tileCount = 0;
 for (const c of cards) {
   const e = byUrl.get(c.href);
   if (!e) continue;
-  if (e.cover) {
+  const hasArt = e.cover && !GENERIC_COVERS.has(e.cover);
+  if (hasArt) {
     thumbCount++;
     if (!c.body.includes('src="' + e.cover + '"')) thumbProblems.push(e.id + ' is missing its cover image');
     if (!fs.existsSync(path.join(SITE, e.cover.replace(/^\//, '')))) thumbProblems.push(e.id + ' cover file is missing on disk');
-  } else if (!/course-thumb--empty/.test(c.body)) {
-    thumbProblems.push(e.id + ' has no cover and no engine placeholder');
+    if (!/ct-badge/.test(c.body)) thumbProblems.push(e.id + ' art card has no engine badge');
+  } else {
+    tileCount++;
+    if (!/course-thumb--tile/.test(c.body)) thumbProblems.push(e.id + ' has no cover and no engine tile');
   }
+  if (c.body.includes('/og/learn.webp')) thumbProblems.push(e.id + ' still shows the stock learn.jpg cover');
 }
-ok('catalogue cards show cover art (' + thumbCount + ' images)', thumbProblems.length === 0, thumbProblems.slice(0, 5).join('; '));
+ok('catalogue cards show cover art (' + thumbCount + ' images, ' + tileCount + ' engine tiles)', thumbProblems.length === 0, thumbProblems.slice(0, 5).join('; '));
 
 ok('hub stylesheet defines the metadata pill styles',
   /\.course-meta\s*\{/.test(css) && /\.course-pill\s*\{/.test(css) && /\.course-pill--needs/.test(css));

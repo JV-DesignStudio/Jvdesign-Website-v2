@@ -262,22 +262,41 @@
     container.replaceChildren(frag);
   }
 
-  function decorateCatalogue() {
+  function courseByHubId(courses, id) {
+    for (var i = 0; i < courses.length; i++) {
+      var course = courses[i];
+      if (idFromHref(course.hub || '') === id) return course;
+    }
+    return null;
+  }
+
+  function decorateCatalogue(courses) {
     var cards = document.querySelectorAll('.course-card, .ep-card');
     Array.prototype.forEach.call(cards, function (card) {
       if (card.querySelector('.ws-progress-badge')) return;
-      var state = stateFor(idFromHref(card.getAttribute('href')));
-      if (state.state === 'new') return;
-      var isDone = state.state === 'done';
-      var badge = el('span', 'ws-progress-badge ws-progress-badge--' + state.state,
-        isDone ? '\u2713 Done' : '\u25B6 In progress');
-      badge.style.cssText = 'position:absolute;top:8px;right:8px;z-index:6;font-size:.62rem;' +
-        'font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;pointer-events:none;' +
-        (isDone
-          ? 'background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.45);color:#15803d;'
-          : 'background:rgba(112,163,167,.18);border:1px solid rgba(112,163,167,.55);color:#3f6a6d;');
+      var id = idFromHref(card.getAttribute('href'));
+      var kind = '';
+      var text = '';
+
+      if (card.querySelector('.course-series')) {
+        // Collapsed long series: show how many episodes are done, not just
+        // whether the series hub page itself was finished.
+        var course = courseByHubId(courses || [], id);
+        if (course) {
+          var status = courseStatus(course);
+          if (status.total && status.done >= status.total) { kind = 'done'; text = '\u2713 Series done'; }
+          else if (status.done > 0) { kind = 'doing'; text = status.done + ' of ' + status.total + ' done'; }
+        }
+      } else {
+        var state = stateFor(id);
+        if (state.state === 'done') { kind = 'done'; text = '\u2713 Done'; }
+        else if (state.state === 'progress') { kind = 'doing'; text = '\u25B6 In progress'; }
+      }
+
+      if (!kind) return;
+      card.classList.add(kind === 'done' ? 'ws-done' : 'ws-inprogress');
       card.style.position = 'relative';
-      card.appendChild(badge);
+      card.appendChild(el('span', 'ws-progress-badge ws-progress-badge--' + kind, text));
     });
   }
 
@@ -325,7 +344,7 @@
       renderNav(courses);
       initHub(courses);
       if (HUB_SLUGS[slug()]) {
-        decorateCatalogue();
+        decorateCatalogue(courses);
         updateHero(courses);
       }
     });

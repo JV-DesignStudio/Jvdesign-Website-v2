@@ -135,6 +135,23 @@ function needsFor(entry, isStudio) {
 
 const LEVEL_LABEL = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 
+// Jargon-free goals for the "What do you want to make?" chips. A card can
+// belong to more than one goal (space separated in data-goal).
+function goalsFor(e) {
+  const t = String(e.title || '').toLowerCase();
+  const tags = e.tags || [];
+  const out = [];
+  if (/my first/i.test(e.title || '') || tags.includes('series')) out.push('first');
+  if (tags.includes('platformer') || /platformer|jump/.test(t)) out.push('platformer');
+  if (tags.includes('racing') || /racing|race|kart|rally|traffic/.test(t)) out.push('racing');
+  if (tags.includes('3d') || e.engine === 'Blender' || /3d|blender|voxel/.test(t)) out.push('3d');
+  if (tags.includes('puzzle') || /puzzle|match.?3|memory/.test(t)) out.push('puzzle');
+  if (tags.includes('shooter') || /shooter|space|invader/.test(t)) out.push('shooter');
+  if (tags.includes('rpg') || tags.includes('narrative') || /adventure|rpg|quest|dungeon|point.?and.?click/.test(t)) out.push('adventure');
+  if (['Minecraft', 'Roblox', 'Stardew Valley', 'Terraria'].includes(e.engine) || /mod|datapack|plugin/.test(t)) out.push('mod');
+  return out.join(' ');
+}
+
 // A1979: the parent check. One plain line per card so a grown-up can decide
 // before the learner starts: reading, typing, grown-up help and software.
 const APP_TEXT = {
@@ -268,6 +285,7 @@ function card(e, outcomes, courses, buildAlong, series) {
     + ' data-engine="' + esc(e.engine) + '"'
     + ' data-difficulty="' + esc(e.difficulty) + '"'
     + ' data-age="' + esc(e.ageRange) + '"'
+    + ' data-goal="' + esc(goalsFor(e)) + '"'
     + ' data-needs="' + needsFor(e, isStudio) + '"'
     + ' data-minutes="' + minutesFor(e) + '"'
     + (isStudio ? ' data-studio="true"' : '')

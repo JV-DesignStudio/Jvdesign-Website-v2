@@ -157,7 +157,12 @@
 
     @media (max-width: 480px) {
       .jvhud-card { right: 12px; bottom: 72px; width: calc(100vw - 24px); max-width: 300px; }
-      .jvhud-btn { bottom: 14px; right: 12px; }
+      .jvhud-btn {
+        bottom: 14px; right: 12px; width: 46px; height: 46px; padding: 0;
+        border-radius: 50%; justify-content: center;
+      }
+      .jvhud-btn-text { display: none; }
+      .jvhud-btn-avatar { font-size: 1.3rem; }
       .jvhud-toast { right: 12px; }
     }
   `;

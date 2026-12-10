@@ -40,6 +40,7 @@
         var currentAge = 'all';
         var currentQuery = '';
         var noInstallOnly = false;
+        var currentGoal = '';
 
         // A2793: "works here" mode. The choice sticks per device so a learner on a
         // school PC does not have to turn it back on on every visit.
@@ -137,9 +138,22 @@
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
         }
+        var goalBtns = document.querySelectorAll('.ws-goal-chip');
+        var GOAL_LABEL = { first: 'First ever', platformer: 'Platformer', racing: 'Racing', '3d': '3D', puzzle: 'Puzzle', shooter: 'Shooter', adventure: 'Adventure', mod: 'Mod a game' };
+        function syncGoalBtns() {
+            Array.prototype.forEach.call(goalBtns, function(b) {
+                var on = (b.getAttribute('data-goal') || '') === currentGoal;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+        function setGoal(value) {
+            currentGoal = value || '';
+            syncGoalBtns();
+        }
         function isActive() {
             return !!(currentQuery || (tool && tool.value) || (experience && experience.value !== 'all') ||
-                (difficulty && difficulty.value) || currentAge !== 'all' || noInstallOnly);
+                (difficulty && difficulty.value) || currentAge !== 'all' || noInstallOnly || currentGoal);
         }
         /* Fuzzy search: score a query token against a haystack string.
            Returns true if token matches exactly (fast path) OR if trigram
@@ -203,6 +217,12 @@
                     difficulty.value = ''; applyFilters(); focusEl(difficulty);
                 }));
             }
+            if (currentGoal) {
+                any = true;
+                activeChips.appendChild(makeChip('Goal: ' + (GOAL_LABEL[currentGoal] || currentGoal), function() {
+                    setGoal(''); applyFilters();
+                }));
+            }
             if (currentAge !== 'all') {
                 any = true;
                 activeChips.appendChild(makeChip('Age: ' + currentAge, function() {
@@ -230,6 +250,7 @@
             if (difficulty && difficulty.value) tips.push('choose All levels');
             if (currentAge !== 'all') tips.push('choose All ages');
             if (noInstallOnly) tips.push('turn off No install');
+            if (currentGoal) tips.push('pick another goal');
             noResultsHint.textContent = tips.length ? 'To widen the list, ' + tips.join(', ') + '.' : '';
         }
 
@@ -253,13 +274,15 @@
                 var diffOk = !difficulty || !difficulty.value || card.dataset.difficulty === difficulty.value;
                 var ageOk = currentAge === 'all' || (card.dataset.age && cardAge(card) <= ageLimit(currentAge));
                 var installOk = !noInstallOnly || runtime(card) === 'browser';
-                var show = searchOk && toolOk && expOk && diffOk && ageOk && installOk;
+                var goalOk = !currentGoal || (card.dataset.goal || '').split(/\s+/).indexOf(currentGoal) !== -1;
+                var show = searchOk && toolOk && expOk && diffOk && ageOk && installOk && goalOk;
                 card.style.display = show ? '' : 'none';
                 if (show) count++;
             });
             if (result) {
                 var bits = 'Showing ' + count + ' workshop' + (count === 1 ? '' : 's');
                 if (currentQuery) bits += ' matching "' + currentQuery + '"';
+                if (currentGoal) bits += ' (' + (GOAL_LABEL[currentGoal] || currentGoal) + ')';
                 if (toolValue) bits += ' for ' + (selectedText(tool) || toolValue);
                 if (experience && experience.value !== 'all') bits += ' in the My First series';
                 if (difficulty && difficulty.value) bits += ' at ' + (selectedText(difficulty) || difficulty.value);
@@ -279,7 +302,9 @@
             if (difficulty) difficulty.value = '';
             if (search) search.value = '';
             currentQuery = ''; noInstallOnly = false;
+            currentGoal = '';
             saveNeedsPref(false);
+            syncGoalBtns();
             setAge('all');
             if (noInstallBtn) { noInstallBtn.classList.remove('active'); noInstallBtn.setAttribute('aria-pressed', 'false'); }
             applyFilters();
@@ -299,6 +324,13 @@
         }
         if (resetBtn) resetBtn.addEventListener('click', function() { resetAll(); if (search) search.focus(); });
         if (activeClear) activeClear.addEventListener('click', function() { resetAll(); focusEl(search); });
+        Array.prototype.forEach.call(goalBtns, function(b) {
+            b.addEventListener('click', function() {
+                var g = b.getAttribute('data-goal') || '';
+                setGoal(currentGoal === g ? '' : g);
+                applyFilters();
+            });
+        });
         ageBtns.forEach(function(btn) {
             btn.addEventListener('click', function() {
                 setAge(this.dataset.ageFilter);

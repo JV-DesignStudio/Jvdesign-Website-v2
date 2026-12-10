@@ -28,6 +28,11 @@ const PARTIALS = path.join(ROOT, 'partials');
 const OUTDIR = path.join(ROOT, 'workshops');
 const SITE = 'https://jvdesignstudio.co.uk';
 
+// Stock covers are not workshop-specific, so these render a designed engine
+// tile instead of repeating the same generic poster. Keep in sync with
+// GENERIC_COVERS in scripts/generate-workshop-catalogue.js.
+const GENERIC_COVERS = new Set(['/og/learn.webp', '/og/learn.png', '/the-workshop.webp']);
+
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -154,10 +159,19 @@ function ageBand(ids, byId) {
 }
 
 function coverFor(w, engine) {
-  if (w.cover) {
-    return '<img class="course-cover" src="' + esc(w.cover) + '" alt="" width="480" height="270" loading="lazy" decoding="async">';
+  const epMatch = String(w.title || '').match(/\b(?:episode|ep|part)\s*(\d+)\b/i);
+  const epChip = epMatch
+    ? '<span class="ct-ep" aria-hidden="true">EP ' + epMatch[1] + '</span>'
+    : '';
+  if (w.cover && !GENERIC_COVERS.has(w.cover)) {
+    return '<div class="course-thumb"><img src="' + esc(w.cover) + '" alt="" width="480" height="270" loading="lazy" decoding="async">'
+      + '<span class="ct-badge" aria-hidden="true"><span class="ct-badge-emoji">' + engine.emoji + '</span>' + esc(engine.engine) + '</span>'
+      + epChip + '</div>';
   }
-  return '<span class="course-cover course-cover--browser" aria-hidden="true">' + engine.emoji + '</span>';
+  return '<div class="course-thumb course-thumb--tile" aria-hidden="true">'
+    + '<span class="ct-glyph">' + engine.emoji + '</span>'
+    + '<span class="ct-label">' + esc(engine.engine) + '</span>'
+    + epChip + '</div>';
 }
 
 function card(w, engine, opts) {
@@ -167,7 +181,7 @@ function card(w, engine, opts) {
   const desc = (w.desc && w.desc.trim()) ? w.desc : (opts.note || ('A guided ' + engine.name + ' build-along.'));
   const install = opts.install === true ? 'true' : 'false';
   const title = (engine.rename && engine.rename[w.id]) || w.title;
-  return '      <a href="' + esc(href) + '" class="course-card" data-install="' + install + '" data-level="' + esc(w.difficulty) + '">\n'
+  return '      <a href="' + esc(href) + '" class="course-card" data-engine="' + esc(engine.engine) + '" data-install="' + install + '" data-level="' + esc(w.difficulty) + '">\n'
     + '        ' + coverFor(w, engine) + '\n'
     + '        <div class="course-body">\n'
     + '          <div class="course-tag">' + esc(tag) + '</div>\n'
@@ -827,7 +841,7 @@ ${marker('head-icons', readPartial('head-icons'))}
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="../style-workshop-bundle.css?v=18">
 <link rel="stylesheet" href="/style-mascots.css">
-<link rel="stylesheet" href="../style-workshop-hub.css?v=3">
+<link rel="stylesheet" href="../style-workshop-hub.css?v=7">
 ${labCss}<style>
 :root{--bg-primary:var(--jv-bg,#FBF8F2);--bg-secondary:var(--jv-surface-2,#F5F0E8);--bg-tertiary:var(--jv-surface-2,#EFE9DC);--text-primary:var(--jv-text,#1A1208);--text-secondary:var(--jv-text-muted,#5A5449);--border-lt:var(--jv-line,rgba(64,59,51,.14));--card:var(--jv-surface,#FFFFFF);--card-bg:var(--jv-surface,#FFFFFF);--border:var(--jv-line,rgba(64,59,51,.14))}
 .hub-crumbs{max-width:1100px;margin:0 auto;padding:14px 20px 0;font-size:.85rem;color:var(--text-secondary)}
@@ -859,9 +873,8 @@ ${labCss}<style>
 .hub-install{display:inline-flex;align-items:center;margin-top:8px;font-size:.74rem;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--bg-tertiary);color:var(--text-primary);border:1.5px solid var(--border-lt)}
 .hub-install--none{border-color:var(--teal)}
 .hub-install--app{border-color:var(--tan)}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
 .course-card[hidden]{display:none}
-.course-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:12px;background:color-mix(in srgb,var(--hub-color) 12%,var(--bg-secondary))}
-.course-cover--browser{display:flex;align-items:center;justify-content:center;font-size:2.6rem;line-height:1}
 .hub-foot{max-width:820px;margin:26px auto 44px;padding:0 20px;text-align:center;color:var(--text-secondary)}
 .hub-foot a{color:var(--teal);font-weight:800}
 ${legacyCss ? legacyCss + '\n' : ''}${pickerCss ? pickerCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px auto 0;padding:14px 18px;background:var(--bg-secondary);border:1.5px solid var(--border-lt);border-radius:12px}

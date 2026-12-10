@@ -116,6 +116,40 @@ execFileSync(process.execPath, ['scripts/generate-workshop-catalogue.js', '--che
       await page.close();
     }
 
+    // 5b. the prominent "school laptop" callout is a one-tap control
+    {
+      const { page, errors } = await open('/pages/workshop.html');
+      await page.evaluate(() => { try { localStorage.removeItem('jvds_works_here'); } catch (e) {} });
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#worksHereCallout');
+      const present = await page.evaluate(() => ({
+        callout: !!document.getElementById('worksHereCallout'),
+        toggle: !!document.getElementById('worksHereToggle'),
+        script: [...document.scripts].some((s) => /workshop-school-mode\.js/.test(s.src)),
+        pressed: document.getElementById('noInstallFilter').getAttribute('aria-pressed')
+      }));
+      assert.ok(present.callout && present.toggle, 'school callout and one-tap button exist');
+      assert.ok(present.script, 'school-mode script is loaded');
+      assert.equal(present.pressed, 'false', 'callout starts with works-here off');
+
+      await page.click('#worksHereToggle');
+      await page.waitForFunction(() => document.getElementById('noInstallFilter').getAttribute('aria-pressed') === 'true');
+      const on = await page.evaluate(() => ({
+        calloutOn: document.getElementById('worksHereCallout').classList.contains('is-on'),
+        label: document.getElementById('worksHereToggle').textContent.trim(),
+        installVisible: [...document.querySelectorAll('#catalogueGrid .course-card')]
+          .filter((c) => c.style.display !== 'none' && c.getAttribute('data-needs') === 'install').length
+      }));
+      assert.ok(on.calloutOn, 'callout shows its active state');
+      assert.ok(/everything/i.test(on.label), 'button switches to Show everything');
+      assert.equal(on.installVisible, 0, 'one tap hides the install workshops');
+
+      await page.click('#worksHereToggle');
+      await page.waitForFunction(() => document.getElementById('noInstallFilter').getAttribute('aria-pressed') === 'false');
+      assert.deepEqual(errors, [], 'no errors on the school callout');
+      await page.close();
+    }
+
     // 6. the choice persists, and Reset clears it
     {
       const { page, errors } = await open('/pages/workshop.html');
