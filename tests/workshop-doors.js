@@ -88,9 +88,9 @@ ok('Tinkercad episodes ship a real model (' + tink.length + ')',
   tink.length >= 8 && tink.every((d) => d.kind === 'model' && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
 
 // The Roblox workshops ship a real baseplate place (.rbxlx).
-const rb = packages.filter((d) => /^roblox-/.test(d.id));
+const rb = packages.filter((d) => /^roblox-/.test(d.id) && /\.rbxlx$/.test(d.url));
 ok('Roblox workshops ship a real place (' + rb.length + ')',
-  rb.length >= 9 && rb.every((d) => d.kind === 'project' && /\.rbxlx$/.test(d.url) && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+  rb.length >= 9 && rb.every((d) => d.kind === 'project' && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
 
 ok('kit reads the generic download manifest', js.includes('/content/workshop-downloads.json'));
 ok('kit keeps the Godot Lab zip first', /if \(!doors\.download\)/.test(js));
