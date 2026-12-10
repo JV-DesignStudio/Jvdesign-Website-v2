@@ -286,7 +286,7 @@
         setCheck(checkFrame, 'Editor running', 'ok');
         markCoach('start', 'done');
         markCoach('play', 'active');
-        setStatus('Editor started. Press Play at the top right, then use the arrow keys.');
+        setStatus('Editor started. If it asks to install the project, click Install, then press Play.');
       } else if (Date.now() - pollStarted > 180000) {
         clearInterval(pollTimer);
         pollTimer = null;

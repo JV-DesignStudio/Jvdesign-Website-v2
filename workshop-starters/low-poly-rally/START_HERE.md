@@ -57,6 +57,8 @@ Settings > Plugins** and enable it, then reopen the project.
 - Drive at the ragdoll spectators and watch the car break apart.
 - A gamepad works too: left stick/D-pad steer, A/RT accelerate, B/LT brake,
   Y reverse, X/RB handbrake, Start reset, Back respawn, D-pad up/down cameras.
+- Press **Map Maker** on the main menu to draw your own track in the browser,
+  then press **Test Drive** to race it.
 
 ### Path B - I want to edit a stage
 
@@ -105,6 +107,12 @@ floating labels for:
 - a mud patch
 
 Use it as your test map. Change it freely - the default profiles are backed up.
+
+The main menu **Map Maker** button opens a route editor at runtime: click the
+ground to add points, drag a point to move it, then set width, hills and
+checkpoints. **Save** keeps the route on the device and **Test Drive** races it.
+This is the same project running in the browser, so it works in the web build
+too, with no Godot editor or install.
 
 ## 4. If you break something
 

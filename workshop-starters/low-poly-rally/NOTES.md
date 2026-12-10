@@ -13,6 +13,7 @@
 - Web export is configured (`export_presets.cfg` + `build_web.ps1`) and verified end-to-end in Chrome.
 - `build/web` is a deploy-ready static site: `index.html` is a branded workshop landing page that opens `game.html` (the Godot build) in a full-screen player.
 - Stage IDs bumped with `_v2` so old best times/ghosts do not carry over.
+- In-game Map Maker: the main menu has a Map Maker button that opens a runtime editor (`scenes/map_maker.tscn`). Click the ground to add points, drag to move, then use the width, hill, shape and checkpoint tools. Save and Test Drive write `user://custom_rally_map.json`, which `scenes/rally_stage_edited.tscn` imports, so the whole loop works in the browser with no Godot editor.
 
 ## Current map metrics
 

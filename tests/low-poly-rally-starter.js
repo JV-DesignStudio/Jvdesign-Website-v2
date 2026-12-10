@@ -107,6 +107,8 @@ const server = http.createServer((req, res) => {
     'LowPolyRally/scenes/rally_stage_alpine.tscn',
     'LowPolyRally/scenes/rally_stage_desert.tscn',
     'LowPolyRally/scenes/rally_stage_custom.tscn',
+    'LowPolyRally/scenes/rally_stage_edited.tscn',
+    'LowPolyRally/scenes/map_maker.tscn',
     'LowPolyRally/scenes/sandbox.tscn',
     'LowPolyRally/scenes/campaign.tscn',
     'LowPolyRally/scenes/career.tscn',
@@ -126,6 +128,8 @@ const server = http.createServer((req, res) => {
     'LowPolyRally/scripts/progression.gd',
     'LowPolyRally/scripts/ai_car.gd',
     'LowPolyRally/scripts/track_builder.gd',
+    'LowPolyRally/scripts/map_maker.gd',
+    'LowPolyRally/scripts/edited_stage.gd',
     'LowPolyRally/addons/rally_editor/plugin.cfg'
   ];
   for (const name of required) check('zip contains ' + name, entries.has(name));
@@ -148,6 +152,10 @@ const server = http.createServer((req, res) => {
     const s = readEntry(buf, entries.get('LowPolyRally/scenes/main_menu.tscn'));
     check('main menu scene loads the menu script', s.includes('scripts/main_menu.gd'));
   }
+  if (entries.has('LowPolyRally/scripts/main_menu.gd')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scripts/main_menu.gd'));
+    check('main menu opens the map maker', s.includes('map_maker.tscn'));
+  }
   if (entries.has('LowPolyRally/scripts/car.gd')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/car.gd'));
     check('car script is the RallyCar class', s.includes('class_name RallyCar'));
@@ -166,6 +174,7 @@ const server = http.createServer((req, res) => {
     check('timer script runs a countdown before the clock', s.includes('signal countdown_updated') && s.includes('State.COUNTDOWN'));
     check('timer script saves a best time', s.includes('BEST_PATH') && s.includes('func save_best'));
     check('timer script restarts from A', s.includes('func restart_race') && s.includes('car.reset_to_start()'));
+    check('timer can reload a replaced route', s.includes('func reload_track'));
   }
   if (entries.has('LowPolyRally/scripts/hud.gd')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/hud.gd'));
@@ -174,6 +183,15 @@ const server = http.createServer((req, res) => {
   if (entries.has('LowPolyRally/scripts/track_builder.gd')) {
     const s = readEntry(buf, entries.get('LowPolyRally/scripts/track_builder.gd'));
     check('track builder makes start, sector and finish gates', s.includes('"START  A"') && s.includes('"FINISH  B"') && s.includes('"SECTOR %d"'));
+  }
+  if (entries.has('LowPolyRally/scripts/map_maker.gd')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scripts/map_maker.gd'));
+    check('map maker saves and loads a custom route', s.includes('user://custom_rally_map.json') && s.includes('export_route') && s.includes('import_route'));
+    check('map maker can test drive and return to the menu', s.includes('rally_stage_edited.tscn') && s.includes('main_menu.tscn'));
+  }
+  if (entries.has('LowPolyRally/scripts/edited_stage.gd')) {
+    const s = readEntry(buf, entries.get('LowPolyRally/scripts/edited_stage.gd'));
+    check('edited stage loads the saved map', s.includes('import_route') && s.includes('reload_track'));
   }
   if (entries.has('LowPolyRally/README.txt')) {
     const s = readEntry(buf, entries.get('LowPolyRally/README.txt'));

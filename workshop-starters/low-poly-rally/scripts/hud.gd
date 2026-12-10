@@ -831,6 +831,9 @@ func _update_wrong_way(delta: float) -> void:
 func _build_stage_notes() -> void:
 	if stage_timer == null:
 		return
+	if _stage_notes_panel != null and is_instance_valid(_stage_notes_panel):
+		_stage_notes_panel.queue_free()
+		_stage_notes_panel = null
 	_stage_notes_panel = PanelContainer.new()
 	_stage_notes_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_stage_notes_panel.offset_top = 90.0
@@ -868,6 +871,13 @@ func _build_stage_notes() -> void:
 	vbox.add_child(info_lbl)
 
 	add_child(_stage_notes_panel)
+
+func refresh_track_ui() -> void:
+	_build_stage_notes()
+	if _minimap != null and stage_timer != null:
+		var refreshed_path := stage_timer.get("track_path") as Path3D
+		if refreshed_path != null:
+			_minimap.init_route(refreshed_path)
 
 ## ── Rival (AI car) ──────────────────────────────────────────────────────────
 

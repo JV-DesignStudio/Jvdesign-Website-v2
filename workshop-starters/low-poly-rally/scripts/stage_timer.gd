@@ -431,6 +431,12 @@ func _on_car_wrecked() -> void:
 		var total := _now() - start_time
 		stage_failed.emit(total, splits.duplicate(), best_time)
 
+func reload_track() -> void:
+	_rebind_gates()
+	_place_car_at_track_start()
+	_cache_stage_bounds()
+	restart_race()
+
 ## Re-find the generated gates after a rebuild so the finish and sectors still
 ## fire. The old nodes are freed by TrackBuilder before this runs.
 func _rebind_gates() -> void:

@@ -6,6 +6,43 @@
 
 const POSTS = [
     {
+        id: 670,
+        date: '7 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Low Poly Rally: ship the full Godot build and a playable web export',
+        excerpt: 'The godot-rally-workshop page ships a minimal 10-file A-to-B starter, but the real LowPolyRally project (8 stages, career, campaign, car setup, AI rivals, ghosts) lives on the Desk',
+        image: '/assets/devlog/2026-12-07-workshops-godot-rally-workshop-html.webp',
+        content: 'The Low Poly Rally workshop now comes with the full eight-stage game, so you can race a championship, build a career and tune your car, and play it right here in the browser.'
+    },
+
+    {
+        id: 669,
+        date: '7 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Improve OpenRCT2 workshop navigation and setup flow',
+        excerpt: 'The OpenRCT2 World Workshop series needs a clear learner path: every episode should open with a What you will need card naming the free OpenRCT2 app and the paid RCT2 Triple Thrill',
+        image: '/assets/devlog/2026-12-07-workshops-engine-openrct2-html.webp',
+        content: 'The OpenRCT2 episodes now open with a plain What you will need card (free OpenRCT2 plus your own paid RCT2 Triple Thrill Pack) and clear Previous and Next episode buttons. The OpenRCT2 hub explains where to get the game files from GOG or Steam and how to point OpenRCT2 at them.'
+    },
+
+    {
+        id: 668,
+        date: '10 December 2026',
+        tag: 'update',
+        emoji: '🚗',
+        title: 'Traffic Dash: play first, then build it in Godot',
+        excerpt: 'Traffic Dash has a browser demo to try first and a step-by-step Godot workshop to build the same 45-second game.',
+        image: '/assets/devlog/2026-12-10-pages-workshop-html.webp',
+        links: [
+            { label: 'Build Traffic Dash in Godot', href: '/workshops/traffic-dash-workshop.html' },
+            { label: 'Play the browser demo', href: '/workshops/traffic-dash-play.html' }
+        ],
+        content: 'Traffic Dash is now easier to start. Open the workshop and press Play it first to try the game in your browser, with no install. Then follow the steps to build the same 45-second traffic dodger in the Godot Lab. You will steer between three lanes, score for every car you pass and bank a finish bonus when the clock runs out. Every script is explained, so you can change the run time, add a lane or draw new cars.'
+    },
+
+    {
         id: 666,
         date: '29 November 2026',
         tag: 'tools',

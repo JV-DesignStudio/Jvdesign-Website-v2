@@ -114,6 +114,12 @@ func _ready() -> void:
 
 	box.add_child(HSeparator.new())
 
+	var map_button := Button.new()
+	map_button.text = "Map Maker   -   build your own track"
+	map_button.custom_minimum_size = Vector2(0, 40)
+	map_button.pressed.connect(_open_map_maker)
+	box.add_child(map_button)
+
 	var mode_row := HBoxContainer.new()
 	box.add_child(mode_row)
 
@@ -197,6 +203,9 @@ func _open_campaign() -> void:
 
 func _open_career() -> void:
 	SceneRouter.goto("res://scenes/career.tscn")
+
+func _open_map_maker() -> void:
+	SceneRouter.goto("res://scenes/map_maker.tscn")
 
 func _open_car_setup() -> void:
 	var path := GameSettings.last_stage_path

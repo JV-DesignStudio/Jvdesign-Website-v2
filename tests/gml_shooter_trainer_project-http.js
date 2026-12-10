@@ -64,20 +64,20 @@ const MIME = {
 
       const info = await page.evaluate(() => ({
         h1: document.querySelectorAll('h1').length,
-        skill: !!document.querySelector('.ws-skill[data-workshop-skill="gml_shooter_trainer_project"]'),
-        body: (document.querySelector('.ws-skill') || {}).textContent || '',
+        skill: !!document.querySelector('.ws-outcome[data-workshop-outcome="gml_shooter_trainer_project"]'),
+        body: (document.querySelector('.ws-outcome') || {}).textContent || '',
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
       }));
 
       assert.equal(info.h1, 1, width + 'px one h1');
       assert.ok(info.skill, width + 'px GML skill block');
-      assert.ok(/projectiles and enemy waves/i.test(info.body), width + 'px names the skill');
+      assert.ok(/what you'll finish with|build a space shooter/i.test(info.body), width + 'px names the outcome');
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));
 
       await page.close();
     }
-    console.log('PASS gml_shooter_trainer_project-http: 390/1440, GML skill block, one h1, 0 errors, no overflow');
+    console.log('PASS gml_shooter_trainer_project-http: 390/1440, outcome block, one h1, 0 errors, no overflow');
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
