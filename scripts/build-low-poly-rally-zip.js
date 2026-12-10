@@ -5,6 +5,8 @@
 
    Usage: node scripts/build-low-poly-rally-zip.js
           node scripts/build-low-poly-rally-zip.js --check
+          node scripts/build-low-poly-rally-zip.js --lab   (root-level zip for the Godot Lab)
+          node scripts/build-low-poly-rally-zip.js --lab --check
 */
 'use strict';
 
@@ -14,8 +16,12 @@ const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'workshop-starters', 'low-poly-rally');
-const ZIP = path.join(ROOT, 'low-poly-rally-starter.zip');
-const PREFIX = 'LowPolyRally/';
+const LAB = process.argv.includes('--lab');
+const ZIP = LAB
+  ? path.join(ROOT, 'workshops', 'godot-lab', 'projects', 'low-poly-rally.zip')
+  : path.join(ROOT, 'low-poly-rally-starter.zip');
+const PREFIX = LAB ? '' : 'LowPolyRally/';
+const LABEL = path.basename(ZIP);
 const JSZip = require(path.join(ROOT, 'assets', 'vendor', 'jszip', 'jszip.min.js'));
 
 const EXCLUDE_DIRS = new Set(['.godot', 'build', '_map_backup_before_route_rework', 'node_modules']);
@@ -66,20 +72,20 @@ async function build() {
 
   if (check) {
     if (!fs.existsSync(ZIP)) {
-      console.error('  [FAIL] low-poly-rally-starter.zip missing; run node scripts/build-low-poly-rally-zip.js');
+      console.error('  [FAIL] ' + LABEL + ' missing; run node scripts/build-low-poly-rally-zip.js' + (LAB ? ' --lab' : ''));
       process.exit(1);
     }
     const current = fs.readFileSync(ZIP);
     const same = current.length === buffer.length
       && crypto.createHash('sha256').update(current).digest('hex') === crypto.createHash('sha256').update(buffer).digest('hex');
     if (!same) {
-      console.error('  [FAIL] low-poly-rally-starter.zip is out of date; run node scripts/build-low-poly-rally-zip.js');
+      console.error('  [FAIL] ' + LABEL + ' is out of date; run node scripts/build-low-poly-rally-zip.js' + (LAB ? ' --lab' : ''));
       process.exit(1);
     }
-    console.log('  [PASS] low-poly-rally-starter.zip matches workshop-starters/low-poly-rally/ (' + buffer.length + ' bytes, ' + files.length + ' files)');
+    console.log('  [PASS] ' + LABEL + ' matches workshop-starters/low-poly-rally/ (' + buffer.length + ' bytes, ' + files.length + ' files)');
     return;
   }
 
   fs.writeFileSync(ZIP, buffer);
-  console.log('  [OK] wrote low-poly-rally-starter.zip (' + buffer.length + ' bytes, ' + files.length + ' files)');
+  console.log('  [OK] wrote ' + LABEL + ' (' + buffer.length + ' bytes, ' + files.length + ' files)');
 })().catch((err) => { console.error(err.message); process.exit(1); });
