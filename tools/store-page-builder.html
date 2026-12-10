@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rTygIoek44XVYoDbJaaFd5xMfmCWiGGgeNAE5KGmzJc=' 'sha256-pHrJJS+f3462YraAWf60MKvxYfW8QKnlxaAAr6Ony2Q=' 'sha256-97SeteV6RVK/VKH90Gl4FzfPPi9zB70Eluog3N/hzmM=' 'sha256-nOw89zx2rSQ9G3ceOr0qJTldnlNQmsP/UqguHIwXPkI=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rTygIoek44XVYoDbJaaFd5xMfmCWiGGgeNAE5KGmzJc=' 'sha256-pHrJJS+f3462YraAWf60MKvxYfW8QKnlxaAAr6Ony2Q=' 'sha256-OlEqdAJvNk0Hu3k0X0IGXWRnaqRwCwM5wzKQT1yfhZ4=' 'sha256-2AygfQbYPBt2deJaHLtsJT9oqZZu1P33/fjbKlKcth4=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -150,12 +150,72 @@
 <script>
 let screenshots = [];
 
+const LAUNCH_DB = 'jvds-launch';
+const SHOT_STORE = 'screenshots';
+
+function escapeHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function safeHref(v) {
+  const raw = String(v == null ? '' : v).trim();
+  return /^(https?:\/\/|mailto:)/i.test(raw) ? raw : '';
+}
+
+function openLaunchDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no indexeddb')); return; }
+    const req = indexedDB.open(LAUNCH_DB, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(SHOT_STORE)) db.createObjectStore(SHOT_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function saveScreenshots() {
+  openLaunchDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SHOT_STORE, 'readwrite');
+    tx.objectStore(SHOT_STORE).put(screenshots, 'list');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  })).catch(() => {});
+}
+
+function loadScreenshotsFromDB() {
+  return openLaunchDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SHOT_STORE, 'readonly');
+    const req = tx.objectStore(SHOT_STORE).get('list');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  })).then(value => {
+    if (Array.isArray(value)) screenshots = value.filter(s => typeof s === 'string' && /^data:image\//.test(s));
+  }).catch(() => {});
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  announceToast(ok ? 'Copied!' : 'Press Ctrl+C to copy the selected text.');
+}
+
 function loadScreenshots(input) {
   Array.from(input.files).forEach(file => {
     const reader = new FileReader();
     reader.onload = e => {
       screenshots.push(e.target.result);
       renderPreview();
+      saveScreenshots();
     };
     reader.readAsDataURL(file);
   });
@@ -175,45 +235,65 @@ function renderPreview() {
   
   // Tags
   const tags = document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean);
-  document.getElementById('previewTags').innerHTML = tags.map(t => '<span class="preview-tag">' + t + '</span>').join('');
+  document.getElementById('previewTags').innerHTML = tags.map(t => '<span class="preview-tag">' + escapeHtml(t) + '</span>').join('');
 }
 
 function exportHTML() {
-  const title = document.getElementById('gameTitle').value || 'My Game';
-  const tagline = document.getElementById('tagline').value || '';
-  const desc = document.getElementById('description').value || '';
+  const title = document.getElementById('gameTitle').value.trim() || 'My Game';
+  const tagline = document.getElementById('tagline').value.trim();
+  const desc = document.getElementById('description').value.trim();
   const tags = document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean);
-  const steamUrl = document.getElementById('steamUrl').value;
-  const itchUrl = document.getElementById('itchUrl').value;
-  
-  let html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<script>(function(){try{var t=localStorage.getItem("jvds-theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();<\/script>\n';
+  const steamUrl = safeHref(document.getElementById('steamUrl').value);
+  const itchUrl = safeHref(document.getElementById('itchUrl').value);
+
+  const shotHtml = screenshots.length
+    ? '<div class="screenshots">' + screenshots.map(s => '<img src="' + escapeHtml(s) + '" alt="Screenshot">').join('') + '</div>'
+    : '';
+  const tagHtml = tags.length
+    ? '<div class="tags">' + tags.map(t => '<span class="tag">' + escapeHtml(t) + '</span>').join('') + '</div>'
+    : '';
+  const cta = (steamUrl || itchUrl)
+    ? '<div class="cta">' +
+        (steamUrl ? '<a href="' + escapeHtml(steamUrl) + '" class="steam">Buy on Steam</a>' : '') +
+        (itchUrl ? '<a href="' + escapeHtml(itchUrl) + '" class="itch">Buy on itch.io</a>' : '') +
+      '</div>'
+    : '';
+
+  const css = ':root{--ink:#1a1208;--muted:#5b5040;--paper:#fbf8f2;--line:rgba(64,59,51,.16);--teal:#4e7d80;--gold:#c98a2e}' +
+    '*{box-sizing:border-box}' +
+    'body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}' +
+    '.wrap{max-width:900px;margin:0 auto;padding:32px 16px 64px}' +
+    'h1{font-size:clamp(2rem,6vw,3.2rem);margin:0 0 6px}' +
+    '.tagline{font-size:1.15rem;color:var(--muted);margin:0 0 24px}' +
+    '.screenshots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 24px}' +
+    '.screenshots img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line);display:block}' +
+    'p{max-width:70ch}' +
+    '.tags{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}' +
+    '.tag{font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;background:#e8f2f3;color:var(--teal);border:1px solid rgba(112,163,167,.5)}' +
+    '.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}' +
+    '.cta a{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:800;text-decoration:none;color:#fff}' +
+    '.steam{background:var(--teal)}.itch{background:var(--gold)}' +
+    '@media print{.cta{display:none}}';
+
+  let html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n';
   html += '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n';
-  html += '<title>' + title + '</title>\n';
-  html += '\n</head>\n<body>\n';
-  html += '<h1>' + title + '</h1>\n';
-  if (tagline) html += '<p class="tagline">' + tagline + '</p>\n';
-  if (screenshots.length) {
-    html += '<div class="screenshots">\n';
-    screenshots.forEach(s => html += `  <img src="${s}" alt="Screenshot">\n`);
-    html += '</div>\n';
-  }
-  if (desc) html += '<p>' + desc.replace(/\n/g, '<br>') + '</p>\n';
-  if (tags.length) {
-    html += '<div class="tags">\n';
-    tags.forEach(t => html += '  <span class="tag">' + t + '</span>\n');
-    html += '</div>\n';
-  }
-  html += '<div class="cta">\n';
-  if (steamUrl) html += `  <a href="${steamUrl}" class="steam">Buy on Steam</a>\n`;
-  if (itchUrl) html += `  <a href="${itchUrl}" class="itch">Buy on itch.io</a>\n`;
-  html += '</div>\n<script defer src="/mascots.js"><\/script>\n</body>\n</html>';
-  
+  html += '<title>' + escapeHtml(title) + '</title>\n';
+  html += '<style>' + css + '</style>\n</head>\n<body>\n<div class="wrap">\n';
+  html += '<h1>' + escapeHtml(title) + '</h1>\n';
+  if (tagline) html += '<p class="tagline">' + escapeHtml(tagline) + '</p>\n';
+  html += shotHtml + '\n';
+  if (desc) html += '<p>' + escapeHtml(desc).replace(/\n/g, '<br>') + '</p>\n';
+  html += tagHtml + '\n';
+  html += cta + '\n</div>\n</body>\n</html>';
+
   const blob = new Blob([html], { type: 'text/html' });
   const a = document.createElement('a');
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-game';
   a.href = URL.createObjectURL(blob);
-  a.download = (title.replace(/\s+/g, '-').toLowerCase()) + '-store.html';
+  a.download = slug + '-store.html';
   a.click();
-  announceToast('HTML exported!');
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  announceToast('HTML exported - open it in a browser to check it.');
 }
 
 function buildBBCode() {
@@ -236,7 +316,7 @@ function buildBBCode() {
 
 function copyBBCode() {
   const bb = buildBBCode();
-  navigator.clipboard.writeText(bb).then(() => announceToast('BBCode copied!')).catch(() => prompt('Copy this BBCode:', bb));
+  navigator.clipboard.writeText(bb).then(() => announceToast('BBCode copied!')).catch(() => fallbackCopy(bb));
 }
 
 function downloadBBCode() {
@@ -309,6 +389,7 @@ document.addEventListener('keydown', e => {
 
 loadFromLS();
 renderPreview();
+loadScreenshotsFromDB().then(renderPreview);
 </script>
 <script defer src="../player-profile.js"></script>
 <script defer src="../tool-xp.js"></script>
@@ -318,7 +399,7 @@ renderPreview();
 <script defer src="/ember-guide.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
-  if(window.EmberGuide) EmberGuide.init({ id: 'store-page-builder', steps: [{"target":".form","title":"Store page","text":"Fill in title, description, tags and screenshots."},{"target":"button[onclick*=\"export\"]","title":"Export","text":"Export text and images for your launch."}] });
+  if(window.EmberGuide) EmberGuide.init({ id: 'store-page-builder', steps: [{"target":"#gameTitle","title":"Store page","text":"Fill in the title, tagline, description and tags."},{"target":"#screenshotsInput","title":"Screenshots","text":"Upload a few screenshots - they are saved on this device."},{"target":"[data-on=\"exportHTML\"]","title":"Export","text":"Export a finished store page you can open, print or share."}] });
 });
 </script>
 <script defer src="/feedback-widget.js"></script>

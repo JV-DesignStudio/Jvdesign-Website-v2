@@ -193,6 +193,27 @@ function check(name, ok, detail) {
   const savedCount = await page.evaluate(() => JSON.parse(localStorage.getItem('jvds_palettes')).length);
   check('save persists one palette', savedCount === 1, String(savedCount));
 
+  // Regression (P0): deleting a saved palette must not also load it first.
+  const deletion = await page.evaluate(() => {
+    palette[0].hex = '#123456';
+    palette[0].adjHex = '#123456';
+    document.getElementById('paletteNameInput').value = 'Delete Me';
+    savePalette();
+    const before = saved.length;
+    const loadedBefore = palette[0].adjHex;
+    document.querySelector('.saved-item .saved-del').click();
+    return {
+      before,
+      after: saved.length,
+      names: saved.map(s => s.name),
+      loadedBefore,
+      loadedAfter: palette[0].adjHex,
+      toast: document.getElementById('toast').textContent
+    };
+  });
+  check('deleting a saved palette removes it', deletion.before === 2 && deletion.after === 1 && !deletion.names.includes('Delete Me'), JSON.stringify(deletion.names));
+  check('deleting a saved palette does not load it', deletion.loadedAfter === deletion.loadedBefore && !/^Loaded:/.test(deletion.toast), deletion.toast);
+
   await page.reload({ waitUntil: 'networkidle2' });
   await page.waitForSelector('.saved-item');
   await page.evaluate(() => document.querySelector('.saved-item').click());

@@ -161,6 +161,15 @@ const server = http.createServer((req, res) => {
     ok('rect drawn outline', getCell(2, 2) === 4 && getCell(3, 3) === 0);
     undo(); renderAll();
 
+    // Regression (P0): "Generate a Map" used to call a function that never
+    // existed and just showed a toast. It must now build a real layer.
+    generateMapClick();
+    const genBottom = getCell(0, gridH - 1);
+    const genPlatform = layers[currentLayer].data.some(v => v === 7);
+    const genCoin = layers[currentLayer].data.some(v => v === 12);
+    ok('generate map fills a starter level', genBottom === 1 && genPlatform && genCoin, JSON.stringify({ genBottom, genPlatform, genCoin }));
+    undo(); renderAll();
+
     const lc = layers.length;
     addLayer(); dupeLayer();
     ok('layer add + dupe', layers.length === lc + 2);

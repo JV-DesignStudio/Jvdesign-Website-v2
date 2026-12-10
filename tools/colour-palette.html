@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c8PAhwtL7yHAgAedpXxk9iWfPIFzPsnPQkiIfRduGhE=' 'sha256-phBkRNpaPwXO/xzId/FDMTWgqU1Oan68PZ3jwSBgucM=' 'sha256-LAzVyCIBbU2aX1Bd8UDUbYf0DveH3NTXomF6ZHpqZmw=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c8PAhwtL7yHAgAedpXxk9iWfPIFzPsnPQkiIfRduGhE=' 'sha256-phBkRNpaPwXO/xzId/FDMTWgqU1Oan68PZ3jwSBgucM=' 'sha256-GlTD9s5npBPWakkIRuXJ5jpbN7EGHUIH3s72faT1H2M=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -143,7 +143,7 @@
 
  <div class="image-section">
  <div class="section-title section-title--on-dark" style="margin-bottom:12px;">🖼️ Palette from a Picture</div>
- <div id="imageDrop" class="image-drop" role="button" tabindex="0" aria-label="Choose or drop a picture to pull colours from">
+ <div id="imageDrop" class="image-drop" role="button" tabindex="0">
  <span>Drop a picture here, or <strong>choose one</strong></span>
  <span class="image-drop-hint">We pull the main colours out for you.</span>
  </div>
@@ -1098,6 +1098,9 @@ function importPaletteDesignFile(input){
   r.readAsText(f);
 }
 
+function escapeSavedText(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function renderSaved(){
   const list=document.getElementById('savedList');
   if(!saved.length){list.innerHTML='<div class="empty-state">Save a palette to see it here</div>';return;}
@@ -1106,14 +1109,17 @@ function renderSaved(){
     const el=document.createElement('div');
     el.className='saved-item';
     el.innerHTML=`
-      <div class="saved-swatches">${s.cols.slice(0,5).map(c=>`<div class="saved-sw" style="background:${c}"></div>`).join('')}</div>
+      <div class="saved-swatches">${s.cols.slice(0,5).map(c=>`<div class="saved-sw" style="background:${escapeSavedText(c)}"></div>`).join('')}</div>
       <div>
-        <div class="saved-name">${s.name}</div>
-        <div class="saved-meta">${s.cols.length} colours · ${s.date}</div>
+        <div class="saved-name">${escapeSavedText(s.name)}</div>
+        <div class="saved-meta">${s.cols.length} colours · ${escapeSavedText(s.date)}</div>
       </div>
-      <button class="saved-del" data-on="deleteSaved" data-on-args="${i}|event" title="Delete">?</button>
+      <button class="saved-del" data-on="deleteSaved" data-on-args="${i}|event" title="Delete" aria-label="Delete saved palette">&#10005;</button>
     `;
-    el.addEventListener('click',()=>loadSaved(i));
+    el.addEventListener('click',(e)=>{
+      if(e.target.closest('.saved-del')) return;
+      loadSaved(i);
+    });
     list.appendChild(el);
   });
 }

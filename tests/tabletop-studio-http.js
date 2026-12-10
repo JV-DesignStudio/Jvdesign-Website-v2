@@ -51,6 +51,15 @@ function check(name, ok, detail) {
   if (!ok) failures++;
 }
 
+// Regression (P0): the two core exports a child needs must not wait on the
+// lazy advanced module (a failed fetch used to block every export).
+const tabletopSource = fs.readFileSync(path.join(root, 'assets/js/inline/tabletop-studio-1.js'), 'utf8');
+const pngAt = tabletopSource.indexOf('function exportPNG()');
+const jsonAt = tabletopSource.indexOf('function exportJSON()');
+const onLoadAt = tabletopSource.indexOf('function onLoadFile');
+check('PNG export no longer depends on the lazy module', pngAt > -1 && jsonAt > pngAt && !/withAdvanced/.test(tabletopSource.slice(pngAt, jsonAt)));
+check('JSON export no longer depends on the lazy module', jsonAt > -1 && onLoadAt > jsonAt && !/withAdvanced/.test(tabletopSource.slice(jsonAt, onLoadAt)));
+
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }

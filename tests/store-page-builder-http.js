@@ -61,10 +61,37 @@ function check(name, ok, detail = '') {
         HTMLAnchorElement.prototype.click = orig;
         if (!anchor || !anchor.href) return { clicked: true, href: '' };
         const res = await fetch(anchor.href);
-        return { clicked: true, text: await res.text() };
+        const text = await res.text();
+        return { clicked: true, text, hasStyle: /<style[^>]*>/.test(text), standalone: !/src="\/mascots\.js"/.test(text) };
       });
       check('export button is wired @' + width, exported.clicked && exported.text && exported.text.length > 50);
       check('export produces a full HTML page @' + width, /<html/i.test(exported.text || '') && /<\/html>/i.test(exported.text || '') && /Test Game/.test(exported.text || ''));
+      check('export ships its own styles @' + width, exported.hasStyle);
+      check('export is standalone (no site scripts) @' + width, exported.standalone);
+
+      const safe = await page.evaluate(async () => {
+        document.getElementById('gameTitle').value = '<script>alert(1)</script>';
+        document.getElementById('description').value = '<img src=x onerror=alert(1)>';
+        const orig = HTMLAnchorElement.prototype.click;
+        let anchor = null;
+        HTMLAnchorElement.prototype.click = function () { anchor = this; };
+        const btn = document.querySelector('[data-on="exportHTML"]');
+        btn.click();
+        HTMLAnchorElement.prototype.click = orig;
+        if (!anchor || !anchor.href) return '';
+        return await (await fetch(anchor.href)).text();
+      });
+      check('export escapes user HTML @' + width, !/<script>alert\(1\)<\/script>/.test(safe) && !/<img src=x onerror/.test(safe) && /&lt;script&gt;/.test(safe));
+
+      await page.evaluate(async () => {
+        screenshots = ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='];
+        saveScreenshots();
+        await new Promise(r => setTimeout(r, 250));
+      });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelectorAll('#previewScreenshots img').length === 1, { timeout: 3000 }).catch(() => {});
+      const persisted = await page.evaluate(() => ({ count: screenshots.length, imgs: document.querySelectorAll('#previewScreenshots img').length }));
+      check('screenshots persist after reload @' + width, persisted.count === 1 && persisted.imgs === 1, JSON.stringify(persisted));
       await page.close();
     }
     check('zero runtime errors', errors.length === 0, errors.join(' | '));

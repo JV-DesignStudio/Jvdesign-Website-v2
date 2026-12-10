@@ -10379,8 +10379,53 @@
   function restoreVersion(index) { withAdvanced(function (api) { return api.restoreVersion(index); }); }
   function exportPlayableHTML() { withAdvanced(function (api) { return api.exportPlayableHTML(); }); }
   function printKit() { withAdvanced(function (api) { return api.printKit(); }); }
-  function exportPNG() { withAdvanced(function (api) { return api.exportPNG(); }); }
-  function exportJSON() { withAdvanced(function (api) { return api.exportJSON(); }); }
+  function exportPNG() {
+    var size = boardSize();
+    var scale = 2;
+    var out = document.createElement('canvas');
+    out.width = size.W * scale;
+    out.height = size.H * scale;
+    var o = out.getContext('2d');
+    o.save();
+    o.scale(scale, scale);
+    drawScene(o, size.W, size.H, false);
+    o.restore();
+    drawTokensForExport(o, scale);
+    o.fillStyle = 'rgba(64,59,51,.78)';
+    o.font = '700 ' + Math.round(12 * scale) + 'px Inter, system-ui, sans-serif';
+    o.textAlign = 'right';
+    o.textBaseline = 'bottom';
+    o.fillText('JVDesignStudio - Tabletop Studio', out.width - 14, out.height - 10);
+    if (out.toBlob) {
+      out.toBlob(function (blob) {
+        if (!blob) { toast('Could not export the board image.'); return; }
+        downloadBlob(blob, safeName() + '.png');
+        toast('Board image exported.');
+        announce('Board image exported as a PNG.');
+      }, 'image/png');
+    } else {
+      var link = document.createElement('a');
+      link.href = out.toDataURL('image/png');
+      link.download = safeName() + '.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast('Board image exported.');
+    }
+  }
+  function exportJSON() {
+    var data = snapshot();
+    data.v = 2;
+    data.savedAt = Date.now();
+    data.mode = S.mode;
+    data.terrain = S.terrain;
+    data.brush = S.brush;
+    data.snap = S.snap;
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, safeName() + '.json');
+    toast('Board file saved.');
+    announce('Board file saved as JSON.');
+  }
   function onLoadFile(event) { withAdvanced(function (api) { return api.onLoadFile(event); }); }
   function printDesignSheet() { withAdvanced(function (api) { return api.printDesignSheet(); }); }
   function exportSheetPNG() { withAdvanced(function (api) { return api.exportSheetPNG(); }); }
