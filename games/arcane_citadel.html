@@ -1060,12 +1060,14 @@ function buildShop(){
         const owned=shopOwned[item.id]||0;
         card.dataset.item=item.id;
         card.setAttribute('aria-label',item.name+': '+item.desc+' Level '+owned+' of '+(item.maxOwned===99?'many':item.maxOwned)+'. Costs '+cost+' coins');
+        const statPreview=item.stat&&item.inc&&!atSpeedCap?`<div class="sc-stat">${item.stat==='dmg'?'Damage':item.stat==='fireRateBonus'?'Cast speed':item.stat}: ${Math.round((player[item.stat]||0)*100)/100} → ${Math.round(((player[item.stat]||0)+item.inc)*100)/100}</div>`:'';
         card.innerHTML=`
             ${owned>0?`<div class="sc-owned-badge">${owned}/${item.maxOwned===99?'∞':item.maxOwned}</div>`:''}
             <div class="sc-icon">${item.icon}</div>
             <div class="sc-n">${item.name}</div>
             <div class="sc-lv">Lv ${owned}/${item.maxOwned===99?'max':item.maxOwned}</div>
             <div class="sc-d">${item.desc}${atSpeedCap?' <strong style="color:#ffcc66">(cast speed already capped, no effect)</strong>':''}</div>
+            ${statPreview}
             <div class="sc-c">${cost} ✦</div>`;
         const refocus=()=>{
             const again=grid.querySelector('[data-item="'+item.id+'"]');
@@ -2906,6 +2908,7 @@ window.addEventListener('beforeunload', () => {
     '.citadel-mastery-line{margin-top:4px;font-size:.62rem;letter-spacing:.04em;color:rgba(255,209,102,.85)}'+
     '.shop-group{grid-column:1/-1;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,209,102,.82);margin:2px 0 0;padding-top:3px;border-top:1px solid rgba(255,209,102,.18)}'+
     '.sc-lv{font-size:.56rem;letter-spacing:.06em;color:rgba(255,209,102,.72);margin-top:-1px}'+
+    '.sc-stat{font-size:.58rem;color:rgba(140,220,255,.85);margin-top:2px;font-weight:700}'+
     '.citadel-recommended{display:inline-block;margin-left:6px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0a0618;background:#ffd166;border-radius:999px;padding:2px 7px}'+
     '#citadel-modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;max-width:520px;flex:1 1 100%}'+
     '.citadel-extra-btn{background:rgba(40,22,80,.7);color:#dcc8ff;border:1px solid rgba(160,80,255,.42);border-radius:10px;padding:9px 13px;font:800 .74rem Inter,sans-serif;cursor:pointer}'+
