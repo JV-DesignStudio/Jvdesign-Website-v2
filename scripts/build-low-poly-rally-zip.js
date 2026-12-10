@@ -45,6 +45,11 @@ async function build() {
     const data = fs.readFileSync(path.join(SRC, name));
     zip.file(PREFIX + name, data, { date: FIXED_DATE, unixPermissions: 0o644 });
   }
+  // JSZip auto-creates parent folder entries with the current time. Pin them
+  // to the same fixed date so --check is reproducible across builds.
+  for (const entry of Object.values(zip.files)) {
+    if (entry.dir) entry.date = FIXED_DATE;
+  }
   return { files, buffer: await zip.generateAsync({
     type: 'nodebuffer',
     compression: 'DEFLATE',
