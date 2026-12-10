@@ -124,7 +124,11 @@ const SANDBOX_HOSTS = new Set(['assets/canvas-preview.html', 'assets/preview-hos
 // These are not public content pages and intentionally carry no meta CSP:
 // generated finished-build demos (standalone play pages, A3101), the vendored
 // Godot web editor, and private social/newsletter drafts.
-const NO_CSP_BY_DESIGN = ['workshops/demos/', 'workshops/godot-lab/editor/', 'social-posts/'];
+// jvdesignstudio/sandbox/runner.html (A3248) is the learner-code sandbox host:
+// it runs eval/new Function inside a sandboxed, opaque-origin iframe, so it
+// carries a deliberately locked-down default-src 'none' CSP instead of the site
+// policy. Like assets/canvas-preview.html it must not adopt the shared CSP.
+const NO_CSP_BY_DESIGN = ['workshops/demos/', 'workshops/godot-lab/editor/', 'social-posts/', 'jvdesignstudio/sandbox/'];
 const relPath = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
 const contentPages = pages.filter((p) => {
   const rel = relPath(p);
