@@ -24,7 +24,7 @@ const OUT     = path.join(ROOT, 'tools', 'featured-games.json');
 const SITE_URL = 'https://jvdesignstudio.co.uk/tools/arcade-game-maker.html';
 
 /* ── Featured templates ────────────────────────────────────────────────────────
- * Mirrors _TEMPLATES in arcade-game-maker.html. Keep in sync when templates
+ * Mirrors _TEMPLATES in src/arcade-maker/templates.js. Keep in sync when templates
  * change there. `title` is the storefront name (may differ from the in-maker
  * template title on purpose). */
 const GAMES = {

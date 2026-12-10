@@ -27,6 +27,11 @@ Never make `jvdesignstudio.co.uk` depend on `npx vite build`.
 `for (const g of …)` loop should agree with it. `tests/arcade-game-maker-all-genres.js`
 reads the select at runtime, so adding a genre to the maker automatically gets it tested.
 
+`templates.js` is deliberately a **classic** data script, not ESM: it sets
+`window._TEMPLATES` before the big app script runs, because the starter grid and
+difficulty variants read it synchronously. `_buildExportHtml()` inlines it into
+downloaded games so the single file still has its templates offline.
+
 `GENRE_RECOMMENDED` (A2140) is the six genres the Build tab shows first. They must stay
 in `GENRE_LIST` and be marked `READY`; `tests/arcade-game-maker-genre-data.js` guards
 both. Everything else opens from "Show all 23 genres", so a newcomer meets a small,

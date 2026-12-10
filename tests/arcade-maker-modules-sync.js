@@ -46,11 +46,13 @@ function record(name, ok, detail){ results.push({ name, ok, detail }); console.l
   record('HTML has no inline _GENRE_DESCS', !/^const\s+_GENRE_DESCS\s*=\s*\{/m.test(html), 'inline genre descs reappeared');
   record('HTML has no inline _GENRE_ICONS', !/^const\s+_GENRE_ICONS\s*=\s*\{/m.test(html), 'inline genre icons reappeared');
   record('HTML has no inline _ACH_TOAST', !/^const\s+_ACH_TOAST\s*=\s*\{/m.test(html), 'inline achievement labels reappeared');
+  record('HTML has no inline _TEMPLATES', !/^const\s+_TEMPLATES\s*=\s*\{/m.test(html), 'inline starter templates reappeared');
   record('HTML imports liveConfig module', /src\/arcade-maker\/liveConfig\.js/.test(html));
   record('HTML imports GameAudio module', /src\/arcade-maker\/GameAudio\.js/.test(html));
   record('HTML imports genres module', /src\/arcade-maker\/genres\.js/.test(html));
   record('HTML imports achievements module', /src\/arcade-maker\/achievements\.js/.test(html));
-  for (const name of ['liveConfig.js', 'GameAudio.js', 'genres.js', 'achievements.js']) {
+  record('HTML loads templates module', /src\/arcade-maker\/templates\.js/.test(html));
+  for (const name of ['liveConfig.js', 'GameAudio.js', 'genres.js', 'achievements.js', 'templates.js']) {
     const file = path.join(ROOT, 'src', 'arcade-maker', name);
     const src = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     let parses = true, err = '';
@@ -77,6 +79,8 @@ function record(name, ok, detail){ results.push({ name, ok, detail }); console.l
   page.on('pageerror', e => pageErrors.push(e.message));
   await page.goto(BASE + 'tools/arcade-game-maker.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#runGameBtn', { timeout: 20000 });
+  const tpl = await page.evaluate(() => window._TEMPLATES ? { count: Object.keys(window._TEMPLATES).length, hasOcean: !!window._TEMPLATES.ocean_shooter } : null);
+  record('templates config loads from its module', !!tpl && tpl.count > 10 && tpl.hasOcean, tpl ? String(tpl.count) : 'missing');
 
   console.log('\n\u25b8 module evaluation');
   // The maker keeps liveConfig/GameAudio in a classic <script>, so they are not

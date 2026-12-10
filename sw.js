@@ -295,6 +295,7 @@ const MAKER_DEPS=[
   '/src/arcade-maker/GameAudio.js',
   '/src/arcade-maker/genres.js',
   '/src/arcade-maker/achievements.js',
+  '/src/arcade-maker/templates.js',
   '/src/arcade-maker/bus.js',
   // A2676: the rest of the maker shell, so a dropped connection still leaves a
   // usable editor rather than an unstyled page with unclickable controls.
