@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2QG6V1xKO28a28MlWclNuv/nuhd4qdcxc4CAj5OFl+U=' 'sha256-1+kJuXXTe0SYCMmdMT3BVf03q9LVKoI1IDAeX7j+03E=' 'sha256-A6oTkWxRKJB0OItBHZm+dmlAbtmIsn5ipEjusCmcq9M=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2QG6V1xKO28a28MlWclNuv/nuhd4qdcxc4CAj5OFl+U=' 'sha256-1+kJuXXTe0SYCMmdMT3BVf03q9LVKoI1IDAeX7j+03E=' 'sha256-e77TiPrI6/+grIaPZZduVjEXEilN2Pu6zP63ZC5mHro=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -263,6 +263,7 @@
 <div id="toast"></div>
 </main>
 
+<script src="/assets/vendor/jszip/jszip.min.js"></script>
 <script src="../hidpi-canvas.js"></script>
 <script>
 function id(x){return document.getElementById(x);}
@@ -646,15 +647,33 @@ function exportSize(size,name){
     toast(`Downloaded ${name}`);
   },'image/png');
 }
+function canvasBlob(canvas){return new Promise(res=>canvas.toBlob(res,'image/png'));}
+async function downloadIconZip(files,zipName,label){
+  try{
+    if(typeof JSZip==='undefined') throw new Error('no zip');
+    const zip=new JSZip();
+    for(const [name,size] of files){
+      const tmp=document.createElement('canvas');tmp.width=size;tmp.height=size;
+      drawIcon(tmp,state);
+      const blob=await canvasBlob(tmp);
+      if(blob) zip.file(name,blob);
+    }
+    const out=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(out);a.download=zipName;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    jvdsKeepState('downloaded');
+    toast('Downloaded '+label);
+  }catch(e){
+    files.forEach(([name,size],i)=>setTimeout(()=>exportSize(size,name),i*450));
+    toast('Downloading '+label.replace(' (ZIP)',''));
+  }
+}
 function downloadAll(){
-  [['icon-512.png',512],['icon-192.png',192],['apple-touch-icon.png',180],['favicon-48.png',48]]
-    .forEach(([name,size],i)=>setTimeout(()=>exportSize(size,name),i*450));
-  toast('Downloading all 4 sizes…');
+  downloadIconZip([['icon-512.png',512],['icon-192.png',192],['apple-touch-icon.png',180],['favicon-48.png',48]],'icon-pack.zip','all 4 sizes (ZIP)');
 }
 function downloadSteamPack(){
-  [['icon-16.png',16],['icon-32.png',32],['icon-64.png',64],['icon-256.png',256]]
-    .forEach(([name,size],i)=>setTimeout(()=>exportSize(size,name),i*450));
-  toast('Downloading Steam pack (16, 32, 64, 256 px)…');
+  downloadIconZip([['icon-16.png',16],['icon-32.png',32],['icon-64.png',64],['icon-256.png',256]],'steam-icon-pack.zip','Steam pack (ZIP)');
 }
 
 /* -- save / load / reset -- */

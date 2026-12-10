@@ -144,6 +144,17 @@ const URL_BASE = 'http://127.0.0.1:'+port+'/tools/icon-generator.html';
       });
       check(vp.name+': undo restores the previous symbol', undone === 'crown', String(undone));
 
+      const zip = await page.evaluate(async () => {
+        const orig = HTMLAnchorElement.prototype.click;
+        let dl = '';
+        HTMLAnchorElement.prototype.click = function () { if (this.download) dl = this.download; };
+        downloadAll();
+        await new Promise(r => setTimeout(r, 3000));
+        HTMLAnchorElement.prototype.click = orig;
+        return dl;
+      });
+      check(vp.name+': Download All bundles a ZIP', /\.zip$/.test(zip), zip);
+
       check(vp.name+': zero runtime errors', errors.length === 0, errors.join(' | '));
       await page.close();
     }

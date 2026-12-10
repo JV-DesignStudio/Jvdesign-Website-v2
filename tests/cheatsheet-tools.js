@@ -18,7 +18,15 @@ const PAGES = [
   { slug: 'minecraft', version: 'Minecraft 1.20.1 / Forge 47' },
   { slug: 'cpp', version: 'SFML 3.0 (C++17)' },
   { slug: 'python', version: 'Python 3.12 / Pygame 2.6' },
-  { slug: 'unreal', version: 'Unreal Engine 5.4' }
+  { slug: 'unreal', version: 'Unreal Engine 5.4' },
+  { slug: 'gamemaker', version: 'GameMaker 2024' },
+  { slug: 'gdevelop', version: 'GDevelop 5' },
+  { slug: 'pico8', version: 'PICO-8 0.2.6' },
+  { slug: 'defold', version: 'Defold 1.9' },
+  { slug: 'roblox', version: 'Roblox Studio (Luau)' },
+  { slug: 'scratch', version: 'Scratch 3.0' },
+  { slug: 'javascript', version: 'JavaScript ES2024' },
+  { slug: 'java', version: 'Java 21' }
 ];
 
 (async () => {
