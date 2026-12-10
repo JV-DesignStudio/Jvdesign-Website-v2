@@ -65,6 +65,12 @@
     '[data-theme="dark"] .ws-kit-card p{color:rgba(240,234,214,.65)}',
     '.ws-kit-card button{border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:.78rem;font-weight:800;background:var(--teal-dk,#4e7d80);color:#fff;cursor:pointer;min-height:40px}',
     '.ws-kit-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 auto}',
+    '.ws-kit-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.ws-kit-action{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(112,163,167,.45);background:rgba(112,163,167,.12);color:var(--charcoal,#1a1208);font:inherit;font-size:.8rem;font-weight:800;text-decoration:none;white-space:nowrap}',
+    '[data-theme="dark"] .ws-kit-action{color:#f5efe0;border-color:rgba(112,163,167,.35)}',
+    '.ws-kit-action:hover{border-color:rgba(112,163,167,.85);background:rgba(112,163,167,.2)}',
+    '.ws-kit-action--primary{background:var(--teal-dk,#4e7d80);border-color:var(--teal-dk,#4e7d80);color:#fff}',
+    '.ws-kit-action--primary:hover{background:var(--teal-dk,#4e7d80);border-color:var(--teal-dk,#4e7d80)}',
     '.ws-kit-guide{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(64,59,51,.18);background:transparent;color:var(--charcoal,#1a1208);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}',
     '[data-theme="dark"] .ws-kit-guide{color:#f5efe0;border-color:rgba(240,234,214,.2)}',
     '.ws-kit-guide:hover{border-color:rgba(112,163,167,.55)}',
@@ -420,7 +426,60 @@
     saveTrack(next);
   }
 
-  function buildBar(kit) {
+  // A3386/A3387: the extra doors the Low-Poly Rally page has.
+  //  - Build in the Godot Lab + the lab project zip come from
+  //    workshops/godot-lab/projects.json (real editor project per page).
+  //  - Any other engine gets a Download from content/workshop-downloads.json,
+  //    which lists the starter/reference zip already shipped for the workshop.
+  function normPath(p) {
+    return String(p || '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+  }
+
+  function doorsFor(projectsData, downloadsData) {
+    var here = normPath(location.pathname);
+    var doors = { editor: null, download: null };
+
+    var projects = (projectsData && projectsData.projects) || [];
+    var project = projects.filter(function (p) {
+      return p && p.workshop && normPath(p.workshop) === here;
+    })[0];
+    if (project) {
+      if (project.id) {
+        doors.editor = {
+          url: '/workshops/godot-lab/index.html?project=' + encodeURIComponent(project.id),
+          label: 'Build it in the Godot Lab'
+        };
+      }
+      var labZip = project.zip ? String(project.zip).replace(/^\/+/, '') : '';
+      if (labZip) {
+        doors.download = {
+          url: '/workshops/godot-lab/' + labZip,
+          filename: project.download || labZip.split('/').pop(),
+          label: 'Download project',
+          kind: 'project'
+        };
+      }
+    }
+
+    if (!doors.download) {
+      var downloads = (downloadsData && downloadsData.downloads) || [];
+      var hit = downloads.filter(function (d) {
+        return d && d.page && normPath(d.page) === here;
+      })[0];
+      if (hit) {
+        doors.download = {
+          url: hit.url,
+          filename: hit.filename || '',
+          label: hit.label || 'Download project',
+          kind: hit.kind || 'project'
+        };
+      }
+    }
+
+    return (doors.editor || doors.download) ? doors : null;
+  }
+
+  function buildBar(kit, doors) {
     var wrap = el('div', 'ws-kit');
     var barEl = el('div', 'ws-kit-bar');
     var tabsEl = el('div', 'ws-kit-tabs');
@@ -460,6 +519,28 @@
     });
 
     barEl.appendChild(tabsEl);
+    if (doors) {
+      var actions = el('div', 'ws-kit-actions');
+      if (doors.editor) {
+        var buildLink = el('a', 'ws-kit-action', '\u2699 ' + doors.editor.label);
+        buildLink.href = doors.editor.url;
+        buildLink.target = '_blank';
+        buildLink.rel = 'noopener';
+        buildLink.title = 'Open this project in the real Godot editor, in your browser';
+        actions.appendChild(buildLink);
+      }
+      if (doors.download) {
+        var isProject = doors.download.kind !== 'notes';
+        var dl = el('a', 'ws-kit-action' + (isProject ? ' ws-kit-action--primary' : ''), '\u2193 ' + (doors.download.label || 'Download project'));
+        dl.href = doors.download.url;
+        dl.setAttribute('download', doors.download.filename || '');
+        dl.title = isProject
+          ? 'Download the starter project to open on your computer'
+          : 'Download the workshop reference notes';
+        actions.appendChild(dl);
+      }
+      if (actions.childNodes.length) barEl.appendChild(actions);
+    }
     barEl.appendChild(guideBtn);
     wrap.appendChild(barEl);
     panels.wrap = el('div');
@@ -481,11 +562,11 @@
     }
   }
 
-  function start(kit) {
+  function start(kit, doors) {
     if (document.querySelector('.ws-kit')) return;
     current = kit;
     var anchor = document.querySelector('.ws-outcome') || document.querySelector('main') || document.querySelector('h1');
-    var node = buildBar(kit);
+    var node = buildBar(kit, doors);
     place(anchor, node);
     collectEngineContent(node);
     injectCover(kit);
@@ -498,11 +579,19 @@
     addFinishRemixButton(kit);
   }
 
-  fetch('/content/workshop-kits.json', { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('kits ' + r.status); return r.json(); })
-    .then(function (data) {
+  var kitsRequest = fetch('/content/workshop-kits.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('kits ' + r.status); return r.json(); });
+  var doorsRequest = fetch('/workshops/godot-lab/projects.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+  var downloadsRequest = fetch('/content/workshop-downloads.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+  Promise.all([kitsRequest, doorsRequest, downloadsRequest])
+    .then(function (results) {
+      var data = results[0] || {};
       var kit = (data.kits || []).filter(function (k) { return k.id === slug; })[0];
-      if (kit) start(kit);
+      if (kit) start(kit, doorsFor(results[1], results[2]));
     })
     .catch(function () {});
 })();

@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/**
+ * build-workshop-downloads.js (A3387)
+ *
+ * Builds content/workshop-downloads.json: one record per workshop that already
+ * ships a downloadable starter or reference package, so the shared workshop kit
+ * can offer the same "Download" door the Low-Poly Rally page has on every
+ * engine (Defold, GDevelop, JS, Python, C++, Java, Unity, Unreal, Roblox,
+ * Scratch, PICO-8, GML, Blender, builders).
+ *
+ * It looks for a zip next to the repo root and under downloads/ using the
+ * workshop id and the id without the trailing -workshop, then reads the zip's
+ * central directory to tell a runnable project (code/scene files) from a notes
+ * bundle (a README only). No dependencies.
+ *
+ * Run: node scripts/build-workshop-downloads.js [--check]
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const WORKSHOPS = path.join(ROOT, 'content', 'workshops.json');
+const DOWNLOADS_DIR = path.join(ROOT, 'downloads');
+const OUT = path.join(ROOT, 'content', 'workshop-downloads.json');
+const CHECK = process.argv.includes('--check');
+
+const NOTES_EXT = new Set(['.txt', '.md', '.markdown', '.rtf', '.pdf', '.doc', '.docx']);
+
+// Explicit pairs where the zip name does not follow the id pattern.
+const OVERRIDES = {
+  'night-watch-workshop': 'night-watch.zip',
+  'pixel-quest-workshop': 'pixel-quest.zip',
+  'barrel-blast-workshop': 'barrel-blast.zip',
+  'jump-jump-mario-workshop': 'jump-jump-platformer.zip',
+  'space_invaders_tutorial': 'space_invaders.zip',
+  'godot-racing-workshop': 'zoom-zoom-racing.zip',
+  'fairy-survivors-guide': 'fairy-survivors.zip'
+};
+
+function zipEntries(file) {
+  const buf = fs.readFileSync(file);
+  let eocd = -1;
+  const stop = Math.max(0, buf.length - 22 - 65536);
+  for (let i = buf.length - 22; i >= stop; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return [];
+  const count = buf.readUInt16LE(eocd + 10);
+  let off = buf.readUInt32LE(eocd + 16);
+  const names = [];
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > buf.length || buf.readUInt32LE(off) !== 0x02014b50) break;
+    const nameLen = buf.readUInt16LE(off + 28);
+    const extraLen = buf.readUInt16LE(off + 30);
+    const commentLen = buf.readUInt16LE(off + 32);
+    names.push(buf.toString('utf8', off + 46, off + 46 + nameLen));
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return names;
+}
+
+function isProjectPackage(names) {
+  return names.some((name) => {
+    if (name.endsWith('/')) return false;
+    const base = path.basename(name).toLowerCase();
+    if (base.startsWith('readme') || base === 'license' || base === 'license.txt') return false;
+    return !NOTES_EXT.has(path.extname(base));
+  });
+}
+
+const downloadFiles = fs.existsSync(DOWNLOADS_DIR)
+  ? new Set(fs.readdirSync(DOWNLOADS_DIR).filter((f) => f.toLowerCase().endsWith('.zip')))
+  : new Set();
+const rootFiles = new Set(fs.readdirSync(ROOT).filter((f) => f.toLowerCase().endsWith('.zip')));
+
+function candidates(id) {
+  const base = id.replace(/-workshop$/, '');
+  const list = [];
+  [id, base].forEach((b) => {
+    list.push(b + '-starter.zip');
+    list.push('downloads/' + b + '-starter.zip');
+    list.push(b + '.zip');
+    list.push('downloads/' + b + '-reference.zip');
+  });
+  return list;
+}
+
+function resolveDownload(id) {
+  const list = OVERRIDES[id] ? [OVERRIDES[id]].concat(candidates(id)) : candidates(id);
+  for (const rel of list) {
+    if (rel.indexOf('/') >= 0) {
+      if (rel.startsWith('downloads/') && downloadFiles.has(rel.slice('downloads/'.length))) return rel;
+    } else if (rootFiles.has(rel)) {
+      return rel;
+    }
+  }
+  return null;
+}
+
+function build() {
+  const workshops = JSON.parse(fs.readFileSync(WORKSHOPS, 'utf8'));
+  const seen = new Set();
+  const downloads = [];
+  for (const w of workshops) {
+    const id = w && w.id;
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const rel = resolveDownload(id);
+    if (!rel) continue;
+    const file = path.join(ROOT, rel);
+    const kind = isProjectPackage(zipEntries(file)) ? 'project' : 'notes';
+    const filename = path.basename(rel);
+    downloads.push({
+      id,
+      page: w.url,
+      url: '/' + rel.replace(/\\/g, '/'),
+      filename,
+      kind,
+      label: kind === 'project' ? 'Download project' : 'Download guide'
+    });
+  }
+  downloads.sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    generatedBy: 'scripts/build-workshop-downloads.js',
+    counts: {
+      workshops: workshops.length,
+      downloads: downloads.length,
+      projects: downloads.filter((d) => d.kind === 'project').length,
+      notes: downloads.filter((d) => d.kind === 'notes').length
+    },
+    downloads
+  };
+}
+
+function main() {
+  const data = build();
+  const json = JSON.stringify(data, null, 2) + '\n';
+  let have = '';
+  try { have = fs.readFileSync(OUT, 'utf8'); } catch {}
+  if (CHECK) {
+    if (have !== json) {
+      console.log('  [FAIL] workshop downloads drift: run node scripts/build-workshop-downloads.js');
+      process.exit(1);
+    }
+    console.log('  [PASS] workshop downloads in sync (' + data.counts.downloads + ' packages)');
+    return;
+  }
+  if (have !== json) fs.writeFileSync(OUT, json);
+  console.log((have === json ? '  [PASS] workshop downloads already in sync' : '  [OK] wrote workshop downloads') +
+    ' (' + data.counts.downloads + ' packages: ' + data.counts.projects + ' projects, ' + data.counts.notes + ' guides)');
+}
+
+if (require.main === module) main();
+module.exports = { build };
