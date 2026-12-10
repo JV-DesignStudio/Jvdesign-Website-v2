@@ -66,7 +66,9 @@ const OVERRIDES = {
   'gdevelop-pointclick-workshop': 'downloads/gdevelop-pointclick-workshop-starter.json',
   'gdevelop-pong-workshop': 'downloads/gdevelop-pong-workshop-starter.json',
   'gdevelop-shooter-workshop': 'downloads/gdevelop-shooter-workshop-starter.json',
-  'gdevelop-snake-workshop': 'downloads/gdevelop-snake-workshop-starter.json'
+  'gdevelop-snake-workshop': 'downloads/gdevelop-snake-workshop-starter.json',
+  // The fidget-toy workshop reuses the finished fidget spinner model.
+  'my-first-3d-prints-fidget-toy': 'workshops/models/ep1-fidget-spinner.stl'
 };
 
 function zipEntries(file) {
