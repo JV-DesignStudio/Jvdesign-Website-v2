@@ -12,6 +12,23 @@ const puppeteer = require('puppeteer');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = 'workshops/traffic-dash-workshop.html';
+const PLAY_PAGE = 'workshops/traffic-dash-play.html';
+
+const catalogue = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/workshops.json'), 'utf8'));
+assert.ok(catalogue.some((entry) => entry.id === 'traffic-dash-workshop' && entry.cover === '/og/traffic-dash-workshop.png'), 'workshop catalogue entry or cover missing');
+assert.ok(!catalogue.some((entry) => entry.id === 'traffic-dash-play'), 'play demo should not be catalogued as a workshop');
+const hub = fs.readFileSync(path.join(ROOT, 'pages/workshop.html'), 'utf8');
+assert.match(hub, /\.\.\/workshops\/traffic-dash-workshop\.html/, 'Learn hub is missing the Traffic Dash workshop card');
+assert.doesNotMatch(hub, /\.\.\/workshops\/traffic-dash-play\.html/, 'Learn hub should not list the play demo as a workshop');
+const workshopSource = fs.readFileSync(path.join(ROOT, PAGE), 'utf8');
+const playSource = fs.readFileSync(path.join(ROOT, PLAY_PAGE), 'utf8');
+assert.match(workshopSource, /property="og:image"\s+content="https:\/\/jvdesignstudio\.co\.uk\/og\/traffic-dash-workshop\.png"/, 'workshop og:image');
+assert.match(workshopSource, /name="twitter:image"\s+content="https:\/\/jvdesignstudio\.co\.uk\/og\/traffic-dash-workshop\.png"/, 'workshop twitter:image');
+assert.match(playSource, /property="og:image"\s+content="https:\/\/jvdesignstudio\.co\.uk\/og\/traffic-dash-play\.png"/, 'play og:image');
+assert.match(playSource, /name="jvds-kind"\s+content="demo"/, 'play demo should declare jvds-kind=demo');
+assert.ok(fs.existsSync(path.join(ROOT, 'og/traffic-dash-workshop.png')), 'workshop social card image missing');
+assert.ok(fs.existsSync(path.join(ROOT, 'og/traffic-dash-play.png')), 'play social card image missing');
+
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
