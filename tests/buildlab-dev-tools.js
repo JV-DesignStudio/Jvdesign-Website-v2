@@ -240,11 +240,15 @@ function parseGlb(b64) {
     // ---------------------------------------------------------
     // 5. Project, save slot, share code and manifest round-trip
     // ---------------------------------------------------------
-    const roundTrip = await page.evaluate(() => {
+    const roundTrip = await page.evaluate(async () => {
       window.clearAll(true);
       const a = window.addBlock(0, 0, 0, 1, 1, 1, '#e94560', 'box'); a.userData.blockName = 'Base';
       const b = window.addBlock(2, 0, 0, 1, 1, 1, '#00d4aa', 'box'); b.userData.blockName = 'Top';
-      window.selectAllBlocks(); window.groupSelectedBlocks();
+      window.selectAllBlocks();
+      const groupPrompt = JVDSDialog.prompt;
+      JVDSDialog.prompt = () => Promise.resolve('Group');
+      await window.groupSelectedBlocks();
+      JVDSDialog.prompt = groupPrompt;
       const f = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
       const bytes = new Uint8Array(f.buffer);
       let bin = '';
@@ -306,7 +310,10 @@ function parseGlb(b64) {
       window.addBlock(0, 0, 0, 1, 1, 1, '#e94560', 'box');
       window.addBlock(2, 0, 0, 1, 1, 1, '#00d4aa', 'box');
       window.selectAllBlocks();
-      window.groupSelectedBlocks();
+      const groupPrompt = JVDSDialog.prompt;
+      JVDSDialog.prompt = () => Promise.resolve('Group');
+      await window.groupSelectedBlocks();
+      JVDSDialog.prompt = groupPrompt;
       const f = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
       const bytes = new Uint8Array(f.buffer);
       let bin = '';

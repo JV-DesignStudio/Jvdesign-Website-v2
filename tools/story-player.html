@@ -31,7 +31,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SSBc4aIWLE8J2+NzoP2P+wmNzXnthC66orFO5PGAm80=' 'sha256-jsEgwAR65wkMi7nhuvodICTdZ2WXYF0b7PnzfHXaFFk=' 'sha256-vBL6fDZX+lKoGZyDFh+QkxBJDOiRRHz123nZzF8eHSQ=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SSBc4aIWLE8J2+NzoP2P+wmNzXnthC66orFO5PGAm80=' 'sha256-jsEgwAR65wkMi7nhuvodICTdZ2WXYF0b7PnzfHXaFFk=' 'sha256-20CycBooea1Vtyz1TJzcsZKJEynyd6qGquT7FDExjko=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -128,6 +128,7 @@
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none;">
 <div id="toast" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);color:var(--accent2);padding:6px 16px;border-radius:8px;font-size:.72rem;z-index:900;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;"></div>
 
+<script src="../shared-modal.js"></script>
 <script>
 // ══════════════════════════════════════════════════
 // STATE
@@ -331,10 +332,10 @@ function showShare(){
   const url=location.origin+location.pathname+payload;
   if(payload){
     if(navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(url).then(()=>showToast('Link copied!'),()=>prompt('Copy this link:',url));
-    else prompt('Copy this link:',url);
+      navigator.clipboard.writeText(url).then(()=>showToast('Link copied!'),()=>JVDSDialog.copyFallback(url,'Link copied!'));
+    else JVDSDialog.copyFallback(url,'Link copied!');
   } else {
-    prompt('Save this story as JSON and share a link made in the Story Editor:',storyName);
+    JVDSDialog.confirm('This page only plays shared stories. Open the Story Editor, export the story or copy its play link, then share that.',{title:'Share this story',okLabel:'Got it',cancelLabel:'Close'});
   }
 }
 
@@ -344,8 +345,8 @@ function showEmbed(){
   const src=location.origin+location.pathname+'?embed=1'+payload;
   const snippet='<iframe src="'+src+'" width="100%" height="600" style="border:0;max-width:100%" title="'+esc(storyName)+'" loading="lazy"></iframe>';
   if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(snippet).then(()=>showToast('Embed snippet copied!'),()=>prompt('Copy this embed code:',snippet));
-  else prompt('Copy this embed code:',snippet);
+    navigator.clipboard.writeText(snippet).then(()=>showToast('Embed snippet copied!'),()=>JVDSDialog.copyFallback(snippet,'Embed snippet copied!'));
+  else JVDSDialog.copyFallback(snippet,'Embed snippet copied!');
 }
 
 boot();

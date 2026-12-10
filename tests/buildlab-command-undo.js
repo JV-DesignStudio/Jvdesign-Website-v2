@@ -147,16 +147,16 @@ async function load(page) {
         'redo=' + deepUndo.afterRedo + ' end=' + deepUndo.end);
       check(vp.name + ': undo/redo history stays responsive', deepUndo.ms < 6000, Math.round(deepUndo.ms) + 'ms');
 
-      const group = await page.evaluate(() => {
+      const group = await page.evaluate(async () => {
         window.clearAll(true);
         window.addBlock(0, 0, 0);
         window.addBlock(1, 0, 0);
-        const originalPrompt = window.prompt;
-        window.prompt = () => 'Test group';
+        const originalPrompt = JVDSDialog.prompt;
+        JVDSDialog.prompt = () => Promise.resolve('Test group');
         window.selectBlock(window.blocks[0]);
         window.toggleMultiSelect(window.blocks[1]);
-        window.groupSelectedBlocks();
-        window.prompt = originalPrompt;
+        await window.groupSelectedBlocks();
+        JVDSDialog.prompt = originalPrompt;
         const grouped = window.groups.length;
         window.undo();
         const afterUndo = window.groups.length;

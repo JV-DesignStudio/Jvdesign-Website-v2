@@ -61,6 +61,19 @@ async function waitFor(page, fn, timeout = 15000) {
   return null;
 }
 
+async function acceptInPageDialog(page) {
+  await page.waitForFunction(() => !!document.querySelector('.jvds-dlg-ov .ok'), { timeout: 8000 });
+  const msg = await page.evaluate(() => {
+    const ov = document.querySelector('.jvds-dlg-ov');
+    if (!ov) return '';
+    const h = ov.querySelector('h2');
+    const p = ov.querySelector('p');
+    return (h ? h.textContent : '') + ' ' + (p ? p.textContent : '');
+  });
+  await page.evaluate(() => { const b = document.querySelector('.jvds-dlg-ov .ok'); if (b) b.click(); });
+  return msg;
+}
+
 (async () => {
   await new Promise(r => server.listen(port, r));
   const browser = await puppeteer.launch({headless: 'new', args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']});
@@ -81,11 +94,15 @@ async function waitFor(page, fn, timeout = 15000) {
       window.addBlock(0, 0, 0, 1, 1, 1, '#e94560', 'box');
       window.addBlock(2, 0, 0, 1, 1, 1, '#00d4aa', 'box');
     });
-    const offer = await host.evaluate(() => window.webrtcHost());
+    const hostCall = host.evaluate(() => window.webrtcHost());
+    dialogs.push(await acceptInPageDialog(host));
+    const offer = await hostCall;
     check('the host creates an invite code', !!offer && offer.length > 20, String(offer && offer.length));
     check('the consent prompt explains nothing is stored', dialogs.some(m => /server|stored/i.test(m)), dialogs[0] || '');
 
-    const answer = await join.evaluate(code => window.webrtcJoin(code), offer);
+    const joinCall = join.evaluate(code => window.webrtcJoin(code), offer);
+    dialogs.push(await acceptInPageDialog(join));
+    const answer = await joinCall;
     check('the partner creates an answer code', !!answer && answer.length > 20, String(answer && answer.length));
     await host.evaluate(code => window.webrtcAcceptAnswer(code), answer);
 

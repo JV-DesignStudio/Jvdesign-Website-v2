@@ -50,9 +50,11 @@ function check(name, ok, detail) {
     check('badges survive a reload', reload.badges === badgesBefore && reload.badges.indexOf('missionBoss') >= 0, JSON.stringify(reload));
     check('the missions modal lists three missions', reload.open && reload.rows === 3, JSON.stringify(reload));
 
-    const reset = await page.evaluate(() => {
-      window.confirm = () => true;
-      newSong();
+    const reset = await page.evaluate(async () => {
+      const origConfirm = JVDSDialog.confirm;
+      JVDSDialog.confirm = () => Promise.resolve(true);
+      await newSong();
+      JVDSDialog.confirm = origConfirm;
       const state = checkMissions();
       return { state, badges: Object.keys(badgeAll()) };
     });

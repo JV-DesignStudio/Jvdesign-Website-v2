@@ -109,18 +109,19 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
   check('saved slot name escaped', data.escapedSlot);
   check('mobile does not overflow viewport', data.scrollWidth<=data.clientWidth+2, `${data.scrollWidth}/${data.clientWidth}`);
   // Starter templates, keepsake, accessible labels and the Pip quest
-  const extras = await page.evaluate(() => {
-    window.confirm = () => true;
+  const extras = await page.evaluate(async () => {
+    const origDlgConfirm = JVDSDialog.confirm;
+    JVDSDialog.confirm = () => Promise.resolve(true);
     const out = {};
     out.templateBtns = document.querySelectorAll('[data-on="applyStoryTemplate"]').length;
-    applyStoryTemplate('mystery');
+    await applyStoryTemplate('mystery');
     out.mysteryName = storyName;
     out.mysteryNodes = nodes.length;
     out.hasChoice = nodes.some(n => n.type === 'choice');
-    applyStoryTemplate('blank');
+    await applyStoryTemplate('blank');
     out.blankNodes = nodes.length;
     out.emptyShown = document.getElementById('canvasEmptyState').classList.contains('show');
-    applyStoryTemplate('forest');
+    await applyStoryTemplate('forest');
     out.forestNodes = nodes.length;
     const nodeEl = document.querySelector('.node-list-item');
     out.nodeRole = nodeEl && nodeEl.getAttribute('role');
@@ -137,6 +138,7 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
     try { localStorage.setItem('jvds_tool_export_story-editor', '1'); } catch (e) {}
     pipQuestCheck();
     out.questDone = /unlocked/i.test(document.getElementById('pipQuestStatus').textContent);
+    JVDSDialog.confirm = origDlgConfirm;
     return out;
   });
   check('starter template buttons are present', extras.templateBtns >= 4, String(extras.templateBtns));
@@ -149,9 +151,12 @@ let failures=0;function check(name, ok, detail=''){console.log((ok?'PASS ':'FAIL
   check('Pip quest completes after an export', extras.questDone === true);
 
   // Story Check, duplicate node/branch, play-from-here, stats, keyboard nudge
-  const feats = await page.evaluate(() => {
+  const feats = await page.evaluate(async () => {
     const out = {};
-    applyStoryTemplate('forest');
+    const origDlgConfirm = JVDSDialog.confirm;
+    JVDSDialog.confirm = () => Promise.resolve(true);
+    await applyStoryTemplate('forest');
+    JVDSDialog.confirm = origDlgConfirm;
     out.stats = (document.getElementById('storyStats') || {}).textContent || '';
     out.hasGroup = !!document.querySelector('details.lgroup');
     checkStory();

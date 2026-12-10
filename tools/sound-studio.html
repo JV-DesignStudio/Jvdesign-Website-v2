@@ -24,7 +24,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-HyJb7Kh0AxDF4dqDjoMTE1Uvc1c6xO8UJt5bg6lCvho=' 'sha256-7LImmoPg7sa+EQ69A7q72U+b/CqG7huVwSa/O1CG8SQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VAPQlamJWgXJpLLNn0EBIQIo/0NBQZBTk2dcybItOXo=' 'sha256-KLWd3TMV+NR7J3KLbn4zQh9aduZFTvf+pF/Jh9ZpelM=' 'sha256-RgQYIDX4AcSRF6tpODGneXyoXEj1NMwaGMpoHqtanP4=' 'sha256-7LImmoPg7sa+EQ69A7q72U+b/CqG7huVwSa/O1CG8SQ=' 'sha256-AZyNJ/vG4JDtJDwGwbhIpx+4aKINqwemCB07NcwLL+g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -5101,8 +5101,8 @@ function clearTrack(){
   buildGrid();
   showToast('Track cleared');
 }
-function clearAllPatterns(){
-  if(!confirm('Clear every pattern on every track?')) return;
+async function clearAllPatterns(){
+  if(!(await JVDSDialog.confirm('Clear every pattern on every track?',{okLabel:'Clear',danger:true}))) return;
   pushHistory();
   patterns.forEach(p=>{ p.grid=tracks.map(t=>Array.from({length:steps},()=>({on:false,note:'C',len:1,vel:1,oct:t.oct}))); });
   grid=patterns[currentPattern].grid;
@@ -5332,8 +5332,8 @@ function copySoundShareLink(){
       ? 'Link copied. Custom sounds cannot be shared via link. Only synthesized notes will be shared.'
       : '🔗 Share link copied. Anyone who opens it gets your song.';
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(()=>showToast(copiedMsg,hasCustom?'warn':'info',hasCustom?7000:2200)).catch(()=>prompt('Copy this link:',url));
-    } else { prompt('Copy this link:',url); }
+      navigator.clipboard.writeText(url).then(()=>showToast(copiedMsg,hasCustom?'warn':'info',hasCustom?7000:2200)).catch(()=>JVDSDialog.copyFallback(url,copiedMsg));
+    } else { JVDSDialog.copyFallback(url,copiedMsg); }
   }catch(e){ showToast('Could not make a share link'); }
 }
 function tryRestoreShareSong(){
@@ -5530,9 +5530,9 @@ function libOpen(id){
   });
 }
 function libRename(id){
-  libAll().then(list=>{
+  libAll().then(async list=>{
     const rec=list.find(r=>r.id===id); if(!rec) return;
-    const name=prompt('Rename song:',rec.name||'Untitled song');
+    const name=await JVDSDialog.prompt('Rename song:',rec.name||'Untitled song',{title:'Rename song'});
     if(name===null) return;
     rec.name=name.trim()||rec.name;
     libPut(rec).then(()=>{ if(rec.id===currentLibId) projectName=rec.name; refreshLibrary(); });
@@ -5545,14 +5545,14 @@ function libDuplicate(id){
   });
 }
 function libDelete(id){
-  libAll().then(list=>{
+  libAll().then(async list=>{
     const rec=list.find(r=>r.id===id); if(!rec) return;
-    if(!confirm('Delete "'+(rec.name||'this song')+'"? This cannot be undone.')) return;
+    if(!(await JVDSDialog.confirm('Delete "'+(rec.name||'this song')+'"? This cannot be undone.',{title:'Delete song?',okLabel:'Delete',danger:true}))) return;
     libRemove(id).then(()=>{ if(id===currentLibId) currentLibId=null; showToast('Deleted'); refreshLibrary(); });
   });
 }
-function newSong(){
-  if(!confirm('Start a new song? Save first if you want to keep this one.')) return;
+async function newSong(){
+  if(!(await JVDSDialog.confirm('Start a new song? Save first if you want to keep this one.',{title:'Start a new song?',okLabel:'Start new'}))) return;
   currentLibId=null; projectName='Untitled song';
   bpm=120; steps=16; activeTrack=0; swing=0;
   loopStartStep=0; loopEndStep=steps;

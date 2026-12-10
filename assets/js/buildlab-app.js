@@ -4163,8 +4163,8 @@ function updateStats() {
   }
 }
 
-function clearAll(silent=false) {
-  if (!silent && blocks.length && !confirm('Delete all ' + blocks.length + ' blocks? You can undo with Ctrl+Z.')) return;
+async function clearAll(silent=false) {
+  if (!silent && blocks.length && !(await JVDSDialog.confirm('Delete all ' + blocks.length + ' blocks? You can undo with Ctrl+Z.',{title:'Delete all blocks?',okLabel:'Delete',danger:true}))) return;
   if (blocks.length) pushHistory();
   [...blocks].forEach(b => {
     scene.remove(b);
@@ -6799,10 +6799,10 @@ function lazyLibraryState() {
   };
 }
 
-function addToAssetLibrary() {
+async function addToAssetLibrary() {
   if (blocks.length === 0) { toast('Nothing to save to library!'); return; }
   const assets = getAssetLibrary();
-  const name = prompt('Asset name:', buildName || 'Asset ' + (assets.length + 1));
+  const name = await JVDSDialog.prompt('Asset name:', buildName || 'Asset ' + (assets.length + 1), {title:'Save to asset library'});
   if (!name) return;
 
   const asset = {
@@ -6862,8 +6862,8 @@ function loadAssetFromLibrary(idx) {
   toast('Loaded: ' + asset.name);
 }
 
-function deleteAssetFromLibrary(idx) {
-  if (!confirm('Delete this asset from library?')) return;
+async function deleteAssetFromLibrary(idx) {
+  if (!(await JVDSDialog.confirm('Delete this asset from library?',{title:'Delete asset?',okLabel:'Delete',danger:true}))) return;
   const assets = getAssetLibrary();
   assets.splice(idx, 1);
   saveAssetLibrary(assets);
@@ -6896,8 +6896,8 @@ function renderAssetLibrary() {
   }
 }
 
-function clearAssetLibrary() {
-  if (!confirm('Clear all assets from library? This cannot be undone.')) return;
+async function clearAssetLibrary() {
+  if (!(await JVDSDialog.confirm('Clear all assets from library? This cannot be undone.',{title:'Clear asset library?',okLabel:'Clear',danger:true}))) return;
   localStorage.setItem('assetLibrary', '[]');
   markAssetLibraryDirty();
   toast('Asset library cleared');
@@ -6909,10 +6909,10 @@ function clearAssetLibrary() {
 let groups = []; // [{name: string, blockIds: [id, ...]}]
 let groupObjects = []; // parallel THREE.Group instances for true hierarchy
 
-function groupSelectedBlocks() {
+async function groupSelectedBlocks() {
   if (selectedBlocks.length < 2) { toast('Select 2+ blocks to group'); return; }
   pushHistory();
-  const name = prompt('Group name:', 'Group ' + (groups.length + 1));
+  const name = await JVDSDialog.prompt('Group name:', 'Group ' + (groups.length + 1), {title:'Name this group'});
   if (!name) return;
   const blockIds = selectedBlocks.map(b => b.userData.blockId).filter(Boolean);
   // A block can only live in one group. Remove it from any old group first so
@@ -7141,12 +7141,12 @@ function bindOutlinerEvents() {
     else { selectedBlocks = [mesh]; selectBlock(mesh); updateMultiHighlights(); }
     renderOutliner();
   });
-  list.addEventListener('dblclick', e => {
+  list.addEventListener('dblclick', async e => {
     const row = rowOf(e.target);
     if (!row || (e.target.closest && e.target.closest('button'))) return;
     const mesh = meshOf(row);
     if (!mesh) return;
-    const nv = prompt('Rename block:', mesh.userData.blockName || '');
+    const nv = await JVDSDialog.prompt('Rename block:', mesh.userData.blockName || '', {title:'Rename block'});
     if (nv !== null) { mesh.userData.blockName = nv.slice(0, 32); updateBlockName(mesh.userData.blockName); selectBlock(mesh); renderOutliner(); }
   });
   list.addEventListener('dragstart', e => {
@@ -7248,8 +7248,8 @@ function duplicateGroup(idx){
   }catch(e){}
   renderGroupsList(); renderOutliner();
 }
-function deleteGroup(idx){
-  if (!confirm('Delete group "'+groups[idx].name+'" blocks?')) return;
+async function deleteGroup(idx){
+  if (!(await JVDSDialog.confirm('Delete group "'+groups[idx].name+'" blocks?',{title:'Delete group?',okLabel:'Delete',danger:true}))) return;
   pushHistory();
   const g=groups[idx];
   g.blockIds.slice().forEach(id=>{const m=blocks.find(b=>b.userData.blockId===id); if(m) deleteBlock(m);});
@@ -7275,10 +7275,10 @@ function isolateSelection(){
   toast(hidden? 'Isolated ('+hidden+' hidden). Click again to show all' : 'Isolated');
 }
 
-function deleteSelectedOrAll() {
+async function deleteSelectedOrAll() {
   if (selectedBlocks.length) { deleteSelectedBlocks(); return; }
   if (selectedBlock) { pushHistory(); deleteBlock(selectedBlock); renderOutliner(); return; }
-  if (blocks.length && confirm('Delete all ' + blocks.length + ' blocks?')) { pushHistory(); clearAll(true); }
+  if (blocks.length && await JVDSDialog.confirm('Delete all ' + blocks.length + ' blocks?',{title:'Delete all blocks?',okLabel:'Delete',danger:true})) { pushHistory(); clearAll(true); }
 }
 
 function focusOutlinerSelection() {
@@ -9253,7 +9253,7 @@ function p2pApplyState(message) {
 }
 
 async function webrtcHost() {
-  if (!confirm('Build Together connects two browsers directly. Nothing is stored on a server or sent to JVDesignStudio. Continue?')) return null;
+  if (!(await JVDSDialog.confirm('Build Together connects two browsers directly. Nothing is stored on a server or sent to JVDesignStudio. Continue?',{title:'Build Together',okLabel:'Continue'}))) return null;
   webrtcLeave();
   const box = document.getElementById('p2pHostBox');
   const joinBox = document.getElementById('p2pJoinBox');
@@ -9276,7 +9276,7 @@ async function webrtcHost() {
 }
 
 async function webrtcJoin(offerCode) {
-  if (!confirm('Build Together connects two browsers directly. Nothing is stored on a server or sent to JVDesignStudio. Continue?')) return null;
+  if (!(await JVDSDialog.confirm('Build Together connects two browsers directly. Nothing is stored on a server or sent to JVDesignStudio. Continue?',{title:'Build Together',okLabel:'Continue'}))) return null;
   const data = p2pDecode(offerCode);
   if (data.t !== 'offer') throw new Error('That is not an invite code');
   webrtcLeave();
@@ -9301,8 +9301,8 @@ async function webrtcJoin(offerCode) {
   return code;
 }
 
-function webrtcJoinPrompt() {
-  const offer = prompt('Paste your partner\'s invite code:');
+async function webrtcJoinPrompt() {
+  const offer = await JVDSDialog.prompt('Paste your partner\'s invite code:', '', {title:'Join a build', okLabel:'Join', inputLabel:'Invite code'});
   if (!offer) return null;
   return webrtcJoin(offer).catch(err => { p2pStatus('Join failed: ' + err.message); return null; });
 }
@@ -9332,9 +9332,9 @@ function copyP2PCode(id) {
   const field = document.getElementById(id || 'p2pOffer');
   if (!field || !field.value) { toast('Nothing to copy yet'); return false; }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(field.value).then(() => toast('Code copied')).catch(() => prompt('Copy this code:', field.value));
+    navigator.clipboard.writeText(field.value).then(() => toast('Code copied')).catch(() => JVDSDialog.copyFallback(field.value,'Code copied'));
   } else {
-    prompt('Copy this code:', field.value);
+    JVDSDialog.copyFallback(field.value,'Code copied');
   }
   return true;
 }
@@ -9485,7 +9485,7 @@ async function copyQrContent() {
     toast('Copied');
     return true;
   } catch (e) {
-    prompt('Copy this:', payload);
+    await JVDSDialog.copyFallback(payload,'Copied');
     return false;
   }
 }
@@ -9498,7 +9498,7 @@ async function copyShareLink() {
     toast('Link copied');
     return true;
   } catch (e) {
-    prompt('Copy this link:', payload.url);
+    await JVDSDialog.copyFallback(payload.url,'Link copied');
     return false;
   }
 }
@@ -9519,7 +9519,7 @@ function shareBuild() {
     toast('Large build (' + p.count + ' blocks) - link may break on some apps');
   }
 
-  const fallback = () => prompt('Copy this link to share your build:', url);
+  const fallback = () => JVDSDialog.copyFallback(url,'Share link copied');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(() => toast('🔗 Share link copied!')).catch(fallback);
   } else {
@@ -9538,15 +9538,15 @@ function getShareCode() {
 function copyShareCode() {  const code = getShareCode();
   if (!code) { toast('Nothing to share yet!'); return; }
   if (code.length > 8000) { toast('Build too large for a share code. Save to a slot instead.'); return; }
-  const fallback = () => prompt('Copy this share code, then Import code on another device:', code);
+  const fallback = () => JVDSDialog.copyFallback(code,'Share code copied');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(code).then(() => toast('📋 Share code copied! Paste it into Import code.')).catch(fallback);
   } else {
     fallback();
   }
 }
-function importShareCode() {
-  const code = prompt('Paste a BuildLab share code:');
+async function importShareCode() {
+  const code = await JVDSDialog.prompt('Paste a BuildLab share code:', '', {title:'Import share code', okLabel:'Import', inputLabel:'Share code'});
   if (!code) return;
   const n = importShareCodeData(decodeShareCode(code.trim()));
   toast(n ? ('📥 Loaded ' + n + ' blocks from share code') : 'That code did not open. Check it and try again.');

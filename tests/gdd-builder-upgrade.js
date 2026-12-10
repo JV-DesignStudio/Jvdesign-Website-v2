@@ -107,9 +107,11 @@ function check(name, ok, detail) {
   check('studio IP gallery is preloaded in IndexedDB', ipGallery === 6, 'got ' + ipGallery);
 
   // ── Starter template ────────────────────────────────────────────────────
-  const tpl = await page.evaluate(() => {
-    window.confirm = () => true;
-    applyTemplate('platformer');
+  const tpl = await page.evaluate(async () => {
+    const origDlgConfirm = JVDSDialog.confirm;
+    JVDSDialog.confirm = () => Promise.resolve(true);
+    await applyTemplate('platformer');
+    JVDSDialog.confirm = origDlgConfirm;
     return {
       title: document.getElementById('gameTitle').value,
       genre: document.getElementById('gameGenre').value,

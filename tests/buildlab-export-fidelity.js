@@ -117,7 +117,7 @@ function parseGlb(b64) {
     // ---------------------------------------------------------
     // 1. Grouped, moved crate: world transforms and names in GLB
     // ---------------------------------------------------------
-    const built = await page.evaluate(() => {
+    const built = await page.evaluate(async () => {
       window.clearAll(true);
       window.setEngineContext('unity');
       const body = window.addBlock(0, 0, 0, 2, 2, 2, '#8b5a2b', 'box');
@@ -125,7 +125,10 @@ function parseGlb(b64) {
       const lid = window.addBlock(0, 2, 0, 2.2, 0.2, 2.2, '#6b4423', 'box');
       lid.userData.blockName = 'Crate_Lid';
       window.selectAllBlocks();
-      window.groupSelectedBlocks();
+      const groupPrompt = JVDSDialog.prompt;
+      JVDSDialog.prompt = () => Promise.resolve('Crate');
+      await window.groupSelectedBlocks();
+      JVDSDialog.prompt = groupPrompt;
       window.moveGroup(0, 3, 0, 0);
       return {
         world: window.blocks.map(b => { const v = new THREE.Vector3(); b.getWorldPosition(v); return v.toArray(); }),
@@ -176,11 +179,14 @@ function parseGlb(b64) {
     // ---------------------------------------------------------
     // 2. Hidden blocks and preview counts
     // ---------------------------------------------------------
-    const hidden = await page.evaluate(() => {
+    const hidden = await page.evaluate(async () => {
       // Save slots flatten groups, so regroup the loaded crate before checking
       // the "groups are flattened" preview line.
       window.selectAllBlocks();
-      window.groupSelectedBlocks();
+      const groupPrompt = JVDSDialog.prompt;
+      JVDSDialog.prompt = () => Promise.resolve('Crate');
+      await window.groupSelectedBlocks();
+      JVDSDialog.prompt = groupPrompt;
       const lid = window.blocks.find(b => b.userData.blockName === 'Crate_Lid');
       window.toggleBlockVisibility(lid.userData.blockId);
       window.showExportPreview('objmtl', () => {});

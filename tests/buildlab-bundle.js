@@ -109,7 +109,7 @@ async function waitForZip(dir, before, timeout=25000){
 
     // Import-code button with a stubbed prompt (headless has no one to type).
     await page.evaluate(()=>window.clearAll(true));
-    await page.evaluate((c)=>{ window.prompt = () => c; }, code);
+    await page.evaluate((c)=>{ JVDSDialog.prompt = () => Promise.resolve(c); }, code);
     await page.evaluate(()=>document.querySelector('[data-on="importShareCode"]').click());
     await sleep(400);
     const viaButton = await page.evaluate(()=>((window.blocks||[]).length));

@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sIACHY6XNQ201cLywZIpNaQt9IkNV46BBBekIcWBW+Y=' 'sha256-DMmwGRefgjRRO+x98Cp0UU8t+cFQw5Jd1neBF1+zorU=' 'sha256-uclKQxysTi14A+JGdUfgLSH9lN4Mj7qzXafZU5fzsGg=' 'sha256-CodxK233uOJuD+WmS15FbU0BTpxbsyFTNSrN5HPlKrI=' 'sha256-uA4RjyjIgfjFAN6wy9Jw+C46R4OXhyF+QHU0mi3hsds=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sIACHY6XNQ201cLywZIpNaQt9IkNV46BBBekIcWBW+Y=' 'sha256-DMmwGRefgjRRO+x98Cp0UU8t+cFQw5Jd1neBF1+zorU=' 'sha256-EUkvHGC8xl1/tP4QAifBNaTlwLv8bGhLg3CvESLLDQU=' 'sha256-Id/sDT9RYYKg1uPS7remrSxTctt4B3qpqMmuQyuN3nE=' 'sha256-uA4RjyjIgfjFAN6wy9Jw+C46R4OXhyF+QHU0mi3hsds=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -694,9 +694,9 @@ function _loadTemplateData(tpl) {
 }
 function loadDefaultStory() { _loadTemplateData(STORY_TEMPLATES.forest); }
 
-function applyStoryTemplate(id) {
+async function applyStoryTemplate(id) {
   const tpl = STORY_TEMPLATES[id] || STORY_TEMPLATES.forest;
-  if (nodes.length && dirty && !confirm('Load the "'+tpl.name+'" template? Your current story will be replaced.')) return;
+  if (nodes.length && dirty && !(await JVDSDialog.confirm('Load the "'+tpl.name+'" template? Your current story will be replaced.',{title:'Load template?',okLabel:'Load'}))) return;
   pushHistory();
   _loadTemplateData(tpl);
   selectedNode = null; connectFrom = null;
@@ -2071,8 +2071,8 @@ function copyPlayLink(){
   const url=location.href.replace(/[^\/]*$/,'')+'story-player.html#s='+b64;
   if(url.length>8000) showToast('Story is large - link may exceed browser limits. Export JSON instead.');
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(()=>showToast('Play link copied'),()=>prompt('Copy this link:',url));
-  } else prompt('Copy this link:',url);
+    navigator.clipboard.writeText(url).then(()=>showToast('Play link copied'),()=>JVDSDialog.copyFallback(url,'Play link copied'));
+  } else JVDSDialog.copyFallback(url,'Play link copied');
 }
 
 // -- SCRIPT EXPORT --
@@ -2473,8 +2473,8 @@ function newPage() {
   addNode('dialogue');
 }
 
-function clearStory() {
-  if(!confirm('Clear everything and start a new story?')) return;
+async function clearStory() {
+  if(!(await JVDSDialog.confirm('Clear everything and start a new story?',{okLabel:'Clear',danger:true}))) return;
   pushHistory();
   nodes=[]; chars=[]; vars=[]; nextId=1; selectedNode=null; connectFrom=null;
   try{ localStorage.removeItem(AUTOSAVE_KEY); }catch{}
@@ -2644,8 +2644,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(cert) cert.href='certificate.html?title='+encodeURIComponent(title);
     }catch(e){}
   };
-  function openKeepsake(e){
-    if(nodes.length && dirty && !confirm('Open "'+e.title+'"? Your current story will be replaced.')) return;
+  async function openKeepsake(e){
+    if(nodes.length && dirty && !(await JVDSDialog.confirm('Open "'+e.title+'"? Your current story will be replaced.',{title:'Open story?',okLabel:'Open'}))) return;
     pushHistory(); applySnapshot(JSON.stringify(e.data)); markDirty(); renderSaveSlots(); fitView();
     var inp=document.getElementById('storyNameInput'); if(inp) inp.value=storyName;
     showToast('Re-opened: '+e.title);
