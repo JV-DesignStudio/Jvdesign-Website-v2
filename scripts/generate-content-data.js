@@ -192,6 +192,12 @@ function generateWorkshops() {
         if(fs.existsSync(wp) && fs.existsSync(op)) cover = cover.replace(/\.png$/,'.webp');
       }catch(e){}
     }
+    // A3407: a dedicated workshop cover (assets/workshop-covers/<id>.webp) wins
+    // over the page's generic og:image, so the hub keeps its designed art.
+    try{
+      const coverFile = '/assets/workshop-covers/' + slug + '.webp';
+      if(fs.existsSync(path.join(ROOT, coverFile.replace(/^\//,'')))) cover = coverFile;
+    }catch(e){}
     // themeColor fallback
     let tc = themeColor || '#BC4749';
     // steps fallback: if not found and not series, assume 6 for engine workshops

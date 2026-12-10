@@ -32,7 +32,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#e8833a",
-      "cover": "/the-workshop.webp",
+      "cover": "/assets/workshop-covers/blender-workshop.webp",
       "url": "/workshops/blender-workshop.html"
     },
     {
@@ -304,7 +304,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#9C27B0",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-dungeon-workshop.webp",
       "url": "/workshops/defold-dungeon-workshop.html"
     },
     {
@@ -321,7 +321,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#00BCD4",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-platformer-workshop.webp",
       "url": "/workshops/defold-platformer-workshop.html"
     },
     {
@@ -335,7 +335,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#2196F3",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-pong-workshop.webp",
       "url": "/workshops/defold-pong-workshop.html"
     },
     {
@@ -352,7 +352,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#FFC107",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-puzzle-workshop.webp",
       "url": "/workshops/defold-puzzle-workshop.html"
     },
     {
@@ -366,7 +366,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#4CAF50",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-snake-workshop.webp",
       "url": "/workshops/defold-snake-workshop.html"
     },
     {
@@ -382,7 +382,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#FF9800",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/defold-shooter-workshop.webp",
       "url": "/workshops/defold-shooter-workshop.html"
     },
     {
@@ -398,7 +398,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-platformer-workshop.webp",
       "url": "/workshops/gdevelop-platformer-workshop.html"
     },
     {
@@ -414,7 +414,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-pointclick-workshop.webp",
       "url": "/workshops/gdevelop-pointclick-workshop.html"
     },
     {
@@ -428,7 +428,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-pong-workshop.webp",
       "url": "/workshops/gdevelop-pong-workshop.html"
     },
     {
@@ -442,7 +442,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-snake-workshop.webp",
       "url": "/workshops/gdevelop-snake-workshop.html"
     },
     {
@@ -458,7 +458,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-shooter-workshop.webp",
       "url": "/workshops/gdevelop-shooter-workshop.html"
     },
     {
@@ -474,7 +474,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/gdevelop-adventure-workshop.webp",
       "url": "/workshops/gdevelop-adventure-workshop.html"
     },
     {
@@ -490,7 +490,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#2f9e6b",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/world-builder-3d.webp",
       "url": "/workshops/world-builder-3d.html"
     },
     {
@@ -604,7 +604,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 11,
       "themeColor": "#0e7490",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/cyber-security.webp",
       "url": "/workshops/cyber-security.html"
     },
     {
@@ -634,7 +634,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-browser-game-run-sheet.webp",
       "url": "/workshops/run-sheets/my-first-browser-game-run-sheet.html"
     },
     {
@@ -650,7 +650,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-scratch-game-run-sheet.webp",
       "url": "/workshops/run-sheets/my-first-scratch-game-run-sheet.html"
     },
     {
@@ -666,7 +666,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-video-game-run-sheet.webp",
       "url": "/workshops/run-sheets/my-first-video-game-run-sheet.html"
     },
     {
@@ -826,7 +826,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-cpp-game-canvas.webp",
       "url": "/workshops/my-first-cpp-game-canvas.html"
     },
     {
@@ -845,7 +845,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#2196F3",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-defold-game.webp",
       "url": "/workshops/my-first-defold-game.html"
     },
     {
@@ -861,7 +861,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-defold-game-canvas.webp",
       "url": "/workshops/my-first-defold-game-canvas.html"
     },
     {
@@ -915,7 +915,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#00bfa5",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-gdevelop-game.webp",
       "url": "/workshops/my-first-gdevelop-game.html"
     },
     {
@@ -931,7 +931,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-gdevelop-game-canvas.webp",
       "url": "/workshops/my-first-gdevelop-game-canvas.html"
     },
     {
@@ -947,7 +947,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-godot-game-canvas.webp",
       "url": "/workshops/my-first-godot-game-canvas.html"
     },
     {
@@ -1000,7 +1000,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-pico8-game.webp",
       "url": "/workshops/my-first-pico8-game.html"
     },
     {
@@ -1016,7 +1016,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-pico8-game-canvas.webp",
       "url": "/workshops/my-first-pico8-game-canvas.html"
     },
     {
@@ -1049,7 +1049,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-python-game-canvas.webp",
       "url": "/workshops/my-first-python-game-canvas.html"
     },
     {
@@ -1104,7 +1104,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/my-first-scratch-game-canvas.webp",
       "url": "/workshops/my-first-scratch-game-canvas.html"
     },
     {
@@ -1120,7 +1120,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 0,
       "themeColor": "#BC4749",
-      "cover": "/the-workshop.webp",
+      "cover": "/assets/workshop-covers/my-first-series.webp",
       "url": "/workshops/my-first-series.html"
     },
     {
@@ -1315,7 +1315,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#FF7700",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/start-here.webp",
       "url": "/workshops/start-here.html"
     },
     {
@@ -1331,7 +1331,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#7a5cff",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/voxel-studio.webp",
       "url": "/workshops/voxel-studio.html"
     },
     {
@@ -1423,7 +1423,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#c98a2e",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-autoclicker-canvas.webp",
       "url": "/workshops/godot-autoclicker-canvas.html",
       "needs": "browser"
     },
@@ -1440,7 +1440,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 7,
       "themeColor": "#c98a2e",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-autoclicker-workshop.webp",
       "url": "/workshops/godot-autoclicker-workshop.html",
       "needs": "browser"
     },
@@ -1491,7 +1491,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-gdscript-essentials-canvas.webp",
       "url": "/workshops/godot-gdscript-essentials-canvas.html",
       "needs": "browser"
     },
@@ -1525,7 +1525,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-tutorial-canvas.webp",
       "url": "/workshops/godot-tutorial-canvas.html",
       "needs": "browser"
     },
@@ -1557,7 +1557,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-gatekeeper-3d-part1-canvas.webp",
       "url": "/workshops/godot-gatekeeper-3d-part1-canvas.html",
       "needs": "browser"
     },
@@ -1574,7 +1574,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-gatekeeper-3d-part2-canvas.webp",
       "url": "/workshops/godot-gatekeeper-3d-part2-canvas.html",
       "needs": "browser"
     },
@@ -1591,7 +1591,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-platformer-canvas.webp",
       "url": "/workshops/godot-platformer-canvas.html",
       "needs": "browser"
     },
@@ -1608,7 +1608,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-puzzle-canvas.webp",
       "url": "/workshops/godot-puzzle-canvas.html",
       "needs": "browser"
     },
@@ -1625,7 +1625,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-racing-2-canvas.webp",
       "url": "/workshops/godot-racing-2-canvas.html",
       "needs": "browser"
     },
@@ -1688,7 +1688,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#d9480f",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/godot-rally-workshop.webp",
       "url": "/workshops/godot-rally-workshop.html",
       "needs": "install",
       "alternative": {
@@ -2194,7 +2194,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#62b847",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/minecraft-setup-check.webp",
       "url": "/workshops/minecraft-setup-check.html"
     },
     {
@@ -2630,7 +2630,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-dungeon-workshop.webp",
       "url": "/workshops/pico8-dungeon-workshop.html"
     },
     {
@@ -2646,7 +2646,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-match3-workshop.webp",
       "url": "/workshops/pico8-match3-workshop.html"
     },
     {
@@ -2662,7 +2662,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-platformer-workshop.webp",
       "url": "/workshops/pico8-platformer-workshop.html"
     },
     {
@@ -2676,7 +2676,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-pong-workshop.webp",
       "url": "/workshops/pico8-pong-workshop.html"
     },
     {
@@ -2690,7 +2690,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-snake-workshop.webp",
       "url": "/workshops/pico8-snake-workshop.html"
     },
     {
@@ -2706,7 +2706,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-shooter-workshop.webp",
       "url": "/workshops/pico8-shooter-workshop.html"
     },
     {
@@ -2723,7 +2723,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#ff004d",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/pico8-studio.webp",
       "url": "/workshops/pico8-studio.html"
     },
     {
@@ -2928,7 +2928,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#7c3aed",
-      "cover": "/og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-corruption-obby-workshop.webp",
       "url": "/workshops/roblox-corruption-obby-workshop.html",
       "needs": "install",
       "alternative": {
@@ -3031,7 +3031,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-adventure-canvas.webp",
       "url": "/workshops/roblox-adventure-canvas.html"
     },
     {
@@ -3045,7 +3045,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-battle-canvas.webp",
       "url": "/workshops/roblox-battle-canvas.html"
     },
     {
@@ -3061,7 +3061,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-collapse-obby-canvas.webp",
       "url": "/workshops/roblox-collapse-obby-canvas.html"
     },
     {
@@ -3077,7 +3077,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-corruption-obby-canvas.webp",
       "url": "/workshops/roblox-corruption-obby-canvas.html"
     },
     {
@@ -3109,7 +3109,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-horror-canvas.webp",
       "url": "/workshops/roblox-horror-canvas.html"
     },
     {
@@ -3125,7 +3125,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-obby-canvas.webp",
       "url": "/workshops/roblox-obby-canvas.html"
     },
     {
@@ -3139,7 +3139,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-pirate-canvas.webp",
       "url": "/workshops/roblox-pirate-canvas.html"
     },
     {
@@ -3153,7 +3153,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-sim-lockdown-1-canvas.webp",
       "url": "/workshops/roblox-sim-lockdown-1-canvas.html"
     },
     {
@@ -3167,7 +3167,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-sim-lockdown-2-canvas.webp",
       "url": "/workshops/roblox-sim-lockdown-2-canvas.html"
     },
     {
@@ -3181,7 +3181,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-sim-lockdown-3-canvas.webp",
       "url": "/workshops/roblox-sim-lockdown-3-canvas.html"
     },
     {
@@ -3197,7 +3197,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-simulator-canvas.webp",
       "url": "/workshops/roblox-simulator-canvas.html"
     },
     {
@@ -3211,7 +3211,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#ec4899",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-smoothie-shop-canvas.webp",
       "url": "/workshops/roblox-smoothie-shop-canvas.html",
       "legacyOverride": true
     },
@@ -3228,7 +3228,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/roblox-tycoon-canvas.webp",
       "url": "/workshops/roblox-tycoon-canvas.html"
     },
     {
@@ -3433,7 +3433,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "/assets/workshop-covers/scratch-pong-canvas.webp",
       "url": "/workshops/scratch-pong-canvas.html"
     },
     {
@@ -5762,7 +5762,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-10T21:44:20.000Z",
+    "generated": "2026-12-10T21:53:39.000Z",
     "workshops": 278,
     "games": 18,
     "tools": 54,
