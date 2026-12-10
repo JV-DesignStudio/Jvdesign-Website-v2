@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/js/theme-init.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traffic Dash: Build a Timed Godot Traffic Game | JVDesignStudio</title>
+<meta name="description" content="Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jvdesignstudio.co.uk/workshops/traffic-dash-workshop.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvdesignstudio.co.uk/workshops/traffic-dash-workshop.html">
+<meta property="og:title" content="Traffic Dash: Build a Timed Godot Traffic Game">
+<meta property="og:description" content="Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic and bank a 45-second finish bonus. Free beginner workshop, ages 10+.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Traffic Dash: Build a Timed Godot Traffic Game">
+<meta name="twitter:description" content="Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic and bank a 45-second finish bonus. Free beginner workshop, ages 10+.">
+<meta name="theme-color" content="#0a0b10">
+<link rel="icon" href="../logo.png" type="image/png">
+<!-- BUILD:head-icons -->
+<meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Shared security fallbacks (A781): GitHub Pages ignores _headers, so every page
+     carries this meta CSP + referrer policy until hosting honours _headers.
+     Keep in sync with the Content-Security-Policy line in _headers, minus
+     frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<script defer src="/assets/js/ui-delegate.js"></script>
+<script defer src="/compat-badge.js"></script>
+<script defer src="/assets/js/tool-kit.js"></script>
+<!-- /BUILD:head-icons -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="../style-shared.css?v=17">
+<link rel="stylesheet" href="../style-workshop.css?v=17">
+<link rel="stylesheet" href="../style-workshop-traffic-dash.css?v=1">
+<link rel="stylesheet" href="/style-mascots.css">
+<script defer src="../player-profile.js"></script>
+<meta name="jvds-needs" content="browser">
+<meta name="jvds-alternative" content="/workshops/traffic-dash-play.html">
+<meta name="jvds-alternative-title" content="Play Traffic Dash in the browser">
+</head>
+<body class="td-body">
+
+<!-- BUILD:nav-content -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div id="jvds-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/nav.js?v=20" defer></script>
+<header class="site-header" id="siteHeader">
+<div class="header-inner">
+ <a href="/" class="logo-link">
+  <img src="/logo.png" alt="JVDesignStudio" width="181" height="160" fetchpriority="high" decoding="async" data-fallback="https://placehold.co/38x38/403B33/F0EAD6?text=JV">
+ <span class="logo-name">JVDesignStudio</span>
+ </a>
+   <nav class="main-nav" id="mainNav" aria-label="Main">
+    <a href="/workshops/start-here.html" class="nav-link nav-link--start" data-page="start-here">Start Here</a>
+    <a href="/workshop" class="nav-link" data-page="workshop learn-hub learning-lab tiny-learners">Learn <img class="mascot-nav-badge" src="/assets/mascots/lumo-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/create" class="nav-link" data-page="create dev-tools freebies 3d-builders">Create <img class="mascot-nav-badge" src="/assets/mascots/ember-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/arcade.html" class="nav-link" data-page="games arcade">Play <span class="mascot-duo" aria-hidden="true"><img src="/assets/mascots/echo-badge.webp" alt="" loading="lazy" width="22" height="22"><img src="/assets/mascots/pip-badge.webp" alt="" loading="lazy" width="22" height="22"></span></a>
+    <a href="/books" class="nav-link" data-page="books">Read <img class="mascot-nav-badge" src="/assets/mascots/stardust-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+   <div class="nav-dropdown">
+    <button class="nav-link nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" id="moreDropdownBtn">More ▾</button>
+    <div class="nav-dropdown-menu" role="menu" aria-labelledby="moreDropdownBtn">
+     <div class="nav-menu-label" role="presentation">Your studio</div>
+     <a href="/me.html" class="nav-profile-chip" id="navProfileChip" role="menuitem">
+      <span class="nav-profile-icon" aria-hidden="true">&#9733;</span>
+      <span class="nav-profile-text">
+       <span class="nav-profile-label">My Studio</span>
+       <span class="nav-profile-meta"><span id="navProfileLevel">Lv 1</span> &middot; <span id="navProfileStreak">0</span> day streak</span>
+      </span>
+     </a>
+     <a href="/search" role="menuitem">Search</a>
+     <div class="nav-menu-label" role="presentation">Meet the characters</div>
+     <a href="/meet-the-crew.html" role="menuitem">Meet the Crew</a>
+     <div class="nav-menu-label" role="presentation">Explore</div>
+     <a href="/pages/gallery.html" role="menuitem">Community Gallery</a>
+     <a href="/quotes" role="menuitem">Quotes</a>
+     <div class="nav-menu-label" role="presentation">For grown-ups</div>
+     <a href="/newsletter.html" role="menuitem">Newsletter</a>
+     <a href="/devlog" role="menuitem">Dev Log</a>
+     <a href="/downloads" role="menuitem">Downloads</a>
+     <a href="/about" role="menuitem">About the Studio</a>
+    </div>
+   </div>
+  </nav>
+ <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+ <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+</div>
+</header>
+<!-- /BUILD:nav-content -->
+
+<main id="main-content" class="td-page td-workshop">
+  <nav class="td-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span class="td-crumb-sep" aria-hidden="true">/</span>
+    <a href="/workshop">Learn</a>
+    <span class="td-crumb-sep" aria-hidden="true">/</span>
+    <a href="godot-racing-workshop.html">Godot racing</a>
+    <span class="td-crumb-sep" aria-hidden="true">/</span>
+    <span aria-current="page">Traffic Dash</span>
+  </nav>
+
+  <div class="td-shell">
+    <header class="td-hero">
+      <div>
+        <p class="td-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="20" height="20" loading="lazy"> Lumo's Godot workshop</p>
+        <h1 class="td-title">Build <span>Traffic Dash</span></h1>
+        <p class="td-lead">Make a 45-second traffic dodger in Godot 4. Steer between three lanes, score for every car you pass and bank a finish bonus when the clock hits zero. Play the browser version first, then build the real project.</p>
+        <div class="td-actions">
+          <a class="td-btn td-btn-main" href="traffic-dash-play.html">Play it first</a>
+          <a class="td-btn" href="godot-lab/index.html?project=traffic-dash" target="_blank" rel="noopener">Open in the Godot Lab</a>
+          <a class="td-btn" href="godot-lab/projects/traffic-dash.zip" download="traffic-dash.zip">Download the project</a>
+        </div>
+      </div>
+      <aside class="td-fact-card" aria-label="Workshop facts">
+        <h2>Workshop facts</h2>
+        <div class="td-fact-row"><span>Ages</span><strong>10+</strong></div>
+        <div class="td-fact-row"><span>Time</span><strong>About 45 minutes</strong></div>
+        <div class="td-fact-row"><span>Engine</span><strong>Godot 4.7.2</strong></div>
+        <div class="td-fact-row"><span>You need</span><strong>A browser and a keyboard</strong></div>
+        <div class="td-fact-row"><span>Cost</span><strong>Free</strong></div>
+      </aside>
+    </header>
+  </div>
+
+  <!-- WS-OUTCOME:START -->
+  <section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="traffic-dash-workshop">
+    <div class="ws-outcome-inner">
+      <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
+      <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
+      <dl class="ws-outcome-list">
+        <div class="ws-outcome-item"><dt>Your project</dt><dd>Traffic Dash, a timed traffic dodger in Godot 4</dd></div>
+        <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Move a CharacterBody2D, use Area2D signals for collisions, spawn scenes, run a timer and score a whole run.</dd></div>
+        <div class="ws-outcome-item"><dt>Finish with</dt><dd>a playable Godot game you can edit and download</dd></div>
+        <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding a fourth lane, changing the run time or drawing new cars</dd></div>
+      </dl>
+    </div>
+  </section>
+  <!-- WS-OUTCOME:END -->
+
+  <!-- WS-RELEASE:START -->
+  <section class="td-release" aria-labelledby="td-release-title" data-workshop-release="traffic-dash-workshop">
+    <div class="td-release-inner">
+      <p class="td-release-kicker">Stardust's five moves</p>
+      <h2 id="td-release-title">Don't just copy it. Own it.</h2>
+      <p class="td-release-intro">Copying the finished code proves it runs. Changing it proves you understand it. Work through these five moves as you go.</p>
+      <ol class="td-release-list">
+        <li data-stage="see"><strong>See it <span>Pip</span></strong> Play the browser demo and notice the timer, the three lanes and the finish bonus.</li>
+        <li data-stage="understand"><strong>Understand it <span>Lumo</span></strong> Read why each line is there before you copy it. Say what the line does in your own words.</li>
+        <li data-stage="build"><strong>Build it <span>Ember</span></strong> Type the code in the Godot Lab. Keep the reference solution closed unless a step stops you.</li>
+        <li data-stage="fix"><strong>Fix it <span>Echo</span></strong> Try the Stuck? Try this fixes. Find the cause before you change the code.</li>
+        <li data-stage="own"><strong>Own it <span>Stardust</span></strong> Change one number the guide never asked for. If your version runs, it is yours.</li>
+      </ol>
+    </div>
+  </section>
+  <!-- WS-RELEASE:END -->
+
+  <div class="td-shell">
+    <div class="td-ways">
+      <section class="td-way">
+        <h2>1. Play the browser demo</h2>
+        <p>See the whole game before you build it. The demo uses the same rules as the Godot project: three lanes, a 45-second run, 25 points for a pass and a 500 point finish bonus.</p>
+        <a class="td-btn" href="traffic-dash-play.html">Play Traffic Dash</a>
+      </section>
+      <section class="td-way">
+        <h2>2. Build it in the Godot Lab</h2>
+        <p>The Lab opens the real project in the official Godot editor, right in this tab. Press Start, then Play, and edit the same files the workshop explains.</p>
+        <a class="td-btn" href="godot-lab/index.html?project=traffic-dash" target="_blank" rel="noopener">Open the Godot Lab</a>
+      </section>
+    </div>
+  </div>
+
+  <div class="td-progress" aria-label="Workshop progress">
+    <div class="td-progress-head">
+      <span>Workshop progress</span>
+      <span class="td-progress-count" id="tdProgressCount">0 / 6 steps</span>
+    </div>
+    <div class="td-progress-track"><div class="td-progress-fill" id="tdProgressFill"></div></div>
+  </div>
+
+  <div class="td-workshop-main">
+    <div class="callout info">
+      <span class="callout-icon">i</span>
+      <div><strong>Before you start:</strong> the Godot editor is about 96 MB and a school network may block it. If the editor will not load, play the browser demo, download the project and open it later on a computer with the Godot app.</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="step-card open td-step" id="step-1" data-step="1">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Pip</p>
+          <div class="step-title">Play it first</div>
+          <p class="td-step-sub">See the 45-second run before you build it.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="1"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>Open the <a href="traffic-dash-play.html">browser demo</a> and press Start. Use the left and right arrow keys, or A and D. Watch three things:</p>
+        <ul class="td-list">
+          <li>The timer counts down from 45 seconds.</li>
+          <li>Your score goes up every second and when a car passes you.</li>
+          <li>When the timer reaches zero you get a 500 point finish bonus.</li>
+        </ul>
+        <div class="callout tip">
+          <span class="callout-icon"><img src="/assets/mascots/pip-badge.webp" alt="" width="28" height="28" loading="lazy"></span>
+          <div><strong>Pip says:</strong> there is always a gap. Look at the next two cars, move once, then look ahead again. The game stays fair when you move early.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card open td-step" id="step-2" data-step="2">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Lumo</p>
+          <div class="step-title">Open the project</div>
+          <p class="td-step-sub">Meet the six files that make the game.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="2"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>Open <a href="godot-lab/index.html?project=traffic-dash" target="_blank" rel="noopener">Traffic Dash in the Godot Lab</a>. Press <strong>Load Traffic Dash</strong>, then <strong>Start</strong>. The editor opens the real project. If you want to keep it, use <a href="godot-lab/projects/traffic-dash.zip" download="traffic-dash.zip">Download the project</a> and open the ZIP in the Godot app.</p>
+        <div class="td-table-wrap">
+          <table class="td-files">
+            <thead>
+              <tr><th>File</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>project.godot</code></td><td>Sets the 640 by 360 window and the main scene.</td></tr>
+              <tr><td><code>main.tscn</code></td><td>The road, lane lines, player, traffic container and HUD labels.</td></tr>
+              <tr><td><code>player.gd</code></td><td>Moves the car left and right and stops it leaving the road.</td></tr>
+              <tr><td><code>traffic.gd</code></td><td>Moves one traffic car, scores it when it passes and reports a hit.</td></tr>
+              <tr><td><code>traffic.tscn</code></td><td>The reusable traffic car scene.</td></tr>
+              <tr><td><code>game.gd</code></td><td>The run timer, score, traffic spawning and the finish bonus.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Try the project before you change anything. Press <strong>Play</strong> at the top right and drive for a few seconds. You should see the same game you played in the browser.</p>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card open td-step" id="step-3" data-step="3">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Ember</p>
+          <div class="step-title">Steer the player</div>
+          <p class="td-step-sub">Move the car and keep it on the road.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="3"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>Open <code>player.gd</code>. This script reads the left and right keys, moves the car and clamps its position so it cannot leave the road.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>extends CharacterBody2D
+
+signal hit
+
+const SPEED := 280.0
+const MIN_X := 192.0
+const MAX_X := 448.0
+
+var crashed := false
+
+func _physics_process(_delta: float) -&gt; void:
+    if crashed:
+        return
+
+    var direction := Input.get_axis("ui_left", "ui_right")
+    if Input.is_key_pressed(KEY_A):
+        direction -= 1.0
+    if Input.is_key_pressed(KEY_D):
+        direction += 1.0
+    direction = clampf(direction, -1.0, 1.0)
+
+    velocity.x = direction * SPEED
+    velocity.y = 0.0
+    move_and_slide()
+    position.x = clampf(position.x, MIN_X, MAX_X)
+
+func crash() -&gt; void:
+    crashed = true</code></pre>
+        </div>
+        <h3>What each part does</h3>
+        <ul class="td-list">
+          <li><code>Input.get_axis("ui_left", "ui_right")</code> returns -1, 0 or 1 for the arrow keys.</li>
+          <li><code>Input.is_key_pressed(KEY_A)</code> and <code>KEY_D</code> add the letter keys.</li>
+          <li><code>clampf</code> keeps the direction between -1 and 1 and the car between the road edges.</li>
+          <li><code>move_and_slide()</code> moves the CharacterBody2D using the velocity you set.</li>
+        </ul>
+        <div class="callout tip">
+          <span class="callout-icon"><img src="/assets/mascots/ember-badge.webp" alt="" width="28" height="28" loading="lazy"></span>
+          <div><strong>Ember says:</strong> change <code>SPEED</code> from 280 to 220 and press Play. The car should feel slower. Change it back when you are done.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step-card open td-step" id="step-4" data-step="4">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Ember</p>
+          <div class="step-title">Spawn the traffic</div>
+          <p class="td-step-sub">Make one reusable car and send it down a lane.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="4"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>Open <code>traffic.gd</code>. Each traffic car is an Area2D. It moves down the screen, scores 25 points when it passes the player and frees itself when it leaves the screen.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>extends Area2D
+
+signal scored(points: int)
+
+var speed := 160.0
+var tint := Color(0.86, 0.32, 0.3, 1)
+var passed := false
+
+@onready var body_visual: Polygon2D = $Body
+
+func _ready() -&gt; void:
+    body_visual.color = tint
+    body_entered.connect(_on_body_entered)
+
+func _process(delta: float) -&gt; void:
+    position.y += speed * delta
+    if position.y &gt; 410.0:
+        if not passed:
+            passed = true
+            scored.emit(25)
+        queue_free()
+
+func _on_body_entered(body: Node2D) -&gt; void:
+    if body.is_in_group("player"):
+        body.emit_signal("hit")
+        queue_free()</code></pre>
+        </div>
+        <p>Now open <code>game.gd</code> and find <code>_spawn_traffic()</code>. It picks a lane, makes one car from <code>traffic.tscn</code>, gives it a speed and a colour, then adds it to the traffic container.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>func _spawn_traffic() -&gt; void:
+    var lane_index := rng.randi_range(0, LANES.size() - 1)
+    if lane_index == last_lane and rng.randf() &lt; 0.5:
+        lane_index = (lane_index + 1) % LANES.size()
+    last_lane = lane_index
+
+    var car = traffic_scene.instantiate()
+    car.position = Vector2(LANES[lane_index], -50.0)
+    car.speed = rng.randf_range(road_speed * 0.8, road_speed * 1.25)
+    car.tint = CAR_COLORS[rng.randi_range(0, CAR_COLORS.size() - 1)]
+    car.scored.connect(_on_traffic_passed)
+    traffic_root.add_child(car)</code></pre>
+        </div>
+        <ul class="td-list">
+          <li><code>traffic_scene.instantiate()</code> makes a fresh car from the scene.</li>
+          <li><code>scored.connect(...)</code> sends the 25 points back to the game script.</li>
+          <li><code>add_child</code> puts the car into the scene so it starts running.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step-card open td-step" id="step-5" data-step="5">
+      <div class="step-header">
+        <div class="step-num">5</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Lumo</p>
+          <div class="step-title">Run the clock and score</div>
+          <p class="td-step-sub">Turn a driving demo into a 45-second game.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="5"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>The top of <code>game.gd</code> holds the rules. These are the numbers you can change later.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>const RUN_TIME := 45.0
+const FINISH_BONUS := 500
+const BASE_SPEED := 150.0
+const SPEED_GAIN := 1.6
+const LANES := [214.0, 320.0, 426.0]
+const SPAWN_MIN := 0.55
+const SPAWN_MAX := 1.1
+const CASH_PER_SECOND := 40.0
+const PASS_POINTS := 25</code></pre>
+        </div>
+        <p><code>_process(delta)</code> runs every frame. It counts the clock down, adds 40 points a second, makes the road faster and spawns traffic on a random timer.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>func _process(delta: float) -&gt; void:
+    if not running:
+        _check_restart()
+        return
+
+    time_left = maxf(time_left - delta, 0.0)
+    score += CASH_PER_SECOND * delta
+    road_speed = BASE_SPEED + (RUN_TIME - time_left) * SPEED_GAIN
+    _scroll_road(delta)
+
+    if time_left &lt;= 0.0:
+        _finish_run()
+        return
+
+    spawn_timer -= delta
+    if spawn_timer &lt;= 0.0:
+        _spawn_traffic()
+        spawn_timer = rng.randf_range(SPAWN_MIN, SPAWN_MAX)
+
+    _update_hud()</code></pre>
+        </div>
+        <p>When the clock reaches zero, <code>_finish_run()</code> adds the 500 point bonus and shows the finish message.</p>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>func _finish_run() -&gt; void:
+    running = false
+    score += FINISH_BONUS
+    _stop_traffic()
+    message_label.text = "YOU MADE IT!\n+" + str(FINISH_BONUS) + " finish bonus\nScore " + str(int(score)) + "\nPress R or Enter to play again"
+    _update_hud()</code></pre>
+        </div>
+        <div class="callout tip">
+          <span class="callout-icon"><img src="/assets/mascots/lumo-badge.webp" alt="" width="28" height="28" loading="lazy"></span>
+          <div><strong>Lumo says:</strong> read the code from top to bottom. First the timer, then the score, then the traffic. Each line does one small job.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="step-card open td-step" id="step-6" data-step="6">
+      <div class="step-header">
+        <div class="step-num">6</div>
+        <div class="step-title-wrap">
+          <p class="td-step-tag">Stardust</p>
+          <div class="step-title">Make it yours</div>
+          <p class="td-step-sub">Change one rule and play your version.</p>
+        </div>
+        <label class="td-step-check"><input type="checkbox" data-td-step="6"><span>Done</span></label>
+      </div>
+      <div class="step-body">
+        <p>Pick one change from the list and press Play. Change one thing at a time so you can see what happened.</p>
+        <ul class="td-list">
+          <li><strong>Make the run longer.</strong> Change <code>RUN_TIME</code> from <code>45.0</code> to <code>60.0</code>.</li>
+          <li><strong>Add a fourth lane.</strong> Add a fourth x value to <code>LANES</code>, for example <code>[160.0, 267.0, 373.0, 480.0]</code>, and move the lane lines in <code>main.tscn</code>.</li>
+          <li><strong>Make the traffic faster.</strong> Change <code>BASE_SPEED</code> from <code>150.0</code> to <code>200.0</code>.</li>
+          <li><strong>Draw new cars.</strong> Open <code>main.tscn</code> and <code>traffic.tscn</code> and change the Polygon2D colours or points.</li>
+        </ul>
+        <div class="td-code-wrap">
+          <pre class="td-code"><code>const RUN_TIME := 60.0
+const LANES := [160.0, 267.0, 373.0, 480.0]
+const BASE_SPEED := 200.0</code></pre>
+        </div>
+        <p>When your version runs, download the project so you keep it. You can open it again in the Godot Lab or in the Godot app.</p>
+        <div class="callout tip">
+          <span class="callout-icon"><img src="/assets/mascots/stardust-badge.webp" alt="" width="28" height="28" loading="lazy"></span>
+          <div><strong>Stardust says:</strong> a small change you chose yourself is worth more than a big change you copied. Try one idea the guide never asked for.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- WS-STUCK:START -->
+  <section class="ws-stuck">
+    <div class="ws-stuck-inner">
+      <p class="ws-stuck-kicker">Lumo's rescue kit</p>
+      <h2 class="ws-stuck-title">Stuck? Try this</h2>
+      <p class="ws-stuck-intro">These are the usual bumps in Traffic Dash. Each one has a small fix.</p>
+      <details class="ws-stuck-item">
+        <summary>The Godot Lab will not load</summary>
+        <p><strong>What you'll see:</strong> the editor stays on its loading screen or the page says the browser blocked isolation. <strong>Fix:</strong> the first load is about 96 MB, so give it a minute on a fast connection. On a school network, play the <a href="traffic-dash-play.html">browser demo</a> and download the project instead.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>My car slides past the road</summary>
+        <p><strong>What you'll see:</strong> the car keeps moving after you reach the edge. <strong>Fix:</strong> check the <code>MIN_X</code> and <code>MAX_X</code> values in <code>player.gd</code> and make sure the last line uses <code>position.x = clampf(position.x, MIN_X, MAX_X)</code>.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The traffic never hits me</summary>
+        <p><strong>What you'll see:</strong> cars pass through the player with no crash. <strong>Fix:</strong> open <code>traffic.tscn</code> and check the Area2D has a CollisionShape2D. In <code>player.gd</code>, make sure the player is added to the <code>player</code> group in <code>_ready()</code>.</p>
+      </details>
+      <p class="ws-stuck-note">Still stuck? Open the <a href="godot-racing-workshop.html">Zoom Zoom racing workshop</a> for the same movement and camera ideas, or ask Lumo in the help panel.</p>
+    </div>
+  </section>
+  <!-- WS-STUCK:END -->
+
+  <!-- WS-NEXT:START -->
+  <nav class="next-route" aria-label="Next step" data-workshop-next="traffic-dash-workshop">
+    <a href="godot-racing-workshop.html" class="next-route-inner">
+      <span class="next-route-kicker">Up next in the series</span>
+      <div class="next-route-body">
+        <span class="next-route-title">Zoom Zoom: build a lap racing game</span>
+        <span class="next-route-sub">Add laps, a finish line and a camera to the same racing skills.</span>
+      </div>
+      <span class="next-route-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </nav>
+  <!-- WS-NEXT:END -->
+</main>
+
+<!-- BUILD:footer-content -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">JVDesignStudio</div>
+            <div class="footer-tagline">A free creative studio for young makers</div>
+            <p class="footer-blurb">Free, guided making for young creators: games, characters, stories and the skills behind them. Easy for families to start and easy to use at home.</p>
+            <div class="footer-newsletter">
+                <div class="footer-newsletter-label">Get studio news</div>
+                <p class="footer-newsletter-note">One email a week. No spam. Unsubscribe anytime.</p>
+                <a href="/newsletter.html#signup" class="footer-newsletter-cta">Sign up for the newsletter →</a>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <nav class="footer-col" aria-label="Explore">
+                <p class="footer-col-title" aria-hidden="true">Explore</p>
+                <a href="/">Home</a>
+<a href="/me.html">My Studio</a>
+<a href="/workshops/start-here.html">Start Here</a>
+                <a href="/workshop">Learn</a>
+                <a href="/create">Create</a>
+                <a href="/arcade.html">Play</a>
+                <a href="/books">Read</a>
+                <a href="/browse">Browse Everything</a>
+                <a href="/pages/gallery.html">Community Gallery</a>
+                <a href="/pages/made-with-jvds.html">Made With JVDS</a>
+                <a href="/meet-the-crew.html">Meet the Crew</a>
+                <a href="/quotes">Quotes</a>
+                <a href="/devlog">Dev Log</a>
+                <a href="/downloads">Downloads</a>
+                <a href="/sitemap">Sitemap</a>
+                <a href="/search">Search</a>
+            </nav>
+            <nav class="footer-col" aria-label="More">
+                <p class="footer-col-title" aria-hidden="true">More</p>
+                <a href="/about">About the Studio</a>
+                <a href="/contact">Contact</a>
+                <a href="/faq">FAQ</a>
+                <a href="/child-safety">Child Safety</a>
+                <a href="/trust">Trust and Data</a>
+                <a href="/accessibility-statement">Accessibility</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms-of-service">Terms of Service</a>
+                <a href="/known-issues">Known Issues</a>
+                <a href="#" data-cookie-settings>Cookie settings</a>
+            </nav>
+            <nav class="footer-col" aria-label="Socials">
+                <p class="footer-col-title" aria-hidden="true">Socials</p>
+                <a href="https://discord.gg/wxbNQptdN" target="_blank" rel="noopener noreferrer">Discord <span style="font-size:.8em;opacity:.7">(13+)</span></a>
+                <a href="https://www.instagram.com/jv_design.studio/" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <a href="https://www.youtube.com/@JV_DesignStudio" target="_blank" rel="noopener noreferrer">YouTube</a>
+                <a href="https://joshhyyy.itch.io/" target="_blank" rel="noopener noreferrer">Itch.io</a>
+                <a href="https://buymeacoffee.com/jv_designstudio" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+            </nav>
+        </div>
+        <p class="footer-copy">© <span id="footerYear">2026</span> JVDesignStudio. All rights reserved.</p>
+        <script src="/assets/js/inline/partials-footer-content-1.js"></script>
+    </div>
+</footer>
+<script src="/assets/js/inline/partials-footer-content-2.js"></script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="/assets/js/inline/partials-footer-content-3.js"></script>
+<script defer src="/cookie-consent.js"></script>
+<!-- /BUILD:footer-content -->
+
+<script src="../assets/js/inline/workshops-traffic-dash-workshop-1.js"></script>
+</body>
+</html>
