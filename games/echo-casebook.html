@@ -478,13 +478,16 @@ $('playBtn').onclick = startGame;
 $('againBtn').onclick = startGame;
 $('pauseBtn').onclick = togglePause;
 $('soundBtn').onclick = function() {
-  const on = localStorage.getItem('soundEnabled') !== 'false';
-  localStorage.setItem('soundEnabled', on ? 'false' : 'true');
-  if (audio) audio.setMasterVolume(on ? 0 : .5);
-  $('soundBtn').textContent = on ? '🔇' : '🔊';
+  try {
+    const on = localStorage.getItem('soundEnabled') !== 'false';
+    localStorage.setItem('soundEnabled', on ? 'false' : 'true');
+    if (audio) audio.setMasterVolume(on ? 0 : .5);
+    $('soundBtn').textContent = on ? '🔇' : '🔊';
+  } catch(e) {}
 };
 
-const soundOn = localStorage.getItem('soundEnabled') !== 'false';
+let soundOn = true;
+try { soundOn = localStorage.getItem('soundEnabled') !== 'false'; } catch(e) {}
 if (audio) audio.setMasterVolume(soundOn ? .5 : 0);
 $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
 

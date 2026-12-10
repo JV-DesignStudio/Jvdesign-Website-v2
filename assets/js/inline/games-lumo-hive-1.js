@@ -84,7 +84,7 @@
   let paused = false, helpOrigin = 'start', tookHit = false;
   let bestCombo = 1, perfectWaves = 0, bossesKilled = 0;
   let waveSpeed = 1, waveDiveRate = 1, waveHpBonus = 0, waveDoubleDive = false, waveLabel = '';
-  let best = parseInt(localStorage.getItem('jvds_lhs_best') || '0');
+  let best = 0; try { best = parseInt(localStorage.getItem('jvds_lhs_best') || '0'); } catch(e) {}
   let runStartedAt = performance.now();
 
   // ── RUN MODES, HONEY BANK, RELICS, BOONS, TURRETS ─────────────────────────
@@ -1219,6 +1219,7 @@
       p.a -= dt * (p.decay || 1.9);
       if (p.a <= 0) particles.splice(i, 1);
     }
+    if (particles.length > 300) particles.splice(0, particles.length - 300);
 
     // ── Floating score numbers ─────────────────────────────────────────────
     for (let i = floaters.length - 1; i >= 0; i--) {
@@ -1227,6 +1228,7 @@
       f.a -= dt * 1.4;
       if (f.a <= 0) floaters.splice(i, 1);
     }
+    if (floaters.length > 20) floaters.splice(0, floaters.length - 20);
 
     // ── Wave clear check ────────────────────────────────────────────────────
     if (!won && !boss && enemies.length === 0 && gameState === 'playing') beginWaveClear();

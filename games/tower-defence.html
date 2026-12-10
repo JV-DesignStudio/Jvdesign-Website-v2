@@ -2616,9 +2616,11 @@ function initInput() {
 function resize() {
   const wrap = document.getElementById('game-wrap');
   const scale = Math.min(wrap.clientWidth/CW, wrap.clientHeight/CH);
-  canvas.width = CW; canvas.height = CH;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = CW * dpr; canvas.height = CH * dpr;
   canvas.style.width = Math.floor(CW*scale) + 'px';
   canvas.style.height = Math.floor(CH*scale) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function simulateFrame(dt) {

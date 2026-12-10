@@ -1,6 +1,6 @@
 // -- GAME SYSTEM INTEGRATION --
-const gameSystem = new GameSystem('gem-match', 'Gem Match', 'pip');
-const soundManager = new SoundManager(gameSystem);
+const gameSystem = typeof GameSystem!=='undefined' ? new GameSystem('gem-match', 'Gem Match', 'pip') : null;
+const soundManager = gameSystem ? new SoundManager(gameSystem) : null;
 const gemPause = GameUI.autoPause({
   pause: () => { if (!gameOn) return false; arcadePaused = true; gameOn = false; return true; },
   resume: () => { arcadePaused = false; gameOn = true; }

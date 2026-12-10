@@ -1,4 +1,4 @@
-const gameSystem=new GameSystem('pips-cozy-cove',"Pip's Cozy Cove",'pip');
+const gameSystem=typeof GameSystem!=='undefined'?new GameSystem('pips-cozy-cove',"Pip's Cozy Cove",'pip'):null;
 let audioFx;try{audioFx=new AudioEffects(.65);if(localStorage.getItem('soundEnabled')==='false')audioFx.setMasterVolume(0);}catch(e){}
 const KEY='pips_cozy_cove_v2';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -665,14 +665,16 @@ function playCatchSound(fish){
 }
 
 /* #23 tension beep using Web Audio API */
+let _beepCtx;
 function playTensionBeep(){
   try{
-    const ctx2=new(window.AudioContext||window.webkitAudioContext)();
-    const osc=ctx2.createOscillator();const g=ctx2.createGain();
-    osc.connect(g);g.connect(ctx2.destination);
+    if(!_beepCtx)_beepCtx=new(window.AudioContext||window.webkitAudioContext)();
+    if(_beepCtx.state==='suspended')_beepCtx.resume();
+    const osc=_beepCtx.createOscillator();const g=_beepCtx.createGain();
+    osc.connect(g);g.connect(_beepCtx.destination);
     osc.frequency.value=880;g.gain.value=0.08;
-    osc.start();osc.stop(ctx2.currentTime+0.06);
-    g.gain.exponentialRampToValueAtTime(0.001,ctx2.currentTime+0.06);
+    osc.start();osc.stop(_beepCtx.currentTime+0.06);
+    g.gain.exponentialRampToValueAtTime(0.001,_beepCtx.currentTime+0.06);
   }catch{}
 }
 
