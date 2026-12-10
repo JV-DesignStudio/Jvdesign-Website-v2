@@ -64,3 +64,69 @@
 
   apply();
 })();
+
+/* A3395: surface the Download door on the catalogue cards. A card that points
+   at a workshop with a starter/reference package in content/workshop-downloads
+   gets a Download chip. The chip downloads the zip in place; the card itself
+   still opens the workshop. Progressive enhancement: no data, no chip. */
+(function () {
+  var style = document.createElement('style');
+  style.textContent = [
+    '.engine-dl{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid rgba(112,163,167,.5);background:rgba(112,163,167,.12);color:var(--teal-dk,#4e7d80);cursor:pointer;width:max-content;line-height:1.2}',
+    '[data-theme="dark"] .engine-dl{color:#bfe3e4}',
+    '.engine-dl:hover{background:rgba(112,163,167,.24)}',
+    '.engine-dl--notes{color:var(--charcoal-lt,#5a5449);border-color:rgba(90,84,73,.3);background:rgba(0,0,0,.04)}'
+  ].join('');
+  document.head.appendChild(style);
+
+  function baseOf(href) {
+    return String(href || '').split('#')[0].split('?')[0].split('/').pop().replace(/\.html$/i, '').toLowerCase();
+  }
+
+  function variants(b) {
+    return [b, b.replace(/-canvas$/, ''), b.replace(/-game$/, ''), b.replace(/-builder$/, '')];
+  }
+
+  fetch('/content/workshop-downloads.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.downloads)) return;
+      var byKey = {};
+      data.downloads.forEach(function (d) {
+        var idKey = String(d.id || '').toLowerCase();
+        var pageKey = baseOf(d.page);
+        if (idKey && !byKey[idKey]) byKey[idKey] = d;
+        if (pageKey && !byKey[pageKey]) byKey[pageKey] = d;
+      });
+      var cards = document.querySelectorAll('a.course-card[href]');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        if (card.querySelector('.engine-dl')) continue;
+        var vs = variants(baseOf(card.getAttribute('href')));
+        var dl = null;
+        for (var j = 0; j < vs.length; j++) {
+          if (byKey[vs[j]]) { dl = byKey[vs[j]]; break; }
+        }
+        if (!dl) continue;
+        var chip = document.createElement('span');
+        chip.className = 'engine-dl' + (dl.kind === 'notes' ? ' engine-dl--notes' : '');
+        chip.textContent = dl.kind === 'notes' ? '\u2193 Reference guide' : '\u2193 Starter project';
+        chip.title = dl.kind === 'notes' ? 'Download the reference guide' : 'Download the starter project';
+        chip.addEventListener('click', (function (entry) {
+          return function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var a = document.createElement('a');
+            a.href = entry.url;
+            if (entry.filename) a.download = entry.filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          };
+        })(dl));
+        var body = card.querySelector('.course-body') || card;
+        body.appendChild(chip);
+      }
+    })
+    .catch(function () {});
+})();
