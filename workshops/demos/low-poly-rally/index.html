@@ -91,6 +91,52 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+#load-note {
+	position: absolute;
+	bottom: calc(10% + 26px);
+	left: 16px;
+	right: 16px;
+	text-align: center;
+	color: #cfd8e3;
+	font: 500 14px/1.4 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+}
+
+#rally-fullscreen {
+	position: fixed;
+	top: 50%;
+	right: 6px;
+	transform: translateY(-50%);
+	z-index: 2147483646;
+	padding: 7px 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(255,255,255,.25);
+	background: rgba(0,0,0,.55);
+	color: #fff;
+	font: 700 12px/1 Inter, system-ui, sans-serif;
+	cursor: pointer;
+}
+
+#rally-fullscreen:hover { background: rgba(0,0,0,.75); }
+
+#rotate-hint { display: none; }
+
+@media (orientation: portrait) and (pointer: coarse) {
+	#rally-fullscreen { display: none; }
+	#rotate-hint {
+		display: flex;
+		position: fixed;
+		inset: 0;
+		z-index: 2147483647;
+		align-items: center;
+		justify-content: center;
+		padding: 32px;
+		text-align: center;
+		background: rgba(6,9,14,.95);
+		color: #fff;
+		font: 700 18px/1.5 'Segoe UI', system-ui, sans-serif;
+	}
+}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -109,6 +155,7 @@ body {
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
+			<p id="load-note">First load downloads about 10 MB. It is cached after that, so replays start fast.</p>
 		</div>
 
 		<script src="index.js"></script>
@@ -217,7 +264,26 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-		<a href="/workshops/godot-rally-workshop.html" aria-label="Back to the Low Poly Rally workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85" onfocus="this.style.opacity=1" onblur="this.style.opacity=.85">&larr; Workshop</a>
+		<button id="rally-fullscreen" type="button">Fullscreen</button>
+<div id="rotate-hint">Rotate your device to landscape for the best view.</div>
+<a href="/workshops/godot-rally-workshop.html" aria-label="Back to the Low Poly Rally workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85" onfocus="this.style.opacity=1" onblur="this.style.opacity=.85">&larr; Workshop</a>
+	<script>
+	(function () {
+		var button = document.getElementById('rally-fullscreen');
+		if (!button) return;
+		if (!document.documentElement.requestFullscreen) { button.style.display = 'none'; return; }
+		function sync() { button.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'; }
+		button.addEventListener('click', function () {
+			if (document.fullscreenElement) {
+				if (document.exitFullscreen) document.exitFullscreen();
+			} else {
+				document.documentElement.requestFullscreen().catch(function () {});
+			}
+		});
+		document.addEventListener('fullscreenchange', sync);
+		sync();
+	}());
+	</script>
 	</body>
 </html>
 
