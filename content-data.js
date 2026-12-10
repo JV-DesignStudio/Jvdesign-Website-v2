@@ -1319,6 +1319,44 @@ window.JVDS_CONTENT = {
       "url": "/workshops/start-here.html"
     },
     {
+      "id": "traffic-dash-workshop",
+      "title": "Traffic Dash: Build a Timed Godot Traffic Game",
+      "desc": "Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.",
+      "engine": "General",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#0a0b10",
+      "cover": "og/learn.webp",
+      "url": "/workshops/traffic-dash-workshop.html",
+      "needs": "browser",
+      "alternative": {
+        "title": "Play Traffic Dash in the browser",
+        "url": "/workshops/traffic-dash-play.html"
+      }
+    },
+    {
+      "id": "traffic-dash-play",
+      "title": "Traffic Dash: Play the Godot Traffic Game in Your Browser",
+      "desc": "Play Traffic Dash in your browser. Steer between three lanes, dodge traffic and score before the 45-second clock runs out. Free, no install, ages 10+.",
+      "engine": "General",
+      "difficulty": "beginner",
+      "ageRange": "10-14",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#0a0b10",
+      "cover": "og/learn.webp",
+      "url": "/workshops/traffic-dash-play.html",
+      "needs": "browser",
+      "alternative": {
+        "title": "Build Traffic Dash in Godot",
+        "url": "/workshops/traffic-dash-workshop.html"
+      }
+    },
+    {
       "id": "voxel-studio",
       "title": "Voxel Studio",
       "desc": "A free browser 3D voxel builder. Spin a 3D grid, click to stack and paint cubes, then export a real OBJ mesh and a Minecraft .mcfunction of setblock commands. No install and no account needed to start.",
@@ -5716,8 +5754,8 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-09T12:43:10.000Z",
-    "workshops": 277,
+    "generated": "2026-12-10T11:10:34.000Z",
+    "workshops": 279,
     "games": 18,
     "tools": 51,
     "books": 5,
@@ -5726,7 +5764,7 @@ window.JVDS_CONTENT = {
       "C++": 9,
       "Defold": 6,
       "GDevelop": 6,
-      "General": 53,
+      "General": 55,
       "GML/GameMaker": 5,
       "Godot": 19,
       "Java": 7,
