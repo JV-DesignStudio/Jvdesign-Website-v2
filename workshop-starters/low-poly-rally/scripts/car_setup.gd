@@ -187,8 +187,18 @@ func _on_reset() -> void:
 	GameSettings.commit()
 	_refresh()
 
+## Exported builds remap .tscn scenes to .scn inside the .pck, so
+## FileAccess.file_exists() reports false even though the stage loads.
+## ResourceLoader.exists() follows the remap table and is safe here.
+func _stage_exists(stage_path: String) -> bool:
+	if stage_path == "":
+		return false
+	if stage_path.begins_with("res://"):
+		return ResourceLoader.exists(stage_path)
+	return FileAccess.file_exists(stage_path)
+
 func _on_race() -> void:
-	if _stage_path == "" or not FileAccess.file_exists(_stage_path):
+	if not _stage_exists(_stage_path):
 		# Keep the overlay open and explain what is wrong instead of vanishing.
 		if _stage_label != null:
 			_stage_label.text = "Stage not found: " + _stage_path

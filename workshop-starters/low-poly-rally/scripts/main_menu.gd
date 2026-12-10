@@ -200,7 +200,9 @@ func _open_career() -> void:
 
 func _open_car_setup() -> void:
 	var path := GameSettings.last_stage_path
-	if not FileAccess.file_exists(path):
+	# ResourceLoader.exists() works in exported builds; FileAccess does not
+	# because .tscn scenes are remapped to .scn inside the game archive.
+	if path == "" or not ResourceLoader.exists(path):
 		var entries := StageCatalog.get_entries()
 		if entries.is_empty():
 			return

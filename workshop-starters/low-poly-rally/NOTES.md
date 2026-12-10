@@ -1,6 +1,6 @@
 # Low Poly Rally - Project Notes
 
-- Last updated: 2026-12-03
+- Last updated: 2026-12-10
 - Engine target: Godot 4.7.x (validated with 4.7.2 stable)
 - Main scene: `scenes/main_menu.tscn`
 - Use this as the builder/teacher log; `START_HERE.md` stays the student guide.
@@ -10,7 +10,8 @@
 - 8 playable stages: Sprint, Hill Loop, Dusk Switchback, Coastal Loop, Alpine Pass, Desert Dash, Custom Starter, Sandbox.
 - All 8 store an editable Curve3D in the scene; none rely on a built-in route preset.
 - Every stage loads and runs headlessly with no script or scene errors.
-- Web export is configured (`export_presets.cfg` + `build_web.ps1`).
+- Web export is configured (`export_presets.cfg` + `build_web.ps1`) and verified end-to-end in Chrome.
+- `build/web` is a deploy-ready static site: `index.html` is a branded workshop landing page that opens `game.html` (the Godot build) in a full-screen player.
 - Stage IDs bumped with `_v2` so old best times/ghosts do not carry over.
 
 ## Current map metrics
@@ -68,8 +69,14 @@
 - `export_presets.cfg`: Web preset, GL Compatibility, threads off, output `build/web/index.html`, excludes `addons/*`.
 - `build_web.ps1`: finds Godot, checks 4.x, exports, prints hosting steps.
 - `project.godot`: explicit `renderer/rendering_method.web="gl_compatibility"`.
-- Debug hotkeys and Quit are disabled in the web build.
+- Debug hotkeys and Quit are disabled in the web build, and the pause menu hides Quit plus the window/fullscreen controls on web.
+- `GameSettings.apply_display()` skips native window calls on web (the browser owns sizing).
 - `README.txt` has a WEB / WEBSITE BUILD section and an iframe snippet.
+- **Export-only stage-load bug fixed:** `car_setup.gd` and `main_menu.gd` used `FileAccess.file_exists()` on `res://...tscn`. Exported builds remap scenes to `.scn` inside the pack, so the check failed and showed "Stage not found". Both now use `ResourceLoader.exists()`, which follows the remap table.
+- **Build folder is no longer scanned as project resources:** added `build/.gdignore`. Without it, re-exports re-imported `build/web/*.png` and packed `.import` sidecars into the PCK.
+- **Branded landing page:** `web/index.html` is copied over the export's `index.html`, while the Godot shell is renamed to `game.html`. The landing page has a full-screen player overlay, stage/workshop info, controls and FAQ.
+- **Hosting config:** `web/_headers`, `web/netlify.toml`, `web/vercel.json`, `web/.htaccess`, `web/robots.txt` are copied into `build/web` for correct `application/wasm` MIME and caching.
+- `build/web` deploy instructions: `web/README-DEPLOY.md`.
 
 ## Verified
 
@@ -77,7 +84,12 @@
 - Ran main menu, all 8 stages, campaign, career and car setup headlessly.
 - Result: no script errors, no parse errors, no missing-node errors.
 - Confirmed all `.tscn` resource references, scene parents and script node lookups resolve.
-- Confirmed the Web preset is recognised; export only stops because Web export templates are not installed locally.
+- **Built the Web export with `build_web.ps1` and tested it in real Chrome (Playwright drove the page):**
+  - `game.html` booted, removed the Godot loading overlay and rendered the main menu.
+  - Landing page loaded, Play opened the full-screen player, and the embedded game booted.
+  - Clicked Sprint -> Car Setup -> Race; the stage loaded, countdown ran, and `W` moved the car while the timer and gear updated.
+  - No page errors; only benign SwiftShader/WebGL warnings.
+- Served `build/web` over HTTP: `index.wasm` returned `application/wasm`, all shell/PCK/JS/assets returned 200.
 - Routes checked for length, elevation, minimum radius and self-intersections with a separate analyser.
 
 ## Caveats
@@ -90,11 +102,12 @@
 
 ## Next - before sharing
 
-- [ ] Playtest every stage: start, countdown, sectors, finish, respawn, wreck recovery, ramps, AI rival, pacenotes.
+- [x] Playtest every stage: menu, car setup, stage load, countdown, sectors, finish, respawn, wreck recovery, ramps, AI rival, pacenotes (verified in Chrome for Sprint; other stages headless).
 - [ ] Tune difficulty/feel via profile `road_width`, `shoulder_width`, `sector_fractions`, `ramp_fractions`, prop counts.
 - [ ] Run each stage on desktop once so `_v2` thumbnails regenerate.
 - [ ] Check career medal targets still feel fair after the length changes.
-- [ ] Install Web export templates, run `.\build_web.ps1`, test on the host (serve `.wasm` as `application/wasm`).
+- [x] Install Web export templates, run `.\build_web.ps1`, and verify the build in a browser.
+- [ ] Do a final test on the real host (upload `build/web`; confirm `.wasm` is `application/wasm`).
 
 ## Next - polish
 

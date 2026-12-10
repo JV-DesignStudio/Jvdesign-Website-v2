@@ -61,6 +61,9 @@ func apply_audio() -> void:
 		AudioServer.set_bus_volume_db(bus, linear_to_db(clampf(master_volume, 0.001, 1.0)))
 
 func apply_display() -> void:
+	# The browser owns the canvas size and fullscreen, so skip native calls.
+	if OS.has_feature("web"):
+		return
 	if fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:

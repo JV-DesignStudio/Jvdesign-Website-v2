@@ -154,11 +154,14 @@ func _build_ui() -> void:
 	_pause_restart.pressed.connect(_on_pause_restart)
 	pause_row.add_child(_pause_restart)
 
-	var pause_quit := Button.new()
-	pause_quit.text = "Quit"
-	pause_quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pause_quit.pressed.connect(_on_quit)
-	pause_row.add_child(pause_quit)
+	# A browser tab cannot close itself, so the web build uses the
+	# "Return to Main Menu" button below instead of a Quit button.
+	if not OS.has_feature("web"):
+		var pause_quit := Button.new()
+		pause_quit.text = "Quit"
+		pause_quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pause_quit.pressed.connect(_on_quit)
+		pause_row.add_child(pause_quit)
 
 	box.add_child(HSeparator.new())
 
@@ -182,7 +185,6 @@ func _build_ui() -> void:
 	_abs_slider.value_changed.connect(_on_abs_changed)
 
 	var display_row := HBoxContainer.new()
-	box.add_child(display_row)
 	var display_label := Label.new()
 	display_label.text = "Window"
 	display_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -197,7 +199,11 @@ func _build_ui() -> void:
 	_fullscreen_toggle = CheckButton.new()
 	_fullscreen_toggle.text = "Fullscreen"
 	_fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
-	box.add_child(_fullscreen_toggle)
+
+	# Window size and fullscreen are controlled by the browser, not the game.
+	if not OS.has_feature("web"):
+		box.add_child(display_row)
+		box.add_child(_fullscreen_toggle)
 
 	_hud_toggle = CheckButton.new()
 	_hud_toggle.text = "Show race HUD"

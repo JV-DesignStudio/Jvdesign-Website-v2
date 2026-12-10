@@ -73,6 +73,21 @@ if ($version -notmatch "^4\.") {
 
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
+# Keep Godot from importing the export output as project resources. Without
+# this, a second export re-imports build/web/*.png and packs junk .import files.
+$buildRoot = Join-Path $root "build"
+$gdignore = Join-Path $buildRoot ".gdignore"
+if (-not (Test-Path -LiteralPath $gdignore)) {
+    Set-Content -LiteralPath $gdignore -Value "" -NoNewline
+}
+
+# Refresh the import cache so a first run / new machine is consistent.
+Write-Host "Refreshing import cache..."
+& $godotExe --headless --path $root --import | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    throw "Godot import failed (exit $LASTEXITCODE)."
+}
+
 $mode = if ($Debug) { "--export-debug" } else { "--export-release" }
 Write-Host "Exporting preset '$preset' ($mode) -> build\web\index.html"
 
@@ -85,12 +100,30 @@ Check that the Web export templates are installed for this Godot version:
 "@
 }
 
-$expected = @("index.html")
-$files = Get-ChildItem -LiteralPath $outDir -File -ErrorAction SilentlyContinue
-if (-not $files -or -not (Test-Path -LiteralPath $outFile)) {
+if (-not (Test-Path -LiteralPath $outFile)) {
     throw "Export reported success but no index.html was written to build\web."
 }
 
+# Wrap the Godot shell in the branded workshop landing page.
+# The generated shell is renamed to game.html so index.html can embed it.
+$webSrc = Join-Path $root "web"
+$landingSrc = Join-Path $webSrc "index.html"
+if (Test-Path -LiteralPath $landingSrc) {
+    $gameShell = Join-Path $outDir "game.html"
+    if (Test-Path -LiteralPath $gameShell) {
+        Remove-Item -LiteralPath $gameShell -Force
+    }
+    Move-Item -LiteralPath $outFile -Destination $gameShell -Force
+    Copy-Item -LiteralPath $landingSrc -Destination $outFile -Force
+
+    # Copy hosting config (netlify.toml, vercel.json, _headers, .htaccess, robots.txt).
+    Get-ChildItem -LiteralPath $webSrc -File -Force |
+        Where-Object { $_.Name -ne "index.html" } |
+        ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $outDir $_.Name) -Force }
+    Write-Host "Landing page wrapped: index.html -> game.html"
+}
+
+$files = Get-ChildItem -LiteralPath $outDir -File -Force -ErrorAction SilentlyContinue
 Write-Host ""
 Write-Host "Web build ready: $outDir"
 $files | Sort-Object Name | ForEach-Object { Write-Host ("  {0,-28} {1,10:N0} bytes" -f $_.Name, $_.Length) }

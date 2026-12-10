@@ -114,9 +114,15 @@ The project is set up for HTML5 export so it can run on the JVDesignStudio site.
 - Build from a terminal:  .\build_web.ps1
   (or pass the editor path: .\build_web.ps1 -Godot "C:\path\Godot_v4.7-stable_win64.exe")
 - Or use the editor: Project > Export > Web > Export Project, target build/web/index.html.
-- Upload the CONTENTS of build/web (index.html, .js, .wasm, .pck, icons) to a
-  static host or the site's web root. Keep the files together and serve .wasm as
-  application/wasm.
+- The build script wraps the export with a branded workshop landing page:
+  the Godot shell becomes game.html, and index.html is the landing page that
+  opens it in a full-screen player. build/web is the complete folder to upload.
+- Upload the CONTENTS of build/web (index.html, game.html, .js, .wasm, .pck,
+  icons and the hosting config) to a static host or the site's web root. Keep the
+  files together and serve .wasm as application/wasm.
+- Host configs for correct MIME types and caching are included and copied into
+  the build: _headers + netlify.toml (Netlify/Cloudflare), vercel.json (Vercel),
+  and .htaccess (Apache/cPanel). See web/README-DEPLOY.md in the build.
 - The web preset uses the GL Compatibility renderer and no threads, so it does
   not need special COOP/COEP headers. It works on GitHub Pages, Netlify, Vercel
   and ordinary shared hosting.
@@ -124,7 +130,8 @@ The project is set up for HTML5 export so it can run on the JVDesignStudio site.
   an iframe, for example:
   <iframe src="/rally/index.html" title="Low Poly Rally"
           style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen></iframe>
-- The debug overlay (F1/F3/F9) and the Quit button are disabled in the web build.
+- The debug overlay (F1/F3/F9) and the Quit buttons are disabled in the web
+  build. Window/fullscreen controls are hidden too; the browser manages those.
 - Saves (best times, career, options, ghosts) go to the browser's IndexedDB via
   user:// and are per-browser, not on the server.
 
