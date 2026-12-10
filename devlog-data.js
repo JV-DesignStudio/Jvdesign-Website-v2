@@ -6,6 +6,17 @@
 
 const POSTS = [
     {
+        id: 672,
+        date: '7 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Trading Card Designer: deck, print, art and share polish',
+        excerpt: 'Finish the remaining Trading Card Designer audit gaps: deck-sheet card count and progress with a safe fallback, print bleed/crop and tarot/mini sizing, copy-image resolution, dupli',
+        image: '/assets/devlog/2026-12-07-tools-trading-card-designer-html.webp',
+        content: 'The card maker now has a custom frame, a faster deck sheet, and a Make a Trading Card workshop. The workshop is listed on the workshop hub and linked from the board game workshop. Trading card visual baselines refreshed.'
+    },
+
+    {
         id: 671,
         date: '9 December 2026',
         tag: 'tools',

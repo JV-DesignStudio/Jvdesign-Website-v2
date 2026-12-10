@@ -164,8 +164,8 @@ async function capture(page, base, job) {
 // Screenshots are heavy; downscale to a 16:9 webp so a school connection stays light.
 function optimize(buffer) {
   return require('sharp')(buffer)
-    .resize(1280, 720, { fit: 'cover', position: 'top' })
-    .webp({ quality: 82 })
+    .resize(960, 540, { fit: 'cover', position: 'top' })
+    .webp({ quality: 74 })
     .toBuffer();
 }
 
