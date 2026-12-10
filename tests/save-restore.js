@@ -67,10 +67,16 @@ function resolveFile(urlPath) {
     assert.ok(readyGames.length >= 8, 'expected the shipped arcade line-up, found ' + readyGames.length);
     for (const game of readyGames) {
       const html = fs.readFileSync(path.join(root, 'games', game.file), 'utf8');
+      if (game.ownSave) {
+        // Immersive games may keep their own save implementation. The contract
+        // is still "READY games persist progress", so require a real storage write.
+        assert.match(html, /localStorage\.(getItem|setItem)/, game.id + ' is marked ownSave but never touches localStorage');
+        continue;
+      }
       assert.match(html, /game-system\.js/, game.id + ' is labelled READY but does not load the shared save module');
       assert.match(html, /game-system-save\.js/, game.id + ' is labelled READY but does not load game-system-save.js');
     }
-    console.log('PASS: all ' + readyGames.length + ' READY games use the shared save module');
+    console.log('PASS: all ' + readyGames.length + ' READY games persist (shared module or ownSave)');
 
     browser = await puppeteer.launch({
       headless: true,

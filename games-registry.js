@@ -221,6 +221,7 @@
     "thumb": "assets/game-thumbs/sky-high-friends.webp",
     "cat": "Action",
     "file": "sky_high_with_friends.html",
+    "ownSave": true,
     "title": "Sky High With Friends",
     "tag": "Solo Climb · Action",
     "emoji": "🎈",

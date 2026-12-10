@@ -49,12 +49,12 @@ for (const [label, rel] of Object.entries(PAGES)) {
 }
 
 const hub = fs.readFileSync(path.join(ROOT, 'pages', 'workshop.html'), 'utf8');
-check('workshop hero uses the WebP mascot', /class="ws-welcome-mascot"[^>]*src="\.\.\/games\/chars\/lumo\.webp"/.test(hub));
+check('workshop hero uses the WebP mascot', /class="(?:ws-welcome-mascot|wl-hero-mascot)"[^>]*src="\.\.\/games\/chars\/lumo\.webp"/.test(hub));
 const mascotPreload = [...hub.matchAll(/<link\b[^>]*>/g)]
   .map((m) => m[0])
   .some((t) => /rel="preload"/.test(t) && /as="image"/.test(t) && /lumo\.webp/.test(t));
 check('workshop hero mascot is preloaded as an image', mascotPreload);
-check('workshop hero mascot requests high priority', /class="ws-welcome-mascot"[^>]*fetchpriority="high"/.test(hub));
+check('workshop hero mascot requests high priority', /class="(?:ws-welcome-mascot|wl-hero-mascot)"[^>]*fetchpriority="high"/.test(hub));
 
 const webp = path.join(ROOT, 'games', 'chars', 'lumo.webp');
 const png = path.join(ROOT, 'games', 'chars', 'lumo.png');
