@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="manifest" href="../manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Export Doctor: Check a Game File Before You Use It | JVDesignStudio</title>
+<meta name="description" content="Free browser checker for exported game files: sprite sheets, WAV sounds, OBJ/GLB models, World Builder levels, tilesets and JSON. Plain-language fixes.">
+<link rel="canonical" href="https://jvdesignstudio.co.uk/tools/export-doctor.html">
+<meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JVDesignStudio">
+<meta property="og:url" content="https://jvdesignstudio.co.uk/tools/export-doctor.html">
+<meta property="og:title" content="Export Doctor | JVDesignStudio">
+<meta property="og:description" content="Drop an exported sprite, sound, model, level, tileset or JSON and get plain-language checks and fixes.">
+<meta property="og:image" content="https://jvdesignstudio.co.uk/og/hub-tools.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Export Doctor | JVDesignStudio">
+<meta name="twitter:description" content="Drop an exported file and get plain-language checks and fixes.">
+<meta name="twitter:image" content="https://jvdesignstudio.co.uk/og/hub-tools.png">
+<link rel="icon" href="../logo.png" type="image/png">
+<!-- BUILD:head-icons -->
+<meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Shared security fallbacks (A781): GitHub Pages ignores _headers, so every page
+     carries this meta CSP + referrer policy until hosting honours _headers.
+     Keep in sync with the Content-Security-Policy line in _headers, minus
+     frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TxzKI3n8kaWaY4xpgZm+DPy0Q2C7sjYQYkfzmIHM6Gs=' 'sha256-kiPNhhkd21nDplJb5jCjOGrLLww1bAOPBvABkaaUtpQ=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<script defer src="/assets/js/ui-delegate.js"></script>
+<script defer src="/compat-badge.js"></script>
+<script defer src="/assets/js/tool-kit.js"></script>
+<!-- /BUILD:head-icons -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://jvdesignstudio.co.uk/" },
+    { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://jvdesignstudio.co.uk/dev-tools" },
+    { "@type": "ListItem", "position": 3, "name": "Export Doctor", "item": "https://jvdesignstudio.co.uk/tools/export-doctor.html" }
+  ]
+}
+</script>
+<!-- BUILD:breadcrumb -->
+<script src="/assets/js/breadcrumb-inject.js" defer></script>
+<!-- /BUILD:breadcrumb -->
+<style>
+:root{--bg:#141210;--panel:#1e1c18;--panel2:#28241e;--line:rgba(240,234,214,.14);--text:#f5efe0;--muted:#b9ad9a;--teal:#70a3a7;--teal-dk:#4e7d80;--gold:#c98a2e;--rose:#bc4749;--green:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#2a241c,var(--bg) 55%);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:900px;margin:0 auto;padding:22px 16px 64px}
+.head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--text);text-decoration:none;font-weight:800;border:1px solid var(--line)}
+h1{font-family:Fredoka,system-ui,sans-serif;font-size:clamp(1.9rem,5vw,2.8rem);margin:2px 0 4px}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800;margin:0}
+.sub{margin:0;color:var(--muted);max-width:70ch}
+.echo{display:flex;gap:10px;align-items:flex-start;background:rgba(112,163,167,.12);border:1px solid rgba(112,163,167,.45);border-radius:12px;padding:10px 14px;font-size:.9rem;margin:14px 0 18px}
+.echo img{width:26px;height:26px;border-radius:50%;flex:0 0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-bottom:16px}
+.drop{display:block;width:100%;text-align:center;padding:34px 18px;border:2px dashed rgba(112,163,167,.55);border-radius:16px;background:rgba(112,163,167,.06);cursor:pointer;color:var(--text);font:inherit}
+.drop:hover,.drop.over{border-color:var(--teal);background:rgba(112,163,167,.14)}
+.drop strong{font-size:1.08rem;display:block;margin-bottom:4px}
+.drop .hint{margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
+label{font-size:.84rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px}
+button{font:inherit;font-weight:800;color:#fff;background:var(--teal-dk);border:1px solid transparent;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.alt{background:rgba(255,255,255,.08);border-color:var(--line);color:var(--text)}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:900;border-radius:999px;padding:6px 14px;margin-bottom:10px}
+.verdict.ready{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.5)}
+.verdict.almost{background:rgba(201,138,46,.16);color:#f5c842;border:1px solid rgba(201,138,46,.55)}
+.verdict.fix{background:rgba(188,71,73,.18);color:#fca5a5;border:1px solid rgba(188,71,73,.55)}
+.hint{font-size:.84rem;color:var(--muted);margin:6px 0}
+#checkList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#checkList li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+#checkList .ic{flex:0 0 20px;font-weight:900;text-align:center}
+#checkList .pass .ic{color:var(--green)}
+#checkList .warn .ic{color:#f5c842}
+#checkList .fail .ic{color:#fca5a5}
+#checkList .fix{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.next{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.next h2{font-size:.95rem;margin:0 0 8px}
+.next a{display:inline-flex;align-items:center;min-height:42px;padding:9px 14px;margin:0 8px 8px 0;border-radius:10px;background:rgba(112,163,167,.18);color:var(--text);text-decoration:none;font-weight:800;border:1px solid rgba(112,163,167,.45)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);color:var(--text);border:1px solid var(--teal);border-radius:10px;padding:8px 16px;font-size:.84rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:900;max-width:92vw;text-align:center}
+@media(max-width:620px){.row{gap:8px}label{width:100%}}
+</style>
+</head>
+<body>
+<div id="jvds-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="wrap">
+  <header class="head">
+    <a class="back" href="/create">&larr; Create</a>
+    <div>
+      <p class="eyebrow">Prototype, debug &amp; ship</p>
+      <h1>Export Doctor</h1>
+      <p class="sub">Drop the file you exported. I'll check it can open, spot the usual problems and tell you the next step.</p>
+    </div>
+  </header>
+  <p class="echo"><img src="/assets/mascots/echo-badge.webp" alt="Echo" width="26" height="26"><span><strong>Echo says:</strong> an export is only useful if the next tool can open it. Drop it here before you try to import it somewhere else.</span></p>
+
+  <label class="drop" id="dropZone" tabindex="0">
+    <input type="file" id="fileInput" hidden>
+    <strong>Drop a file here</strong>
+    <span class="hint">or tap to choose one. PNG, WAV, OBJ, GLB, JSON or ZIP. Your file stays on this device.</span>
+  </label>
+
+  <div class="row">
+    <label>What is it?
+      <select id="target">
+        <option value="auto" selected>Auto-detect</option>
+        <option value="sprite">Sprite sheet / image</option>
+        <option value="level">World Builder level (JSON)</option>
+        <option value="tileset">Tileset Builder (JSON)</option>
+        <option value="sound">Game sound (WAV/MP3/OGG)</option>
+        <option value="model">3D model (OBJ/GLB)</option>
+        <option value="story">Story Editor (JSON)</option>
+        <option value="gdd">GDD Builder (JSON)</option>
+        <option value="arcade">Arcade project (JSON)</option>
+        <option value="quest">Game Planner (JSON)</option>
+        <option value="cards">Trading card deck (JSON)</option>
+      </select>
+    </label>
+    <label id="tileWrap">Tile size
+      <select id="tileSize">
+        <option value="8">8 px</option>
+        <option value="16" selected>16 px</option>
+        <option value="24">24 px</option>
+        <option value="32">32 px</option>
+        <option value="48">48 px</option>
+        <option value="64">64 px</option>
+      </select>
+    </label>
+    <button id="resetBtn" type="button" class="alt">Try another file</button>
+  </div>
+
+  <section class="panel" id="results" hidden aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <p class="hint" id="fileInfo"></p>
+    <ul id="checkList"></ul>
+    <div class="next" id="nextSteps"></div>
+  </section>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var state={file:null,kind:'',target:'auto',tileSize:16,results:[]};
+function announce(msg){var a=$('jvds-announce');if(a)a.textContent=msg;}
+function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},2400);announce(msg);}
+function kb(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';}
+function ext(name){var m=/\.([a-z0-9]+)$/i.exec(name||'');return m?m[1].toLowerCase():'';}
+function detect(file){
+  var e=ext(file.name), t=(file.type||'').toLowerCase();
+  if(/^image\//.test(t)||['png','jpg','jpeg','webp','gif','bmp'].indexOf(e)>=0)return 'sprite';
+  if(e==='wav'||t==='audio/wav')return 'wav';
+  if(['mp3','ogg','m4a','aac','flac'].indexOf(e)>=0||/^audio\//.test(t))return 'audio';
+  if(e==='obj')return 'obj';
+  if(e==='glb')return 'glb';
+  if(e==='gltf')return 'gltf';
+  if(e==='json'||/json/.test(t))return 'json';
+  if(e==='zip'||/zip/.test(t))return 'zip';
+  return 'other';
+}
+function readText(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result||''));};r.onerror=rej;r.readAsText(file);});}
+function readBuffer(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsArrayBuffer(file);});}
+function readDataUrl(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result||''));};r.onerror=rej;r.readAsDataURL(file);});}
+function loadImage(src){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=function(){rej(new Error('image decode failed'));};im.src=src;});}
+
+function resolveKind(file,t){
+  if(t==='auto')return detect(file);
+  if(t==='sound')return ext(file.name)==='wav'?'wav':'audio';
+  if(t==='model')return ext(file.name)==='glb'?'glb':ext(file.name)==='gltf'?'gltf':'obj';
+  if(['level','tileset','story','gdd','arcade','quest','cards','json'].indexOf(t)>=0)return 'json';
+  return t;
+}
+function handleFile(file){
+  if(!file)return;
+  if(file.size>8*1024*1024){toast('That file is over 8 MB. Export a smaller version first.');return;}
+  state.file=file;
+  state.target=$('target').value;
+  state.kind=resolveKind(file,state.target);
+  run();
+}
+function rerun(){ if(state.file){state.target=$('target').value;state.kind=resolveKind(state.file,state.target);run();} }
+
+function run(){
+  var file=state.file, kind=state.kind;
+  if(kind==='sprite')return checkSprite(file);
+  if(kind==='wav')return checkWav(file);
+  if(kind==='audio')return finish([{level:'pass',text:'It is an audio file ('+ext(file.name).toUpperCase()+').'}].concat(file.size>5*1024*1024?[{level:'warn',text:'It is '+kb(file.size)+'. Very large sounds load slowly on a school computer.'}]:[]),'audio',file);
+  if(kind==='obj')return checkObj(file);
+  if(kind==='glb')return checkGlb(file);
+  if(kind==='gltf')return checkGltf(file);
+  if(kind==='json')return checkJson(file);
+  if(kind==='zip')return checkZip(file);
+  return finish([{level:'warn',text:'I do not recognise this file type. Pick what it is above, or check it in the tool that made it.'}],'other',file);
+}
+
+/* ── image ─────────────────────────────────────────────── */
+async function checkSprite(file){
+  try{
+    var url=await readDataUrl(file);
+    var img=await loadImage(url);
+    var r=[], w=img.naturalWidth, h=img.naturalHeight, ts=state.tileSize;
+    r.push({level:'pass',text:'The image opens: '+w+' x '+h+' pixels.'});
+    if(w>4096||h>4096)r.push({level:'warn',text:'That is a very large image. 2048 px or less is safer on school laptops.'});
+    if(w>0&&h>0&&w%ts===0&&h%ts===0){
+      var n=(w/ts)*(h/ts);
+      r.push({level:'pass',text:'It fits '+ts+' px tiles exactly: '+n+' frame'+(n===1?'':'s')+'.'});
+    }else{
+      var nw=Math.max(ts,Math.round(w/ts)*ts), nh=Math.max(ts,Math.round(h/ts)*ts);
+      r.push({level:'fail',text:'The width or height does not divide by '+ts+' px ('+w+' x '+h+').',fix:'Crop it to '+nw+' x '+nh+' px, or choose a tile size that fits.'});
+    }
+    try{
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var cx=c.getContext('2d');cx.drawImage(img,0,0);
+      var data=cx.getImageData(0,0,w,h).data, transparent=false;
+      for(var i=3;i<data.length;i+=4){if(data[i]<255){transparent=true;break;}}
+      if(transparent)r.push({level:'pass',text:'It has a transparent background, which is what a sprite wants.'});
+      else r.push({level:'warn',text:'No transparency found. If this is a sprite, export a PNG with a transparent background.'});
+    }catch(e){}
+    if(file.size>2*1024*1024)r.push({level:'warn',text:'The file is '+kb(file.size)+'. A smaller sheet loads faster.'});
+    finish(r,'sprite',file);
+  }catch(e){finish([{level:'fail',text:'That image could not be opened. Try exporting it again as a PNG.'}],'sprite',file);}
+}
+
+/* ── wav ───────────────────────────────────────────────── */
+async function checkWav(file){
+  try{
+    var buf=await readBuffer(file), v=new DataView(buf), bytes=new Uint8Array(buf);
+    function tag(o,n){return String.fromCharCode.apply(null,bytes.slice(o,o+n));}
+    if(tag(0,4)!=='RIFF'||tag(8,4)!=='WAVE'){finish([{level:'fail',text:'This is not a WAV file. Export it as WAV from Audio Studio.'}],'wav',file);return;}
+    var off=12,fmt=null,dataSize=null;
+    while(off+8<=buf.byteLength){
+      var id=tag(off,4), size=v.getUint32(off+4,true);
+      if(id==='fmt '&&off+24<=buf.byteLength){fmt={format:v.getUint16(off+8,true),channels:v.getUint16(off+10,true),rate:v.getUint32(off+12,true),bits:v.getUint16(off+22,true)};}
+      if(id==='data'){dataSize=Math.min(size,buf.byteLength-off-8);}
+      off+=8+size+(size%2);
+    }
+    var r=[{level:'pass',text:'WAV header is valid ('+kb(file.size)+').'}];
+    if(!fmt){r.push({level:'fail',text:'The WAV has no format block, so a player cannot read it.'});finish(r,'wav',file);return;}
+    r.push({level:'pass',text:fmt.channels+' channel'+(fmt.channels===1?'':'s')+', '+fmt.rate+' Hz, '+fmt.bits+'-bit.'});
+    if(fmt.format!==1)r.push({level:'warn',text:'It is compressed WAV, not PCM. PCM is the safest for games.'});
+    if(fmt.channels<1||fmt.channels>2)r.push({level:'fail',text:'Use 1 (mono) or 2 (stereo) channels; this file has '+fmt.channels+'.'});
+    if(fmt.rate!==44100&&fmt.rate!==48000)r.push({level:'warn',text:'Most game tools expect 44.1 kHz or 48 kHz. This is '+fmt.rate+' Hz.'});
+    if(dataSize&&fmt.rate&&fmt.channels&&fmt.bits){
+      var sec=dataSize/(fmt.rate*fmt.channels*(fmt.bits/8));
+      r.push({level:'pass',text:'Length: '+sec.toFixed(2)+' seconds.'});
+      if(sec>30)r.push({level:'warn',text:'That is long for a game sound. Sound effects are usually under 2 seconds.'});
+    }
+    finish(r,'wav',file);
+  }catch(e){finish([{level:'fail',text:'That WAV could not be read. Try exporting it again from Audio Studio.'}],'wav',file);}
+}
+
+/* ── obj ───────────────────────────────────────────────── */
+async function checkObj(file){
+  try{
+    var text=await readText(file), lines=text.split(/\r?\n/);
+    var v=0,f=0,vn=0,vt=0,o=0,bad=0,badFace=0;
+    lines.forEach(function(l){
+      var m=/^\s*(\w+)\s*(.*)$/.exec(l); if(!m)return;
+      var k=m[1], rest=m[2].trim();
+      if(k==='v'){v++; if(rest.split(/\s+/).some(function(n){return !isFinite(parseFloat(n));}))bad++;}
+      else if(k==='vn')vn++;
+      else if(k==='vt')vt++;
+      else if(k==='o'||k==='g')o++;
+      else if(k==='f'){f++; var max=0; rest.split(/\s+/).forEach(function(p){var n=parseInt(p.split('/')[0],10);if(isFinite(n)&&n>max)max=n;}); if(max>v)badFace++;}
+    });
+    var r=[];
+    if(!v||!f){r.push({level:'fail',text:'This OBJ has '+(v?'faces but no vertices':'no faces')+'. It will not open as a model.'});finish(r,'obj',file);return;}
+    r.push({level:'pass',text:'OBJ has '+v+' vertices and '+f+' faces'+(o?' in '+o+' part'+(o===1?'':'s'):'')+'.'});
+    if(bad)r.push({level:'fail',text:bad+' vertex line'+(bad===1?'':'s')+' contain a number that is not valid.',fix:'Re-export from BuildLab; a NaN or comma decimal usually causes this.'});
+    if(badFace)r.push({level:'fail',text:badFace+' face line'+(badFace===1?'':'s')+' point at a vertex that does not exist.',fix:'Re-export from BuildLab so the face indices match the vertices.'});
+    if(!vn)r.push({level:'warn',text:'No normals found. Many engines still light it, but it may look flat.'});
+    if(!vt)r.push({level:'warn',text:'No UVs found. Textures may not line up unless you use flat colours.'});
+    if(file.size>5*1024*1024)r.push({level:'warn',text:'The file is '+kb(file.size)+'. Big models load slowly.'});
+    finish(r,'obj',file);
+  }catch(e){finish([{level:'fail',text:'That OBJ could not be read.'}],'obj',file);}
+}
+
+/* ── glb ───────────────────────────────────────────────── */
+async function checkGlb(file){
+  try{
+    var buf=await readBuffer(file), v=new DataView(buf);
+    if(buf.byteLength<12||v.getUint32(0,true)!==0x46546C67){finish([{level:'fail',text:'This is not a GLB (glTF binary) file.'}],'glb',file);return;}
+    var ver=v.getUint32(4,true), len=v.getUint32(8,true), r=[];
+    if(ver!==2)r.push({level:'warn',text:'GLB version is '+ver+'. Version 2 is the one most engines expect.'});
+    if(len!==buf.byteLength)r.push({level:'warn',text:'The header says '+kb(len)+' but the file is '+kb(buf.byteLength)+'. It may be truncated.'});
+    var json=null;
+    if(buf.byteLength>=20){
+      var cl=v.getUint32(12,true), ct=v.getUint32(16,true);
+      if(ct===0x4E4F534A){try{json=JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf,20,cl)));}catch(e){}}
+    }
+    if(!json)r.push({level:'warn',text:'The GLB has no readable JSON scene block.'});
+    else{
+      var meshes=(json.meshes||[]).length,nodes=(json.nodes||[]).length;
+      r.push({level:meshes?'pass':'warn',text:'GLB has '+meshes+' mesh'+(meshes===1?'':'es')+' and '+nodes+' node'+(nodes===1?'':'s')+'.'});
+    }
+    r.push({level:'pass',text:'GLB header is valid ('+kb(file.size)+').'});
+    finish(r,'glb',file);
+  }catch(e){finish([{level:'fail',text:'That GLB could not be read.'}],'glb',file);}
+}
+async function checkGltf(file){
+  try{
+    var text=await readText(file), d=JSON.parse(text), r=[];
+    if(!d||!d.asset)r.push({level:'fail',text:'This does not look like a glTF file (no asset block).'});
+    else r.push({level:'pass',text:'glTF text file opens ('+(d.meshes||[]).length+' meshes).'});
+    if(/\.gltf$/i.test(file.name)&&!/"buffers"\s*:\s*\[\s*\{[^}]*"uri"\s*:\s*"data:/.test(text))r.push({level:'warn',text:'This .gltf points at external files. GLB keeps everything in one file for sharing.'});
+    finish(r,'gltf',file);
+  }catch(e){finish([{level:'fail',text:'That glTF could not be read.'}],'gltf',file);}
+}
+
+/* ── json ──────────────────────────────────────────────── */
+async function checkJson(file){
+  var text;
+  try{text=await readText(file);}catch(e){finish([{level:'fail',text:'That file could not be read.'}],'json',file);return;}
+  var d;
+  try{d=JSON.parse(text);}catch(e){finish([{level:'fail',text:'This is not valid JSON. Export it again from the tool that made it.'}],'json',file);return;}
+  var type='json';
+  if(d&&d.app==='jvds-tileset')type='tileset';
+  else if(d&&d.app==='jvdesign-trading-cards')type='cards';
+  else if(d&&Array.isArray(d.layers)&&d.meta&&(d.meta.width||d.meta.height))type='level';
+  else if(d&&Array.isArray(d.nodes))type='story';
+  else if(d&&d.gameTitle&&(d.coreLoop||d.gamePitch||d.gameGenre))type='gdd';
+  else if(d&&d.genre&&(d.liveConfig||d.v===1||d.title))type='arcade';
+  else if(d&&Array.isArray(d.cards)&&Array.isArray(d.columns))type='quest';
+  if(state.target!=='auto'&&state.target!=='json'&&state.target!==type){
+    finish([{level:'fail',text:'This looks like a '+(type==='json'?'different JSON file':type)+', not a '+state.target+' file.',fix:'Pick Auto-detect, or export the right file from the tool.'}],type,file);
+    return;
+  }
+  var r=[];
+  if(type==='tileset'){
+    r.push({level:d.tiles&&d.tiles.length?'pass':'fail',text:'Tileset: '+((d.tiles||[]).length)+' tiles at '+(d.tileSize||'?')+' px.'});
+    if(!(d.tileSize>=8&&d.tileSize<=64))r.push({level:'fail',text:'Tile size should be between 8 and 64 px.'});
+    if(!(d.columns>=1&&d.columns<=16))r.push({level:'fail',text:'Columns should be between 1 and 16.'});
+    if(!d.image||!/^data:image\//.test(d.image))r.push({level:'warn',text:'No embedded atlas image. Import it beside the PNG, or re-export from Tileset Builder.'});
+    if((d.tiles||[]).some(function(t){return typeof t.solid!=='boolean';}))r.push({level:'warn',text:'Some tiles have no solid flag. They will default to solid.'});
+  }else if(type==='level'){
+    var w=d.meta.width,h=d.meta.height,layers=Array.isArray(d.layers)?d.layers:[];
+    r.push({level:'pass',text:'Level: '+w+' x '+h+' with '+layers.length+' layer'+(layers.length===1?'':'s')+'.'});
+    if(!(w>=1&&w<=256&&h>=1&&h<=256))r.push({level:'fail',text:'World Builder sizes must be between 1 and 256 tiles.'});
+    var badLayer=layers.some(function(l){return !Array.isArray(l.data)||l.data.length!==w*h;});
+    if(badLayer)r.push({level:'fail',text:'A layer has the wrong number of tiles for the level size.',fix:'Re-open the level in World Builder and save it again.'});
+    if(!Array.isArray(d.tileDefs)||!d.tileDefs.length)r.push({level:'warn',text:'No tile definitions found. Tiles may show as numbers in another tool.'});
+    if(Array.isArray(d.collision)&&d.collision.length!==w*h)r.push({level:'warn',text:'Collision data is a different size from the level.'});
+  }else if(type==='cards'){
+    var n=(d.cards||[]).length;
+    r.push({level:n?'pass':'fail',text:'Card deck: '+n+' card'+(n===1?'':'s')+'.'});
+    if(d.version!==2)r.push({level:'warn',text:'This deck is version '+(d.version||'?')+'. The current designer exports version 2.'});
+  }else if(type==='quest'){
+    var q=(d.cards||[]).length;
+    r.push({level:q?'pass':'fail',text:'Game plan: '+q+' quest'+(q===1?'':'s')+'.'});
+    if(!q)r.push({level:'warn',text:'An empty plan is valid, but add a quest before sharing it.'});
+  }else if(type==='story'){
+    var sn=(d.nodes||[]).length;
+    r.push({level:sn?'pass':'fail',text:'Story: '+sn+' node'+(sn===1?'':'s')+(d.storyName?' in "'+d.storyName+'"':'')+'.'});
+    if(!d.nodes.some(function(n){return n&&(n.type==='end'||n.ending);}))r.push({level:'warn',text:'No ending node found. Add one so the player can finish.'});
+  }else if(type==='gdd'){
+    r.push({level:d.gameTitle?'pass':'warn',text:'Game design doc'+(d.gameTitle?': "'+d.gameTitle+'"':'')+'.'});
+    if(!d.coreLoop)r.push({level:'warn',text:'The core loop is empty. That is the first thing a reader looks for.'});
+  }else if(type==='arcade'){
+    r.push({level:'pass',text:'Arcade project'+(d.title?': "'+d.title+'"':'')+' ('+(d.genre||'custom genre')+').'});
+  }else{
+    r.push({level:'warn',text:'This is valid JSON, but I do not recognise the tool. It may still open where it came from.'});
+  }
+  if(file.size>5*1024*1024)r.push({level:'warn',text:'The file is '+kb(file.size)+'. Large JSON saves can fail on school storage.'});
+  finish(r,type,file);
+}
+
+/* ── zip ───────────────────────────────────────────────── */
+async function checkZip(file){
+  try{
+    var buf=await readBuffer(file), b=new Uint8Array(buf);
+    if(b[0]!==0x50||b[1]!==0x4B){finish([{level:'fail',text:'This is not a ZIP file.'}],'zip',file);return;}
+    finish([{level:'pass',text:'ZIP header looks valid ('+kb(file.size)+').'},{level:'warn',text:'Unzip it and drop one of the files inside to check it properly.'}],'zip',file);
+  }catch(e){finish([{level:'fail',text:'That ZIP could not be read.'}],'zip',file);}
+}
+
+/* ── render ────────────────────────────────────────────── */
+function finish(results,type,file){
+  state.results=results;state.kind=type;
+  var fails=results.filter(function(r){return r.level==='fail';}).length;
+  var warns=results.filter(function(r){return r.level==='warn';}).length;
+  var verdict=$('verdict');
+  verdict.className='verdict '+(fails?'fix':warns?'almost':'ready');
+  verdict.textContent=fails?'Needs a fix':warns?'Almost ready':'Ready to use';
+  $('fileInfo').textContent=file.name+' - '+kb(file.size);
+  var list=$('checkList');list.innerHTML='';
+  results.forEach(function(r){
+    var li=document.createElement('li');li.className=r.level;
+    var ic=document.createElement('span');ic.className='ic';ic.textContent=r.level==='pass'?'✓':r.level==='warn'?'!':'✕';
+    var body=document.createElement('div');
+    var txt=document.createElement('span');txt.textContent=r.text;body.appendChild(txt);
+    if(r.fix){var fx=document.createElement('span');fx.className='fix';fx.textContent='Fix: '+r.fix;body.appendChild(fx);}
+    li.appendChild(ic);li.appendChild(body);list.appendChild(li);
+  });
+  renderNext(type);
+  $('results').hidden=false;
+  announce(verdict.textContent+'. '+results.map(function(r){return r.text;}).join(' '));
+}
+
+function renderNext(type){
+  var box=$('nextSteps');box.innerHTML='';
+  var h=document.createElement('h2');h.textContent='Next step';box.appendChild(h);
+  var links=[];
+  if(type==='sprite')links=[['Open Pixel Studio','pixel-studio.html'],['Fix common errors','error-guide.html']];
+  else if(type==='wav'||type==='audio')links=[['Open Audio Studio','sound-studio.html'],['Fix common errors','error-guide.html']];
+  else if(type==='obj'||type==='glb'||type==='gltf')links=[['Open BuildLab','buildlab.html'],['Fix common errors','error-guide.html']];
+  else if(type==='level')links=[['Open World Builder','level-designer.html'],['Fix common errors','error-guide.html']];
+  else if(type==='tileset')links=[['Open Tileset Builder','tileset-builder.html'],['Open World Builder','level-designer.html']];
+  else if(type==='story')links=[['Open Story Editor','story-editor.html']];
+  else if(type==='gdd')links=[['Open GDD Builder','gdd-builder.html']];
+  else if(type==='arcade')links=[['Open Arcade Game Maker','arcade-game-maker.html']];
+  else if(type==='quest')links=[['Open Game Planner','quest-board.html']];
+  else if(type==='cards')links=[['Open Trading Card Designer','trading-card-designer.html']];
+  else links=[['Explore all tools','/create'],['Fix common errors','error-guide.html']];
+  links.push(['Back to Create','/create']);
+  links.forEach(function(p){
+    var a=document.createElement('a');a.href=p[1];a.textContent=p[0];box.appendChild(a);
+  });
+}
+
+/* ── wire ──────────────────────────────────────────────── */
+var drop=$('dropZone'), input=$('fileInput');
+function openPicker(){try{input.click();}catch(e){toast('Choose the file from your device');}}
+drop.addEventListener('click',function(e){if(e.target!==input)openPicker();});
+drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPicker();}});
+input.addEventListener('change',function(){if(input.files&&input.files[0])handleFile(input.files[0]);input.value='';});
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+['dragleave','dragend'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleFile(f);});
+$('target').addEventListener('change',rerun);
+$('tileSize').addEventListener('change',function(){state.tileSize=parseInt(this.value,10)||16;rerun();});
+$('resetBtn').addEventListener('click',function(){
+  state.file=null;state.results=[];state.kind='';$('results').hidden=true;$('checkList').innerHTML='';$('fileInfo').textContent='';$('verdict').textContent='';
+  $('target').value='auto';state.target='auto';toast('Ready for another file');
+});
+document.addEventListener('dragover',function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0)e.preventDefault();});
+document.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){e.preventDefault();handleFile(e.dataTransfer.files[0]);}});
+})();
+</script>
+<script defer src="../player-profile.js"></script>
+<script defer src="../tool-xp.js"></script>
+<script defer src="../tool-analytics.js"></script>
+<script defer src="/jvds-funnel.js"></script>
+<script defer src="/cookie-consent.js"></script>
+<script defer src="/mascots.js"></script>
+<script src="/assets/js/immersive-tool.js" defer></script>
+</body>
+</html>
