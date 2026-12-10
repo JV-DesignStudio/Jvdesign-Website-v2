@@ -49,6 +49,17 @@
     '.ws-kit-open:hover{text-decoration:underline}',
     '.ws-kit-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(201,138,46,.12);border:1px solid rgba(201,138,46,.3);font-size:.82rem;line-height:1.5;color:var(--charcoal,#1a1208)}',
     '[data-theme="dark"] .ws-kit-note{color:#f5efe0}',
+    '.ws-preview{flex:1 1 100%;margin:0;padding:14px 16px;border-radius:12px;background:rgba(112,163,167,.08);border:1.5px solid rgba(112,163,167,.28)}',
+    '[data-theme="dark"] .ws-preview{background:rgba(112,163,167,.1);border-color:rgba(112,163,167,.3)}',
+    '.ws-preview-kicker{margin:0 0 4px;font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--teal-dk,#4e7d80)}',
+    '.ws-preview-title{margin:0 0 8px;font-family:Fredoka,Inter,sans-serif;font-size:1.1rem;line-height:1.3;color:var(--charcoal,#1a1208)}',
+    '[data-theme="dark"] .ws-preview-title{color:#f5efe0}',
+    '.ws-preview-learn{margin:0 0 8px;font-size:.9rem;line-height:1.55;color:var(--charcoal,#1a1208)}',
+    '[data-theme="dark"] .ws-preview-learn{color:#f5efe0}',
+    '.ws-preview-finish{margin:0 0 10px;font-size:.86rem;font-weight:700;color:var(--teal-dk,#4e7d80)}',
+    '[data-theme="dark"] .ws-preview-finish{color:#9fd0d3}',
+    '.ws-preview-reason{flex:1 1 100%;margin:8px 0 0;font-size:.76rem;line-height:1.5;color:var(--charcoal-lt,#5a5449)}',
+    '[data-theme="dark"] .ws-preview-reason{color:rgba(240,234,214,.6)}',
     '.ws-kit-cover{margin:0 0 16px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(64,59,51,.14);background:#0d1117}',
     '.ws-kit-cover img{display:block;width:100%;height:auto}',
     '.ws-kit-demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 12px}',
@@ -196,17 +207,35 @@
       wrap.appendChild(frame);
     } else if (!demo && kit.demoReason) {
       var reasonRow = el('div', 'ws-kit-demo');
-      reasonRow.appendChild(el('p', '', kit.demoReason));
-      if (kit.browser && !kit.browser.self) {
-        var studioBtn = el('button', '', 'Open the browser studio');
-        studioBtn.type = 'button';
-        studioBtn.addEventListener('click', function () { setState('browser'); });
-        reasonRow.appendChild(studioBtn);
-      } else if (kit.engineTrack) {
-        var stepsBtn = el('button', '', 'Show me the steps');
-        stepsBtn.type = 'button';
-        stepsBtn.addEventListener('click', function () { setState('engine'); });
-        reasonRow.appendChild(stepsBtn);
+      if (kit.preview && kit.preview.project) {
+        var previewCard = el('div', 'ws-preview');
+        previewCard.appendChild(el('p', 'ws-preview-kicker', 'What you\u2019ll build'));
+        previewCard.appendChild(el('h3', 'ws-preview-title', kit.preview.project));
+        if (kit.preview.learn) previewCard.appendChild(el('p', 'ws-preview-learn', kit.preview.learn));
+        if (kit.preview.finish) previewCard.appendChild(el('p', 'ws-preview-finish', 'By the end you have: ' + kit.preview.finish + '.'));
+        var previewBtn = el('button', '', 'Show me the steps');
+        previewBtn.type = 'button';
+        previewBtn.addEventListener('click', function () {
+          if (kit.engineTrack) { setState('engine'); return; }
+          var target = document.querySelector('#stepsPanel, .cw-step, .step-card, [data-step], .workshop');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        previewCard.appendChild(previewBtn);
+        reasonRow.appendChild(previewCard);
+        reasonRow.appendChild(el('p', 'ws-preview-reason', kit.demoReason));
+      } else {
+        reasonRow.appendChild(el('p', '', kit.demoReason));
+        if (kit.browser && !kit.browser.self) {
+          var studioBtn = el('button', '', 'Open the browser studio');
+          studioBtn.type = 'button';
+          studioBtn.addEventListener('click', function () { setState('browser'); });
+          reasonRow.appendChild(studioBtn);
+        } else if (kit.engineTrack) {
+          var stepsBtn = el('button', '', 'Show me the steps');
+          stepsBtn.type = 'button';
+          stepsBtn.addEventListener('click', function () { setState('engine'); });
+          reasonRow.appendChild(stepsBtn);
+        }
       }
       wrap.appendChild(reasonRow);
     } else if (demo) {
@@ -435,6 +464,15 @@
     return String(p || '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
   }
 
+  // A3407: first-party engines that have no browser project but do have an
+  // official starter inside their own app get a "Start in <engine>" link.
+  var OFFICIAL = {
+    Unreal: {
+      label: 'Start in Unreal',
+      url: 'https://dev.epicgames.com/documentation/unreal-engine/creating-a-new-project-in-unreal-engine'
+    }
+  };
+
   function doorsFor(projectsData, downloadsData) {
     var here = normPath(location.pathname);
     var doors = { editor: null, download: null };
@@ -519,9 +557,10 @@
     });
 
     barEl.appendChild(tabsEl);
-    if (doors) {
+    var official = (kit.needs === 'install' && OFFICIAL[kit.engine]) ? OFFICIAL[kit.engine] : null;
+    if (doors || official) {
       var actions = el('div', 'ws-kit-actions');
-      if (doors.editor) {
+      if (doors && doors.editor) {
         var buildLink = el('a', 'ws-kit-action', '\u2699 ' + doors.editor.label);
         buildLink.href = doors.editor.url;
         buildLink.target = '_blank';
@@ -529,7 +568,15 @@
         buildLink.title = 'Open this project in the real Godot editor, in your browser';
         actions.appendChild(buildLink);
       }
-      if (doors.download) {
+      if (official) {
+        var off = el('a', 'ws-kit-action', '\u26A1 ' + official.label);
+        off.href = official.url;
+        off.target = '_blank';
+        off.rel = 'noopener noreferrer';
+        off.title = 'Open the official ' + kit.engine + ' project templates';
+        actions.appendChild(off);
+      }
+      if (doors && doors.download) {
         var isProject = doors.download.kind !== 'notes';
         var dl = el('a', 'ws-kit-action' + (isProject ? ' ws-kit-action--primary' : ''), '\u2193 ' + (doors.download.label || 'Download project'));
         dl.href = doors.download.url;

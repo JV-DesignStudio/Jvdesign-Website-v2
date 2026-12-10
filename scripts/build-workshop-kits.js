@@ -255,6 +255,16 @@ function build() {
       ? { label: 'In ' + (e.engine || 'the engine'), url: e.url }
       : null;
     const demo = demoFor(e);
+    const demoReason = demo ? null : demoReasonFor(e);
+    // A3410: when there is no runnable build (mods, Blender, TinkerCAD), show
+    // what the learner will make from the outcome copy instead of a blank note.
+    const preview = (!demo && outcome && outcome.learn && demoReason && !/^(?:This is a tool|Reference page)/.test(demoReason))
+      ? {
+          project: outcome.project || e.title,
+          learn: outcome.learn || '',
+          finish: outcome.finish || ''
+        }
+      : null;
     return {
       id: e.id,
       title: e.title,
@@ -264,7 +274,8 @@ function build() {
       engineTrack: engine,
       cover: e.cover || null,
       demo,
-      demoReason: demo ? null : demoReasonFor(e),
+      demoReason,
+      preview,
       remix: remixFor(e, outcome)
     };
   });
