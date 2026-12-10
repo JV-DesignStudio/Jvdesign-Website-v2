@@ -129,6 +129,17 @@ const server = http.createServer((req, res) => {
     setTilesetTileSize(16);
     const smallTileData = getTilesetData(true);
     ok('tileset tile size can be changed', !!bigTileData && bigTileData.cols === 1 && bigTileData.tile === 32 && !!smallTileData && smallTileData.cols === 2 && smallTileData.tile === 16);
+    const metaJson={app:'jvds-tileset',version:1,tileSize:16,columns:2,image:'data:image/png;base64,'+pngB64,tiles:[
+      {id:0,name:'Grass',tag:'terrain',solid:true},{id:1,name:'Spike',tag:'hazard',solid:false},
+      {id:2,name:'Gold',tag:'decor',solid:false},{id:3,name:'Sky',tag:'background',solid:false}
+    ]};
+    await handleTilesetFile(new File([JSON.stringify(metaJson)],'tileset.json',{type:'application/json'}));
+    ok('tileset JSON applies names, tags and solid flags',
+      tilesetCols===2 && TILE_MAP[100] && TILE_MAP[100].label==='Grass' && TILE_MAP[100].solid===true && TILE_MAP[100].type==='terrain' &&
+      TILE_MAP[101] && TILE_MAP[101].label==='Spike' && TILE_MAP[101].solid===false && TILE_MAP[101].type==='hazard' &&
+      TILE_MAP[102] && TILE_MAP[102].type==='decor' && TILE_MAP[103] && TILE_MAP[103].type==='bg');
+    const firstTile=document.querySelector('#tilePalette .tile-btn');
+    ok('tileset JSON names the palette tiles', !!firstTile && /^Grass/.test(firstTile.title||''), firstTile&&firstTile.title);
     const dimsClamp = clampLevelSize(100000, -5);
     ok('level dimensions are validated', dimsClamp === null && clampLevelSize(100000, 100000).w === 256);
     const norm = normalizeLevelLayers([{ name: 'x', data: [1, 2] }], 4, 2);

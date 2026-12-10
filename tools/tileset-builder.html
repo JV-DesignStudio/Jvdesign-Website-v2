@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-8cimUDfdW/U+pwJykPEJigTfoY6qgIWg0IW2o0Jq5sI=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-va+R6Dj+QxqUoiB+8LkpPWvIg/hJBaAvN3I+UI+GbRY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -164,6 +164,7 @@ input[type=file]{max-width:100%}
         <button id="copyJson" type="button" class="btn alt">Copy JSON</button>
         <button id="worldBtn" type="button" class="btn alt">Download for World Builder</button>
       </div>
+      <p class="hint">The JSON carries a clean atlas image, so World Builder can import it in one step.</p>
     </section>
 
     <section class="panel" aria-labelledby="metaTitle">
@@ -337,11 +338,23 @@ function renderInfo(){
 
 function renderAll(){renderSource();renderAtlas();renderMeta();renderAtlasCanvas();renderInfo();}
 
+function cleanAtlasUrl(){
+  if(!atlas.length||!srcCanvas)return '';
+  var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols)), t=ts();
+  var c=document.createElement('canvas'); c.width=cols*t; c.height=rows*t;
+  var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false;
+  atlas.forEach(function(tile,i){
+    cx.drawImage(srcCanvas,tile.sx,tile.sy,t,t,(i%cols)*t,Math.floor(i/cols)*t,t,t);
+  });
+  return c.toDataURL('image/png');
+}
+
 function atlasJson(){
   var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols));
   return {
     app:'jvds-tileset', version:1, tileSize:ts(), columns:cols, rows:rows,
     margin:state.margin, spacing:state.spacing,
+    image:cleanAtlasUrl(),
     tiles:atlas.map(function(t,i){return {id:i,name:t.name||('Tile '+(i+1)),tag:t.tag,solid:!!t.solid,sx:t.sx,sy:t.sy};})
   };
 }
@@ -393,8 +406,8 @@ function copyJson(){
 }
 
 function downloadForWorld(){
-  exportPng();
-  setTimeout(function(){toast('PNG saved. Open World Builder and choose Import Tileset.');},700);
+  exportJson();
+  setTimeout(function(){toast('JSON saved. In World Builder choose Import Tileset, then pick the JSON.');},700);
 }
 
 function scheduleSave(){

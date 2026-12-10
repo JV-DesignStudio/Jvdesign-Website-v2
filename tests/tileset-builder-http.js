@@ -95,6 +95,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       });
       check(vp.name + ': JSON export downloads', /\.json$/.test(exported.name) && exported.len > 20, exported.name);
       check(vp.name + ': JSON has the atlas schema', !!exported.data && exported.data.app === 'jvds-tileset' && exported.data.tileSize === 16 && Array.isArray(exported.data.tiles) && exported.data.tiles.length === sourceCount, JSON.stringify(exported.data && { app: exported.data.app, n: exported.data.tiles && exported.data.tiles.length }));
+      check(vp.name + ': JSON embeds a clean atlas', !!exported.data && /^data:image\/png;base64,/.test(exported.data.image || ''), exported.data && String(exported.data.image || '').slice(0, 24));
       check(vp.name + ': tile name and solid flag are saved', !!exported.data && exported.data.tiles[0].name === 'Grass' && exported.data.tiles[0].solid === true, JSON.stringify(exported.data && exported.data.tiles[0]));
 
       const png = await page.evaluate(async () => {

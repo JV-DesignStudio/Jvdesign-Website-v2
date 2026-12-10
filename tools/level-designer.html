@@ -35,7 +35,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-EkIY+dbi5LwuF8cVqvWP0P3PTv0TOn4vnoJdy4fLVWg=' 'sha256-4xi+yQolrafTzzIS+pWsPSp9wE7JKxjjS9HQtWR891s=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4V+f4eu9d4tg0FdtxduNSW9/6ZWHWx2vQJ0DA1GMuU4=' 'sha256-EkIY+dbi5LwuF8cVqvWP0P3PTv0TOn4vnoJdy4fLVWg=' 'sha256-CRq52k6kgmFAA92Mf2RGQ32iCeFxBx+PCFw1LYiwg+s=' 'sha256-crGzby7zxVXn4eBwE+mekETSm4guphpS3aQleX4Q+1U=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -212,7 +212,7 @@
     </div>
     <div class="pdiv"></div>
     <div class="ps">
-      <div class="pt">Tiles <span class="pt-action" data-click-id="tilesetInput">+ Import</span><input type="file" id="tilesetInput" accept="image/*" style="display:none" data-on="importTileset" data-on-event="change" data-on-args="this"></div>
+      <div class="pt">Tiles <span class="pt-action" data-click-id="tilesetInput">+ Import</span><input type="file" id="tilesetInput" accept="image/*,.json,application/json" style="display:none" data-on="importTileset" data-on-event="change" data-on-args="this"></div>
       <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px;font-size:.5rem;color:var(--muted);">
         <label for="tilesetTileSize">Tile size</label>
         <select id="tilesetTileSize" class="tileset-size" aria-label="Tileset tile size" style="flex:1;background:var(--panel3);color:var(--text);border:1px solid var(--border2);border-radius:3px;font-family:inherit;font-size:.52rem;padding:2px;">
@@ -628,7 +628,7 @@
 
 'use strict';
 
-function importTilesetClick(){document.getElementById('tilesetInput').click();showToast('Import tileset image - tiles appear in Tiles palette');}
+function importTilesetClick(){document.getElementById('tilesetInput').click();showToast('Import a tileset image or a Tileset Builder JSON');}
 function generateMapClick(){
   if(layers[currentLayer].locked){showToast('Unlock this layer before generating a map');return;}
   pushUndo('Generate map');
@@ -1579,13 +1579,55 @@ function importTileset(input){
   const file=input.files[0];if(file)handleTilesetFile(file);input.value='';
 }
 function handleTilesetFile(file){
-  if(!file||!/^image\//.test(file.type||'')){showToast('Drop a PNG or image tileset');return Promise.resolve(false);}
+  if(!file){showToast('Choose a tileset image or JSON');return Promise.resolve(false);}
+  const isJson=/\.json$/i.test(file.name||'')||/application\/json/i.test(file.type||'');
+  if(isJson)return handleTilesetJson(file);
+  if(!/^image\//.test(file.type||'')){showToast('Drop a PNG tileset or a Tileset Builder JSON');return Promise.resolve(false);}
   return new Promise(resolve=>{
     const reader=new FileReader();
     reader.onload=e=>loadTilesetImage(e.target.result,file.name).then(resolve);
     reader.onerror=()=>{showToast('Could not read that image');resolve(false);};
     reader.readAsDataURL(file);
   });
+}
+function handleTilesetJson(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      let d;
+      try{d=JSON.parse(String(e.target.result||''));}catch(err){showToast('That JSON is not a tileset');resolve(false);return;}
+      if(!d||d.app!=='jvds-tileset'||!Array.isArray(d.tiles)){showToast('That is not a JVDS tileset JSON');resolve(false);return;}
+      if(d.tileSize){tilesetTile=Math.max(8,Math.min(64,parseInt(d.tileSize,10)||tilesetTile));syncTilesetSizeSelects();}
+      const finish=()=>{applyTilesetMeta(d);showToast('Tileset imported: '+d.tiles.length+' tiles with names and solid flags');resolve(true);};
+      if(d.image&&/^data:image\//.test(d.image)){
+        loadTilesetImage(d.image,file.name.replace(/\.json$/i,'')+'.png').then(ok=>{if(ok)finish();else resolve(false);});
+      }else if(tilesetImage){
+        finish();
+      }else{
+        showToast('Import the tileset PNG first, then the JSON');
+        resolve(false);
+      }
+    };
+    reader.onerror=()=>{showToast('Could not read that JSON');resolve(false);};
+    reader.readAsText(file);
+  });
+}
+function applyTilesetMeta(d){
+  const map={terrain:'terrain',platform:'terrain',hazard:'hazard',decor:'decor',background:'bg'};
+  d.tiles.forEach((t,i)=>{
+    const id=100+i;
+    const def=TILE_MAP[id]||{id:id,label:'Sprite',emoji:'',color:'transparent',solid:true,type:'terrain'};
+    def.label=String(t.name||('Tile '+(i+1))).slice(0,24);
+    def.type=map[t.tag]||'terrain';
+    def.solid=!!t.solid;
+    TILE_MAP[id]=def;
+  });
+  if(tilesetImage){
+    tilesetCols=Math.max(1,Math.min(64,parseInt(d.columns,10)||tilesetCols));
+    tilesetRows=Math.max(1,Math.ceil(d.tiles.length/tilesetCols));
+  }
+  buildTilesetPalette();
+  try{if(canvas&&ctx)renderAll();}catch(e){}
 }
 function loadTilesetImage(src,name){
   return new Promise(resolve=>{
@@ -1671,7 +1713,7 @@ function setupTilesetDrop(){
   document.addEventListener('drop',e=>{
     if(!e.dataTransfer||!e.dataTransfer.files||!e.dataTransfer.files.length)return;
     const file=e.dataTransfer.files[0];
-    if(/^image\//.test(file.type||''))handleTilesetFile(file);
+    if(/^image\//.test(file.type||'')||/\.json$/i.test(file.name||''))handleTilesetFile(file);
   });
 }
 function buildTilesetPalette(){
@@ -1683,7 +1725,7 @@ function buildTilesetPalette(){
       const btn=document.createElement('div');btn.className='tile-btn';btn.style.backgroundImage='url('+off.toDataURL()+')';btn.style.backgroundSize='cover';btn.style.imageRendering='pixelated';btn.tabIndex=0;btn.setAttribute('role','button');
       const customId=100+row*tilesetCols+col;btn.dataset.id=customId;
       if(!TILE_MAP[customId])TILE_MAP[customId]={id:customId,label:'Sprite',emoji:'',color:'transparent',solid:true,type:'terrain'};
-      btn.addEventListener('click',()=>{currentTile=customId;updateTileSelection();setTool('draw');});btn.title='Sprite ('+col+','+row+')';pal.appendChild(btn);
+      btn.addEventListener('click',()=>{currentTile=customId;updateTileSelection();setTool('draw');});const def=TILE_MAP[customId];btn.title=(def.label||'Sprite')+' ('+col+','+row+')'+(def.solid?' · solid':'');pal.appendChild(btn);
     }}
   });
 }
