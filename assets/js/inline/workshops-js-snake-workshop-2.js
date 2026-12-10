@@ -94,13 +94,13 @@ window.CW_CONFIG = {
     1: function(u) {
       return wrap(CSS_S, CANVAS_S,
         SETUP_S + DRAW_S + KB_SIMPLE +
-        'function loop(t){if(t-lastTick>120){lastTick=t;try{' + u +
+        'function loop(t){if(t-lastTick>120){lastTick=t;try{' + u + '\n' +
         '}catch(e){}}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);'
       );
     },
     2: function(u) {
       return wrap(CSS_S, CANVAS_S,
-        SETUP_S + 'var inputQueue=[];' + DRAW_S + u +
+        SETUP_S + 'var inputQueue=[];' + DRAW_S + u + '\n' +
         'function loop(t){if(t-lastTick>120){lastTick=t;' +
         'while(inputQueue.length){var want=inputQueue.shift();if(want.x!==-dir.x||want.y!==-dir.y){dir=want;break}}' +
         'var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};snake.unshift(head);snake.pop()' +
@@ -109,7 +109,7 @@ window.CW_CONFIG = {
     },
     3: function(u) {
       return wrap(CSS_S, CANVAS_S,
-        SETUP_S + 'var inputQueue=[];' + u +
+        SETUP_S + 'var inputQueue=[];' + u + '\n' +
         'var food=(typeof spawnFood==="function")?spawnFood():{x:5,y:5};' +
         DRAW_FOOD_OPEN + DRAW_SNAKE_SOLID + '}' +
         KB_QUEUE +
@@ -124,7 +124,7 @@ window.CW_CONFIG = {
       return wrap(CSS_F, CANVAS_F,
         SETUP_F + SPAWN + SCORE + RESET + KB_FULL +
         DRAW_FOOD_OPEN + DRAW_SNAKE_SOLID + DRAW_DEATH_CLOSE +
-        STEP_OPEN + 'try{' + u + '}catch(e){}' + STEP_MOVE +
+        STEP_OPEN + 'try{' + u + '\n' + '}catch(e){}' + STEP_MOVE +
         LOOP_120 + 'reset();requestAnimationFrame(loop);'
       );
     },
@@ -140,7 +140,7 @@ window.CW_CONFIG = {
     6: function(u) {
       return wrap(CSS_F, CANVAS_F,
         SETUP_F + SPAWN + SCORE + RESET + KB_FULL +
-        DRAW_FOOD_OPEN + u + DRAW_DEATH_CLOSE +
+        DRAW_FOOD_OPEN + u + '\n' + DRAW_DEATH_CLOSE +
         STEP_OPEN + COLLISION + STEP_MOVE +
         TOUCH + LOOP_SPEED + 'reset();requestAnimationFrame(loop);'
       );
