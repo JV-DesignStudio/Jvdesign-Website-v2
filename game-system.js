@@ -1880,10 +1880,67 @@ if (typeof document !== 'undefined') {
     window.JVDSErrorBoundary = { trigger: trigger, overlay: overlay };
     document.body.appendChild(overlay);
   }
+  /* ------ Offline indicator ------
+     Shows a slim banner at the top of every game page when the device
+     goes offline, so players on school WiFi know their progress is
+     local-only until reconnection. Auto-dismisses when back online. */
+  function initOfflineIndicator() {
+    if (typeof navigator === 'undefined' || document.getElementById('gs-offline')) return;
+    var bar = null;
+    function show() {
+      if (bar) return;
+      bar = document.createElement('div');
+      bar.id = 'gs-offline';
+      bar.className = 'gs-offline';
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+      bar.textContent = '⚠️ Playing offline - progress saves locally';
+      document.body.appendChild(bar);
+    }
+    function hide() {
+      if (!bar) return;
+      bar.setAttribute('data-removing', '');
+      var el = bar; bar = null;
+      setTimeout(function () { el.remove(); }, 350);
+    }
+    window.addEventListener('offline', show);
+    window.addEventListener('online', hide);
+    if (!navigator.onLine) show();
+  }
+
+  /* ------ Shared loading screen ------
+     Lightweight CSS spinner injected when a game page has no visible
+     loading UI of its own. Covers the blank-canvas gap on slow school
+     connections. Removes itself once the page has had a chance to paint. */
+  function initLoadingScreen() {
+    if (!document.body) return;
+    var existing = document.querySelector('#loading,.loading,#loadScreen,.load-screen,[data-loading]');
+    if (existing) return;
+    var canvas = document.querySelector('canvas');
+    if (!canvas) return;
+    var overlay = document.createElement('div');
+    overlay.className = 'gs-loader';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-label', 'Loading game');
+    overlay.innerHTML = '<div class="gs-loader-spin"></div><span>Loading…</span>';
+    document.body.appendChild(overlay);
+    function remove() {
+      if (!overlay.parentNode) return;
+      overlay.setAttribute('data-removing', '');
+      setTimeout(function () { overlay.remove(); }, 350);
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        setTimeout(remove, 200);
+      });
+    });
+    setTimeout(remove, 4000);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ initFullscreenToggle(); initMutePauseChrome(); initArcadeMenu(); initErrorBoundary(); });
+    document.addEventListener('DOMContentLoaded', function(){ initFullscreenToggle(); initMutePauseChrome(); initArcadeMenu(); initErrorBoundary(); initOfflineIndicator(); initLoadingScreen(); });
   } else {
-    initFullscreenToggle(); initMutePauseChrome(); initArcadeMenu(); initErrorBoundary();
+    initFullscreenToggle(); initMutePauseChrome(); initArcadeMenu(); initErrorBoundary(); initOfflineIndicator(); initLoadingScreen();
   }
 })();
 

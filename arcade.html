@@ -38,7 +38,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C+RE36Ci85E9YgHMnDtIv83Ec76lMPkhoDHv63Hg0QU=' 'sha256-dg3s8fEdRRrTKw5NCrN//NaqBN3a4HrevQjVYUkwP/w=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C+RE36Ci85E9YgHMnDtIv83Ec76lMPkhoDHv63Hg0QU=' 'sha256-rSqJAjo9jqfKpX8tcYcCCKE0midDNmB1DdHiOzyqSkc=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -120,7 +120,7 @@
     <button class="arc-icon-btn" id="arcSettingsBtn" type="button" aria-label="Arcade settings" aria-haspopup="dialog" aria-expanded="false">⚙️</button>
   </header>
 
-  <div class="arc-offline" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline. Games you have already opened still work  -  any you haven't visited yet need one online load first.</div>
+  <div class="arc-offline" id="offlineBanner" role="status" aria-live="polite" hidden>📴 You're offline. Games you have already opened still play  -  any you haven't visited yet need one online load first.</div>
 
   <section class="arc-hero" aria-labelledby="arcHeroTitle">
     <div class="arc-hero-copy">
@@ -420,6 +420,38 @@
   var offlineScanDone = false;
   var spotlightPickId = null;
 
+  // The 5 games too large for precache. Each entry lists the paths the
+  // service worker would need to make the game playable offline.
+  var BIG_GAME_FILES = {
+    'rustfall':        ['/games/rustfall.html'],
+    'sky-high-friends':['/games/sky_high_with_friends.html'],
+    'arcane-citadel':  ['/games/arcane_citadel.html'],
+    'tower-defence':   ['/games/tower-defence.html'],
+    'call-of-cards':   ['/games/call_of_the_cards.html']
+  };
+  function saveGameOffline(gameId, btn) {
+    if (!('caches' in window) || !BIG_GAME_FILES[gameId]) return;
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    var cacheName = null;
+    caches.keys().then(function (names) {
+      for (var i = 0; i < names.length; i++) {
+        if (/^jvds-v\d+$/.test(names[i])) cacheName = names[i];
+      }
+      if (!cacheName) cacheName = 'jvds-v77';
+      return caches.open(cacheName);
+    }).then(function (cache) {
+      return cache.addAll(BIG_GAME_FILES[gameId]);
+    }).then(function () {
+      offlineReady[gameId] = true;
+      btn.textContent = '✅ Saved';
+      paintOfflinePills();
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = '❌ Retry';
+    });
+  }
+
   // A1961: character-led collections. The arcade used to be one flat wall of
   // cabinets. Every game already names its guide in games-registry.js, so the
   // same data now groups the line-up into shelves led by the five characters.
@@ -470,6 +502,9 @@
     var workshopRow = (g.learnHref && g.learnLabel)
       ? '<a class="cab-peek-workshop" href="' + g.learnHref + '">Workshop: ' + esc(g.learnLabel) + ' &#8594;</a>'
       : '';
+    var saveBtn = (BIG_GAME_FILES[g.id] && !offlineReady[g.id])
+      ? '<button type="button" class="cab-save-offline" data-save-game="' + esc(g.id) + '">&#x1F4E5; Save for offline</button>'
+      : '';
     var peekPanel = '<details class="cab-peek">' +
       '<summary class="cab-peek-btn" aria-label="Quick look at ' + esc(g.title) + '">Quick look &#9660;</summary>' +
       '<div class="cab-peek-body">' +
@@ -480,6 +515,7 @@
       bestRow +
       tipRow +
       workshopRow +
+      saveBtn +
       '</div></details>';
     return '<div class="cab-cell" data-guide="' + esc(g.character || '') + '">' +
       '<a class="cab" data-game="' + esc(g.id) + '" href="games/' + encodeURI(g.file) + '" aria-label="Play ' + esc(g.title) + '">' +
@@ -887,6 +923,13 @@
     window.addEventListener('online', syncOfflineBanner);
     window.addEventListener('offline', syncOfflineBanner);
     syncOfflineBanner();
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-save-game]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      saveGameOffline(btn.getAttribute('data-save-game'), btn);
+    }, true);
   }
 
   function wireIosHint() {
