@@ -172,6 +172,12 @@ function genreDemo(e) {
 // 3. A canvas page that renders the learner's code
 // 4. A finished arcade game in the same genre
 function demoFor(e) {
+  // A real Godot/engine web export (a demos/<id>/index.html folder) beats a
+  // generated canvas stand-in, so the workshop previews the actual game.
+  const exported = path.join(ROOT, 'workshops', 'demos', e.id, 'index.html');
+  if (fs.existsSync(exported)) {
+    return { url: '/workshops/demos/' + e.id + '/index.html', label: 'Play the finished game', kind: 'demo', realExport: true };
+  }
   const generated = path.join(ROOT, 'workshops', 'demos', e.id + '.html');
   if (fs.existsSync(generated)) {
     return { url: '/workshops/demos/' + e.id + '.html', label: 'Play the finished build', kind: 'demo' };

@@ -100,6 +100,11 @@
     var text = document.createElement('span');
     text.style.cssText = 'display:block;font-size:.82rem;color:#3D3224;margin-top:2px;';
     var alt = entry.alternative;
+    var altMeta = document.querySelector('meta[name="jvds-browser-alt"]');
+    if (altMeta && altMeta.content) {
+      var altTitleMeta = document.querySelector('meta[name="jvds-browser-alt-title"]');
+      alt = { url: altMeta.content, title: (altTitleMeta && altTitleMeta.content) || 'the browser build' };
+    }
     text.textContent = alt
       ? 'You can start right now in ' + alt.title + ', which runs in your browser with nothing to install.'
       : 'See the workshops that run right now in your browser with nothing to install.';
