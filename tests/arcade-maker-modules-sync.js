@@ -47,12 +47,17 @@ function record(name, ok, detail){ results.push({ name, ok, detail }); console.l
   record('HTML has no inline _GENRE_ICONS', !/^const\s+_GENRE_ICONS\s*=\s*\{/m.test(html), 'inline genre icons reappeared');
   record('HTML has no inline _ACH_TOAST', !/^const\s+_ACH_TOAST\s*=\s*\{/m.test(html), 'inline achievement labels reappeared');
   record('HTML has no inline _TEMPLATES', !/^const\s+_TEMPLATES\s*=\s*\{/m.test(html), 'inline starter templates reappeared');
+  record('HTML has no inline _DIFFICULTY', !/^const\s+_DIFFICULTY\s*=\s*\{/m.test(html), 'inline difficulty map reappeared');
+  record('HTML has no inline _BALANCE', !/^const\s+_BALANCE\s*=\s*\{/m.test(html), 'inline balance map reappeared');
+  record('HTML has no inline _STARTERS', !/^const\s+_STARTERS\s*=\s*\{/m.test(html), 'inline starter map reappeared');
+  record('HTML has no inline _templateDifficulty', !/^function\s+_templateDifficulty\s*\(/m.test(html), 'inline difficulty helper reappeared');
   record('HTML imports liveConfig module', /src\/arcade-maker\/liveConfig\.js/.test(html));
   record('HTML imports GameAudio module', /src\/arcade-maker\/GameAudio\.js/.test(html));
   record('HTML imports genres module', /src\/arcade-maker\/genres\.js/.test(html));
   record('HTML imports achievements module', /src\/arcade-maker\/achievements\.js/.test(html));
   record('HTML loads templates module', /src\/arcade-maker\/templates\.js/.test(html));
-  for (const name of ['liveConfig.js', 'GameAudio.js', 'genres.js', 'achievements.js', 'templates.js']) {
+  record('HTML loads balance module', /src\/arcade-maker\/balance\.js/.test(html));
+  for (const name of ['liveConfig.js', 'GameAudio.js', 'genres.js', 'achievements.js', 'templates.js', 'balance.js']) {
     const file = path.join(ROOT, 'src', 'arcade-maker', name);
     const src = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     let parses = true, err = '';
@@ -81,6 +86,13 @@ function record(name, ok, detail){ results.push({ name, ok, detail }); console.l
   await page.waitForSelector('#runGameBtn', { timeout: 20000 });
   const tpl = await page.evaluate(() => window._TEMPLATES ? { count: Object.keys(window._TEMPLATES).length, hasOcean: !!window._TEMPLATES.ocean_shooter } : null);
   record('templates config loads from its module', !!tpl && tpl.count > 10 && tpl.hasOcean, tpl ? String(tpl.count) : 'missing');
+  const bal = await page.evaluate(() => ({
+    difficulty: !!window._DIFFICULTY && Object.keys(window._DIFFICULTY).length >= 3,
+    starters: !!window._STARTERS && Object.keys(window._STARTERS).length >= 10,
+    balance: !!window._BALANCE && Object.keys(window._BALANCE).length >= 10,
+    helper: typeof window._templateDifficulty === 'function'
+  }));
+  record('balance/difficulty config loads from its module', bal.difficulty && bal.starters && bal.balance && bal.helper, JSON.stringify(bal));
 
   console.log('\n\u25b8 module evaluation');
   // The maker keeps liveConfig/GameAudio in a classic <script>, so they are not

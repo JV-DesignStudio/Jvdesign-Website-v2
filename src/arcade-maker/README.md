@@ -32,6 +32,11 @@ reads the select at runtime, so adding a genre to the maker automatically gets i
 difficulty variants read it synchronously. `_buildExportHtml()` inlines it into
 downloaded games so the single file still has its templates offline.
 
+`balance.js` follows the same pattern: it publishes `window._DIFFICULTY`,
+`window._BALANCE`, `window._STARTERS` and `window._templateDifficulty` before the
+app runs. It must load after `templates.js` because `_templateDifficulty` reads
+`_TEMPLATES`.
+
 `GENRE_RECOMMENDED` (A2140) is the six genres the Build tab shows first. They must stay
 in `GENRE_LIST` and be marked `READY`; `tests/arcade-game-maker-genre-data.js` guards
 both. Everything else opens from "Show all 23 genres", so a newcomer meets a small,
