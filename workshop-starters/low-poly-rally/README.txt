@@ -234,6 +234,11 @@ Gamepad ............... left stick / D-pad steer, A or RT accelerate,
                         LB nitro, Start reset, Back respawn,
                         D-pad up / down camera
 
+Touch ................. on phones and tablets, on-screen buttons appear
+                        automatically: steer left/right, GAS, BRAKE, handbrake,
+                        nitro, pause, respawn and camera. BRAKE also reverses
+                        once the car has stopped.
+
 WHAT IS IN THE BOX
 scenes/rally_stage.tscn ....... 2.1 km editable sprint with a saved Path3D
 scenes/rally_stage_2.tscn ..... editable 1.66 km hill loop with a saved Path3D

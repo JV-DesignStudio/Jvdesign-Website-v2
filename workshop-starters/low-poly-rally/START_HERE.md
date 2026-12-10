@@ -27,6 +27,7 @@ Controls:
 | Esc | options / pause menu |
 | F3 | debug overlay |
 | Gamepad | left stick / D-pad steer, A or RT accelerate, B or LT brake, Y reverse, X or RB handbrake, LB nitro, Start reset, Back respawn, D-pad up/down cameras |
+| Touch | on-screen buttons appear automatically on phones/tablets: steer, GAS, BRAKE, handbrake, nitro, pause, respawn, camera |
 
 If the **Rally Track Tools** dock is missing, open **Project > Project
 Settings > Plugins** and enable it, then reopen the project.

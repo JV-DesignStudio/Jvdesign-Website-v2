@@ -74,7 +74,8 @@
 // v76 - A3340: refresh the generator for the workshop filter and platform badges.
 // v77 - precache the 9 smaller arcade games (under 50KB) so they open offline
 //       without a prior visit; the 5 largest games still cache on first play.
-const CACHE='jvds-v77';
+// v78 - precache the Low Poly Rally demo on demand so repeat plays start fast.
+const CACHE='jvds-v78';
 const CORE=[
   '/',
   '/offline.html',
@@ -404,6 +405,25 @@ self.addEventListener('message',e=>{
           try{ if(e.source&&e.source.postMessage) e.source.postMessage({type:'precache-maker-done'}); }catch(_e){}
         })
         .catch(err=>console.warn('[SW] maker precache failed',err))
+    );
+  }
+  // Low Poly Rally: the workshop page asks for its engine + pack to be cached
+  // in the background, so the first play can start instantly and repeat plays
+  // are offline-safe. Only same-origin demo files are accepted.
+  if(d.type==='precache-rally'&&Array.isArray(d.urls)){
+    const base='/workshops/demos/low-poly-rally/';
+    const urls=d.urls.filter(u=>typeof u==='string'&&u.startsWith(base)).slice(0,8);
+    e.waitUntil(
+      caches.open(CACHE)
+        .then(async c=>{
+          const results=await Promise.allSettled(urls.map(url=>c.add(url)));
+          const failed=urls.filter((_,i)=>results[i].status==='rejected');
+          if(failed.length) console.warn('[SW] rally precache skipped',failed.join(', '));
+        })
+        .then(()=>{
+          try{ if(e.source&&e.source.postMessage) e.source.postMessage({type:'precache-rally-done'}); }catch(_e){}
+        })
+        .catch(err=>console.warn('[SW] rally precache failed',err))
     );
   }
 });

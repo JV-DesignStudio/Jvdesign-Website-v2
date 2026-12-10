@@ -38,9 +38,9 @@
 - Per-point width/camber arrays stay aligned when inserting, deleting or moving points.
 
 ## Fixed - menus and UI
-
 - Main menu scrolls (8 stages were clipped on 720p).
 - Main menu abandons a championship run so a normal pick cannot advance it.
+- Touch controls: the `TouchControls` autoload shows on-screen steering, GAS, BRAKE, handbrake, nitro, pause, respawn and camera on touch devices, and feeds the existing input actions. Desktop stays button-free.
 - "Show race HUD" hides dynamically built bars, minimap and overlays.
 - Options key rebinding clears when the menu closes.
 - Car Setup stays open and reports a missing stage instead of vanishing.
