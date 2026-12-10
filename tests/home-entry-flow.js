@@ -11,8 +11,8 @@ const puppeteer = require('puppeteer');
 
 const root = path.resolve(__dirname, '..');
 const ENTRY_ROUTES = [
+  '/tools/lap-pad.html',
   '/workshops/start-here.html',
-  '/browse.html',
   '/me.html',
   '/create'
 ];
@@ -62,9 +62,11 @@ function resolveFile(urlPath) {
     assert.ok(entryAt < catalogueAt, 'the entry flow sits below the full catalogue');
     assert.match(html, /<section class="home-entry" id="start-here"/, 'entry section is not anchored as #start-here');
 
-    const cards = [...html.matchAll(/<a class="home-entry-card" href="([^"]+)"/g)].map(m => m[1]);
+    const cards = [...html.matchAll(/<a class="home-entry-card[^"]*" href="([^"]+)"/g)]
+      .map(m => m[1].split('?')[0]);
     assert.deepEqual(cards, ENTRY_ROUTES, 'entry cards do not match the four intents: ' + cards.join(', '));
     assert.equal(new Set(cards).size, 4, 'entry cards are not four distinct routes');
+    assert.match(html, /class="home-entry-more"[\s\S]{0,200}href="\/browse\.html"/, 'the browse route is missing from the entry flow');
 
     const fileFor = route => {
       const clean = route.replace(/^\//, '');
