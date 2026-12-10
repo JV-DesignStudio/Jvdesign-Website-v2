@@ -92,6 +92,11 @@ const rb = packages.filter((d) => /^roblox-/.test(d.id) && /\.rbxlx$/.test(d.url
 ok('Roblox workshops ship a real place (' + rb.length + ')',
   rb.length >= 9 && rb.every((d) => d.kind === 'project' && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
 
+// The GDevelop workshops ship a real blank project (.json).
+const gd = packages.filter((d) => /^gdevelop-/.test(d.id) && /\.json$/.test(d.url));
+ok('GDevelop workshops ship a real project (' + gd.length + ')',
+  gd.length >= 6 && gd.every((d) => d.kind === 'project' && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+
 ok('kit reads the generic download manifest', js.includes('/content/workshop-downloads.json'));
 ok('kit keeps the Godot Lab zip first', /if \(!doors\.download\)/.test(js));
 ok('kit labels project and guide downloads', /Download project/.test(js) && /doors\.download\.label/.test(js));

@@ -30,7 +30,7 @@ const NOTES_EXT = new Set(['.txt', '.md', '.markdown', '.rtf', '.pdf', '.doc', '
 // Real 3D model files are a genuine download, but they are a model, not code.
 const MODEL_EXT = new Set(['.stl', '.glb', '.gltf', '.obj', '.3mf']);
 // Standalone engine projects/source files are a project without unzipping.
-const PROJECT_FILE_EXT = new Set(['.rbxlx', '.rbxl', '.rbxmx', '.sb3', '.p8', '.gd', '.lua', '.py', '.java', '.cpp', '.html', '.js']);
+const PROJECT_FILE_EXT = new Set(['.rbxlx', '.rbxl', '.rbxmx', '.sb3', '.p8', '.gd', '.lua', '.py', '.java', '.cpp', '.html', '.js', '.json']);
 
 // Explicit pairs where the file name does not follow the id pattern.
 const OVERRIDES = {
@@ -59,7 +59,14 @@ const OVERRIDES = {
   'roblox-obby-workshop': 'downloads/roblox-obby-workshop-starter.rbxlx',
   'roblox-pirate-workshop': 'downloads/roblox-pirate-workshop-starter.rbxlx',
   'roblox-simulator-workshop': 'downloads/roblox-simulator-workshop-starter.rbxlx',
-  'roblox-tycoon-workshop': 'downloads/roblox-tycoon-workshop-starter.rbxlx'
+  'roblox-tycoon-workshop': 'downloads/roblox-tycoon-workshop-starter.rbxlx',
+  // GDevelop workshops get a real blank project JSON.
+  'gdevelop-adventure-workshop': 'downloads/gdevelop-adventure-workshop-starter.json',
+  'gdevelop-platformer-workshop': 'downloads/gdevelop-platformer-workshop-starter.json',
+  'gdevelop-pointclick-workshop': 'downloads/gdevelop-pointclick-workshop-starter.json',
+  'gdevelop-pong-workshop': 'downloads/gdevelop-pong-workshop-starter.json',
+  'gdevelop-shooter-workshop': 'downloads/gdevelop-shooter-workshop-starter.json',
+  'gdevelop-snake-workshop': 'downloads/gdevelop-snake-workshop-starter.json'
 };
 
 function zipEntries(file) {
