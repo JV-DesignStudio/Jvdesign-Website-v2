@@ -61,13 +61,21 @@ function zipEntries(file) {
   return names;
 }
 
+function isCodeEntry(name) {
+  if (name.endsWith('/')) return false;
+  const base = path.basename(name).toLowerCase();
+  if (base.startsWith('readme') || base === 'license' || base === 'license.txt') return false;
+  const ext = path.extname(base);
+  if (!NOTES_EXT.has(ext)) return true;
+  // A .txt that holds engine source is code, not prose. The GameMaker reference
+  // zips ship event scripts named like "obj_ball \u00b7 Step Event.txt", so treat
+  // GameMaker resource names and the event separator as code.
+  if (ext === '.txt' && (/^(obj|scr|rm|spr|par|snd|font|fnt|shd)_/.test(base) || base.indexOf(' \u00b7 ') >= 0)) return true;
+  return false;
+}
+
 function isProjectPackage(names) {
-  return names.some((name) => {
-    if (name.endsWith('/')) return false;
-    const base = path.basename(name).toLowerCase();
-    if (base.startsWith('readme') || base === 'license' || base === 'license.txt') return false;
-    return !NOTES_EXT.has(path.extname(base));
-  });
+  return names.some(isCodeEntry);
 }
 
 const downloadFiles = fs.existsSync(DOWNLOADS_DIR)

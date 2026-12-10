@@ -67,6 +67,11 @@ ok('download manifest covers projects and guides',
   packages.some((d) => d.kind === 'project') && packages.some((d) => d.kind === 'notes'),
   JSON.stringify(dl.counts || {}));
 
+// The GameMaker reference zips ship real GML event scripts, so they count as
+// starter code, not prose guides.
+const gml = packages.filter((d) => /^gml-.+-workshop$/.test(d.id));
+ok('GameMaker references count as starter code (' + gml.length + ')', gml.length > 0 && gml.every((d) => d.kind === 'project'));
+
 ok('kit reads the generic download manifest', js.includes('/content/workshop-downloads.json'));
 ok('kit keeps the Godot Lab zip first', /if \(!doors\.download\)/.test(js));
 ok('kit labels project and guide downloads', /Download project/.test(js) && /doors\.download\.label/.test(js));
