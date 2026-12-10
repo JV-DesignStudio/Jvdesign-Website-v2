@@ -85,7 +85,8 @@ const GAME_DEMOS = [
   { re: /rpg|quest|adventure|rogue/i, url: '/games/nova-siege.html', label: 'Nova Siege' },
   { re: /castle|siege|citadel/i, url: '/games/arcane_citadel.html', label: 'Arcane Citadel' },
   { re: /whack/i, url: '/games/critter-whack.html', label: 'Critter Whack' },
-  { re: /sky|fly|flight/i, url: '/games/sky_high_with_friends.html', label: 'Sky High With Friends' }
+  { re: /sky|fly|flight/i, url: '/games/sky_high_with_friends.html', label: 'Sky High With Friends' },
+  { re: /runner|endless/i, url: '/games/voidrush.html', label: 'VoidRush: Chase the Sun' }
 ];
 
 // A3101: an engine workshop can show a finished browser build of the same
@@ -111,6 +112,16 @@ const PROJECT_DEMOS = [
   { re: /night[-_ ]?watch/i, demoRe: /night-watch/i, name: 'Night Watch' },
   { re: /obby/i, demoRe: /(obby|platformer)/i, name: 'obby' }
 ];
+
+// A3401: a series hub page has no build of its own, so show a finished demo
+// from one of its episodes, the same kind of thing the learner will make.
+const SERIES_DEMOS = {
+  'my-first-browser-game': { url: '/workshops/demos/js-flappy-workshop.html', label: 'Play a finished Flappy Bird example from this series' },
+  'my-first-gamemaker-game': { url: '/workshops/demos/gml-breakout-workshop.html', label: 'Play a finished Breakout example from this series' },
+  'my-first-java-game': { url: '/workshops/demos/java-platformer-workshop.html', label: 'Play a finished platformer example from this series' },
+  'my-first-roblox-studio-game': { url: '/workshops/demos/roblox-tycoon-canvas.html', label: 'Play a finished Roblox-style example from this series' },
+  'my-first-video-game': { url: '/workshops/demos/godot-platformer-canvas.html', label: 'Play a finished platformer example from this series' }
+};
 
 let demoIdCache = null;
 function demoIds() {
@@ -181,6 +192,10 @@ function demoFor(e) {
   const generated = path.join(ROOT, 'workshops', 'demos', e.id + '.html');
   if (fs.existsSync(generated)) {
     return { url: '/workshops/demos/' + e.id + '.html', label: 'Play the finished build', kind: 'demo' };
+  }
+  const series = SERIES_DEMOS[e.id];
+  if (series && fs.existsSync(path.join(ROOT, series.url.replace(/^\//, '')))) {
+    return { url: series.url, label: series.label, kind: 'demo' };
   }
   let html = '';
   try { html = fs.readFileSync(path.join(ROOT, String(e.url).replace(/^\//, '')), 'utf8'); } catch { return siblingDemo(e) || crossEngineDemo(e) || genreDemo(e); }
