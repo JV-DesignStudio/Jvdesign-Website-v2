@@ -3,6 +3,10 @@ const STEPS = [
     num: "11",
     title: "The Waiting Line (The 3D Queue)",
     goal: "Tell the game how many visitors are waiting in line. When one leaves the gate, spawn the next one.",
+    run: "Press F5, walk to the gate and finish one visitor. Stay where you are and watch the path behind you.",
+    see: "A new visitor walks in from the far end and heads for the gate, so the line keeps refilling.",
+    tweak: "Change <code>visitors_in_line = 5</code> to 10 and see how long the queue lasts.",
+    hint: "If nobody appears, check that <code>next_visitor()</code> is called from <code>day_manager.gd</code> and that <code>survivor_3d.tscn</code> is saved in the same folder.",
     child: {
       intro: "How many people should visit our 3D checkpoint today? 5? 10? You decide! When one visitor walks away, the next one starts down the path toward the gate.",
       items: [
@@ -46,6 +50,10 @@ const STEPS = [
     num: "12",
     title: "The 3D Clock is Ticking!",
     goal: "Give the booth clock its own script so it flashes red when time is running out.",
+    run: "Press F5 and watch the ClockLabel while the timer counts down.",
+    see: "The label shows MM:SS and turns red once there is less than 30 seconds left.",
+    tweak: "Change the 30 to 60 so the warning starts a whole minute early.",
+    hint: "If the clock never changes, check that <code>clock_display.gd</code> is attached to ClockLabel and <code>%DayTimer</code> is the Timer's Unique Name.",
     child: {
       intro: "You can't take all day inspecting one person! The clock on the booth wall ticks down, when it hits zero, the day ends whether the line is finished or not!",
       items: [
@@ -85,6 +93,10 @@ const STEPS = [
     num: "13",
     title: "Shared Piggy Bank (Earning Credits)",
     goal: "Add money when the team stamps correctly, and take money away when they make a mistake.",
+    run: "Press F5, stamp one visitor correctly, then make one mistake on purpose.",
+    see: "A correct stamp adds 10 coins and a mistake takes 20 away. The total on screen updates for the whole team.",
+    tweak: "Change the +10 to +15 so good teamwork pays more.",
+    hint: "If the coins do not show, check that your Label3D is called CreditsLabel and is in the <code>credits_label</code> group.",
     child: {
       intro: "We're setting up your team piggy bank! Every good decision earns +10 coins for everyone. Every bad decision costs the whole team -20 coins. Work together, your coins are shared!",
       items: [
@@ -133,6 +145,10 @@ const STEPS = [
     num: "14",
     title: "Paying Base Rent (End of Day Room)",
     goal: "Make an end-of-day screen that subtracts your living and shelter costs. The base costs money to keep running!",
+    run: "Press F5 and finish a whole day, then walk to the safe room.",
+    see: "The end-of-day screen lists base rent and food, and your coin total drops by 30.",
+    tweak: "Change BASE_RENT or FOOD_COST and see how many days you can survive.",
+    hint: "If the summary is blank, check that EndOfDayScreen is marked Access as Unique Name and that <code>pay_bills()</code> runs inside <code>end_day()</code>.",
     child: {
       intro: "The day is over, but now the base has bills to pay! 20 coins for Base Rent and 10 coins for Food, every single day. Earn enough to keep the base alive!",
       items: [
@@ -188,6 +204,10 @@ const STEPS = [
     num: "15",
     title: "Day 2 Rules, Escalating Difficulty",
     goal: "Use a match statement to change the game's rules based on what day it is. Each day adds a new challenge!",
+    run: "Press F5 and press the Next Day button to start Day 2.",
+    see: "The rulebook sign changes to the Day 2 rules and stays the same for the whole day.",
+    tweak: "Add a case for day 6 with a rule of your own.",
+    hint: "If the sign never changes, check that RuleGenerator is an Autoload and that <code>update_for_day()</code> is called inside <code>start_next_day()</code>.",
     child: {
       intro: "The camp leader is changing the rules! On Day 1, we only checked temperatures. On Day 2, let's add green spots that need a second tool! Each new day makes the game harder, can you keep up?",
       items: [
@@ -232,6 +252,10 @@ const STEPS = [
     num: "16",
     title: "The Co-op Magnifying Glass",
     goal: "Build a second 3D tool so players can divide the inspection work, one holds the thermometer, one holds the glass!",
+    run: "Press F5, pick up the magnifying glass and hold it near a visitor.",
+    see: "It shows GREEN SPOTS DETECTED for a spotted visitor, and No spots. Clear for everyone else.",
+    tweak: "Change the spot chance so more or fewer visitors have green spots.",
+    hint: "If the glass never reacts, check the Area3D signals are connected and that the visitor is in the <code>survivor</code> group.",
     child: {
       intro: "You can't carry everything! Have one friend hold the thermometer and another hold the magnifying glass. Two tools, two players, twice the power!",
       items: [
@@ -281,6 +305,10 @@ const STEPS = [
     num: "17",
     title: "Winning and Losing Together!",
     goal: "Check if the team won the 10-day challenge or went bankrupt, every co-op game needs an ending!",
+    run: "Press F5, spend until the shared bank runs out, then play all the way to Day 10.",
+    see: "An empty bank shows GAME OVER. Reaching Day 11 shows YOU SURVIVED with fireworks and sound.",
+    tweak: "Add a final score on the result screen: correct stamps x 10 minus mistakes x 20.",
+    hint: "If the banner never appears, check that <code>check_game_state()</code> is the very last line of <code>end_day()</code>.",
     child: {
       intro: "If your shared piggy bank runs out, GAME OVER for the whole team! But if you survive all 10 days, a giant YOU SURVIVED banner appears with golden fireworks! 🏆",
       items: [
@@ -363,12 +391,12 @@ function toggleStep(i) {
 
 function buildDots() {
   const wrap = document.getElementById("dots-wrap");
-  STEPS.forEach((_, i) => {
-    const dot = document.createElement("div");
-    dot.className = "step-dot";
-    dot.id = `dot-${i}`;
-    wrap.appendChild(dot);
-  });
+  for (let d = 0; d < 10; d++) {
+    const pip = document.createElement("div");
+    pip.className = "day-pip";
+    pip.id = `day-pip-${d}`;
+    wrap.appendChild(pip);
+  }
 }
 
 function refreshUI() {
@@ -377,13 +405,11 @@ function refreshUI() {
 
   STEPS.forEach((_, i) => {
     const card = document.getElementById(`gk-gk-card-${i}`);
-    const dot  = document.getElementById(`dot-${i}`);
     const done = state.completed.includes(i);
     const prev = i === 0 || state.completed.includes(i - 1);
 
     if (done) {
       card.className = "step-card done";
-      dot.className  = "step-dot done";
       const btn = card.querySelector(".complete-btn");
       if (btn) btn.textContent = "✓ COMPLETE";
       const badge = card.querySelector(".step-badge");
@@ -399,6 +425,17 @@ function refreshUI() {
     if (collapsed.has(i)) card.classList.add("collapsed");
     card.querySelector(".step-header").setAttribute("aria-expanded", String(!collapsed.has(i)));
   });
+
+  // The sticky bar is the 10-day survival meter: each finished step lights up
+  // roughly 1.4 days, so 7 steps carry the learner from Day 1 to Day 10.
+  const doneCount = STEPS.filter((_, i) => state.completed.includes(i)).length;
+  const daysLit = doneCount === 0 ? 0 : Math.max(1, Math.round(doneCount / STEPS.length * 10));
+  for (let d = 0; d < 10; d++) {
+    const pip = document.getElementById(`day-pip-${d}`);
+    if (pip) pip.className = "day-pip" + (d < daysLit ? " done" : "");
+  }
+  const dayEl = document.getElementById("day-count");
+  if (dayEl) dayEl.textContent = String(Math.min(10, Math.max(1, daysLit || 1)));
 
   const allDone = STEPS.every((_, i) => state.completed.includes(i));
   document.getElementById("completion-banner").classList.toggle("visible", allDone);
@@ -416,6 +453,24 @@ const STEP_SNIPPETS = {
 function snippetIdFor(filename) {
   const raw = String(filename || "");
   return STEP_SNIPPETS[raw] || STEP_SNIPPETS[raw.replace(/\s*\([^)]*\)\s*$/, "").trim()] || "";
+}
+function copyText(text, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
+    return;
+  }
+  legacyCopy(text, done);
+}
+function legacyCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  done();
 }
 function buildCard(step, i) {
   const prevDone = i === 0 || state.completed.includes(i - 1);
@@ -473,12 +528,45 @@ function buildCard(step, i) {
     <div class="code-wrap">
       <div class="code-topbar">
         <span class="code-filename">${step.code.filename}</span>
-        <span class="code-lang">GDScript</span>
-        ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
+        <span class="code-right">
+          <span class="code-lang">GDScript</span>
+          ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
+          <button class="code-copy-btn" type="button">Copy</button>
+        </span>
       </div>
       <div class="code-block"><pre>${step.code.body}</pre></div>
     </div>
+    <div class="run-checks">
+      <div class="run-check">
+        <span class="run-check-label">▶ Run it</span>
+        <p>${step.run}</p>
+      </div>
+      <div class="run-check">
+        <span class="run-check-label">👀 You should see</span>
+        <p>${step.see}</p>
+      </div>
+      <div class="run-check tweak">
+        <span class="run-check-label">✨ One tweak</span>
+        <p>${step.tweak}</p>
+      </div>
+    </div>
+    <details class="step-hint">
+      <summary>Need a hint?</summary>
+      <p>${step.hint}</p>
+    </details>
   `;
+
+  const copyBtn = body.querySelector(".code-copy-btn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const pre = body.querySelector(".code-block pre");
+      if (!pre) return;
+      copyText(pre.innerText, () => {
+        copyBtn.textContent = "Copied ✓";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+      });
+    });
+  }
 
   const btnRow = document.createElement("div");
   btnRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;";
@@ -561,6 +649,17 @@ const stepsList = document.getElementById("steps-list");
 STEPS.forEach((step, i) => stepsList.appendChild(buildCard(step, i)));
 
 refreshUI();
+
+const resetBtn = document.getElementById("progress-reset");
+if (resetBtn) {
+  resetBtn.addEventListener("click", () => {
+    if (!confirm("Clear your saved progress for this workshop on this device?")) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = { completed: [] };
+    collapsed.clear();
+    refreshUI();
+  });
+}
 
 // Keep the XP bar just under the sticky site header
 function syncStickyTop() {

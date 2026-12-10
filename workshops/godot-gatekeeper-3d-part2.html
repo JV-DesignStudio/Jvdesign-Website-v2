@@ -420,23 +420,23 @@ body {
 .xp-unit  { color: var(--text-dim); font-size: 12px; }
 .dots-wrap {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
   flex: 1;
   justify-content: center;
 }
-.step-dot {
-  width: 10px;
+.day-pip {
+  width: 16px;
   height: 10px;
-  border-radius: 50%;
-  border: 2px solid var(--border-hi);
+  border-radius: 3px;
+  border: 1.5px solid var(--border-hi);
   background: transparent;
   transition: background 0.3s, border-color 0.3s, transform 0.2s;
 }
-.step-dot.done {
-  background: var(--rose);
-  border-color: var(--rose);
-  transform: scale(1.15);
+.day-pip.done {
+  background: var(--amber);
+  border-color: var(--amber);
+  transform: translateY(-1px);
 }
 .day-label {
   font-family: var(--font-head);
@@ -445,7 +445,21 @@ body {
   color: var(--text-dim);
   white-space: nowrap;
 }
-.day-label span { color: var(--text); }
+.day-label #day-count { color: var(--amber); font-size: 16px; }
+.day-label .day-of { color: var(--text-dim); }
+.progress-reset {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.progress-reset:hover { color: var(--text); border-color: var(--border-hi); }
+@media (max-width: 560px) { .progress-reset { display: none; } }
 
 /* ─── STEP CARDS ───────────────────────────────────────────────────── */
 .steps-list { display: flex; flex-direction: column; gap: 16px; margin-top: 28px; }
@@ -601,7 +615,20 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .code-filename { font-family: var(--font-code); font-size: 12px; color: var(--text-dim); }
+.code-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .code-lang { font-family: var(--font-head); font-size: 11px; letter-spacing: 0.12em; color: var(--rose); }
+.code-copy-btn {
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.code-copy-btn:hover { border-color: var(--teal); }
 .code-block { overflow-x: auto; padding: 16px 18px; }
 .code-block pre {
   margin: 0;
@@ -610,6 +637,46 @@ body {
   line-height: 1.7;
   color: #c9d1d9;
   white-space: pre;
+}
+.run-checks { display: grid; gap: 10px; }
+.run-check {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+}
+.run-check-label {
+  font-family: var(--font-head);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--green);
+}
+.run-check.tweak .run-check-label { color: var(--amber); }
+.run-check p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-mid); }
+.run-check code, .step-hint code {
+  font-family: var(--font-code);
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--teal);
+}
+.step-hint { border: 1px solid var(--border); border-radius: 6px; padding: 0 14px; }
+.step-hint summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+}
+.step-hint p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--text-mid); }
+@media (max-width: 560px) {
+  .run-check { grid-template-columns: 1fr; gap: 4px; }
 }
 .kw  { color: #ff7b72; }
 .fn  { color: #d2a8ff; }
@@ -826,7 +893,8 @@ body {
     <span class="xp-unit">pts</span>
   </div>
   <div class="dots-wrap" id="dots-wrap"></div>
-  <div class="day-label">PART <span>2 / 2</span></div>
+  <div class="day-label">DAY <span id="day-count">1</span> <span class="day-of">/ 10</span></div>
+  <button class="progress-reset" id="progress-reset" type="button" title="Clear saved progress on this device">Reset</button>
 </div>
 
 <!-- HERO -->
@@ -953,17 +1021,17 @@ body {
   <div class="parsons-problem" id="pp-1" data-step="1" data-xp="20">
     <div class="pp-header">
       <div class="pp-icon">🧩</div>
-      <div class="pp-title">Code Order: GDScript Game Loop</div>
+      <div class="pp-title">Code Order: End of Day</div>
       <div class="pp-xp-badge">+20 XP</div>
     </div>
-    <div class="pp-prompt">Drag these GDScript lines into the correct order for a character that moves and jumps.</div>
+    <div class="pp-prompt">Drag these GDScript lines into the order the game runs them at the end of a day.</div>
     <div class="pp-workspace">
       <div class="pp-source">
-        <div class="pp-line" draggable="true" data-pos="Mw=="><code>if is_on_floor() and Input.is_action_just_pressed("jump"):</code></div>
-        <div class="pp-line" draggable="true" data-pos="MQ=="><code>func _physics_process(delta):</code></div>
-        <div class="pp-line" draggable="true" data-pos="NQ=="><code>move_and_slide()</code></div>
-        <div class="pp-line" draggable="true" data-pos="Mg=="><code>velocity.y += gravity * delta</code></div>
-        <div class="pp-line" draggable="true" data-pos="NA=="><code>&nbsp;&nbsp;&nbsp;&nbsp;velocity.y = jump_force</code></div>
+        <div class="pp-line" draggable="true" data-pos="Mg=="><code>%EndOfDayScreen.pay_bills()</code></div>
+        <div class="pp-line" draggable="true" data-pos="MQ=="><code>func end_day() -&gt; void:</code></div>
+        <div class="pp-line" draggable="true" data-pos="NQ=="><code>%WinLoseChecker.check_game_state()</code></div>
+        <div class="pp-line" draggable="true" data-pos="Mw=="><code>GameManager.current_day += 1</code></div>
+        <div class="pp-line" draggable="true" data-pos="NA=="><code>%Rulebook.update_for_day(GameManager.current_day)</code></div>
       </div>
       <div class="pp-target"></div>
     </div>
