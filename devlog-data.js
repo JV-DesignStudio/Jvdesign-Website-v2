@@ -6,6 +6,21 @@
 
 const POSTS = [
     {
+        id: 668,
+        date: '10 December 2026',
+        tag: 'update',
+        emoji: '🚗',
+        title: 'Traffic Dash: play first, then build it in Godot',
+        excerpt: 'Traffic Dash has a browser demo to try first and a step-by-step Godot workshop to build the same 45-second game.',
+        image: '/assets/devlog/2026-12-10-pages-workshop-html.webp',
+        links: [
+            { label: 'Build Traffic Dash in Godot', href: '/workshops/traffic-dash-workshop.html' },
+            { label: 'Play the browser demo', href: '/workshops/traffic-dash-play.html' }
+        ],
+        content: 'Traffic Dash is now easier to start. Open the workshop and press Play it first to try the game in your browser, with no install. Then follow the steps to build the same 45-second traffic dodger in the Godot Lab. You will steer between three lanes, score for every car you pass and bank a finish bonus when the clock runs out. Every script is explained, so you can change the run time, add a lane or draw new cars.'
+    },
+
+    {
         id: 666,
         date: '29 November 2026',
         tag: 'tools',
