@@ -76,6 +76,34 @@ const server = http.createServer((req, res) => {
       });
       check(vp.name + ': panel appears once there is session data', back.hidden === false, String(back.hidden));
       check(vp.name + ': resume card is shown inside the panel', back.resumeHidden === false, String(back.resumeHidden));
+
+      const shot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      await page.evaluate((png) => {
+        localStorage.setItem('jvds_palettes', JSON.stringify([{ name: 'Test', cols: ['#111111', '#222222'] }]));
+        localStorage.setItem('jvds_bitmapfont', JSON.stringify({ gw: 8, gh: 8, chars: { A: [0] } }));
+        localStorage.setItem('jvds_trading_card_library', JSON.stringify([{ name: 'Card', thumb: png }]));
+        localStorage.setItem('qb-data-v1', JSON.stringify({ columns: [], cards: [{ id: 1 }], nextId: 2 }));
+        localStorage.setItem('jvds_gdd', JSON.stringify({ gameTitle: 'Moon Quest' }));
+        localStorage.setItem('jvds_story_editor_autosave_v1', JSON.stringify({ storyName: 'Night', nodes: [{ id: 'n1' }] }));
+        localStorage.setItem('jvds_level_autosave', JSON.stringify({ name: 'Cave', gridW: 16, gridH: 8, layers: [] }));
+        localStorage.setItem('jvds_pd_saves_v1', JSON.stringify([{ name: 'Spark' }]));
+        localStorage.setItem('jvds_store_page', JSON.stringify({ gameTitle: 'Launch Game' }));
+        localStorage.setItem('jvds_minecraft_skin', png);
+      }, shot);
+      await page.reload({ waitUntil: 'load', timeout: 30000 });
+      await new Promise((r) => setTimeout(r, 900));
+      const shelf = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll('#myStuffGrid .my-stuff-card')];
+        return {
+          names: cards.map(c => (c.querySelector('.my-stuff-card-name') || {}).textContent || ''),
+          metas: cards.map(c => (c.querySelector('.my-stuff-card-meta') || {}).textContent || '')
+        };
+      });
+      const want = ['Palette Studio', 'Bitmap Font Maker', 'Trading Card Designer', 'Game Planner', 'GDD Builder', 'Story Editor', 'World Builder', 'Particle Designer', 'Launch Studio', 'Minecraft Skin Editor'];
+      check(vp.name + ': shelf lists the extra makers', want.every(n => shelf.names.includes(n)), shelf.names.join(', '));
+      const meta = shelf.metas.join(' | ');
+      check(vp.name + ': shelf labels use the stored data', /Moon Quest/.test(meta) && /16×8/.test(meta) && /1 quest/.test(meta) && /1 saved palette/.test(meta), meta);
+
       check(vp.name + ': no page or console errors', errors.length === 0, errors.slice(0, 1).join(''));
       await page.close();
     }

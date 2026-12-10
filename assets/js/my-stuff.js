@@ -9,7 +9,33 @@
     {key:'jv_arcade_autosave', tool:'Arcade Game Maker', icon:'🕹️', href:'../tools/arcade-game-maker.html', type:'game',
      label:function(d){return '“'+(d.title||'Untitled')+'” - '+(d.genre||'custom');}},
     {key:'jvds-tabletop-v1', tool:'Tabletop Studio', icon:'🎲', href:'../tools/tabletop-studio.html', type:'board',
-     label:function(d){return (d.name?String(d.name)+', ':'')+(d.cols||'?')+'×'+(d.rows||'?')+' board, '+(d.tokens?d.tokens.length:0)+' piece'+(d.tokens&&d.tokens.length!==1?'s':'');}}
+     label:function(d){return (d.name?String(d.name)+', ':'')+(d.cols||'?')+'×'+(d.rows||'?')+' board, '+(d.tokens?d.tokens.length:0)+' piece'+(d.tokens&&d.tokens.length!==1?'s':'');}},
+    {key:'jvds_palettes', tool:'Palette Studio', icon:'🎨', href:'../tools/colour-palette.html', type:'palette',
+     has:function(d){return Array.isArray(d)&&d.length>0;},
+     label:function(d){var n=Array.isArray(d)?d.length:0;return n+' saved palette'+(n===1?'':'s');}},
+    {key:'jvds_bitmapfont', tool:'Bitmap Font Maker', icon:'🔤', href:'../tools/bitmap-font-maker.html', type:'font',
+     label:function(d){var n=d&&d.chars?Object.keys(d.chars).length:0;return n?n+' glyph'+(n===1?'':'s')+' drawn':'Custom font';}},
+    {key:'jvds_minecraft_skin', tool:'Minecraft Skin Editor', icon:'🧱', href:'../tools/minecraft-skin-editor.html', type:'skin',
+     label:function(d){return 'Custom Minecraft skin';}},
+    {key:'jvds_trading_card_library', tool:'Trading Card Designer', icon:'🃏', href:'../tools/trading-card-designer.html', type:'cards',
+     has:function(d){return Array.isArray(d)&&d.length>0;},
+     label:function(d){var n=Array.isArray(d)?d.length:0;return n+' card'+(n===1?'':'s')+' in library';}},
+    {key:'jvds_icon_gen', tool:'Icon Generator', icon:'⭐', href:'../tools/icon-generator.html', type:'icon',
+     label:function(d){return 'Icon design';}},
+    {key:'jvds_gdd', tool:'GDD Builder', icon:'📋', href:'../tools/gdd-builder.html', type:'doc',
+     label:function(d){return (d&&d.gameTitle)?('“'+d.gameTitle+'”'):'Game design doc';}},
+    {key:'jvds_story_editor_autosave_v1', tool:'Story Editor', icon:'📖', href:'../tools/story-editor.html', type:'story',
+     label:function(d){var n=d&&Array.isArray(d.nodes)?d.nodes.length:0;return (d&&d.storyName?d.storyName+' · ':'')+n+' node'+(n===1?'':'s');}},
+    {key:'jvds_level_autosave', tool:'World Builder', icon:'🗺️', href:'../tools/level-designer.html', type:'level',
+     label:function(d){if(!d)return 'Level';var w=d.gridW||(d.meta&&d.meta.width)||'?';var h=d.gridH||(d.meta&&d.meta.height)||'?';return (d.name?d.name+' · ':'')+w+'×'+h+' level';}},
+    {key:'jvds_pd_saves_v1', tool:'Particle Designer', icon:'✨', href:'../tools/particle-designer.html', type:'effect',
+     has:function(d){return Array.isArray(d)&&d.length>0;},
+     label:function(d){var n=Array.isArray(d)?d.length:0;return n+' saved effect'+(n===1?'':'s');}},
+    {key:'qb-data-v1', tool:'Game Planner', icon:'🗓️', href:'../tools/quest-board.html', type:'plan',
+     has:function(d){return !!(d&&Array.isArray(d.cards)&&d.cards.length);},
+     label:function(d){var n=d&&Array.isArray(d.cards)?d.cards.length:0;return n+' quest'+(n===1?'':'s')+' planned';}},
+    {key:'jvds_store_page', tool:'Launch Studio', icon:'🚀', href:'../tools/store-page-builder.html', type:'store',
+     label:function(d){return (d&&d.gameTitle)?('Store page: '+d.gameTitle):'Store page draft';}}
   ];
 
   var BOARD_COLORS = {
@@ -37,7 +63,11 @@
   }
 
   function readItem(t){
-    try{var raw=localStorage.getItem(t.key); if(!raw) return null; return JSON.parse(raw);}catch(e){return null;}
+    try{
+      var raw=localStorage.getItem(t.key);
+      if(!raw) return null;
+      try{return JSON.parse(raw);}catch(e){return {__raw:raw};}
+    }catch(e){return null;}
   }
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -65,6 +95,21 @@
       var boardImg=boardThumb(d);
       if(boardImg) thumbHtml='<img class="my-stuff-card-thumb" src="'+boardImg+'" alt="Board preview" width="48" height="48">';
     }
+    if(t.type==='palette' && Array.isArray(d) && d[0] && Array.isArray(d[0].cols)){
+      try{
+        var pc=document.createElement('canvas'); pc.width=48; pc.height=48;
+        var pctx=pc.getContext('2d');
+        var cols=d[0].cols.slice(0,5), bw=48/Math.max(1,cols.length);
+        cols.forEach(function(c,i){pctx.fillStyle=c;pctx.fillRect(Math.floor(i*bw),0,Math.ceil(bw)+1,48);});
+        thumbHtml='<img class="my-stuff-card-thumb" src="'+pc.toDataURL()+'" alt="Palette preview" width="48" height="48">';
+      }catch(e){}
+    }
+    if(t.type==='cards' && Array.isArray(d) && d[0] && typeof d[0].thumb==='string' && d[0].thumb.indexOf('data:image')===0){
+      thumbHtml='<img class="my-stuff-card-thumb" src="'+esc(d[0].thumb)+'" alt="Card preview" width="48" height="48">';
+    }
+    if(t.type==='skin' && d && typeof d.__raw==='string' && d.__raw.indexOf('data:image')===0){
+      thumbHtml='<img class="my-stuff-card-thumb" src="'+esc(d.__raw)+'" alt="Skin preview" width="48" height="48">';
+    }
     li.innerHTML=thumbHtml+
       '<div class="my-stuff-card-body">'+
         '<strong class="my-stuff-card-name">'+esc(t.tool)+'</strong>'+
@@ -86,6 +131,7 @@
     TOOLS.forEach(function(t){
       var d=readItem(t);
       if(!d) return;
+      if(t.has && !t.has(d)) return;
       grid.appendChild(renderCard(t,d));
       count++;
     });
@@ -110,8 +156,8 @@
     try{
       var bundle={v:1,exported:new Date().toISOString(),items:{}};
       TOOLS.forEach(function(t){
-        var raw=localStorage.getItem(t.key);
-        if(raw) bundle.items[t.key]=JSON.parse(raw);
+        var d=readItem(t);
+        if(d) bundle.items[t.key]=d;
       });
       if(!Object.keys(bundle.items).length) return;
       var blob=new Blob([JSON.stringify(bundle)],{type:'application/json'});
@@ -129,14 +175,15 @@
     reader.onload=function(){
       try{
         var bundle=JSON.parse(reader.result);
+        function writeItem(k,v){
+          if(v&&typeof v==='object'&&typeof v.__raw==='string') localStorage.setItem(k,v.__raw);
+          else localStorage.setItem(k,JSON.stringify(v));
+        }
         if(bundle.v===1 && bundle.items){
-          Object.keys(bundle.items).forEach(function(k){
-            localStorage.setItem(k,JSON.stringify(bundle.items[k]));
-          });
+          Object.keys(bundle.items).forEach(function(k){ writeItem(k,bundle.items[k]); });
         } else {
-          var keys=TOOLS.map(function(t){return t.key;});
-          keys.forEach(function(k){
-            if(bundle[k]) localStorage.setItem(k, typeof bundle[k]==='string'?bundle[k]:JSON.stringify(bundle[k]));
+          TOOLS.forEach(function(t){
+            if(bundle[t.key]!==undefined) writeItem(t.key,bundle[t.key]);
           });
         }
         buildShelf();
