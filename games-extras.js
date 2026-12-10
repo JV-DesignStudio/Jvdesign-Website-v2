@@ -106,5 +106,31 @@ window.JVDS_EXTRA_GAMES = [
     "session": "3-5 min",
     "arcadeSession": "3-5 min",
     "quality": "BETA"
+  },
+  {
+    "id": "voidrush",
+    "thumb": "VoidrushCoverimage.png",
+    "cat": "Runner",
+    "file": "voidrush.html",
+    "title": "VoidRush: Chase the Sun",
+    "tag": "Chase · Runner",
+    "emoji": "🚀",
+    "desc": "A fast chase-the-sun runner with boost gates, near-misses, shields and storms.",
+    "session": "3-5 min",
+    "arcadeSession": "3-5 min",
+    "quality": "BETA"
+  },
+  {
+    "id": "dough-dash",
+    "thumb": "DoughDashCover.webp",
+    "cat": "Runner",
+    "file": "dough-dash.html",
+    "title": "Dough Dash",
+    "tag": "Bakery · Runner",
+    "emoji": "🍩",
+    "desc": "Steer a dough ball through kitchen lanes, collect ingredients and dodge hazards.",
+    "session": "3-5 min",
+    "arcadeSession": "3-5 min",
+    "quality": "BETA"
   }
 ];
