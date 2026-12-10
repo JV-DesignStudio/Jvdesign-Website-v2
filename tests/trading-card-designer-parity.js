@@ -14,6 +14,17 @@ const puppeteer = require('puppeteer');
 const root = path.resolve(__dirname, '..');
 let failures = 0;
 function check(name, ok, detail = '') { console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : '')); if (!ok) failures++; }
+async function answerCardDialog(page, { value, accept = true } = {}) {
+  await page.waitForFunction(() => !!document.getElementById('cardDialogTitle'), { timeout: 5000 });
+  if (value !== undefined) await page.$eval('#cardAskInput', (el, v) => { el.value = v; }, value);
+  await page.evaluate((accept) => {
+    const title = document.getElementById('cardDialogTitle');
+    const overlay = title && title.closest('.modal-overlay');
+    if (!overlay) return;
+    const btn = overlay.querySelector(accept ? '.m-ok' : '.m-cancel');
+    if (btn) btn.click();
+  }, accept);
+}
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 const R = path.normalize(root);
 const server = http.createServer((req, res) => {
@@ -182,13 +193,11 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     check('downloading from Back exports the card back', /_back/.test(backExport.filename), backExport.filename);
 
     const savedName = await page.evaluate(() => document.getElementById('cardName').value);
-    const lib = await page.evaluate(async () => {
-      const orig = window.prompt; window.prompt = () => 'Test Card';
-      try { localStorage.removeItem('jvds_trading_card_library'); } catch (e) {}
-      const btn = document.querySelector('[data-on="saveToLibrary"]');
-      if (btn) btn.click();
-      window.prompt = orig;
-      await new Promise(r => setTimeout(r, 600));
+    await page.evaluate(() => { try { localStorage.removeItem('jvds_trading_card_library'); } catch (e) {} });
+    await page.evaluate(() => { const btn = document.querySelector('[data-on="saveToLibrary"]'); if (btn) btn.click(); });
+    await answerCardDialog(page, { value: 'Test Card' });
+    await new Promise(r => setTimeout(r, 600));
+    const lib = await page.evaluate(() => {
       const list = JSON.parse(localStorage.getItem('jvds_trading_card_library') || '[]');
       const e = list[0];
       return { count: list.length, entryArt: !!(e && e.data && e.data.art), artKey: e && e.artKey, name: e && e.name, warnHidden: document.getElementById('storageWarn').hidden };
@@ -303,26 +312,25 @@ const seed = () => { try { localStorage.setItem('jvds_studio_settings', JSON.str
     });
     check('deck sheet downloads a PNG from a real click', /deck_sheet/.test(deckSheet.filename), deckSheet.filename);
 
-    const libMgmt = await page.evaluate(() => {
-      const origPrompt = window.prompt; window.prompt = () => 'Renamed Starter';
-      const before = window.getLibrary()[0].name;
-      window.renameLibrary(0);
-      const renamed = window.getLibrary()[0].name;
-      const count0 = window.getLibrary().length;
-      const origThumb = window.getLibrary()[0].thumb;
-      window.duplicateLibrary(0);
-      const count1 = window.getLibrary().length;
-      const dupThumb = window.getLibrary()[0].thumb;
-      const first = window.getLibrary()[0].name, second = window.getLibrary()[1].name;
-      window.moveLibrary(0, 1);
-      const swapped = window.getLibrary()[0].name === second && window.getLibrary()[1].name === first;
-      window.prompt = origPrompt;
+    const libBefore = await page.evaluate(() => ({ name: window.getLibrary()[0].name, count: window.getLibrary().length, thumb: window.getLibrary()[0].thumb }));
+    await page.evaluate(() => { window.renameLibrary(0); });
+    await answerCardDialog(page, { value: 'Renamed Starter' });
+    const libRenamed = await page.evaluate(() => window.getLibrary().map(e => e.name));
+    await page.evaluate(() => window.duplicateLibrary(0));
+    const libDup = await page.evaluate(() => ({ count: window.getLibrary().length, thumb: window.getLibrary()[0].thumb, names: window.getLibrary().map(e => e.name) }));
+    await page.evaluate(() => window.moveLibrary(0, 1));
+    const swapped = await page.evaluate((names) => {
+      const l = window.getLibrary();
+      return l[0].name === names[1] && l[1].name === names[0];
+    }, libDup.names);
+    const rows = await page.evaluate(() => {
       const q = document.getElementById('libSearch');
       q.value = 'Renamed'; q.dispatchEvent(new Event('input', { bubbles: true }));
-      const rows = document.querySelectorAll('#libraryList .lib-item').length;
+      const n = document.querySelectorAll('#libraryList .lib-item').length;
       q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }));
-      return { before, renamed, added: count1 - count0, swapped, rows, thumbCopied: !!origThumb && dupThumb === origThumb };
+      return n;
     });
+    const libMgmt = { before: libBefore.name, renamed: libRenamed[0], added: libDup.count - libBefore.count, swapped, rows, thumbCopied: !!libBefore.thumb && libDup.thumb === libBefore.thumb };
     check('library rename, duplicate, move and search work', libMgmt.renamed === 'Renamed Starter' && libMgmt.added === 1 && libMgmt.swapped && libMgmt.rows >= 1, JSON.stringify(libMgmt));
     check('duplicate keeps the original thumbnail', libMgmt.thumbCopied, JSON.stringify(libMgmt));
 

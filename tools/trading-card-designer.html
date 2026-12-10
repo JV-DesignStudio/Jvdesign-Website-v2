@@ -33,7 +33,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-NAPTl0RiW61ktTMx3FoLauJJCd3PNlHFGxOfl85NfZA=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dUW/pdCRRs44iJl+IgsrtzpNhswD1Wpd44QFyjJO3Hs=' 'sha256-QtWyY6i9DqBSU3OIyPEliyvdjPtagHVw+V39OyEpKBI=' 'sha256-y+Aa86cHN2+yvBkBvy5fwlxzVoKRLxEP+21mwPcuQfA=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -1941,9 +1941,90 @@ function miniThumbFromData(d){
   x.fillText(String(d.cardName||'Card').slice(0,18),40,95);
   return t.toDataURL('image/jpeg',.72);
 }
-function saveToLibrary(){
+function openCardDialog(opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    const hasInput=Object.prototype.hasOwnProperty.call(opts,'value');
+    const overlay=document.createElement('div');
+    overlay.className='modal-overlay open';
+    overlay.setAttribute('role','dialog');
+    overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-labelledby','cardDialogTitle');
+    const box=document.createElement('div');
+    box.className='modal';
+    const title=document.createElement('h2');
+    title.id='cardDialogTitle';
+    title.textContent=opts.title||'Are you sure?';
+    box.appendChild(title);
+    if(opts.message){
+      const p=document.createElement('p');
+      p.style.cssText='font-size:.82rem;color:var(--muted);line-height:1.6;margin:0 0 10px;';
+      p.textContent=opts.message;
+      box.appendChild(p);
+    }
+    let input=null;
+    if(hasInput){
+      input=document.createElement('input');
+      input.id='cardAskInput';
+      input.type='text';
+      input.maxLength=60;
+      input.value=opts.value||'';
+      if(opts.placeholder) input.placeholder=opts.placeholder;
+      input.setAttribute('aria-label',opts.inputLabel||opts.title||'Name');
+      input.style.cssText='width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border2);background:var(--panel3);color:var(--text);font:inherit;margin:2px 0 4px;';
+      box.appendChild(input);
+    }
+    const btns=document.createElement('div');
+    btns.className='modal-btns';
+    const cancel=document.createElement('button');
+    cancel.type='button';
+    cancel.className='m-cancel';
+    cancel.textContent=opts.cancelLabel||'Cancel';
+    const ok=document.createElement('button');
+    ok.type='button';
+    ok.className='m-ok';
+    ok.textContent=opts.okLabel||(hasInput?'Save':'Yes');
+    if(opts.danger) ok.style.background='var(--rose,#bc4749)';
+    btns.appendChild(cancel);
+    btns.appendChild(ok);
+    box.appendChild(btns);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    const previouslyFocused=document.activeElement;
+    const close=(result)=>{
+      document.removeEventListener('keydown',onKey);
+      overlay.remove();
+      if(previouslyFocused&&previouslyFocused.focus){try{previouslyFocused.focus();}catch(e){}}
+      resolve(result);
+    };
+    const submit=()=>close(hasInput?input.value.trim():true);
+    const onKey=(e)=>{
+      if(e.key==='Escape'){e.preventDefault();close(hasInput?null:false);}
+      else if(e.key==='Enter'&&(e.target===input||e.target===ok)){e.preventDefault();submit();}
+    };
+    cancel.addEventListener('click',()=>close(hasInput?null:false));
+    ok.addEventListener('click',submit);
+    overlay.addEventListener('click',(e)=>{if(e.target===overlay)close(hasInput?null:false);});
+    document.addEventListener('keydown',onKey);
+    if(input){input.focus();input.select();}else{ok.focus();}
+  });
+}
+function fallbackCopyText(text,msg){
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;left:-9999px;top:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  let copied=false;
+  try{copied=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  if(copied&&msg)toast(msg);
+  else openCardDialog({title:'Copy this link',message:'Select the link and copy it.',value:text,okLabel:'Done',cancelLabel:'Close'});
+}
+async function saveToLibrary(){
   const lib=getLibrary();
-  const name=prompt('Card name:',id('cardName').value||'Card '+(lib.length+1));
+  const name=await openCardDialog({title:'Name this card',value:id('cardName').value||'Card '+(lib.length+1),okLabel:'Save'});
   if(!name) return;
   const data=collectCardData();
   const art=data.art; data.art=null;
@@ -1970,9 +2051,10 @@ function loadFromLibrary(i){
     applyCardData(d); toast('Loaded: '+e.name);
   }).catch(()=>{ applyCardData(e.data); toast('Loaded: '+e.name+' (artwork unavailable)'); });
 }
-function deleteFromLibrary(i){
+async function deleteFromLibrary(i){
   const e=getLibrary()[i];if(!e) return;
-  if(!confirm(`Delete "${e.name}" from the library?`)) return;
+  const yes=await openCardDialog({title:'Delete card?',message:'Delete "'+e.name+'" from the library? This cannot be undone.',okLabel:'Delete',danger:true});
+  if(!yes) return;
   const lib=getLibrary();lib.splice(i,1);setLibrary(lib);
   if(e.artKey) idbDel(e.artKey);
   toast('Card deleted');
@@ -2087,9 +2169,9 @@ function renderLibrary(){
   });
   updateDeckHint();
 }
-function renameLibrary(i){
+async function renameLibrary(i){
   const lib=getLibrary();const e=lib[i];if(!e)return;
-  const n=prompt('Rename card:',e.name||'Card');
+  const n=await openCardDialog({title:'Rename card',value:e.name||'Card',okLabel:'Rename'});
   if(!n)return;
   e.name=n.trim().slice(0,32)||e.name;
   commitLibrary(lib,'Card renamed');
@@ -2118,8 +2200,9 @@ function migrateLegacy(){
     localStorage.removeItem('jvds_trading_card');
   }catch{}
 }
-function newCard(){
-  if(!confirm('Start a new card? Saved cards stay in the library.')) return;
+async function newCard(){
+  const go=await openCardDialog({title:'Start a new card?',message:'Saved cards stay in the library.',okLabel:'Start new'});
+  if(!go) return;
   clearShareHash();cardUndoStack=[];cardRedoStack=[];
   cardTemplate='classic';cardType='warrior';cardColor='#1a0a2e';cardRarity='rare';
   cardLayout='classic';
@@ -2240,8 +2323,8 @@ function copyShareLink(){
   const withArt=!!(id('shareArt')&&id('shareArt').checked&&(artImage||artDataUrl));
   const msg=withArt?'Share link copied with artwork.':'Share link copied. Artwork stays on this device.';
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(()=>toast(msg)).catch(()=>prompt('Copy this link:',url));
-  } else prompt('Copy this link:',url);
+    navigator.clipboard.writeText(url).then(()=>toast(msg)).catch(()=>fallbackCopyText(url,msg));
+  } else fallbackCopyText(url,msg);
 }
 function showQR(){
   const img=id('qrImg');
