@@ -39,6 +39,7 @@ const START = {
   'ember-smash': ['#playBtn'],
   'gem-match': ['#btnStart'],
   'highway-dodge': ['#playBtn'],
+  'sky-high-friends': ['#play-btn', '#ftue-go', '#mod-skip-btn'],
   'critter-whack': ['#startBtn'],
   'crossy-crew': ['#playBtn'],
   'lumo-hive': ['#playBtn'],
@@ -57,7 +58,8 @@ function loadGames() {
   const quality = {};
   const q = registry.match(/window\.JVDS_GAME_QUALITY\s*=\s*\{([\s\S]*?)\}/);
   if (q) for (const m of q[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) quality[m[1]] = m[2];
-  return games.filter(g => quality[g.id] !== 'HIDDEN').map(g => ({ ...g, quality: quality[g.id] || 'BETA' }));
+  const only = (process.argv.find(a => a.startsWith('--only=')) || '').split('=')[1];
+  return games.filter(g => quality[g.id] !== 'HIDDEN' && (!only || g.id === only)).map(g => ({ ...g, quality: quality[g.id] || 'BETA' }));
 }
 
 function firstExisting(list) {
@@ -118,7 +120,7 @@ async function clickPause(page) {
     const vis = el => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+      return s.display !== 'none' && s.visibility !== 'hidden' && (el.offsetParent !== null || s.position === 'fixed');
     };
     const shared = document.getElementById('gs-pause-btn');
     if (shared && vis(shared)) { shared.click(); return 'shared'; }
@@ -136,7 +138,7 @@ async function pauseSignal(page) {
     const vis = el => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('hidden') && el.offsetParent !== null;
+      return s.display !== 'none' && s.visibility !== 'hidden' && !el.classList.contains('hidden') && (el.offsetParent !== null || s.position === 'fixed');
     };
     const overlay = ['#pause-overlay', '#pauseOverlay', '#pauseScreen', '#pause-screen',
       '#citadel-pause-overlay', '.pause-overlay', '.pause-screen', '.gs-resume']
@@ -157,7 +159,7 @@ async function resume(page) {
     const vis = el => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && el.offsetParent !== null;
+      return s.display !== 'none' && s.visibility !== 'hidden' && (el.offsetParent !== null || s.position === 'fixed');
     };
     const r = document.querySelector('.gs-resume');
     if (r && vis(r)) { r.click(); return 'overlay'; }
@@ -223,14 +225,15 @@ async function launch(kind, exe) {
     catch (e) { console.log(`SKIP ${engine.name}: ${String(e.message || e).split('\n')[0]}`); continue; }
     console.log(`\n- ${engine.name} -`);
     for (const game of games) {
-      const page = await browser.newPage();
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
       const errors = [];
       page.on('pageerror', e => { if (relevant(e.message)) errors.push(e.message.slice(0, 120)); });
       page.on('console', m => { if (m.type() === 'error' && relevant(m.text())) errors.push(m.text().slice(0, 120)); });
       let label = 'PASS', detail = '';
       try {
         await page.setViewport({ width: 390, height: 844 });
-        await page.goto(`http://localhost:${port}/games/${game.file}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.goto(`http://localhost:${port}/games/${game.file}`, { waitUntil: 'load', timeout: 30000 });
         await sleep(900);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         const started = await clickSteps(page, START[game.id] || []);
@@ -266,6 +269,7 @@ async function launch(kind, exe) {
       }
       console.log(`  ${label.padEnd(4)} ${game.id.padEnd(18)}${detail}`);
       await page.close();
+      await context.close();
     }
     await browser.close();
   }
