@@ -179,6 +179,7 @@ const CONDITION_OVERRIDES = {
   'roblox-creator-journey': 'your shirt, clothing or accessory is saved and you know where to find it in Roblox.',
   'sci-fi-runner-builder': 'your runner plays in the browser and you can change its speed, hazards or shields.',
   'space_invaders_tutorial': 'your Space Invaders game runs and you can move, shoot and score in your own build.',
+  'traffic-dash-workshop': 'your Traffic Dash project runs in the Godot Lab or the app and you can change the run time, a lane or the traffic speed.',
   'unreal-2d-platformer': 'your Unreal project plays and the player can run and jump with your blueprints.',
   'unreal-zombie-survivor': 'your Unreal project plays and the first wave spawns with your blueprints.'
 };

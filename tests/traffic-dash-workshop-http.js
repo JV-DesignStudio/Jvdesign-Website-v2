@@ -28,6 +28,13 @@ assert.match(playSource, /property="og:image"\s+content="https:\/\/jvdesignstudi
 assert.match(playSource, /name="jvds-kind"\s+content="demo"/, 'play demo should declare jvds-kind=demo');
 assert.ok(fs.existsSync(path.join(ROOT, 'og/traffic-dash-workshop.png')), 'workshop social card image missing');
 assert.ok(fs.existsSync(path.join(ROOT, 'og/traffic-dash-play.png')), 'play social card image missing');
+const completion = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/workshop-completion.json'), 'utf8'));
+const finishEntry = completion.workshops.find((entry) => entry.id === 'traffic-dash-workshop');
+assert.ok(finishEntry, 'completion registry entry missing');
+assert.equal(finishEntry.mode, 'builder', 'completion mode');
+assert.match(workshopSource, /<!-- WS-FINISH:START -->/, 'workshop finish block missing');
+assert.match(workshopSource, /id="wsFinish"/, 'workshop finish selector missing');
+assert.match(workshopSource, /finished when/i, 'workshop finish condition missing');
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
