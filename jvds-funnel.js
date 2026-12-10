@@ -19,7 +19,7 @@
   if (window.JVDSFunnel) return;
 
   var SESSION_PREFIX = 'jvds_funnel_';
-  var NAMES = { start: 'first_create_start', complete: 'first_create_complete', share: 'first_create_share' };
+  var NAMES = { start: 'first_create_start', complete: 'first_create_complete', share: 'first_create_share', save: 'first_create_save', export: 'first_create_export', keep: 'first_create_keep' };
   var HUB_PAGES = ['/', '/index.html', '/arcade.html', '/workshop.html', '/create', '/dev-tools.html', '/dev-tools', '/learn-hub.html'];
   var GAME_SECTION = /^\/(games)\//;
 
@@ -102,13 +102,20 @@
     start: function (d) { return fire('start', d); },
     complete: function (d) { return fire('complete', d); },
     share: function (d) { return fire('share', d); },
+    save: function (d) { return fire('save', d); },
+    export: function (d) { return fire('export', d); },
+    keep: function (d) { return fire('keep', d); },
     raw: function (name, params) { return emit(name, params || {}); },
     steps: function () { return Object.keys(NAMES); },
     local: localStep,
     localOnce: localOnce,
     localReport: localReport,
     LOCAL_KEY: LOCAL_KEY,
-    LOCAL_STEPS: LOCAL_STEPS
+    LOCAL_STEPS: LOCAL_STEPS,
+    EVENTS: {
+      ga4: [NAMES.start, NAMES.complete, NAMES.share, NAMES.save, NAMES.export, NAMES.keep, 'arrival_hub', 'play_start', 'return_visit'],
+      local: LOCAL_STEPS.slice()
+    }
   };
 
   function onFirstInteraction() {
@@ -133,6 +140,7 @@
   });
   window.addEventListener('jvds:backpack-downloaded', function () {
     localStep('first_keep', { surface: 'site' });
+    JVDSFunnel.keep({ trigger: 'keepsake' });
   });
 
   if (navigator.share && !navigator._jvdsFunnelWrapped) {
@@ -243,11 +251,12 @@
       var t = e.target && e.target.closest
         ? e.target.closest('[data-on="saveProject"],[data-on="saveStory"],[data-on="invokeSave"]')
         : null;
-      if (t) localStep('first_save', { surface: section() });
+      if (t) { localStep('first_save', { surface: section() }); JVDSFunnel.save({ trigger: 'save' }); }
     }, true);
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         localStep('first_save', { surface: section() });
+        JVDSFunnel.save({ trigger: 'shortcut' });
       }
     }, true);
 
@@ -257,10 +266,11 @@
       var t = e.target && e.target.closest
         ? e.target.closest('[data-on^="export"],a[download],[data-on="downloadProjectBundle"],[data-on="sendGameToFriend"]')
         : null;
-      if (t) localStep('first_export', { surface: section() });
+      if (t) { localStep('first_export', { surface: section() }); JVDSFunnel.export({ trigger: 'export' }); }
     }, true);
     window.addEventListener('jvds:standalone-exported', function () {
       localStep('first_export', { surface: section() });
+      JVDSFunnel.export({ trigger: 'standalone' });
     });
   })();
 
