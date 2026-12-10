@@ -25,6 +25,9 @@ const entries = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops
 const needs = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshop-needs.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(ROOT, 'pages', 'workshop.html'), 'utf8');
 const needsByUrl = new Map(needs.map((n) => [n.url, n]));
+const { collapsedSeries } = require(path.join(ROOT, 'scripts', 'lib', 'workshop-series'));
+const { stepIds: collapsedSteps } = collapsedSeries(path.join(ROOT, 'content', 'courses.json'));
+const expectedCards = entries.length - collapsedSteps.size;
 
 // 1. the generated manifest covers every workshop
 assert.equal(needs.length, entries.length, 'needs manifest covers every workshop');
@@ -34,7 +37,7 @@ assert.ok(needs.every((n) => urlSet.has(n.url)), 'every needs url is a real work
 // 2. every catalogue card carries data-needs that matches the manifest
 const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->'));
 const cardTags = [...catHtml.matchAll(/<a href="([^"]+)" class="course-card"([^>]*)>/g)];
-assert.equal(cardTags.length, entries.length, 'catalogue has one card per workshop');
+assert.equal(cardTags.length, expectedCards, 'catalogue has one card per workshop or series');
 let badCards = [];
 for (const m of cardTags) {
   const url = m[1].replace(/^\.\./, '');

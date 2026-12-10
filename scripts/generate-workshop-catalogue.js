@@ -12,6 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { collapsedSeries } = require('./lib/workshop-series');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'content', 'workshops.json');
@@ -56,6 +57,10 @@ const ENGINE_META = {
   'Terraria': { emoji: '🌳', color: '#7cb342' },
   'General': { emoji: '🧭', color: '#70A3A7' }
 };
+
+// Stock covers that are not workshop-specific. Cards using these get a
+// designed engine tile instead of repeating the same generic poster.
+const GENERIC_COVERS = new Set(['/og/learn.webp', '/og/learn.png', '/the-workshop.webp']);
 
 // A3279: engines with a Code Snippet Generator pack (lang key in the hash).
 const CODE_LANG = {
@@ -121,6 +126,8 @@ const BROWSER_ENGINES = new Set(['Scratch', 'JavaScript', 'General', 'TinkerCAD'
 function needsFor(entry, isStudio) {
   const explicit = entry && entry.needs;
   if (explicit === 'browser' || explicit === 'install' || explicit === 'account') return explicit;
+  // In-page build canvases always run in the browser, whatever engine they teach.
+  if (/-canvas$/.test((entry && entry.id) || '')) return 'browser';
   if (isStudio) return 'browser';
   if (BROWSER_ENGINES.has(entry && entry.engine)) return 'browser';
   return 'install';
@@ -206,15 +213,19 @@ function minutesFor(e) {
   return Math.max(10, Math.min(90, base));
 }
 
-function metaRow(e, isStudio) {
+function metaRow(e, isStudio, series) {
   const needs = needsFor(e, isStudio);
   const need = NEEDS_LABEL[needs] || NEEDS_LABEL.install;
   const level = LEVEL_LABEL[String(e.difficulty || '').toLowerCase()] || 'Beginner';
   const mins = minutesFor(e);
+  const seriesPill = series
+    ? '          <span class="course-pill course-pill--series" title="A series of ' + series.total + ' workshops">' + series.total + '-part series</span>\n'
+    : '';
   return '        <div class="course-meta">\n'
     + '          <span class="course-pill course-pill--time" title="About ' + mins + ' minutes">~' + mins + ' min</span>\n'
     + '          <span class="course-pill course-pill--level course-pill--' + esc(String(e.difficulty || 'beginner').toLowerCase()) + '" title="' + esc(level) + ' level">' + esc(level) + '</span>\n'
     + '          <span class="course-pill course-pill--needs course-pill--' + esc(needs) + '" title="' + esc(need.title) + '">' + esc(need.text) + '</span>\n'
+    + seriesPill
     + '        </div>\n';
 }
 
@@ -227,7 +238,7 @@ function prereqRow(e, courses) {
   return '        <div class="course-prereq">' + where + '</div>\n';
 }
 
-function card(e, outcomes, courses, buildAlong) {
+function card(e, outcomes, courses, buildAlong, series) {
   const href = '../' + String(e.url).replace(/^\//, '');
   const isStudio = /-(?:mod-)?studio$/.test(e.id || '');
   const badge = (buildAlong ? 'Build-along · ' : '') + (isStudio ? '🛠 Browser studio · ' : '') + [e.engine, 'Ages ' + e.ageRange].filter(Boolean).join(' · ');
@@ -236,9 +247,23 @@ function card(e, outcomes, courses, buildAlong) {
   const outcomeLine = outcome
     ? '        <div class="course-outcome"><strong>Finish with</strong> ' + esc(outcome.finish) + '. <strong>Extend it by</strong> ' + esc(outcome.extend) + '.</div>\n'
     : '';
-  const thumb = e.cover
-    ? '      <div class="course-thumb"><img src="' + esc(e.cover) + '" alt="" width="320" height="180" loading="lazy" decoding="async"></div>\n'
-    : '      <div class="course-thumb course-thumb--empty" aria-hidden="true">' + esc(e.engine || 'Make') + '</div>\n';
+  const meta = ENGINE_META[e.engine] || { emoji: '🧭', color: '#70A3A7' };
+  const epMatch = String(e.title || '').match(/\b(?:episode|ep|part)\s*(\d+)\b/i);
+  const epChip = epMatch
+    ? '        <span class="ct-ep" aria-hidden="true">EP ' + epMatch[1] + '</span>\n'
+    : '';
+  const hasArt = e.cover && !GENERIC_COVERS.has(e.cover);
+  const thumb = hasArt
+    ? '      <div class="course-thumb">\n'
+      + '        <img src="' + esc(e.cover) + '" alt="" width="320" height="180" loading="lazy" decoding="async">\n'
+      + '        <span class="ct-badge" aria-hidden="true"><span class="ct-badge-emoji">' + meta.emoji + '</span>' + esc(e.engine || 'Make') + '</span>\n'
+      + epChip
+      + '      </div>\n'
+    : '      <div class="course-thumb course-thumb--tile" aria-hidden="true">\n'
+      + '        <span class="ct-glyph">' + meta.emoji + '</span>\n'
+      + '        <span class="ct-label">' + esc(e.engine || 'Make') + '</span>\n'
+      + epChip
+      + '      </div>\n';
   return '    <a href="' + esc(href) + '" class="course-card"'
     + ' data-engine="' + esc(e.engine) + '"'
     + ' data-difficulty="' + esc(e.difficulty) + '"'
@@ -254,7 +279,8 @@ function card(e, outcomes, courses, buildAlong) {
     + '        <div class="course-tag">' + esc(badge) + '</div>\n'
     + '        <div class="course-title">' + esc(e.title) + '</div>\n'
     + '        <div class="course-desc">' + esc(desc) + '</div>\n'
-    + metaRow(e, isStudio)
+    + (series ? '        <div class="course-series">A <strong>' + series.total + '-part series</strong>. Open it to see every episode.</div>\n' : '')
+    + metaRow(e, isStudio, series)
     + fitRow(e, needsFor(e, isStudio))
     + prereqRow(e, courses)
     + outcomeLine
@@ -262,13 +288,13 @@ function card(e, outcomes, courses, buildAlong) {
     + '    </a>';
 }
 
-function section(entries, outcomes, courses) {
+function section(entries, outcomes, courses, seriesByHub) {
   return '<section class="courses-section" id="catalogue" data-format="courses">\n'
     + '  <div class="ws-section-head reveal">\n'
     + '    <span class="ws-section-icon">📖</span>\n'
     + '    <div>\n'
     + '      <h2 class="ws-section-label">All workshops</h2>\n'
-    + '      <div class="ws-section-sub">Every workshop in one place. Use the finder above to narrow it down by tool, level or age.</div>\n'
+    + '      <div class="ws-section-sub">Every workshop in one place. Long series are grouped into one card. Use the finder above to narrow it down by tool, level or age.</div>\n'
     + '    </div>\n'
     + '    <span class="ws-section-count">' + entries.length + ' Workshops</span>\n'
     + '  </div>\n'
@@ -276,7 +302,7 @@ function section(entries, outcomes, courses) {
     + '    <p><strong>For grown-ups:</strong> every card says the reading, typing, grown-up help and software it needs. Ages are guidance, not a rule. A workshop that needs an install also shows the browser build when one exists, and every card links to the next step in its course.</p>\n'
     + '  </div>\n'
     + '  <div class="courses-grid" id="catalogueGrid">\n'
-    + entries.map((e) => card(e, outcomes, courses)).join('\n')
+    + entries.map((e) => card(e, outcomes, courses, false, seriesByHub && seriesByHub.get(e.id))).join('\n')
     + '\n  </div>\n'
     + '</section>';
 }
@@ -299,6 +325,28 @@ function loadCanvasTwins(entries) {
     if (guide && ids.has(guide.replace(/\.html$/, ''))) twins.add(e.id);
   }
   return twins;
+}
+
+// Canvases are not a separate catalogue item: each in-page build canvas is the
+// browser version of a guide workshop. Attach it to the guide as an alternative
+// so the guide card's grown-up "Software" line reads "... or the browser build"
+// and both stay in the one catalogue grid.
+function attachCanvasAlternatives(entries) {
+  let src = '';
+  try { src = fs.readFileSync(CANVAS_ENGINE, 'utf8'); } catch { return; }
+  const m = src.match(/CANVAS_GUIDE_MAP\s*=\s*\{([\s\S]*?)\}/);
+  const map = {};
+  for (const mm of (m ? m[1] : '').matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) map[mm[1]] = mm[2];
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  for (const e of entries) {
+    if (!/-canvas$/.test(e.id)) continue;
+    const guideFile = map[String(e.url).split('/').pop().toLowerCase()];
+    if (!guideFile) continue;
+    const guide = byId.get(guideFile.replace(/\.html$/, ''));
+    if (guide && !guide.alternative) {
+      guide.alternative = { title: e.title, url: e.url };
+    }
+  }
 }
 
 function buildAlongSection(entries, outcomes, courses) {
@@ -397,6 +445,8 @@ function generate({ checkOnly = false } = {}) {
   let html = fs.readFileSync(HUB, 'utf8');
   let changed = false;
 
+  attachCanvasAlternatives(entries);
+
   const needsJson = JSON.stringify(needsManifest(entries), null, 2) + '\n';
   let needsChanged = true;
   try {
@@ -406,13 +456,14 @@ function generate({ checkOnly = false } = {}) {
   }
   if (needsChanged && !checkOnly) fs.writeFileSync(NEEDS, needsJson);
 
-  const twinIds = loadCanvasTwins(entries);
-  const mainEntries = entries.filter((e) => !twinIds.has(e.id));
-  const buildAlongEntries = entries.filter((e) => twinIds.has(e.id));
+  // Long world series are grouped into their series hub card, which lists every
+  // episode, so the catalogue is not flooded with near-identical cards.
+  const { stepIds: collapsedSteps, byHubId: seriesByHub } = collapsedSeries(COURSES);
+  const renderEntries = entries.filter((e) => !collapsedSteps.has(e.id));
 
   const blocks = [
     [BROWSE_START, BROWSE_END, BROWSE_START + '\n' + browse(entries) + '\n' + BROWSE_END],
-    [START, END, START + '\n' + section(mainEntries, outcomes, courses) + '\n' + buildAlongSection(buildAlongEntries, outcomes, courses) + '\n' + END]
+    [START, END, START + '\n' + section(renderEntries, outcomes, courses, seriesByHub) + '\n' + END]
   ];
 
   for (const [s, e, want] of blocks) {
