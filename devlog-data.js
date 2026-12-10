@@ -6,6 +6,17 @@
 
 const POSTS = [
     {
+        id: 671,
+        date: '9 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Trading Card Designer: real crew frames, stat line and art pack',
+        excerpt: 'Make the trading cards read like game pieces: crew frames with a name banner and crest gem, an energy cost gem plus power/toughness corner, a built-in crew art pack, and cohesive f',
+        image: '/assets/devlog/2026-12-09-tools-trading-card-designer-html.webp',
+        content: 'trading cards now get real crew frames, an energy cost gem, power/toughness and a built-in crew art pack.'
+    },
+
+    {
         id: 670,
         date: '7 December 2026',
         tag: 'update',
