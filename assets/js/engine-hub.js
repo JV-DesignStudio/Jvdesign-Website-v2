@@ -84,7 +84,9 @@
   }
 
   function variants(b) {
-    return [b, b.replace(/-canvas$/, ''), b.replace(/-game$/, ''), b.replace(/-builder$/, '')];
+    var out = [b, b.replace(/-canvas$/, ''), b.replace(/-game$/, ''), b.replace(/-builder$/, '')];
+    for (var i = 0; i < 4; i++) out.push(out[i] + '-workshop');
+    return out;
   }
 
   fetch('/content/workshop-downloads.json', { cache: 'no-store' })

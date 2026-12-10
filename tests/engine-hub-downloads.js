@@ -34,7 +34,9 @@ function baseOf(href) {
   return String(href || '').split('#')[0].split('?')[0].split('/').pop().replace(/\.html$/i, '').toLowerCase();
 }
 function variants(b) {
-  return [b, b.replace(/-canvas$/, ''), b.replace(/-game$/, ''), b.replace(/-builder$/, '')];
+  const out = [b, b.replace(/-canvas$/, ''), b.replace(/-game$/, ''), b.replace(/-builder$/, '')];
+  for (let i = 0; i < 4; i++) out.push(out[i] + '-workshop');
+  return out;
 }
 
 const hubs = fs.readdirSync(path.join(ROOT, 'workshops')).filter((f) => /^engine-.+\.html$/.test(f));

@@ -78,21 +78,26 @@ function isProjectPackage(names) {
   return names.some(isCodeEntry);
 }
 
+const PACKAGE_EXT = new Set(['.zip', '.sb3']);
 const downloadFiles = fs.existsSync(DOWNLOADS_DIR)
-  ? new Set(fs.readdirSync(DOWNLOADS_DIR).filter((f) => f.toLowerCase().endsWith('.zip')))
+  ? new Set(fs.readdirSync(DOWNLOADS_DIR).filter((f) => PACKAGE_EXT.has(path.extname(f).toLowerCase())))
   : new Set();
-const rootFiles = new Set(fs.readdirSync(ROOT).filter((f) => f.toLowerCase().endsWith('.zip')));
+const rootFiles = new Set(fs.readdirSync(ROOT).filter((f) => PACKAGE_EXT.has(path.extname(f).toLowerCase())));
 
 function candidates(id) {
   const base = id.replace(/-workshop$/, '');
-  const list = [];
+  const starters = [];
+  const fallbacks = [];
   [id, base].forEach((b) => {
-    list.push(b + '-starter.zip');
-    list.push('downloads/' + b + '-starter.zip');
-    list.push(b + '.zip');
-    list.push('downloads/' + b + '-reference.zip');
+    // A real starter package beats a README-only reference, so try these first.
+    starters.push(b + '-starter.zip');
+    starters.push('downloads/' + b + '-starter.zip');
+    starters.push(b + '-starter.sb3');
+    starters.push('downloads/' + b + '-starter.sb3');
+    fallbacks.push(b + '.zip');
+    fallbacks.push('downloads/' + b + '-reference.zip');
   });
-  return list;
+  return starters.concat(fallbacks);
 }
 
 function resolveDownload(id) {

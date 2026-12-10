@@ -72,6 +72,11 @@ ok('download manifest covers projects and guides',
 const gml = packages.filter((d) => /^gml-.+-workshop$/.test(d.id));
 ok('GameMaker references count as starter code (' + gml.length + ')', gml.length > 0 && gml.every((d) => d.kind === 'project'));
 
+// The Scratch workshops ship a real, openable .sb3 starter project.
+const scratch = packages.filter((d) => /^scratch-.+-workshop$/.test(d.id));
+ok('Scratch workshops ship a real .sb3 starter (' + scratch.length + ')',
+  scratch.length > 0 && scratch.every((d) => d.kind === 'project' && /\.sb3$/.test(d.url) && fs.existsSync(path.join(ROOT, d.url.replace(/^\//, '')))));
+
 ok('kit reads the generic download manifest', js.includes('/content/workshop-downloads.json'));
 ok('kit keeps the Godot Lab zip first', /if \(!doors\.download\)/.test(js));
 ok('kit labels project and guide downloads', /Download project/.test(js) && /doors\.download\.label/.test(js));
