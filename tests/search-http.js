@@ -57,6 +57,8 @@ const server = http.createServer((req, res) => {
     await new Promise(r => setTimeout(r, 250));
     const ranked = await titles();
     check('"pixel character" ranks the Pixel Character page first', ranked.length > 0 && /pixel/i.test(ranked[0]), ranked[0] || '(none)');
+    const marks = await page.evaluate(() => document.querySelectorAll('#resultsGrid .result-card mark.rc-hit').length);
+    check('matched words are highlighted in results', marks > 0, marks + ' highlights');
 
     await setQuery('scratch');
     await new Promise(r => setTimeout(r, 250));

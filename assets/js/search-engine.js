@@ -205,7 +205,19 @@
     }
     updateFilterCounts();
 
-    function buildCard(p){
+    function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function highlight(text, terms){
+        var safe = esc(text == null ? '' : text);
+        if(!terms || !terms.length) return safe;
+        var parts = terms.filter(Boolean).map(function(t){ return escRe(esc(t)); })
+            .sort(function(a,b){ return b.length - a.length; });
+        if(!parts.length) return safe;
+        try {
+            return safe.replace(new RegExp('(' + parts.join('|') + ')', 'gi'), '<mark class="rc-hit">$1</mark>');
+        } catch(e){ return safe; }
+    }
+
+    function buildCard(p, terms){
         var card = document.createElement('a');
         card.href = p.url;
         card.className = 'result-card';
@@ -214,8 +226,8 @@
             '<div class="rc-thumb" style="background:'+esc(p.color)+';">'+esc(p.emoji)+'<span class="rc-badge" style="background:'+esc(p.badgeColor)+';">'+esc(p.badge)+'</span></div>'+
             '<div class="rc-body">'+
                 '<div class="rc-cat">'+esc(p.cat)+'</div>'+
-                '<div class="rc-title">'+esc(p.title)+'</div>'+
-                '<div class="rc-desc">'+esc(p.desc)+'</div>'+
+                '<div class="rc-title">'+highlight(p.title, terms)+'</div>'+
+                '<div class="rc-desc">'+highlight(p.desc, terms)+'</div>'+
                 '<div class="rc-tags">'+p.tags.map(function(t){return '<span class="rc-tag">'+esc(t)+'</span>';}).join('')+'</div>'+
                 '<span class="rc-cta">Open →</span>'+
             '</div>';
@@ -243,8 +255,15 @@
                 countEl.appendChild(frag);
             } else countEl.innerHTML = 'Showing all <span>'+list.length+'</span> projects';
         }
+        var terms = [];
+        if(query){
+            var lq = String(query).toLowerCase().trim();
+            terms = /\bno install/.test(lq)
+                ? ['no install']
+                : lq.split(/\s+/).filter(function(t){ return t && t.length > 1 && !STOPWORDS[t]; });
+        }
         list.forEach(function(p){
-            grid.appendChild(buildCard(p));
+            grid.appendChild(buildCard(p, terms));
         });
     }
 
