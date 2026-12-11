@@ -36,6 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('canvas is a keyboard application', /role="application"/.test(html) && /tabindex="0"/.test(html));
   ok('styles cover the new start and pause UI', /\.pause-overlay/.test(css) && /\.start-forges/.test(css) && /\.start-runs/.test(css));
   ok('engine ships magnet and fire drops', /magnet:/.test(js) && /fire:/.test(js));
+  ok('HUD ships the Ember Blast button', /id="blast"/.test(html) && /function fireBlast/.test(js));
   ok('engine understands three-hit steel bricks', /ch==='3'\?3/.test(js));
   ok('engine ships the deterministic daily wall', /function dailyRows/.test(js));
   ok('engine ships forge undo/redo history', /function pushForgeHistory/.test(js) && /forgeUndo/.test(html));
@@ -95,6 +96,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(300);
       const served = await page.evaluate(() => window.__emberSmash.state());
       ok(vp.name + ': Space then serves the spark', served.stuck === false, JSON.stringify(served));
+
+      // Ember Blast: charged by hits, then fires a column through the wall.
+      const blast = await page.evaluate(() => {
+        const g = window.__emberSmash;
+        g.setBall({ stuck: false, vx: 120, vy: -300 });
+        g.setBlast(100);
+        const btn = document.getElementById('blast');
+        const ready = { disabled: btn.disabled, text: btn.textContent, hot: btn.classList.contains('ready') };
+        const before = g.state().alive;
+        const fired = g.fireBlast();
+        const after = g.state();
+        return { ready, fired, before, alive: after.alive, charge: after.blastCharge, beam: after.blastBeam, firedCount: after.blastFired };
+      });
+      ok(vp.name + ': Ember Blast lights up when charged',
+        blast.ready.disabled === false && /ready/i.test(blast.ready.text) && blast.ready.hot, JSON.stringify(blast.ready));
+      ok(vp.name + ': Ember Blast clears a brick column and spends the charge',
+        blast.fired && blast.alive < blast.before && blast.charge === 0 && blast.beam > 0 && blast.firedCount === 1, JSON.stringify(blast));
 
       // Pause overlay stops the forge timer until resumed.
       await page.evaluate(() => window.__emberSmash.startAt(0));
