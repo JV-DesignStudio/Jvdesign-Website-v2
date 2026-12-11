@@ -59,9 +59,13 @@ function hasExistingDownload(page, src) {
 
 const RECOVERY = /<!--\s*WS-STUCK:START\s*-->|class="ws-stuck"|class="stuck-section"|Stuck\?/i;
 const FINISH = /<!--\s*WS-FINISH:START\s*-->|class="ws-finish"|finishBanner|finish-banner|id=["']wsFinish["']|class="ws-keep|<!--\s*WS-EXPORT:START\s*-->|class="ws-export/i;
+// A canvas build-along finishes through the shared canvas engine (all steps done,
+// the game runs on its own and the engine shows .cw-next). That is a real finish
+// moment even when the page has no static finish banner.
+const CANVAS_FINISH = /workshop-canvas-engine\.js|CW_CONFIG|id="stepsPanel"|class="cw-step/;
 
 function hasRecovery(src) { return RECOVERY.test(src); }
-function hasFinish(src) { return FINISH.test(src); }
+function hasFinish(src) { return FINISH.test(src) || CANVAS_FINISH.test(src); }
 
 function hasProof(entry, src) {
   const canvas = /workshop-canvas-engine\.js|CW_CONFIG|id="stepsPanel"|class="cw-step/.test(src);
