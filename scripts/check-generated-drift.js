@@ -151,10 +151,13 @@ try{
   const {GAME_ORPHANS: _GO} = require('./lib/paths');
   const gamesRaw = fs.readdirSync(path.join(ROOT,'games')).filter(f=>f.endsWith('.html')).length;
   const gamesOrphans = _GO.filter(f=> { try{ return fs.existsSync(path.join(ROOT,f)); }catch{return false;}}).length;
-  if(gf !== gr){
-    console.error(`\n✗ games drift: filesystem ${gf} != registry ${gr} - ${gamesRaw} raw, ${gamesOrphans} orphans (curated ${gamesRaw - gamesOrphans}), orphans should be noindex redirects (see A130)`);
+  const extrasSrc = fs.readFileSync(path.join(ROOT,'games-extras.js'),'utf8');
+  const extras = (extrasSrc.match(/"id"\s*:/g) || []).length;
+  const publicFiles = gf + extras;
+  if(publicFiles !== gr){
+    console.error(`\n? games drift: curated ${gf} + beta ${extras} = ${publicFiles} != registry ${gr} - ${gamesRaw} raw, ${gamesOrphans} orphans (see A130)`);
     process.exit(1);
-  } else console.log(`✓ games curated parity: registry ${gr} == filesystem ${gf} (raw ${gamesRaw}, ${gamesOrphans} orphans)`);
+  } else console.log(`V games curated parity: registry ${gr} == curated ${gf} + beta ${extras} (raw ${gamesRaw}, ${gamesOrphans} orphans)`);
   const tf = bd.content?.stats?.tools ?? 0;
   const {EXCLUDE_FILES: _EXCLUDE} = require('./lib/paths');
   const toolsJson = JSON.parse(fs.readFileSync(path.join(ROOT,'content/tools.json'),'utf8'));
