@@ -6,6 +6,17 @@
 
 const POSTS = [
     {
+        id: 677,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '🔎',
+        title: 'Search: find your next creation faster',
+        excerpt: 'The search page has a fresh look that matches the rest of the studio, a Start here row for first-timers, live filter counts, results as you type, and a friendly "did you mean" when a word is misspelled.',
+        image: '/assets/devlog/677-pages-search.webp',
+        content: 'Search now looks and feels like the rest of the studio. There is a clear starting point at the top, and a Start here row with three first steps: draw a character, follow a workshop, or play a quick game. Results appear as you type, and each type filter shows how many things are inside it. If you spell a word slightly wrong, search offers the right one. Press the slash key to jump straight to the search box, and use the arrow keys to move through the results.'
+    },
+
+    {
         id: 672,
         date: '7 December 2026',
         tag: 'tools',
