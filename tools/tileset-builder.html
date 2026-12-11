@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-8itTaMdpAhRvyQ7sk4eL8QELR5W1TYRXr9UrXHEevqY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-kc4wo2If946A7zROmgXHWMdbHcshlFbbKuCH56cXWns=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -464,22 +464,47 @@ function commit(fn){fn();hashCache={};pushHistory();scheduleSave();renderAll();}
 function serializeState(){
   return {v:5,tileSize:state.tileSize,atlasCols:state.atlasCols,margin:state.margin,spacing:state.spacing,extrude:state.extrude,bg:state.bg,transparent:state.transparent,showCollision:state.showCollision,activeSourceId:state.activeSourceId,activeTerrainId:state.activeTerrainId,sources:sources.map(function(s){return {id:s.id,name:s.name,dataUrl:s.dataUrl,padX:s.padX||0,padY:s.padY||0,gap:s.gap||0};}),atlas:atlas,terrains:terrains};
 }
+
+/* Projects are stored in IndexedDB because source sheets are megabytes of
+   data URLs and blow past the ~5 MB localStorage cap. localStorage stays as a
+   small fallback for browsers/tests without IndexedDB. */
+var DB_NAME='jvds-tileset',DB_STORE='kv';
+var dbPromise=null,idbOk=false,persistChain=Promise.resolve();
+function dbOpen(){
+  return new Promise(function(res,rej){
+    try{
+      var r=indexedDB.open(DB_NAME,1);
+      r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains(DB_STORE))r.result.createObjectStore(DB_STORE);};
+      r.onsuccess=function(){res(r.result);};
+      r.onerror=function(){rej(r.error);};
+    }catch(e){rej(e);}
+  });
+}
+function db(){if(!dbPromise)dbPromise=dbOpen().catch(function(e){dbPromise=null;throw e;});return dbPromise;}
+function idbGet(key){
+  return db().then(function(db){return new Promise(function(res,rej){var tx=db.transaction(DB_STORE,'readonly');var rq=tx.objectStore(DB_STORE).get(key);rq.onsuccess=function(){res(rq.result);};rq.onerror=function(){rej(rq.error);};});});
+}
+function idbSet(key,val){
+  return db().then(function(db){return new Promise(function(res,rej){var tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(val,key);tx.oncomplete=function(){idbOk=true;res();};tx.onerror=function(){rej(tx.error);};});});
+}
+function dropDb(){try{indexedDB.deleteDatabase(DB_NAME);}catch(e){}}
 function persistProjects(){
-  try{localStorage.setItem(PROJ,JSON.stringify({activeId:activeProjectId,projects:projects}));return true;}catch(e){return false;}
+  var payload={activeId:activeProjectId,projects:JSON.parse(JSON.stringify(projects))};
+  persistChain=persistChain.then(function(){return idbSet('projects',payload);}).catch(function(){
+    try{localStorage.setItem(PROJ,JSON.stringify(payload));idbOk=false;return;}catch(e){throw e;}
+  });
+  return persistChain;
 }
 function ensureProject(){
   if(!activeProjectId||!projects[activeProjectId]){var id=uid();projects[id]={id:id,name:'My tileset',updated:Date.now(),data:null};activeProjectId=id;updateProjectUI();}
   return projects[activeProjectId];
 }
 function saveNow(){
-  try{
-    var p=ensureProject();
-    p.data=serializeState();p.updated=Date.now();
-    if(!persistProjects())throw new Error('storage');
-    var st=$('saveState');if(st)st.textContent='Saved on this device';
-  }catch(e){toast('Could not save here - export before closing');}
+  var p;try{p=ensureProject();p.data=serializeState();p.updated=Date.now();}catch(e){toast('Could not prepare your work to save');return Promise.resolve();}
+  var st=$('saveState');if(st)st.textContent='Saving...';
+  return persistProjects().then(function(){if(st)st.textContent='Saved on this device';}).catch(function(){if(st)st.textContent='Not saved - export now';toast('Could not save here - export before closing');});
 }
-function flushSave(){clearTimeout(saveT);saveNow();}
+function flushSave(){clearTimeout(saveT);return saveNow();}
 function scheduleSave(){
   var st=$('saveState');if(st)st.textContent='Saving...';
   clearTimeout(saveT);saveT=setTimeout(saveNow,450);
@@ -528,49 +553,52 @@ async function applyProject(p){
   syncInputs();renderAll();pushHistoryReset();updateProjectUI();
 }
 async function switchProject(id){
-  if(!id||id===activeProjectId&&projects[id])return;
-  flushSave();
+  if(!id||(id===activeProjectId&&projects[id]))return;
+  await flushSave();
   activeProjectId=id;
   updateProjectUI();
   await applyProject(projects[id]);
-  persistProjects();
+  await persistProjects();
   toast('Opened '+(projects[id]?projects[id].name:'project'));
 }
-function newProject(){
-  flushSave();
+async function newProject(){
+  await flushSave();
   var id=uid(),n=Object.keys(projects).length+1;
   projects[id]={id:id,name:'Tileset '+n,updated:Date.now(),data:null};
   activeProjectId=id;
-  persistProjects();updateProjectUI();
-  applyProject(null);
+  updateProjectUI();
+  await applyProject(null);
+  await persistProjects();
   toast('New project');
 }
-function duplicateProject(){
-  flushSave();
+async function duplicateProject(){
+  await flushSave();
   var cur=projects[activeProjectId];if(!cur){return;}
   var id=uid();
   projects[id]={id:id,name:(cur.name||'Tileset')+' copy',updated:Date.now(),data:cur.data?clone(cur.data):null};
   activeProjectId=id;
-  persistProjects();updateProjectUI();
-  applyProject(projects[id]);
+  updateProjectUI();
+  await applyProject(projects[id]);
+  await persistProjects();
   toast('Project duplicated');
 }
-function deleteProject(){
+async function deleteProject(){
   if(Object.keys(projects).length<=1){toast('Keep at least one project');return;}
   var cur=projects[activeProjectId];if(!cur)return;
   if(!confirm('Delete project "'+(cur.name||'Untitled')+'"? This cannot be undone.'))return;
+  await flushSave();
   delete projects[activeProjectId];
   activeProjectId=Object.keys(projects)[0];
-  persistProjects();updateProjectUI();
-  applyProject(projects[activeProjectId]);
+  updateProjectUI();
+  await applyProject(projects[activeProjectId]);
+  await persistProjects();
   toast('Project deleted');
 }
 function renameActiveProject(name){
   var p=projects[activeProjectId];if(!p)return;
   p.name=(name||'').trim().slice(0,40)||'Untitled';
   updateProjectUI();
-  var st=$('saveState');if(st)st.textContent='Saving...';
-  clearTimeout(saveT);saveT=setTimeout(function(){persistProjects();var s=$('saveState');if(s)s.textContent='Saved on this device';},300);
+  persistProjects();
 }
 
 /* ── source grid ──────────────────────────────────────────── */
@@ -1465,18 +1493,19 @@ $('sourceGrid').addEventListener('keydown',function(ev){
 })();
 async function bootProjects(){
   var raw=null;
-  try{raw=JSON.parse(localStorage.getItem(PROJ)||'null');}catch(e){raw=null;}
+  try{raw=await idbGet('projects');}catch(e){raw=null;}
+  if(!raw){try{raw=JSON.parse(localStorage.getItem(PROJ)||'null');}catch(e){raw=null;}}
   if(raw&&raw.projects&&Object.keys(raw.projects).length){projects=raw.projects;activeProjectId=raw.activeId;}
   if(!Object.keys(projects).length){
     var legacy=null;try{legacy=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){legacy=null;}
     var id=uid();
     projects[id]={id:id,name:'My tileset',updated:Date.now(),data:legacy||null};
     activeProjectId=id;
-    try{localStorage.removeItem(LS);}catch(e){}
-    persistProjects();
   }
   if(!activeProjectId||!projects[activeProjectId])activeProjectId=Object.keys(projects)[0];
   updateProjectUI();
+  await persistProjects();
+  if(idbOk){try{localStorage.removeItem(PROJ);localStorage.removeItem(LS);}catch(e){}}
   await applyProject(projects[activeProjectId]);
 }
 function pushHistoryReset(){history=[snapshot()];histIndex=0;updateHistButtons();}

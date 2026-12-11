@@ -40,6 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         try {
           if (!sessionStorage.getItem('__tb_seeded')) {
             localStorage.clear();
+            try { indexedDB.deleteDatabase('jvds-tileset'); } catch (e) {}
             localStorage.setItem('jvds-cookie-consent', 'accepted');
             localStorage.setItem('jvds_mascot_coach_dismissed', '1');
             sessionStorage.setItem('__tb_seeded', '1');
@@ -131,6 +132,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await page.evaluateOnNewDocument(() => {
         try {
           localStorage.clear();
+          try { indexedDB.deleteDatabase('jvds-tileset'); } catch (e) {}
           localStorage.setItem('jvds-cookie-consent', 'accepted');
           localStorage.setItem('jvds_mascot_coach_dismissed', '1');
         } catch (e) {}
@@ -508,6 +510,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('corner: switching back shows edge masks', backSlots === 16, String(backSlots));
     check('corner: no runtime errors on the corner pass', errors7.length === 0, errors7.slice(0, 2).join(' | '));
     await page7.close();
+
+    // ── World Builder round-trip: our JSON -> World Builder import ──
+    const page8 = await browser.newPage();
+    const errors8 = watch(page8);
+    await page8.setViewport({ width: 1440, height: 900 });
+    await seed(page8);
+    await page8.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page8.waitForSelector('#demoBtn', { timeout: 15000 });
+    await sleep(300);
+    if (await page8.$('#cookie-decline')) await page8.click('#cookie-decline').catch(() => {});
+    await page8.click('#demoBtn');
+    await page8.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 10, { timeout: 5000 });
+    const wbCount = await page8.$$eval('#sourceGrid .src-tile', els => els.length);
+    await page8.click('#addAllBtn');
+    await page8.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 5000 }, wbCount);
+    await page8.evaluate(() => {
+      document.querySelector('#atlasList .atlas-item').click();
+      const s = document.getElementById('tileSolid'); s.checked = true; s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const wbJson = await grab(page8, '#exportJson');
+    check('wb: builder exports a tileset JSON', /\.json$/.test(wbJson.name) && wbJson.text.length > 50, wbJson.name);
+    check('wb: no runtime errors on the builder export', errors8.length === 0, errors8.slice(0, 2).join(' | '));
+    await page8.close();
+    const wbFile = path.join(os.tmpdir(), 'jvds-wb-roundtrip-' + Date.now() + '.json');
+    fs.writeFileSync(wbFile, wbJson.text, 'utf8');
+
+    const page9 = await browser.newPage();
+    const errors9 = watch(page9);
+    await page9.setViewport({ width: 1440, height: 900 });
+    await seed(page9);
+    await page9.goto(base + '/tools/level-designer.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page9.waitForSelector('#tilesetInput', { timeout: 20000 });
+    await sleep(1200);
+    if (await page9.$('#cookie-decline')) await page9.click('#cookie-decline').catch(() => {});
+    await (await page9.$('#tilesetInput')).uploadFile(wbFile);
+    const imported = await page9.waitForFunction(() => /Tileset imported/.test((document.getElementById('toast') || {}).textContent || ''), { timeout: 10000 }).then(() => true).catch(() => false);
+    const wbToast = await page9.evaluate(() => (document.getElementById('toast') || {}).textContent || '');
+    check('wb: World Builder imports the tileset', imported && /Tileset imported:/.test(wbToast), wbToast.slice(0, 90));
+    const wbMatch = wbToast.match(/Tileset imported:\s*(\d+)/);
+    check('wb: World Builder receives every tile', !!wbMatch && Number(wbMatch[1]) === wbCount, wbToast.slice(0, 90));
+    check('wb: no runtime errors importing into World Builder', errors9.length === 0, errors9.slice(0, 2).join(' | '));
+    await page9.close();
+    try { fs.unlinkSync(wbFile); } catch (e) {}
   } finally {
     await browser.close();
     await new Promise(r => server.close(r));
