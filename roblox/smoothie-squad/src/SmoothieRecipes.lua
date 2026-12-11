@@ -2,20 +2,20 @@
 local Recipes = {}
 
 Recipes.list = {
-	{ name = "Berry Blast", price = 15, ingredients = { "Strawberry", "Banana", "Milk" } },
-	{ name = "Mango Sunrise", price = 18, ingredients = { "Mango", "Orange", "Milk" } },
-	{ name = "Green Glow", price = 20, ingredients = { "Kiwi", "Banana", "Strawberry" } },
-	{ name = "Tropical Twist", price = 22, ingredients = { "Mango", "Orange", "Kiwi" } },
-	{ name = "Blue Lagoon", price = 24, ingredients = { "Blueberry", "Coconut", "Lime" } },
-	{ name = "Sunset Cooler", price = 26, ingredients = { "Mango", "Lime", "Coconut" } },
-	{ name = "Pineapple Punch", price = 20, ingredients = { "Pineapple", "Orange", "Lime" } },
-	{ name = "Peach Melba", price = 22, ingredients = { "Peach", "Raspberry", "Milk" } },
-	{ name = "Raspberry Ripple", price = 18, ingredients = { "Raspberry", "Banana", "Milk" } },
-	{ name = "Island Dream", price = 28, ingredients = { "Pineapple", "Coconut", "Peach" } },
-	{ name = "Sunrise Smoothie", price = 18, ingredients = { "Banana", "Mango", "Orange" } },
-	{ name = "Berry Banana", price = 20, ingredients = { "Blueberry", "Banana", "Strawberry" } },
-	{ name = "Peach Paradise", price = 24, ingredients = { "Peach", "Pineapple", "Orange" } },
-	{ name = "Coco Lime Cooler", price = 20, ingredients = { "Coconut", "Lime", "Milk" } },
+	{ name = "Berry Blast", tier = 1, price = 15, ingredients = { "Strawberry", "Banana", "Milk" } },
+	{ name = "Mango Sunrise", tier = 1, price = 18, ingredients = { "Mango", "Orange", "Milk" } },
+	{ name = "Green Glow", tier = 1, price = 20, ingredients = { "Kiwi", "Banana", "Strawberry" } },
+	{ name = "Tropical Twist", tier = 2, price = 22, ingredients = { "Mango", "Orange", "Kiwi" } },
+	{ name = "Blue Lagoon", tier = 2, price = 24, ingredients = { "Blueberry", "Coconut", "Lime" } },
+	{ name = "Sunset Cooler", tier = 3, price = 26, ingredients = { "Mango", "Lime", "Coconut" } },
+	{ name = "Pineapple Punch", tier = 1, price = 20, ingredients = { "Pineapple", "Orange", "Lime" } },
+	{ name = "Peach Melba", tier = 2, price = 22, ingredients = { "Peach", "Raspberry", "Milk" } },
+	{ name = "Raspberry Ripple", tier = 1, price = 18, ingredients = { "Raspberry", "Banana", "Milk" } },
+	{ name = "Island Dream", tier = 3, price = 28, ingredients = { "Pineapple", "Coconut", "Peach" } },
+	{ name = "Sunrise Smoothie", tier = 1, price = 18, ingredients = { "Banana", "Mango", "Orange" } },
+	{ name = "Berry Banana", tier = 1, price = 20, ingredients = { "Blueberry", "Banana", "Strawberry" } },
+	{ name = "Peach Paradise", tier = 2, price = 24, ingredients = { "Peach", "Pineapple", "Orange" } },
+	{ name = "Coco Lime Cooler", tier = 1, price = 20, ingredients = { "Coconut", "Lime", "Milk" } },
 }
 
 Recipes.byName = {}
@@ -68,8 +68,29 @@ function Recipes.findByIngredients(mix)
 	return nil
 end
 
-function Recipes.random(rng)
-	return Recipes.list[rng:NextInteger(1, #Recipes.list)]
+function Recipes.maxTierForLevel(level)
+	local tiers = { 1, 3, 6 }
+	local maxTier = 1
+	for index, threshold in ipairs(tiers) do
+		if (level or 1) >= threshold then
+			maxTier = index
+		end
+	end
+	return maxTier
+end
+
+function Recipes.random(rng, maxTier)
+	local cap = maxTier or 99
+	local pool = {}
+	for _, recipe in ipairs(Recipes.list) do
+		if (recipe.tier or 1) <= cap then
+			table.insert(pool, recipe)
+		end
+	end
+	if #pool == 0 then
+		pool = Recipes.list
+	end
+	return pool[rng:NextInteger(1, #pool)]
 end
 
 return Recipes

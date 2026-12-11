@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -25,6 +26,7 @@ local tutorialDoneEvent = remotes:WaitForChild("TutorialDone")
 local tutorialResetEvent = remotes:WaitForChild("TutorialReset")
 local setJobEvent = remotes:WaitForChild("SetJob")
 local startShiftEvent = remotes:WaitForChild("StartShift")
+local juiceEvent = remotes:WaitForChild("Juice")
 
 local CREAM = Color3.fromRGB(245, 239, 224)
 local CREAM_DIM = Color3.fromRGB(196, 186, 170)
@@ -146,6 +148,16 @@ pcall(function()
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 end)
 gui.Parent = playerGui
+
+local flashFrame = Instance.new("Frame")
+flashFrame.Name = "FlashFrame"
+flashFrame.Size = UDim2.new(1, 0, 1, 0)
+flashFrame.BackgroundColor3 = MINT_BRIGHT
+flashFrame.BackgroundTransparency = 1
+flashFrame.BorderSizePixel = 0
+flashFrame.ZIndex = 0
+flashFrame.Active = false
+flashFrame.Parent = gui
 
 local topBar = Instance.new("Frame")
 topBar.Name = "TopBar"
@@ -312,6 +324,9 @@ luckyLabel.TextXAlignment = Enum.TextXAlignment.Right
 local comboLabel = makeLabel(bottomBar, "", UDim2.new(0.3, 0, 0, 20), UDim2.new(0.4, 0, 0, 6), Enum.Font.GothamBold, 13, MINT_BRIGHT)
 comboLabel.TextScaled = true
 comboLabel.TextXAlignment = Enum.TextXAlignment.Center
+local comboScale = Instance.new("UIScale")
+comboScale.Scale = 1
+comboScale.Parent = comboLabel
 
 local mixLabel = makeLabel(bottomBar, "Empty - add fruit at the stations", UDim2.new(1, -24, 0, 26), UDim2.new(0, 12, 0, 26), Enum.Font.GothamBold, 15, CREAM)
 mixLabel.TextScaled = true
@@ -742,10 +757,18 @@ local function updateLocalCup(mix)
 	for index, layer in ipairs(localCupLayers) do
 		local ingredient = mix[index]
 		if ingredient then
+			local wasEmpty = layer.Transparency >= 0.99
 			layer.Color = Config.INGREDIENT_COLORS[ingredient] or CREAM
 			layer.Transparency = 0.05
+			if wasEmpty then
+				layer.Size = Vector3.new(1.7, 0.05, 1.7)
+				TweenService:Create(layer, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = Vector3.new(1.7, 0.34, 1.7) }):Play()
+			else
+				layer.Size = Vector3.new(1.7, 0.34, 1.7)
+			end
 		else
 			layer.Transparency = 1
+			layer.Size = Vector3.new(1.7, 0.34, 1.7)
 		end
 	end
 end
@@ -976,6 +999,46 @@ local function toast(text, color)
 			toastLabel:Destroy()
 		end
 	end)
+end
+
+local flashTween = nil
+
+local function flashScreen(color, strength)
+	if flashTween then
+		flashTween:Cancel()
+	end
+	flashFrame.BackgroundColor3 = color
+	flashFrame.BackgroundTransparency = 1 - math.clamp(strength or 0.25, 0, 1)
+	flashTween = TweenService:Create(flashFrame, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+	flashTween:Play()
+end
+
+local function shakeCamera(intensity, duration)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local base = humanoid.CameraOffset
+	task.spawn(function()
+		local elapsed = 0
+		while elapsed < duration do
+			local step = math.min(0.03, duration - elapsed)
+			humanoid.CameraOffset = base + Vector3.new(
+				(math.random() - 0.5) * intensity,
+				(math.random() - 0.5) * intensity,
+				(math.random() - 0.5) * intensity
+			)
+			task.wait(step)
+			elapsed = elapsed + step
+		end
+		humanoid.CameraOffset = base
+	end)
+end
+
+local function pulseCombo()
+	comboScale.Scale = 1.7
+	TweenService:Create(comboScale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
 local function render()
@@ -1352,6 +1415,24 @@ notifyEvent.OnClientEvent:Connect(function(text, color)
 	toast(text, color)
 end)
 
+juiceEvent.OnClientEvent:Connect(function(kind, value)
+	if kind == "serve" then
+		shakeCamera(0.16 + math.min(value or 1, 6) * 0.03, 0.16)
+		pulseCombo()
+		flashScreen(MINT_BRIGHT, 0.16)
+		playClick(1.25)
+	elseif kind == "lucky" then
+		shakeCamera(0.24, 0.22)
+		flashScreen(GOLD, 0.28)
+		playClick(1.5)
+	elseif kind == "level" then
+		shakeCamera(0.3, 0.3)
+		flashScreen(GOLD, 0.34)
+	elseif kind == "rush" then
+		flashScreen(GOLD, 0.24)
+	end
+end)
+
 openShopEvent.OnClientEvent:Connect(function()
 	openShop()
 end)
@@ -1408,26 +1489,40 @@ if Config.MUSIC_ID ~= "" then
 	track:Play()
 else
 	task.spawn(function()
-		local notes = { 1, 1.122, 1.26, 1.5, 1.68, 1.5, 1.26, 1.122 }
+		local melody = { 1, 1.122, 1.26, 1.5, 1.68, 1.5, 1.26, 1.122, 1.26, 1.5, 1.68, 1.89 }
+		local harmony = { 0.76, 0.84, 0.95, 1.13, 1.26, 1.13, 0.95, 0.84 }
+		local bass = { 0.5, 0.5, 0.63, 0.63, 0.56, 0.56, 0.5, 0.5 }
+		local function play(pitch, volume)
+			if not sfxOn then
+				return
+			end
+			local sound = Instance.new("Sound")
+			sound.SoundId = Config.SOUNDS.ui
+			sound.Volume = volume
+			sound.PlaybackSpeed = pitch
+			sound.SoundGroup = musicGroup
+			sound.Parent = SoundService
+			sound:Play()
+			task.delay(0.6, function()
+				if sound then
+					sound:Destroy()
+				end
+			end)
+		end
 		while true do
-			for _, pitch in ipairs(notes) do
-				task.wait(0.42)
-				if sfxOn then
-					local sound = Instance.new("Sound")
-					sound.SoundId = Config.SOUNDS.ui
-					sound.Volume = 0.04
-					sound.PlaybackSpeed = pitch
-					sound.SoundGroup = sfxGroup
-					sound.Parent = SoundService
-					sound:Play()
-					task.delay(0.8, function()
-						if sound then
-							sound:Destroy()
-						end
-					end)
+			local rush = state and state.rushActive
+			local beat = rush and 0.26 or 0.4
+			for index, pitch in ipairs(melody) do
+				task.wait(beat)
+				play(pitch, 0.5)
+				if index % 2 == 0 then
+					play(harmony[((index - 1) % #harmony) + 1], 0.22)
+				end
+				if index % 4 == 1 then
+					play(bass[((index - 1) % #bass) + 1], 0.38)
 				end
 			end
-			task.wait(7)
+			task.wait(rush and 3 or 5)
 		end
 	end)
 end

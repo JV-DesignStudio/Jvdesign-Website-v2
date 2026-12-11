@@ -22,6 +22,10 @@ Config.VIP_MULTIPLIER = 1.75
 Config.SPEED_TIP_MAX = 8
 Config.REPUTATION_START = 100
 Config.REPUTATION_LOSS = 6
+Config.VIP_REP_BONUS = 0.10
+Config.REP_TIP_BONUS = 0.35
+Config.REP_SPAWN_BONUS = 0.20
+Config.LEVEL_SPAWN_SCALE = 0.4
 Config.STAR_PERFECTS = { 3, 6, 10 }
 
 Config.SHIFT_GOAL_BASE = 4
@@ -206,6 +210,26 @@ Config.ACHIEVEMENT_BY_ID = {}
 for _, achievement in ipairs(Config.ACHIEVEMENTS) do
 	Config.ACHIEVEMENT_BY_ID[achievement.id] = achievement
 end
+
+-- Set a real badge id from the Creator Dashboard to award a Roblox badge.
+-- A value of 0 keeps the achievement in-game only and skips BadgeService.
+Config.BADGES = {
+	first = 0,
+	combo3 = 0,
+	combo5 = 0,
+	special = 0,
+	ten = 0,
+	fifty = 0,
+	milestone = 0,
+	spender = 0,
+	restocker = 0,
+	spotless = 0,
+	level5 = 0,
+	lucky = 0,
+}
+
+-- AnalyticsService events are best effort and never block gameplay.
+Config.ANALYTICS = true
 
 Config.CUSTOMER_NAMES = {
 	"Ava", "Ben", "Chloe", "Dev", "Ella", "Finn", "Grace", "Hugo",

@@ -4,6 +4,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
+local BadgeService = game:GetService("BadgeService")
+local AnalyticsService = nil
+pcall(function()
+	AnalyticsService = game:GetService("AnalyticsService")
+end)
 
 local Recipes = require(ReplicatedStorage:WaitForChild("SmoothieRecipes"))
 local Config = require(ReplicatedStorage:WaitForChild("GameConfig"))
@@ -57,6 +62,7 @@ local tutorialDoneEvent = makeRemote("TutorialDone")
 local tutorialResetEvent = makeRemote("TutorialReset")
 local setJobEvent = makeRemote("SetJob")
 local startShiftEvent = makeRemote("StartShift")
+local juiceEvent = makeRemote("Juice")
 
 local sfxGroup = ReplicatedStorage:FindFirstChild("SmoothieSFX")
 if not sfxGroup then
@@ -103,6 +109,35 @@ local function rushActive()
 	return phase == "SHIFT" and os.clock() < rushUntil
 end
 
+local function serverReputation()
+	local total, count = 0, 0
+	for _, st in pairs(playerState) do
+		total = total + (st.reputation or Config.REPUTATION_START)
+		count = count + 1
+	end
+	if count == 0 then
+		return Config.REPUTATION_START
+	end
+	return total / count
+end
+
+local function serverLevel()
+	local best = 1
+	for _, st in pairs(playerState) do
+		local level = st.level or 1
+		if level > best then
+			best = level
+		end
+	end
+	return best
+end
+
+local function vipChance()
+	local rep = serverReputation()
+	local offset = (rep - 50) / 50 * Config.VIP_REP_BONUS
+	return math.clamp(Config.VIP_CHANCE + offset, Config.VIP_CHANCE * 0.5, Config.VIP_CHANCE + Config.VIP_REP_BONUS)
+end
+
 local function fmtMoney(value)
 	local text = tostring(math.floor(value))
 	local trimmed
@@ -141,7 +176,10 @@ local function spawnInterval()
 	if rushActive() then
 		return Config.RUSH_SPAWN
 	end
-	return math.max(4, Config.SPAWN_INTERVAL - maxUpgrade("spawn") * 2)
+	local upgrades = maxUpgrade("spawn") * 2
+	local levelSpeed = math.min(3, math.max(0, (serverLevel() - 1) * Config.LEVEL_SPAWN_SCALE))
+	local repSpeed = math.max(0, (serverReputation() - 50) / 50) * Config.REP_SPAWN_BONUS * Config.SPAWN_INTERVAL
+	return math.max(3.5, Config.SPAWN_INTERVAL - upgrades - levelSpeed - repSpeed)
 end
 
 local function newState(data)
@@ -526,6 +564,27 @@ local function applyDailyBonus(player, st)
 	end)
 end
 
+local function track(player, eventName)
+	if not Config.ANALYTICS or not AnalyticsService then
+		return
+	end
+	pcall(function()
+		if AnalyticsService.LogCustomEvent then
+			AnalyticsService:LogCustomEvent(player, eventName)
+		end
+	end)
+end
+
+local function awardBadge(player, achievementId)
+	local badgeId = Config.BADGES and Config.BADGES[achievementId]
+	if not badgeId or badgeId <= 0 then
+		return
+	end
+	pcall(function()
+		BadgeService:AwardBadge(player.UserId, badgeId)
+	end)
+end
+
 local function unlock(player, st, id)
 	if st.unlocked[id] then
 		return
@@ -536,6 +595,8 @@ local function unlock(player, st, id)
 	end
 	st.unlocked[id] = true
 	notify(player, "Achievement: " .. definition.name, Color3.fromRGB(255, 214, 120))
+	awardBadge(player, id)
+	track(player, "achievement_" .. id)
 end
 
 local function confetti(player)
@@ -609,6 +670,8 @@ local function addXp(player, st, amount)
 	end
 	if levelled then
 		confetti(player)
+		juiceEvent:FireClient(player, "level", st.level)
+		track(player, "level_up")
 	end
 	if levelled and st.level >= 5 then
 		unlock(player, st, "level5")
@@ -850,6 +913,17 @@ local function makeCustomer(record)
 	local legRight = makeCustomerPart(model, "CustomerLegRight", Vector3.new(0.9, 1.7, 1.1), legColor, CFrame.new(0.75, -2.15, 0), spawnCFrame)
 	local armLeft = makeCustomerPart(model, "CustomerArmLeft", Vector3.new(0.75, 2.2, 0.9), record.color, CFrame.new(-1.95, 0.4, 0), spawnCFrame)
 	local armRight = makeCustomerPart(model, "CustomerArmRight", Vector3.new(0.75, 2.2, 0.9), record.color, CFrame.new(1.95, 0.4, 0), spawnCFrame)
+	local hairPalette = {
+		Color3.fromRGB(58, 40, 30),
+		Color3.fromRGB(96, 60, 40),
+		Color3.fromRGB(30, 26, 24),
+		Color3.fromRGB(140, 88, 44),
+	}
+	local hair = makeCustomerPart(model, "CustomerHair", Vector3.new(2.75, 0.85, 2.45), hairPalette[rng:NextInteger(1, #hairPalette)], CFrame.new(0, 2.35, 0.05), spawnCFrame)
+	local browLeft = makeCustomerPart(model, "CustomerBrowLeft", Vector3.new(0.55, 0.12, 0.16), Color3.fromRGB(40, 30, 26), CFrame.new(-0.62, 1.1, -1.36), spawnCFrame)
+	local browRight = makeCustomerPart(model, "CustomerBrowRight", Vector3.new(0.55, 0.12, 0.16), Color3.fromRGB(40, 30, 26), CFrame.new(0.62, 1.1, -1.36), spawnCFrame)
+	local shoeLeft = makeCustomerPart(model, "CustomerShoeLeft", Vector3.new(1.05, 0.45, 1.5), Color3.fromRGB(42, 34, 30), CFrame.new(-0.75, -3.0, -0.2), spawnCFrame)
+	local shoeRight = makeCustomerPart(model, "CustomerShoeRight", Vector3.new(1.05, 0.45, 1.5), Color3.fromRGB(42, 34, 30), CFrame.new(0.75, -3.0, -0.2), spawnCFrame)
 	model.PrimaryPart = body
 	model.Parent = workspace
 
@@ -926,7 +1000,7 @@ local function makeCustomer(record)
 
 	record.model = model
 	record.body = body
-	record.parts = { body, eyeLeft, eyeRight, mouth, legLeft, legRight, armLeft, armRight }
+	record.parts = { body, eyeLeft, eyeRight, mouth, legLeft, legRight, armLeft, armRight, hair, browLeft, browRight, shoeLeft, shoeRight }
 	record.pivot = pivot
 	record.label = label
 	record.patienceFill = barFill
@@ -987,7 +1061,8 @@ local function spawnCustomer()
 	if #queue >= maxQueue() then
 		return
 	end
-	local recipe = Recipes.random(rng)
+	local maxTier = Recipes.maxTierForLevel(serverLevel())
+	local recipe = Recipes.random(rng, maxTier)
 	local name = Config.CUSTOMER_NAMES[rng:NextInteger(1, #Config.CUSTOMER_NAMES)]
 	local color = Config.CUSTOMER_COLORS[rng:NextInteger(1, #Config.CUSTOMER_COLORS)]
 	nextCustomerId = nextCustomerId + 1
@@ -999,7 +1074,7 @@ local function spawnCustomer()
 		assigned = nil,
 		served = false,
 		angry = false,
-		vip = rng:NextNumber() < Config.VIP_CHANCE,
+		vip = rng:NextNumber() < vipChance(),
 		patienceLeft = Config.CUSTOMER_PATIENCE,
 		maxPatience = Config.CUSTOMER_PATIENCE,
 	}
@@ -1610,8 +1685,9 @@ local function blend(player)
 		local speedTip = 0
 		if record then
 			local ratio = math.clamp((record.patienceLeft or 0) / math.max(1, record.maxPatience or 1), 0, 1)
+			local repFactor = 1 + ((st.reputation or 50) - 50) / 50 * Config.REP_TIP_BONUS
 			if ratio > 0.4 then
-				speedTip = math.floor(Config.SPEED_TIP_MAX * ratio + 0.5)
+				speedTip = math.floor(Config.SPEED_TIP_MAX * ratio * math.max(0.25, repFactor) + 0.5)
 			end
 		end
 		local base = made.price
@@ -1662,6 +1738,8 @@ local function blend(player)
 		end
 		st.order = nil
 		addXp(player, st, 12)
+		juiceEvent:FireClient(player, "serve", st.combo)
+		track(player, "serve_perfect")
 	elseif made then
 		earned = math.max(2, math.floor(made.price * 0.35))
 		message = "That's a " .. made.name .. ". Wrong order, +" .. fmtMoney(earned)
@@ -1695,6 +1773,8 @@ local function blend(player)
 		earned = earned * 2
 		message = message .. " Lucky x2!"
 		unlock(player, st, "lucky")
+		juiceEvent:FireClient(player, "lucky")
+		track(player, "lucky_double")
 	end
 	if rushActive() then
 		earned = math.floor(earned * (1 + Config.RUSH_BONUS))
@@ -1782,6 +1862,7 @@ local function buyUpgrade(player, id)
 	playSoundAt(counter, Config.SOUNDS.cash, 0.45, 1.2)
 	notify(player, "Bought " .. definition.name .. "!", Color3.fromRGB(255, 214, 120))
 	unlock(player, st, "spender")
+	track(player, "buy_upgrade")
 	maybeFinishTutorial(player, st)
 	push(player)
 	task.spawn(function()
@@ -1909,6 +1990,7 @@ local function buyCosmetic(player, id)
 	st.owned[id] = true
 	playSoundAt(counter, Config.SOUNDS.cash, 0.45, 1.35)
 	equipCosmetic(player, st, id)
+	track(player, "buy_cosmetic")
 end
 
 local function spawnSpill()
@@ -2000,6 +2082,7 @@ local function setPhase(newPhase, duration)
 				rushUntil = os.clock() + Config.RUSH_TIME
 				broadcast("Rush hour! The queue is filling and tips are up 25%.", Color3.fromRGB(255, 214, 120))
 				playSoundAt(counter, Config.SOUNDS.ui, 0.5, 0.85)
+				juiceEvent:FireAllClients("rush")
 			end
 		end)
 	elseif newPhase == "RESULTS" then
@@ -2042,6 +2125,7 @@ local function setPhase(newPhase, duration)
 			}
 			st.mix = {}
 			st.order = nil
+			track(player, "shift_end")
 			saveData(player, st)
 			push(player)
 		end
@@ -2089,6 +2173,7 @@ local function setupPlayer(player)
 		applyCosmetics(player)
 		push(player)
 		applyDailyBonus(player, playerState[player])
+		track(player, "join")
 		globalEvent:FireClient(player, globalTop)
 		task.delay(1.5, function()
 			if player.Parent and playerState[player] then

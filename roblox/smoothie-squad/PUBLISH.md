@@ -7,8 +7,11 @@ The place is a full shop game, not just the workshop demo:
 - NPC customers with faces, order bubbles and a real queue.
 - Customers walk in from the door with swinging arms and legs, plus footstep audio and a gentle shop chime.
 - Customer patience bars, angry walk-outs and gold VIP customers who pay more.
+- Reputation that matters: high reputation brings more VIPs, faster arrivals and bigger speed tips, while angry walk-outs drag it down.
+- Recipes unlock in tiers as your level rises, so shifts grow from simple blends to complex orders.
 - Speed tips for quick serves, a combo streak and a 1-3 star rating at the end of each shift.
 - A visible smoothie cup for the last served smoothie, plus a personal cup for your current mix.
+- Serve juice: camera shake, combo pulse, screen flash and a cup that fills as you add fruit.
 - Client HUD with cash, level, XP, orders, mix, queue, trophies and a shop.
 - A Jobs panel (J) and world job stations, a fruit picker (F) and an "Open the shop now" button for the prep wait.
 - A rebuilt shop layout: staff work area at the back, customers queuing at the front counter, warm ceiling lights, floor zones and decor.
@@ -18,6 +21,8 @@ The place is a full shop game, not just the workshop demo:
 - Jobs, co-op teamwork tips, the Lucky Pad and cleaner spills.
 - DataStore progress with `UpdateAsync`, retry and a session fallback when API services are off.
 - Keyboard, gamepad and touch controls, plus sound on/off and tutorial replay in the help panel.
+- Layered procedural shop music that speeds up during rush hour when `Config.MUSIC_ID` is empty.
+- Optional Roblox badges for achievements and best-effort `AnalyticsService` events, both config gated.
 - No Robux purchases, gamepasses or external links.
 
 ## Rebuild and check
@@ -61,6 +66,21 @@ the top ten every 60 seconds. It needs API services on. The Trophies tab and
 the global board near the back wall show the result. The first scores appear
 after players have joined and saved once.
 
+### Badges and analytics
+
+The game can award a Roblox badge for each achievement. Badges have to exist in
+the Creator Dashboard first. Create them there, then copy each badge id into
+`Config.BADGES` in `src/GameConfig.lua` (`first`, `combo3`, `combo5`, `special`,
+`ten`, `fifty`, `milestone`, `spender`, `restocker`, `spotless`, `level5`,
+`lucky`). A badge id of `0` means "in-game only" and is skipped safely. On
+publish, enable badges on the experience.
+
+Custom analytics are best effort through `AnalyticsService:LogCustomEvent` and
+never block gameplay. `Config.ANALYTICS = false` turns them off. Tracked events
+are `join`, `serve_perfect`, `lucky_double`, `level_up`, `buy_upgrade`,
+`buy_cosmetic`, `shift_end` and `achievement_<id>`. Roblox also needs analytics
+turned on for the experience in the Creator Dashboard to collect them.
+
 ## Playtest checklist
 
 - One player: take an order, add the three fruit, blend, get paid, see the
@@ -68,6 +88,10 @@ after players have joined and saved once.
 - Patience: let a customer's bar run out and check they leave angry, the combo
   resets and reputation drops.
 - VIP: a gold customer appears now and then and pays more.
+- Reputation: let a customer walk out and check reputation and speed tips drop; serve perfect orders and check they recover and VIPs get more common.
+- Level ramp: at level 3 and level 6 the queue starts offering the more complex recipes.
+- Juice: a perfect serve shakes the camera, pulses the combo label, flashes the screen and adds a layer to the personal cup.
+- Badges: set a test badge id in `Config.BADGES`, earn that achievement and check the badge is awarded.
 - Results: finish a shift and check the star rating and missed-customer count.
 - Tutorial: the gold hint moves from the counter to a fruit station, then the
   blender, then the shop after the first serve.
@@ -92,13 +116,14 @@ after players have joined and saved once.
 3. Genre: Town and City or Simulation.
 4. Max players: 12 or fewer while testing.
 5. Upload `store/icon-512.png` as the icon and
-   `store/thumbnail-1920x1080.png` as the main thumbnail. These are flat
-   placeholders, so replace them with hand-drawn art when it is ready.
+   `store/thumbnail-1920x1080.png` as the main thumbnail. They are generated,
+   so replace them with painted art when it is ready.
 6. Turn on API services for the live experience.
 7. Publish, test the live link on a phone and a desktop, then add the link to
    the Smoothie Squad workshop page.
-8. Optional: connect Roblox analytics and badges in the Creator Dashboard. The
-   game does not send custom analytics yet.
+8. Optional: create badges in the Creator Dashboard and add their ids to
+   `Config.BADGES`, and turn analytics on in the dashboard. The game sends
+   best-effort `AnalyticsService` events when `Config.ANALYTICS` is true.
 
 ## Controls
 
@@ -127,10 +152,12 @@ instead of the chime. There is no bundled third-party music.
 - The game does not sell anything for Robux. Cash is earned by playing.
 - DataStore stores only game progress: cash, XP, level, upgrades, cosmetics and
   trophies. There is no chat, account or external link in the game code.
-- Customers are simple multi-part study characters. They look friendly and run
-  on any device, but they do not use humanoid walk animations. A later version
-  can swap in R15 customer rigs without changing the order code.
-- The store art is a flat vector placeholder, not final character art.
+- Customers are simple multi-part study characters with hair, brows, shoes and
+  swinging limbs. They run on any device, but they still do not use humanoid
+  walk animations. A later version can swap in R15 customer rigs without
+  changing the order code.
+- The store art is generated SVG, richer than the first flat placeholders but
+  still not final painted character art.
 - The game has not been play-tested in Roblox Studio from this environment.
   The Studio checklist above is the launch gate.
 
@@ -141,11 +168,11 @@ instead of the chime. There is no bundled third-party music.
 | `base.rbxlx` | Room, parts, folder layout and service scaffolding |
 | `src/ShopServer.lua` | Server game loop, customers, cash, jobs, upgrades, saving, leaderboard, sounds |
 | `src/SmoothieClient.lua` | Client HUD, tutorial, shop, trophies, toasts, controls, local cup |
-| `src/GameConfig.lua` | Shared tunables, upgrades, cosmetics, levels, recipes, sounds |
-| `src/SmoothieRecipes.lua` | Fourteen recipes and ingredient matching |
+| `src/GameConfig.lua` | Shared tunables, upgrades, cosmetics, levels, recipes, reputation, badges, sounds |
+| `src/SmoothieRecipes.lua` | Fourteen recipes, tiers and ingredient matching |
 | `src/BuyPadScript.lua` | Opens the shop when a player steps on the Buy Pad |
 | `src/LuckyPadScript.lua` | Buys a Lucky Blend charge for the next smoothie |
 | `build.js` | Rebuilds the downloadable place from the files above |
-| `store/build-store-art.js` | Builds the flat icon and thumbnail |
+| `store/build-store-art.js` | Builds the icon and thumbnail SVG art |
 | `store/icon-512.png` | Store icon placeholder |
 | `store/thumbnail-1920x1080.png` | Store thumbnail placeholder |

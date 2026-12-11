@@ -130,8 +130,14 @@ check('customer accessories', /CustomerHat/.test(sources.ShopServer) && /Custome
 check('street and storefront', /Storefront glass/.test(sources.ShopServer) && /Street/.test(sources.ShopServer) && /Building/.test(sources.ShopServer) && /TreeTrunk/.test(sources.ShopServer) && /WindowBar/.test(sources.ShopServer));
 check('results goal', /Shift goal %s/.test(sources.SmoothieClient) && /goalMet/.test(sources.ShopServer) && /goalMet/.test(sources.SmoothieClient));
 check('walking customers', /function animateCustomer/.test(sources.ShopServer) && /CustomerLegLeft/.test(sources.ShopServer) && /CustomerArmLeft/.test(sources.ShopServer) && /record\.limbs/.test(sources.ShopServer));
-check('footsteps and music', /step = "rbxasset/.test(sources.GameConfig) && /MUSIC_ID/.test(sources.GameConfig) && /SmoothieMusic/.test(sources.ShopServer) && /SmoothieMusic/.test(sources.SmoothieClient) && /local notes = \{/.test(sources.SmoothieClient));
+check('footsteps and music', /step = "rbxasset/.test(sources.GameConfig) && /MUSIC_ID/.test(sources.GameConfig) && /SmoothieMusic/.test(sources.ShopServer) && /SmoothieMusic/.test(sources.SmoothieClient) && /local melody = \{/.test(sources.SmoothieClient));
 check('achievement unlock', /function unlock\(player, st, id\)/.test(sources.ShopServer));
+check('reputation drives VIPs, tips and demand', /VIP_REP_BONUS/.test(sources.GameConfig) && /REP_TIP_BONUS/.test(sources.GameConfig) && /REP_SPAWN_BONUS/.test(sources.GameConfig) && /function serverReputation/.test(sources.ShopServer) && /function vipChance/.test(sources.ShopServer) && /repFactor/.test(sources.ShopServer));
+check('level ramps recipe tiers', /tier = 1/.test(sources.SmoothieRecipes) && /function Recipes\.maxTierForLevel/.test(sources.SmoothieRecipes) && /Recipes\.random\(rng, maxTier\)/.test(sources.ShopServer));
+check('serve juice remote', /makeRemote\("Juice"\)/.test(sources.ShopServer) && /juiceEvent:FireClient/.test(sources.ShopServer) && /juiceEvent\.OnClientEvent/.test(sources.SmoothieClient) && /function shakeCamera/.test(sources.SmoothieClient) && /function flashScreen/.test(sources.SmoothieClient));
+check('badges and analytics are config gated', /BadgeService/.test(sources.ShopServer) && /Config\.BADGES/.test(sources.GameConfig) && /AnalyticsService/.test(sources.ShopServer) && /Config\.ANALYTICS/.test(sources.GameConfig) && /function awardBadge/.test(sources.ShopServer));
+check('customer polish parts', /CustomerHair/.test(sources.ShopServer) && /CustomerShoeLeft/.test(sources.ShopServer) && /CustomerBrowLeft/.test(sources.ShopServer));
+check('layered procedural music', /local melody =/.test(sources.SmoothieClient) && /local harmony =/.test(sources.SmoothieClient) && /local bass =/.test(sources.SmoothieClient));
 
 check('client HUD exists', /SmoothieHud/.test(sources.SmoothieClient) && /ScreenGui/.test(sources.SmoothieClient));
 check('client cash and level', /cashLabel/.test(sources.SmoothieClient) && /levelLabel/.test(sources.SmoothieClient) && /xpFill/.test(sources.SmoothieClient));
