@@ -10,7 +10,7 @@
  * call unconditionally. No PII. Every event carries section, page_path,
  * page_id and surface so the studio can filter by type.
  *
- * API: window.JVDSFunnel = { start(d), complete(d), share(d), raw(event, params) }
+ * API: window.JVDSFunnel = { start(d), complete(d), share(d), search(d), raw(event, params) }
  * Tools can also dispatch document/window events 'jvds:created' and 'jvds:shared'.
  */
 (function () {
@@ -19,7 +19,7 @@
   if (window.JVDSFunnel) return;
 
   var SESSION_PREFIX = 'jvds_funnel_';
-  var NAMES = { start: 'first_create_start', complete: 'first_create_complete', share: 'first_create_share', save: 'first_create_save', export: 'first_create_export', keep: 'first_create_keep' };
+  var NAMES = { start: 'first_create_start', complete: 'first_create_complete', share: 'first_create_share', save: 'first_create_save', export: 'first_create_export', keep: 'first_create_keep', search: 'search_used' };
   var HUB_PAGES = ['/', '/index.html', '/arcade.html', '/workshop.html', '/create', '/dev-tools.html', '/dev-tools', '/learn-hub.html'];
   var GAME_SECTION = /^\/(games)\//;
 
@@ -132,6 +132,7 @@
     save: function (d) { return fire('save', d); },
     export: function (d) { return fire('export', d); },
     keep: function (d) { return fire('keep', d); },
+    search: function (d) { return fire('search', d); },
     raw: function (name, params) { return emit(name, params || {}); },
     steps: function () { return Object.keys(NAMES); },
     local: localStep,
@@ -140,7 +141,7 @@
     LOCAL_KEY: LOCAL_KEY,
     LOCAL_STEPS: LOCAL_STEPS,
     EVENTS: {
-      ga4: [NAMES.start, NAMES.complete, NAMES.share, NAMES.save, NAMES.export, NAMES.keep, 'arrival_hub', 'play_start', 'return_visit'],
+      ga4: [NAMES.start, NAMES.complete, NAMES.share, NAMES.save, NAMES.export, NAMES.keep, 'search_used', 'arrival_hub', 'play_start', 'return_visit'],
       local: LOCAL_STEPS.slice()
     }
   };

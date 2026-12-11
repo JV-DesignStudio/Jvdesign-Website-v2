@@ -1,3 +1,5 @@
+// JVDesignStudio Service Worker v79 - A3435: unified search page with covers,
+// filters, sticky mobile search, recent searches and the search_used event.
 // JVDesignStudio Service Worker v61 - A3067: Tabletop Studio export, print, SVG,
 // version and backup tools load on demand; the play runtime is also precached.
 // JVDesignStudio Service Worker v60 - A2968: Tabletop Studio SVG export for 3D
@@ -75,7 +77,7 @@
 // v77 - precache the 9 smaller arcade games (under 50KB) so they open offline
 //       without a prior visit; the 5 largest games still cache on first play.
 // v78 - precache the Low Poly Rally demo on demand so repeat plays start fast.
-const CACHE='jvds-v78';
+const CACHE='jvds-v79';
 const CORE=[
   '/',
   '/offline.html',

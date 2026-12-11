@@ -52,6 +52,7 @@
     var ALL = buildSearchIndex();
 
     var activeType = null, activeEngine = null, activeDifficulty = null, activeAge = null;
+    var LAST_COUNT = 0;
 
     var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 
@@ -163,6 +164,11 @@
         row.appendChild(clear);
         row.hidden = false;
     }
+    function trackSearch(){
+        if(window.JVDSFunnel && typeof window.JVDSFunnel.search === 'function'){
+            try { window.JVDSFunnel.search({ results: LAST_COUNT }); } catch(e){}
+        }
+    }
     function saveRecent(term){
         term = (term || '').trim();
         if(term.length < 2) return;
@@ -172,6 +178,7 @@
             localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
         } catch(e){}
         renderRecent();
+        trackSearch();
     }
 
     /* Typo tolerance: only consulted when a search finds nothing. Suggests the
@@ -357,6 +364,7 @@
             terms = /\bno install/.test(lq)
                 ? ['no install']
                 : lq.split(/\s+/).filter(function(t){ return t && t.length > 1 && !STOPWORDS[t]; });
+            LAST_COUNT = list.length;
         }
         list.forEach(function(p){
             grid.appendChild(buildCard(p, terms));
