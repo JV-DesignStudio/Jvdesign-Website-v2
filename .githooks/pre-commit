@@ -20,6 +20,25 @@ node scripts/check-staged-dashes.js || {
 # Override once with ALLOW_BROAD_COMMIT=1 (or git commit --no-verify).
 node scripts/check-staged-scope.js || exit 1
 
+# Workshop standard gates: recovery coverage + runnable proof (A3438). Static
+# and fast. If you ship a Stuck? panel, remove its id from
+# content/workshop-recovery-baseline.json in the same commit, or the stale
+# check blocks you.
+node tests/workshop-recovery-coverage.js || {
+  echo ""
+  echo "  Fix: add the Stuck? Try this panel and a finish signal, then remove the"
+  echo "  page id from content/workshop-recovery-baseline.json if it now passes."
+  echo "  Bypass once: git commit --no-verify"
+  exit 1
+}
+node tests/workshop-runnable-proof.js || {
+  echo ""
+  echo "  Fix: give the tutorial a canvas, builder finish, engine starter, download,"
+  echo "  export or keep step so the learner can produce the deliverable."
+  echo "  Bypass once: git commit --no-verify"
+  exit 1
+}
+
 # Dev log guard: bot drafts must stay private, and every new post needs a real
 # captured image and working links. Only runs when devlog-data.js is staged.
 if git diff --cached --name-only | grep -q '^devlog-data.js$'; then
