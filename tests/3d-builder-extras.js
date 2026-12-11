@@ -129,6 +129,49 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     assert.ok(sheet.closed, 'shortcut sheet closed on Escape');
     console.log('PASS ? opens a themed shortcut sheet and Escape closes it');
 
+    // First-creation funnel: Save, export and share controls feed the ledger.
+    const funnelReady = await page.evaluate(() => typeof window.JVDSFunnel === 'object' && typeof window.JVDSFunnel.localOnce === 'function');
+    assert.ok(funnelReady, 'JVDSFunnel loaded on the builder');
+
+    await page.evaluate(() => { const b = document.querySelector('[data-on="openSaveModal"]'); if (b) b.click(); });
+    await wait(300);
+    const savedFunnel = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('jvds_funnel_local') || '{}'); return (o.counts && o.counts.first_save) || 0; } catch (e) { return 0; } });
+    assert.ok(savedFunnel >= 1, 'Save control records first_save (' + savedFunnel + ')');
+    await page.evaluate(() => {
+      const m = document.querySelector('#modalOverlay.open, .mo.open, .modal-overlay.open');
+      if (!m) return;
+      const x = m.querySelector('.mbc, .btn-cancel, [data-on="closeModal"]');
+      if (x) x.click(); else m.classList.remove('open');
+    });
+
+    await page.evaluate(() => { const b = document.querySelector('[data-jv-export]'); if (b) b.click(); });
+    await wait(300);
+    await page.evaluate(() => { const b = document.querySelector('.jv-fmt[data-fmt="obj"]'); if (b) b.click(); });
+    await wait(700);
+    const exportedFunnel = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('jvds_funnel_local') || '{}'); return (o.counts && o.counts.first_export) || 0; } catch (e) { return 0; } });
+    assert.ok(exportedFunnel >= 1, 'export records first_export (' + exportedFunnel + ')');
+
+    await page.evaluate(() => { const b = document.querySelector('#jvShareCode'); if (b) b.click(); });
+    await wait(300);
+    const sharedFunnel = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('jvds_funnel_local') || '{}'); return (o.counts && o.counts.first_share) || 0; } catch (e) { return 0; } });
+    assert.ok(sharedFunnel >= 1, 'share code records first_share (' + sharedFunnel + ')');
+    await page.evaluate(() => { const b = document.querySelector('.jv-export-x'); if (b) b.click(); });
+
+    // Canvas is labelled for assistive tech and the stats text is readable.
+    const a11y = await page.evaluate(() => {
+      const c = document.querySelector('#bsHost #viewport canvas');
+      const stats = document.querySelector('#bsHost [class$="-stats"]');
+      return {
+        label: c ? c.getAttribute('aria-label') : null,
+        tab: c ? c.getAttribute('tabindex') : null,
+        statsSize: stats ? parseFloat(getComputedStyle(stats).fontSize) : 0
+      };
+    });
+    assert.ok(a11y.label && /preview/i.test(a11y.label), 'canvas has a descriptive aria-label');
+    assert.equal(a11y.tab, '0', 'canvas is keyboard focusable');
+    assert.ok(a11y.statsSize >= 10, 'stats text is at least 10px (' + a11y.statsSize + ')');
+    console.log('PASS funnel records save/export/share and the canvas is labelled');
+
     // Switching presets uses a different auto-save key.
     await page.evaluate(() => {
       const chip = Array.prototype.find.call(document.querySelectorAll('.bs-chip'), (b) => b.dataset.id === 'robot');

@@ -224,4 +224,47 @@
       window.builderToggleFullscreen();
     }
   });
+
+  /* ----- First-creation funnel -----
+     jvds-funnel.js already counts a[download] clicks and the first pointer
+     interaction. Add the builder controls it does not know about: Save,
+     Copy share code and the module PNG/export buttons. */
+  function funnel() { return window.JVDSFunnel || null; }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var F = funnel();
+    if (!F) return;
+    if (t.closest('[data-on="openSaveModal"], [data-on$="Save"], [data-on$="SaveModal"], .mbs, .btn-save-confirm')) {
+      if (F.save) F.save({ trigger: 'save' });
+      if (F.localOnce) F.localOnce('first_save', { surface: 'workshops' });
+      return;
+    }
+    if (t.closest('#jvShareCode, [data-on*="hare"]')) {
+      if (F.share) F.share({ trigger: 'sharecode' });
+      if (F.localOnce) F.localOnce('first_share', { surface: 'workshops' });
+      return;
+    }
+    if (t.closest('.save-pic-btn, [data-on^="download"], [data-on^="export"], [data-on*="Export"], [data-on*="Download"]')) {
+      if (F.export) F.export({ trigger: 'control' });
+      if (F.localOnce) F.localOnce('first_export', { surface: 'workshops' });
+    }
+  }, true);
+
+  /* ----- Accessible 3D canvas ----- */
+  function labelCanvas() {
+    var canvas = document.querySelector('#bsHost #viewport canvas, #bsHost #app canvas');
+    if (!canvas) return;
+    if (!canvas.getAttribute('aria-label')) {
+      canvas.setAttribute('aria-label', '3D preview. Drag to rotate, scroll or pinch to zoom.');
+    }
+    if (!canvas.hasAttribute('tabindex')) canvas.setAttribute('tabindex', '0');
+  }
+  function watchCanvas() {
+    var host = document.getElementById('bsHost');
+    if (!host) { document.addEventListener('DOMContentLoaded', watchCanvas, { once: true }); return; }
+    try { new MutationObserver(labelCanvas).observe(host, { childList: true, subtree: true }); } catch (e) {}
+    labelCanvas();
+  }
+  watchCanvas();
 })();
