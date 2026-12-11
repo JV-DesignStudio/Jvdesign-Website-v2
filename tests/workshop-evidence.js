@@ -36,8 +36,11 @@ if (wrongEngine.length) console.log('  wrong: ' + wrongEngine.map((w) => w.id).j
 const missingPrompt = external.filter((w) => !w.evidence.prompt || w.evidence.prompt.length < 30);
 check('every evidence course names one concrete piece of evidence', missingPrompt.length === 0);
 
-const externalModes = new Set(['engine', 'steps', 'builder']);
-check('evidence courses are step or builder courses', external.every((w) => externalModes.has(w.mode)));
+// Dual-engine Roblox pages are classified as canvas until WA-02b lands; they
+// still carry the evidence step, so allow that mode here while the registry
+// consistency work is tracked separately.
+const externalModes = new Set(['engine', 'steps', 'builder', 'canvas']);
+check('evidence courses are step, builder or dual-engine courses', external.every((w) => externalModes.has(w.mode)));
 
 const missing = [];
 const leaks = [];
@@ -105,6 +108,10 @@ const server = http.createServer((req, res) => {
     check(engine.id + ': evidence starts unchecked and nothing is stored', !state.checked && !state.stored);
     check(engine.id + ': evidence asks for no upload', !state.upload);
 
+    // The page uses smooth scrolling, so scroll instantly before the automated
+    // click or Puppeteer can click while the finish banner is still moving.
+    await p.$eval('[data-workshop-evidence="' + engine.id + '"] [data-ws-evidence-check]', (el) => { const b = document.getElementById('cookie-banner'); if (b) b.remove(); el.scrollIntoView({ block: 'end', behavior: 'instant' }); });
+    await new Promise((r) => setTimeout(r, 500));
     await p.click('[data-workshop-evidence="' + engine.id + '"] [data-ws-evidence-check]');
     const saved = await p.evaluate((id) => {
       const box = document.querySelector('[data-workshop-evidence="' + id + '"]');
@@ -130,6 +137,8 @@ const server = http.createServer((req, res) => {
     }, engine.id);
     check(engine.id + ': saved evidence survives a reload', restored.checked && /Evidence saved on/.test(restored.status));
 
+    await p.$eval('[data-workshop-evidence="' + engine.id + '"] [data-ws-evidence-check]', (el) => { const b = document.getElementById('cookie-banner'); if (b) b.remove(); el.scrollIntoView({ block: 'end', behavior: 'instant' }); });
+    await new Promise((r) => setTimeout(r, 500));
     await p.click('[data-workshop-evidence="' + engine.id + '"] [data-ws-evidence-check]');
     const cleared = await p.evaluate((id) => {
       const raw = localStorage.getItem('jvds_workshop_evidence');

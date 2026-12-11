@@ -27,6 +27,8 @@
   function setup(box) {
     var id = box.getAttribute('data-workshop-evidence');
     if (!id) return;
+    if (box.getAttribute('data-ws-evidence-bound') === '1') return;
+    box.setAttribute('data-ws-evidence-bound', '1');
     var check = box.querySelector('[data-ws-evidence-check]');
     var status = box.querySelector('[data-ws-evidence-status]');
     if (!check) return;
@@ -67,6 +69,8 @@
     for (var i = 0; i < boxes.length; i++) setup(boxes[i]);
   }
 
+  // Bind immediately when the block is already parsed, then again on DOM ready
+  // for pages that load this script before the block. setup() is idempotent.
+  init();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
 })();
