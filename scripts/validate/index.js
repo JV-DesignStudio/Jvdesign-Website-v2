@@ -22,6 +22,8 @@ const STEPS = [
   { id: 'contrast',  cmd: path.join(ROOT, 'validate-contrast.js'),  label: 'Colour contrast', nightly: true },
   { id: 'a11y',      cmd: path.join(ROOT, 'validate-a11y.js'),      label: 'Accessibility report', nightly: true },
   { id: 'workshops', cmd: path.join(ROOT, 'validate-workshops.js'), label: 'Workshop front-matter' },
+  { id: 'recovery',  cmd: path.join(ROOT, 'tests/workshop-recovery-coverage.js'), label: 'Workshop recovery coverage' },
+  { id: 'runnable',  cmd: path.join(ROOT, 'tests/workshop-runnable-proof.js'), label: 'Workshop runnable proof' },
   { id: 'stats',     cmd: path.join(ROOT, 'validate-stats.js'),     label: 'Marketing counts' },
   { id: 'quests',    cmd: path.join(ROOT, 'validate-quests.js'),    label: 'Quest references' },
   { id: 'quality',   cmd: path.join(ROOT, 'scripts/validate-game-quality.js'), label: 'Flagship game quality' },
