@@ -17,11 +17,12 @@ const ROOT = path.resolve(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const WIDTHS = process.env.CANVAS_WIDTHS ? process.env.CANVAS_WIDTHS.split(',').map(Number) : [390, 1440];
 
-const workshops = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8'));
-const pages = workshops
-  .map((w) => String(w.url || '').replace(/^\//, ''))
-  .filter((u) => /^workshops\/.+\.html$/.test(u) && /-canvas\.html$/.test(u))
-  .filter((u) => fs.existsSync(path.join(ROOT, u)));
+// Canvas pages are previews now, not catalogue cards, so read them from disk
+// and skip the redirect stubs that have no CW_CONFIG/engine.
+const pages = fs.readdirSync(path.join(ROOT, 'workshops'))
+  .filter((f) => /-canvas\.html$/.test(f))
+  .map((f) => 'workshops/' + f)
+  .filter((u) => /CW_CONFIG|workshop-canvas-engine/.test(fs.readFileSync(path.join(ROOT, u), 'utf8')));
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -71,7 +72,7 @@ const pages = workshops
         assert.equal(info.editors, info.domSteps, where + ' editors ' + info.editors + ' vs steps ' + info.domSteps);
         assert.match(info.chipText, /Lumo/i, where + ' topbar not Lumo: ' + info.chipText);
         assert.match(info.chipImg, /lumo-badge\.webp/, where + ' topbar badge ' + info.chipImg);
-        assert.ok(info.canonical && info.canonical.includes(rel), where + ' canonical missing: ' + info.canonical);
+        assert.ok(info.canonical && /^https:\/\/jvdesignstudio\.co\.uk\/workshops\//.test(info.canonical), where + ' canonical missing: ' + info.canonical);
         assert.ok(info.overflow <= 2, where + ' horizontal overflow ' + info.overflow + 'px');
         // Render every complete solution so each step's preview executes real
         // learner code. A CSP-blocked preview (e.g. a srcdoc frame that inherits

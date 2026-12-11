@@ -52,7 +52,8 @@ const studios = needs.filter((n) => /-(?:mod-)?studio$/.test(n.id));
 assert.ok(studios.length > 0 && studios.every((n) => n.needs === 'browser'), 'browser studios need no install');
 const withAlt = needs.filter((n) => n.needs === 'install' && n.alternative);
 assert.ok(withAlt.length > 0, 'install workshops offer a browser alternative');
-assert.ok(withAlt.every((n) => urlSet.has(n.alternative.url)), 'alternatives are real workshops');
+const altExists = (url) => fs.existsSync(path.join(ROOT, url.replace(/^\//, '')));
+assert.ok(withAlt.every((n) => urlSet.has(n.alternative.url) || altExists(n.alternative.url)), 'alternatives are real pages');
 
 // 4. the committed generated files are in sync with the data
 execFileSync(process.execPath, ['scripts/generate-workshop-catalogue.js', '--check'], { cwd: ROOT, stdio: 'pipe' });
