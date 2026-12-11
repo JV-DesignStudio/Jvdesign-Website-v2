@@ -44,7 +44,7 @@ for (const [re, what] of placeholderWording) {
   check('no placeholder wording: ' + what, !hit, hit ? '"' + hit[0] + '"' : '');
 }
 
-const bodyStart = html.indexOf('<div class="container">');
+const bodyStart = html.indexOf('id="main-content"');
 const bodyEnd = html.indexOf('<!-- BUILD:footer-content -->');
 const body = bodyStart >= 0 && bodyEnd > bodyStart ? html.slice(bodyStart, bodyEnd) : html;
 check('policy body has no em/en dashes', !/[\u2013\u2014]/.test(body));

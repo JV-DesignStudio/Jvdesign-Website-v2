@@ -45,6 +45,14 @@ const server = http.createServer((req, res) => {
   check('policy names Google Analytics (GA4)', /Google Analytics \(GA4\)/i.test(page.body));
   check('policy names Formspree', /Formspree/i.test(page.body));
   check('policy links the per-app policies', /arcade-privacy/.test(page.body));
+  check('uses the refreshed legal shell', /class="legal-wrap"/.test(page.body) && /class="legal-hero"/.test(page.body));
+  check('Echo callout is present', /class="legal-callout"/.test(page.body) && /Echo says/.test(page.body));
+  check('plain-English parent summary is kept', /class="parent-summary"/.test(page.body));
+  check('short version is kept', /Short version:/.test(page.body));
+  check('third-party services table is kept', /class="tp-table"/.test(page.body));
+  check('children section heading is kept', /<h2>8\. Children and parental consent<\/h2>/.test(page.body));
+  check('privacy section headings are kept', /<h2>1\. What we collect<\/h2>/.test(page.body) && /<h2>9\. Your rights and contact<\/h2>/.test(page.body));
+  check('has nav and footer build markers', /BUILD:nav-content/.test(page.body) && /BUILD:footer-content/.test(page.body));
 
   server.close();
   if (failures) { console.log('\n' + failures + ' FAILURE(S)'); process.exit(1); }

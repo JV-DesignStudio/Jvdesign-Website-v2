@@ -98,7 +98,9 @@ for (const [host, files] of hostFiles) {
 }
 
 // No em/en dashes in the edited policy body (dash-guard).
-const bodyOnly = html.slice(html.indexOf('<div class="container">'), html.indexOf('<!-- BUILD:footer-content -->'));
+const bodyStart = html.indexOf('id="main-content"');
+const bodyEnd = html.indexOf('<!-- BUILD:footer-content -->');
+const bodyOnly = bodyStart >= 0 && bodyEnd > bodyStart ? html.slice(bodyStart, bodyEnd) : html;
 ok('no em/en dashes in policy body', !/[\u2013\u2014]/.test(bodyOnly));
 
 console.log(failures === 0 ? 'ALL PRIVACY POLICY CHECKS PASSED' : failures + ' FAILURES');
