@@ -27,6 +27,7 @@ function run(slug) {
   check(slug + ': short-version card is present', /class="card"/.test(html));
   check(slug + ': has at least five sections', sections >= 5, String(sections));
   check(slug + ': keeps the analytics loader and cookie banner', /analytics-loader\.js/.test(html) && /cookie-consent\.js/.test(html));
+  check(slug + ': offers a cookie settings link', /data-cookie-settings/.test(html));
   check(slug + ': has the site header', /BUILD:nav-content/.test(html) || /class="site-header"/.test(html));
   check(slug + ': no em/en dashes', !/[\u2013\u2014]/.test(html));
 
