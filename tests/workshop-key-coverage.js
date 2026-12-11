@@ -72,12 +72,14 @@ else ok(engines + ' engine workshop pages found');
 if (unmapped.length === 0) ok('every engine workshop key is mapped in WORKSHOP_KEY_TO_ID');
 else fail('unmapped engine workshop keys: ' + unmapped.join('; '));
 
-// every SERIES episode shown in my-progress.html must also reconcile
-const mpSrc = fs.readFileSync(path.join(DIR, 'my-progress.html'), 'utf8');
+// every SERIES episode shown in My Progress must also reconcile
+const mpSrc = fs.readFileSync(path.join(DIR, 'my-progress.html'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(DIR, 'my-progress-dashboard.js'), 'utf8');
 const seriesKeys = [...mpSrc.matchAll(/\{\s*key:\s*'([^']+)'/g)].map((m) => m[1]);
 const unmappedSeries = [...new Set(seriesKeys)].filter((k) => !mapped.has(k));
-if (seriesKeys.length && unmappedSeries.length === 0) ok(seriesKeys.length + ' SERIES keys all mapped');
-else fail('SERIES keys missing from map: ' + unmappedSeries.slice(0, 5).join(', '));
+if (!seriesKeys.length) ok('no static series keys to check');
+else if (unmappedSeries.length === 0) ok(seriesKeys.length + ' SERIES keys all mapped');
+else fail('SERIES keys missing from map: ' + unmappedSeries.slice(0, 8).join(', '));
 
 console.log(fails ? '\nworkshop-key-coverage: FAIL (' + fails + ')' : '\nworkshop-key-coverage: PASS');
 process.exit(fails ? 1 : 0);

@@ -215,6 +215,7 @@ var WORKSHOP_KEY_TO_ID = {
     'jvds-roblox-sim-lockdown-1-v1': 'roblox-sim-lockdown-1-workshop',
     'jvds-roblox-sim-lockdown-2-v1': 'roblox-sim-lockdown-2-workshop',
     'jvds-roblox-sim-lockdown-3-v1': 'roblox-sim-lockdown-3-workshop',
+    'jvds-roblox-smoothie-shop-v1': 'roblox-smoothie-shop-workshop',
     'jvds-my-first-cpp-game-v2': 'my-first-cpp-game',
     'jvds-my-first-defold-game-v2': 'my-first-defold-game',
     'jvds-my-first-gdevelop-game-v2': 'my-first-gdevelop-game',
