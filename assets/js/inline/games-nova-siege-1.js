@@ -176,7 +176,7 @@ var SHIPS=HULLS.map(shipSprite);
 var KEY='jvds-nova-siege-v1';
 var MODES={classic:{name:'Classic'},daily:{name:'Daily Challenge'},bossrush:{name:'Boss Rush'},zen:{name:'Zen Practice'}};
 var MODE_IDS=['classic','daily','bossrush','zen'];
-var DIFFS={assist:{name:'Assist',spd:0.7,fire:1.5,hp:2,ehp:-1,bspd:0.7,shield:1},cadet:{name:'Cadet',spd:0.82,fire:1.18,hp:1,ehp:-1,bspd:0.85},pilot:{name:'Pilot',spd:1,fire:1,hp:0,ehp:0,bspd:1},ace:{name:'Ace',spd:1.18,fire:0.85,hp:0,ehp:1,bspd:1.12}};
+var DIFFS={assist:{name:'Assist',spd:0.78,fire:1.34,hp:2,ehp:-1,bspd:0.78,shield:1},cadet:{name:'Cadet',spd:0.9,fire:1.06,hp:0,ehp:0,bspd:0.9},pilot:{name:'Pilot',spd:1.06,fire:0.88,hp:0,ehp:0,bspd:1.06},ace:{name:'Ace',spd:1.2,fire:0.76,hp:0,ehp:1,bspd:1.18}};
 var DIFF_IDS=['assist','cadet','pilot','ace'];
 function fresh(){return{credits:0,hull:0,up:{damage:0,rate:0,multishot:0,speed:0,shield:0,magnet:0,life:0},quests:{kills:0,bosses:0,waves:0,best:0,runs:0,powerups:0,bestCombo:0,bestStage:0},completed:{},hulls:[0],tutDone:false,cb:prefersContrast(),mode:'classic',diff:'assist',mute:false,showTut:true,firstShopDone:false,shake:true,contrast:false,oneHand:false,dailyBest:0,dailyDate:'',leaderboard:[]};}
 function loadMeta(){
@@ -242,17 +242,17 @@ var RUN_UPGRADES=[
 /* A987 station shop: spend credits earned THIS run for instant upgrades. */
 var SHOP_POOL=[
  {id:'heal',name:'Repair Kit',desc:'+1 health now',cost:35},
- {id:'shield',name:'Shield Cell',desc:'+1 shield charge',cost:50},
- {id:'damage',name:'Weapon Core',desc:'+1 blaster damage',cost:60},
- {id:'rate',name:'Coolant Coil',desc:'Shots fire faster',cost:60},
- {id:'multishot',name:'Wing Mount',desc:'+1 cannon per volley',cost:95},
- {id:'life',name:'Hull Plating',desc:'+1 health now',cost:85},
+ {id:'shield',name:'Shield Cell',desc:'+1 shield charge',cost:60},
+ {id:'damage',name:'Weapon Core',desc:'+1 blaster damage',cost:70},
+ {id:'rate',name:'Coolant Coil',desc:'Shots fire faster',cost:70},
+ {id:'multishot',name:'Wing Mount',desc:'+1 cannon per volley',cost:120},
+ {id:'life',name:'Hull Plating',desc:'+1 health now',cost:95},
  {id:'magnet',name:'Tractor Coil',desc:'+1 credit magnet',cost:45},
- {id:'pierce',name:'Lance Rounds',desc:'Shots pierce +1 enemy',cost:110},
- {id:'crit',name:'Targeting Suite',desc:'+15% crit chance',cost:70},
- {id:'drone',name:'Drone Bay',desc:'+1 orbiting wingman',cost:115},
- {id:'explosive',name:'Blast Rounds',desc:'Kills blast nearby enemies',cost:85},
- {id:'vampire',name:'Leech Core',desc:'Kills can repair your hull',cost:75},
+ {id:'pierce',name:'Lance Rounds',desc:'Shots pierce +1 enemy',cost:130},
+ {id:'crit',name:'Targeting Suite',desc:'+15% crit chance',cost:85},
+ {id:'drone',name:'Drone Bay',desc:'+1 orbiting wingman',cost:140},
+ {id:'explosive',name:'Blast Rounds',desc:'Kills blast nearby enemies',cost:100},
+ {id:'vampire',name:'Leech Core',desc:'Kills can repair your hull',cost:90},
  {id:'luck',name:'Salvage Scanner',desc:'Enemies drop pickups more often',cost:55},
  {id:'reload',name:'Power Reload',desc:'Reactivate your last collected power',cost:55}];
 var QUESTS=[
@@ -273,7 +273,8 @@ var WAVE_MODS=[
  {id:'elite',name:'ELITE WAVE',tag:'BUFFED ENEMIES',col:'#ff4d5e'},
  {id:'dark',name:'DARK ZONE',tag:'NO HEALTH DROPS',col:'#c060ff'},
  {id:'rush',name:'RUSH WAVE',tag:'FASTER SPAWNS',col:'#ff9f2e'},
- {id:'swarm',name:'SWARM WAVE',tag:'DOUBLE ENEMIES',col:'#7ef27e'}];
+ {id:'swarm',name:'SWARM WAVE',tag:'DOUBLE ENEMIES',col:'#7ef27e'},
+ {id:'hunter',name:'HUNTER WAVE',tag:'AIMED VOLLEYS',col:'#ff6f6f'}];
 /* ============================ STORY + SYSTEM ============================ */
 var storyRun=window.__storyRun=new StoryRun({id:'nova-siege',character:'Pip',title:'Pip and the Nova Gate',open:'The Swarm is streaming out of the Nova gate and Pip needs a pilot: fly the defence ship and hold the line.',objective:'Dodge the swarm, shoot the galactic army and bank credits to upgrade your ship.',cap:300,beats:[{at:0,text:'First wave inbound. Fly and fire!'},{at:0.4,text:'The swarm thickens and a boss is closing.'},{at:0.8,text:'The Nova gate glows: one last push to hold the line.'}],result:{success:'The gate collapses and Pip tees up a bigger ship for next time.',partial:'You hold most of the line; the swarm regroups, but the credits are banked.',fail:'The swarm breaks through this time, but your upgrades are still there for the next launch.'},onBeat:function(b){if(typeof run!=='undefined'&&run){run.beat=b.text;run.beatT=170;}},onRestart:function(){startRun()}});
 function storyBegin(){if(window.__storyRun&&!window.__storyRun.running)window.__storyRun.begin()}
@@ -526,19 +527,21 @@ function enemyPattern(kind){
 }
 function buildEnemy(kind,x,y){
   var cfg=diffCfg(),elite=(run.waveMod&&run.waveMod.id==='elite')?1:0;
-  var hp=Math.max(1,(kind==='cruiser'?6:kind==='sentinel'?5:kind==='splitter'?4:kind==='shielder'?4:kind==='gunner'?3:kind==='bomber'?3:kind==='orb'?2:1)+elite+cfg.ehp);
+  var stageHp=Math.floor(Math.max(0,run.stage-1)*0.8);
+  var hp=Math.max(1,(kind==='cruiser'?6:kind==='sentinel'?5:kind==='splitter'?4:kind==='shielder'?4:kind==='gunner'?3:kind==='bomber'?3:kind==='orb'?2:1)+elite+cfg.ehp+stageHp);
   var bv;
-  if(kind==='diver')bv=gr(1.7,2.4)+run.stage*0.12;
-  else if(kind==='charger')bv=gr(2.3,3.1)+run.stage*0.12;
-  else if(kind==='weaver')bv=gr(1.2,1.9)+run.stage*0.12;
+  if(kind==='diver')bv=gr(1.7,2.4)+run.stage*0.16;
+  else if(kind==='charger')bv=gr(2.3,3.1)+run.stage*0.16;
+  else if(kind==='weaver')bv=gr(1.2,1.9)+run.stage*0.14;
   else if(kind==='cruiser'||kind==='sentinel')bv=gr(0.4,0.6);
   else if(kind==='shielder')bv=gr(0.5,0.7);
-  else if(kind==='raider')bv=gr(1.5,2.2)+run.stage*0.15;
+  else if(kind==='raider')bv=gr(1.5,2.2)+run.stage*0.18;
   else if(kind==='splitter')bv=gr(0.5,0.8);
   else if(kind==='bomber')bv=gr(0.6,0.9);
-  else bv=gr(0.8,1.5)+run.stage*0.1;
-  var e={kind:kind,pattern:enemyPattern(kind),x:x,y:y,vy:bv*VS*cfg.spd,t:0,hp:hp,maxhp:hp,r:kind==='splitter'?21:kind==='cruiser'?22:kind==='sentinel'?20:kind==='shielder'?18:hitR(SPR[kind]),spr:SPR[kind],dir:rng()<0.5?-1:1,amp:gr(24,60),freq:gr(0.02,0.05),fire:gr(50,110)*cfg.fire};
+  else bv=gr(0.8,1.5)+run.stage*0.13;
+  var e={kind:kind,pattern:enemyPattern(kind),x:x,y:y,vy:bv*VS*cfg.spd,t:0,hp:hp,maxhp:hp,r:kind==='splitter'?21:kind==='cruiser'?22:kind==='sentinel'?20:kind==='shielder'?18:hitR(SPR[kind]),spr:SPR[kind],dir:rng()<0.5?-1:1,amp:gr(24,60),freq:gr(0.02,0.05),fire:Math.max(26,gr(50,110)-run.stage*3)*cfg.fire};
   if(kind==='shielder')e.shield=2;
+  if(run.waveMod&&run.waveMod.id==='hunter')e.hunter=true;
   return e;
 }
 function spawnEnemy(){run.enemies.push(buildEnemy(pickKind(),gr(40,W-40),-30));}
@@ -559,13 +562,13 @@ function spawnBoss(){
   run.bossActive=true;
   var type=run.stage>=9?[4,0,1,2,3][(run.stage-9)%5]:(run.stage-1)%4;
   var fire=70*diffCfg().fire;
-  boss={x:W/2,y:-70,vy:0.9*VS*Math.max(0.75,diffCfg().spd),hp:30+run.stage*16,maxhp:30+run.stage*16,t:0,dir:1,fire:fire,r:type===4?26:type===3?24:22,type:type,ang:0,grace:45};
+  boss={x:W/2,y:-70,vy:0.9*VS*Math.max(0.75,diffCfg().spd),hp:38+run.stage*22,maxhp:38+run.stage*22,t:0,dir:1,fire:fire,r:type===4?26:type===3?24:22,type:type,ang:0,grace:45};
   float(W/2,H/2-58,BOSS_NAME[type],'#ff4d5e');float(W/2,H/2-40,'WARNING!','#ff4d5e');announce('Boss incoming: '+BOSS_NAME[type]+'.');sfx('boss');
 }
 /* A3363: a mid-stage mini-boss that guards the wave before the boss. */
 function spawnMiniBoss(){
-  var hp=12+run.stage*4;
-  run.enemies.push({kind:'miniboss',pattern:'sentinel',x:W/2,y:-40,vy:0.5*VS,t:0,hp:hp,maxhp:hp,r:30,spr:SPR.miniboss,dir:1,amp:30,freq:0.03,fire:80,mini:true});
+  var hp=16+run.stage*6;
+  run.enemies.push({kind:'miniboss',pattern:'miniboss',x:W/2,y:-40,vy:0.5*VS,t:0,hp:hp,maxhp:hp,r:30,spr:SPR.miniboss,dir:1,amp:30,freq:0.03,fire:80,hfire:0,phase:0,charging:false,chargeT:0,mini:true});
   float(W/2,H*0.32,'MINI BOSS','#ff4d5e');shake(8);sfx('boss');
 }
 /* ----- update ----- */
@@ -603,39 +606,39 @@ function update(dt){
   spawnT-=dt;
   if(run.mode!=='bossrush'&&!run.bossActive&&spawnT<=0&&(run.waveKills+run.waveEscaped)<run.waveTarget){
     formationCooldown-=dt;
-    if(formationCooldown<=0&&run.wave>1&&rng()<0.18&&run.enemies.length<6){spawnFormation();formationCooldown=150;}
+    if(formationCooldown<=0&&run.wave>1&&rng()<0.22&&run.enemies.length<7){spawnFormation();formationCooldown=140;}
     else{spawnEnemy();if(run.waveMod&&run.waveMod.id==='swarm')spawnEnemy();}
-    spawnT=Math.max(6,20-run.stage*2)*(run.waveMod&&run.waveMod.id==='rush'?0.55:1);
+    spawnT=Math.max(5,18-run.stage*2.2)*(run.waveMod&&run.waveMod.id==='rush'?0.55:1);
   }
   var slowMult=(powerKind==='slow'||powerKind==='frost')?0.35:1;
   /* boss */
   if(boss){
     boss.t+=dt;if(boss.flash>0)boss.flash-=dt;if(boss.grace>0)boss.grace-=dt;
-    if(!boss.phase2&&boss.hp<=boss.maxhp*0.5){boss.phase2=true;boss.fire=Math.min(boss.fire,20);float(boss.x,boss.y-30,'RAGE!','#ffd166');sfx('boss');}
+    if(!boss.phase2&&boss.hp<=boss.maxhp*0.5){boss.phase2=true;boss.fire=Math.min(boss.fire,20);float(boss.x,boss.y-30,'RAGE!','#ffd166');shake(10);for(var rz=0;rz<12;rz++){var rza=rz*Math.PI/6;run.bullets.push({eb:1,x:boss.x,y:boss.y,vx:Math.cos(rza)*2.3*VS,vy:Math.sin(rza)*2.3*VS,dmg:1});}sfx('boss');}
     if(boss.y<96*VS)boss.y+=boss.vy*slowMult*dt;
     else{boss.x+=boss.dir*(0.9+run.stage*0.12)*(boss.phase2?1.35:1)*slowMult*dt;if(boss.x>W-60)boss.dir=-1;if(boss.x<60)boss.dir=1;}
     boss.fire-=dt;
     if(boss.fire<=0&&boss.y>=90*VS&&!(boss.grace>0)){
       if(boss.type===1){ /* Nova Spinner: rotating radial ring */
-        boss.fire=Math.max(38,72-run.stage*3);boss.ang+=0.5;
+        boss.fire=Math.max(30,64-run.stage*4);boss.ang+=0.5;
         for(var rk=0;rk<8;rk++){var ra=boss.ang+rk*Math.PI/4;run.bullets.push({eb:1,x:boss.x,y:boss.y+10,vx:Math.cos(ra)*2.6*VS,vy:Math.sin(ra)*2.6*VS+0.6*VS,dmg:1});}
       }else if(boss.type===2){ /* Swarm Hive: aimed burst + minions */
-        boss.fire=Math.max(26,48-run.stage*3);
+        boss.fire=Math.max(20,42-run.stage*4);
         var ha=Math.atan2(run.py-boss.y,run.px-boss.x);
         for(var hk=-1;hk<=1;hk++){run.bullets.push({eb:1,x:boss.x,y:boss.y+18,vx:Math.cos(ha+hk*0.16)*3.4*VS,vy:Math.sin(ha+hk*0.16)*3.4*VS,dmg:1});}
         if(rng()<0.35&&run.enemies.length<10){run.enemies.push({kind:'diver',pattern:'dive',x:boss.x,y:boss.y,vy:1.8*VS,t:0,hp:1,r:hitR(SPR.diver),spr:SPR.diver,dir:1,amp:20,freq:0.03,fire:80});}
       }else if(boss.type===3){ /* Solar Striker: fast 4-way pinwheel */
-        boss.fire=Math.max(16,32-run.stage*2);boss.ang+=0.85;
+        boss.fire=Math.max(13,28-run.stage*3);boss.ang+=0.85;
         for(var sk=0;sk<4;sk++){var sa=boss.ang+sk*Math.PI/2;run.bullets.push({eb:1,x:boss.x,y:boss.y+10,vx:Math.cos(sa)*3.2*VS,vy:Math.sin(sa)*3.2*VS+0.5*VS,dmg:1});}
       }else if(boss.type===4){ /* Ion Serpent: waving aimed fan */
-        boss.fire=Math.max(20,44-run.stage*2);boss.ang+=0.55;
+        boss.fire=Math.max(16,38-run.stage*3);boss.ang+=0.55;
         var ba=Math.atan2(run.py-boss.y,run.px-boss.x);
         for(var ik=0;ik<5;ik++){var ia=ba+Math.sin(boss.t*0.07+ik*0.9)*0.32;run.bullets.push({eb:1,x:boss.x,y:boss.y+14,vx:Math.cos(ia)*3*VS,vy:Math.sin(ia)*3*VS,dmg:1});}
       }else{ /* Gate Warden: 3-way spread */
-        boss.fire=Math.max(30,60-run.stage*3);
+        boss.fire=Math.max(24,58-run.stage*4);
         for(var k=-1;k<=1;k++){run.bullets.push({eb:1,x:boss.x,y:boss.y+22,vx:k*1.6,vy:3.2*VS,dmg:1});}
       }
-      if(boss.phase2)boss.fire*=0.65;
+      if(boss.phase2)boss.fire*=0.6;
       boss.fire*=diffCfg().fire;
     }
   }
@@ -653,6 +656,14 @@ function update(dt){
     else if(en.pattern==='weave')en.x+=Math.sin(en.t*en.freq*2.2)*en.amp*0.11;
     else if(en.pattern==='charge')en.x+=Math.max(-3.4,Math.min(3.4,(run.px-en.x)*0.06))*dt;
     else if(en.pattern==='sentinel'){if(en.y>118*VS){en.vy=0;en.fire-=dt;if(en.fire<=0){en.fire=120;var sga=Math.atan2(run.py-en.y,run.px-en.x);for(var sc2=-1;sc2<=1;sc2++)run.bullets.push({eb:1,x:en.x,y:en.y+10,vx:Math.cos(sga+sc2*0.22)*2.9*VS,vy:Math.sin(sga+sc2*0.22)*2.9*VS,dmg:1});sfx('tap');}}}
+    else if(en.pattern==='miniboss'){
+      if(en.charging){en.chargeT-=dt;en.x+=Math.max(-4.4,Math.min(4.4,(run.px-en.x)*0.08))*dt;if(en.chargeT<=0){en.charging=false;en.vy=0;float(en.x,en.y-18,'EXPOSED','#ffd166');}}
+      else if(en.y>150*VS){en.vy=0;en.fire-=dt;if(en.fire<=0){en.fire=95;
+        if(en.phase===0){en.phase=1;var mga=Math.atan2(run.py-en.y,run.px-en.x);for(var m=-2;m<=2;m++)run.bullets.push({eb:1,x:en.x,y:en.y+10,vx:Math.cos(mga+m*0.14)*3.1*VS,vy:Math.sin(mga+m*0.14)*3.1*VS,dmg:1});float(en.x,en.y-18,'VOLLEY','#ff7a4d');sfx('tap');}
+        else{en.phase=0;en.charging=true;en.chargeT=42;en.vy=3.6*VS;float(en.x,en.y-18,'CHARGE!','#ff7a4d');shake(5);}
+      }}
+    }
+    if(en.hunter&&en.y>60&&en.y<H*0.82){en.hfire=(en.hfire||70)-dt;if(en.hfire<=0){en.hfire=85;var hga=Math.atan2(run.py-en.y,run.px-en.x);run.bullets.push({eb:1,x:en.x,y:en.y+8,vx:Math.cos(hga)*2.8*VS,vy:Math.sin(hga)*2.8*VS,dmg:1});}}
     if(en.x<16||en.x>W-16)en.dir=-en.dir;
     if(en.y>H+30){run.enemies.splice(e,1);run.waveEscaped=(run.waveEscaped||0)+1;if(run.mode!=='bossrush'&&!run.bossActive&&(run.waveKills+run.waveEscaped)>=run.waveTarget)nextWave();continue}
     if(run.inv<=0&&Math.hypot(en.x-run.px,en.y-run.py)<en.r+10){hurtPlayer();burst(en.x,en.y,'#ff9f2e',12);run.enemies.splice(e,1);continue}
@@ -693,7 +704,8 @@ function update(dt){
   for(var eb=run.bullets.length-1;eb>=0;eb--){var ebl=run.bullets[eb];if(!ebl.eb)continue;
     var dnBlocked=false;for(var dni=0;dni<run.drones.length;dni++){if(Math.hypot(ebl.x-run.drones[dni].x,ebl.y-run.drones[dni].y)<22){dnBlocked=true;burst(ebl.x,ebl.y,'#7fe3f2',5);break;}}
     if(dnBlocked){run.bullets.splice(eb,1);continue;}
-    ebl.x+=ebl.vx*dt*(diffCfg().bspd||1);ebl.y+=ebl.vy*dt*(diffCfg().bspd||1);if(ebl.y>H+16||ebl.x<-16||ebl.x>W+16){run.bullets.splice(eb,1);continue}if(run.inv<=0&&Math.hypot(ebl.x-run.px,ebl.y-run.py)<16){hurtPlayer();run.bullets.splice(eb,1)}}
+    var ebSpd=(diffCfg().bspd||1)*(1+Math.min(0.45,Math.max(0,run.stage-1)*0.03));
+    ebl.x+=ebl.vx*dt*ebSpd;ebl.y+=ebl.vy*dt*ebSpd;if(ebl.y>H+16||ebl.x<-16||ebl.x>W+16){run.bullets.splice(eb,1);continue}if(run.inv<=0&&Math.hypot(ebl.x-run.px,ebl.y-run.py)<16){hurtPlayer();run.bullets.splice(eb,1)}}
   for(var p=run.parts.length-1;p>=0;p--){var pa=run.parts[p];pa.x+=pa.vx*dt;pa.y+=pa.vy*dt;pa.vy+=0.05*dt;pa.life-=dt;if(pa.life<=0)run.parts.splice(p,1)}
   for(var f=run.floats.length-1;f>=0;f--){var fa=run.floats[f];fa.y-=0.7*dt;fa.life-=dt;if(fa.life<=0)run.floats.splice(f,1)}
   resolveBlasts();
@@ -735,7 +747,7 @@ function resolveBlasts(){
   }
 }
 function nextWave(){
-  run.waveKills=0;run.waveEscaped=0;run.wave++;meta.quests.waves++;run.waveTarget=Math.min(50,9+run.stage*2+run.wave*2);
+  run.waveKills=0;run.waveEscaped=0;run.wave++;meta.quests.waves++;run.waveTarget=Math.min(60,Math.round(10+run.stage*2.4+run.wave*2.6));
   /* roll a wave modifier on ~40% of waves (not wave 1) */
   run.waveMod=null;
   if(run.wave>1&&rng()<0.4){run.waveMod=WAVE_MODS[(rng()*WAVE_MODS.length)|0];float(W/2,H*0.45,run.waveMod.name,run.waveMod.col);float(W/2,H*0.5,run.waveMod.tag,run.waveMod.col);shake(6);}
@@ -769,7 +781,7 @@ function killBoss(){
   run.score+=1200+run.stage*400;float(bx,by,'BOSS DOWN!','#ffd166');
   run.beat=BOSS_NAME[bt]+' DEFEATED!';run.beatT=130;announce(BOSS_NAME[bt]+' defeated. Stage '+run.stage+'.');
   meta.quests.bosses++;meta.quests.bestStage=Math.max(meta.quests.bestStage||0,run.stage);boss=null;run.bossActive=false;
-  run.stage++;run.wave=1;run.waveKills=0;run.waveTarget=Math.min(26,6+run.stage);
+  run.stage++;run.wave=1;run.waveKills=0;run.waveTarget=Math.min(32,10+run.stage*2);
   showIntro('STAGE '+run.stage,nextThreat(run.stage));sfx('win');shake(16);qUpdate();
   /* Boss Rush still opens the shop between bosses; leaveShop spawns the next one. */
   if(run.mode==='bossrush')openShop();

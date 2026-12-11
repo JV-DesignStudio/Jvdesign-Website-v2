@@ -178,14 +178,12 @@ async function mobileDrag(browser, base) {
   const page = await browser.newPage();
   const errors = watch(page);
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  // webdriver is forced false before any page script runs (the shared shell
+  // reads it at load time), then Play is driven by a real trusted click,
+  // exactly like a finger tap.
+  await page.evaluateOnNewDocument(() => { try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch (e) {} });
   await page.goto(base + '/games/nova-siege.html', { waitUntil: 'load', timeout: 30000 });
-  // Drive the Play button with a real trusted click, exactly like a finger tap.
-  // The old version used a synthetic element.click() and called
-  // JVDSGameShell.enter() by hand, so it never noticed that the stage's
-  // pointerdown was eating the tap and fullscreen never happened for real users.
-  // webdriver is forced false here only so the shared shell runs its real
-  // (non-automation) path.
-  await page.evaluate(() => { try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch (e) {} });
+  await sleep(300);
   await page.click('#startBtn');
   await sleep(400);
   const immersive = await page.evaluate(() => document.documentElement.classList.contains('jvds-immersive'));

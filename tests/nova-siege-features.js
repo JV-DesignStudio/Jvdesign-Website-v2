@@ -240,9 +240,34 @@ function watch(page) {
     await sleep(80);
     const mini = await page.evaluate(() => window.__nova.enemyKinds);
     check('content: a mini-boss guards wave 3', mini.indexOf('miniboss') >= 0, mini.join(','));
+    const miniPattern = await page.evaluate(() => { const m = window.__nova.run.enemies.find(e => e.kind === 'miniboss'); return m ? m.pattern : null; });
+    check('content: the mini-boss has its own charge and volley pattern', miniPattern === 'miniboss', String(miniPattern));
     await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); });
 
+    // A3411 harder pass: stage scaling, Hunter wave and boss enrage burst.
+    const scaled = await page.evaluate(() => {
+      const n = window.__nova; n.run.stage = 5; n.run.waveMod = null; n.run.enemies.length = 0;
+      for (let i = 0; i < 40; i++) n.spawnOne();
+      const a = n.run.enemies;
+      return { n: a.length, minHp: Math.min.apply(null, a.map(e => e.maxhp)) };
+    });
+    check('balance: stage 5 enemies carry extra HP', scaled.n > 0 && scaled.minHp >= 4, JSON.stringify(scaled));
+    const hunter = await page.evaluate(() => {
+      const n = window.__nova; n.run.enemies.length = 0; n.run.waveMod = { id: 'hunter', name: 'HUNTER WAVE' };
+      n.spawnOne();
+      return n.run.enemies.some(e => e.hunter === true);
+    });
+    check('content: the Hunter wave flags enemies for aimed volleys', hunter, String(hunter));
+    await page.evaluate(() => window.__nova.forceBoss());
+    await page.evaluate(() => { const b = window.__nova.boss; b.y = 220; b.grace = 0; b.fire = 999; b.hp = b.maxhp * 0.4; });
+    await sleep(120);
+    const rage = await page.evaluate(() => ({ phase: window.__nova.bossPhase, eb: window.__nova.run.bullets.filter(b => b.eb).length }));
+    check('balance: boss enrage releases a bullet ring', rage.phase === 2 && rage.eb >= 12, JSON.stringify(rage));
+    await page.evaluate(() => window.__nova.forceEnd());
+    await sleep(120);
+
     // Shop fairness: five slots and at least one affordable pick.
+    await start('classic');
     await page.evaluate(() => { if (window.__nova.shopOpen) document.getElementById('shopLeave').click(); window.__nova.run.credits = 40; window.__nova.forceShop(); });
     await sleep(80);
     const shopFair = await page.evaluate(() => ({ rows: document.querySelectorAll('#shopList .shop-row').length, buyable: document.querySelectorAll('#shopList .buy:not(:disabled)').length }));
