@@ -8,7 +8,7 @@ const vm = require('vm');
 const SITE = path.resolve(__dirname, '..');
 const paths = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'paths.json'), 'utf8'));
 const workshops = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'workshops.json'), 'utf8'));
-const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8');
+const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8') + '\n' + fs.readFileSync(path.join(SITE, 'assets', 'js', 'inline', 'pages-workshop-1.js'), 'utf8');
 const certHtml = fs.readFileSync(path.join(SITE, 'tools', 'certificate.html'), 'utf8');
 
 let failures = 0;
@@ -23,7 +23,7 @@ for (const p of paths) {
   ok('path ' + p.id + ' names a certificate', !!p.certificate);
   ok('path ' + p.id + ' sequences 2+ levels', p.levels.length >= 2, p.levels.length + ' levels');
   const dangling = [];
-  p.levels.forEach((l) => (l.workshops || []).forEach((w) => { if (!wsIds.has(w)) dangling.push(w); }));
+  p.levels.forEach((l) => (l.workshops || []).forEach((w) => { if (!wsIds.has(w) && !fs.existsSync(path.join(SITE, 'workshops', w + '.html'))) dangling.push(w); }));
   ok('path ' + p.id + ' workshops all resolve', dangling.length === 0, dangling.join(','));
 }
 
@@ -35,16 +35,20 @@ ok('hub marks the next-up level (prerequisite order)', hub.includes('is-next'));
 
 // 3. certificate page behaviour in a stub DOM
 function stubEl() {
-  return {
+  const el = {
     value: '', textContent: '', innerHTML: '', hidden: false, options: [],
     kids: [], style: {},
     addEventListener() {}, appendChild(c) { this.kids.push(c); },
     classList: { add() {}, toggle() {}, remove() {} },
   };
+  Object.defineProperty(el, 'innerHTML', {
+    get() { return ''; },
+    set(v) { if (v === '') el.kids.length = 0; }
+  });
+  return el;
 }
 async function runCert(search) {
-  const blocks = [...certHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const code = blocks.find((b) => b.includes('JVDSCert'));
+  const code = fs.readFileSync(path.join(SITE, 'assets', 'js', 'inline', 'tools-certificate-3.js'), 'utf8');
   const els = {};
   const documentStub = {
     getElementById: (id) => (els[id] = els[id] || stubEl()),
