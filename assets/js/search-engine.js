@@ -151,6 +151,16 @@
             b.addEventListener('click', function(){ quickSearch(term, null); });
             row.appendChild(b);
         });
+        var clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'recent-clear';
+        clear.textContent = 'Clear';
+        clear.setAttribute('aria-label', 'Clear recent searches');
+        clear.addEventListener('click', function(){
+            try { localStorage.removeItem(RECENT_KEY); } catch(e){}
+            renderRecent();
+        });
+        row.appendChild(clear);
         row.hidden = false;
     }
     function saveRecent(term){

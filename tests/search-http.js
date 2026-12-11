@@ -123,6 +123,19 @@ const server = http.createServer((req, res) => {
     await new Promise(r => setTimeout(r, 200));
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     check('search has no overflow at 390px', sw <= 392, 'scrollWidth ' + sw);
+
+    const small = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('.search-hero button, .search-hero select, .search-hero input, .results-header button')];
+      const visible = (e) => {
+        const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+        return r.width >= 1 && r.height >= 1 && s.display !== 'none' && s.visibility !== 'hidden' && !e.hidden;
+      };
+      return els.filter(visible).map((e) => {
+        const r = e.getBoundingClientRect();
+        return { tag: e.tagName.toLowerCase(), label: (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) };
+      }).filter((o) => Math.min(o.w, o.h) < 44);
+    });
+    check('mobile search controls are at least 44px', small.length === 0, small.slice(0, 4).map((o) => o.tag + ' ' + o.w + 'x' + o.h + ' ' + o.label).join(' | '));
   } finally { await browser.close(); await new Promise(r => server.close(r)); }
   console.log(failures ? ('\n' + failures + ' FAILED') : '\nALL SEARCH CHECKS PASSED');
   process.exit(failures ? 1 : 0);
