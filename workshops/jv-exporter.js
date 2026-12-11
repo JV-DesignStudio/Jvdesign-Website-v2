@@ -1115,6 +1115,15 @@
       '.jv-export-status{min-height:20px;margin-top:12px;font-size:.79rem;color:var(--jv-acc,#a9c0ff)}',
       '.jv-share-code{margin-top:11px;width:100%;padding:9px 12px;border-radius:10px;border:1px dashed rgba(120,140,255,.4);background:rgba(120,140,255,.08);color:#c7d3ff;font:600 .8rem Inter,system-ui,sans-serif;cursor:pointer}',
       '.jv-share-code:hover{background:rgba(120,140,255,.16)}',
+      '.jv-next{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}',
+      '.jv-next h3{margin:0 0 4px;font:700 .95rem/1.2 Inter,system-ui,sans-serif;color:#e7ecff}',
+      '.jv-next-lead{margin:0 0 8px;font-size:.74rem;color:#9fb0e0}',
+      '.jv-next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}',
+      '.jv-next-card{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);text-decoration:none;color:#eef2ff}',
+      '.jv-next-card b{font:700 .85rem/1.2 Inter,system-ui,sans-serif}',
+      '.jv-next-card span{font-size:.72rem;line-height:1.4;color:#9db0e2}',
+      '.jv-next-card:hover{background:rgba(255,255,255,.12);border-color:var(--jv-acc,#8ea8ff)}',
+      '.jv-next-note{margin:8px 0 0;font-size:.7rem;line-height:1.5;color:#8fa2d4}',
       '.jv-export-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}',
       '.jv-export-row .jv-share-code{margin-top:0;flex:1 1 160px;width:auto}',
       '@media(max-width:480px){.jv-export-grid{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}}'
@@ -1485,6 +1494,17 @@
           '<button type="button" class="jv-share-code" id="jvImportCode">Paste a share code to reopen a build</button>' +
         '</div>' +
         '<div class="jv-export-status" id="jvExportStatus" aria-live="polite"></div>' +
+        '<div class="jv-next">' +
+          '<h3>Take it further</h3>' +
+          '<p class="jv-next-lead">Your file is ready to import. Open it in one of these:</p>' +
+          '<div class="jv-next-grid">' +
+            '<a class="jv-next-card" href="/workshops/engine-blender.html"><b>Blender</b><span>File &gt; Import &gt; glTF 2.0 (GLB) or Wavefront (OBJ)</span></a>' +
+            '<a class="jv-next-card" href="/tools/buildlab.html"><b>BuildLab</b><span>Drag the GLB or OBJ in and keep building blocks</span></a>' +
+            '<a class="jv-next-card" href="/workshops/world-builder-3d.html"><b>World Builder 3D</b><span>Block out a level around your model</span></a>' +
+            '<a class="jv-next-card" href="/workshops/engine-godot.html"><b>Godot</b><span>Set the Engine menu to Godot, then drop the GLB in</span></a>' +
+          '</div>' +
+          '<p class="jv-next-note">Use the Engine menu above first so the units and up-axis match. An STL is a print file, not a game asset, so check it with the print check.</p>' +
+        '</div>' +
       '</div>';
     back.querySelector('.jv-export-x').addEventListener('click', closeDialog);
     back.addEventListener('mousedown', function (e) { if (e.target === back) closeDialog(); });

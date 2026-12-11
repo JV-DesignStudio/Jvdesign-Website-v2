@@ -146,6 +146,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
     await page.evaluate(() => { const b = document.querySelector('[data-jv-export]'); if (b) b.click(); });
     await wait(300);
+    const handoff = await page.evaluate(() => Array.from(document.querySelectorAll('.jv-next-card')).map((a) => a.getAttribute('href')));
+    assert.ok(
+      handoff.some((h) => /buildlab/.test(h)) && handoff.some((h) => /engine-blender/.test(h)) &&
+      handoff.some((h) => /world-builder-3d/.test(h)) && handoff.some((h) => /engine-godot/.test(h)),
+      'export dialog offers cross-tool handoff links (' + handoff.join(', ') + ')'
+    );
     await page.evaluate(() => { const b = document.querySelector('.jv-fmt[data-fmt="obj"]'); if (b) b.click(); });
     await wait(700);
     const exportedFunnel = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('jvds_funnel_local') || '{}'); return (o.counts && o.counts.first_export) || 0; } catch (e) { return 0; } });
