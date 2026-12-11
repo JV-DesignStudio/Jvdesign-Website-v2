@@ -189,6 +189,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page2.click('#autotileSlots .mask-slot');
     await page2.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot.filled').length > 0, { timeout: 3000 });
     check('features: mask slot accepts the selected tile', true);
+    await page2.$$eval('#autotileSlots .mask-slot', els => els[els.length - 1].click());
+    await page2.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot.filled').length > 1, { timeout: 3000 }).catch(() => {});
     await page2.click('#autoFillBtn');
     const painted = await page2.evaluate(() => {
       const c = document.getElementById('autotilePreview');
@@ -197,6 +199,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       return n;
     });
     check('features: autotile preview paints real tiles', painted > 1000, String(painted));
+    const mapJson = await grab(page2, '#exportMapJson');
+    let mj = null; try { mj = JSON.parse(mapJson.text); } catch (e) {}
+    check('features: autotile map JSON export', !!mj && mj.app === 'jvds-tilemap' && Array.isArray(mj.tiles) && mj.tiles.length === 9 && mj.tiles[0].length === 16 && mj.tiles.some(r => r.some(v => v >= 0)), JSON.stringify(mj && { w: mj.width, h: mj.height }));
+    const mapTmj = await grab(page2, '#exportMapTmj');
+    let tj = null; try { tj = JSON.parse(mapTmj.text); } catch (e) {}
+    check('features: Tiled .tmj map export', !!tj && tj.type === 'map' && tj.layers[0].data.length === 144 && tj.layers[0].data.some(v => v > 0), JSON.stringify(tj && { n: tj.layers && tj.layers[0].data.length }));
     const autoJson = await grab(page2, '#exportJson');
     let aj = null; try { aj = JSON.parse(autoJson.text); } catch (e) {}
     check('features: JSON carries terrain masks', !!aj && Array.isArray(aj.terrains) && !!aj.terrains[0] && Object.keys(aj.terrains[0].masks || {}).length > 0, JSON.stringify(aj && aj.terrains));
@@ -381,9 +389,88 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }));
     check('features: detect border sets the offset', border.x === '4' && border.y === '4', JSON.stringify(border));
     check('features: border offset keeps the tile grid', border.tiles === 32, String(border.tiles));
+
+    // Offset/gap are stored per sheet, and the controls follow the active sheet.
+    await page5.click('#sourceGrid .src-tile');
+    const sheetJson = await grab(page5, '#exportJson');
+    let sj = null; try { sj = JSON.parse(sheetJson.text); } catch (e) {}
+    check('features: JSON stores per-sheet offset', !!sj && sj.sources && sj.sources[0] && sj.sources[0].padX === 4, JSON.stringify(sj && sj.sources && sj.sources.map(s => ({ p: s.padX }))));
+    const sheet2Url = await page5.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+      const x = c.getContext('2d'); x.fillStyle = '#22aa55'; x.fillRect(0, 0, 32, 32);
+      return c.toDataURL('image/png');
+    });
+    const sheet2 = writeDataUrl(sheet2Url, 'jvds-packed-sheet-2');
+    await (await page5.$('#fileInput')).uploadFile(sheet2);
+    await page5.waitForFunction(() => document.querySelectorAll('#sourceChips .chip').length >= 2, { timeout: 6000 });
+    const secondPad = await page5.evaluate(() => document.getElementById('sheetPadX').value);
+    check('features: a new sheet keeps its own offset', secondPad === '0', secondPad);
+    await page5.evaluate(() => document.querySelectorAll('#sourceChips .chip .nm')[0].click());
+    const backPad = await page5.evaluate(() => document.getElementById('sheetPadX').value);
+    check('features: switching sheet shows its own offset', backPad === '4', backPad);
     check('features: no runtime errors on the detect pass', errors5.length === 0, errors5.slice(0, 2).join(' | '));
     await page5.close();
     try { fs.unlinkSync(sheetPng); } catch (e) {}
+    try { fs.unlinkSync(sheet2); } catch (e) {}
+
+    // ── projects/save slots, one-way, palette key ──
+    const page6 = await browser.newPage();
+    const errors6 = watch(page6);
+    page6.on('dialog', d => d.accept());
+    await page6.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await seed(page6);
+    await page6.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page6.waitForSelector('#demoBtn', { timeout: 15000 });
+    await sleep(400);
+    if (await page6.$('#cookie-decline')) await page6.click('#cookie-decline').catch(() => {});
+    check('dev: project controls exist', !!(await page6.$('#projectSel')) && !!(await page6.$('#projectName')));
+    await page6.click('#demoBtn');
+    await page6.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 10, { timeout: 5000 });
+    const projCount = await page6.$$eval('#sourceGrid .src-tile', els => els.length);
+    await page6.click('#addAllBtn');
+    await page6.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 5000 }, projCount);
+
+    // One-way flag round-trips through the JSON export.
+    await page6.evaluate(() => document.querySelector('#atlasList .atlas-item').click());
+    await page6.evaluate(() => { const o = document.getElementById('tileOneway'); o.checked = true; o.dispatchEvent(new Event('change', { bubbles: true })); });
+    const owJson = await grab(page6, '#exportJson');
+    let ow = null; try { ow = JSON.parse(owJson.text); } catch (e) {}
+    check('dev: one-way flag exports', !!ow && ow.tiles[0] && ow.tiles[0].oneway === true, JSON.stringify(ow && ow.tiles && ow.tiles[0] && { oneway: ow.tiles[0].oneway }));
+
+    // Palette-key background removal.
+    await page6.evaluate(() => { document.getElementById('keyColor').value = '#5e8c5a'; });
+    await page6.click('#keyRemoveBtn');
+    await sleep(300);
+    const keyToast = await page6.evaluate(() => document.getElementById('toast').textContent);
+    check('dev: palette key removes matching pixels', /Removed \d+ pixels/.test(keyToast), keyToast);
+
+    // Named projects: new, switch, rename, duplicate, delete.
+    await sleep(500);
+    await page6.click('#newProjectBtn');
+    await page6.waitForFunction(() => document.querySelectorAll('#atlasList .atlas-item').length === 0 && document.querySelectorAll('#projectSel option').length >= 2, { timeout: 6000 });
+    check('dev: New project starts empty', true);
+    const firstId = await page6.$$eval('#projectSel option', els => els[0].value);
+    await page6.select('#projectSel', firstId);
+    await page6.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 8000 }, projCount).catch(() => {});
+    const switched = await page6.$$eval('#atlasList .atlas-item', els => els.length);
+    check('dev: switching projects restores the tiles', switched === projCount, switched + '/' + projCount);
+    await page6.evaluate(() => {
+      const n = document.getElementById('projectName'); n.value = 'Space Kit';
+      n.dispatchEvent(new Event('input', { bubbles: true }));
+      n.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const renamed = await page6.$$eval('#projectSel option', els => els[0].textContent);
+    check('dev: rename updates the project list', /Space Kit/.test(renamed), renamed);
+    await page6.click('#dupProjectBtn');
+    await page6.waitForFunction(() => document.querySelectorAll('#projectSel option').length >= 3, { timeout: 6000 });
+    const dupName = await page6.$$eval('#projectSel option', els => els[els.length - 1].textContent);
+    check('dev: duplicate copies the project', /copy/.test(dupName), dupName);
+    const beforeDelete = await page6.$$eval('#projectSel option', els => els.length);
+    await page6.click('#delProjectBtn');
+    await page6.waitForFunction((n) => document.querySelectorAll('#projectSel option').length < n, { timeout: 6000 }, beforeDelete);
+    check('dev: delete removes a project', true);
+    check('dev: no runtime errors on the project pass', errors6.length === 0, errors6.slice(0, 2).join(' | '));
+    await page6.close();
   } finally {
     await browser.close();
     await new Promise(r => server.close(r));
