@@ -17,6 +17,42 @@ const POSTS = [
     },
 
     {
+        id: 676,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '📰',
+        title: 'A fresh look for the Press and Media Kit',
+        excerpt: 'The press page now matches the rest of the studio, with a clearer brand section and a one-click download for our logo and preview image.',
+        image: '/assets/devlog/676-pages-press.webp',
+        links: [
+            { label: 'Open the Press Kit', href: '/pages/press.html' }
+        ],
+        content: 'The Press and Media Kit has a new look that matches the rest of the studio. The page is easier to read, with quick facts, ready-to-use bios, books and games, brand colours and typefaces all in one place. There is a new Logos and Downloads section, so a journalist, librarian or teacher can grab our logo and preview image in one click. Stardust is there too, to say hello at the top. Everything that was on the page before is still here, and it works on a phone as well as a big screen.'
+    },
+
+    {
+        id: 675,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '✨',
+        title: 'My Studio gets a warmer, brighter look',
+        excerpt: 'My Studio, My Progress and My Achievements now share the warm paper and teal look of the rest of the site, with clearer text and bigger, calmer cards.',
+        image: '/assets/devlog/675-me.webp',
+        content: 'My Studio now feels like the rest of JVDesignStudio. The dark hero is gone, replaced by a soft warm background and a clear ring that shows your level at a glance. The cards for your two makers, your badge card and your saved work now sit on clean white panels with easy to read text.\n\nMy Progress and My Achievements were nudged to match. Your XP, streaks, badges, certificates and next step use the same warm colours, and the smaller labels are darker so they are simpler to read on a school screen or a phone.\n\nStardust helped pick the colours: a little gold for the sparks, soft teal for the calm parts, and plenty of space so the page never feels crowded. Your work still stays in this browser, and the backpack download works the same way.'
+    },
+
+    {
+        id: 674,
+        date: '10 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot Lab: add a fullscreen button for the embedded editor',
+        excerpt: 'The Godot Lab embeds the official web editor in an iframe sized to the page column (height calc(100vh - 250px), max-width 1140px), so the editor and its Game tab only fill that box',
+        image: '/assets/devlog/2026-12-10-workshops-godot-lab-index-html.webp',
+        content: 'The Godot Lab now has a Fullscreen button, so you can build and play in the real editor across the whole screen. Added a Fullscreen toggle that expands the editor frame to the viewport via :fullscreen CSS, hides on the phone handoff, and flips to Exit fullscreen. Pre-existing, unrelated: the Godot Lab project-library check flags the low-poly-rally archive as out of date from uncommitted changes already in the tree before this card.'
+    },
+
+    {
         id: 672,
         date: '7 December 2026',
         tag: 'tools',
