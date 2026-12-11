@@ -270,6 +270,17 @@ function generateGames() {
     return [];
   }
 
+  try {
+    const extraPath = path.join(ROOT, 'games-extras.js');
+    if (fs.existsSync(extraPath)) {
+      const extraSrc = read(extraPath);
+      const extraFn = new Function('const window = { JVDS_EXTRA_GAMES: [] };\n' + extraSrc + ';\nreturn window.JVDS_EXTRA_GAMES;');
+      games = games.concat(extraFn());
+    }
+  } catch (e) {
+    console.error('  Failed to parse games-extras.js:', e.message);
+  }
+
   // Enrich with character associations and connected books
   const characterMap = {
     'lumo': { character: 'Lumo', emoji: '🦊' },

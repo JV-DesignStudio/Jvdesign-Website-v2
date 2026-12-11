@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/43vF5StaXZtqy7l08Nu45myzj+PLb23dRRFnc2yw8M=' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5X7YtfDlI9y2swJcwVk2k4vxxM8JUo2B5T+GgDZLhdU=' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Tower Drop | JVDS Arcade</title>
 <meta name="description" content="Tower Drop is a one-button stacking game. Tap to drop the swinging platform and build the tallest tower you can. Starring Pip.">
 <link rel="canonical" href="https://jvdesignstudio.co.uk/games/tower-drop.html">
 <link rel="icon" href="../logo.png" type="image/png">
 <script src="../assets/js/perf-sentinel.js"></script>
+<script defer src="../game-system-score.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -721,6 +722,11 @@
     bestLine.textContent = isNew ? 'New best floors!' : 'Best floors: ' + best;
     pointsLine.textContent = 'Score: ' + points + '  ·  best combo x' + bestCombo;
     if (points > bestPoints) { bestPoints = points; writeVal(POINTS_KEY, bestPoints); }
+    try {
+      if (window.GameSystem && window.GameSystem.saveScore) {
+        window.GameSystem.saveScore('tower-drop', points, { newPlay: true, level: score, extra: { floors: score, bestCombo: bestCombo, mode: mode } });
+      }
+    } catch (e) {}
 
     scores = loadScores();
     scores.push({ floors: score, points: points, combo: bestCombo, at: Date.now(), mode: mode, date: mode === 'daily' ? dailyKey : '' });

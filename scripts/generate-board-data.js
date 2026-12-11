@@ -180,7 +180,7 @@ const data = {
     stats: stats || { workshops: 0, games: 0, tools: 0, books: 0 },
     filesystem: { pages: pagesCount, workshops: workshopsFiles, games: gamesFiles, tools: toolsFiles, books: booksFiles, css: cssCount },
     drift: {
-      gamesClaimed: 32, // homepage claim (now 32 browser games)
+      gamesClaimed: 34, // public Arcade count (registry + Beta shelf)
       gamesRegistry: stats ? stats.games : 0,
       gamesFiles: gamesFiles,
       workshopsStats: stats ? stats.workshops : 0,

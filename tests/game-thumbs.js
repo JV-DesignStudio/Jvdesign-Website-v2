@@ -25,10 +25,12 @@ const ROOT = path.resolve(__dirname, '..');
 const MIN_BYTES = 4000;
 const MIN_WIDTH = 600;
 
-function registry() {
+function catalogue() {
   const w = {};
   new Function('window', fs.readFileSync(path.join(ROOT, 'games-registry.js'), 'utf8'))(w);
-  return w.JVDS_GAMES || [];
+  new Function('window', fs.readFileSync(path.join(ROOT, 'games-extras.js'), 'utf8'))(w);
+  const extras = (w.JVDS_EXTRA_GAMES || []).map(g => Object.assign({ quality: 'BETA' }, g));
+  return (w.JVDS_GAMES || []).concat(extras);
 }
 
 let failures = 0;
@@ -39,7 +41,8 @@ function check(name, ok, detail = '') {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function staticChecks(games) {
-  const registrySrc = fs.readFileSync(path.join(ROOT, 'games-registry.js'), 'utf8');
+  const registrySrc = fs.readFileSync(path.join(ROOT, 'games-registry.js'), 'utf8') +
+    fs.readFileSync(path.join(ROOT, 'games-extras.js'), 'utf8');
   const arcade = fs.readFileSync(path.join(ROOT, 'arcade.html'), 'utf8');
   check('catalogue is not empty', games.length > 0, games.length + ' games');
   check('arcade card art prefers the gameplay thumb', /g\.thumb/.test(arcade));
@@ -127,7 +130,7 @@ async function browserChecks(browser, base, width, games) {
 }
 
 (async () => {
-  const games = registry();
+  const games = catalogue();
   const visible = games.filter(g => String(g.quality || '').toUpperCase() !== 'HIDDEN');
   staticChecks(games);
   await imageChecks(games);
