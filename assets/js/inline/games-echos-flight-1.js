@@ -18,6 +18,11 @@ let score = 0, passed = 0, collected = 0, bestBeaten = false;
 let spawnX = 0, speed = 0, last = 0, trailTimer = 0, scroll = 0, shake = 0;
 const MAX_HEARTS = 3;
 let hearts = MAX_HEARTS, invuln = 0;
+// A3413 depth: clean-gate combo, pearls, and a Tide Rush meter.
+let combo = 0, bestCombo = 0, pearls = 0, tideCharge = 0, tideRush = 0;
+let bubbleShield = false, gateNum = 0, rushFlash = 0;
+function comboMult(){ return combo >= 10 ? 3 : combo >= 5 ? 2 : 1; }
+function comboTier(n){ return n >= 10 ? 3 : n >= 5 ? 2 : 1; }
 let echoBest = loadBest();
 let dailyGoal = getDailyGoal();
 let streakData = loadStreakData();
@@ -110,6 +115,8 @@ function reset(){
   fit();
   score = 0; passed = 0; collected = 0; bestBeaten = false;
   hearts = MAX_HEARTS; invuln = 0;
+  combo = 0; bestCombo = 0; pearls = 0; tideCharge = 0; tideRush = 0;
+  bubbleShield = false; gateNum = 0; rushFlash = 0;
   var nb = document.getElementById('newBestBanner');
   if (nb) { nb.classList.add('hidden'); nb.classList.remove('show'); }
   echo = { x: vw * 0.32, y: vh * 0.45, vy: 0, rot: 0, r: 20, bob: Math.random() * 6.28 };
@@ -128,14 +135,26 @@ function reset(){
 }
 
 function addGate(x){
+  gateNum++;
   const gap = gapSize(passed);
   const margin = 46;
-  const top = margin + Math.random() * Math.max(20, vh - gap - margin * 2);
-  const g = { x: x, top: top, gap: gap, scored: false, variant: Math.floor(Math.random() * 3), ph: Math.random() * 6.28 };
+  const slack = Math.max(20, vh - gap - margin * 2);
+  const top = margin + Math.random() * slack;
+  // Every fourth gate from the mid-run slides its gap, so later swims ask for
+  // timing as well as tap rhythm. The seventh gate carries a pearl.
+  const moving = passed >= 6 && gateNum % 4 === 0;
+  const g = {
+    x: x, top: top, gap: gap, scored: false,
+    variant: Math.floor(Math.random() * 3), ph: Math.random() * 6.28,
+    moving: moving, moveBase: top, moveAmp: moving ? Math.min(58, slack / 2) : 0
+  };
   gates.push(g);
-  // put a bubble in the gap about 65% of the time
-  if (Math.random() < 0.65){
-    bubbles.push({ x: x + 34, y: top + gap / 2 + (Math.random() - .5) * gap * .5, r: 11, got: false });
+  const pearl = gateNum % 7 === 0;
+  if (pearl){
+    bubbles.push({ x: x + 34, y: top + gap / 2, r: 12, got: false, pearl: true, gate: g, off: 0 });
+  } else if (Math.random() < 0.65){
+    const off = (Math.random() - .5) * gap * .5;
+    bubbles.push({ x: x + 34, y: top + gap / 2 + off, r: 11, got: false, gate: moving ? g : null, off: off });
   }
 }
 
@@ -198,13 +217,34 @@ function step(dt){
   const targetRot = Math.max(-0.5, Math.min(0.78, echo.vy / 860));
   echo.rot += (targetRot - echo.rot) * Math.min(1, dt * 10);
 
+  // Tide Rush timer: six seconds of double score and a one-hit bubble shield.
+  if (tideRush > 0){
+    tideRush = Math.max(0, tideRush - dt);
+    if (tideRush === 0){ bubbleShield = false; announce('Tide Rush over.'); }
+  }
+  if (rushFlash > 0) rushFlash = Math.max(0, rushFlash - dt);
+
   const sp = currentSpeed();
   for (const g of gates){
+    if (g.moving && !g.scored){
+      g.ph += dt * 1.1;
+      const lo = 46, hi = vh - g.gap - 46;
+      g.top = Math.min(hi, Math.max(lo, g.moveBase + Math.sin(g.ph) * g.moveAmp));
+    }
     g.x -= sp * dt;
     if (!g.scored && g.x + 72 < echo.x){
-      g.scored = true; passed++; score += 1;
+      g.scored = true; passed++;
+      combo++;
+      if (combo > bestCombo) bestCombo = combo;
+      const tier = comboMult();
+      const gain = tier * (tideRush > 0 ? 2 : 1);
+      score += gain;
       shake = Math.max(shake, 4.5);
-      pops.push({ x: echo.x + 8, y: echo.y - 26, text: '+1', life: .9 });
+      pops.push({ x: echo.x + 8, y: echo.y - 26, text: '+' + gain, life: .9 });
+      if ((combo === 5 || combo === 10) && tier > 1){
+        pops.push({ x: echo.x, y: echo.y - 52, text: 'COMBO x' + tier, life: 1.1 });
+        announce('Combo x' + tier + '. ' + passed + ' gates.');
+      }
       if (audio) { try { audio.playSuccess(); } catch(e){} }
       sparkle(echo.x, echo.y);
       if (passed % 5 === 0) announce('Score ' + score + '. ' + passed + ' gates.');
@@ -212,12 +252,29 @@ function step(dt){
     }
   }
   for (const b of bubbles){
+    if (b.gate && !b.got) b.y = b.gate.top + b.gate.gap / 2 + b.off;
     b.x -= sp * dt;
     if (!b.got && Math.hypot(b.x - echo.x, b.y - echo.y) < echo.r + b.r){
-      b.got = true; collected++; score += 5;
-      pops.push({ x: b.x, y: b.y, text: '+5', life: .9 });
-      if (audio) { try { audio.playPop(); } catch(e){} }
-      for (let i = 0; i < 6; i++) sparkle(b.x, b.y);
+      b.got = true;
+      if (b.pearl){
+        pearls++; score += 10;
+        if (hearts < MAX_HEARTS) hearts++;
+        pops.push({ x: b.x, y: b.y, text: '+10', life: 1 });
+        announce('Pearl! ' + pearls + ' collected.');
+        for (let i = 0; i < 10; i++) sparkle(b.x, b.y);
+        if (audio) { try { audio.playSuccess(); } catch(e){} }
+      } else {
+        collected++; score += 5; tideCharge++;
+        pops.push({ x: b.x, y: b.y, text: '+5', life: .9 });
+        if (tideCharge >= 3){
+          tideCharge = 0; tideRush = 6; bubbleShield = true; rushFlash = 1;
+          pops.push({ x: echo.x, y: echo.y - 52, text: 'TIDE RUSH!', life: 1.3 });
+          shake = Math.max(shake, 7);
+          announce('Tide Rush! Double score and a bubble shield.');
+        }
+        if (audio) { try { audio.playPop(); } catch(e){} }
+        for (let i = 0; i < 6; i++) sparkle(b.x, b.y);
+      }
       checkNewBest();
     }
   }
@@ -273,18 +330,25 @@ function sparkle(x, y){
 }
 
 function bump(g){
-  hearts--;
-  updateHud();
-  if (hearts <= 0) return crash();
-  announce('Bonk. ' + hearts + ' heart' + (hearts === 1 ? '' : 's') + ' left.');
+  combo = 0;
+  const shielded = bubbleShield && tideRush > 0;
+  if (shielded){
+    bubbleShield = false; tideRush = 0; rushFlash = 0;
+    announce('Bubble shield saved Echo. Combo reset.');
+  } else {
+    hearts--;
+    updateHud();
+    if (hearts <= 0) return crash();
+    announce('Bonk. ' + hearts + ' heart' + (hearts === 1 ? '' : 's') + ' left. Combo reset.');
+  }
   invuln = 1.15;
   // slide Echo back into the gap and give a soft upward bounce
   const mid = g.top + g.gap / 2;
   echo.y = Math.max(g.top + echo.r + 4, Math.min(g.top + g.gap - echo.r - 4, mid));
   echo.vy = -Math.max(240, vh * 0.34);
   echo.rot = -0.25;
-  shake = Math.max(shake, 9);
-  pops.push({ x: echo.x, y: echo.y - 32, text: 'Bonk!', life: .9 });
+  shake = Math.max(shake, shielded ? 6 : 9);
+  pops.push({ x: echo.x, y: echo.y - 32, text: shielded ? 'SHIELD!' : 'Bonk!', life: .9 });
   for (let i = 0; i < 8; i++) sparkle(echo.x, echo.y);
   if (audio) { try { audio.playError(); } catch(e){} }
 }
@@ -315,13 +379,15 @@ function crash(){
   $('endTitle').textContent = passed >= 10 ? 'Great swim!' : 'Nice try!';
   $('endStats').innerHTML = [['Score', score], ['Gates', passed], ['Bubbles', collected], ['Best', echoBest]]
     .map(s => '<div><b>' + s[1] + '</b><small>' + s[0] + '</small></div>').join('');
-  $('endLine').textContent = passed === 0
+  const comboLine = bestCombo >= 5 ? ' Best combo x' + comboTier(bestCombo) + ' (' + bestCombo + ' gates).' : '';
+  const pearlLine = pearls ? ' Pearls ' + pearls + '.' : '';
+  $('endLine').textContent = (passed === 0
     ? 'Tap gently to swim up, then let Echo glide between taps.'
-    : 'Echo reached ' + passed + ' gate' + (passed === 1 ? '' : 's') + '. Can you beat ' + echoBest + '?';
+    : 'Echo reached ' + passed + ' gate' + (passed === 1 ? '' : 's') + '. Can you beat ' + echoBest + '?') + comboLine + pearlLine;
   $('dailyLine').textContent = dailyMsg;
   $('endScreen').classList.remove('hidden');
   updateHud();
-  announce('Run over. Score ' + score + '. Gates ' + passed + '. Best ' + echoBest + '.');
+  announce('Run over. Score ' + score + '. Gates ' + passed + '. Best combo ' + bestCombo + '. Pearls ' + pearls + '. Best ' + echoBest + '.');
 }
 
 function updateHud(){
@@ -392,6 +458,22 @@ function draw(){
     ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 4) * 2, 0, 6.284); ctx.fill();
   }
 
+  // Tide Rush warms the water and adds a few speed streaks.
+  if (tideRush > 0){
+    const warm = 0.08 + Math.sin(t * 6) * 0.03;
+    ctx.fillStyle = 'rgba(253, 230, 138, ' + warm.toFixed(3) + ')';
+    ctx.fillRect(-8, -8, vw + 16, vh + 16);
+    ctx.strokeStyle = 'rgba(255, 247, 237, .2)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++){
+      const ly = ((t * 240 + i * 150) % (vh + 80)) - 40;
+      ctx.beginPath(); ctx.moveTo(vw * 0.62, ly); ctx.lineTo(vw + 10, ly + 10); ctx.stroke();
+    }
+  }
+
+  // distant fish keep the lagoon feeling alive
+  drawFish(t);
+
   // seabed
   ctx.fillStyle = '#164e63';
   ctx.fillRect(0, vh - 26, vw, 26);
@@ -424,8 +506,9 @@ function draw(){
   // gates (coral)
   for (const g of gates) drawCoral(g, t);
 
-  // bubbles to collect
+  // bubbles and pearls to collect
   for (const b of bubbles){
+    if (b.pearl){ drawPearl(b, t); continue; }
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = 'rgba(255,255,255,.7)';
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.284); ctx.fill();
@@ -449,6 +532,7 @@ function draw(){
   ctx.globalAlpha = 1;
 
   drawLives();
+  drawStatus(t);
 
   if (echo) drawEcho(echo, t);
 
@@ -492,6 +576,83 @@ function reefLayer(offset, baseY, h, color){
   }
 }
 
+function drawFish(t){
+  ctx.save();
+  ctx.globalAlpha = 0.14;
+  for (let i = 0; i < 4; i++){
+    const dir = i % 2 ? -1 : 1;
+    const sx = dir > 0
+      ? ((t * (16 + i * 5) + i * 137) % (vw + 140)) - 70
+      : vw + 70 - ((t * (14 + i * 4) + i * 191) % (vw + 140));
+    const sy = vh * 0.18 + ((i * 97) % Math.max(40, Math.round(vh * 0.5)));
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(dir, 1);
+    ctx.fillStyle = i % 2 ? '#0b3b4f' : '#134e63';
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 6, 0, 0, 6.284); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(24, -7); ctx.lineTo(24, 7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawPearl(b, t){
+  const pr = b.r + Math.sin((t || 0) * 5 + b.x * 0.01) * 1.5;
+  ctx.save();
+  const glow = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, pr + 8);
+  glow.addColorStop(0, '#fff');
+  glow.addColorStop(0.4, '#fde68a');
+  glow.addColorStop(1, 'rgba(251,113,133,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(b.x, b.y, pr + 8, 0, 6.284); ctx.fill();
+  ctx.fillStyle = '#fff7ed';
+  ctx.beginPath(); ctx.arc(b.x, b.y, pr, 0, 6.284); ctx.fill();
+  ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  ctx.beginPath(); ctx.arc(b.x - 3, b.y - 4, 2.4, 0, 6.284); ctx.fill();
+  ctx.restore();
+}
+
+function drawStatus(t){
+  if (combo >= 3){
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.font = '800 14px system-ui, sans-serif';
+    ctx.lineJoin = 'round';
+    const txt = comboMult() > 1 ? 'COMBO x' + comboMult() + '  (' + combo + ')' : 'COMBO ' + combo;
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(3,22,34,.55)';
+    roundRect(vw - 20 - tw, 12, tw + 14, 22, 8);
+    ctx.fillStyle = tideRush > 0 ? '#fde68a' : '#bae6fd';
+    ctx.fillText(txt, vw - 13, 28);
+    ctx.restore();
+  }
+  const y = 46;
+  ctx.save();
+  ctx.font = '800 10px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(224,242,254,.8)';
+  ctx.fillText('TIDE', 10, y + 4);
+  for (let i = 0; i < 3; i++){
+    ctx.beginPath(); ctx.arc(42 + i * 20, y, 6.5, 0, 6.284);
+    const filled = tideRush > 0 ? 3 : tideCharge;
+    ctx.fillStyle = tideRush > 0 ? '#fde68a' : i < filled ? '#7dd3fc' : 'rgba(255,255,255,.18)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(3,22,34,.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  if (tideRush > 0){
+    ctx.textAlign = 'center';
+    ctx.font = '900 18px system-ui, sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(3,22,34,.85)';
+    ctx.strokeText('TIDE RUSH', vw / 2, vh - 40);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText('TIDE RUSH', vw / 2, vh - 40);
+  }
+  ctx.restore();
+}
+
 function drawCoral(g, t){
   const w = 72, gapTop = g.top, gapBot = g.top + g.gap;
   const palettes = [
@@ -519,6 +680,22 @@ function drawCoral(g, t){
   ctx.fillStyle = pal[1];
   for (let y = 18; y < gapTop - 6; y += 46){ ctx.beginPath(); ctx.arc(g.x + 18 + (y % 3) * 16, y, 12 * pulse, 0, 6.284); ctx.fill(); }
   for (let y = gapBot + 24; y < vh - 8; y += 46){ ctx.beginPath(); ctx.arc(g.x + 22 + (y % 3) * 14, y, 12 * pulse, 0, 6.284); ctx.fill(); }
+
+  // A moving gate gets chevrons so the slide is read before it arrives.
+  if (g.moving){
+    ctx.save();
+    ctx.fillStyle = 'rgba(224,242,254,.6)';
+    const ax = g.x + w / 2;
+    for (const yy of [gapTop - 14, gapBot + 14]){
+      ctx.beginPath();
+      ctx.moveTo(ax - 9, yy + 6);
+      ctx.lineTo(ax, yy - 4);
+      ctx.lineTo(ax + 9, yy + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 }
 
 function roundRectPath(x, y, w, h, r){
@@ -580,6 +757,19 @@ function drawEcho(e, t){
     ctx.strokeStyle = 'rgba(186,230,253,' + (0.2 + Math.min(1, invuln) * 0.35).toFixed(3) + ')';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, 42 * pulse, 0, 6.284); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Tide Rush bubble shield: one clean hit is absorbed while it lasts.
+  if (bubbleShield && swim){
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    const pulse = 1 + Math.sin((t || 0) * 7) * 0.05;
+    ctx.fillStyle = 'rgba(186,230,253,.08)';
+    ctx.beginPath(); ctx.arc(0, 0, 46 * pulse, 0, 6.284); ctx.fill();
+    ctx.strokeStyle = 'rgba(186,230,253,.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 46 * pulse, 0, 6.284); ctx.stroke();
     ctx.restore();
   }
 
@@ -736,6 +926,15 @@ if (location.search.indexOf('debug') !== -1){
     start: beginSwim,
     dailyGoal: function(){ return dailyGoal; },
     streak: function(){ return streakData; },
+    pearlAtEcho: function(){ bubbles.push({ x: echo.x + 1, y: echo.y, r: 12, got: false, pearl: true, gate: null, off: 0 }); },
+    bubbleAtEcho: function(){ bubbles.push({ x: echo.x + 1, y: echo.y, r: 11, got: false, gate: null, off: 0 }); },
+    setTide: function(n){ tideCharge = Math.max(0, Math.min(2, n | 0)); },
+    resetPowers: function(){ tideRush = 0; bubbleShield = false; tideCharge = 0; combo = 0; rushFlash = 0; announce('Powers reset.'); },
+    forceMovingGate: function(){
+      const ahead = gates.filter(function(g){ return g.x + 72 > echo.x; }).sort(function(a, b){ return a.x - b.x; })[0];
+      if (ahead){ ahead.moving = true; ahead.moveBase = ahead.top; ahead.moveAmp = 40; ahead.ph = 0; }
+      return !!ahead;
+    },
     state: function(){
       const ahead = gates.filter(function(g){ return g.x + 72 > echo.x; }).sort(function(a, b){ return a.x - b.x; })[0];
       return {
@@ -746,6 +945,14 @@ if (location.search.indexOf('debug') !== -1){
         score: score,
         hearts: hearts,
         invuln: invuln,
+        combo: combo,
+        comboMult: comboMult(),
+        bestCombo: bestCombo,
+        pearls: pearls,
+        tideCharge: tideCharge,
+        tideRush: tideRush,
+        bubbleShield: bubbleShield,
+        movingGate: gates.some(function(g){ return g.moving; }),
         next: ahead ? { x: ahead.x, top: ahead.top, gap: ahead.gap, center: ahead.top + ahead.gap / 2 } : null
       };
     }

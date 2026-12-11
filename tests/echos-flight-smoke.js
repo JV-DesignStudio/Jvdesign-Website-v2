@@ -100,6 +100,27 @@ const AUTOPILOT = async (want) => {
       ok(vp.name + ': gates add to the score', run && run.score >= run.passed, run ? JSON.stringify({ score: run.score, passed: run.passed }) : '');
       ok(vp.name + ': autopilot never auto-ended the run', run && run.phase !== 'over', run ? 'phase=' + run.phase : '');
 
+      // A3413 depth: combo, pearls, Tide Rush and moving gates.
+      ok(vp.name + ': clean gates build a combo', run && run.combo >= 1, run ? 'combo=' + run.combo : '');
+      const pearl = await page.evaluate(async () => {
+        const g = window.__echoSwim;
+        g.pearlAtEcho();
+        await new Promise(r => setTimeout(r, 90));
+        return g.state();
+      });
+      ok(vp.name + ': a pearl is collected and adds pearls', pearl.pearls >= 1, 'pearls=' + pearl.pearls);
+      const tide = await page.evaluate(async () => {
+        const g = window.__echoSwim;
+        g.setTide(2);
+        g.bubbleAtEcho();
+        await new Promise(r => setTimeout(r, 90));
+        return g.state();
+      });
+      ok(vp.name + ': three bubbles trigger Tide Rush and a bubble shield', tide.tideRush > 0 && tide.bubbleShield, JSON.stringify({ rush: tide.tideRush, shield: tide.bubbleShield }));
+      const moving = await page.evaluate(() => window.__echoSwim.forceMovingGate());
+      ok(vp.name + ': later gates can slide their gap', moving === true, String(moving));
+      await page.evaluate(() => window.__echoSwim.resetPowers());
+
       // Pause freezes the run, resume carries on, and both are announced.
       const paused = await page.evaluate(() => {
         const b = document.getElementById('pauseBtn');
