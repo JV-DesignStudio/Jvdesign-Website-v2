@@ -43,7 +43,7 @@
                 color:catColors.Book.color, badge:b.status==='coming-soon'?'Coming Soon':'Book', badgeColor:catColors.Book.badgeColor,
                 url:b.url, desc:b.desc, tags:[b.theme,b.ageRange].filter(Boolean),
                 keywords:((b.title||'')+' '+(b.desc||'')+' '+(b.theme||'')+' '+(b.character||'')).toLowerCase(),
-                character:b.character, cover:b.cover
+                character:b.character, cover:b.cover, ageRange:b.ageRange
             });
         });
         return items;
@@ -51,7 +51,7 @@
 
     var ALL = buildSearchIndex();
 
-    var activeType = null, activeEngine = null;
+    var activeType = null, activeEngine = null, activeDifficulty = null, activeAge = null;
 
     var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 
@@ -248,6 +248,27 @@
     }
     updateFilterCounts();
 
+    function populateSelects(){
+        var diffSet = {}, ageSet = {};
+        ALL.forEach(function(p){
+            if(p.difficulty) diffSet[p.difficulty] = 1;
+            if(p.ageRange) ageSet[p.ageRange] = 1;
+        });
+        var diffSel = document.getElementById('filterDifficulty');
+        if(diffSel && diffSel.options.length <= 1){
+            Object.keys(diffSet).sort().forEach(function(d){
+                var o = document.createElement('option'); o.value = d; o.textContent = d; diffSel.appendChild(o);
+            });
+        }
+        var ageSel = document.getElementById('filterAge');
+        if(ageSel && ageSel.options.length <= 1){
+            Object.keys(ageSet).sort().forEach(function(a){
+                var o = document.createElement('option'); o.value = a; o.textContent = a; ageSel.appendChild(o);
+            });
+        }
+    }
+    populateSelects();
+
     function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     function highlight(text, terms){
         var safe = esc(text == null ? '' : text);
@@ -360,7 +381,7 @@
     function doSearch(){
         var q = document.getElementById('searchInput').value.toLowerCase().trim();
         document.getElementById('clearBtn').classList.toggle('visible', q.length>0);
-        var filtering = !!(q || activeType || activeEngine);
+        var filtering = !!(q || activeType || activeEngine || activeDifficulty || activeAge);
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.toggle('visible', filtering);
         toggleStartHere(!filtering);
@@ -379,6 +400,8 @@
             if(seen[u]) return; seen[u]=1;
             if(activeType && p.cat !== activeType) return;
             if(activeEngine && (!p.engine || p.engine !== activeEngine)) return;
+            if(activeDifficulty && p.difficulty !== activeDifficulty) return;
+            if(activeAge && p.ageRange !== activeAge) return;
             if(!terms.length){scored.push({p:p,s:0});return;}
             var t = (p.title||'').toLowerCase();
             var d = (p.desc||'').toLowerCase();
@@ -458,13 +481,32 @@
     window.filterType = filterType;
     window.filterEngine = filterEngine;
 
+    var diffSelect = document.getElementById('filterDifficulty');
+    if(diffSelect){
+        diffSelect.addEventListener('change', function(){
+            activeDifficulty = diffSelect.value || null;
+            doSearch();
+        });
+    }
+    var ageSelect = document.getElementById('filterAge');
+    if(ageSelect){
+        ageSelect.addEventListener('change', function(){
+            activeAge = ageSelect.value || null;
+            doSearch();
+        });
+    }
+
     function clearSearch(){
         document.getElementById('searchInput').value='';
         document.getElementById('clearBtn').classList.remove('visible');
         document.querySelectorAll('.tag-chip,.filter-type-btn,.filter-engine-btn').forEach(function(c){c.classList.remove('active');});
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.remove('visible');
-        activeType = null; activeEngine = null;
+        var diffSel = document.getElementById('filterDifficulty');
+        if(diffSel) diffSel.value = '';
+        var ageSel = document.getElementById('filterAge');
+        if(ageSel) ageSel.value = '';
+        activeType = null; activeEngine = null; activeDifficulty = null; activeAge = null;
         renderHome();
         syncMini();
     }

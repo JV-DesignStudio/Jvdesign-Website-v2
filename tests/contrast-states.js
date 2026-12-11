@@ -27,7 +27,7 @@ const PAGES = [
   'pages/books.html',
   'pages/devlog.html',
   'pages/privacy-policy.html',
-  'browse.html',
+  'pages/search.html',
 ].filter((f) => !process.env.JVDS_CONTRAST_PAGES || process.env.JVDS_CONTRAST_PAGES.split(',').map((s) => s.trim()).some((needle) => f.includes(needle)));
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff' };

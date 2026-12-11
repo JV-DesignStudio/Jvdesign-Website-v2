@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Guards the "More games to try" shelf on /browse.
+/* Guards the "More games to try" shelf on /search.
    The arcade line-up is READY-gated, so extra studio games live here. Each
    card must point at a real, playable game page (not a redirect or an iframe
    wrapper), and the homepage must link to the shelf. Run: node tests/more-games.js */
@@ -8,12 +8,12 @@ const path = require('path');
 const assert = require('assert/strict');
 
 const ROOT = path.resolve(__dirname, '..');
-const browse = fs.readFileSync(path.join(ROOT, 'browse.html'), 'utf8');
-const start = browse.indexOf('id="more-games"');
-assert.ok(start > -1, 'browse.html has no #more-games shelf');
-const end = browse.indexOf('</section>', start);
-assert.ok(end > start, 'browse.html #more-games shelf is not closed');
-const section = browse.slice(start, end + 10);
+const source = fs.readFileSync(path.join(ROOT, 'pages', 'search.html'), 'utf8');
+const start = source.indexOf('id="more-games"');
+assert.ok(start > -1, 'pages/search.html has no #more-games shelf');
+const end = source.indexOf('</section>', start);
+assert.ok(end > start, 'pages/search.html #more-games shelf is not closed');
+const section = source.slice(start, end + 10);
 
 const links = [...section.matchAll(/href="(\/games\/[^"]+\.html)"/g)].map((m) => m[1]);
 const unique = [...new Set(links)];
@@ -30,6 +30,6 @@ for (const href of unique) {
 }
 
 const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-assert.ok(index.includes('/browse.html#more-games'), 'homepage does not link to the more-games shelf');
+assert.ok(index.includes('/search#more-games'), 'homepage does not link to the more-games shelf');
 
-console.log('PASS more-games: ' + unique.length + ' tested games linked from /browse, homepage links in, all noindex');
+console.log('PASS more-games: ' + unique.length + ' tested games linked from /search, homepage links in, all noindex');

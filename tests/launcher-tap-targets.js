@@ -11,7 +11,6 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 
 const PAGES = [
   { p: 'index.html' },
-  { p: 'browse.html' },
   { p: 'arcade.html' },
   { p: 'pages/content_hub.html' },
   { p: 'pages/workshop.html' },

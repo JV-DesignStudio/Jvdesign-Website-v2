@@ -66,7 +66,7 @@ function resolveFile(urlPath) {
       .map(m => m[1].split('?')[0]);
     assert.deepEqual(cards, ENTRY_ROUTES, 'entry cards do not match the four intents: ' + cards.join(', '));
     assert.equal(new Set(cards).size, 4, 'entry cards are not four distinct routes');
-    assert.match(html, /class="home-entry-more"[\s\S]{0,200}href="\/browse\.html"/, 'the browse route is missing from the entry flow');
+    assert.match(html, /class="home-entry-more"[\s\S]{0,200}href="\/search"/, 'the discovery route is missing from the entry flow');
 
     const fileFor = route => {
       const clean = route.replace(/^\//, '');
