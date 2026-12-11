@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-gwfhr89ajBiIKQegVRCUWDuznp++rVMCtE2JKx5jL1g=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-8itTaMdpAhRvyQ7sk4eL8QELR5W1TYRXr9UrXHEevqY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -123,9 +123,12 @@ a.btn:hover{filter:brightness(1.08)}
 #tileMeta label{margin-bottom:10px}
 #tileMeta input[type=text],#tileMeta input:not([type]),#tileMeta select{width:100%}
 .mask-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}
+.mask-grid.corner{grid-template-columns:repeat(6,1fr);max-height:300px;overflow:auto;padding:2px}
+.mask-grid.corner .mask-slot{min-height:40px}
 .mask-slot{position:relative;padding:0;border:2px solid transparent;border-radius:8px;background:#0f0d0b;cursor:pointer;min-height:48px;line-height:0;overflow:hidden}
 .mask-slot canvas{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;display:block}
 .mask-slot .mlabel{position:absolute;left:3px;top:2px;font-size:.56rem;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;letter-spacing:.03em;line-height:1}
+.mask-slot .mdia{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .mask-slot .mclear{position:absolute;right:2px;top:2px;border:none;background:rgba(0,0,0,.55);color:#fff;font-weight:900;font-size:.7rem;line-height:1;border-radius:4px;padding:2px 3px;cursor:pointer}
 .mask-slot.filled{border-color:var(--line)}
 .mask-slot:hover{border-color:rgba(112,163,167,.6)}
@@ -289,9 +292,13 @@ a.btn:hover{filter:brightness(1.08)}
 
     <section class="panel" aria-labelledby="autoTitle">
       <h2 id="autoTitle">4. Autotile (terrain)</h2>
-      <p class="hint">Select a tile in the atlas, then click a mask slot to assign it. The mask shows which neighbours the tile connects to (N, E, S, W).</p>
+      <p class="hint">Select a tile in the atlas, then click a mask slot to assign it. The mask shows which neighbours the tile connects to.</p>
       <div class="row">
         <label>Terrain <select id="terrainSel" aria-label="Autotile terrain"></select></label>
+        <label>Mode <select id="terrainMode" aria-label="Autotile mode">
+          <option value="edge">Edges (16)</option>
+          <option value="corner">Corners (47)</option>
+        </select></label>
         <button id="addTerrainBtn" type="button" class="btn alt small">New</button>
         <button id="delTerrainBtn" type="button" class="btn alt small">Delete</button>
       </div>
@@ -342,7 +349,8 @@ function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.opac
 function ts(){return state.tileSize;}
 function getSource(id){for(var i=0;i<sources.length;i++)if(sources[i].id===id)return sources[i];return null;}
 function activeSource(){return getSource(state.activeSourceId)||sources[0]||null;}
-function defaultTerrain(name){return {id:uid(),name:name||'Terrain 1',fill:null,masks:{}};}
+function defaultTerrain(name){return {id:uid(),name:name||'Terrain 1',mode:'edge',fill:null,masks:{}};}
+function normalizeTerrains(){if(!Array.isArray(terrains))terrains=[];terrains.forEach(function(t){if(t.mode!=='corner')t.mode='edge';if(!t.masks)t.masks={};});}
 function activeTerrain(){for(var i=0;i<terrains.length;i++)if(terrains[i].id===state.activeTerrainId)return terrains[i];return terrains[0]||null;}
 function findTileByUid(u){for(var i=0;i<atlas.length;i++)if(atlas[i].uid===u)return atlas[i];return null;}
 
@@ -504,7 +512,7 @@ async function applyProject(p){
     state.bg=d.bg||'#1e1c18';
     state.transparent=d.transparent!==false;
     state.showCollision=d.showCollision!==false;
-    terrains=Array.isArray(d.terrains)&&d.terrains.length?d.terrains:[defaultTerrain()];
+    terrains=Array.isArray(d.terrains)&&d.terrains.length?d.terrains:[defaultTerrain()];normalizeTerrains();
     state.activeTerrainId=d.activeTerrainId;
     if(!terrains.some(function(t){return t.id===state.activeTerrainId;}))state.activeTerrainId=terrains[0].id;
     if(Array.isArray(d.sources)&&d.sources.length){
@@ -774,28 +782,64 @@ function renderTerrains(){
   terrains.forEach(function(t){var o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);});
   sel.value=ter.id;
   $('terrainName').value=ter.name||'';
+  $('terrainMode').value=ter.mode==='corner'?'corner':'edge';
   var fill=$('fillTile');fill.innerHTML='<option value="">None</option>';
   atlas.forEach(function(t,i){var o=document.createElement('option');o.value=t.uid;o.textContent=(t.name||('Tile '+(i+1)));fill.appendChild(o);});
   fill.value=ter.fill||'';
   renderMaskSlots(ter);
   renderAutoPreview();
 }
+function cornerMasks(){
+  var out=[];
+  for(var m=0;m<256;m++){
+    if((m&2)&&!((m&1)&&(m&4)))continue;
+    if((m&8)&&!((m&4)&&(m&16)))continue;
+    if((m&32)&&!((m&16)&&(m&64)))continue;
+    if((m&128)&&!((m&64)&&(m&1)))continue;
+    out.push(m);
+  }
+  return out;
+}
+var CORNER_MASKS=null;
+function validCornerMasks(){if(!CORNER_MASKS)CORNER_MASKS=cornerMasks();return CORNER_MASKS;}
+function drawMaskDiagram(cv,mask){
+  cv.width=36;cv.height=36;var x=cv.getContext('2d');
+  var cells=[[1,1,0],[4,2,1],[16,1,2],[64,0,1],[2,2,0],[8,2,2],[32,0,2],[128,0,0]];
+  x.fillStyle='rgba(255,255,255,.10)';x.fillRect(0,0,36,36);
+  x.fillStyle='#70a3a7';x.fillRect(13,13,10,10);
+  x.fillStyle='#f5efe0';
+  cells.forEach(function(c){if(mask&c[0])x.fillRect(c[1]*12+3,c[2]*12+3,6,6);});
+}
+function maskLabelCorner(mask){
+  if(!mask)return 'isolated';
+  return validCornerMasks().indexOf(mask)>=0?('corner '+mask):('corner '+mask);
+}
 function renderMaskSlots(ter){
   var box=$('autotileSlots');box.innerHTML='';
-  for(var mask=0;mask<16;mask++){(function(mask){
+  var corner=ter.mode==='corner';
+  box.className='mask-grid'+(corner?' corner':'');
+  box.setAttribute('aria-label',corner?'Corner mask slots':'Edge mask slots');
+  var list=corner?validCornerMasks():null;
+  var count=corner?list.length:16;
+  for(var idx=0;idx<count;idx++){(function(idx){
+    var mask=corner?list[idx]:idx;
     var b=document.createElement('button');b.type='button';b.className='mask-slot';
+    b.dataset.mask=String(mask);
     var tile=ter.masks[mask]?findTileByUid(ter.masks[mask]):null;
     if(tile){b.classList.add('filled');var c=document.createElement('canvas');c.width=40;c.height=40;var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;var s=getSource(tile.srcId);if(s)cx.drawImage(s.canvas,tile.sx,tile.sy,ts(),ts(),0,0,40,40);b.appendChild(c);}
-    var lb=document.createElement('span');lb.className='mlabel';lb.textContent=maskLabel(mask);b.appendChild(lb);
-    b.setAttribute('aria-label','Mask '+maskLabel(mask)+(tile?' assigned':' empty')+'. Click to assign the selected tile.');
+    if(corner&&!tile){var cv=document.createElement('canvas');cv.className='mdia';drawMaskDiagram(cv,mask);b.appendChild(cv);}
+    else if(!corner){var lb=document.createElement('span');lb.className='mlabel';lb.textContent=maskLabel(mask);b.appendChild(lb);}
+    var lab=corner?maskLabelCorner(mask):maskLabel(mask);
+    b.setAttribute('aria-label','Mask '+lab+(tile?' assigned':' empty')+'. Click to assign the selected tile.');
+    b.title=lab;
     b.addEventListener('click',function(ev){if(ev.target&&ev.target.classList&&ev.target.classList.contains('mclear'))return;assignMask(mask);});
     if(tile){
-      var x=document.createElement('button');x.type='button';x.className='mclear';x.textContent='\u00d7';x.setAttribute('aria-label','Clear mask '+maskLabel(mask));
+      var x=document.createElement('button');x.type='button';x.className='mclear';x.textContent='\u00d7';x.setAttribute('aria-label','Clear mask '+lab);
       x.addEventListener('click',function(ev){ev.stopPropagation();clearMask(mask);});
       b.appendChild(x);
     }
     box.appendChild(b);
-  })(mask);}
+  })(idx);}
 }
 function assignMask(mask){
   var ter=activeTerrain();if(!ter)return;
@@ -808,24 +852,34 @@ function clearMask(mask){
   var ter=activeTerrain();if(!ter)return;
   commit(function(){delete ter.masks[mask];});
 }
+function maskAt(x,y,corner){
+  var N=!!autoCells[x+','+(y-1)],E=!!autoCells[(x+1)+','+y],S=!!autoCells[x+','+(y+1)],W=!!autoCells[(x-1)+','+y];
+  var m=0;
+  if(corner){
+    if(N)m|=1;if(E)m|=4;if(S)m|=16;if(W)m|=64;
+    if(autoCells[(x+1)+','+(y-1)]&&N&&E)m|=2;
+    if(autoCells[(x+1)+','+(y+1)]&&E&&S)m|=8;
+    if(autoCells[(x-1)+','+(y+1)]&&S&&W)m|=32;
+    if(autoCells[(x-1)+','+(y-1)]&&W&&N)m|=128;
+  }else{
+    if(N)m|=1;if(E)m|=2;if(S)m|=4;if(W)m|=8;
+  }
+  return m;
+}
 function renderAutoPreview(){
   var c=$('autotilePreview');if(!c)return;
   var cell=PREV_CELL;c.width=AUTO_COLS*cell;c.height=AUTO_ROWS*cell;
   var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.clearRect(0,0,c.width,c.height);
   cx.fillStyle='rgba(255,255,255,.03)';cx.fillRect(0,0,c.width,c.height);
-  var ter=activeTerrain();
+  var ter=activeTerrain(),corner=!!(ter&&ter.mode==='corner');
   for(var y=0;y<AUTO_ROWS;y++)for(var x=0;x<AUTO_COLS;x++){
     if(!autoCells[x+','+y])continue;
-    var mask=0;
-    if(autoCells[x+','+(y-1)])mask|=1;
-    if(autoCells[(x+1)+','+y])mask|=2;
-    if(autoCells[x+','+(y+1)])mask|=4;
-    if(autoCells[(x-1)+','+y])mask|=8;
+    var mask=maskAt(x,y,corner);
     var uid=ter?ter.masks[mask]:null;
     var tile=uid?findTileByUid(uid):null;
     if(!tile&&ter&&ter.fill)tile=findTileByUid(ter.fill);
     if(tile)drawTileAt(cx,tile,x*cell,y*cell,cell);
-    else{cx.fillStyle='rgba(112,163,167,.28)';cx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);cx.fillStyle='#f5efe0';cx.font='bold 10px Inter,sans-serif';cx.textAlign='center';cx.fillText(maskLabel(mask),x*cell+cell/2,y*cell+cell/2+3);}
+    else{cx.fillStyle='rgba(112,163,167,.28)';cx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);cx.fillStyle='#f5efe0';cx.font='bold 9px Inter,sans-serif';cx.textAlign='center';cx.fillText(corner?String(mask):maskLabel(mask),x*cell+cell/2,y*cell+cell/2+3);}
   }
   cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;
   for(var gx=0;gx<=AUTO_COLS;gx++){cx.beginPath();cx.moveTo(gx*cell+.5,0);cx.lineTo(gx*cell+.5,c.height);cx.stroke();}
@@ -841,16 +895,12 @@ function autoCellFromEvent(ev){
 }
 function tileIndexByUid(u){if(!u)return -1;for(var i=0;i<atlas.length;i++)if(atlas[i].uid===u)return i;return -1;}
 function autoMapRows(){
-  var ter=activeTerrain(),rows=[];
+  var ter=activeTerrain(),corner=!!(ter&&ter.mode==='corner'),rows=[];
   for(var y=0;y<AUTO_ROWS;y++){
     var row=[];
     for(var x=0;x<AUTO_COLS;x++){
       if(!autoCells[x+','+y]){row.push(-1);continue;}
-      var mask=0;
-      if(autoCells[x+','+(y-1)])mask|=1;
-      if(autoCells[(x+1)+','+y])mask|=2;
-      if(autoCells[x+','+(y+1)])mask|=4;
-      if(autoCells[(x-1)+','+y])mask|=8;
+      var mask=maskAt(x,y,corner);
       var idx=ter?tileIndexByUid(ter.masks[mask]):-1;
       if(idx<0&&ter&&ter.fill)idx=tileIndexByUid(ter.fill);
       row.push(idx);
@@ -908,7 +958,7 @@ function atlasJson(){
     terrains:terrains.map(function(ter){
       var fill=-1;for(var i=0;i<atlas.length;i++)if(atlas[i].uid===ter.fill){fill=i;break;}
       var masks={};Object.keys(ter.masks).forEach(function(m){for(var j=0;j<atlas.length;j++)if(atlas[j].uid===ter.masks[m]){masks[m]=j;break;}});
-      return {name:ter.name,fill:fill>=0?fill:null,masks:masks};
+      return {name:ter.name,mode:ter.mode==='corner'?'corner':'edge',fill:fill>=0?fill:null,masks:masks};
     })
   };
 }
@@ -949,7 +999,7 @@ function engineImageDims(){
   return {w:2*d.m+d.cols*d.t+(d.cols-1)*d.sp,h:2*d.m+d.rows*d.t+(d.rows-1)*d.sp};
 }
 function wangData(){
-  var ter=activeTerrain();if(!ter)return [];
+  var ter=activeTerrain();if(!ter||ter.mode==='corner')return [];
   var out=[];
   for(var mask=0;mask<16;mask++){
     var u=ter.masks[mask];if(!u)continue;
@@ -1152,10 +1202,11 @@ async function importTilesetJson(text,fileName){
       d.terrains.forEach(function(ter,ti){
         var masks={};if(ter.masks)Object.keys(ter.masks).forEach(function(m){var idx=ter.masks[m];if(atlas[idx])masks[m]=atlas[idx].uid;});
         var fill=null;if(typeof ter.fill==='number'&&atlas[ter.fill])fill=atlas[ter.fill].uid;
-        terrains.push({id:uid(),name:ter.name||('Terrain '+(ti+1)),fill:fill,masks:masks});
+        terrains.push({id:uid(),name:ter.name||('Terrain '+(ti+1)),mode:ter.mode==='corner'?'corner':'edge',fill:fill,masks:masks});
       });
     }
     if(!terrains.length)terrains=[defaultTerrain()];
+    normalizeTerrains();
     state.activeTerrainId=terrains[0].id;
     hashCache={};
     recomputeSlices();
@@ -1346,6 +1397,13 @@ $('tileSolid').addEventListener('change',function(){if(atlas[selected]){var v=th
 $('tileOneway').addEventListener('change',function(){if(atlas[selected]){var v=this.checked;commit(function(){atlas[selected].oneway=v;});}});
 $('removeTile').addEventListener('click',function(){if(selected<0)return;removeAt(selected);});
 $('terrainSel').addEventListener('change',function(){state.activeTerrainId=this.value;renderTerrains();scheduleSave();});
+$('terrainMode').addEventListener('change',function(){
+  var ter=activeTerrain();if(!ter)return;
+  var v=this.value==='corner'?'corner':'edge';
+  if((ter.mode||'edge')===v)return;
+  commit(function(){ter.mode=v;ter.masks={};});
+  toast(v==='corner'?'Corner masks (47) - masks start fresh':'Edge masks (16) - masks start fresh');
+});
 $('terrainName').addEventListener('input',function(){var ter=activeTerrain();if(ter){ter.name=this.value.slice(0,24);renderTerrains();scheduleSave();}});
 $('terrainName').addEventListener('change',function(){pushHistory();});
 $('fillTile').addEventListener('change',function(){var ter=activeTerrain();if(!ter)return;var v=this.value||null;commit(function(){ter.fill=v;});});

@@ -471,6 +471,43 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check('dev: delete removes a project', true);
     check('dev: no runtime errors on the project pass', errors6.length === 0, errors6.slice(0, 2).join(' | '));
     await page6.close();
+
+    // ── 47-tile corner autotile ──
+    const page7 = await browser.newPage();
+    const errors7 = watch(page7);
+    await page7.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await seed(page7);
+    await page7.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page7.waitForSelector('#demoBtn', { timeout: 15000 });
+    await sleep(300);
+    if (await page7.$('#cookie-decline')) await page7.click('#cookie-decline').catch(() => {});
+    await page7.click('#demoBtn');
+    await page7.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 10, { timeout: 5000 });
+    const cCount = await page7.$$eval('#sourceGrid .src-tile', els => els.length);
+    await page7.click('#addAllBtn');
+    await page7.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 5000 }, cCount);
+    await page7.evaluate(() => document.querySelector('#atlasList .atlas-item').click());
+    const edgeSlots = await page7.$$eval('#autotileSlots .mask-slot', els => els.length);
+    check('corner: edge mode shows 16 masks', edgeSlots === 16, String(edgeSlots));
+    await page7.select('#terrainMode', 'corner');
+    await page7.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot').length === 47, { timeout: 4000 }).catch(() => {});
+    const cornerSlots = await page7.$$eval('#autotileSlots .mask-slot', els => els.length);
+    check('corner: corner mode shows 47 masks', cornerSlots === 47, String(cornerSlots));
+    await page7.$$eval('#autotileSlots .mask-slot', els => els[els.length - 1].click());
+    await page7.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot.filled').length > 0, { timeout: 3000 }).catch(() => {});
+    await page7.click('#autoFillBtn');
+    const cornerMap = await grab(page7, '#exportMapJson');
+    let cmj = null; try { cmj = JSON.parse(cornerMap.text); } catch (e) {}
+    check('corner: map export uses corner tiles', !!cmj && cmj.tiles.some(r => r.some(v => v >= 0)), JSON.stringify(cmj && { w: cmj.width }));
+    const cornerJson = await grab(page7, '#exportJson');
+    let cj = null; try { cj = JSON.parse(cornerJson.text); } catch (e) {}
+    check('corner: JSON carries the corner mode', !!cj && cj.terrains && cj.terrains[0] && cj.terrains[0].mode === 'corner', JSON.stringify(cj && cj.terrains && cj.terrains[0] && { mode: cj.terrains[0].mode }));
+    await page7.select('#terrainMode', 'edge');
+    await page7.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot').length === 16, { timeout: 4000 }).catch(() => {});
+    const backSlots = await page7.$$eval('#autotileSlots .mask-slot', els => els.length);
+    check('corner: switching back shows edge masks', backSlots === 16, String(backSlots));
+    check('corner: no runtime errors on the corner pass', errors7.length === 0, errors7.slice(0, 2).join(' | '));
+    await page7.close();
   } finally {
     await browser.close();
     await new Promise(r => server.close(r));
