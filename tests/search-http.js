@@ -33,6 +33,13 @@ const server = http.createServer((req, res) => {
     await new Promise(r => setTimeout(r, 300));
 
     const titles = () => page.evaluate(() => Array.from(document.querySelectorAll('#resultsGrid .result-card .rc-title')).map(e => e.textContent));
+    // A learner judges relevance from the card they can see, so intent checks use
+    // the visible title + description, not the title alone. The best no-install
+    // pages explain the intent in their blurb ("browser workshops"), not the name.
+    const resultText = () => page.evaluate(() => Array.from(document.querySelectorAll('#resultsGrid .result-card')).map(c => {
+      const t = c.querySelector('.rc-title'), d = c.querySelector('.rc-desc');
+      return (t ? t.textContent : '') + ' ' + (d ? d.textContent : '');
+    }));
     const setQuery = q => page.evaluate(q => { const i = document.getElementById('searchInput'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); }, q);
 
     const def = await titles();
@@ -64,8 +71,8 @@ const server = http.createServer((req, res) => {
       ['music', /sound|music|sfx|drum/i],
       ['sound', /sound|audio|music/i],
       ['3d model', /3d|buildlab|model|blender/i],
-      ['no install', /school|chromebook|offline|workshop|tool/i],
-      ['school chromebook', /school|chromebook|learn/i],
+      ['no install', /school|chromebook|offline|no install|workshop|tool/i],
+      ['school chromebook', /school|chromebook|offline|no install|locked.?down|browser|learn/i],
       ['roblox', /roblox/i],
       ['minecraft', /minecraft/i],
       ['python', /python/i],
@@ -82,8 +89,8 @@ const server = http.createServer((req, res) => {
     for (const [q, re] of intentCases) {
       await setQuery(q);
       await new Promise(r => setTimeout(r, 180));
-      const rows = await titles();
-      check('intent "' + q + '" returns a relevant top result', rows.length > 0 && re.test(rows[0]), rows.slice(0, 3).join(' | '));
+      const rows = await resultText();
+      check('intent "' + q + '" returns a relevant top result', rows.length > 0 && re.test(rows[0]), rows.slice(0, 3).map(r => r.slice(0, 80)).join(' | '));
     }
 
     await setQuery('zzzznomatchzzz');
@@ -92,6 +99,16 @@ const server = http.createServer((req, res) => {
     check('nonsense query shows the empty state', miss.empty && miss.cards === 0, 'cards ' + miss.cards);
     const suggestions = await page.evaluate(() => Array.from(document.querySelectorAll('#emptyState .tag-chip')).map(e => e.textContent.trim()));
     check('empty state offers real next searches', ['Make a game', 'Pixel art', 'Roblox'].every(s => suggestions.includes(s)), suggestions.join(' | '));
+
+    // Typo tolerance: a near-miss should offer a correction that finds results.
+    await setQuery('pixl');
+    await new Promise(r => setTimeout(r, 250));
+    const dym = await page.evaluate(() => ({ shown: document.getElementById('didYouMean').style.display !== 'none', text: document.getElementById('didYouMean').textContent }));
+    check('a small typo offers a correction', dym.shown && /pixel/i.test(dym.text), dym.text);
+    await page.evaluate(() => { const b = document.querySelector('#didYouMean .did-you-mean-btn'); if (b) b.click(); });
+    await new Promise(r => setTimeout(r, 300));
+    const fixed = await titles();
+    check('accepting the correction returns results', fixed.length > 0, fixed.length + ' cards');
 
     await setQuery('');
     await new Promise(r => setTimeout(r, 250));

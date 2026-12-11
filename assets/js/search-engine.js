@@ -60,6 +60,7 @@
        title. Add plain-language synonyms to each result's searchable text so
        the existing AND ranking keeps working without weaker matches. */
     var STOPWORDS = { a:1, an:1, the:1, to:1, for:1, of:1, my:1, me:1, with:1, and:1, in:1, on:1, how:1, do:1, i:1, can:1, you:1, is:1, it:1, no:1 };
+    var LOCKED_DOWN = /school|chromebook|offline|no install|locked.?down/;
     var RELATED = [
         { re:/pixel|sprite/, words:'art draw drawing character sprite pixel colour color' },
         { re:/art|draw|colour|color/, words:'art draw drawing colour color' },
@@ -115,6 +116,112 @@
     }
     ALL.forEach(enrichKeywords);
 
+    function toggleStartHere(show){
+        var el = document.getElementById('startHere');
+        if(el) el.style.display = show ? '' : 'none';
+    }
+
+    /* Typo tolerance: only consulted when a search finds nothing. Suggests the
+       nearest real word so a small spelling slip does not dead-end a learner. */
+    var VOCAB = null;
+    function buildVocab(){
+        var set = {};
+        ALL.forEach(function(p){
+            (String(p.title||'') + ' ' + (p.tags||[]).join(' ')).toLowerCase()
+                .replace(/[^a-z0-9]+/g,' ').split(/\s+/).forEach(function(w){
+                    if(w.length >= 3) set[w] = 1;
+                });
+        });
+        VOCAB = Object.keys(set);
+    }
+    function editDistance(a, b){
+        var m = a.length, n = b.length;
+        if(Math.abs(m-n) > 3) return 99;
+        var prev = new Array(n+1), cur = new Array(n+1), i, j;
+        for(j=0;j<=n;j++) prev[j] = j;
+        for(i=1;i<=m;i++){
+            cur[0] = i;
+            for(j=1;j<=n;j++){
+                var cost = a[i-1] === b[j-1] ? 0 : 1;
+                cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+            }
+            var swap = prev; prev = cur; cur = swap;
+        }
+        return prev[n];
+    }
+    function nearestWord(term){
+        if(!VOCAB) buildVocab();
+        var best = null, bestD = 99, limit = term.length <= 4 ? 1 : 2;
+        for(var i=0;i<VOCAB.length;i++){
+            var d = editDistance(term, VOCAB[i]);
+            if(d < bestD){ bestD = d; best = VOCAB[i]; if(d === 0) break; }
+        }
+        return bestD <= limit ? best : null;
+    }
+    function suggestQuery(q){
+        var changed = false;
+        var out = q.split(/\s+/).map(function(term){
+            if(!/^[a-z0-9]+$/.test(term)) return term;
+            var near = nearestWord(term);
+            if(near && near !== term){ changed = true; return near; }
+            return term;
+        });
+        return changed ? out.join(' ') : '';
+    }
+    function updateDidYouMean(q){
+        var el = document.getElementById('didYouMean');
+        if(!el) return;
+        el.textContent = '';
+        var suggestion = q ? suggestQuery(q) : '';
+        if(!suggestion){
+            el.style.display = 'none';
+            return;
+        }
+        el.appendChild(document.createTextNode('Did you mean '));
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'did-you-mean-btn';
+        btn.textContent = suggestion;
+        btn.addEventListener('click', function(){ quickSearch(suggestion, null); });
+        el.appendChild(btn);
+        el.appendChild(document.createTextNode('?'));
+        el.style.display = '';
+    }
+
+    /* Live counts on the type filters so learners can see what is available. */
+    function updateFilterCounts(){
+        var counts = {};
+        var pool = window.SITE_INDEX ? ALL.concat(window.SITE_INDEX) : ALL;
+        pool.forEach(function(p){ counts[p.cat] = (counts[p.cat] || 0) + 1; });
+        document.querySelectorAll('.filter-type-btn').forEach(function(btn){
+            var m = (btn.getAttribute('data-on-args')||'').match(/s:([^|]+)/);
+            if(!m) return;
+            var n = counts[m[1]];
+            if(n === undefined) return;
+            var span = btn.querySelector('.filter-count');
+            if(!span){ span = document.createElement('span'); span.className = 'filter-count'; btn.appendChild(span); }
+            span.textContent = n;
+        });
+    }
+    updateFilterCounts();
+
+    function buildCard(p){
+        var card = document.createElement('a');
+        card.href = p.url;
+        card.className = 'result-card';
+        card.setAttribute('role','listitem');
+        card.innerHTML =
+            '<div class="rc-thumb" style="background:'+esc(p.color)+';">'+esc(p.emoji)+'<span class="rc-badge" style="background:'+esc(p.badgeColor)+';">'+esc(p.badge)+'</span></div>'+
+            '<div class="rc-body">'+
+                '<div class="rc-cat">'+esc(p.cat)+'</div>'+
+                '<div class="rc-title">'+esc(p.title)+'</div>'+
+                '<div class="rc-desc">'+esc(p.desc)+'</div>'+
+                '<div class="rc-tags">'+p.tags.map(function(t){return '<span class="rc-tag">'+esc(t)+'</span>';}).join('')+'</div>'+
+                '<span class="rc-cta">Open →</span>'+
+            '</div>';
+        return card;
+    }
+
     function renderAll(list, query){
         var grid = document.getElementById('resultsGrid');
         var empty = document.getElementById('emptyState');
@@ -122,6 +229,8 @@
         grid.innerHTML = '';
         if(list.length===0){grid.style.display='none';empty.classList.add('show');}
         else{grid.style.display='';empty.classList.remove('show');}
+        if(list.length===0) updateDidYouMean(query || '');
+        else { var dym = document.getElementById('didYouMean'); if(dym) dym.style.display = 'none'; }
         if(countEl){
             if(query){
                 countEl.textContent = '';
@@ -135,28 +244,20 @@
             } else countEl.innerHTML = 'Showing all <span>'+list.length+'</span> projects';
         }
         list.forEach(function(p){
-            var card = document.createElement('a');
-            card.href = p.url;
-            card.className = 'result-card';
-            card.innerHTML =
-                '<div class="rc-thumb" style="background:'+esc(p.color)+';">'+esc(p.emoji)+'<span class="rc-badge" style="background:'+esc(p.badgeColor)+';">'+esc(p.badge)+'</span></div>'+
-                '<div class="rc-body">'+
-                    '<div class="rc-cat">'+esc(p.cat)+'</div>'+
-                    '<div class="rc-title">'+esc(p.title)+'</div>'+
-                    '<div class="rc-desc">'+esc(p.desc)+'</div>'+
-                    '<div class="rc-tags">'+p.tags.map(function(t){return '<span class="rc-tag">'+esc(t)+'</span>';}).join('')+'</div>'+
-                    '<span class="rc-cta">View Project →</span>'+
-                '</div>';
-            grid.appendChild(card);
+            grid.appendChild(buildCard(p));
         });
     }
 
     function doSearch(){
         var q = document.getElementById('searchInput').value.toLowerCase().trim();
         document.getElementById('clearBtn').classList.toggle('visible', q.length>0);
+        var filtering = !!(q || activeType || activeEngine);
+        var resetBtn = document.getElementById('resultsReset');
+        if(resetBtn) resetBtn.classList.toggle('visible', filtering);
+        toggleStartHere(!filtering);
         var pool = ALL;
         if(window.SITE_INDEX) pool = pool.concat(window.SITE_INDEX);
-        if(!q && !activeType && !activeEngine){renderAll(ALL,'');return;}
+        if(!filtering){renderAll(ALL,'');return;}
         var terms = /\bno install/.test(q)
             ? ['no install']
             : q.split(/\s+/).filter(function(t){return t && !STOPWORDS[t];});
@@ -188,9 +289,22 @@
                 if(intent.indexOf(term)!==-1) score += 3;
                 if(t.indexOf(term)===0 || t.indexOf(' '+term)!==-1) score += 2;
             }
+            if(q && t.indexOf(q)!==-1) score += 4;
             if(/\bno install/.test(q) && /school|chromebook/.test(t)) score += 6;
             if(/\bmusic\b/.test(q) && /sound|audio|music/.test(t)) score += 5;
             if(/\bdraw\b/.test(q) && /pixel|character|sprite/.test(t)) score += 5;
+            /* School / locked-down intent: learners on restricted machines want
+               browser guides, not the noisiest workshop by alphabetical luck.
+               Send them to the dedicated "works on a locked-down computer" guide,
+               then the two other no-install explainers. */
+            if(LOCKED_DOWN.test(q)){
+                var uu = (p.url||'').toLowerCase();
+                var hay = t + ' ' + d + ' ' + uu + ' ' + tags.join(' ');
+                if(/make-a-game-on-a-locked-down-computer/.test(uu)) score += 30;
+                else if(/learn\/(coding-for-kids|how-to-make-a-game-for-kids)/.test(uu)) score += 16;
+                if(/no install|offline|school|chromebook|locked.?down/.test(hay)) score += 4;
+                if(p.cat === 'Workshop' || p.cat === 'Tool') score += 2;
+            }
             scored.push({p:p,s:score});
         });
         scored.sort(function(a,b){return b.s-a.s;});
@@ -236,7 +350,10 @@
         document.getElementById('searchInput').value='';
         document.getElementById('clearBtn').classList.remove('visible');
         document.querySelectorAll('.tag-chip,.filter-type-btn,.filter-engine-btn').forEach(function(c){c.classList.remove('active');});
+        var resetBtn = document.getElementById('resultsReset');
+        if(resetBtn) resetBtn.classList.remove('visible');
         activeType = null; activeEngine = null;
+        toggleStartHere(true);
         renderAll(ALL,'');
     }
     window.clearSearch = clearSearch;
@@ -278,11 +395,51 @@
                     engine: engine
                 };
             }).map(enrichKeywords);
+            updateFilterCounts();
             if(document.getElementById('searchInput').value.trim()) doSearch();
         }).catch(function(){});
     })();
 
-    document.getElementById('searchInput').addEventListener('input', doSearch);
+    /* Debounce typing so a school laptop is not re-ranking the whole index on
+       every keystroke. Quick chips and filters still call doSearch directly. */
+    var searchTimer = null;
+    document.getElementById('searchInput').addEventListener('input', function(){
+        if(searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(doSearch, 100);
+    });
+
+    /* Keyboard: "/" focuses search, arrows walk results, Escape clears. */
+    var searchInputEl = document.getElementById('searchInput');
+    var gridEl = document.getElementById('resultsGrid');
+    function resultCards(){
+        return Array.prototype.slice.call(document.querySelectorAll('#resultsGrid .result-card'));
+    }
+    searchInputEl.addEventListener('keydown', function(e){
+        if(e.key === 'ArrowDown'){
+            var first = resultCards()[0];
+            if(first){ e.preventDefault(); first.focus(); }
+        } else if(e.key === 'Escape'){
+            clearSearch();
+        }
+    });
+    if(gridEl){
+        gridEl.addEventListener('keydown', function(e){
+            var cards = resultCards();
+            var i = cards.indexOf(document.activeElement);
+            if(i < 0) return;
+            if(e.key === 'ArrowDown'){ e.preventDefault(); (cards[i+1] || cards[i]).focus(); }
+            else if(e.key === 'ArrowUp'){ e.preventDefault(); if(i === 0) searchInputEl.focus(); else cards[i-1].focus(); }
+            else if(e.key === 'Home'){ e.preventDefault(); cards[0].focus(); }
+            else if(e.key === 'End'){ e.preventDefault(); cards[cards.length-1].focus(); }
+        });
+    }
+    document.addEventListener('keydown', function(e){
+        var tag = (document.activeElement && document.activeElement.tagName) || '';
+        if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !e.metaKey && !e.ctrlKey && !e.altKey){
+            e.preventDefault();
+            searchInputEl.focus();
+        }
+    });
 
     window.addEventListener('DOMContentLoaded', function(){
         var saved = localStorage.getItem('jvds-theme');
