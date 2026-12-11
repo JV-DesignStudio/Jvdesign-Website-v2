@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://jvdesignstudio.co.uk/RocketBuilder.png">
 <meta name="twitter:image" content="https://jvdesignstudio.co.uk/RocketBuilder.png">
 <link rel="icon" href="../logo.png" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-80I+zjiVOt3+7Kx5vjzYkBZV64fWAq5GY1yYIpnQNl8=' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SHBCR278dRk06BeceEZmiId+a/IBtnTuRKpWaMO1csA=' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="../style-shared.css?v=17">
@@ -29,6 +29,7 @@
 <script src="jv-exporter.js"></script>
 <script src="builder-gestures.js"></script>
 <script src="builder-templates.js"></script>
+<script src="builder-quality.js"></script>
 <script src="/jvds-funnel.js"></script>
 <script src="builder-shell-extras.js"></script>
 <script defer src="/assets/js/ui-delegate.js"></script>
@@ -111,6 +112,7 @@ body{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;b
   <label class="bs-pick"><span>Project</span>
     <select id="bsSelect" aria-label="Choose a 3D project"></select>
   </label>
+  <button type="button" class="bs-quality" id="bsQuality" title="Graphics quality">⚡ Quality</button>
   <button type="button" class="bs-help" id="bsHelp" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
 </header>
 <nav class="bs-chips" id="bsChips" aria-label="3D project presets"></nav>
@@ -224,6 +226,22 @@ body{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;b
   if (helpBtn) helpBtn.addEventListener('click', function () {
     if (window.builderShowShortcuts) window.builderShowShortcuts();
   });
+  var qualityBtn = document.getElementById('bsQuality');
+  if (qualityBtn && window.JVBuilderQuality) {
+    var paintQuality = function () {
+      var low = window.JVBuilderQuality.low;
+      qualityBtn.textContent = low ? '\u26A1 Low power' : '\u26A1 Quality';
+      qualityBtn.classList.toggle('is-low', low);
+      qualityBtn.setAttribute('aria-pressed', low ? 'true' : 'false');
+      qualityBtn.title = low ? 'Low-power graphics are on. Click for full quality.' : 'Full quality. Click for low-power graphics.';
+    };
+    qualityBtn.addEventListener('click', function () {
+      window.JVBuilderQuality.set(window.JVBuilderQuality.low ? 'high' : 'low');
+      paintQuality();
+      setPreset(select.value);
+    });
+    paintQuality();
+  }
   setPreset(wanted());
 })();
 </script>

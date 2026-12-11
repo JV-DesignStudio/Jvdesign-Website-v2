@@ -41,10 +41,10 @@ export function mount(container) {
    THREE.JS SCENE
 ------------------------------- */
 const canvas = document.getElementById('rocketCanvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.JVBuilderQuality ? JVBuilderQuality.antialias : true), alpha: false });
 renderer.useLegacyLights = true; // r160: keep the original r128 lighting look
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(window.JVBuilderQuality ? JVBuilderQuality.pixelRatio : Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = (window.JVBuilderQuality ? JVBuilderQuality.shadows : true);
 renderer.setClearColor(0x07090f);
 
 const scene = new THREE.Scene();
@@ -70,7 +70,7 @@ scene.add(engineGlow);
 (function(){
   const geo = new THREE.BufferGeometry();
   const verts = [];
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < (window.JVBuilderQuality ? JVBuilderQuality.stars : 1500); i++) {
     verts.push((Math.random()-0.5)*100, (Math.random()-0.5)*100, (Math.random()-0.5)*100);
   }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));

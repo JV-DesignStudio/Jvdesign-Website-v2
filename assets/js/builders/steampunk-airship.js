@@ -124,11 +124,11 @@ function initThree(){
   scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0x1a1610,0.015);
   camera=new THREE.PerspectiveCamera(42,vp.clientWidth/vp.clientHeight,0.1,200);
-  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer=new THREE.WebGLRenderer({antialias: (window.JVBuilderQuality ? JVBuilderQuality.antialias : true)});
   renderer.useLegacyLights = true; // r160: keep the original r128 lighting look
   renderer.setSize(vp.clientWidth,vp.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  renderer.shadowMap.enabled=true;
+  renderer.setPixelRatio(window.JVBuilderQuality ? JVBuilderQuality.pixelRatio : Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = (window.JVBuilderQuality ? JVBuilderQuality.shadows : true);
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.1;

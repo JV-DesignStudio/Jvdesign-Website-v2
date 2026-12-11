@@ -41,10 +41,10 @@ export function mount(container) {
    THREE.JS SCENE
 ═══════════════════════════════ */
 const canvas = document.getElementById('robotCanvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.JVBuilderQuality ? JVBuilderQuality.antialias : true), alpha: false, preserveDrawingBuffer: true });
 renderer.useLegacyLights = true; // r160: keep the original r128 lighting look
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(window.JVBuilderQuality ? JVBuilderQuality.pixelRatio : Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = (window.JVBuilderQuality ? JVBuilderQuality.shadows : true);
 renderer.setClearColor(0x070b12);
 
 const scene = new THREE.Scene();

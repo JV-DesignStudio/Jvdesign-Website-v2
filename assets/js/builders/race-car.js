@@ -37,10 +37,10 @@ export function mount(container) {
   try {
 'use strict';
 const canvas = document.getElementById('carCanvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.JVBuilderQuality ? JVBuilderQuality.antialias : true), alpha: false });
 renderer.useLegacyLights = true; // r160: keep the original r128 lighting look
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(window.JVBuilderQuality ? JVBuilderQuality.pixelRatio : Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = (window.JVBuilderQuality ? JVBuilderQuality.shadows : true);
 renderer.setClearColor(0x0a0a0f);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x0a0a0f, 20, 60);
