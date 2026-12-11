@@ -16,7 +16,7 @@
                 color:catColors.Workshop.color, badge:'Workshop', badgeColor:catColors.Workshop.badgeColor,
                 url:w.url, desc:w.desc, tags:[w.engine,w.difficulty,w.ageRange].filter(Boolean),
                 keywords:((w.title||'')+' '+(w.desc||'')+' '+(w.tags||[]).join(' ')+' '+(w.engine||'')).toLowerCase(),
-                engine:w.engine, difficulty:w.difficulty, ageRange:w.ageRange
+                engine:w.engine, difficulty:w.difficulty, ageRange:w.ageRange, cover:w.cover
             });
         });
         (C.games||[]).forEach(function(g){
@@ -25,7 +25,7 @@
                 color:catColors.Game.color, badge:'Game', badgeColor:catColors.Game.badgeColor,
                 url:g.url, desc:g.desc, tags:[g.category,g.kids?'Kids':'',g.age||''].filter(Boolean),
                 keywords:((g.title||'')+' '+(g.desc||'')+' '+(g.tag||'')+' '+(g.character||'')).toLowerCase(),
-                category:g.category, character:g.character
+                category:g.category, character:g.character, cover:g.cover
             });
         });
         (C.tools||[]).forEach(function(t){
@@ -43,7 +43,7 @@
                 color:catColors.Book.color, badge:b.status==='coming-soon'?'Coming Soon':'Book', badgeColor:catColors.Book.badgeColor,
                 url:b.url, desc:b.desc, tags:[b.theme,b.ageRange].filter(Boolean),
                 keywords:((b.title||'')+' '+(b.desc||'')+' '+(b.theme||'')+' '+(b.character||'')).toLowerCase(),
-                character:b.character
+                character:b.character, cover:b.cover
             });
         });
         return items;
@@ -61,6 +61,7 @@
        the existing AND ranking keeps working without weaker matches. */
     var STOPWORDS = { a:1, an:1, the:1, to:1, for:1, of:1, my:1, me:1, with:1, and:1, in:1, on:1, how:1, do:1, i:1, can:1, you:1, is:1, it:1, no:1 };
     var LOCKED_DOWN = /school|chromebook|offline|no install|locked.?down/;
+    var HOME_LIMIT = 36;
     var RELATED = [
         { re:/pixel|sprite/, words:'art draw drawing character sprite pixel colour color' },
         { re:/art|draw|colour|color/, words:'art draw drawing colour color' },
@@ -119,6 +120,48 @@
     function toggleStartHere(show){
         var el = document.getElementById('startHere');
         if(el) el.style.display = show ? '' : 'none';
+    }
+
+    /* Recent searches stay on this device only (localStorage). No account, no
+       network. The privacy policy names this list. */
+    var RECENT_KEY = 'jvds-recent-searches';
+    function getRecent(){
+        try {
+            var v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+            return Array.isArray(v) ? v.filter(function(x){ return typeof x === 'string' && x; }).slice(0, 5) : [];
+        } catch(e){ return []; }
+    }
+    function renderRecent(){
+        var row = document.getElementById('recentRow');
+        if(!row) return;
+        var input = document.getElementById('searchInput');
+        var q = input ? input.value : '';
+        var list = getRecent();
+        row.innerHTML = '';
+        if(!list.length || q.trim()){ row.hidden = true; return; }
+        var label = document.createElement('span');
+        label.className = 'recent-label';
+        label.textContent = 'Recent';
+        row.appendChild(label);
+        list.forEach(function(term){
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'recent-chip';
+            b.textContent = term;
+            b.addEventListener('click', function(){ quickSearch(term, null); });
+            row.appendChild(b);
+        });
+        row.hidden = false;
+    }
+    function saveRecent(term){
+        term = (term || '').trim();
+        if(term.length < 2) return;
+        try {
+            var list = getRecent().filter(function(x){ return x.toLowerCase() !== term.toLowerCase(); });
+            list.unshift(term);
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+        } catch(e){}
+        renderRecent();
     }
 
     /* Typo tolerance: only consulted when a search finds nothing. Suggests the
@@ -217,13 +260,31 @@
         } catch(e){ return safe; }
     }
 
+    function coverUrl(c){
+        if(!c) return '';
+        c = String(c);
+        if(/^https?:\/\//i.test(c)) return c;
+        return c.charAt(0) === '/' ? c : '/' + c;
+    }
+
     function buildCard(p, terms){
         var card = document.createElement('a');
         card.href = p.url;
         card.className = 'result-card';
         card.setAttribute('role','listitem');
+        var badge = '<span class="rc-badge" style="background:'+esc(p.badgeColor)+';">'+esc(p.badge)+'</span>';
+        var thumb;
+        if(p.cover){
+            thumb = '<div class="rc-thumb rc-thumb--cover" style="background:'+esc(p.color)+';">'+
+                        '<span class="rc-emoji">'+esc(p.emoji)+'</span>'+
+                        '<img class="rc-thumb-img" src="'+esc(coverUrl(p.cover))+'" alt="" loading="lazy" decoding="async">'+
+                        badge+
+                    '</div>';
+        } else {
+            thumb = '<div class="rc-thumb" style="background:'+esc(p.color)+';">'+esc(p.emoji)+badge+'</div>';
+        }
         card.innerHTML =
-            '<div class="rc-thumb" style="background:'+esc(p.color)+';">'+esc(p.emoji)+'<span class="rc-badge" style="background:'+esc(p.badgeColor)+';">'+esc(p.badge)+'</span></div>'+
+            thumb+
             '<div class="rc-body">'+
                 '<div class="rc-cat">'+esc(p.cat)+'</div>'+
                 '<div class="rc-title">'+highlight(p.title, terms)+'</div>'+
@@ -231,6 +292,10 @@
                 '<div class="rc-tags">'+p.tags.map(function(t){return '<span class="rc-tag">'+esc(t)+'</span>';}).join('')+'</div>'+
                 '<span class="rc-cta">Open →</span>'+
             '</div>';
+        var img = card.querySelector('.rc-thumb-img');
+        if(img){
+            img.addEventListener('error', function(){ img.style.display = 'none'; });
+        }
         return card;
     }
 
@@ -267,6 +332,31 @@
         });
     }
 
+    /* Default view: a short, welcoming shelf rather than 355 cards on a school
+       laptop. "Show all" reveals the full set on demand. */
+    function renderHome(){
+        toggleStartHere(true);
+        var resetBtn = document.getElementById('resultsReset');
+        if(resetBtn) resetBtn.classList.remove('visible');
+        var showAllBtn = document.getElementById('showAllProjectsBtn');
+        if(ALL.length > HOME_LIMIT){
+            renderAll(ALL.slice(0, HOME_LIMIT), '');
+            var countEl = document.getElementById('resultsCount');
+            if(countEl) countEl.innerHTML = 'Showing <span>'+HOME_LIMIT+'</span> of '+ALL.length+' projects';
+            if(showAllBtn) showAllBtn.style.display = 'inline-flex';
+        } else {
+            renderAll(ALL, '');
+            if(showAllBtn) showAllBtn.style.display = 'none';
+        }
+    }
+
+    function showAllProjects(){
+        var showAllBtn = document.getElementById('showAllProjectsBtn');
+        if(showAllBtn) showAllBtn.style.display = 'none';
+        renderAll(ALL, '');
+    }
+    window.showAllProjects = showAllProjects;
+
     function doSearch(){
         var q = document.getElementById('searchInput').value.toLowerCase().trim();
         document.getElementById('clearBtn').classList.toggle('visible', q.length>0);
@@ -274,9 +364,11 @@
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.toggle('visible', filtering);
         toggleStartHere(!filtering);
+        var showAllBtn = document.getElementById('showAllProjectsBtn');
+        if(showAllBtn) showAllBtn.style.display = 'none';
         var pool = ALL;
         if(window.SITE_INDEX) pool = pool.concat(window.SITE_INDEX);
-        if(!filtering){renderAll(ALL,'');return;}
+        if(!filtering){renderHome();return;}
         var terms = /\bno install/.test(q)
             ? ['no install']
             : q.split(/\s+/).filter(function(t){return t && !STOPWORDS[t];});
@@ -334,6 +426,7 @@
         document.querySelectorAll('.tag-chip').forEach(function(c){c.classList.remove('active');});
         if(chip) chip.classList.add('active');
         document.getElementById('searchInput').value = term;
+        if(term) saveRecent(term);
         doSearch();
     }
 
@@ -372,8 +465,8 @@
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.remove('visible');
         activeType = null; activeEngine = null;
-        toggleStartHere(true);
-        renderAll(ALL,'');
+        renderHome();
+        syncMini();
     }
     window.clearSearch = clearSearch;
 
@@ -423,9 +516,60 @@
        every keystroke. Quick chips and filters still call doSearch directly. */
     var searchTimer = null;
     document.getElementById('searchInput').addEventListener('input', function(){
+        syncMini();
+        renderRecent();
         if(searchTimer) clearTimeout(searchTimer);
         searchTimer = setTimeout(doSearch, 100);
     });
+    document.getElementById('searchInput').addEventListener('focus', renderRecent);
+
+    /* Mobile sticky bar: mirrors the main search once the hero scrolls away.
+       Uses the real input, so there is only one search box visible at a time. */
+    var miniEl = document.getElementById('searchMini');
+    var miniInputEl = document.getElementById('searchMiniInput');
+    var miniClearEl = document.getElementById('searchMiniClear');
+    function syncMini(){
+        if(!miniInputEl) return;
+        miniInputEl.value = document.getElementById('searchInput').value;
+        if(miniClearEl) miniClearEl.hidden = !miniInputEl.value;
+    }
+    if(miniEl && miniInputEl){
+        miniInputEl.addEventListener('input', function(){
+            document.getElementById('searchInput').value = miniInputEl.value;
+            if(miniClearEl) miniClearEl.hidden = !miniInputEl.value;
+            if(searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(doSearch, 100);
+        });
+        miniInputEl.addEventListener('keydown', function(e){
+            if(e.key === 'Enter') saveRecent(miniInputEl.value);
+        });
+        if(miniClearEl){
+            miniClearEl.addEventListener('click', function(){
+                clearSearch();
+                miniInputEl.value = '';
+                miniClearEl.hidden = true;
+                miniEl.hidden = true;
+                document.getElementById('searchInput').focus();
+            });
+        }
+        var heroBox = document.querySelector('.search-box');
+        if(heroBox && 'IntersectionObserver' in window){
+            var miniObs = new IntersectionObserver(function(entries){
+                var e = entries[0];
+                var mobile = window.matchMedia('(max-width: 700px)').matches;
+                if(mobile && !e.isIntersecting && e.boundingClientRect.top < 0){
+                    syncMini();
+                    miniEl.hidden = false;
+                } else {
+                    miniEl.hidden = true;
+                }
+            }, { threshold: 0 });
+            miniObs.observe(heroBox);
+        }
+        window.addEventListener('resize', function(){
+            if(window.matchMedia('(min-width: 701px)').matches) miniEl.hidden = true;
+        });
+    }
 
     /* Keyboard: "/" focuses search, arrows walk results, Escape clears. */
     var searchInputEl = document.getElementById('searchInput');
@@ -439,9 +583,15 @@
             if(first){ e.preventDefault(); first.focus(); }
         } else if(e.key === 'Escape'){
             clearSearch();
+        } else if(e.key === 'Enter'){
+            saveRecent(searchInputEl.value);
         }
     });
     if(gridEl){
+        gridEl.addEventListener('click', function(e){
+            var card = e.target.closest ? e.target.closest('.result-card') : null;
+            if(card) saveRecent(searchInputEl.value);
+        });
         gridEl.addEventListener('keydown', function(e){
             var cards = resultCards();
             var i = cards.indexOf(document.activeElement);
@@ -469,7 +619,8 @@
             });
         },{threshold:0.06});
         document.querySelectorAll('.reveal').forEach(function(el){revealObs.observe(el);});
-        renderAll(ALL,'');
+        renderHome();
+        renderRecent();
         var params = new URLSearchParams(window.location.search);
         var q = params.get('q');
         if(q){document.getElementById('searchInput').value=q;doSearch();}
