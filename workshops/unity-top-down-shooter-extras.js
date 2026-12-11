@@ -147,11 +147,11 @@
         btn.textContent = moveDone[stage] ? '✅' : '☐';
         btn.className = 'five-moves-tick' + (moveDone[stage] ? ' five-moves-tick--done' : '');
         btn.setAttribute('aria-pressed', moveDone[stage] ? 'true' : 'false');
-        li.style.opacity = moveDone[stage] ? '0.6' : '1';
+        li.classList.toggle('is-move-done', !!moveDone[stage]);
         try { localStorage.setItem(MOVES_KEY, JSON.stringify(moveDone)); } catch (e) {}
       };
-      li.style.opacity = moveDone[stage] ? '0.6' : '1';
-      li.style.position = 'relative';
+      li.classList.toggle('is-move-done', !!moveDone[stage]);
+      /* position and done state come from the stylesheet */
       li.appendChild(btn);
     });
   }
