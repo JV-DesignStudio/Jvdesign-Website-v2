@@ -72,8 +72,10 @@ async function run(pagePath, opts) {
       if (opts.challenge !== false) check('independent challenge block visible', info.challenge);
       if (opts.reflect) check('reflection block visible', info.reflect);
       if (opts.info) check('learning info block visible', info.info);
-      if (next) check('next step href', info.nextHref === next, String(info.nextHref));
-      check('next step uses the shared kicker', /Up next in the series/.test(info.nextText));
+      if (next) {
+        check('next step href', info.nextHref === next, String(info.nextHref));
+        check('next step uses the shared kicker', /Up next in the series/.test(info.nextText));
+      }
       check('no duplicate element ids', info.duplicateIds.length === 0, info.duplicateIds.join(','));
       check('no horizontal overflow', info.overflow <= 2, info.overflow + 'px');
       check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));

@@ -53,7 +53,7 @@ function inflateEntry(e){
 
     const info=await page.evaluate(()=>{
       const anchors=[...document.querySelectorAll('a')].map(a=>({href:a.getAttribute('href')||'',download:a.getAttribute('download'),text:a.textContent.trim()}));
-      const zipLinks=anchors.filter(a=>a.href.includes('nuclear-blueprint-starter.zip'));
+      const zipLinks=anchors.filter(a=>a.href==='../nuclear-blueprint-starter.zip');
       const runLinks=anchors.filter(a=>/#run=/.test(a.href));
       const banner=document.querySelector('.starter-banner');
       return {
