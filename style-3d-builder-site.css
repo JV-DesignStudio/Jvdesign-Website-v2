@@ -1,0 +1,601 @@
+﻿/* ============================================================
+   style-3d-builder-site.css  -  JVDesignStudio (A3450)
+   Brings the browser 3D builder family back in line with the rest of
+   the site: warm light chrome by default, dark chrome when the visitor
+   has chosen the dark theme, and the same layout at every size.
+
+   Loaded LAST by workshops/3d-builder.html, after style-shared.css,
+   style-workshop-builder.css, the studio shell and the builder theme
+   sheets. Every builder rule is scoped with #bsHost so it wins by
+   specificity over the per-builder sheets that are injected at mount.
+   ============================================================ */
+
+/* ----- Palette: reuse the site tokens, keep each builder's accent ----- */
+html:root {
+  --bg: var(--jv-bg) !important;
+  --bg2: var(--jv-surface) !important;
+  --bg3: var(--jv-surface-2) !important;
+  --surface: var(--jv-surface) !important;
+  --card: var(--jv-surface) !important;
+  --text: var(--jv-text) !important;
+  --muted: var(--jv-text-muted) !important;
+  --border: var(--jv-line) !important;
+  --bs-accent-text: var(--acc-dk, var(--jv-charcoal-lt));
+  --bs-stage: var(--jv-surface-2);
+}
+html:root[data-theme="dark"],
+html:root[data-surface="dark"] {
+  --bs-accent-text: var(--acc-lt, var(--jv-beige));
+  --bs-stage: var(--jv-night);
+}
+
+/* studio-shell.css pins every data-wb page to a dark palette on <body>, which
+   is the closest ancestor of the whole builder. Re-point it at the site
+   tokens so light mode really is light (and dark mode still follows). */
+body[data-wb] {
+  --bg: var(--jv-bg) !important;
+  --bg2: var(--jv-surface) !important;
+  --bg3: var(--jv-surface-2) !important;
+  --border: var(--jv-line) !important;
+  --text: var(--jv-text) !important;
+  --muted: var(--jv-text-muted) !important;
+}
+
+body {
+  background: var(--jv-bg) !important;
+  color: var(--jv-text) !important;
+  font-family: var(--jv-font-body, 'Inter', sans-serif);
+}
+
+/* ----- Shell chrome ----- */
+.bs-bar {
+  background: var(--jv-surface);
+  border-bottom: 1px solid var(--jv-line);
+  color: var(--jv-text);
+}
+.bs-back { color: var(--jv-link); }
+.bs-back:hover { text-decoration: underline; }
+.bs-title {
+  color: var(--jv-text);
+  font-family: var(--jv-font-display, 'Fredoka', sans-serif);
+  font-weight: 700;
+}
+.bs-pick { color: var(--jv-text-muted); }
+.bs-pick select {
+  background: var(--jv-surface-2);
+  color: var(--jv-text);
+  border: 1.5px solid var(--jv-line);
+}
+.bs-pick select:focus-visible { outline-offset: 1px; }
+.bs-chips {
+  background: var(--jv-bg);
+  border-bottom: 1px solid var(--jv-line);
+}
+.bs-chip {
+  background: var(--jv-surface);
+  color: var(--jv-text-muted);
+  border: 1.5px solid var(--jv-line);
+}
+.bs-chip:hover { color: var(--jv-text); border-color: var(--jv-ember); }
+.bs-chip.on,
+.bs-chip[aria-pressed="true"] {
+  background: var(--jv-teal-dk);
+  border-color: var(--jv-teal-dk);
+  color: var(--jv-on-accent);
+}
+.bs-foot {
+  background: var(--jv-bg);
+  border-top: 1px solid var(--jv-line);
+  color: var(--jv-text-muted);
+}
+.bs-foot a { color: var(--jv-link); }
+
+/* ----- App fills the shell instead of overflowing under it ----- */
+#bsHost .bs-stage { height: 100%; }
+#bsHost .bs-stage #app {
+  height: 100% !important;
+  min-height: 0 !important;
+  background: var(--jv-bg) !important;
+  grid-template-rows: 54px auto minmax(0, 1fr) !important;
+}
+/* The Ember tip bar must span the grid like the Lumo bar, otherwise the
+   empty cells beside it show as a dark band above the preview. */
+#bsHost .ember-builder-bar,
+#bsHost .starter-banner {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+
+/* ----- Header ----- */
+#bsHost .hdr {
+  background: var(--jv-surface) !important;
+  border-bottom: 1px solid var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+#bsHost .hdr::after {
+  background: linear-gradient(90deg, transparent, var(--acc, var(--jv-ember)), transparent) !important;
+  opacity: .5;
+}
+#bsHost .logo { color: var(--jv-text) !important; }
+#bsHost .back-link {
+  color: var(--jv-text-muted) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .back-link:hover { color: var(--jv-text) !important; }
+
+/* Ember / Lumo tip strip */
+#bsHost .ember-builder-bar,
+#bsHost .lumo-builder-bar,
+#bsHost .starter-banner {
+  background: var(--jv-surface-2) !important;
+  border-bottom: 1px solid var(--jv-line) !important;
+  color: var(--jv-text-muted) !important;
+}
+#bsHost .ember-builder-bar strong,
+#bsHost .lumo-builder-bar strong,
+#bsHost .starter-banner strong { color: var(--jv-text) !important; }
+#bsHost .ember-bar-dismiss { color: var(--jv-text-muted); }
+
+/* ----- Sidebar + steps ----- */
+#bsHost #sidebar {
+  background: var(--jv-surface) !important;
+  border-right: 1px solid var(--jv-line) !important;
+}
+#bsHost .prog-section,
+#bsHost .slist,
+#bsHost .cpan,
+#bsHost .snav { border-color: var(--jv-line) !important; }
+#bsHost .prog-lbl { color: var(--bs-accent-text) !important; }
+#bsHost .prog-track { background: var(--jv-line) !important; }
+#bsHost .prog-fill {
+  background: linear-gradient(90deg, var(--acc, var(--jv-ember)), var(--acc-dk, var(--jv-ember-ink))) !important;
+}
+#bsHost .prog-ct { color: var(--jv-text-muted) !important; }
+
+#bsHost .si:hover { background: var(--jv-surface-2) !important; }
+#bsHost .si.active {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--acc, var(--jv-ember)) !important;
+}
+#bsHost .si.done { opacity: .62; }
+#bsHost .si.done .sn {
+  background: var(--acc, var(--jv-ember)) !important;
+  border-color: var(--acc, var(--jv-ember)) !important;
+  color: var(--jv-on-accent) !important;
+}
+#bsHost .sn {
+  border-color: var(--acc, var(--jv-ember)) !important;
+  color: var(--bs-accent-text) !important;
+}
+#bsHost .sl { color: var(--jv-text) !important; }
+#bsHost .si.active .sl { color: var(--jv-text) !important; font-weight: 700; }
+#bsHost .cpan { background: var(--jv-surface) !important; }
+
+/* ----- Step body content ----- */
+#bsHost .step-tag { color: var(--bs-accent-text) !important; }
+#bsHost .step-title { color: var(--jv-text) !important; }
+#bsHost .step-intro { color: var(--jv-text-muted) !important; }
+#bsHost .step-intro strong { color: var(--jv-text) !important; }
+
+#bsHost .box {
+  color: var(--jv-text) !important;
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .box-c { border-left: 3px solid var(--acc, var(--jv-ember)); }
+#bsHost .box-t { border-left: 3px solid var(--jv-success); }
+#bsHost .box-r { border-left: 3px solid var(--jv-teal-dk); }
+
+#bsHost .opt-btn {
+  background: var(--jv-surface) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text-muted) !important;
+}
+#bsHost .opt-btn:hover {
+  border-color: var(--acc, var(--jv-ember)) !important;
+  color: var(--jv-text) !important;
+  background: var(--jv-surface-2) !important;
+}
+#bsHost .opt-btn.sel {
+  border-color: var(--acc, var(--jv-ember)) !important;
+  color: var(--jv-text) !important;
+  background: var(--jv-surface-2) !important;
+}
+#bsHost .swatch.sel { border-color: var(--jv-text) !important; }
+#bsHost .custom-colour { color: var(--jv-text-muted) !important; }
+#bsHost .custom-colour input[type=color] {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .slider-row { border-bottom-color: var(--jv-line) !important; }
+#bsHost .slider-lbl { color: var(--jv-text-muted) !important; }
+#bsHost .slider-val { color: var(--bs-accent-text) !important; }
+
+#bsHost .task-item {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text-muted) !important;
+}
+#bsHost .task-item.done {
+  background: var(--jv-echo-soft) !important;
+  border-color: var(--jv-success) !important;
+  color: var(--jv-success) !important;
+}
+#bsHost .name-input {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+#bsHost .name-input::placeholder { color: var(--jv-text-muted) !important; }
+#bsHost .run-btn {
+  background: var(--acc, var(--jv-ember)) !important;
+  color: var(--jv-on-accent) !important;
+  box-shadow: 0 3px 0 var(--acc-dk, var(--jv-ember-ink)) !important;
+}
+
+/* ----- Sidebar nav ----- */
+#bsHost .snav { border-top: 1px solid var(--jv-line) !important; }
+#bsHost .btn-p {
+  background: var(--jv-surface-2) !important;
+  color: var(--jv-text-muted) !important;
+  border: 1px solid var(--jv-line) !important;
+}
+#bsHost .btn-p:hover:not(:disabled) { color: var(--jv-text) !important; }
+#bsHost .btn-n {
+  background: var(--jv-surface-2) !important;
+  color: var(--bs-accent-text) !important;
+  border: 1px solid var(--acc, var(--jv-ember)) !important;
+}
+#bsHost .btn-n:hover:not(:disabled) { background: var(--jv-ember-soft) !important; }
+
+/* ----- Viewport ----- */
+#bsHost #viewport {
+  background: var(--bs-stage) !important;
+  border-left: 1px solid var(--jv-line);
+}
+/* Frame the 3D stage as a preview window so the dark scene reads as art,
+   not as a dark UI panel sitting inside the light app. */
+#bsHost .scene-wrap {
+  margin: 10px;
+  border: 1px solid var(--jv-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bs-stage);
+  box-shadow: var(--jv-shadow-1);
+}
+#bsHost .scene-wrap canvas { border-radius: 12px; }
+#bsHost .scene-top { border-bottom-color: var(--jv-line) !important; }
+#bsHost .scene-top-l { color: var(--jv-text-muted) !important; }
+#bsHost .live-wrap { color: var(--bs-accent-text) !important; }
+#bsHost .live-dot { background: var(--acc, var(--jv-ember)) !important; }
+#bsHost .vhint {
+  background: var(--jv-surface) !important;
+  color: var(--jv-text-muted) !important;
+  border: 1px solid var(--jv-line);
+  box-shadow: var(--jv-shadow-1);
+}
+#bsHost .obar {
+  border-top-color: var(--jv-line) !important;
+  color: var(--bs-accent-text) !important;
+  background: var(--jv-surface);
+}
+#bsHost .dims,
+#bsHost .spec-card,
+#bsHost .rocket-stats,
+#bsHost .builder-stats,
+#bsHost [class$="-stats"] {
+  background: var(--jv-surface) !important;
+  border: 1px solid var(--jv-line) !important;
+  color: var(--jv-text) !important;
+  box-shadow: var(--jv-shadow-1);
+}
+#bsHost .dims span,
+#bsHost .spec-card span,
+#bsHost .rocket-stats .stat-val,
+#bsHost .builder-stats .stat-val,
+#bsHost [class$="-stats"] span { color: var(--bs-accent-text) !important; }
+#bsHost .rocket-stats .stat-title,
+#bsHost .builder-stats .stat-title,
+#bsHost [class$="-stats"] .stat-title {
+  color: var(--bs-accent-text) !important;
+  border-bottom-color: var(--jv-line) !important;
+}
+#bsHost .rocket-stats .stat-track,
+#bsHost .builder-stats .stat-track,
+#bsHost [class$="-stats"] .stat-track { background: var(--jv-line) !important; }
+
+/* Profile / spec cards inside the right rail */
+#bsHost .profile-card {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .profile-name { color: var(--jv-text) !important; }
+#bsHost .profile-dims,
+#bsHost .profile-stat-lbl { color: var(--jv-text-muted) !important; }
+#bsHost .profile-stat-track { background: var(--jv-line) !important; }
+
+/* ----- Right rail ----- */
+#bsHost #rightbar {
+  background: var(--jv-surface) !important;
+  border-left: 1px solid var(--jv-line) !important;
+}
+#bsHost .rb-section {
+  background: var(--jv-surface-2) !important;
+  border: 1px solid var(--jv-line) !important;
+}
+#bsHost .rb-title {
+  color: var(--bs-accent-text) !important;
+  border-bottom-color: var(--jv-line) !important;
+}
+#bsHost .rb-row label { color: var(--jv-text-muted) !important; }
+#bsHost .rb-row select {
+  background: var(--jv-surface) !important;
+  color: var(--jv-text) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .rb-row input[type=color] {
+  background: var(--jv-surface) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .rv { color: var(--bs-accent-text) !important; }
+#bsHost .rb-toggle { color: var(--jv-text-muted) !important; }
+#bsHost .preset-btn {
+  background: var(--jv-surface) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text-muted) !important;
+}
+#bsHost .preset-btn:hover {
+  border-color: var(--acc, var(--jv-ember)) !important;
+  color: var(--jv-text) !important;
+}
+
+/* ----- Modals, toasts, profile card (builder internals) ----- */
+#bsHost .mo,
+#bsHost .modal-overlay,
+#bsHost #modalOverlay,
+#bsHost .pcard-overlay { background: rgba(10, 8, 6, .55) !important; }
+#bsHost .md,
+#bsHost .modal,
+#bsHost #modalContent,
+#bsHost .pcard-box {
+  background: var(--jv-surface) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+#bsHost .md h2,
+#bsHost .modal h2,
+#bsHost #modalContent h2,
+#bsHost .pcard-title { color: var(--jv-text) !important; }
+#bsHost .md input[type=text],
+#bsHost .modal input[type=text],
+#bsHost #modalContent input[type=text] {
+  background: var(--jv-surface-2) !important;
+  color: var(--jv-text) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .se,
+#bsHost .save-entry {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+}
+#bsHost .sname,
+#bsHost .save-name { color: var(--jv-text) !important; }
+#bsHost .sdate,
+#bsHost .save-date { color: var(--jv-text-muted) !important; }
+#bsHost .toast,
+#bsHost .step-toast {
+  background: var(--jv-text) !important;
+  color: var(--jv-bg) !important;
+  border-color: transparent !important;
+}
+#bsHost .pcard-close { color: var(--jv-text-muted) !important; }
+
+/* ----- Export + Templates dialogs (injected on <body>) ----- */
+body .jv-export-backdrop,
+body .bt-backdrop { background: rgba(10, 8, 6, .55) !important; }
+body .jv-export-sheet,
+body .bt-sheet {
+  background: var(--jv-surface) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+  box-shadow: var(--jv-shadow-2) !important;
+}
+body .jv-export-head h2,
+body .bt-head h2 { color: var(--jv-text) !important; }
+body .bt-head p { color: var(--jv-text-muted) !important; }
+body .jv-export-x,
+body .bt-x {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+body .jv-export-rule,
+body .jv-print-lead,
+body .jv-export-profile-note { color: var(--jv-text-muted) !important; }
+body .jv-fact,
+body .jv-print,
+body .jv-export-pivot,
+body .jv-export-profile,
+body .bt-card {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+body .jv-fact b,
+body .jv-print-head h3,
+body .jv-export-profile span,
+body .bt-card .bt-name { color: var(--jv-text) !important; }
+body .jv-fact span,
+body .jv-print-list li,
+body .jv-print-list span,
+body .jv-export-pivot,
+body .jv-export-profile,
+body .bt-card .bt-note { color: var(--jv-text-muted) !important; }
+body .jv-fmt {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+body .jv-fmt u { color: var(--jv-text-muted) !important; }
+body .jv-fmt:hover:not(:disabled) {
+  background: var(--jv-ember-soft) !important;
+  border-color: var(--jv-ember-ink) !important;
+}
+body .jv-export-profile select {
+  background: var(--jv-surface) !important;
+  color: var(--jv-text) !important;
+  border-color: var(--jv-line) !important;
+}
+body .jv-share-code {
+  background: var(--jv-surface-2) !important;
+  border-color: var(--jv-line) !important;
+  color: var(--jv-text) !important;
+}
+body .jv-export-status,
+body .bt-status,
+body .bt-card .bt-cta { color: var(--jv-ember-ink) !important; }
+body .bt-card:hover,
+body .bt-card:focus-visible {
+  border-color: var(--jv-ember) !important;
+  background: var(--jv-ember-soft) !important;
+}
+
+/* ----- Mobile: one column, pinned preview, actions and rail visible -----
+   These override style-shared.css @media(max-width:700px), which hides the
+   quick buttons and the whole right rail on normal site pages. The builder
+   needs both, so re-state them with higher specificity and !important. */
+@media (max-width: 860px) {
+  #bsHost .bs-stage #app {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100% !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    overflow: visible !important;
+  }
+  #bsHost .hdr {
+    order: 0;
+    flex-wrap: wrap !important;
+    height: auto !important;
+    min-height: 52px;
+    overflow: visible !important;
+    padding: 8px 10px !important;
+    gap: 6px;
+  }
+  #bsHost .hdr > .callout { display: none !important; }
+  #bsHost .logo {
+    flex: 1 1 100%;
+    font-size: 1rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #bsHost .hdr-right {
+    flex: 1 1 100% !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding-bottom: 2px;
+  }
+  #bsHost .hdr-right .quick-btn,
+  #bsHost .hdr-right button,
+  #bsHost .hdr-right .jv-x-btn,
+  #bsHost .hdr-right .bt-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    min-width: 0;
+  }
+  #bsHost .back-link { display: none !important; }
+
+  #bsHost #viewport {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 42vh !important;
+    min-height: 220px !important;
+    max-height: 400px !important;
+    border-left: none !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
+  }
+  #bsHost #sidebar {
+    order: 2;
+    max-height: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--jv-line) !important;
+  }
+  #bsHost .slist,
+  #bsHost .step-list,
+  #bsHost #stepList {
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 0 0 auto;
+    gap: 4px;
+    min-height: 0;
+    max-height: none;
+    padding: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  #bsHost .slist > .si,
+  #bsHost .slist > .step-item {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 54px;
+    margin: 0;
+    padding: 6px 8px !important;
+    text-align: center;
+  }
+  #bsHost .cpan,
+  #bsHost .cpanel,
+  #bsHost #cpan,
+  #bsHost #stepBody { max-height: none !important; }
+  #bsHost .snav button { padding: 10px; }
+
+  #bsHost #rightbar {
+    display: flex !important;
+    order: 3;
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 8px 10px !important;
+    border-left: none !important;
+    border-top: 1px solid var(--jv-line) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  #bsHost .rb-section {
+    flex: 0 0 auto;
+    min-width: 150px;
+    max-width: 220px;
+  }
+  #bsHost .ember-builder-bar,
+  #bsHost .lumo-builder-bar,
+  #bsHost .starter-banner { order: 9; }
+}
+
+@media (max-width: 480px) {
+  #bsHost .rb-section { min-width: 140px; }
+  #bsHost #rightbar { padding: 6px 8px !important; }
+  #bsHost .scene-wrap { margin: 6px; }
+}
+
+/* The floating studio HUD and feedback dock overlap the builder rail and
+   are for normal site pages, not a full-screen editor. */
+body .jvhud-btn,
+body .jvhud-card,
+body #jvds-action-dock,
+body .mascot-companion,
+body .mascot-companion-bubble,
+body #jvds-feedback-widget,
+body .report-issue-fab,
+body .bq-chip,
+body .bq-toast { display: none !important; }
+

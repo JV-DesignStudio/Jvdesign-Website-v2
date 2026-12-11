@@ -9,6 +9,10 @@
       var root=document.documentElement;
       var theme=root.getAttribute('data-theme');
       if(theme==='contrast') return;
+      // A3450: the 3D builder shell opts into the site theme (light by default)
+      // instead of the permanent dark workshop surface.
+      var kind=document.querySelector('meta[name="jvds-kind"]');
+      if(kind && /builder-shell/.test(kind.getAttribute('content')||'')) return;
       var layers=[document.body,root];
       for(var i=0;i<layers.length;i++){
         var el=layers[i]; if(!el) continue;
