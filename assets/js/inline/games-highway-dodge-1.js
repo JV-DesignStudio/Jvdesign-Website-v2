@@ -67,6 +67,7 @@ function baseSpeed() {
 const MODE_INFO = {
   classic: { id:'classic', name:'Classic', short:'2:00', time:120, desc:'Reach the finish before the clock.' },
   sprint:  { id:'sprint',  name:'Sprint',  short:'1:00', time:60,  desc:'A shorter, faster blast.' },
+  gauntlet:{ id:'gauntlet',name:'Gauntlet',short:'1:15', time:75,  desc:'Three waves of thickening traffic. Every 25 seconds gets harder.' },
   endless: { id:'endless', name:'Endless', short:'No clock', time:0, desc:'Survive until the tank or the traffic wins.' }
 };
 const DIFFICULTY = {
@@ -103,6 +104,16 @@ let TIME_LIMIT = (function () {
 })();
 function timedMode(){ return TIME_LIMIT > 0 && currentMode !== 'endless'; }
 function diffCfg(){ return DIFFICULTY[currentDifficulty] || DIFFICULTY.normal; }
+/* Gauntlet runs three 25-second waves. Each wave closes the gaps and lifts the
+   near-miss score, so the mode is short enough to replay and tense at the end. */
+function gauntletWaveNo(){
+  if (currentMode !== 'gauntlet' || !timedMode()) return 1;
+  if (timeLeft > 50) return 1;
+  if (timeLeft > 25) return 2;
+  return 3;
+}
+function gauntletMul(){ return gauntletWaveNo() === 1 ? 1 : gauntletWaveNo() === 2 ? 1.25 : 1.5; }
+function gauntletDensity(){ return gauntletWaveNo() === 1 ? 1 : gauntletWaveNo() === 2 ? 0.86 : 0.72; }
 
 /* Seeded RNG: gameplay picks use rnd(), so the Daily Run is the same road for
    everyone and tests can reproduce a spawn sequence. */
@@ -154,6 +165,7 @@ let tiltActive = false, tiltGamma = 0, tiltBaseline = 0, tiltSetupDone = false;
 let playerPrevX = 0, playerVX = 0;
 let slipstreamTimer = 0, slipstreamActive = false;
 let rushHourActive = false, rushHourTimer = 0;
+let gauntletWave = 1;
 const RUSH_HOUR_DURATION = 15;   // seconds of Rush Hour
 const RUSH_HOUR_AT = 60;         // seconds remaining when it triggers
 let endReason = 'crash';
@@ -394,6 +406,9 @@ window.__highway = {
   // Run modes, difficulty, seeded runs and the new accessibility seams.
   get mode() { return currentMode; },
   get difficulty() { return currentDifficulty; },
+  get gauntletWave() { return gauntletWave; },
+  get gauntletMul() { return gauntletMul(); },
+  get gauntletDensity() { return gauntletDensity(); },
   get timed() { return timedMode(); },
   get daily() { return dailyRun; },
   get seed() { return rngSeed; },
@@ -651,6 +666,7 @@ function reset() {
   playerPrevX = 0; playerVX = 0;
   slipstreamTimer = 0; slipstreamActive = false;
   rushHourActive = false; rushHourTimer = 0;
+  gauntletWave = 1;
   runCash = 0; distanceCash = 0; nearCash = 0; pickupCash = 0;
   hazardTimer = (4 + rnd() * 3) / diffCfg().hazard;
   wrongWaySpawns = 0;
@@ -861,7 +877,7 @@ function endGame(reason) {
   // the TrafficDash run-earnings model, plus the base score/combo bonus. A
   // completed timed run adds the finish bonus.
   const driftCash = Math.floor(driftPoints * DRIFT_CASH_RATE);
-  const finishBonus = endReason === 'win' ? FINISH_BONUS : 0;
+  const finishBonus = endReason === 'win' ? FINISH_BONUS + (currentMode === 'gauntlet' ? 25 * gauntletWave : 0) : 0;
   runCash = distanceCash + nearCash + pickupCash + driftCash + finishBonus;
   const earned = Math.max(1, Math.floor(runCash) + Math.floor(score / 20) + nearMiss * 2 + bestCombo * 3);
   garage.coins += earned;
@@ -1357,6 +1373,7 @@ function liveRunCash() {
 
 function statusText() {
   const parts = [];
+  if (currentMode === 'gauntlet') parts.push('GAUNTLET WAVE ' + gauntletWave);
   if (starTimer > 0) parts.push('⭐ 2× ' + starTimer.toFixed(1) + 's');
   if (boostTimer > 0) parts.push('NITRO ' + boostTimer.toFixed(1) + 's');
   if (ghostTimer > 0) parts.push('💫 GHOST ' + ghostTimer.toFixed(1) + 's');
@@ -1457,6 +1474,20 @@ function update(dt) {
   if (timedMode()) {
     timeLeft -= dt;
     if (timeLeft <= 0) { timeLeft = 0; hud(); endGame('win'); return; }
+  }
+
+  // Gauntlet waves: announce each new step and award a small wave bonus.
+  if (currentMode === 'gauntlet' && timedMode()) {
+    const gw = gauntletWaveNo();
+    if (gw !== gauntletWave) {
+      gauntletWave = gw;
+      score += 150 * (gw - 1);
+      toast('GAUNTLET WAVE ' + gw + '!');
+      spawnFloat(W / 2, H * 0.42, 'WAVE ' + gw + ' +' + (150 * (gw - 1)), '#f97316');
+      announce('Gauntlet wave ' + gw + '. Traffic thickens.');
+      haptic(40);
+      try { audio?.playLevelUp?.(); } catch (e) {}
+    }
   }
 
   // Rush Hour: at the 60-second mark a harder wave fires for 15s (timed modes only).
@@ -1601,7 +1632,7 @@ function update(dt) {
   if (spawnTimer <= 0) {
     if (topEdgeClear(laneW * 2.0)) {
       spawnRow();
-      const gap = Math.max(.55, .98 - dist * .000025) * diffCfg().spawn * (rushHourActive ? 0.75 : 1);
+      const gap = Math.max(.55, .98 - dist * .000025) * diffCfg().spawn * (rushHourActive ? 0.75 : 1) * (currentMode === 'gauntlet' ? gauntletDensity() : 1);
       spawnTimer = gap + Math.random() * gap * .4;
       if (Math.random() < (rushHourActive ? 0.28 : 0.38)) pickups.push(makePickup(gapLane));
       if ((dist > 1200 && Math.random() < .14) || (rushHourActive && Math.random() < .18)) spawnWrongWay();
@@ -1688,7 +1719,7 @@ function update(dt) {
         nearMiss++;
         combo++;
         comboTimer = COMBO_WINDOW;
-        const bonus = Math.round((50 + combo * 25) * (1 + 0.15 * lvl('combo')) * (starTimer > 0 ? 2 : 1));
+        const bonus = Math.round((50 + combo * 25) * (1 + 0.15 * lvl('combo')) * (starTimer > 0 ? 2 : 1) * (currentMode === 'gauntlet' ? gauntletMul() : 1));
         score += bonus;
         nearCash += bonus;
         addMission('nearMiss', 1);
@@ -1701,7 +1732,7 @@ function update(dt) {
         try { audio?.playCombo?.(combo); } catch(e) {}
       } else if (!c.wrongWay && gap >= laneW * .25 && gap < laneW * .55) {
         // Danger zone: threading close without a full near-miss earns continuous score
-        const dg = Math.round(dt * eff * 0.055 * (starTimer > 0 ? 2 : 1));
+        const dg = Math.round(dt * eff * 0.055 * (starTimer > 0 ? 2 : 1) * (currentMode === 'gauntlet' ? gauntletMul() : 1));
         if (dg > 0) { score += dg; nearCash += dg; }
       }
     }

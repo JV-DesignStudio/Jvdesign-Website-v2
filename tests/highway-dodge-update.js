@@ -61,7 +61,8 @@ async function startMode(page, mode, daily) {
     check('start-screen token ' + token, html.includes(token));
   }
   for (const token of ['MODE_INFO', 'DIFFICULTY', 'clockPickups', 'ghostPickups', 'ghostTimer', 'barrier',
-    'laneChangeClear', 'applySeed', 'renderModeUI', 'pauseGame', 'flushGarageSave', 'saveGarageSoon', 'hd-modal-stats']) {
+    'laneChangeClear', 'applySeed', 'renderModeUI', 'pauseGame', 'flushGarageSave', 'saveGarageSoon', 'hd-modal-stats',
+    'gauntletWaveNo', 'gauntletDensity']) {
     check('engine token ' + token, js.includes(token));
   }
 
@@ -83,7 +84,7 @@ async function startMode(page, mode, daily) {
     }));
     check('defaults: Classic mode is selected', initial.mode === 'classic' && initial.timed, JSON.stringify(initial));
     check('defaults: Normal traffic is selected', initial.difficulty === 'normal');
-    check('defaults: three run modes and three difficulties render', initial.modeButtons === 3 && initial.diffButtons === 3);
+    check('defaults: four run modes and three difficulties render', initial.modeButtons === 4 && initial.diffButtons === 3);
     check('defaults: Classic and Normal are marked active', initial.classicOn && initial.normalOn);
     check('defaults: Pip has a start-screen touchpoint', initial.pip);
     check('defaults: pause button stays hidden before a run', initial.pauseHidden);
@@ -102,6 +103,30 @@ async function startMode(page, mode, daily) {
     const resumed = await page.evaluate(() => window.__highway.resume());
     check('pause: resume() returns to play', resumed === true && await page.evaluate(() => !window.__highway.paused));
     await page.close();
+
+    // 3b. Gauntlet escalates through three waves.
+    const gauntlet = await goto(browser, base);
+    await startMode(gauntlet.page, 'gauntlet');
+    const g1 = await gauntlet.page.evaluate(() => ({
+      mode: window.__highway.mode, limit: window.__highway.timeLimit,
+      wave: window.__highway.gauntletWave, mul: window.__highway.gauntletMul,
+      density: window.__highway.gauntletDensity
+    }));
+    check('gauntlet: starts a 75s run on wave 1', g1.mode === 'gauntlet' && g1.limit === 75 && g1.wave === 1 && g1.mul === 1, JSON.stringify(g1));
+    await gauntlet.page.evaluate(() => window.__highway.setTimeLeft(49));
+    await sleep(180);
+    const g2 = await gauntlet.page.evaluate(() => ({
+      wave: window.__highway.gauntletWave, mul: window.__highway.gauntletMul,
+      density: window.__highway.gauntletDensity, score: window.__highway.score
+    }));
+    check('gauntlet: wave 2 tightens traffic and lifts score to x1.25', g2.wave === 2 && g2.mul === 1.25 && g2.density < 1 && g2.score >= 150, JSON.stringify(g2));
+    await gauntlet.page.evaluate(() => window.__highway.setTimeLeft(24));
+    await sleep(180);
+    const g3 = await gauntlet.page.evaluate(() => ({
+      wave: window.__highway.gauntletWave, mul: window.__highway.gauntletMul, density: window.__highway.gauntletDensity
+    }));
+    check('gauntlet: wave 3 pushes density and score to x1.5', g3.wave === 3 && g3.mul === 1.5 && g3.density < 0.8, JSON.stringify(g3));
+    await gauntlet.page.close();
 
     // 4. Endless never runs the timed win path.
     const endless = await goto(browser, base);
