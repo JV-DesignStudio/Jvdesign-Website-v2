@@ -21,8 +21,8 @@
 
     var sub = callout.querySelector('.ws-school-sub');
     var baseSub = sub ? sub.textContent : '';
-    var schoolSub = 'This looks like a school computer. One tap shows only what runs in the browser.';
-    var onSub = 'Showing only workshops that run in the browser. Tap again to see everything.';
+    var schoolSub = 'This looks like a school computer. One tap shows only workshops with no install and no account.';
+    var onSub = 'Showing only workshops with no install and no account. Tap again to see everything.';
 
     var ua = navigator.userAgent || '';
     var platform = (navigator.userAgentData && navigator.userAgentData.platform) || '';
@@ -39,7 +39,7 @@
       var on = isOn();
       callout.classList.toggle('is-on', on);
       toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-      toggle.textContent = on ? 'Show everything' : 'Show browser-only';
+      toggle.textContent = on ? 'Show everything' : 'Show no-install, no-account';
       if (sub) sub.textContent = on ? onSub : offSub;
     }
 
