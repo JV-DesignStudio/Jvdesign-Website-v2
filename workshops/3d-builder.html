@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://jvdesignstudio.co.uk/RocketBuilder.png">
 <meta name="twitter:image" content="https://jvdesignstudio.co.uk/RocketBuilder.png">
 <link rel="icon" href="../logo.png" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gjTDiRgbLdUiyp/sj1kRm+MHIddGZaGG4c3ZIG/y9OA=' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-80I+zjiVOt3+7Kx5vjzYkBZV64fWAq5GY1yYIpnQNl8=' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="../style-shared.css?v=17">
@@ -29,6 +29,7 @@
 <script src="jv-exporter.js"></script>
 <script src="builder-gestures.js"></script>
 <script src="builder-templates.js"></script>
+<script src="builder-shell-extras.js"></script>
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="workshop-actions.js"></script>
 <style>
@@ -109,6 +110,7 @@ body{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;b
   <label class="bs-pick"><span>Project</span>
     <select id="bsSelect" aria-label="Choose a 3D project"></select>
   </label>
+  <button type="button" class="bs-help" id="bsHelp" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
 </header>
 <nav class="bs-chips" id="bsChips" aria-label="3D project presets"></nav>
 <main class="bs-main" id="main-content">
@@ -180,12 +182,15 @@ body{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;b
     dispose = function () { f.remove(); };
   }
   function mountPreset(id) {
+    if (window.builderFlushAutoSave) { try { window.builderFlushAutoSave(); } catch (e) { /* first mount */ } }
+    if (window.builderShellSetPreset) window.builderShellSetPreset(id);
     clearCurrent();
     var mod = MODULES[id];
     if (!mod) { iframeFallback(id); return; }
     import(/* webpackIgnore: true */ mod).then(function (m) {
       return loadStyles(m.STYLES).then(function () {
         dispose = m.mount(host);
+        if (window.builderShellResume) { try { window.builderShellResume(); } catch (e) { /* no autosave */ } }
       });
     }, function () { iframeFallback(id); });
   }
@@ -214,6 +219,10 @@ body{display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;b
     chips.appendChild(b);
   });
   select.addEventListener('change', function () { setPreset(select.value); });
+  var helpBtn = document.getElementById('bsHelp');
+  if (helpBtn) helpBtn.addEventListener('click', function () {
+    if (window.builderShowShortcuts) window.builderShowShortcuts();
+  });
   setPreset(wanted());
 })();
 </script>
