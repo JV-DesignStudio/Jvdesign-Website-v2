@@ -6,18 +6,18 @@
 <link rel="manifest" href="../manifest.json">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tileset Builder: Free Game Tileset Maker | JVDesignStudio</title>
-<meta name="description" content="Free browser tileset maker. Slice a spritesheet into tiles, arrange an atlas, tag solid tiles and export a PNG + JSON for World Builder.">
+<meta name="description" content="Free browser tileset maker. Slice a spritesheet into tiles, arrange an atlas, build autotile terrains, check duplicates and export a PNG + JSON, Tiled or Godot files.">
 <link rel="canonical" href="https://jvdesignstudio.co.uk/tools/tileset-builder.html">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JVDesignStudio">
 <meta property="og:url" content="https://jvdesignstudio.co.uk/tools/tileset-builder.html">
 <meta property="og:title" content="Tileset Builder | JVDesignStudio">
-<meta property="og:description" content="Slice a spritesheet into tiles, arrange an atlas and export a PNG + JSON for World Builder.">
+<meta property="og:description" content="Slice a spritesheet into tiles, build autotile terrains and export a PNG, JSON, Tiled or Godot tileset.">
 <meta property="og:image" content="https://jvdesignstudio.co.uk/og/hub-tools.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tileset Builder | JVDesignStudio">
-<meta name="twitter:description" content="Slice a spritesheet into tiles, arrange an atlas and export a PNG + JSON for World Builder.">
+<meta name="twitter:description" content="Slice a spritesheet into tiles, build autotile terrains and export a PNG, JSON, Tiled or Godot tileset.">
 <meta name="twitter:image" content="https://jvdesignstudio.co.uk/og/hub-tools.png">
 <link rel="icon" href="../logo.png" type="image/png">
 <!-- BUILD:head-icons -->
@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-va+R6Dj+QxqUoiB+8LkpPWvIg/hJBaAvN3I+UI+GbRY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+VKTmkYyi/daWr5OuRsKRhIOb+0H1p3ppkdXLPtaPME=' 'sha256-zU3G61bN7Dm4FsewS9weQwrhv8dHxhWZUCl+j+tlNvY=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -56,50 +56,80 @@
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at 50% -10%,#2a241c,var(--bg) 55%);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.tb-wrap{max-width:1180px;margin:0 auto;padding:22px 16px 64px}
+.tb-wrap{max-width:1260px;margin:0 auto;padding:22px 16px 64px}
 .tb-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
 .tb-back{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--text);text-decoration:none;font-weight:800;border:1px solid var(--line)}
 .tb-head h1{font-family:Fredoka,system-ui,sans-serif;font-size:clamp(1.8rem,5vw,2.7rem);margin:2px 0 4px}
 .tb-eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:800;margin:0}
 .tb-sub{margin:0;color:var(--muted);max-width:70ch}
-.ember{display:flex;gap:10px;align-items:flex-start;background:rgba(201,138,46,.12);border:1px solid rgba(201,138,46,.45);border-radius:12px;padding:10px 14px;font-size:.88rem;margin:14px 0 18px}
+.ember{display:flex;gap:10px;align-items:flex-start;background:rgba(201,138,46,.12);border:1px solid rgba(201,138,46,.45);border-radius:12px;padding:10px 14px;font-size:.88rem;margin:14px 0 12px}
 .ember img{width:26px;height:26px;border-radius:50%;flex:0 0 auto}
+.tb-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
+.tb-toolbar .spacer{flex:1}
+.tb-toolbar .btn{min-height:38px;padding:7px 12px;font-size:.84rem}
 .tb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:0}
 .panel h2{font-family:Fredoka,system-ui,sans-serif;font-size:1.08rem;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
 label{font-size:.84rem;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 label.check{gap:8px;color:var(--text)}
-input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px}
+label.zoomlab{gap:8px}
+input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:40px;max-width:100%}
 input[type=number]{width:74px}
 input[type=color]{width:52px;padding:4px;min-height:40px}
+input[type=range]{min-height:0;padding:0;background:none;border:none;width:120px;accent-color:var(--teal)}
 input[type=file]{max-width:100%}
 .btn{font:inherit;font-weight:800;color:#fff;background:var(--teal-dk);border:1px solid transparent;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
 .btn.alt{background:rgba(255,255,255,.08);border-color:var(--line);color:var(--text)}
 .btn.danger{background:var(--rose)}
-.btn:hover{filter:brightness(1.08)}
+.btn.small{min-height:34px;padding:6px 10px;font-size:.78rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+a.btn:hover{filter:brightness(1.08)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
 .hint{font-size:.82rem;color:var(--muted);margin:6px 0}
-.source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;max-height:340px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:#171412;margin:0 0 12px}
+.warn{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);cursor:pointer;color:var(--text);max-width:100%}
+.chip.on{border-color:var(--gold);background:rgba(201,138,46,.16)}
+.chip .x{border:none;background:none;color:var(--muted);font-weight:900;cursor:pointer;font-size:.9rem;line-height:1;padding:0 2px}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--src-size,64px),1fr));gap:5px;max-height:360px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:#171412;margin:0 0 12px}
 .source-grid .hint{grid-column:1/-1}
 .src-tile{padding:0;border:2px solid transparent;border-radius:8px;background:#0f0d0b;cursor:pointer;line-height:0;min-height:52px}
 .src-tile canvas{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:6px;display:block}
 .src-tile:hover{border-color:rgba(112,163,167,.6)}
+.src-tile:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .src-tile.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,138,46,.35)}
-.atlas-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px);gap:12px;align-items:start}
-.atlas-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.atlas-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,220px);gap:12px;align-items:start}
+.atlas-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
 .atlas-list .hint{margin:4px}
 .atlas-item{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;min-height:52px}
 .atlas-item.sel{border-color:var(--gold)}
+.atlas-item.drop{border-color:var(--teal);background:rgba(112,163,167,.14)}
 .atlas-item canvas{width:40px;height:40px;image-rendering:pixelated;border-radius:6px;background:#0f0d0b;flex:0 0 auto}
-.atlas-item .atlas-name{font-weight:800;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.atlas-item .atlas-name{font-weight:800;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
 .atlas-item .mini{font-size:.72rem;color:var(--muted)}
 .atlas-item .grow{flex:1;min-width:0}
-.atlas-item button{width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;font-weight:900}
-#atlasCanvas{width:100%;height:auto;max-height:300px;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line);background:conic-gradient(#2a2620 25%,#211e19 0 50%,#2a2620 0 75%,#211e19 0) 0 0/16px 16px}
+.atlas-item .badge{display:inline-block;margin-left:4px;font-size:.62rem;font-weight:900;padding:1px 5px;border-radius:6px;background:rgba(201,138,46,.22);color:var(--gold);border:1px solid rgba(201,138,46,.5);vertical-align:middle}
+.atlas-item button{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;font-weight:900;flex:0 0 auto}
+.atlas-canvas-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px;background:conic-gradient(#2a2620 25%,#211e19 0 50%,#2a2620 0 75%,#211e19 0) 0 0/16px 16px;padding:4px}
+#atlasCanvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px}
+#autotilePreview{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:6px;touch-action:none;cursor:crosshair}
 #tileMeta label{margin-bottom:10px}
 #tileMeta input[type=text],#tileMeta input:not([type]),#tileMeta select{width:100%}
+.mask-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 10px}
+.mask-slot{position:relative;padding:0;border:2px solid transparent;border-radius:8px;background:#0f0d0b;cursor:pointer;min-height:48px;line-height:0;overflow:hidden}
+.mask-slot canvas{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;display:block}
+.mask-slot .mlabel{position:absolute;left:3px;top:2px;font-size:.56rem;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;letter-spacing:.03em;line-height:1}
+.mask-slot .mclear{position:absolute;right:2px;top:2px;border:none;background:rgba(0,0,0,.55);color:#fff;font-weight:900;font-size:.7rem;line-height:1;border-radius:4px;padding:2px 3px;cursor:pointer}
+.mask-slot.filled{border-color:var(--line)}
+.mask-slot:hover{border-color:rgba(112,163,167,.6)}
+.mask-slot:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);color:var(--text);border:1px solid var(--teal);border-radius:10px;padding:8px 16px;font-size:.84rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:900;max-width:92vw;text-align:center}
-@media(max-width:620px){.atlas-body{grid-template-columns:1fr}#atlasCanvas{max-height:220px}.atlas-item .atlas-name{max-width:100px}}
+@media(max-width:620px){.atlas-body{grid-template-columns:1fr}#atlasCanvas{max-height:none}.atlas-item .atlas-name{max-width:110px}input[type=range]{width:96px}}
 </style>
 </head>
 <body>
@@ -110,32 +140,56 @@ input[type=file]{max-width:100%}
     <div>
       <p class="tb-eyebrow">Asset pipeline</p>
       <h1>Tileset Builder</h1>
-      <p class="tb-sub">Slice a spritesheet into tiles, arrange them into an atlas, tag the solid ones, then export a PNG + JSON for World Builder.</p>
+      <p class="tb-sub">Slice a spritesheet into tiles, arrange them into an atlas, build autotile terrains, then export a PNG + JSON or a Tiled / Godot tileset.</p>
     </div>
   </header>
   <p class="ember"><img src="/assets/mascots/ember-badge.webp" alt="Ember" width="26" height="26"><span><strong>Ember says:</strong> a good tileset is a small set of pieces that click together. Try the demo sheet first, then swap in your own art.</span></p>
 
+  <div class="tb-toolbar" role="toolbar" aria-label="Editing actions">
+    <button id="undoBtn" type="button" class="btn alt" disabled>&#8630; Undo</button>
+    <button id="redoBtn" type="button" class="btn alt" disabled>&#8631; Redo</button>
+    <span class="spacer"></span>
+    <span class="hint" id="saveState" aria-live="polite">Saved on this device</span>
+    <button id="resetBtn" type="button" class="btn alt">Reset</button>
+  </div>
+
   <main class="tb-grid">
     <section class="panel" aria-labelledby="srcTitle">
-      <h2 id="srcTitle">1. Source sheet</h2>
+      <h2 id="srcTitle">1. Source sheets</h2>
       <div class="row">
-        <label>Upload image <input type="file" id="fileInput" accept="image/png,image/webp,image/gif,image/*"></label>
+        <label class="btn alt filebtn">Upload image<input type="file" id="fileInput" accept="image/png,image/webp,image/gif,image/*" multiple></label>
         <button id="demoBtn" type="button" class="btn alt">Load demo sheet</button>
+        <button id="importJsonBtn" type="button" class="btn alt">Open tileset JSON</button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
       </div>
+      <div id="sourceChips" class="chips" aria-label="Loaded sheets"></div>
       <div class="row">
         <label>Tile size
           <select id="tileSize">
-            <option value="8">8 × 8</option>
-            <option value="16" selected>16 × 16</option>
-            <option value="24">24 × 24</option>
-            <option value="32">32 × 32</option>
-            <option value="48">48 × 48</option>
-            <option value="64">64 × 64</option>
+            <option value="8">8 &times; 8</option>
+            <option value="16" selected>16 &times; 16</option>
+            <option value="24">24 &times; 24</option>
+            <option value="32">32 &times; 32</option>
+            <option value="48">48 &times; 48</option>
+            <option value="64">64 &times; 64</option>
           </select>
         </label>
+        <label class="zoomlab">Tile zoom <input id="sourceZoom" type="range" min="40" max="120" value="64" aria-label="Source tile zoom"></label>
         <span class="hint" id="sourceDims">No image yet.</span>
       </div>
+      <div class="row">
+        <label>Offset X <input id="sheetPadX" type="number" min="0" max="64" value="0" title="Pixels trimmed from the left of the sheet"></label>
+        <label>Offset Y <input id="sheetPadY" type="number" min="0" max="64" value="0" title="Pixels trimmed from the top of the sheet"></label>
+        <label>Gap <input id="sheetGap" type="number" min="0" max="16" value="0" title="Transparent pixels between tiles"></label>
+        <button id="detectBorder" type="button" class="btn alt small">Detect border</button>
+        <button id="autoSize" type="button" class="btn alt small">Auto size</button>
+      </div>
+      <div class="row">
+        <a class="btn alt small" href="pixel-studio.html" target="_blank" rel="noopener">Make tiles in Pixel Studio &#8599;</a>
+        <span class="hint" style="margin:0">Draw at the same tile size, export the sheet, then upload it here.</span>
+      </div>
       <div id="sourceGrid" class="source-grid" role="group" aria-label="Source tiles"><p class="hint">Upload a PNG or load the demo sheet to start.</p></div>
+      <p class="hint">Tip: use the arrow keys to move between tiles, then Enter or Space to add one.</p>
       <div class="row">
         <button id="addAllBtn" type="button" class="btn">Add all tiles</button>
         <button id="clearAtlasBtn" type="button" class="btn alt">Clear atlas</button>
@@ -148,28 +202,51 @@ input[type=file]{max-width:100%}
         <label>Columns <input id="atlasCols" type="number" min="1" max="16" value="8"></label>
         <label>Margin <input id="margin" type="number" min="0" max="16" value="0"></label>
         <label>Spacing <input id="spacing" type="number" min="0" max="16" value="0"></label>
+        <label>Extrude <input id="extrude" type="number" min="0" max="8" value="0"></label>
       </div>
       <div class="row">
         <label>Background <input id="bg" type="color" value="#1e1c18"></label>
         <label class="check"><input id="transparent" type="checkbox" checked> Transparent</label>
+        <label class="check"><input id="showCollision" type="checkbox" checked> Show solid tiles</label>
+      </div>
+      <div class="row">
+        <label class="zoomlab">Zoom <input id="atlasZoom" type="range" min="60" max="320" value="100" aria-label="Atlas zoom"></label>
+        <label>Filter <input id="filterText" type="search" placeholder="name or tag" autocomplete="off" style="width:120px"></label>
+        <select id="filterTag" aria-label="Filter by tag">
+          <option value="">All tags</option>
+          <option value="terrain">Terrain</option>
+          <option value="platform">Platform</option>
+          <option value="hazard">Hazard</option>
+          <option value="decor">Decor</option>
+          <option value="background">Background</option>
+        </select>
       </div>
       <div class="atlas-body">
-        <ul id="atlasList" class="atlas-list" aria-label="Tiles in the atlas"><li class="hint">No tiles yet. Click tiles in the source sheet.</li></ul>
-        <canvas id="atlasCanvas" width="128" height="128" aria-label="Atlas preview"></canvas>
+        <ul id="atlasList" class="atlas-list" aria-label="Tiles in the atlas, drag to reorder"><li class="hint">No tiles yet. Click tiles in the source sheet.</li></ul>
+        <div class="atlas-canvas-wrap"><canvas id="atlasCanvas" width="128" height="128" aria-label="Atlas preview"></canvas></div>
       </div>
       <p class="hint" id="atlasInfo">0 tiles.</p>
+      <p class="hint warn" id="atlasWarn" hidden></p>
       <div class="row">
         <button id="exportPng" type="button" class="btn">Export PNG</button>
         <button id="exportJson" type="button" class="btn alt">Export JSON</button>
         <button id="copyJson" type="button" class="btn alt">Copy JSON</button>
-        <button id="worldBtn" type="button" class="btn alt">Download for World Builder</button>
+        <button id="worldBtn" type="button" class="btn alt">World Builder</button>
       </div>
-      <p class="hint">The JSON carries a clean atlas image, so World Builder can import it in one step.</p>
+      <div class="row">
+        <span class="hint" style="margin:0">For engines:</span>
+        <button id="exportTsx" type="button" class="btn alt small">Tiled .tsx</button>
+        <button id="exportTsj" type="button" class="btn alt small">Tiled .tsj</button>
+        <button id="exportGodot" type="button" class="btn alt small">Godot .tres</button>
+        <button id="exportTilesZip" type="button" class="btn alt small">Tiles .zip</button>
+        <button id="dupBtn" type="button" class="btn alt small">Remove duplicates</button>
+      </div>
+      <p class="hint">The JSON embeds a clean atlas for World Builder. Engine files point at <code>tileset.png</code> using your margin and spacing, so export the PNG too.</p>
     </section>
 
     <section class="panel" aria-labelledby="metaTitle">
       <h2 id="metaTitle">3. Selected tile</h2>
-      <p id="noTile" class="hint">Click a tile in the atlas to name it and mark it solid.</p>
+      <p id="noTile" class="hint">Click a tile in the atlas to name it, tag it and mark it solid.</p>
       <div id="tileMeta" hidden>
         <label>Name<input id="tileName" type="text" maxlength="24" placeholder="Grass" autocomplete="off"></label>
         <label>Tag
@@ -182,8 +259,36 @@ input[type=file]{max-width:100%}
           </select>
         </label>
         <label class="check"><input id="tileSolid" type="checkbox"> Solid (blocks movement)</label>
-        <button id="removeTile" type="button" class="btn danger">Remove from atlas</button>
+        <p class="hint warn" id="tileDup" hidden>This tile looks the same as another one in the atlas.</p>
+        <div class="row" style="margin-top:10px">
+          <label class="btn alt small filebtn">Replace art<input type="file" id="replaceTileInput" accept="image/png,image/webp,image/*"></label>
+          <button id="exportTilePng" type="button" class="btn alt small">Save this tile PNG</button>
+        </div>
+        <a class="btn alt small" href="pixel-studio.html" target="_blank" rel="noopener">Edit in Pixel Studio &#8599;</a>
+        <button id="removeTile" type="button" class="btn danger" style="margin-top:10px">Remove from atlas</button>
       </div>
+    </section>
+
+    <section class="panel" aria-labelledby="autoTitle">
+      <h2 id="autoTitle">4. Autotile (terrain)</h2>
+      <p class="hint">Select a tile in the atlas, then click a mask slot to assign it. The mask shows which neighbours the tile connects to (N, E, S, W).</p>
+      <div class="row">
+        <label>Terrain <select id="terrainSel" aria-label="Autotile terrain"></select></label>
+        <button id="addTerrainBtn" type="button" class="btn alt small">New</button>
+        <button id="delTerrainBtn" type="button" class="btn alt small">Delete</button>
+      </div>
+      <div class="row">
+        <label>Name <input id="terrainName" type="text" maxlength="24" placeholder="Terrain 1" autocomplete="off"></label>
+        <label>Fill <select id="fillTile" aria-label="Fallback fill tile"></select></label>
+      </div>
+      <div id="autotileSlots" class="mask-grid" role="group" aria-label="Edge mask slots"></div>
+      <div class="row"><span class="hint" style="margin:0">Preview: click or drag cells to paint; tiles are chosen by neighbour mask.</span></div>
+      <div class="atlas-canvas-wrap"><canvas id="autotilePreview" width="384" height="216" aria-label="Autotile preview"></canvas></div>
+      <div class="row">
+        <button id="autoFillBtn" type="button" class="btn alt small">Fill preview</button>
+        <button id="autoClearBtn" type="button" class="btn alt small">Clear preview</button>
+      </div>
+      <p class="hint">Terrain masks travel in the JSON and in the Tiled wangset export.</p>
     </section>
   </main>
 </div>
@@ -194,206 +299,443 @@ input[type=file]{max-width:100%}
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var LS='jvds_tileset_builder';
-var state={tileSize:16,atlasCols:8,margin:0,spacing:0,bg:'#1e1c18',transparent:true};
-var srcCanvas=null, srcDataUrl='', srcCols=0, srcRows=0;
-var slices=[], atlas=[], selected=-1, saveT=null;
+var TAG_VALUES=['terrain','platform','hazard','decor','background'];
+var PREV_CELL=24, AUTO_COLS=16, AUTO_ROWS=9;
+var state={tileSize:16,atlasCols:8,margin:0,spacing:0,extrude:0,bg:'#1e1c18',transparent:true,showCollision:true,sheetPadX:0,sheetPadY:0,sheetGap:0,activeSourceId:null,activeTerrainId:null};
+var sources=[], atlas=[], selected=-1, terrains=[];
+var autoCells={}, history=[], histIndex=-1, saveT=null, hashCache={}, dragFrom=null, dupInfo={map:{},count:0};
 
+function uid(){return Math.random().toString(36).slice(2,10);}
 function clamp(n,min,max){n=parseInt(n,10);if(!isFinite(n))n=min;return Math.max(min,Math.min(max,n));}
+function clone(o){return JSON.parse(JSON.stringify(o));}
 function announce(msg){var a=$('jvds-announce');if(a)a.textContent=msg;}
-function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},2400);announce(msg);}
-
-function inAtlas(s){return atlas.some(function(a){return a.sx===s.sx&&a.sy===s.sy;});}
-function tileAt(sx,sy){return atlas.find(function(a){return a.sx===sx&&a.sy===sy;});}
+function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(function(){t.style.opacity='0';},2600);announce(msg);}
 function ts(){return state.tileSize;}
+function getSource(id){for(var i=0;i<sources.length;i++)if(sources[i].id===id)return sources[i];return null;}
+function activeSource(){return getSource(state.activeSourceId)||sources[0]||null;}
+function defaultTerrain(name){return {id:uid(),name:name||'Terrain 1',fill:null,masks:{}};}
+function activeTerrain(){for(var i=0;i<terrains.length;i++)if(terrains[i].id===state.activeTerrainId)return terrains[i];return terrains[0]||null;}
+function findTileByUid(u){for(var i=0;i<atlas.length;i++)if(atlas[i].uid===u)return atlas[i];return null;}
 
-function loadSource(dataUrl, reset){
-  var img=new Image();
-  img.onload=function(){
-    srcCanvas=document.createElement('canvas');
-    srcCanvas.width=img.naturalWidth; srcCanvas.height=img.naturalHeight;
-    var cx=srcCanvas.getContext('2d'); cx.imageSmoothingEnabled=false;
-    cx.drawImage(img,0,0);
-    srcDataUrl=dataUrl;
-    if(reset){atlas=[];selected=-1;}
-    sliceSource();
-    scheduleSave();
-    toast('Sheet loaded - click tiles to add them to the atlas');
-  };
-  img.onerror=function(){toast('That image could not be opened');};
-  img.src=dataUrl;
+/* ── images + sources ─────────────────────────────────────── */
+function loadImage(dataUrl){return new Promise(function(res,rej){var img=new Image();img.onload=function(){res(img);};img.onerror=rej;img.src=dataUrl;});}
+function readFileAsDataUrl(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsDataURL(file);});}
+function makeSource(img,name,dataUrl){
+  var c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.drawImage(img,0,0);
+  return {id:uid(),name:name||'sheet',dataUrl:dataUrl,canvas:c,cols:0,rows:0};
 }
-
-function sliceSource(){
-  if(!srcCanvas){slices=[];srcCols=0;srcRows=0;renderAll();return;}
-  srcCols=Math.max(1,Math.floor(srcCanvas.width/ts()));
-  srcRows=Math.max(1,Math.floor(srcCanvas.height/ts()));
-  slices=[];
-  for(var y=0;y<srcRows;y++)for(var x=0;x<srcCols;x++)slices.push({sx:x*ts(),sy:y*ts()});
-  atlas=atlas.filter(function(a){return a.sx<srcCols*ts()&&a.sy<srcRows*ts();});
-  renderAll();
+function addSource(img,name,dataUrl){
+  var src=makeSource(img,name,dataUrl);
+  sources.push(src);state.activeSourceId=src.id;hashCache={};
+  return src;
 }
-
-function renderSource(){
-  var grid=$('sourceGrid'); if(!grid)return;
-  grid.innerHTML='';
-  $('sourceDims').textContent=srcCanvas?(srcCols+' × '+srcRows+' tiles · '+srcCanvas.width+'×'+srcCanvas.height+'px'):'No image yet.';
-  if(!srcCanvas){grid.innerHTML='<p class="hint">Upload a PNG or load the demo sheet to start.</p>';return;}
-  var frag=document.createDocumentFragment();
-  slices.forEach(function(s){
-    var on=inAtlas(s);
-    var b=document.createElement('button');
-    b.type='button'; b.className='src-tile'+(on?' on':'');
-    b.setAttribute('aria-pressed',on?'true':'false');
-    b.setAttribute('aria-label',(on?'Remove':'Add')+' tile column '+((s.sx/ts())+1)+' row '+((s.sy/ts())+1));
-    var c=document.createElement('canvas'); c.width=48;c.height=48;
-    var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false;
-    cx.drawImage(srcCanvas,s.sx,s.sy,ts(),ts(),0,0,48,48);
-    b.appendChild(c);
-    b.addEventListener('click',function(){toggleTile(s);});
-    frag.appendChild(b);
+function gridFor(src){
+  var t=ts(),px=state.sheetPadX,py=state.sheetPadY,g=state.sheetGap,step=t+g,cols=0,rows=0;
+  for(var x=px;x+t<=src.canvas.width;x+=step)cols++;
+  for(var y=py;y+t<=src.canvas.height;y+=step)rows++;
+  return {cols:cols,rows:rows,t:t,px:px,py:py,g:g,step:step};
+}
+function recomputeSlices(){
+  sources.forEach(function(s){var g=gridFor(s);s.cols=g.cols;s.rows=g.rows;});
+  atlas=atlas.filter(function(a){var s=getSource(a.srcId);return !!s&&a.sx>=0&&a.sy>=0&&a.sx+ts()<=s.canvas.width&&a.sy+ts()<=s.canvas.height;});
+}
+function remapGrid(oldT,oldPx,oldPy,oldG){
+  var t=ts(),px=state.sheetPadX,py=state.sheetPadY,g=state.sheetGap,oldStep=oldT+oldG;
+  atlas=atlas.map(function(a){
+    var col=Math.round((a.sx-oldPx)/oldStep),row=Math.round((a.sy-oldPy)/oldStep);
+    var sx=px+col*(t+g),sy=py+row*(t+g);
+    var s=getSource(a.srcId);
+    if(!s||sx<0||sy<0||sx+t>s.canvas.width||sy+t>s.canvas.height)return null;
+    a.sx=sx;a.sy=sy;return a;
+  }).filter(Boolean);
+  hashCache={};
+  if(selected>=atlas.length)selected=atlas.length-1;
+}
+function removeSource(id){
+  if(!getSource(id))return;
+  var gone=atlas.filter(function(a){return a.srcId===id;}).map(function(a){return a.uid;});
+  commit(function(){
+    sources=sources.filter(function(s){return s.id!==id;});
+    atlas=atlas.filter(function(a){return a.srcId!==id;});
+    terrains.forEach(function(ter){Object.keys(ter.masks).forEach(function(m){if(gone.indexOf(ter.masks[m])>=0)delete ter.masks[m];});if(gone.indexOf(ter.fill)>=0)ter.fill=null;});
+    if(state.activeSourceId===id)state.activeSourceId=sources[0]?sources[0].id:null;
+    selected=-1;
   });
+  toast('Sheet removed');
+}
+
+/* ── history + save ───────────────────────────────────────── */
+function snapshot(){
+  return clone({tileSize:state.tileSize,atlasCols:state.atlasCols,margin:state.margin,spacing:state.spacing,extrude:state.extrude,bg:state.bg,transparent:state.transparent,showCollision:state.showCollision,sheetPadX:state.sheetPadX,sheetPadY:state.sheetPadY,sheetGap:state.sheetGap,atlas:atlas,terrains:terrains,activeTerrainId:state.activeTerrainId});
+}
+function pushHistory(){
+  history=history.slice(0,histIndex+1);
+  history.push(snapshot());
+  if(history.length>80)history.shift();
+  histIndex=history.length-1;
+  updateHistButtons();
+}
+function applySnapshot(s){
+  state.tileSize=s.tileSize;state.atlasCols=s.atlasCols;state.margin=s.margin;state.spacing=s.spacing;state.extrude=s.extrude;
+  state.bg=s.bg;state.transparent=s.transparent;state.showCollision=s.showCollision;
+  state.sheetPadX=s.sheetPadX||0;state.sheetPadY=s.sheetPadY||0;state.sheetGap=s.sheetGap||0;
+  atlas=clone(s.atlas||[]);terrains=clone(s.terrains&&s.terrains.length?s.terrains:[defaultTerrain()]);
+  state.activeTerrainId=s.activeTerrainId;
+  if(!terrains.some(function(t){return t.id===state.activeTerrainId;}))state.activeTerrainId=terrains[0].id;
+  selected=-1;hashCache={};
+  recomputeSlices();syncInputs();renderAll();
+}
+function updateHistButtons(){
+  var u=$('undoBtn'),r=$('redoBtn');
+  if(u)u.disabled=histIndex<=0;
+  if(r)r.disabled=histIndex>=history.length-1||histIndex<0;
+}
+function undo(){if(histIndex<=0)return;histIndex--;applySnapshot(history[histIndex]);scheduleSave();toast('Undone');}
+function redo(){if(histIndex>=history.length-1)return;histIndex++;applySnapshot(history[histIndex]);scheduleSave();toast('Redone');}
+function commit(fn){fn();hashCache={};pushHistory();scheduleSave();renderAll();}
+
+function saveNow(){
+  try{
+    localStorage.setItem(LS,JSON.stringify({v:3,tileSize:state.tileSize,atlasCols:state.atlasCols,margin:state.margin,spacing:state.spacing,extrude:state.extrude,bg:state.bg,transparent:state.transparent,showCollision:state.showCollision,sheetPadX:state.sheetPadX,sheetPadY:state.sheetPadY,sheetGap:state.sheetGap,activeSourceId:state.activeSourceId,activeTerrainId:state.activeTerrainId,sources:sources.map(function(s){return {id:s.id,name:s.name,dataUrl:s.dataUrl};}),atlas:atlas,terrains:terrains}));
+    var st=$('saveState');if(st)st.textContent='Saved on this device';
+  }catch(e){toast('Could not save here - export before closing');}
+}
+function scheduleSave(){
+  var st=$('saveState');if(st)st.textContent='Saving...';
+  clearTimeout(saveT);saveT=setTimeout(saveNow,450);
+}
+
+/* ── source grid ──────────────────────────────────────────── */
+function isInAtlas(srcId,sx,sy){return atlas.some(function(a){return a.srcId===srcId&&a.sx===sx&&a.sy===sy;});}
+function renderChips(){
+  var box=$('sourceChips');if(!box)return;box.innerHTML='';
+  if(!sources.length){box.innerHTML='<span class="hint" style="margin:0">No sheets loaded.</span>';return;}
+  sources.forEach(function(s){
+    var chip=document.createElement('span');chip.className='chip'+(s.id===state.activeSourceId?' on':'');
+    var nm=document.createElement('button');nm.type='button';nm.className='nm';nm.textContent=s.name;nm.style.cssText='background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0';
+    nm.setAttribute('aria-label','Use sheet '+s.name);nm.addEventListener('click',function(){state.activeSourceId=s.id;renderAll();scheduleSave();});
+    var x=document.createElement('button');x.type='button';x.className='x';x.textContent='\u00d7';x.setAttribute('aria-label','Remove sheet '+s.name);x.addEventListener('click',function(ev){ev.stopPropagation();removeSource(s.id);});
+    chip.appendChild(nm);chip.appendChild(x);box.appendChild(chip);
+  });
+}
+function renderSourceGrid(){
+  var grid=$('sourceGrid');if(!grid)return;
+  grid.innerHTML='';
+  var s=activeSource();
+  $('sourceDims').textContent=s?(s.cols+' \u00d7 '+s.rows+' tiles \u00b7 '+s.canvas.width+'\u00d7'+s.canvas.height+'px'):'No image yet.';
+  if(!s){grid.innerHTML='<p class="hint">Upload a PNG or load the demo sheet to start.</p>';return;}
+  var t=ts(),g=gridFor(s),frag=document.createDocumentFragment(),i=0;
+  for(var y=0;y<g.rows;y++)for(var x=0;x<g.cols;x++){
+    var sx=g.px+x*g.step,sy=g.py+y*g.step,on=isInAtlas(s.id,sx,sy);
+    var b=document.createElement('button');b.type='button';
+    b.className='src-tile'+(on?' on':'');b.dataset.i=i++;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.setAttribute('aria-label',(on?'Remove':'Add')+' tile column '+(x+1)+' row '+(y+1));
+    var c=document.createElement('canvas');c.width=48;c.height=48;
+    var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
+    cx.drawImage(s.canvas,sx,sy,t,t,0,0,48,48);
+    b.appendChild(c);
+    (function(srcId,px,py){b.addEventListener('click',function(){toggleTile(srcId,px,py);});})(s.id,sx,sy);
+    frag.appendChild(b);
+  }
   grid.appendChild(frag);
 }
-
-function toggleTile(s){
-  var i=atlas.findIndex(function(a){return a.sx===s.sx&&a.sy===s.sy;});
-  if(i>=0){atlas.splice(i,1);if(selected===i)selected=-1;else if(selected>i)selected--;toast('Tile removed');}
-  else{atlas.push({sx:s.sx,sy:s.sy,name:'',tag:'terrain',solid:false});selected=atlas.length-1;toast('Tile added');}
-  renderAll();scheduleSave();
+function toggleTile(srcId,sx,sy){
+  var i=atlas.findIndex(function(a){return a.srcId===srcId&&a.sx===sx&&a.sy===sy;});
+  if(i>=0){commit(function(){atlas.splice(i,1);if(selected===i)selected=-1;else if(selected>i)selected--;});toast('Tile removed');}
+  else{commit(function(){atlas.push({uid:uid(),srcId:srcId,sx:sx,sy:sy,name:'',tag:'terrain',solid:false});selected=atlas.length-1;});toast('Tile added');}
 }
-
 function addAll(){
-  if(!srcCanvas){toast('Load a sheet first');return;}
-  slices.forEach(function(s){if(!inAtlas(s))atlas.push({sx:s.sx,sy:s.sy,name:'',tag:'terrain',solid:false});});
-  renderAll();scheduleSave();toast('Added '+atlas.length+' tiles');
+  var s=activeSource();if(!s){toast('Load a sheet first');return;}
+  var g=gridFor(s),add=[];
+  for(var y=0;y<g.rows;y++)for(var x=0;x<g.cols;x++){var sx=g.px+x*g.step,sy=g.py+y*g.step;if(!isInAtlas(s.id,sx,sy))add.push({uid:uid(),srcId:s.id,sx:sx,sy:sy,name:'',tag:'terrain',solid:false});}
+  if(!add.length){toast('All tiles are already in the atlas');return;}
+  commit(function(){add.forEach(function(a){atlas.push(a);});});
+  toast('Added '+add.length+' tiles');
 }
-
 function clearAtlas(){
-  atlas=[];selected=-1;renderAll();scheduleSave();toast('Atlas cleared');
+  if(!atlas.length){toast('The atlas is already empty');return;}
+  commit(function(){atlas=[];selected=-1;});
+  toast('Atlas cleared');
 }
 
-function drawThumb(canvas,t){
-  var c=canvas; c.width=40;c.height=40;
-  var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false;
-  if(srcCanvas)cx.drawImage(srcCanvas,t.sx,t.sy,ts(),ts(),0,0,40,40);
+/* ── atlas list ───────────────────────────────────────────── */
+function tileHash(a){
+  var key=a.srcId+'|'+a.sx+'|'+a.sy+'|'+ts();
+  if(hashCache[key]!==undefined)return hashCache[key];
+  var s=getSource(a.srcId);if(!s){hashCache[key]='';return '';}
+  try{
+    var t=ts(),d=s.canvas.getContext('2d').getImageData(a.sx,a.sy,t,t).data,h=2166136261;
+    for(var i=0;i<d.length;i+=4){h^=(d[i]|(d[i+1]<<8)|(d[i+2]<<16)|(d[i+3]<<24));h=Math.imul(h,16777619);}
+    hashCache[key]=(h>>>0).toString(16);
+  }catch(e){hashCache[key]='';}
+  return hashCache[key];
 }
-
-function renderAtlas(){
-  var list=$('atlasList'); if(!list)return;
-  list.innerHTML='';
+function computeDups(){
+  var seen={},map={},count=0;
+  if(atlas.length>400)return {map:map,count:0,skipped:true};
+  atlas.forEach(function(a,i){var h=tileHash(a);if(!h)return;if(Object.prototype.hasOwnProperty.call(seen,h)){map[i]=seen[h];count++;}else seen[h]=i;});
+  return {map:map,count:count,skipped:false};
+}
+function drawThumb(canvas,tile){
+  canvas.width=40;canvas.height=40;
+  var cx=canvas.getContext('2d');cx.imageSmoothingEnabled=false;
+  var s=getSource(tile.srcId);if(s)cx.drawImage(s.canvas,tile.sx,tile.sy,ts(),ts(),0,0,40,40);
+}
+function renderAtlasList(){
+  var list=$('atlasList');if(!list)return;list.innerHTML='';
   if(!atlas.length){list.innerHTML='<li class="hint">No tiles yet. Click tiles in the source sheet.</li>';return;}
+  var q=($('filterText').value||'').trim().toLowerCase();
+  var ftag=$('filterTag').value;
+  var shown=0;
   atlas.forEach(function(t,i){
-    var li=document.createElement('li'); li.className='atlas-item'+(i===selected?' sel':'');
-    var c=document.createElement('canvas'); drawThumb(c,t);
-    var grow=document.createElement('div'); grow.className='grow';
-    var name=document.createElement('div'); name.className='atlas-name'; name.textContent=t.name||('Tile '+(i+1));
-    var mini=document.createElement('div'); mini.className='mini'; mini.textContent=t.tag+(t.solid?' · solid':'');
+    if(q&&(t.name||'').toLowerCase().indexOf(q)<0&&t.tag.toLowerCase().indexOf(q)<0)return;
+    if(ftag&&t.tag!==ftag)return;
+    shown++;
+    var li=document.createElement('li');li.className='atlas-item'+(i===selected?' sel':'');li.draggable=true;
+    var c=document.createElement('canvas');drawThumb(c,t);
+    var grow=document.createElement('div');grow.className='grow';
+    var name=document.createElement('div');name.className='atlas-name';name.textContent=t.name||('Tile '+(i+1));
+    if(dupInfo.map[i]!==undefined){var bd=document.createElement('span');bd.className='badge';bd.textContent='dup';name.appendChild(bd);}
+    var mini=document.createElement('div');mini.className='mini';mini.textContent=t.tag+(t.solid?' \u00b7 solid':'');
     grow.appendChild(name);grow.appendChild(mini);
-    var up=document.createElement('button'); up.type='button'; up.textContent='↑'; up.setAttribute('aria-label','Move tile up');
-    var down=document.createElement('button'); down.type='button'; down.textContent='↓'; down.setAttribute('aria-label','Move tile down');
-    var rm=document.createElement('button'); rm.type='button'; rm.textContent='✕'; rm.setAttribute('aria-label','Remove tile');
-    up.addEventListener('click',function(e){e.stopPropagation();moveTile(i,-1);});
-    down.addEventListener('click',function(e){e.stopPropagation();moveTile(i,1);});
-    rm.addEventListener('click',function(e){e.stopPropagation();atlas.splice(i,1);if(selected===i)selected=-1;else if(selected>i)selected--;renderAll();scheduleSave();toast('Tile removed');});
-    li.addEventListener('click',function(){selected=i;renderAtlas();renderMeta();});
+    var up=document.createElement('button');up.type='button';up.textContent='\u2191';up.setAttribute('aria-label','Move tile up');
+    var down=document.createElement('button');down.type='button';down.textContent='\u2193';down.setAttribute('aria-label','Move tile down');
+    var rm=document.createElement('button');rm.type='button';rm.textContent='\u2715';rm.setAttribute('aria-label','Remove tile');
+    up.addEventListener('click',function(e){e.stopPropagation();moveTile(i,i-1);});
+    down.addEventListener('click',function(e){e.stopPropagation();moveTile(i,i+1);});
+    rm.addEventListener('click',function(e){e.stopPropagation();removeAt(i);});
+    li.addEventListener('click',function(){selected=i;renderAtlasList();renderMeta();renderAtlasCanvas();});
+    li.addEventListener('dragstart',function(ev){dragFrom=i;if(ev.dataTransfer){ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',String(i));}});
+    li.addEventListener('dragover',function(ev){ev.preventDefault();li.classList.add('drop');});
+    li.addEventListener('dragleave',function(){li.classList.remove('drop');});
+    li.addEventListener('drop',function(ev){ev.preventDefault();li.classList.remove('drop');if(dragFrom!==null&&dragFrom!==i)moveTile(dragFrom,i);dragFrom=null;});
+    li.addEventListener('dragend',function(){dragFrom=null;});
     li.appendChild(c);li.appendChild(grow);li.appendChild(up);li.appendChild(down);li.appendChild(rm);
     list.appendChild(li);
   });
+  if(!shown)list.innerHTML='<li class="hint">No tiles match that filter.</li>';
+}
+function removeAt(i){
+  commit(function(){atlas.splice(i,1);if(selected===i)selected=-1;else if(selected>i)selected--;});
+  toast('Tile removed');
+}
+function moveTile(from,to){
+  if(to<0||to>=atlas.length||from===to)return;
+  var selUid=selected>=0&&atlas[selected]?atlas[selected].uid:null;
+  commit(function(){
+    var t=atlas.splice(from,1)[0];atlas.splice(to,0,t);
+    if(selUid){selected=atlas.findIndex(function(a){return a.uid===selUid;});}
+  });
 }
 
-function moveTile(i,dir){
-  var j=i+dir; if(j<0||j>=atlas.length)return;
-  var tmp=atlas[i]; atlas[i]=atlas[j]; atlas[j]=tmp;
-  if(selected===i)selected=j; else if(selected===j)selected=i;
-  renderAll();scheduleSave();
-}
-
+/* ── selected tile ────────────────────────────────────────── */
 function renderMeta(){
-  var t=atlas[selected];
-  var box=$('tileMeta'), none=$('noTile');
+  var t=atlas[selected],box=$('tileMeta'),none=$('noTile');
   if(!t){box.hidden=true;none.hidden=false;return;}
   none.hidden=true;box.hidden=false;
-  $('tileName').value=t.name||''; $('tileTag').value=t.tag||'terrain'; $('tileSolid').checked=!!t.solid;
+  $('tileName').value=t.name||'';$('tileTag').value=t.tag||'terrain';$('tileSolid').checked=!!t.solid;
+  var dup=$('tileDup');if(dup)dup.hidden=dupInfo.map[selected]===undefined;
 }
 
+/* ── atlas canvas ─────────────────────────────────────────── */
+function atlasDims(){
+  var cols=clamp($('atlasCols').value,1,16),rows=Math.max(1,Math.ceil(atlas.length/cols));
+  var t=ts(),m=state.margin,sp=state.spacing,e=state.extrude,cell=t+2*e;
+  return {cols:cols,rows:rows,t:t,m:m,sp:sp,e:e,cell:cell,w:2*m+cols*cell+(cols-1)*sp,h:2*m+rows*cell+(rows-1)*sp};
+}
+function drawTileAt(ctx,tile,dx,dy,size){
+  var s=getSource(tile.srcId);if(!s)return;
+  ctx.drawImage(s.canvas,tile.sx,tile.sy,ts(),ts(),dx,dy,size,size);
+}
+function drawExtruded(ctx,tile,x,y,t,e){
+  var s=getSource(tile.srcId);if(!s)return;
+  var sx=tile.sx,sy=tile.sy;
+  ctx.drawImage(s.canvas,sx,sy,t,t,x+e,y+e,t,t);
+  if(!e)return;
+  ctx.drawImage(s.canvas,sx,sy,1,t,x,y+e,e,t);
+  ctx.drawImage(s.canvas,sx+t-1,sy,1,t,x+e+t,y+e,e,t);
+  ctx.drawImage(s.canvas,sx,sy,t,1,x+e,y,t,e);
+  ctx.drawImage(s.canvas,sx,sy+t-1,t,1,x+e,y+e+t,t,e);
+  ctx.drawImage(s.canvas,sx,sy,1,1,x,y,e,e);
+  ctx.drawImage(s.canvas,sx+t-1,sy,1,1,x+e+t,y,e,e);
+  ctx.drawImage(s.canvas,sx,sy+t-1,1,1,x,y+e+t,e,e);
+  ctx.drawImage(s.canvas,sx+t-1,sy+t-1,1,1,x+e+t,y+e+t,e,e);
+}
 function renderAtlasCanvas(){
-  var c=$('atlasCanvas'); if(!c)return;
-  if(!atlas.length||!srcCanvas){c.width=128;c.height=128;var z=c.getContext('2d');z.clearRect(0,0,128,128);return;}
-  var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols));
-  var t=ts(), m=state.margin, s=state.spacing;
-  var w=cols*t+2*m+(cols-1)*s, h=rows*t+2*m+(rows-1)*s;
-  if(w*h>16777216){toast('Atlas is too large - lower the tile size or columns');c.width=128;c.height=128;return;}
-  c.width=w;c.height=h;
-  var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false; cx.clearRect(0,0,w,h);
-  if(!state.transparent){cx.fillStyle=state.bg;cx.fillRect(0,0,w,h);}
+  var c=$('atlasCanvas');if(!c)return;
+  if(!atlas.length||!activeSourceExists()){c.width=128;c.height=128;var z=c.getContext('2d');z.clearRect(0,0,128,128);return;}
+  var d=atlasDims();
+  if(d.w*d.h>16777216){toast('Atlas is too large - lower the tile size or columns');c.width=128;c.height=128;return;}
+  c.width=d.w;c.height=d.h;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.clearRect(0,0,d.w,d.h);
+  if(!state.transparent){cx.fillStyle=state.bg;cx.fillRect(0,0,d.w,d.h);}
   atlas.forEach(function(tile,i){
-    var x=m+(i%cols)*(t+s), y=m+Math.floor(i/cols)*(t+s);
-    cx.drawImage(srcCanvas,tile.sx,tile.sy,t,t,x,y,t,t);
+    var x=d.m+(i%d.cols)*(d.cell+d.sp),y=d.m+Math.floor(i/d.cols)*(d.cell+d.sp);
+    if(d.e)drawExtruded(cx,tile,x,y,d.t,d.e);else drawTileAt(cx,tile,x,y,d.t);
+    var tx=x+d.e,ty=y+d.e;
+    cx.strokeStyle='rgba(255,255,255,.07)';cx.lineWidth=1;cx.strokeRect(tx+.5,ty+.5,d.t-1,d.t-1);
+    if(state.showCollision&&tile.solid){cx.fillStyle='rgba(188,71,73,.20)';cx.fillRect(tx,ty,d.t,d.t);cx.strokeStyle='rgba(188,71,73,.9)';cx.lineWidth=1;cx.strokeRect(tx+.5,ty+.5,d.t-1,d.t-1);}
   });
+  var sel=atlas[selected];
+  if(sel){var idx=selected;var x=d.m+(idx%d.cols)*(d.cell+d.sp)+d.e,y=d.m+Math.floor(idx/d.cols)*(d.cell+d.sp)+d.e;cx.strokeStyle='#c98a2e';cx.lineWidth=2;cx.strokeRect(x-1,y-1,d.t+2,d.t+2);}
 }
-
+function activeSourceExists(){for(var i=0;i<sources.length;i++)if(sources[i].canvas)return true;return false;}
 function renderInfo(){
-  $('atlasInfo').textContent=atlas.length+' tile'+(atlas.length===1?'':'s')+' · '+ts()+'px tiles';
+  var n=atlas.length,d=atlasDims();
+  var txt=n+' tile'+(n===1?'':'s')+' \u00b7 '+ts()+'px \u00b7 '+d.cols+'\u00d7'+d.rows+' atlas \u00b7 '+d.w+'\u00d7'+d.h+'px export';
+  $('atlasInfo').textContent=txt;
+  var warn=$('atlasWarn'),msgs=[];
+  if(dupInfo.skipped)msgs.push('Duplicate check skipped above 400 tiles.');
+  else if(dupInfo.count)msgs.push(dupInfo.count+' duplicate'+(dupInfo.count===1?'':'s')+' of the same art.');
+  if(state.extrude>0)msgs.push('Extrude is for the PNG only; set it to 0 for exact Tiled/Godot matching.');
+  if(msgs.length){warn.hidden=false;warn.textContent=msgs.join(' ');}else{warn.hidden=true;}
 }
 
-function renderAll(){renderSource();renderAtlas();renderMeta();renderAtlasCanvas();renderInfo();}
+/* ── terrains / autotile ──────────────────────────────────── */
+function maskBits(mask){
+  return {N:!!(mask&1),E:!!(mask&2),S:!!(mask&4),W:!!(mask&8)};
+}
+function maskLabel(mask){
+  var b=maskBits(mask),s='';
+  if(b.N)s+='N';if(b.E)s+='E';if(b.S)s+='S';if(b.W)s+='W';
+  return s||'isolated';
+}
+function ensureTerrain(){
+  if(!terrains.length){terrains=[defaultTerrain()];state.activeTerrainId=terrains[0].id;}
+  if(!terrains.some(function(t){return t.id===state.activeTerrainId;}))state.activeTerrainId=terrains[0].id;
+  return activeTerrain();
+}
+function renderTerrains(){
+  var ter=ensureTerrain();
+  var sel=$('terrainSel');sel.innerHTML='';
+  terrains.forEach(function(t){var o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);});
+  sel.value=ter.id;
+  $('terrainName').value=ter.name||'';
+  var fill=$('fillTile');fill.innerHTML='<option value="">None</option>';
+  atlas.forEach(function(t,i){var o=document.createElement('option');o.value=t.uid;o.textContent=(t.name||('Tile '+(i+1)));fill.appendChild(o);});
+  fill.value=ter.fill||'';
+  renderMaskSlots(ter);
+  renderAutoPreview();
+}
+function renderMaskSlots(ter){
+  var box=$('autotileSlots');box.innerHTML='';
+  for(var mask=0;mask<16;mask++){(function(mask){
+    var b=document.createElement('button');b.type='button';b.className='mask-slot';
+    var tile=ter.masks[mask]?findTileByUid(ter.masks[mask]):null;
+    if(tile){b.classList.add('filled');var c=document.createElement('canvas');c.width=40;c.height=40;var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;var s=getSource(tile.srcId);if(s)cx.drawImage(s.canvas,tile.sx,tile.sy,ts(),ts(),0,0,40,40);b.appendChild(c);}
+    var lb=document.createElement('span');lb.className='mlabel';lb.textContent=maskLabel(mask);b.appendChild(lb);
+    b.setAttribute('aria-label','Mask '+maskLabel(mask)+(tile?' assigned':' empty')+'. Click to assign the selected tile.');
+    b.addEventListener('click',function(ev){if(ev.target&&ev.target.classList&&ev.target.classList.contains('mclear'))return;assignMask(mask);});
+    if(tile){
+      var x=document.createElement('button');x.type='button';x.className='mclear';x.textContent='\u00d7';x.setAttribute('aria-label','Clear mask '+maskLabel(mask));
+      x.addEventListener('click',function(ev){ev.stopPropagation();clearMask(mask);});
+      b.appendChild(x);
+    }
+    box.appendChild(b);
+  })(mask);}
+}
+function assignMask(mask){
+  var ter=activeTerrain();if(!ter)return;
+  if(selected<0||!atlas[selected]){toast('Select an atlas tile first, then click a mask slot');return;}
+  var u=atlas[selected].uid,was=ter.masks[mask]===u;
+  commit(function(){if(was)delete ter.masks[mask];else ter.masks[mask]=u;});
+  toast('Mask '+maskLabel(mask)+(was?' cleared':' assigned'));
+}
+function clearMask(mask){
+  var ter=activeTerrain();if(!ter)return;
+  commit(function(){delete ter.masks[mask];});
+}
+function renderAutoPreview(){
+  var c=$('autotilePreview');if(!c)return;
+  var cell=PREV_CELL;c.width=AUTO_COLS*cell;c.height=AUTO_ROWS*cell;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.clearRect(0,0,c.width,c.height);
+  cx.fillStyle='rgba(255,255,255,.03)';cx.fillRect(0,0,c.width,c.height);
+  var ter=activeTerrain();
+  for(var y=0;y<AUTO_ROWS;y++)for(var x=0;x<AUTO_COLS;x++){
+    if(!autoCells[x+','+y])continue;
+    var mask=0;
+    if(autoCells[x+','+(y-1)])mask|=1;
+    if(autoCells[(x+1)+','+y])mask|=2;
+    if(autoCells[x+','+(y+1)])mask|=4;
+    if(autoCells[(x-1)+','+y])mask|=8;
+    var uid=ter?ter.masks[mask]:null;
+    var tile=uid?findTileByUid(uid):null;
+    if(!tile&&ter&&ter.fill)tile=findTileByUid(ter.fill);
+    if(tile)drawTileAt(cx,tile,x*cell,y*cell,cell);
+    else{cx.fillStyle='rgba(112,163,167,.28)';cx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);cx.fillStyle='#f5efe0';cx.font='bold 10px Inter,sans-serif';cx.textAlign='center';cx.fillText(maskLabel(mask),x*cell+cell/2,y*cell+cell/2+3);}
+  }
+  cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;
+  for(var gx=0;gx<=AUTO_COLS;gx++){cx.beginPath();cx.moveTo(gx*cell+.5,0);cx.lineTo(gx*cell+.5,c.height);cx.stroke();}
+  for(var gy=0;gy<=AUTO_ROWS;gy++){cx.beginPath();cx.moveTo(0,gy*cell+.5);cx.lineTo(c.width,gy*cell+.5);cx.stroke();}
+}
+function autoCellFromEvent(ev){
+  var c=$('autotilePreview'),rect=c.getBoundingClientRect();
+  var scaleX=c.width/rect.width,scaleY=c.height/rect.height;
+  var x=Math.floor(((ev.clientX-rect.left)*scaleX)/PREV_CELL);
+  var y=Math.floor(((ev.clientY-rect.top)*scaleY)/PREV_CELL);
+  if(x<0||x>=AUTO_COLS||y<0||y>=AUTO_ROWS)return null;
+  return x+','+y;
+}
 
+/* ── exports ──────────────────────────────────────────────── */
 function cleanAtlasUrl(){
-  if(!atlas.length||!srcCanvas)return '';
-  var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols)), t=ts();
-  var c=document.createElement('canvas'); c.width=cols*t; c.height=rows*t;
-  var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false;
-  atlas.forEach(function(tile,i){
-    cx.drawImage(srcCanvas,tile.sx,tile.sy,t,t,(i%cols)*t,Math.floor(i/cols)*t,t,t);
-  });
+  if(!atlas.length)return '';
+  var cols=clamp($('atlasCols').value,1,16),rows=Math.max(1,Math.ceil(atlas.length/cols)),t=ts();
+  var c=document.createElement('canvas');c.width=cols*t;c.height=rows*t;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
+  atlas.forEach(function(tile,i){drawTileAt(cx,tile,(i%cols)*t,Math.floor(i/cols)*t,t);});
   return c.toDataURL('image/png');
 }
-
-function atlasJson(){
-  var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols));
-  return {
-    app:'jvds-tileset', version:1, tileSize:ts(), columns:cols, rows:rows,
-    margin:state.margin, spacing:state.spacing,
-    image:cleanAtlasUrl(),
-    tiles:atlas.map(function(t,i){return {id:i,name:t.name||('Tile '+(i+1)),tag:t.tag,solid:!!t.solid,sx:t.sx,sy:t.sy};})
-  };
-}
-
-function downloadBlob(blob,name){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
-}
-
-function renderExportCanvas(){
-  var c=document.createElement('canvas'); c.width=1;c.height=1;
-  if(!atlas.length||!srcCanvas)return null;
-  var cols=clamp($('atlasCols').value,1,16), rows=Math.max(1,Math.ceil(atlas.length/cols));
-  var t=ts(), m=state.margin, s=state.spacing;
-  var w=cols*t+2*m+(cols-1)*s, h=rows*t+2*m+(rows-1)*s;
+function renderExportCanvas(withExtrude){
+  if(!atlas.length)return null;
+  var d=atlasDims();
+  if(d.w*d.h>16777216)return null;
+  var e=withExtrude?d.e:0;
+  var cell=d.t+2*e,w=2*d.m+d.cols*cell+(d.cols-1)*d.sp,h=2*d.m+d.rows*cell+(d.rows-1)*d.sp;
   if(w*h>16777216)return null;
-  c.width=w;c.height=h;
-  var cx=c.getContext('2d'); cx.imageSmoothingEnabled=false;
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
   if(!state.transparent){cx.fillStyle=state.bg;cx.fillRect(0,0,w,h);}
   atlas.forEach(function(tile,i){
-    var x=m+(i%cols)*(t+s), y=m+Math.floor(i/cols)*(t+s);
-    cx.drawImage(srcCanvas,tile.sx,tile.sy,t,t,x,y,t,t);
+    var x=d.m+(i%d.cols)*(cell+d.sp),y=d.m+Math.floor(i/d.cols)*(cell+d.sp);
+    if(e)drawExtruded(cx,tile,x,y,d.t,e);else drawTileAt(cx,tile,x,y,d.t);
   });
   return c;
 }
-
+function atlasJson(){
+  var d=atlasDims(),srcIds=sources.map(function(s){return s.id;});
+  return {
+    app:'jvds-tileset',version:3,tileSize:ts(),columns:d.cols,rows:d.rows,
+    margin:state.margin,spacing:state.spacing,extrude:state.extrude,
+    sheet:{padX:state.sheetPadX,padY:state.sheetPadY,gap:state.sheetGap},
+    image:cleanAtlasUrl(),
+    sources:sources.map(function(s){return {name:s.name,dataUrl:s.dataUrl};}),
+    tiles:atlas.map(function(t,i){return {id:i,name:t.name||('Tile '+(i+1)),tag:t.tag,solid:!!t.solid,src:srcIds.indexOf(t.srcId),sx:t.sx,sy:t.sy,col:i%d.cols,row:Math.floor(i/d.cols)};}),
+    terrains:terrains.map(function(ter){
+      var fill=-1;for(var i=0;i<atlas.length;i++)if(atlas[i].uid===ter.fill){fill=i;break;}
+      var masks={};Object.keys(ter.masks).forEach(function(m){for(var j=0;j<atlas.length;j++)if(atlas[j].uid===ter.masks[m]){masks[m]=j;break;}});
+      return {name:ter.name,fill:fill>=0?fill:null,masks:masks};
+    })
+  };
+}
+function downloadBlob(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+}
+function downloadText(text,name,type){downloadBlob(new Blob([text],{type:type||'text/plain'}),name);}
 function exportPng(){
   if(!atlas.length){toast('Add some tiles first');return;}
-  var c=renderExportCanvas(); if(!c){toast('Could not build the atlas');return;}
+  var c=renderExportCanvas(true);if(!c){toast('Could not build the atlas');return;}
   if(!c.toBlob){downloadBlob(new Blob([c.toDataURL('image/png')],{type:'image/png'}),'tileset.png');toast('Tileset PNG exported');return;}
   c.toBlob(function(blob){if(!blob){toast('Could not export the PNG');return;}downloadBlob(blob,'tileset.png');toast('Tileset PNG exported');},'image/png');
 }
-
 function exportJson(){
-  downloadBlob(new Blob([JSON.stringify(atlasJson(),null,2)],{type:'application/json'}),'tileset.json');
-  toast('Tileset JSON exported');
+  if(!atlas.length){toast('Add some tiles first');return;}
+  downloadText(JSON.stringify(atlasJson(),null,2),'tileset.json','application/json');toast('Tileset JSON exported');
 }
-
 function fallbackCopy(text){
   var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
   document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
@@ -404,25 +746,261 @@ function copyJson(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast('JSON copied');}).catch(function(){fallbackCopy(text);});
   else fallbackCopy(text);
 }
-
 function downloadForWorld(){
+  if(!atlas.length){toast('Add some tiles first');return;}
   exportJson();
   setTimeout(function(){toast('JSON saved. In World Builder choose Import Tileset, then pick the JSON.');},700);
 }
-
-function scheduleSave(){
-  clearTimeout(saveT);
-  saveT=setTimeout(function(){
-    try{
-      localStorage.setItem(LS,JSON.stringify({v:1,tileSize:state.tileSize,atlasCols:state.atlasCols,margin:state.margin,spacing:state.spacing,bg:state.bg,transparent:state.transparent,src:srcDataUrl,atlas:atlas}));
-    }catch(e){toast('Could not save here - export before closing');}
-  },450);
+function escXml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+function engineImageDims(){
+  var d=atlasDims();
+  return {w:2*d.m+d.cols*d.t+(d.cols-1)*d.sp,h:2*d.m+d.rows*d.t+(d.rows-1)*d.sp};
+}
+function wangData(){
+  var ter=activeTerrain();if(!ter)return [];
+  var out=[];
+  for(var mask=0;mask<16;mask++){
+    var u=ter.masks[mask];if(!u)continue;
+    var idx=-1;for(var i=0;i<atlas.length;i++)if(atlas[i].uid===u){idx=i;break;}
+    if(idx<0)continue;
+    var id=[0,0,0,0,0,0,0,0];
+    if(mask&1)id[0]=1;if(mask&2)id[2]=1;if(mask&4)id[4]=1;if(mask&8)id[6]=1;
+    out.push({tileid:idx,wangid:id,mask:mask});
+  }
+  return out;
+}
+function buildTsx(){
+  var d=atlasDims(),dim=engineImageDims(),t=ts();
+  var x='<?xml version="1.0" encoding="UTF-8"?>\n';
+  x+='<tileset version="1.10" tiledversion="1.11.0" name="tileset" tilewidth="'+t+'" tileheight="'+t+'" tilecount="'+atlas.length+'" columns="'+d.cols+'" margin="'+state.margin+'" spacing="'+state.spacing+'">\n';
+  x+=' <image source="tileset.png" width="'+dim.w+'" height="'+dim.h+'"/>\n';
+  atlas.forEach(function(a,i){
+    x+=' <tile id="'+i+'">\n  <properties>\n';
+    x+='   <property name="name" value="'+escXml(a.name||('Tile '+(i+1)))+'"/>\n';
+    x+='   <property name="tag" value="'+escXml(a.tag)+'"/>\n';
+    x+='   <property name="solid" type="bool" value="'+(a.solid?'true':'false')+'"/>\n';
+    x+='  </properties>\n </tile>\n';
+  });
+  var wang=wangData();
+  if(wang.length){
+    var ter=activeTerrain();
+    x+=' <wangsets>\n  <wangset name="'+escXml(ter.name)+'" type="edge" tile="-1">\n';
+    x+='   <wangcolor name="terrain" color="#ffcc00" tile="-1" probability="1"/>\n';
+    wang.forEach(function(w){x+='   <wangtile tileid="'+w.tileid+'" wangid="'+w.wangid.join(',')+'"/>\n';});
+    x+='  </wangset>\n </wangsets>\n';
+  }
+  x+='</tileset>\n';
+  return x;
+}
+function buildTsj(){
+  var d=atlasDims(),dim=engineImageDims(),t=ts();
+  var obj={type:'tileset',version:'1.10',tiledversion:'1.11.0',name:'tileset',tilewidth:t,tileheight:t,tilecount:atlas.length,columns:d.cols,margin:state.margin,spacing:state.spacing,image:'tileset.png',imagewidth:dim.w,imageheight:dim.h,tiles:[]};
+  atlas.forEach(function(a,i){
+    obj.tiles.push({id:i,properties:[{name:'name',type:'string',value:a.name||('Tile '+(i+1))},{name:'tag',type:'string',value:a.tag},{name:'solid',type:'bool',value:!!a.solid}]});
+  });
+  var wang=wangData();
+  if(wang.length){
+    var ter=activeTerrain();
+    obj.wangsets=[{name:ter.name,type:'edge',tile:-1,colors:[{name:'terrain',color:'#ffcc00',tile:-1,probability:1}],wangtiles:wang.map(function(w){return {tileid:w.tileid,wangid:w.wangid};})}];
+  }
+  return JSON.stringify(obj,null,2);
+}
+function buildTres(){
+  var d=atlasDims(),t=ts(),half=t/2;
+  var lines=[];
+  lines.push('[gd_resource type="TileSet" load_steps=2 format=3]','');
+  lines.push('[ext_resource type="Texture2D" path="res://tileset.png" id="1_tex"]','');
+  lines.push('[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1"]');
+  lines.push('texture = ExtResource("1_tex")');
+  lines.push('texture_region_size = Vector2i('+t+', '+t+')');
+  if(state.margin||state.spacing){lines.push('margins = Vector2i('+state.margin+', '+state.margin+')');lines.push('separation = Vector2i('+state.spacing+', '+state.spacing+')');}
+  atlas.forEach(function(a,i){
+    var col=i%d.cols,row=Math.floor(i/d.cols);
+    lines.push(col+':'+row+'/0 = 0');
+    if(a.solid)lines.push(col+':'+row+'/0/physics_layer_0/polygon_0/points = PackedVector2Array(-'+half+', -'+half+', '+half+', -'+half+', '+half+', '+half+', -'+half+', '+half+')');
+  });
+  lines.push('','[resource]');
+  lines.push('tile_size = Vector2i('+t+', '+t+')');
+  lines.push('physics_layer_0/collision_layer = 1');
+  lines.push('sources/0 = SubResource("TileSetAtlasSource_1")');
+  return lines.join('\n')+'\n';
+}
+function exportEngine(kind){
+  if(!atlas.length){toast('Add some tiles first');return;}
+  if(state.extrude>0)toast('Heads up: set Extrude to 0 for exact engine matching');
+  if(kind==='tsx'){downloadText(buildTsx(),'tileset.tsx','application/xml');toast('Tiled .tsx exported (use with tileset.png)');}
+  else if(kind==='tsj'){downloadText(buildTsj(),'tileset.tsj','application/json');toast('Tiled .tsj exported (use with tileset.png)');}
+  else{downloadText(buildTres(),'tileset.tres','text/plain');toast('Godot .tres exported (use with tileset.png)');}
+}
+function removeDuplicates(){
+  if(!atlas.length){toast('Add some tiles first');return;}
+  if(dupInfo.skipped){toast('Too many tiles for the duplicate check');return;}
+  if(!dupInfo.count){toast('No duplicates found');return;}
+  var keep={},skip={};
+  atlas.forEach(function(a,i){var h=tileHash(a);if(!h)return;if(Object.prototype.hasOwnProperty.call(keep,h))skip[i]=true;else keep[h]=i;});
+  commit(function(){atlas=atlas.filter(function(a,i){return !skip[i];});selected=-1;});
+  toast('Removed duplicates');
 }
 
-/* ── demo sheet ───────────────────────────────────────────── */
+/* ── per-tile + zip export ────────────────────────────────── */
+function tileCanvas(tile){
+  var t=ts(),c=document.createElement('canvas');c.width=t;c.height=t;
+  var cx=c.getContext('2d');cx.imageSmoothingEnabled=false;drawTileAt(cx,tile,0,0,t);
+  return c;
+}
+function exportSelectedTile(){
+  var tile=atlas[selected];if(!tile){toast('Select a tile first');return;}
+  var c=tileCanvas(tile),name='tile-'+String(selected+1).padStart(2,'0')+'.png';
+  downloadBlob(new Blob([dataUrlBytes(c.toDataURL('image/png'))],{type:'image/png'}),name);
+  toast('Tile PNG exported');
+}
+var CRC_TABLE=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC_TABLE[(c^u[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function dataUrlBytes(url){var b64=url.split(',')[1]||'';var bin=atob(b64);var u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function buildZip(files){
+  var enc=new TextEncoder(),locals=[],centrals=[],offset=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),data=f.data,crc=crc32(data),n=name.length;
+    var lh=new Uint8Array(30+n),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0,true);dv.setUint16(8,0,true);
+    dv.setUint16(10,0,true);dv.setUint16(12,0,true);dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+    dv.setUint16(26,n,true);dv.setUint16(28,0,true);lh.set(name,30);
+    locals.push(lh,data);
+    var ch=new Uint8Array(46+n),cd=new DataView(ch.buffer);
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0,true);cd.setUint16(10,0,true);
+    cd.setUint16(12,0,true);cd.setUint16(14,0,true);cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);
+    cd.setUint16(28,n,true);cd.setUint16(30,0,true);cd.setUint16(32,0,true);cd.setUint16(34,0,true);cd.setUint16(36,0,true);cd.setUint32(38,0,true);cd.setUint32(42,offset,true);
+    ch.set(name,46);centrals.push(ch);
+    offset+=lh.length+data.length;
+  });
+  var cdSize=centrals.reduce(function(a,b){return a+b.length;},0);
+  var end=new Uint8Array(22),ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+  var out=new Uint8Array(offset+cdSize+end.length),p=0;
+  locals.forEach(function(u){out.set(u,p);p+=u.length;});
+  centrals.forEach(function(u){out.set(u,p);p+=u.length;});
+  out.set(end,p);return out;
+}
+function exportTilesZip(){
+  if(!atlas.length){toast('Add some tiles first');return;}
+  var files=atlas.map(function(tile,i){
+    var c=tileCanvas(tile);
+    return {name:'tile-'+String(i+1).padStart(2,'0')+'.png',data:dataUrlBytes(c.toDataURL('image/png'))};
+  });
+  downloadBlob(new Blob([buildZip(files)],{type:'application/zip'}),'tiles.zip');
+  toast('Tiles .zip exported ('+files.length+' PNGs)');
+}
+function replaceSelectedArt(file){
+  var tile=atlas[selected];
+  if(!tile){toast('Select a tile first');return;}
+  if(!file)return;
+  if(!/^image\//.test(file.type||'')){toast('Choose an image');return;}
+  if(file.size>4*1024*1024){toast('Please use an image under 4 MB');return;}
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var s=getSource(tile.srcId);if(!s){toast('That sheet is missing');return;}
+      var cx=s.canvas.getContext('2d');cx.imageSmoothingEnabled=false;
+      cx.clearRect(tile.sx,tile.sy,ts(),ts());
+      cx.drawImage(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,tile.sx,tile.sy,ts(),ts());
+      s.dataUrl=s.canvas.toDataURL('image/png');
+      hashCache={};
+      pushHistory();scheduleSave();renderAll();
+      toast('Tile art replaced');
+    };
+    img.onerror=function(){toast('That image could not be opened');};
+    img.src=String(r.result);
+  };
+  r.readAsDataURL(file);
+}
+
+/* ── import ───────────────────────────────────────────────── */
+async function importTilesetJson(text,fileName){
+  var d;try{d=JSON.parse(text);}catch(e){toast('That file is not valid JSON');return;}
+  if(!d||(d.app&&d.app!=='jvds-tileset')||!Array.isArray(d.tiles)){toast('That is not a JVDS tileset JSON');return;}
+  try{
+    var newSources=[],srcMap={};
+    if(Array.isArray(d.sources)&&d.sources.length&&d.sources.every(function(s){return s&&/^data:image\//.test(s.dataUrl||'');})){
+      var loaded=await Promise.all(d.sources.map(function(s){return loadImage(s.dataUrl).then(function(img){return {img:img,s:s};}).catch(function(){return null;});}));
+      loaded.forEach(function(o){if(!o)return;var src=makeSource(o.img,o.s.name||'sheet',o.s.dataUrl);newSources.push(src);});
+      d.tiles.forEach(function(t){if(typeof t.src==='number'&&d.sources[t.src]&&newSources[t.src])srcMap[t.src]=newSources[t.src].id;});
+      sources=newSources;
+    }else if(d.image&&/^data:image\//.test(d.image)){
+      var img=await loadImage(d.image);var src=makeSource(img,(fileName||'tileset').replace(/\.json$/i,''),d.image);sources=[src];
+      d.tiles.forEach(function(t){srcMap[t.src||0]=src.id;});
+    }else{toast('That JSON has no embedded atlas image. Re-export it from this tool.');return;}
+    state.tileSize=clamp(d.tileSize||16,8,64);
+    state.atlasCols=clamp(d.columns||8,1,16);
+    state.margin=clamp(d.margin||0,0,16);
+    state.spacing=clamp(d.spacing||0,0,16);
+    state.extrude=clamp(d.extrude||0,0,8);
+    state.bg=d.bg||'#1e1c18';
+    state.transparent=d.transparent!==false;
+    if(d.sheet){state.sheetPadX=clamp(d.sheet.padX||0,0,64);state.sheetPadY=clamp(d.sheet.padY||0,0,64);state.sheetGap=clamp(d.sheet.gap||0,0,16);}
+    else{state.sheetPadX=0;state.sheetPadY=0;state.sheetGap=0;}
+    state.activeSourceId=sources[0]?sources[0].id:null;
+    atlas=[];selected=-1;
+    var hasSources=Array.isArray(d.sources)&&d.sources.length>0;
+    var tt=ts();
+    d.tiles.forEach(function(t,index){
+      var srcId=srcMap[t.src];
+      if(!srcId)srcId=sources[0]?sources[0].id:null;
+      if(!srcId)return;
+      var sx,sy;
+      if(hasSources&&typeof t.sx==='number'&&typeof t.sy==='number'){sx=t.sx;sy=t.sy;}
+      else{sx=(index%state.atlasCols)*tt;sy=Math.floor(index/state.atlasCols)*tt;}
+      atlas.push({uid:uid(),srcId:srcId,sx:sx,sy:sy,name:t.name||'',tag:TAG_VALUES.indexOf(t.tag)>=0?t.tag:'terrain',solid:!!t.solid});
+    });
+    terrains=[];
+    if(Array.isArray(d.terrains)&&d.terrains.length){
+      d.terrains.forEach(function(ter,ti){
+        var masks={};if(ter.masks)Object.keys(ter.masks).forEach(function(m){var idx=ter.masks[m];if(atlas[idx])masks[m]=atlas[idx].uid;});
+        var fill=null;if(typeof ter.fill==='number'&&atlas[ter.fill])fill=atlas[ter.fill].uid;
+        terrains.push({id:uid(),name:ter.name||('Terrain '+(ti+1)),fill:fill,masks:masks});
+      });
+    }
+    if(!terrains.length)terrains=[defaultTerrain()];
+    state.activeTerrainId=terrains[0].id;
+    hashCache={};
+    recomputeSlices();
+    pushHistory();scheduleSave();syncInputs();renderAll();
+    toast('Tileset opened: '+atlas.length+' tiles ready to edit');
+  }catch(err){toast('Could not open that tileset');}
+}
+
+/* ── demo ─────────────────────────────────────────────────── */
+function detectBorder(){
+  var s=activeSource();if(!s){toast('Load a sheet first');return;}
+  var w=s.canvas.width,h=s.canvas.height,data;
+  try{data=s.canvas.getContext('2d').getImageData(0,0,w,h).data;}catch(e){toast('Could not read the sheet');return;}
+  var left=w,top=h,right=-1,bottom=-1;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(data[(y*w+x)*4+3]>8){if(x<left)left=x;if(x>right)right=x;if(y<top)top=y;if(y>bottom)bottom=y;}}
+  if(right<0){toast('The sheet is fully transparent');return;}
+  var oldPx=state.sheetPadX,oldPy=state.sheetPadY;
+  if(left===oldPx&&top===oldPy){toast('No transparent border found');return;}
+  commit(function(){state.sheetPadX=left;state.sheetPadY=top;remapGrid(ts(),oldPx,oldPy,state.sheetGap);});
+  $('sheetPadX').value=state.sheetPadX;$('sheetPadY').value=state.sheetPadY;
+  toast('Border detected - offset '+left+', '+top+'px');
+}
+function autoSize(){
+  var s=activeSource();if(!s){toast('Load a sheet first');return;}
+  var w=s.canvas.width-state.sheetPadX,h=s.canvas.height-state.sheetPadY;
+  var all=[8,16,24,32,48,64];
+  var exact=all.filter(function(z){var c=Math.floor(w/z),r=Math.floor(h/z);return w%z===0&&h%z===0&&c>=2&&r>=2&&c<=64&&r<=64;});
+  var cand=exact.length?exact:all.filter(function(z){var c=Math.floor(w/z),r=Math.floor(h/z);return c>=2&&r>=2&&c<=64&&r<=64;});
+  if(!cand.length){toast('Could not guess a tile size - pick one');return;}
+  var pick=cand[Math.floor((cand.length-1)/2)];
+  var oldT=ts();
+  if(pick!==oldT)commit(function(){state.tileSize=pick;remapGrid(oldT,state.sheetPadX,state.sheetPadY,state.sheetGap);});
+  $('tileSize').value=String(pick);
+  toast('Guessed '+pick+'px tiles - change it if that looks wrong');
+}
+
 function demoSheet(){
-  var t=ts(), cols=8, rows=4;
-  var c=document.createElement('canvas'); c.width=t*cols; c.height=t*rows;
+  var t=ts(),cols=8,rows=4;
+  var c=document.createElement('canvas');c.width=t*cols;c.height=t*rows;
   var cx=c.getContext('2d');
   var defs=[
     {c:'#5e8c5a',p:'grass'},{c:'#8fbf6a',p:'grass'},{c:'#7c5c3a',p:'dirt'},{c:'#8b5a2b',p:'dirt'},
@@ -435,8 +1013,16 @@ function demoSheet(){
     {c:'#5e8c5a',p:'grass'},{c:'#7c5c3a',p:'dirt'},{c:'#888898',p:'stone'},{c:'#c8aa6e',p:'sand'}
   ];
   for(var y=0;y<rows;y++)for(var x=0;x<cols;x++)drawDemoTile(cx,x*t,y*t,t,defs[(y*cols+x)%defs.length]);
-  loadSource(c.toDataURL(),true);
-  toast('Demo sheet loaded');
+  var url=c.toDataURL();
+  var img=new Image();
+  img.onload=function(){
+    sources=[];atlas=[];terrains=[defaultTerrain()];state.activeTerrainId=terrains[0].id;selected=-1;
+    sources.push(makeSource(img,'demo sheet',url));state.activeSourceId=sources[0].id;
+    hashCache={};recomputeSlices();
+    pushHistory();scheduleSave();renderAll();toast('Demo sheet loaded');
+  };
+  img.onerror=function(){toast('Could not build the demo sheet');};
+  img.src=url;
 }
 function drawDemoTile(cx,x,y,t,d){
   cx.fillStyle=d.c;cx.fillRect(x,y,t,t);
@@ -456,51 +1042,192 @@ function drawDemoTile(cx,x,y,t,d){
   else if(d.p==='ice'){cx.fillStyle='rgba(255,255,255,.4)';cx.fillRect(x+u*2,y+u*2,t-u*4,u);cx.fillRect(x+u*4,y+u*3,u,t-u*5);}
 }
 
+/* ── render + sync ────────────────────────────────────────── */
+function renderAll(){
+  dupInfo=computeDups();
+  renderChips();renderSourceGrid();renderAtlasList();renderMeta();renderAtlasCanvas();renderInfo();renderTerrains();updateHistButtons();
+}
+function syncInputs(){
+  $('tileSize').value=String(state.tileSize);
+  $('atlasCols').value=state.atlasCols;$('margin').value=state.margin;$('spacing').value=state.spacing;$('extrude').value=state.extrude;
+  $('bg').value=state.bg;$('transparent').checked=state.transparent;$('showCollision').checked=state.showCollision;
+  $('sheetPadX').value=state.sheetPadX;$('sheetPadY').value=state.sheetPadY;$('sheetGap').value=state.sheetGap;
+}
+
 /* ── wire up ──────────────────────────────────────────────── */
-$('fileInput').addEventListener('change',function(e){
-  var f=e.target.files&&e.target.files[0]; if(!f)return;
-  if(f.size>4*1024*1024){toast('Please use an image under 4 MB');e.target.value='';return;}
-  var r=new FileReader(); r.onload=function(){loadSource(r.result,true);}; r.readAsDataURL(f); e.target.value='';
+$('fileInput').addEventListener('change',async function(e){
+  var files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';
+  var added=0;
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    if(!/^image\//.test(f.type||'')){toast('Only image files please');continue;}
+    if(f.size>8*1024*1024){toast(f.name+' is over 8 MB');continue;}
+    try{var url=await readFileAsDataUrl(f);var img=await loadImage(url);addSource(img,f.name.replace(/\.[^.]+$/,'')||'sheet',url);added++;}catch(err){toast('Could not open '+f.name);}
+  }
+  if(added){recomputeSlices();scheduleSave();renderAll();toast(added+' sheet'+(added===1?'':'s')+' loaded');}
 });
 $('demoBtn').addEventListener('click',demoSheet);
-$('tileSize').addEventListener('change',function(){state.tileSize=clamp(this.value,8,64);sliceSource();scheduleSave();});
-$('atlasCols').addEventListener('input',function(){state.atlasCols=clamp(this.value,1,16);renderAtlasCanvas();scheduleSave();});
-$('margin').addEventListener('input',function(){state.margin=clamp(this.value,0,16);renderAtlasCanvas();scheduleSave();});
-$('spacing').addEventListener('input',function(){state.spacing=clamp(this.value,0,16);renderAtlasCanvas();scheduleSave();});
+$('importJsonBtn').addEventListener('click',function(){$('importJsonInput').click();});
+$('importJsonInput').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  var r=new FileReader();r.onload=function(){importTilesetJson(String(r.result||''),f.name);};r.readAsText(f);
+});
+$('tileSize').addEventListener('change',function(){
+  var oldT=state.tileSize,v=clamp(this.value,8,64);
+  if(v===oldT)return;
+  commit(function(){state.tileSize=v;remapGrid(oldT,state.sheetPadX,state.sheetPadY,state.sheetGap);});
+  toast('Tile size '+v+'px - '+atlas.length+' tiles kept');
+});
+function gridInputs(){return {px:clamp($('sheetPadX').value,0,64),py:clamp($('sheetPadY').value,0,64),g:clamp($('sheetGap').value,0,16)};}
+function applySheetGrid(){
+  var oldT=ts(),oldPx=state.sheetPadX,oldPy=state.sheetPadY,oldG=state.sheetGap,n=gridInputs();
+  if(n.px===oldPx&&n.py===oldPy&&n.g===oldG)return;
+  commit(function(){state.sheetPadX=n.px;state.sheetPadY=n.py;state.sheetGap=n.g;remapGrid(oldT,oldPx,oldPy,oldG);});
+  toast('Sheet grid updated - '+atlas.length+' tiles kept');
+}
+$('sheetPadX').addEventListener('change',applySheetGrid);
+$('sheetPadY').addEventListener('change',applySheetGrid);
+$('sheetGap').addEventListener('change',applySheetGrid);
+$('detectBorder').addEventListener('click',detectBorder);
+$('autoSize').addEventListener('click',autoSize);
+$('atlasCols').addEventListener('input',function(){state.atlasCols=clamp(this.value,1,16);renderAtlasCanvas();renderInfo();scheduleSave();});
+$('atlasCols').addEventListener('change',function(){pushHistory();});
+$('margin').addEventListener('input',function(){state.margin=clamp(this.value,0,16);renderAtlasCanvas();renderInfo();scheduleSave();});
+$('margin').addEventListener('change',function(){pushHistory();});
+$('spacing').addEventListener('input',function(){state.spacing=clamp(this.value,0,16);renderAtlasCanvas();renderInfo();scheduleSave();});
+$('spacing').addEventListener('change',function(){pushHistory();});
+$('extrude').addEventListener('input',function(){state.extrude=clamp(this.value,0,8);renderAtlasCanvas();renderInfo();scheduleSave();});
+$('extrude').addEventListener('change',function(){pushHistory();});
 $('bg').addEventListener('input',function(){state.bg=this.value;renderAtlasCanvas();scheduleSave();});
-$('transparent').addEventListener('change',function(){state.transparent=this.checked;renderAtlasCanvas();scheduleSave();});
+$('bg').addEventListener('change',function(){pushHistory();});
+$('transparent').addEventListener('change',function(){var v=this.checked;commit(function(){state.transparent=v;});});
+$('showCollision').addEventListener('change',function(){state.showCollision=this.checked;renderAtlasCanvas();scheduleSave();});
 $('addAllBtn').addEventListener('click',addAll);
 $('clearAtlasBtn').addEventListener('click',clearAtlas);
+$('undoBtn').addEventListener('click',undo);
+$('redoBtn').addEventListener('click',redo);
+$('resetBtn').addEventListener('click',function(){
+  if(!confirm('Reset the builder? This clears loaded sheets, the atlas and terrains on this device.'))return;
+  sources=[];atlas=[];terrains=[defaultTerrain()];state.activeSourceId=null;state.activeTerrainId=terrains[0].id;selected=-1;autoCells={};hashCache={};
+  state.sheetPadX=0;state.sheetPadY=0;state.sheetGap=0;
+  try{localStorage.removeItem(LS);}catch(e){}
+  history=[snapshot()];histIndex=0;syncInputs();renderAll();toast('Builder reset');
+});
 $('exportPng').addEventListener('click',exportPng);
 $('exportJson').addEventListener('click',exportJson);
 $('copyJson').addEventListener('click',copyJson);
 $('worldBtn').addEventListener('click',downloadForWorld);
-$('tileName').addEventListener('input',function(){if(atlas[selected]){atlas[selected].name=this.value.trim().slice(0,24);renderAtlas();scheduleSave();}});
-$('tileTag').addEventListener('change',function(){if(atlas[selected]){atlas[selected].tag=this.value;renderAtlas();scheduleSave();}});
-$('tileSolid').addEventListener('change',function(){if(atlas[selected]){atlas[selected].solid=this.checked;renderAtlas();scheduleSave();}});
-$('removeTile').addEventListener('click',function(){if(selected<0)return;atlas.splice(selected,1);selected=-1;renderAll();scheduleSave();toast('Tile removed');});
+$('exportTsx').addEventListener('click',function(){exportEngine('tsx');});
+$('exportTsj').addEventListener('click',function(){exportEngine('tsj');});
+$('exportGodot').addEventListener('click',function(){exportEngine('godot');});
+$('exportTilesZip').addEventListener('click',exportTilesZip);
+$('exportTilePng').addEventListener('click',exportSelectedTile);
+$('replaceTileInput').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';
+  if(f)replaceSelectedArt(f);
+});
+$('dupBtn').addEventListener('click',removeDuplicates);
+$('filterText').addEventListener('input',renderAtlasList);
+$('filterTag').addEventListener('change',renderAtlasList);
+$('sourceZoom').addEventListener('input',function(){$('sourceGrid').style.setProperty('--src-size',this.value+'px');});
+$('atlasZoom').addEventListener('input',function(){$('atlasCanvas').style.width=this.value+'%';});
+$('tileName').addEventListener('input',function(){if(atlas[selected]){atlas[selected].name=this.value.trim().slice(0,24);renderAtlasList();scheduleSave();}});
+$('tileName').addEventListener('change',function(){pushHistory();});
+$('tileTag').addEventListener('change',function(){if(atlas[selected]){var v=this.value;commit(function(){atlas[selected].tag=v;});}});
+$('tileSolid').addEventListener('change',function(){if(atlas[selected]){var v=this.checked;commit(function(){atlas[selected].solid=v;});}});
+$('removeTile').addEventListener('click',function(){if(selected<0)return;removeAt(selected);});
+$('terrainSel').addEventListener('change',function(){state.activeTerrainId=this.value;renderTerrains();scheduleSave();});
+$('terrainName').addEventListener('input',function(){var ter=activeTerrain();if(ter){ter.name=this.value.slice(0,24);renderTerrains();scheduleSave();}});
+$('terrainName').addEventListener('change',function(){pushHistory();});
+$('fillTile').addEventListener('change',function(){var ter=activeTerrain();if(!ter)return;var v=this.value||null;commit(function(){ter.fill=v;});});
+$('addTerrainBtn').addEventListener('click',function(){var ter=defaultTerrain('Terrain '+(terrains.length+1));commit(function(){terrains.push(ter);state.activeTerrainId=ter.id;});toast('Terrain added');});
+$('delTerrainBtn').addEventListener('click',function(){if(terrains.length<=1){toast('Keep at least one terrain');return;}var id=state.activeTerrainId;commit(function(){terrains=terrains.filter(function(t){return t.id!==id;});state.activeTerrainId=terrains[0].id;});toast('Terrain deleted');});
+$('autoFillBtn').addEventListener('click',function(){for(var y=0;y<AUTO_ROWS;y++)for(var x=0;x<AUTO_COLS;x++)autoCells[x+','+y]=true;renderAutoPreview();});
+$('autoClearBtn').addEventListener('click',function(){autoCells={};renderAutoPreview();});
+
+(function paint(){
+  var c=$('autotilePreview'),painting=null;
+  c.addEventListener('pointerdown',function(ev){
+    var k=autoCellFromEvent(ev);if(!k)return;
+    ev.preventDefault();painting=autoCells[k]?'remove':'add';
+    if(painting==='remove')delete autoCells[k];else autoCells[k]=true;
+    try{c.setPointerCapture(ev.pointerId);}catch(e){}
+    renderAutoPreview();
+  });
+  c.addEventListener('pointermove',function(ev){
+    if(!painting)return;var k=autoCellFromEvent(ev);if(!k)return;
+    if(painting==='remove')delete autoCells[k];else autoCells[k]=true;
+    renderAutoPreview();
+  });
+  function end(){painting=null;}
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('pointerleave',function(){/* keep painting on leave */});
+})();
+
+/* keyboard */
+document.addEventListener('keydown',function(ev){
+  var tag=(ev.target&&ev.target.tagName)||'';
+  var typing=/INPUT|TEXTAREA|SELECT/.test(tag);
+  var k=(ev.key||'').toLowerCase();
+  if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&k==='z'){ev.preventDefault();undo();return;}
+  if((ev.ctrlKey||ev.metaKey)&&(k==='y'||(ev.shiftKey&&k==='z'))){ev.preventDefault();redo();return;}
+  if(!typing&&(ev.key==='Delete'||ev.key==='Backspace')&&selected>=0){ev.preventDefault();removeAt(selected);}
+});
+$('sourceGrid').addEventListener('keydown',function(ev){
+  var tiles=Array.prototype.slice.call(this.querySelectorAll('.src-tile'));
+  var idx=tiles.indexOf(document.activeElement);if(idx<0)return;
+  var s=activeSource(),cols=s?s.cols:1,n=-1;
+  if(ev.key==='ArrowRight')n=idx+1;
+  else if(ev.key==='ArrowLeft')n=idx-1;
+  else if(ev.key==='ArrowDown')n=idx+cols;
+  else if(ev.key==='ArrowUp')n=idx-cols;
+  else if(ev.key==='Home')n=0;
+  else if(ev.key==='End')n=tiles.length-1;
+  else return;
+  if(n>=0&&n<tiles.length){ev.preventDefault();tiles[n].focus();}
+});
 
 /* ── restore ──────────────────────────────────────────────── */
-(function restore(){
+(function boot(){
+  terrains=[defaultTerrain()];state.activeTerrainId=terrains[0].id;
+  syncInputs();
+  history=[snapshot()];histIndex=0;
+  renderAll();
+  restore();
+})();
+async function restore(){
+  var d=null;
+  try{d=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){d=null;}
+  if(!d)return;
   try{
-    var d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return;
     state.tileSize=clamp(d.tileSize||16,8,64);
     state.atlasCols=clamp(d.atlasCols||8,1,16);
     state.margin=clamp(d.margin||0,0,16);
     state.spacing=clamp(d.spacing||0,0,16);
+    state.extrude=clamp(d.extrude||0,0,8);
     state.bg=d.bg||'#1e1c18';
     state.transparent=d.transparent!==false;
+    state.showCollision=d.showCollision!==false;
+    state.sheetPadX=clamp(d.sheetPadX||0,0,64);state.sheetPadY=clamp(d.sheetPadY||0,0,64);state.sheetGap=clamp(d.sheetGap||0,0,16);
+    terrains=Array.isArray(d.terrains)&&d.terrains.length?d.terrains:[defaultTerrain()];
+    state.activeTerrainId=d.activeTerrainId;
+    if(!terrains.some(function(t){return t.id===state.activeTerrainId;}))state.activeTerrainId=terrains[0].id;
+    if(Array.isArray(d.sources)&&d.sources.length){
+      var loaded=await Promise.all(d.sources.map(function(s){return loadImage(s.dataUrl).then(function(img){return {img:img,s:s};}).catch(function(){return null;});}));
+      sources=[];
+      loaded.forEach(function(o){if(!o)return;var src=makeSource(o.img,o.s.name||'sheet',o.s.dataUrl);if(o.s.id)src.id=o.s.id;sources.push(src);});
+      state.activeSourceId=(d.activeSourceId&&getSource(d.activeSourceId))?d.activeSourceId:(sources[0]?sources[0].id:null);
+    }else if(d.src){
+      var img2=await loadImage(d.src);sources=[makeSource(img2,'sheet',d.src)];state.activeSourceId=sources[0].id;
+    }
     atlas=Array.isArray(d.atlas)?d.atlas:[];
-    $('tileSize').value=String(state.tileSize);
-    $('atlasCols').value=state.atlasCols;
-    $('margin').value=state.margin;
-    $('spacing').value=state.spacing;
-    $('bg').value=state.bg;
-    $('transparent').checked=state.transparent;
-    if(d.src)loadSource(d.src,false);
-    else renderAll();
-  }catch(e){}
-})();
+    selected=-1;hashCache={};
+    recomputeSlices();
+    pushHistoryReset();
+    syncInputs();renderAll();
+  }catch(e){/* keep the empty builder */}
+}
+function pushHistoryReset(){history=[snapshot()];histIndex=0;updateHistButtons();}
 })();
 </script>
 <script defer src="../player-profile.js"></script>

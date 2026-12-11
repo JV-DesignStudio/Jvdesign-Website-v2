@@ -2,6 +2,7 @@
    PNG/JSON export, and reload persistence at 390 and 1440. */
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 const path = require('path');
 const puppeteer = require('puppeteer');
 
@@ -124,6 +125,265 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       check(vp.name + ': no runtime errors', errors.length === 0, errors.slice(0, 2).join(' | '));
       await page.close();
     }
+
+    // ── parity features: rename/filter, autotile, duplicates, undo, engine exports, re-import ──
+    const seed = async (page) => {
+      await page.evaluateOnNewDocument(() => {
+        try {
+          localStorage.clear();
+          localStorage.setItem('jvds-cookie-consent', 'accepted');
+          localStorage.setItem('jvds_mascot_coach_dismissed', '1');
+        } catch (e) {}
+      });
+    };
+    const grab = (page, selector) => page.evaluate(async (sel) => {
+      const orig = HTMLAnchorElement.prototype.click;
+      let href = '', name = '';
+      HTMLAnchorElement.prototype.click = function () { href = this.href; name = this.download; };
+      document.querySelector(sel).click();
+      HTMLAnchorElement.prototype.click = orig;
+      const text = href ? await (await fetch(href)).text() : '';
+      return { name, text };
+    }, selector);
+
+    const page2 = await browser.newPage();
+    const errors2 = [];
+    page2.on('pageerror', e => errors2.push('pageerror: ' + e.message));
+    page2.on('console', m => {
+      if (m.type() !== 'error') return;
+      const t = m.text();
+      if (/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|net::ERR|ERR_ABORTED/i.test(t)) return;
+      errors2.push('console: ' + t.slice(0, 100));
+    });
+    await page2.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await seed(page2);
+    await page2.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page2.waitForSelector('#demoBtn', { timeout: 15000 });
+    await sleep(400);
+    if (await page2.$('#cookie-decline')) await page2.click('#cookie-decline').catch(() => {});
+    await page2.click('#demoBtn');
+    await page2.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 10, { timeout: 5000 });
+    const baseCount = await page2.$$eval('#sourceGrid .src-tile', els => els.length);
+    await page2.click('#addAllBtn');
+    await page2.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 5000 }, baseCount);
+
+    // Rename the selected tile, then filter by name.
+    await page2.evaluate(() => {
+      const li = document.querySelector('#atlasList .atlas-item');
+      li.click();
+      const n = document.getElementById('tileName');
+      n.value = 'Grass'; n.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page2.evaluate(() => {
+      const f = document.getElementById('filterText');
+      f.value = 'grass'; f.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const filtered = await page2.$$eval('#atlasList .atlas-item', els => els.length);
+    check('features: name filter narrows the atlas', filtered === 1, String(filtered));
+    await page2.evaluate(() => {
+      const f = document.getElementById('filterText');
+      f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    // Autotile: assign the selected tile to the first mask slot and paint the preview.
+    await page2.click('#autotileSlots .mask-slot');
+    await page2.waitForFunction(() => document.querySelectorAll('#autotileSlots .mask-slot.filled').length > 0, { timeout: 3000 });
+    check('features: mask slot accepts the selected tile', true);
+    await page2.click('#autoFillBtn');
+    const painted = await page2.evaluate(() => {
+      const c = document.getElementById('autotilePreview');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+      return n;
+    });
+    check('features: autotile preview paints real tiles', painted > 1000, String(painted));
+    const autoJson = await grab(page2, '#exportJson');
+    let aj = null; try { aj = JSON.parse(autoJson.text); } catch (e) {}
+    check('features: JSON carries terrain masks', !!aj && Array.isArray(aj.terrains) && !!aj.terrains[0] && Object.keys(aj.terrains[0].masks || {}).length > 0, JSON.stringify(aj && aj.terrains));
+
+    // Duplicate detection + remove, then undo puts them back.
+    const beforeDup = await page2.$$eval('#atlasList .atlas-item', els => els.length);
+    await page2.click('#dupBtn');
+    await page2.waitForFunction((b) => document.querySelectorAll('#atlasList .atlas-item').length < b, { timeout: 4000 }, beforeDup);
+    const afterDup = await page2.$$eval('#atlasList .atlas-item', els => els.length);
+    check('features: duplicate removal drops repeated art', afterDup < beforeDup, afterDup + '/' + beforeDup);
+    await page2.click('#undoBtn');
+    await page2.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 4000 }, beforeDup);
+    check('features: undo restores the removed tiles', true);
+
+    // Engine exports.
+    const tsx = await grab(page2, '#exportTsx');
+    check('features: Tiled .tsx export', /\.tsx$/.test(tsx.name) && tsx.text.indexOf('<tileset') >= 0 && tsx.text.indexOf('<wangtile') >= 0, tsx.name);
+    const tsj = await grab(page2, '#exportTsj');
+    check('features: Tiled .tsj export', /\.tsj$/.test(tsj.name) && /"type":\s*"tileset"/.test(tsj.text) && /"wangsets"/.test(tsj.text), tsj.name);
+    const tres = await grab(page2, '#exportGodot');
+    check('features: Godot .tres export', /\.tres$/.test(tres.name) && tres.text.indexOf('gd_resource type="TileSet"') >= 0 && tres.text.indexOf('TileSetAtlasSource') >= 0, tres.name);
+
+    // Extrude warn + atlas zoom.
+    await page2.evaluate(() => { const e = document.getElementById('extrude'); e.value = '1'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    const warned = await page2.evaluate(() => ({ hidden: document.getElementById('atlasWarn').hidden, text: document.getElementById('atlasWarn').textContent }));
+    check('features: extrude explains its PNG-only limit', warned.hidden === false && /extrude/i.test(warned.text), JSON.stringify(warned));
+    await page2.evaluate(() => { const z = document.getElementById('atlasZoom'); z.value = '200'; z.dispatchEvent(new Event('input', { bubbles: true })); });
+    const zoomW = await page2.evaluate(() => document.getElementById('atlasCanvas').style.width);
+    check('features: atlas zoom scales the canvas', zoomW === '200%', zoomW);
+
+    const finalJson = await grab(page2, '#exportJson');
+    check('features: no runtime errors on the feature pass', errors2.length === 0, errors2.slice(0, 2).join(' | '));
+    await page2.close();
+
+    // Re-import the exported JSON into a fresh page and keep editing.
+    const tmpFile = path.join(os.tmpdir(), 'jvds-tileset-roundtrip-' + Date.now() + '.json');
+    fs.writeFileSync(tmpFile, finalJson.text, 'utf8');
+    const page3 = await browser.newPage();
+    const errors3 = [];
+    page3.on('pageerror', e => errors3.push('pageerror: ' + e.message));
+    page3.on('console', m => {
+      if (m.type() !== 'error') return;
+      const t = m.text();
+      if (/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|net::ERR|ERR_ABORTED/i.test(t)) return;
+      errors3.push('console: ' + t.slice(0, 100));
+    });
+    await page3.setViewport({ width: 1440, height: 900 });
+    await seed(page3);
+    await page3.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page3.waitForSelector('#importJsonInput', { timeout: 15000 });
+    await sleep(300);
+    if (await page3.$('#cookie-decline')) await page3.click('#cookie-decline').catch(() => {});
+    const input = await page3.$('#importJsonInput');
+    await input.uploadFile(tmpFile);
+    await page3.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 8000 }, beforeDup).catch(() => {});
+    const reimport = await page3.evaluate(() => ({
+      source: document.querySelectorAll('#sourceGrid .src-tile').length,
+      atlas: document.querySelectorAll('#atlasList .atlas-item').length,
+      firstName: (document.querySelector('#atlasList .atlas-name') || {}).textContent || ''
+    }));
+    check('features: re-import rebuilds the editable sheet', reimport.source > 10, String(reimport.source));
+    check('features: re-import restores every atlas tile', reimport.atlas === beforeDup, reimport.atlas + '/' + beforeDup);
+    check('features: re-import keeps tile names', /Grass/.test(reimport.firstName), reimport.firstName);
+    const reJson = await grab(page3, '#exportJson');
+    let rj = null; try { rj = JSON.parse(reJson.text); } catch (e) {}
+    check('features: re-import keeps terrain masks', !!rj && Array.isArray(rj.terrains) && Object.keys((rj.terrains[0] || {}).masks || {}).length > 0, JSON.stringify(rj && rj.terrains));
+    check('features: no runtime errors on re-import', errors3.length === 0, errors3.slice(0, 2).join(' | '));
+    await page3.close();
+    try { fs.unlinkSync(tmpFile); } catch (e) {}
+
+    // ── slicing, per-tile/zip export, Pixel Studio hand-off ──
+    const writeDataUrl = (dataUrl, name) => {
+      const p = path.join(os.tmpdir(), name + '-' + Date.now() + '.png');
+      fs.writeFileSync(p, Buffer.from((dataUrl.split(',')[1] || ''), 'base64'));
+      return p;
+    };
+    const watch = (p) => {
+      const errs = [];
+      p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+      p.on('console', m => {
+        if (m.type() !== 'error') return;
+        const t = m.text();
+        if (/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|net::ERR|ERR_ABORTED/i.test(t)) return;
+        errs.push('console: ' + t.slice(0, 100));
+      });
+      return errs;
+    };
+    const grabBlob = (page, selector) => page.evaluate(async (sel) => {
+      const orig = HTMLAnchorElement.prototype.click;
+      let href = '', name = '';
+      HTMLAnchorElement.prototype.click = function () { href = this.href; name = this.download; };
+      document.querySelector(sel).click();
+      HTMLAnchorElement.prototype.click = orig;
+      if (!href) return { name, bytes: 0, sig: '' };
+      const buf = await (await fetch(href)).arrayBuffer();
+      const u = new Uint8Array(buf);
+      return { name, bytes: u.length, sig: String.fromCharCode(u[0], u[1], u[2], u[3]) };
+    }, selector);
+
+    const page4 = await browser.newPage();
+    const errors4 = watch(page4);
+    await page4.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await seed(page4);
+    await page4.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page4.waitForSelector('#demoBtn', { timeout: 15000 });
+    await sleep(300);
+    if (await page4.$('#cookie-decline')) await page4.click('#cookie-decline').catch(() => {});
+    await page4.click('#demoBtn');
+    await page4.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 10, { timeout: 5000 });
+    const demoCount = await page4.$$eval('#sourceGrid .src-tile', els => els.length);
+    await page4.click('#addAllBtn');
+    await page4.waitForFunction((n) => document.querySelectorAll('#atlasList .atlas-item').length === n, { timeout: 5000 }, demoCount);
+
+    check('features: Pixel Studio hand-off link present', !!(await page4.$('a[href*="pixel-studio"]')));
+
+    // Auto tile-size guessing.
+    await page4.evaluate(() => { const s = document.getElementById('tileSize'); s.value = '8'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page4.click('#autoSize');
+    await page4.waitForFunction(() => document.getElementById('tileSize').value === '16', { timeout: 4000 }).catch(() => {});
+    const autoTiles = await page4.$$eval('#sourceGrid .src-tile', els => els.length);
+    check('features: auto size guesses 16px on the demo', autoTiles === demoCount, autoTiles + '/' + demoCount);
+
+    // Zip of sliced tiles.
+    const zip = await grabBlob(page4, '#exportTilesZip');
+    check('features: tiles .zip export', /\.zip$/.test(zip.name) && zip.bytes > 200 && zip.sig.indexOf('PK') === 0, zip.name + ' ' + zip.bytes + ' ' + zip.sig);
+
+    // Single tile PNG.
+    await page4.evaluate(() => document.querySelector('#atlasList .atlas-item').click());
+    const one = await grabBlob(page4, '#exportTilePng');
+    check('features: single tile PNG export', /\.png$/.test(one.name) && one.bytes > 50, one.name + ' ' + one.bytes);
+
+    // Replace the selected tile's art, which should clear its duplicate.
+    const dupBefore = await page4.$$eval('#atlasList .badge', els => els.length);
+    check('features: duplicate badges present before replace', dupBefore > 0, String(dupBefore));
+    const tileUrl = await page4.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+      const x = c.getContext('2d'); x.fillStyle = '#ff00ff'; x.fillRect(0, 0, 16, 16);
+      return c.toDataURL('image/png');
+    });
+    const tilePng = writeDataUrl(tileUrl, 'jvds-replace-tile');
+    await (await page4.$('#replaceTileInput')).uploadFile(tilePng);
+    await page4.waitForFunction((b) => document.querySelectorAll('#atlasList .badge').length < b, { timeout: 5000 }, dupBefore).catch(() => {});
+    const dupAfter = await page4.$$eval('#atlasList .badge', els => els.length);
+    check('features: replacing art clears that duplicate', dupAfter < dupBefore, dupAfter + '/' + dupBefore);
+    try { fs.unlinkSync(tilePng); } catch (e) {}
+
+    // Sheet gap changes the sliced grid.
+    await page4.evaluate(() => { const g = document.getElementById('sheetGap'); g.value = '8'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+    await sleep(100);
+    const gapped = await page4.$$eval('#sourceGrid .src-tile', els => els.length);
+    check('features: sheet gap reduces the sliced grid', gapped > 0 && gapped < demoCount, String(gapped));
+    await page4.evaluate(() => { const g = document.getElementById('sheetGap'); g.value = '0'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+    await sleep(100);
+    const ungapped = await page4.$$eval('#sourceGrid .src-tile', els => els.length);
+    check('features: removing the gap restores the grid', ungapped === demoCount, String(ungapped));
+    check('features: no runtime errors on the slicing pass', errors4.length === 0, errors4.slice(0, 2).join(' | '));
+    await page4.close();
+
+    // Detect a transparent border on a padded sheet.
+    const page5 = await browser.newPage();
+    const errors5 = watch(page5);
+    await page5.setViewport({ width: 1440, height: 900 });
+    await seed(page5);
+    await page5.goto(base + '/tools/tileset-builder.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page5.waitForSelector('#fileInput', { timeout: 15000 });
+    await sleep(300);
+    if (await page5.$('#cookie-decline')) await page5.click('#cookie-decline').catch(() => {});
+    const sheetUrl = await page5.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 136; c.height = 72;
+      const x = c.getContext('2d'); x.fillStyle = '#3366cc'; x.fillRect(4, 4, 128, 64);
+      return c.toDataURL('image/png');
+    });
+    const sheetPng = writeDataUrl(sheetUrl, 'jvds-padded-sheet');
+    await (await page5.$('#fileInput')).uploadFile(sheetPng);
+    await page5.waitForFunction(() => document.querySelectorAll('#sourceGrid .src-tile').length > 0, { timeout: 6000 });
+    await page5.click('#detectBorder');
+    await page5.waitForFunction(() => document.getElementById('sheetPadX').value === '4', { timeout: 4000 }).catch(() => {});
+    const border = await page5.evaluate(() => ({
+      x: document.getElementById('sheetPadX').value,
+      y: document.getElementById('sheetPadY').value,
+      tiles: document.querySelectorAll('#sourceGrid .src-tile').length
+    }));
+    check('features: detect border sets the offset', border.x === '4' && border.y === '4', JSON.stringify(border));
+    check('features: border offset keeps the tile grid', border.tiles === 32, String(border.tiles));
+    check('features: no runtime errors on the detect pass', errors5.length === 0, errors5.slice(0, 2).join(' | '));
+    await page5.close();
+    try { fs.unlinkSync(sheetPng); } catch (e) {}
   } finally {
     await browser.close();
     await new Promise(r => server.close(r));

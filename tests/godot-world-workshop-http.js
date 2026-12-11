@@ -61,7 +61,7 @@ const server=http.createServer((req,res)=>{
       await page.goto(base+'/workshops/'+file,{waitUntil:'load'});
       if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
       const ep=await page.evaluate(()=>({
-        handoff:/Build it in the Godot Lab too/.test(document.body.innerHTML),
+        handoff:!!document.querySelector('a[href*="godot-lab"]'),
         dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
         sw:document.documentElement.scrollWidth
       }));
