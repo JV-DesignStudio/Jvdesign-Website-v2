@@ -3,8 +3,8 @@
      At school  - the hands-on browser studio or practice editor
      At home    - the same step in the real project
    Data: /content/minecraft-lanes.json, /content/mugen-lanes.json,
-   /content/terraria-lanes.json, /content/stardew-lanes.json,
-   /content/openrct2-lanes.json, /content/blender-lanes.json,
+     /content/terraria-lanes.json, /content/openrct2-lanes.json,
+     /content/blender-lanes.json,
    /content/tinkercad-lanes.json, /content/unreal-lanes.json,
    /content/unity-lanes.json, /content/general-lanes.json.
    The old per-family styles and scripts are aliases kept for the tests: every
@@ -120,6 +120,9 @@
     section.appendChild(grid);
     return section;
   }
+
+  // Stardew lanes were retired (f0597655); do not request a file that no longer exists.
+  if (cfg.id === 'stardew') return;
 
   fetch('/content/' + cfg.id + '-lanes.json', { cache: 'no-store' })
     .then(function (r) {
