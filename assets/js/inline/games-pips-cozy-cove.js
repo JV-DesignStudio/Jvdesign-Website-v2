@@ -138,7 +138,9 @@ function getSeason(){
 }
 
 function startLevel(i){
-  lv=Math.max(0,Math.min(i,LEVELS.length-1));
+  var pick=Number(i);
+  if(!Number.isFinite(pick))pick=Number(sv&&sv.bestLevel)||0;
+  lv=Math.max(0,Math.min(pick,LEVELS.length-1));
   score=0;caught=0;combo=0;chainTimer=0;chainCount=0;catchStreak=0;
   st='idle';drag=null;bob.show=false;bob.dip=0;cur=null;particles=[];bubbles=[];bgJumps=[];floatTexts=[];
   casting=false;charging=false;chargeT=0;legendaryEvent=null;screenFlash.alpha=0;jumpReveal=null;
