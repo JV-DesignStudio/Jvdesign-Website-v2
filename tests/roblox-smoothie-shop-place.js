@@ -84,7 +84,7 @@ check('customer queue spawns', /local function spawnCustomer\(\)/.test(sources.S
 check('customer queue positions', /QUEUE_SLOTS/.test(sources.ShopServer) && /updateQueuePositions/.test(sources.ShopServer));
 check('customer reacts and leaves', /removeCustomer/.test(sources.ShopServer) && /Serving /.test(sources.ShopServer));
 check('visible smoothie cup', /SmoothieCupDisplay/.test(sources.ShopServer) && /SmoothieLayer/.test(sources.ShopServer) && /function updateCup/.test(sources.ShopServer));
-check('daily special', /special = Recipes\.random\(rng\)/.test(sources.ShopServer) && /pays double/.test(sources.ShopServer));
+check('daily special', /special = Recipes\.random\(rng/.test(sources.ShopServer) && /pays double/.test(sources.ShopServer));
 check('perfect order combo', /Perfect! /.test(sources.ShopServer) && /comboBonus/.test(sources.ShopServer));
 check('mystery smoothie fallback', /Mystery Smoothie/.test(sources.ShopServer));
 check('milestone bonuses', /MILESTONES/.test(sources.ShopServer) && /Milestone! \+/.test(sources.ShopServer));

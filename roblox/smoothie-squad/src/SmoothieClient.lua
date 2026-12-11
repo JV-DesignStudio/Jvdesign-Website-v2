@@ -1023,6 +1023,9 @@ local function shakeCamera(intensity, duration)
 	task.spawn(function()
 		local elapsed = 0
 		while elapsed < duration do
+			if not humanoid.Parent or humanoid.Health <= 0 then
+				return
+			end
 			local step = math.min(0.03, duration - elapsed)
 			humanoid.CameraOffset = base + Vector3.new(
 				(math.random() - 0.5) * intensity,
@@ -1032,7 +1035,9 @@ local function shakeCamera(intensity, duration)
 			task.wait(step)
 			elapsed = elapsed + step
 		end
-		humanoid.CameraOffset = base
+		if humanoid.Parent then
+			humanoid.CameraOffset = base
+		end
 	end)
 end
 

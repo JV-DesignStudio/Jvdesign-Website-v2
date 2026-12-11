@@ -2058,7 +2058,7 @@ local function setPhase(newPhase, duration)
 		clearCustomers()
 		clearSpills()
 	elseif newPhase == "SHIFT" then
-		special = Recipes.random(rng)
+		special = Recipes.random(rng, Recipes.maxTierForLevel(serverLevel()))
 		specialJob = Config.JOBS[rng:NextInteger(1, #Config.JOBS)].job
 		rushUntil = 0
 		spawnTimer = 2
