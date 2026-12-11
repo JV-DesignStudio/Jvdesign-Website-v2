@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://player.gd" id="1_player"]
-[ext_resource type="Script" path="res://guard.gd" id="2_guard"]
-[ext_resource type="Script" path="res://gate.gd" id="3_gate"]
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Script" path="res://player.gd" id="2_player"]
+[ext_resource type="Script" path="res://guard.gd" id="3_guard"]
+[ext_resource type="Script" path="res://gate.gd" id="4_gate"]
 
 [sub_resource type="BoxShape3D" id="Box_floor"]
 size = Vector3(20, 0.5, 20)
@@ -12,9 +13,10 @@ radius = 0.4
 height = 1.8
 
 [sub_resource type="BoxShape3D" id="Box_gate"]
-size = Vector3(4, 3, 0.4)
+size = Vector3(20.4, 3, 0.4)
 
 [node name="Main" type="Node3D"]
+script = ExtResource("1_main")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.866, -0.5, 0, 0.5, 0.866, 0, 7, 11)
@@ -32,9 +34,9 @@ size = Vector3(20, 0.5, 20)
 [node name="Collision" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("Box_floor")
 
-[node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-script = ExtResource("1_player")
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 2)
+script = ExtResource("2_player")
 
 [node name="Visual" type="CSGSphere3D" parent="Player"]
 radius = 0.5
@@ -42,29 +44,53 @@ radius = 0.5
 [node name="Collision" type="CollisionShape3D" parent="Player"]
 shape = SubResource("Capsule_player")
 
-[node name="Gate" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
-script = ExtResource("3_gate")
+[node name="Gate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -4)
+script = ExtResource("4_gate")
 
 [node name="Visual" type="CSGBox3D" parent="Gate"]
-size = Vector3(4, 3, 0.4)
+size = Vector3(20.4, 3, 0.4)
 
 [node name="Collision" type="CollisionShape3D" parent="Gate"]
 shape = SubResource("Box_gate")
 
 [node name="Guard" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 0)
-script = ExtResource("2_guard")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
+script = ExtResource("3_guard")
 
 [node name="Visual" type="CSGSphere3D" parent="Guard"]
 radius = 0.5
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Hint" type="Label" parent="UI"]
+[node name="Status" type="Label" parent="UI"]
 offset_left = 16.0
 offset_top = 12.0
-offset_right = 940.0
-offset_bottom = 40.0
+offset_right = 944.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 0.72, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+text = "Gate LOCKED - wait for the guard to move away"
+
+[node name="Message" type="Label" parent="UI"]
+visible = false
+offset_left = 60.0
+offset_top = 220.0
+offset_right = 900.0
+offset_bottom = 300.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "WASD or arrow keys to move. Walk into the gate. Space jumps."
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Caught! Press Space to try again."
+
+[node name="Hint" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 500.0
+offset_right = 944.0
+offset_bottom = 528.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+text = "WASD or arrow keys to move. Space jumps. Wait for the gate to open, then run through."

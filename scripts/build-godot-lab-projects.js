@@ -44,8 +44,8 @@ const SOURCES = [
   { id: 'gdscript-essentials', title: 'GDScript Essentials', group: 'workshops', level: 'Code', download: 'gdscript-essentials-starter.zip', zip: 'gdscript-essentials-starter.zip', workshop: '/workshops/godot-gdscript-essentials.html', note: 'The script starter for variables, functions, loops and signals.' },
   { id: 'low-poly-rally', title: 'Low-Poly Rally', group: 'workshops', level: '3D', download: 'low-poly-rally-starter.zip', zip: 'low-poly-rally-starter.zip', workshop: '/workshops/godot-rally-workshop.html', note: 'A 3D rally stage with a car and a finished scene.' },
   { id: 'night-watch', title: 'Night Watch', group: 'workshops', level: '2D', download: 'night-watch.zip', zip: 'night-watch.zip', workshop: '/workshops/night-watch-workshop.html', note: 'A small 2D room with a character and a script.' },
-  { id: 'gatekeeper-1', title: 'Who Goes There? Part 1', group: 'workshops', level: '3D', download: 'who-goes-there-part1.zip', folder: 'workshops/godot-lab/projects-src/gatekeeper', workshop: '/workshops/godot-gatekeeper-3d-part1.html', note: 'A 3D checkpoint room: player, gate, guard and a rule.' },
-  { id: 'gatekeeper-2', title: 'Who Goes There? Part 2', group: 'workshops', level: '3D', download: 'who-goes-there-part2.zip', folder: 'workshops/godot-lab/projects-src/gatekeeper', workshop: '/workshops/godot-gatekeeper-3d-part2.html', note: 'The same 3D room for the 10-day challenge.' }
+  { id: 'gatekeeper-1', title: 'Who Goes There? Part 1', group: 'workshops', level: '3D', download: 'who-goes-there-part1.zip', folder: 'workshops/godot-lab/projects-src/gatekeeper', workshop: '/workshops/godot-gatekeeper-3d-part1.html', note: 'A playable 3D checkpoint: time the guard, open the gate and get through.' },
+  { id: 'gatekeeper-2', title: 'Who Goes There? Part 2', group: 'workshops', level: '3D', download: 'who-goes-there-part2.zip', folder: 'workshops/godot-lab/projects-src/gatekeeper', workshop: '/workshops/godot-gatekeeper-3d-part2.html', note: 'The same playable checkpoint, ready for the 10-day challenge.' }
 ];
 
 function readFolder(folder) {

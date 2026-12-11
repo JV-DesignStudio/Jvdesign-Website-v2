@@ -1,22 +1,23 @@
-extends Area3D
+extends StaticBody3D
+class_name GateDoor
 
-@export var open_colour := Color(0.25, 0.8, 0.4)
-var closed_colour := Color(0.75, 0.25, 0.25)
+@export var lift := 3.2
+
+var _closed_y := 0.0
+var is_open := false
+var _tween: Tween
 
 func _ready() -> void:
-    body_entered.connect(_on_body_entered)
-    body_exited.connect(_on_body_exited)
-    set_colour(closed_colour)
+    _closed_y = position.y
+    collision_layer = 1
 
-func _on_body_entered(body: Node3D) -> void:
-    if body.name == "Player":
-        set_colour(open_colour)
-
-func _on_body_exited(body: Node3D) -> void:
-    if body.name == "Player":
-        set_colour(closed_colour)
-
-func set_colour(colour: Color) -> void:
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = colour
-    $Visual.material = mat
+func set_open(open: bool) -> void:
+    if open == is_open:
+        return
+    is_open = open
+    collision_layer = 0 if open else 1
+    if _tween:
+        _tween.kill()
+    _tween = create_tween()
+    var target_y := _closed_y + (lift if open else 0.0)
+    _tween.tween_property(self, "position:y", target_y, 0.3)
