@@ -1052,3 +1052,269 @@ body.coc-help-shown .coc-help-btn { display: none; }
   .coc-field-card.is-targetable { animation: none !important; }
   .coc-coach.show { animation: none !important; }
 }
+
+/* ===== A3412: table and card visual overhaul =====
+   A full fantasy-table pass: wood and velvet depth, a rune crest behind the
+   board, framed card art windows, gem cost badges and richer field pieces.
+   All of it is layered on the existing classes, so the game logic is untouched. */
+
+/* --- Table surface --- */
+#gameBoard {
+  background:
+    radial-gradient(120% 70% at 50% -8%, rgba(232, 184, 75, 0.18), rgba(232, 184, 75, 0) 55%),
+    radial-gradient(90% 70% at 50% 112%, rgba(107, 77, 143, 0.30), rgba(107, 77, 143, 0) 62%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.055) 0 2px, rgba(0, 0, 0, 0) 2px 7px),
+    linear-gradient(160deg, #261838 0%, #1a1228 46%, #110d1b 100%);
+}
+#gameBoard::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 48%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.42) 100%);
+}
+#gameBoard::after {
+  content: ''; position: fixed; inset: 9px; z-index: 0; pointer-events: none;
+  border-radius: 26px; border: 1px solid rgba(201, 147, 58, 0.22);
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.55), inset 0 0 0 7px rgba(201, 147, 58, 0.04);
+}
+#gameBoard .board-inner { position: relative; z-index: 1; }
+#gameBoard .board-inner::before {
+  content: ''; position: absolute; left: 50%; top: 46%; width: 560px; height: 560px;
+  transform: translate(-50%, -50%); z-index: 0; pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(232, 184, 75, 0.07) 0deg 5deg, rgba(232, 184, 75, 0) 5deg 13deg);
+  -webkit-mask: radial-gradient(circle, #000 0 43%, rgba(0, 0, 0, 0) 63%);
+  mask: radial-gradient(circle, #000 0 43%, rgba(0, 0, 0, 0) 63%);
+}
+#gameBoard .board-inner > .coc-zone,
+#gameBoard .board-inner > .coc-fortress { position: relative; z-index: 1; }
+
+/* --- Zones --- */
+.coc-zone {
+  flex: 0 0 auto;
+  background:
+    radial-gradient(120% 80% at 50% 0, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.20));
+  border: 1px solid rgba(201, 147, 58, 0.30);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 20px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.coc-zone--you { border-color: rgba(201, 147, 58, 0.40); }
+.coc-zone--rival {
+  border-color: rgba(188, 71, 73, 0.42);
+  background:
+    radial-gradient(120% 80% at 50% 0, rgba(188, 71, 73, 0.12), rgba(0, 0, 0, 0) 62%),
+    linear-gradient(180deg, rgba(188, 71, 73, 0.10), rgba(0, 0, 0, 0.24));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+.coc-name { font-size: 1.02rem; letter-spacing: 0.01em; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+.coc-avatar {
+  width: 32px; height: 32px; font-size: 1.05rem;
+  box-shadow: inset 0 0 10px rgba(112, 163, 167, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.coc-avatar--rival { box-shadow: inset 0 0 10px rgba(188, 71, 73, 0.4), 0 2px 8px rgba(0, 0, 0, 0.35); }
+.coc-stat {
+  background: rgba(0, 0, 0, 0.30);
+  border: 1px solid rgba(201, 147, 58, 0.24);
+  color: rgba(245, 240, 225, 0.86);
+  letter-spacing: 0.02em;
+}
+.coc-leader-tag { box-shadow: inset 0 0 10px rgba(201, 147, 58, 0.10); }
+
+/* --- Fortress centrepiece --- */
+.coc-fortress {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 14px 16px;
+  border-radius: 19px;
+  border: 2px solid rgba(201, 147, 58, 0.52);
+  background:
+    radial-gradient(120% 130% at 50% -10%, rgba(232, 184, 75, 0.24), rgba(232, 184, 75, 0) 46%),
+    linear-gradient(150deg, #2f1e11 0%, #211530 55%, #170f24 100%);
+  box-shadow: inset 0 0 44px rgba(201, 147, 58, 0.10), 0 12px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.coc-fortress::before {
+  content: ''; position: absolute; left: 50%; top: -46px; width: 240px; height: 120px;
+  transform: translateX(-50%); pointer-events: none; opacity: 0.5;
+  background: radial-gradient(closest-side, rgba(232, 184, 75, 0.35), rgba(232, 184, 75, 0));
+}
+.coc-fortress-art { font-size: 2.9rem; filter: drop-shadow(0 4px 14px rgba(201, 147, 58, 0.45)); }
+.coc-fortress-title { font-size: 1.22rem; letter-spacing: 0.015em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }
+.coc-fortress-sub { color: rgba(245, 238, 218, 0.66); }
+.coc-race-label { width: 46px; color: rgba(245, 238, 218, 0.56); }
+.coc-pip { width: 12px; height: 12px; box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5); }
+.coc-race--you .coc-pip.filled { box-shadow: 0 0 9px rgba(232, 184, 75, 0.85); }
+.coc-race--rival .coc-pip.filled { box-shadow: 0 0 9px rgba(224, 96, 98, 0.85); }
+.coc-storm {
+  border: 1px solid rgba(201, 147, 58, 0.30);
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.coc-storm.ready {
+  border-color: rgba(255, 233, 168, 0.9);
+  background: linear-gradient(135deg, #ffe08a, #d99b32);
+  box-shadow: 0 0 22px rgba(232, 184, 75, 0.5);
+}
+
+/* --- Hand cards: framed art windows and gem costs --- */
+.coc-hand-wrap { flex: 0 0 auto; }
+.coc-hand--rival { min-height: 46px; padding: 2px 8px; align-items: center; justify-content: flex-start; gap: 4px; }
+.coc-hand-wrap .coc-hand { --hand-overlap: 14px; min-height: 228px; padding: 24px 8px 12px; }
+.coc-card {
+  width: 134px; min-height: 206px;
+  padding: 12px 10px 30px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(201, 147, 58, 0.52);
+  background:
+    radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(165deg, #1d3654, #0f1a28);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.coc-card--companion { background: radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 55%), linear-gradient(165deg, #1d4a5c, #0f1f2b); }
+.coc-card--attack     { background: radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%), linear-gradient(165deg, #63232a, #2a0d10); }
+.coc-card--trick      { background: radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%), linear-gradient(165deg, #5a2533, #291018); }
+.coc-card--artifact   { background: radial-gradient(120% 60% at 50% 0, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 55%), linear-gradient(165deg, #3f2c63, #1d142e); }
+.coc-card .cc-emoji {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 64px; margin: 15px 0 7px;
+  border-radius: 10px; font-size: 2.15rem;
+  background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.30) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45);
+}
+.coc-card--companion .cc-emoji { border-color: rgba(140, 200, 210, 0.30); }
+.coc-card--attack .cc-emoji { border-color: rgba(230, 120, 120, 0.30); }
+.coc-card--artifact .cc-emoji { border-color: rgba(180, 150, 230, 0.30); }
+.coc-card .cc-name {
+  font-size: 0.8rem; line-height: 1.2; min-height: 1.2em;
+  overflow-wrap: anywhere; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.coc-card .cc-text {
+  font-size: 0.6rem; line-height: 1.34; color: rgba(245, 238, 218, 0.72);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cc-type {
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(201, 147, 58, 0.28);
+  color: rgba(245, 238, 218, 0.78);
+}
+.cc-cost {
+  top: 8px; right: 8px; min-width: 34px; height: 34px; padding: 0 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffe9a8 0%, #e0a83f 55%, #96661a 100%);
+  color: #2a1a08; font-size: 0.66rem;
+  border: 1px solid rgba(255, 240, 200, 0.75);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.24), 0 3px 9px rgba(0, 0, 0, 0.5);
+}
+.cc-power-badge, .cc-damage-badge {
+  bottom: 8px; right: 8px; padding: 3px 9px; font-size: 0.62rem;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.45);
+}
+.coc-card.is-selected { box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 22px rgba(232, 184, 75, 0.45); }
+.coc-card.is-playable { box-shadow: 0 0 0 1px rgba(232, 184, 75, 0.45), 0 10px 24px rgba(0, 0, 0, 0.55); }
+
+/* --- Field cards --- */
+.coc-field { gap: 8px; }
+.coc-field-card {
+  width: 90px; min-height: 108px; padding: 6px 5px 7px; gap: 3px; border-radius: 12px;
+  border: 1px solid rgba(201, 147, 58, 0.34);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.coc-field-card.coc-card--companion { background: radial-gradient(120% 70% at 50% 0, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), linear-gradient(165deg, #1d4560, #10202f); }
+.coc-field-card.coc-card--artifact { background: radial-gradient(120% 70% at 50% 0, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 60%), linear-gradient(165deg, #3c2b5c, #1d142e); }
+.coc-fc-emoji {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 46px; font-size: 1.55rem; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
+}
+.coc-fc-name { font-size: 0.58rem; letter-spacing: 0.01em; }
+.coc-fc-power { padding: 2px 9px; background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(112, 163, 167, 0.35); }
+.coc-card-back {
+  background: radial-gradient(circle at 50% 30%, rgba(232, 184, 75, 0.18), rgba(0, 0, 0, 0) 60%), linear-gradient(135deg, #431c28, #1a0f18);
+  border-color: rgba(201, 147, 58, 0.5);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.4);
+}
+.coc-artifact { background: rgba(201, 147, 58, 0.14); box-shadow: inset 0 0 10px rgba(201, 147, 58, 0.12); }
+
+/* --- Leader portraits --- */
+.leader-btn { padding: 9px 7px; border-radius: 12px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.14)); }
+.leader-btn.is-selected {
+  background: linear-gradient(180deg, rgba(232, 184, 75, 0.24), rgba(201, 147, 58, 0.10));
+  box-shadow: 0 0 18px rgba(232, 184, 75, 0.3), inset 0 0 14px rgba(232, 184, 75, 0.12);
+}
+.leader-emoji {
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 1.55rem;
+  background: radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.30) 72%);
+  border: 1px solid rgba(201, 147, 58, 0.36);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
+}
+.leader-btn.is-selected .leader-emoji { border-color: rgba(255, 233, 168, 0.8); }
+
+/* --- Mode card and controls --- */
+.mode-card {
+  background:
+    radial-gradient(120% 80% at 50% 0, rgba(232, 184, 75, 0.16), rgba(232, 184, 75, 0) 55%),
+    linear-gradient(165deg, #2a1b3f, #171022 70%);
+  border: 2px solid rgba(201, 147, 58, 0.4);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.coc-controls { border-top-color: rgba(201, 147, 58, 0.24); flex: 0 0 auto; }
+.coc-turn, .coc-log { flex: 0 0 auto; }
+.coc-btn--end { box-shadow: 0 3px 0 #8f6420, 0 0 18px rgba(201, 147, 58, 0.3); }
+.coc-turn { letter-spacing: 0.02em; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
+
+/* --- Responsive tuning for the new card sizes --- */
+@media (max-width: 740px) {
+  #gameBoard .board-inner::before { width: 380px; height: 380px; }
+  .coc-hand-wrap .coc-hand { --hand-overlap: 30px; min-height: 176px; padding: 14px 4px 8px; }
+  .coc-card { width: 112px; min-height: 176px; padding: 10px 8px 26px; }
+  .coc-card .cc-emoji { height: 54px; font-size: 1.9rem; margin: 12px 0 6px; }
+  .coc-card .cc-name { font-size: 0.72rem; }
+  .coc-card .cc-text { -webkit-line-clamp: 3; }
+  .coc-field-card { width: 82px; min-height: 100px; }
+  .coc-fc-emoji { height: 40px; font-size: 1.35rem; }
+}
+@media (max-width: 430px) {
+  #gameBoard .board-inner::before { width: 280px; height: 280px; }
+  .coc-hand-wrap .coc-hand {
+    --hand-overlap: 0; display: flex; flex-wrap: wrap; gap: 7px;
+    justify-content: center; align-items: stretch; min-height: 0; padding: 6px 2px;
+  }
+  .coc-hand-wrap .coc-card { width: 82px; min-height: 118px; margin-left: 0; padding: 7px 5px 20px; }
+  .coc-card .cc-emoji { height: 38px; font-size: 1.3rem; margin: 7px 0 4px; }
+  .coc-card .cc-name { font-size: 0.62rem; }
+  .coc-card .cc-text { display: none; }
+  .coc-card { width: 96px; min-height: 140px; padding: 8px 6px 22px; }
+  .coc-card .cc-emoji { height: 44px; font-size: 1.5rem; margin: 9px 0 5px; }
+  .coc-card .cc-name { font-size: 0.66rem; }
+  .coc-field-card { width: 74px; min-height: 92px; }
+  .coc-fc-emoji { height: 36px; font-size: 1.25rem; }
+  .coc-fortress { padding: 11px 12px; }
+  .coc-fortress-art { font-size: 2.2rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .coc-card { width: 100px; min-height: 130px; }
+  .coc-card .cc-emoji { height: 44px; font-size: 1.5rem; }
+  .coc-hand-wrap .coc-hand { min-height: 150px; }
+  .mode-card { padding: 14px 18px; max-height: 92vh; overflow: auto; }
+  .mode-icon { font-size: 2rem; margin-bottom: 2px; }
+  .mode-title { font-size: 1.35rem; }
+  .mode-subtitle { font-size: 0.8rem; margin-bottom: 10px; }
+  .coc-leader-pick { margin-bottom: 8px; }
+  .coc-leader-buttons { gap: 5px; }
+  .leader-btn { padding: 5px 4px; }
+  .leader-emoji { width: 30px; height: 30px; font-size: 1.1rem; }
+  .coc-leader-passive, .coc-progress { font-size: 0.6rem; margin: 4px 0; }
+  .mode-buttons { margin-bottom: 8px; gap: 8px; }
+  .mode-btn { padding: 9px 10px; gap: 2px; }
+  .mode-emoji { font-size: 1.5rem; }
+  .mode-label { font-size: 0.9rem; }
+  .coc-howto { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coc-card, .coc-field-card, .coc-storm.ready, .leader-btn { transition: none !important; }
+}
