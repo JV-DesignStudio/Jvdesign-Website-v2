@@ -78,6 +78,8 @@ function readPage(file) {
 
 function storageKey(src) {
   const patterns = [
+    /data-steps-key="([^"]+)"/,
+    /data-steps-key='([^']+)'/,
     /data-workshop-key="([^"]+)"/,
     /data-workshop-key='([^']+)'/,
     /WORKSHOP_KEY\s*=\s*['"]([^'"]+)['"]/,
@@ -139,9 +141,13 @@ function resolveNext(entry, src, catalogueById) {
 function classify(entry, src) {
   if (entry.kind === 'series' || entry.kind === 'series-hub') return 'reference';
   if (REFERENCE_IDS.has(entry.id)) return 'reference';
-  /* Some pages load both engines: the canvas engine drives the build if the
-     page defines CW_CONFIG, so check that pairing before the plain engine. */
-  if (/workshop-canvas-engine\.js/.test(src) && /CW_CONFIG/.test(src)) return 'canvas';
+  /* Some pages load both engines. A step-first page has its own #finishBanner,
+     step cards and STORAGE_KEY, so track the workshop key rather than the
+     embedded canvas preview. */
+  if (/workshop-canvas-engine\.js/.test(src) && /CW_CONFIG/.test(src)) {
+    if (/id=["']finishBanner["']/.test(src) && /class="step-card/.test(src) && /STORAGE_KEY\s*=/.test(src)) return 'steps';
+    return 'canvas';
+  }
   if (/workshop-engine\.js/.test(src)) return 'engine';
   if (/id="finishBanner"/.test(src)) {
     /* Only checkbox-style page scripts get the shared step restore. Builders

@@ -1,6 +1,6 @@
-﻿/* ═══════════════════════════════════════════════════════════
+/* -----------------------------------------------------------
    Player Profile, Unified progression across all games & workshops
-   ═══════════════════════════════════════════════════════════ */
+   ----------------------------------------------------------- */
 
 /* Storage key -> workshop id for ledger reconciliation (A791).
    Covers every SERIES episode in workshops/my-progress.html, every
@@ -216,6 +216,8 @@ var WORKSHOP_KEY_TO_ID = {
     'jvds-roblox-sim-lockdown-2-v1': 'roblox-sim-lockdown-2-workshop',
     'jvds-roblox-sim-lockdown-3-v1': 'roblox-sim-lockdown-3-workshop',
     'jvds-roblox-smoothie-shop-v1': 'roblox-smoothie-shop-workshop',
+    'jvds-godot-creator-brief': 'godot-creator-brief',
+    'jvds-js-builder-second-level': 'js-builder-second-level',
     'jvds-my-first-cpp-game-v2': 'my-first-cpp-game',
     'jvds-my-first-defold-game-v2': 'my-first-defold-game',
     'jvds-my-first-gdevelop-game-v2': 'my-first-gdevelop-game',
@@ -241,7 +243,7 @@ class PlayerProfile {
     if (this.syncWorkshopCompletions()) this.saveProfile();
   }
 
-  /* ─── UNIFIED XP LEDGER ───
+  /* --- UNIFIED XP LEDGER ---
      Three XP systems used to exist side-by-side with three level curves
      (profile 1000/lvl, per-game 1000/lvl, workshop dashboard 100/lvl) and
      nothing fed each other. Now the profile is the single ledger:
@@ -306,7 +308,7 @@ class PlayerProfile {
       playerId: this.generateUUID(),
       globalXP: 0,
       level: 1,
-      // ── Unified XP ledger (xpSchema 2) ──
+      // -- Unified XP ledger (xpSchema 2) --
       // globalXP = workshopXP + gameXP + bonusXP. workshopXP and gameXP are
       // RECOMPUTED from their source keys (see scanComponentXP) so they can
       // never drift; bonusXP collects challenge/tool XP awarded directly.
@@ -364,7 +366,7 @@ class PlayerProfile {
     }
   }
 
-  /* ─── XP & LEVELING ─── */
+  /* --- XP & LEVELING --- */
   addXP(amount, source = 'game') {
     var oldLevel = this.state.level;
     amount = Math.max(0, Math.floor(amount) || 0);
@@ -407,7 +409,7 @@ class PlayerProfile {
     };
   }
 
-  /* ─── WORKSHOPS ───
+  /* --- WORKSHOPS ---
      Completion is recorded for quest/achievement purposes. XP is NOT added
      here , workshop XP is owned by the per-workshop progress keys and picked
      up by scanComponentXP, so awarding a flat bonus would double-count.
@@ -430,7 +432,7 @@ class PlayerProfile {
     return this.state.completedWorkshops.includes(workshopId);
   }
 
-  /* ─── LEDGER RECONCILIATION (A791) ───
+  /* --- LEDGER RECONCILIATION (A791) ---
      Fold every already-complete per-workshop progress key into
      completedWorkshops exactly once. "Complete" uses the same shape rule as
      workshops/my-progress.html (completed array covers total), so the two
@@ -457,7 +459,7 @@ class PlayerProfile {
     return added;
   }
 
-  /* ─── ACHIEVEMENTS ─── */
+  /* --- ACHIEVEMENTS --- */
   unlockAchievement(achievementId) {
     if (!this.state.achievements.includes(achievementId)) {
       this.state.achievements.push(achievementId);
@@ -472,7 +474,7 @@ class PlayerProfile {
     return this.state.achievements.includes(achievementId);
   }
 
-  /* ─── QUESTS ─── */
+  /* --- QUESTS --- */
   updateQuestProgress(questId, progress = {}) {
     if (!this.state.questProgress[questId]) {
       this.state.questProgress[questId] = { completed: false };
@@ -495,7 +497,7 @@ class PlayerProfile {
     return this.state.questProgress[questId] || null;
   }
 
-  /* ─── COSMETICS & UNLOCKS ─── */
+  /* --- COSMETICS & UNLOCKS --- */
   unlockGameMode(gameId, cosmeticId) {
     const unlock = `${gameId}:${cosmeticId}`;
     if (!this.state.unlockedGameModes.includes(unlock)) {
@@ -511,7 +513,7 @@ class PlayerProfile {
     return this.state.unlockedGameModes.includes(`${gameId}:${cosmeticId}`);
   }
 
-  /* ─── DAILY STREAK ─── */
+  /* --- DAILY STREAK --- */
   // Use UTC ISO dates (YYYY-MM-DD) so the day boundary is consistent
   // regardless of the user's timezone and local clock.
   _utcDay(d) { return (d || new Date()).toISOString().slice(0, 10); }
@@ -536,7 +538,7 @@ class PlayerProfile {
     this.state.lastPlayedDate = new Date().toISOString();
   }
 
-  /* ─── DAILY ACTIVITY & CHALLENGE ───
+  /* --- DAILY ACTIVITY & CHALLENGE ---
      A per-day record derived entirely from the XP `source` strings the
      game/workshop bridge already emits (e.g. "game:echo-fruit-catch:run",
      "workshop:scratch-catch-workshop"). Because this lives in addXP, and
@@ -639,7 +641,7 @@ class PlayerProfile {
     };
   }
 
-  /* ─── EVENTS ─── */
+  /* --- EVENTS --- */
   emitEvent(eventName, data) {
     const event = new CustomEvent(eventName, { detail: data });
     window.dispatchEvent(event);
@@ -669,7 +671,7 @@ class PlayerProfile {
     window.addEventListener('cosmetic-unlocked', (e) => callback(e.detail));
   }
 
-  /* ─── RESET (DEV ONLY) ─── */
+  /* --- RESET (DEV ONLY) --- */
   resetProfile() {
     if (confirm('Reset your entire player profile? This cannot be undone.')) {
       localStorage.removeItem(this.storageKey);
@@ -687,7 +689,7 @@ const playerProfile = new PlayerProfile();
 // so the ledger was unreachable there. Export it explicitly.
 if (typeof window !== 'undefined') window.playerProfile = playerProfile;
 
-/* ═══════════════════════════════════════════════════════════
+/* -----------------------------------------------------------
    GA4 BRIDGE
    Forwards the profile's existing CustomEvents to GA4. This file is
    loaded directly by ~59 workshop pages and auto-loaded by every game
@@ -701,7 +703,7 @@ if (typeof window !== 'undefined') window.playerProfile = playerProfile;
    Event names/params mirror the schema in ga4-analytics.js so both stay
    in sync. Note: 'xp-gained' is deliberately NOT forwarded, it fires on
    every award and would flood the property; 'level-up' is the signal.
-   ═══════════════════════════════════════════════════════════ */
+   ----------------------------------------------------------- */
 (function () {
   if (typeof window === 'undefined') return;
 
@@ -754,11 +756,11 @@ if (typeof window !== 'undefined') window.playerProfile = playerProfile;
   });
 })();
 
-/* ═══════════════════════════════════════════════════════════
+/* -----------------------------------------------------------
    LAST-ACTIVITY TRACKER  (A1776)
    Records the current page as the most-recently-visited content
    page so the homepage continue card can offer a resume link.
-   ═══════════════════════════════════════════════════════════ */
+   ----------------------------------------------------------- */
 (function () {
   if (typeof window === 'undefined') return;
   var p = window.location.pathname;
