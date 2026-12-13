@@ -43,8 +43,8 @@ const server = http.createServer((req, res) => {
       const d = await page.evaluate(() => {
         const q = sel => document.querySelector(sel);
         const tools = q('#tools'), handoff = q('.hub-handoff--create');
-        const audioBtn = q('.filter-btn[data-filter="audio pipeline"]');
-        if (audioBtn) audioBtn.click();
+        const artBtn = q('.filter-btn[data-filter="asset pipeline"]');
+        if (artBtn) artBtn.click();
         const visibleCats = [...document.querySelectorAll('.tool-category')].filter(c => c.style.display !== 'none');
         const visibleCards = visibleCats.reduce((n, c) => n + c.querySelectorAll('[data-tool-card]').length, 0);
         const visibleCatCount = visibleCats.length;
@@ -82,7 +82,7 @@ const server = http.createServer((req, res) => {
       check(vp.width + ' start and guided path present', d.start && d.path);
       check(vp.width + ' next-step handoff present', d.handoff);
       check(vp.width + ' has four intent paths', d.intents === 4, 'intents=' + d.intents);
-      check(vp.width + ' pipeline filter still works', d.visibleCats === 1 && d.visibleCards === 1, 'cats=' + d.visibleCats + ' cards=' + d.visibleCards);
+      check(vp.width + ' pipeline filter still works', d.visibleCats === 1 && d.visibleCards === 8, 'cats=' + d.visibleCats + ' cards=' + d.visibleCards);
       check(vp.width + ' reorder CSS is applied before paint', d.bodyDisplay === 'flex', d.bodyDisplay);
       check(vp.width + ' intent paths sit above the tool grid', d.intentsY >= 0 && d.toolsY > d.intentsY, 'intents=' + d.intentsY + ' tools=' + d.toolsY);
       check(vp.width + ' tools grid sits above the handoff', d.toolsY >= 0 && d.handoffY > d.toolsY, 'tools=' + d.toolsY + ' handoff=' + d.handoffY);
