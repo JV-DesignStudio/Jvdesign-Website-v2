@@ -18,6 +18,7 @@
  *   node scripts/apply-workshop-keep-card.js --check
  *   node scripts/apply-workshop-keep-card.js --dry-run
  *   node scripts/apply-workshop-keep-card.js --only roblox-obby-workshop
+ *   node scripts/apply-workshop-keep-card.js --exclude id-one,id-two
  */
 'use strict';
 
@@ -37,6 +38,8 @@ const CHECK = args.includes('--check');
 const DRY = args.includes('--dry-run');
 const onlyAt = args.indexOf('--only');
 const ONLY = onlyAt !== -1 ? args[onlyAt + 1] : '';
+const excludeAt = args.indexOf('--exclude');
+const EXCLUDE = new Set(excludeAt !== -1 ? String(args[excludeAt + 1] || '').split(',').map((s) => s.trim()).filter(Boolean) : []);
 
 /* Mirrors the share signal in scripts/audit-workshops.js. A page that already
    downloads or exports its own build does not need this card. */
@@ -161,6 +164,7 @@ function main() {
   entries.forEach((entry) => {
     if (entry.type !== 'workshop') return;
     if (ONLY && entry.id !== ONLY) return;
+    if (EXCLUDE.has(entry.id)) { skipped.push(entry.id); return; }
     const file = path.join(WS_DIR, entry.id + '.html');
     if (!fs.existsSync(file)) {
       missing.push(entry.id);
