@@ -58,6 +58,10 @@ const server = http.createServer((req, res) => {
           title: document.title,
           tools: !!tools,
           cards: document.querySelectorAll('#tools [data-tool-card]').length,
+          questTicks: document.querySelectorAll('#first-project [data-quest-tick]').length,
+          questLearns: document.querySelectorAll('#first-project .hub-project-learn').length,
+          surprise: !!q('#surpriseMe'),
+          learnMissing: [...document.querySelectorAll('[data-tool-card]:not([data-category="quick reference"])')].filter(c => !c.querySelector('.tool-learn')).length,
           start: !!q('.hub-start'),
           path: !!q('#first-project .hub-project-steps'),
           handoff: !!handoff,
@@ -82,6 +86,10 @@ const server = http.createServer((req, res) => {
       check(vp.width + ' start and guided path present', d.start && d.path);
       check(vp.width + ' next-step handoff present', d.handoff);
       check(vp.width + ' has four intent paths', d.intents === 4, 'intents=' + d.intents);
+      check(vp.width + ' first project has three ticks', d.questTicks === 3, 'ticks=' + d.questTicks);
+      check(vp.width + ' first project says what each step teaches', d.questLearns === 3, 'learn=' + d.questLearns);
+      check(vp.width + ' Surprise me start is present', d.surprise);
+      check(vp.width + ' every making tool has a learning line', d.learnMissing === 0, 'missing=' + d.learnMissing);
       check(vp.width + ' pipeline filter still works', d.visibleCats === 1 && d.visibleCards === 8, 'cats=' + d.visibleCats + ' cards=' + d.visibleCards);
       check(vp.width + ' reorder CSS is applied before paint', d.bodyDisplay === 'flex', d.bodyDisplay);
       check(vp.width + ' intent paths sit above the tool grid', d.intentsY >= 0 && d.toolsY > d.intentsY, 'intents=' + d.intentsY + ' tools=' + d.toolsY);
@@ -94,6 +102,32 @@ const server = http.createServer((req, res) => {
       check(vp.width + ' remix link points to arcade-game-maker', /arcade-game-maker/.test(d.remixGoHref), d.remixGoHref.slice(-60));
       check(vp.width + ' challenge strip present', d.challengeSection);
       check(vp.width + ' challenge strip links to challenges.html', /challenges\.html/.test(d.challengeCta), d.challengeCta.slice(-60));
+
+      // A3497: tick the three quest steps, confirm the finish panel, then reset.
+      const quest = await page.evaluate(() => {
+        document.querySelectorAll('#first-project [data-quest-tick]').forEach(b => b.click());
+        const finish = document.getElementById('projectFinish');
+        return {
+          hidden: finish ? finish.hidden : null,
+          progress: (document.getElementById('projectProgress') || {}).textContent || '',
+          pressed: [...document.querySelectorAll('#first-project [data-quest-tick]')].map(b => b.getAttribute('aria-pressed')).join(',')
+        };
+      });
+      check(vp.width + ' quest finish appears after three ticks', quest.hidden === false && /3 of 3/.test(quest.progress), 'hidden=' + quest.hidden + ' progress=' + quest.progress);
+      check(vp.width + ' quest ticks mark themselves pressed', quest.pressed === 'true,true,true', quest.pressed);
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+      await new Promise(r => setTimeout(r, 400));
+      const questBack = await page.evaluate(() => {
+        const finish = document.getElementById('projectFinish');
+        return { hidden: finish ? finish.hidden : null, saved: localStorage.getItem('jvds_create_quest_v1') || '' };
+      });
+      check(vp.width + ' quest ticks survive a reload', questBack.hidden === false && /"1"/.test(questBack.saved), 'hidden=' + questBack.hidden);
+      await page.evaluate(() => { const r = document.getElementById('projectReset'); if (r) r.click(); });
+      const questReset = await page.evaluate(() => {
+        const finish = document.getElementById('projectFinish');
+        return { hidden: finish ? finish.hidden : null, saved: localStorage.getItem('jvds_create_quest_v1') };
+      });
+      check(vp.width + ' Start again clears the quest', questReset.hidden === true && !questReset.saved, 'hidden=' + questReset.hidden);
 
       // A2297: a returning learner sees one resume card for the last tool.
       await page.evaluate(() => {
