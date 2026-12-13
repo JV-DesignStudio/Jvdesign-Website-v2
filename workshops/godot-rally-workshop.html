@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="../style-workshop.css?v=17">
 <link rel="stylesheet" href="/style-mascots.css">
-<link rel="stylesheet" href="../style-workshop-godot-rally-workshop.css?v=1">
+<link rel="stylesheet" href="../style-workshop-godot-rally-workshop.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Course","name":"Low-Poly Rally: Build a DiRT-Style 3D Rally Game in Godot","description":"Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.","url":"https://jvdesignstudio.co.uk/workshops/godot-rally-workshop.html","provider":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"},"isAccessibleForFree":true,"educationalLevel":"Beginner","inLanguage":"en","hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT3H"}}
 </script>
@@ -247,7 +247,7 @@
 <div class="rally-wrap" id="steps">
   <section class="rally-section">
     <h2>Build the rally in six steps</h2>
-    <p class="rally-lede">Lumo says: do not build everything at once. Get the car driving, then make the camera feel good, then add the clock. Each step ends with something you can play.</p>
+    <p class="rally-lede">Lumo says: do not build everything at once. Get the car driving, then make the camera feel good, then add the clock. Each step ends with something you can play. Type the short code blocks yourself and use Copy for the long ones.</p>
     <div class="rally-note"><b>Project setup tip:</b> use metres in Blender and in Godot. A rally car is about 1.8 m wide and 4 m long. If your first import looks like a toy, check the scale before you touch the physics.</div>
   </section>
 
@@ -349,6 +349,27 @@ Name it: rally-car.glb</code></pre></div>
 │           +-- Camera3D
 +-- HUD (CanvasLayer)
 +-- StageTimer (Node)            # script: stage_timer.gd</code></pre></div>
+        <details class="rally-note">
+          <summary style="cursor:pointer;font-weight:700">Copy the scene tree as plain text</summary>
+          <div class="rcode" style="margin-top:8px"><pre><code>RallyStage (Node3D)  # main scene
+  WorldEnvironment
+  DirectionalLight3D
+  Stage (imported mesh or CSG)
+  Car (VehicleBody3D)  # script: car.gd, Mass = 1200
+    CollisionShape3D  # BoxShape3D 1.8 x 1.0 x 4.0, Position Y = 0.65
+    CarBody (MeshInstance3D)
+    GroundRay (RayCast3D)  # target (0, -1.2, 0)
+    Wheel_FL (VehicleWheel3D)
+    Wheel_FR (VehicleWheel3D)
+    Wheel_RL (VehicleWheel3D)
+    Wheel_RR (VehicleWheel3D)
+  CameraRig (Node3D)  # script: camera_rig.gd
+    SpringArm3D
+      ShakePivot (Node3D)
+        Camera3D
+  HUD (CanvasLayer)
+  StageTimer (Node)  # script: stage_timer.gd</code></pre></div>
+        </details>
         <p>For each wheel, put a <span class="rinline">MeshInstance3D</span> of that wheel inside the <span class="rinline">VehicleWheel3D</span>. Set <span class="rinline">use_as_steering</span> on the two front wheels and <span class="rinline">use_as_traction</span> on the two rear wheels.</p>
         <p>Place the four <span class="rinline">VehicleWheel3D</span> nodes at the corners of the chassis: <span class="rinline">X = 0.85</span>, <span class="rinline">Y = 0.35</span>, <span class="rinline">Z = 1.3</span>, and mirror X and Z for the other three. On the <span class="rinline">Car</span> node set <b>Mass</b> to <span class="rinline">1200</span>: Godot's default is 1 kg, which makes the car launch off every bump. Select the <span class="rinline">CollisionShape3D</span> and set <span class="rinline">Transform &gt; Position Y</span> to about <span class="rinline">0.65</span>, so the 1 m box sits above the 0.35 m tyres instead of scraping the road.</p>
         <p>Start with these wheel values, then adjust them in step 4:</p>
@@ -1118,6 +1139,7 @@ func _show_best(best: float) -> void:
 <script defer src="/jvds-funnel.js"></script>
 <script defer src="../rally-precache.js"></script>
 <script defer src="../rally-track.js"></script>
+<script defer src="/assets/js/rally-copy-code.js"></script>
 
 <script defer src="/assets/js/engine-feel.js"></script>
 </body>
