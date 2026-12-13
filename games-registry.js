@@ -108,6 +108,7 @@
   {
     "id": "tower-defence",
     "thumb": "assets/game-thumbs/tower-defence.webp",
+    "cover": "TowerDefenceCover.webp",
     "cat": "Strategy",
     "file": "tower-defence.html",
     "title": "Tower Defence",
@@ -190,6 +191,7 @@
   {
     "id": "highway-dodge",
     "thumb": "assets/game-thumbs/highway-dodge.webp",
+    "cover": "assets/game-art/covers/highway-dodge-cover.png",
     "controlType": "Swipe / keys",
     "cat": "Action",
     "file": "highway-dodge.html",
@@ -222,7 +224,7 @@
     "cat": "Action",
     "file": "sky_high_with_friends.html",
     "ownSave": true,
-    "title": "Sky High With Friends",
+    "title": "Sky High",
     "tag": "Solo Climb · Action",
     "emoji": "🎈",
     "cover": "SkyHighCover.webp",
@@ -272,6 +274,7 @@
   {
     "id": "crossy-crew",
     "thumb": "assets/game-thumbs/crossy-crew.webp",
+    "cover": "assets/game-art/covers/crossy-crew-cover.png",
     "controlType": "Swipe / D-pad",
     "cat": "Action",
     "file": "crossy-crew.html",
@@ -298,6 +301,7 @@
   {
     "id": "lumo-hive",
     "thumb": "assets/game-thumbs/lumo-hive.webp",
+    "cover": "assets/game-art/covers/lumo-hive-cover.png",
     "cat": "Action",
     "file": "lumo-hive.html",
     "title": "Lumo's Hive Strike",
@@ -322,6 +326,7 @@
   {
     "id": "lumo-firefly",
     "thumb": "assets/game-thumbs/lumo-firefly.webp",
+    "cover": "LumoFireflyCover.webp",
     "cat": "Puzzle",
     "file": "lumo_firefly_night.html",
     "title": "Lumo's Firefly Garden",
@@ -399,7 +404,7 @@
     "cat": "Card",
     "file": "call_of_the_cards.html",
     "title": "Call of the Cards",
-    "tag": "One fortress · Alpha",
+    "tag": "One fortress · Duel",
     "emoji": "🃏",
     "bg": "linear-gradient(135deg,#1a1226,#3a2050)",
     "kids": true,

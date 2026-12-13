@@ -10,7 +10,31 @@ size** so no code has to change.
 - `--force` overwrites existing files, so do not use it once you start redrawing.
 
 The game still draws its cars on canvas today. It does not load these PNGs yet.
-The covers also need wiring into `og:image` and the arcade cards once they exist.
+
+## How the covers are wired (fallback only)
+
+The covers are placeholders and are **not** the live arcade art. Every game still
+shows its `assets/game-thumbs/*.webp` screenshot, and `og:image` still points at the
+richer `og/games/*.png` cards, so nothing here replaces better art.
+
+The six named game covers are referenced through the `cover` field in
+`games-registry.js` (and `games-extras.js` for VoidRush), which the arcade only uses
+when a game has no `thumb`. Where a higher-resolution promo cover already exists
+(`TowerDefenceCover.webp`, `LumoFireflyCover.webp`, `VoidrushCoverimage.webp`,
+`NovaSiegeCover.webp`) that file is used instead of the placeholder PNG:
+
+| Game | `cover` field points at |
+|---|---|
+| highway-dodge | `assets/game-art/covers/highway-dodge-cover.png` |
+| lumo-hive | `assets/game-art/covers/lumo-hive-cover.png` |
+| crossy-crew | `assets/game-art/covers/crossy-crew-cover.png` |
+| lumo-firefly | `LumoFireflyCover.webp` |
+| tower-defence | `TowerDefenceCover.webp` |
+| voidrush | `VoidrushCoverimage.webp` |
+| nova-siege | `NovaSiegeCover.webp` (already wired) |
+
+When a cover is redrawn, keep the filename and size and it flows into that fallback.
+Promoting it to the live thumb or `og:image` is a separate, deliberate step.
 
 ---
 
