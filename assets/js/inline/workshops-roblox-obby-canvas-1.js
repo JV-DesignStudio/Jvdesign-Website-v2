@@ -272,6 +272,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 1,
       title: 'Build the Obby Layout',
       goal: 'Set up the player and the basic movement physics.',
+      checkpoint: 'A player should stand on a basic obby layout with working movement physics.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -312,6 +313,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 2,
       title: 'Lava! Kill Floor',
       goal: 'Add a lava floor that kills the player and costs a life.',
+      checkpoint: 'Step into the lava floor and the player should die and lose a life.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -352,6 +354,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 3,
       title: 'Moving Platforms',
       goal: 'Make two platforms slide back and forth using sine waves.',
+      checkpoint: 'Two platforms should slide back and forth on a sine wave.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -392,6 +395,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 4,
       title: 'Jump Pad',
       goal: 'Add a launch pad that blasts the player upward.',
+      checkpoint: 'Land on the jump pad and the player should blast upward.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -432,6 +436,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 5,
       title: 'Touch Controls',
       goal: 'Swipe detection for mobile play.',
+      checkpoint: 'Swipe on the screen and the player should respond with touch controls.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -468,6 +473,7 @@ engineProject: { href: '/downloads/roblox-obby-workshop-reference.zip', label: '
       num: 6,
       title: 'Victory & Polish',
       goal: 'Add a win check on the finish platform and visual polish.',
+      checkpoint: 'Reach the finish platform and a win check should fire with polished visuals.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

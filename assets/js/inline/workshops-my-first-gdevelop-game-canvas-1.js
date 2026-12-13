@@ -200,6 +200,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Place the Basket',
       goal: 'Create a green basket object at the bottom of the screen.',
+      checkpoint: 'A green basket should sit at the bottom of the screen.',
       points: [
         'In GDevelop, you create <strong>objects</strong> and place them in <strong>scenes</strong>',
         'Our basket is 90 pixels wide and 24 pixels tall, sitting near y=355',
@@ -229,6 +230,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Move with Arrow Keys',
       goal: 'Use keyboard events to move the basket left and right.',
+      checkpoint: 'Press the arrow keys and the basket should move left and right.',
       points: [
         'GDevelop uses <strong>events</strong>: a Condition triggers an Action',
         'Condition: <code>KeyPressed("Left")</code> checks if the left arrow is held',
@@ -258,6 +260,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Falling Star',
       goal: 'Create a star that falls from a random position at the top.',
+      checkpoint: 'A star should fall from a random position at the top.',
       points: [
         'The star starts above the screen at y = -20 so it slides in smoothly',
         'Each frame the star moves down by <code>fallSpeed</code> (3 pixels)',
@@ -287,6 +290,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Catch the Star',
       goal: 'Detect when the star touches the basket and add a point.',
+      checkpoint: 'Catch the star in the basket and a point should be added.',
       points: [
         'In GDevelop, you use <strong>collision conditions</strong> between two objects',
         'Here we check if the star rectangle overlaps the basket rectangle',
@@ -316,6 +320,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Lives System',
       goal: 'Lose a life when the star hits the ground. Game over at zero.',
+      checkpoint: 'Let the star hit the ground and a life should drop. At zero lives the game ends.',
       points: [
         'When the star passes the bottom without being caught, subtract a life',
         'If lives reach 0, change the game state to "over"',
@@ -345,6 +350,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Speed Up & Restart',
       goal: 'Make stars fall faster as score grows. Press R to play again.',
+      checkpoint: 'The stars should fall faster as the score grows, and R should play again.',
       points: [
         'Increase fallSpeed every few catches: <code>fallSpeed = 3 + score / 5</code>',
         'Cap it at 8 so the game stays playable',

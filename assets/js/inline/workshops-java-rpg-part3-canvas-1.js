@@ -457,6 +457,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 1,
       title: 'NPC & Dialog',
       goal: 'Draw a village scene with a talkable NPC. Click the Elder to see dialogue advance.',
+      checkpoint: 'A village scene should appear with an Elder. Click the Elder and the dialogue should advance line by line.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -497,6 +498,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 2,
       title: 'Quest Log',
       goal: 'Accept a quest from the Elder and track goblin kills with a HUD counter.',
+      checkpoint: 'A quest counter should appear in the HUD and tick down as goblins are defeated.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -537,6 +539,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 3,
       title: 'The Key & Gate',
       goal: 'Gate the boss behind the quest reward. The Dragon Key opens a locked tile.',
+      checkpoint: 'A gold key should appear in the inventory, and walking to the gate should unlock the path.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -577,6 +580,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 4,
       title: 'Dragon Boss',
       goal: 'Build a multi-phase boss fight. The Dragon enrages at half health with increased attack.',
+      checkpoint: 'The Dragon should fight in phases, changing attack when its health drops to half.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -617,6 +621,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 5,
       title: 'The Ending',
       goal: 'Defeating the Dragon triggers a victory screen with credits, stats and a replay option.',
+      checkpoint: 'Defeat the Dragon and a victory screen should show credits, your stats and a replay button.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -657,6 +662,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       num: 6,
       title: 'What You Learned',
       goal: 'Review all the professional patterns hiding inside your seven Java games.',
+      checkpoint: 'Your finished game and its victory screen should still be on screen to review as you read the recap.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

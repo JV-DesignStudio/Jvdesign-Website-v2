@@ -238,6 +238,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Player Sprite',
       goal: 'Draw a yellow player square in the top-left corner of the maze.',
+      checkpoint: 'A yellow player square should sit in the top-left corner of the maze.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -278,6 +279,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Four-Way Movement',
       goal: 'Move the player in all four directions with arrow keys.',
+      checkpoint: 'Press the arrow keys and the player should move in all four directions.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -317,6 +319,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Maze Walls',
       goal: 'Add grey walls that block the player from passing through.',
+      checkpoint: 'Grey walls should block the player and stop it passing through.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -356,6 +359,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'The Goal',
       goal: 'Add a green goal square in the bottom-right that the player must reach.',
+      checkpoint: 'A green goal square should wait in the bottom-right of the maze.',
       engine: {
         name: 'Scratch 3',
         file: 'goal sprite',
@@ -395,6 +399,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Move Counter',
       goal: 'Track how many moves the player makes to reach the goal.',
+      checkpoint: 'A move counter should tick up with each step the player takes.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -434,6 +439,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Win Screen and Restart',
       goal: 'Show a win message with the move count when you reach the goal.',
+      checkpoint: 'Reach the goal and a win message should show the number of moves.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',

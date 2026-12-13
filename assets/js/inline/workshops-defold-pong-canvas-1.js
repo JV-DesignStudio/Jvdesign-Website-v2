@@ -216,6 +216,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 1,
       title: 'The Paddles',
       goal: 'Draw two white paddles on a dark court and move the right one with W/S.',
+      checkpoint: 'Two white paddles should sit on a dark court. W/S moves the right paddle.',
       engine: {
         name: 'Defold',
         file: 'ball.script',
@@ -257,6 +258,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 2,
       title: 'The Ball',
       goal: 'Launch a ball with velocity and bounce it off the top and bottom walls.',
+      checkpoint: 'A ball should launch and bounce off the top and bottom walls.',
       engine: {
         name: 'Defold',
         file: 'ball.script',
@@ -298,6 +300,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 3,
       title: 'Paddle Bounce & Spin',
       goal: 'Bounce the ball off paddles with angle based on where it hits.',
+      checkpoint: 'The ball should rebound off a paddle at an angle set by where it hits.',
       engine: {
         name: 'Defold',
         file: 'ball.script',
@@ -339,6 +342,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 4,
       title: 'Scoring',
       goal: 'Award a point when the ball passes a paddle and re-serve.',
+      checkpoint: 'When the ball passes a paddle, a point should be scored and the ball re-served.',
       engine: {
         name: 'Defold',
         file: 'ball.script',
@@ -380,6 +384,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 5,
       title: 'AI Paddle',
       goal: 'Make the left paddle chase the ball automatically with a dead zone.',
+      checkpoint: 'The left paddle should chase the ball on its own with a small dead zone.',
       engine: {
         name: 'Defold',
         file: 'ball.script',
@@ -421,6 +426,7 @@ engineProject: { href: '/downloads/defold-pong-reference.zip', label: 'Download 
       num: 6,
       title: 'Win Condition & Restart',
       goal: 'First to 5 wins. Show the winner and let R restart.',
+      checkpoint: 'The first to 5 should win, and R should restart the match.',
       engine: {
         name: 'Defold',
         file: 'ball.script',

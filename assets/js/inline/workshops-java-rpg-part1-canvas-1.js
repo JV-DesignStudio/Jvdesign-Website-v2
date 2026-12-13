@@ -215,6 +215,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 1,
       title: 'The Hero',
       goal: 'Create a hero with a name, HP, and attack stat - display them on screen.',
+      checkpoint: 'A hero\'s name, HP and attack should be printed on screen beside a hero figure.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -255,6 +256,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 2,
       title: 'Items & Inventory',
       goal: 'Add items to the hero\'s inventory and display them on screen.',
+      checkpoint: 'A short list of items should appear on screen as the hero\'s inventory.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -295,6 +297,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 3,
       title: 'The Tile Map',
       goal: 'Draw a grid-based world from a 2D array: grass, walls, water, and chests.',
+      checkpoint: 'A grid map should appear with green grass, grey walls, blue water and chest tiles.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -335,6 +338,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 4,
       title: 'Walking the World',
       goal: 'Move the hero around the tile map with arrow keys, blocked by walls and water.',
+      checkpoint: 'Press the arrow keys and the hero should walk the grid, stopping at walls and water.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -375,6 +379,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 5,
       title: 'Chests & Pickups',
       goal: 'Walk onto chest tiles to collect loot - gold and items added to inventory.',
+      checkpoint: 'Walk onto a chest and it should disappear, with gold and an item added to the inventory.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -415,6 +420,7 @@ engineProject: { href: '/downloads/java-rpg-part1-workshop-reference.zip', label
       num: 6,
       title: 'HUD & Save',
       goal: 'Draw an HP bar, gold counter, and item count - the essentials of an RPG HUD.',
+      checkpoint: 'An HP bar, a gold counter and an item count should sit on screen as the RPG HUD.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

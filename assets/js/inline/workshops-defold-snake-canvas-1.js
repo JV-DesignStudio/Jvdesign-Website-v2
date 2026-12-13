@@ -200,6 +200,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 1,
       title: 'The Snake Head',
       goal: 'Place a green square on a 20x20 grid.',
+      checkpoint: 'A green square should sit on a 20x20 grid.',
       engine: {
         name: 'Defold',
         file: 'snake.script',
@@ -241,6 +242,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 2,
       title: 'Grid Movement',
       goal: 'Move the snake head one cell per tick in the current direction.',
+      checkpoint: 'The snake should move one cell per tick in its current direction.',
       engine: {
         name: 'Defold',
         file: 'snake.script',
@@ -282,6 +284,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 3,
       title: 'Spawning Food',
       goal: 'Place red food at a random grid cell for the snake to eat.',
+      checkpoint: 'Red food should appear at a random grid cell.',
       engine: {
         name: 'Defold',
         file: 'snake.script',
@@ -323,6 +326,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 4,
       title: 'Eating & Growing',
       goal: 'When the snake reaches the food, grow by one segment and respawn the food.',
+      checkpoint: 'Eat the food and the snake should grow by one segment while new food spawns.',
       engine: {
         name: 'Defold',
         file: 'snake.script',
@@ -364,6 +368,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 5,
       title: 'Wall & Self Collision',
       goal: 'End the game when the snake hits a wall or its own body.',
+      checkpoint: 'Hit a wall or your own body and the game should end.',
       engine: {
         name: 'Defold',
         file: 'snake.script',
@@ -405,6 +410,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
       num: 6,
       title: 'Speed Ramp & Restart',
       goal: 'Speed up as the snake grows and allow restarting with R.',
+      checkpoint: 'The snake should speed up as it grows, and R should restart after game over.',
       engine: {
         name: 'Defold',
         file: 'snake.script',

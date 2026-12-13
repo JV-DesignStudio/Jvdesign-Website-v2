@@ -321,6 +321,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 1,
       title: 'Ship & Ocean Rendering',
       goal: 'Draw the ocean and your pirate ship on the canvas.',
+      checkpoint: 'An ocean and a pirate ship should be drawn on the canvas.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -361,6 +362,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 2,
       title: 'Ship Movement',
       goal: 'Steer the ship with arrow keys using angle-based movement.',
+      checkpoint: 'Press the arrow keys and the ship should turn and sail with angle-based movement.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -401,6 +403,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 3,
       title: 'Cannon Firing',
       goal: 'Fire cannonballs in the direction the ship is facing.',
+      checkpoint: 'Fire and a cannonball should shoot out in the direction the ship faces.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -441,6 +444,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 4,
       title: 'Enemy Ships with AI',
       goal: 'Add enemy ships that chase the player and fire back.',
+      checkpoint: 'Enemy ships should chase the player and fire back.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -481,6 +485,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 5,
       title: 'Treasure Collection',
       goal: 'Place golden treasure chests that the player can sail over to collect.',
+      checkpoint: 'Sail over a golden chest and it should be collected.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -517,6 +522,7 @@ engineProject: { href: '/downloads/roblox-pirate-workshop-reference.zip', label:
       num: 6,
       title: 'Health, Damage & Victory',
       goal: 'Add a win condition when all treasure is collected and the ship survives.',
+      checkpoint: 'Collect all treasure while surviving and a victory screen should appear.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

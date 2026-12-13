@@ -203,6 +203,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 1,
       title: 'The Court & Paddles',
       goal: 'Set up a dark court with two paddles and a dashed centre line.',
+      checkpoint: 'A dark court should show two paddles and a dashed centre line.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -244,6 +245,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 2,
       title: 'Ball Movement',
       goal: 'Launch a ball that moves diagonally and bounces off the top and bottom walls.',
+      checkpoint: 'A ball should move diagonally and bounce off the top and bottom walls.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -285,6 +287,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 3,
       title: 'Paddle Collision & Spin',
       goal: 'Make the ball rebound off paddles with angle based on where it hits.',
+      checkpoint: 'The ball should rebound off a paddle at an angle set by where it hits.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -326,6 +329,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 4,
       title: 'Scoring System',
       goal: 'Award points when the ball passes a paddle and re-serve.',
+      checkpoint: 'When the ball passes a paddle, a point should be scored and the ball re-served.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -367,6 +371,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 5,
       title: 'AI Opponent',
       goal: 'Make the right paddle chase the ball with a beatable dead zone.',
+      checkpoint: 'The right paddle should chase the ball with a beatable dead zone.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -408,6 +413,7 @@ engineProject: { href: '/downloads/gdevelop-pong-workshop-reference.zip', label:
       num: 6,
       title: 'Win Condition & Restart',
       goal: 'First to 7 wins. Add a score flash and press R to restart.',
+      checkpoint: 'The first to 7 should win, with a score flash and R to restart.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',

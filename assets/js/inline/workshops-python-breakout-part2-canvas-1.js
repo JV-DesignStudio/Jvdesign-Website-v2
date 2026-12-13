@@ -284,6 +284,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 1,
       title: 'Power-Up Drops',
       goal: 'When a brick breaks, give it a 20% chance to drop a coloured power-up circle.',
+      checkpoint: 'Break a brick and it should sometimes leave a coloured power-up circle falling down.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -325,6 +326,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 2,
       title: 'Catching: Wide Paddle',
       goal: 'Catch the "wide" power-up to double the paddle width for 5 seconds.',
+      checkpoint: 'Catch the wide power-up and the paddle should stretch to double its width for a few seconds.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -366,6 +368,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 3,
       title: 'Multi-Ball!',
       goal: 'Catch an orange "multi" power-up to split the ball into 3. Lose a life only when ALL balls are gone.',
+      checkpoint: 'Catch the orange multi power-up and the ball should split into three, with a life lost only when all are gone.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -407,6 +410,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 4,
       title: 'Tough Bricks & Slow-Mo',
       goal: 'Some bricks take 2 hits to destroy. The "slow" power-up halves ball speed for 3 seconds.',
+      checkpoint: 'Some bricks should take two hits and crack first, and the slow power-up should visibly slow the ball.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -448,6 +452,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 5,
       title: 'Level Patterns',
       goal: 'After clearing all bricks, load the next level with a different brick layout.',
+      checkpoint: 'Clear every brick and a new layout should load with a fresh wall.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -489,6 +494,7 @@ engineProject: { href: '/downloads/python-breakout-part2-workshop-reference.zip'
       num: 6,
       title: 'Juice: Shake & Flash',
       goal: 'Add screen shake, particles and flash effects when bricks break.',
+      checkpoint: 'Smash a brick and the screen should shake with spark particles and a flash.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

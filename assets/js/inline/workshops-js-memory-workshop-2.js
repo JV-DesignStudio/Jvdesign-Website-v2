@@ -207,6 +207,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Board from Code',
       goal: 'Generate 16 card divs from an emoji array and add them to the grid.',
+      checkpoint: 'A 4x4 grid of 16 cards should appear, built from an emoji array.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',
@@ -250,6 +251,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Fisher-Yates Shuffle',
       goal: 'Shuffle the deck so every game is different.',
+      checkpoint: 'Each new game should shuffle the cards into a different order.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',
@@ -291,6 +293,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'CSS Flip Animation',
       goal: 'Click a card to flip it with a smooth 3D rotation.',
+      checkpoint: 'Click a card and it should flip over with a smooth 3D rotation.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',
@@ -332,6 +335,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Match Logic',
       goal: 'If two flipped cards match, keep them face up. Otherwise flip them back after a delay.',
+      checkpoint: 'Flip two matching cards and they should stay face up. A mismatch should flip back after a pause.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',
@@ -373,6 +377,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Moves & Timer',
       goal: 'Count moves, run a timer, and detect when all pairs are found.',
+      checkpoint: 'Moves and a timer should count up until every pair is found.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',
@@ -414,6 +419,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Best Score & Difficulty',
       goal: 'Save your best score to localStorage and add an option for a harder board.',
+      checkpoint: 'The best score should be saved, and a harder board option should be available.',
       engine: {
         name: 'Your browser',
         file: 'my-memory-game.html',

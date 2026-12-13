@@ -157,6 +157,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Canvas & First Draw',
       goal: 'Paint the sky and the bird on the 400x500 canvas.',
+      checkpoint: 'A blue sky and a bird should be painted on the 400x500 canvas.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',
@@ -204,6 +205,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Gravity & the Game Loop',
       goal: 'Make the bird fall with gravity using requestAnimationFrame.',
+      checkpoint: 'The bird should fall under gravity in a smooth animation loop.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',
@@ -249,6 +251,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Flap!',
       goal: 'Make every click/tap/spacebar launch the bird upward.',
+      checkpoint: 'Click, tap or press Space and the bird should flap upward.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',
@@ -290,6 +293,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Scrolling Pipes',
       goal: 'Spawn pipe pairs that scroll left with a random gap.',
+      checkpoint: 'Pairs of pipes should scroll in from the right with a random gap.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',
@@ -335,6 +339,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Collision & Score',
       goal: 'Die on pipes and floor; score one point per pipe passed.',
+      checkpoint: 'Hit a pipe or the floor and the bird should die, while each pipe passed scores a point.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',
@@ -380,6 +385,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Game Over & Best Score',
       goal: 'Show death screen, save best score, tap to restart.',
+      checkpoint: 'A death screen should show the best score, and a tap should restart.',
       engine: {
         name: 'Your browser',
         file: 'my-flappy-game.html',

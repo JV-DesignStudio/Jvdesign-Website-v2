@@ -203,6 +203,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 1,
       title: 'The Basket',
       goal: 'Draw an orange basket at the bottom of the screen.',
+      checkpoint: 'An orange basket should sit at the bottom of the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -244,6 +245,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 2,
       title: 'Keyboard Movement',
       goal: 'Move the basket left and right with the arrow keys, clamped to the screen edges.',
+      checkpoint: 'Press the arrow keys and the basket should slide left and right, stopping at the edges.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -285,6 +287,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 3,
       title: 'Falling Fruit',
       goal: 'Spawn a fruit at a random x position and let it fall down the screen.',
+      checkpoint: 'A piece of fruit should appear at a random spot and fall down the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -326,6 +329,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 4,
       title: 'Catching Fruit',
       goal: 'Detect when the fruit overlaps the basket and award a point.',
+      checkpoint: 'Catch the fruit in the basket and the score should go up by one.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -367,6 +371,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 5,
       title: 'Lives & Missing',
       goal: 'Lose a life when fruit hits the ground, game over at zero.',
+      checkpoint: 'Let the fruit hit the ground and a life should drop. At zero lives the game ends.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -408,6 +413,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 6,
       title: 'Speed Ramp & Restart',
       goal: 'Make the fruit fall faster as the score grows, and let R restart the game.',
+      checkpoint: 'The fruit should fall faster as the score climbs, and R should restart after game over.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

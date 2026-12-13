@@ -227,6 +227,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 1,
       title: 'Mouse Paddle & Ball',
       goal: 'Set up a mouse-controlled paddle and a bouncing ball with wall bounces on three edges.',
+      checkpoint: 'A paddle should follow the mouse at the bottom, with a ball bouncing off three walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -268,6 +269,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 2,
       title: 'Spawning the Brick Wall',
       goal: 'Generate a 5x10 coloured brick grid from code using instance_create_layer and image_blend.',
+      checkpoint: 'A 5x10 grid of coloured bricks should appear across the top.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -309,6 +311,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 3,
       title: 'Brick Breaking & Paddle Spin',
       goal: 'Wire collision events: bricks die on hit, the paddle steers the ball with spin.',
+      checkpoint: 'Hitting a brick should remove it, and where the ball hits the paddle should steer its angle.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -350,6 +353,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 4,
       title: 'Native Particles',
       goal: 'Make bricks explode into sparks using GameMaker\'s built-in particle system.',
+      checkpoint: 'Break a brick and a burst of sparks should spray from the spot.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -391,6 +395,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 5,
       title: 'Screen Shake & Lives',
       goal: 'Add camera shake on brick hits and the three-lives system.',
+      checkpoint: 'Hit a brick and the screen should shake, while a dropped ball costs one of three lives.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -432,6 +437,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       num: 6,
       title: 'Win Condition & Polish',
       goal: 'Detect the cleared wall, add alarms for serve delay, and complete the game loop.',
+      checkpoint: 'Clear the wall and the game should show its win state, with a short pause before each serve.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',

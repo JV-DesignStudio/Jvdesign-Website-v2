@@ -257,6 +257,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 1,
       title: 'The Maze Grid',
       goal: 'Define a 2D maze array and draw walls and paths on the canvas.',
+      checkpoint: 'A maze of walls and open paths should be drawn on the canvas.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -298,6 +299,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 2,
       title: 'Tile-by-Tile Movement',
       goal: 'Move the player one tile at a time with arrow keys, blocked by walls.',
+      checkpoint: 'Press the arrow keys and the player should step one tile at a time, blocked by walls.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -339,6 +341,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 3,
       title: 'Keys & Doors',
       goal: 'Add a collectible key and a locked door. The key unlocks the door.',
+      checkpoint: 'A key should sit in the maze, and picking it up should unlock the closed door.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -380,6 +383,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 4,
       title: 'The Ghost',
       goal: 'Add a ghost that chases the player through the maze.',
+      checkpoint: 'A ghost should chase the player through the corridors.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -421,6 +425,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 5,
       title: 'Exit, Win & Lose',
       goal: 'Add an exit tile. Reaching it wins. Losing all lives ends the game. R to restart.',
+      checkpoint: 'Reach the exit to win. Run out of lives and a game-over screen shows, with R to restart.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -462,6 +467,7 @@ engineProject: { href: '/downloads/python-maze-workshop-reference.zip', label: '
       num: 6,
       title: 'Design Your Own Levels',
       goal: 'Edit the maze array to create your own custom level layout.',
+      checkpoint: 'Edit the maze array and the canvas should redraw with your new layout.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

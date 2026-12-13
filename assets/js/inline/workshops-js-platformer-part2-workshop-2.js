@@ -193,6 +193,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Your Own Engine',
       goal: 'Rebuild the core game loop: canvas, player, gravity, arrow movement and ground collision.',
+      checkpoint: 'A player should run and fall in a fresh game loop with gravity and ground collision.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',
@@ -235,6 +236,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Double Jump',
       goal: 'Replace the simple ground-only jump with a jumpsLeft counter that allows two jumps.',
+      checkpoint: 'Press jump twice and the player should double jump, with the counter reset on landing.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',
@@ -275,6 +277,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Wall Slide & Wall Jump',
       goal: 'Detect wall contact, slow the fall speed, and kick the player away from the wall on jump.',
+      checkpoint: 'Against a wall the player should slide down slower, and jump away from the wall.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',
@@ -315,6 +318,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Parallax Scrolling',
       goal: 'Draw layered backgrounds at different scroll speeds to create an illusion of depth.',
+      checkpoint: 'Layered backgrounds should scroll at different speeds to give depth.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',
@@ -355,6 +359,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Levels as Text',
       goal: 'Define levels with ASCII strings where # = solid, C = coin, E = enemy, . = empty.',
+      checkpoint: 'An ASCII level string should turn into real platforms, coins and enemies.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',
@@ -395,6 +400,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Enemies, Timer & Finish',
       goal: 'Stomp enemies from above, race a countdown timer, and win when all coins are collected.',
+      checkpoint: 'Stomp enemies, beat the timer, and collect all coins to win.',
       engine: {
         name: 'Your browser',
         file: 'my-platformer-part2.html',

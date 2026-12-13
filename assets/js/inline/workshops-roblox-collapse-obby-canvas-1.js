@@ -264,6 +264,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 1,
       title: 'Platform Layout',
       goal: 'Set up the crumbling world with platforms, a player and basic rendering.',
+      checkpoint: 'A player should stand on a set of platforms in a crumbling world.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -304,6 +305,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 2,
       title: 'Player Movement & Gravity',
       goal: 'Add movement, gravity and platform collision with crumble triggering.',
+      checkpoint: 'Gravity should hold the player on the platforms, and stepping on one should start it crumbling.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -344,6 +346,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 3,
       title: 'The Crumble Mechanic',
       goal: 'Make platforms fade out and disappear after the player touches them.',
+      checkpoint: 'Touch a platform and it should fade out and disappear behind the player.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -384,6 +387,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 4,
       title: 'Timer Display',
       goal: 'Show a live timer counting how long the player has survived.',
+      checkpoint: 'A live timer should count up how long the player has survived.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -424,6 +428,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 5,
       title: 'Safe Platforms vs Crumbling',
       goal: 'Add clearly marked safe platforms that never crumble.',
+      checkpoint: 'Safe platforms should look different and never crumble when stepped on.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -460,6 +465,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
       num: 6,
       title: 'Win Condition & Polish',
       goal: 'Add victory detection, visual polish and touch controls.',
+      checkpoint: 'Reach the finish for a victory screen, with touch controls on screen.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

@@ -190,6 +190,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Basket',
       goal: 'Place a yellow basket at the bottom of the Scratch stage.',
+      checkpoint: 'A yellow basket should sit at the bottom of the Scratch stage.',
       points: [
         'The Scratch stage is 480x360 pixels',
         'The basket is a bright yellow rectangle: 80 wide, 20 tall',
@@ -219,6 +220,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Arrow Key Movement',
       goal: 'Move the basket left and right with arrow keys.',
+      checkpoint: 'Press the arrow keys and the basket should move left and right.',
       points: [
         'In Scratch: <code>if &lt;key [left arrow] pressed?&gt; then</code> checks held keys',
         'Move 5 pixels each frame while the key is held',
@@ -248,6 +250,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'A Falling Star',
       goal: 'Drop a green star from a random spot at the top.',
+      checkpoint: 'A green star should drop from a random spot at the top.',
       points: [
         'The star starts above the stage at sy = -20',
         'Each frame: <code>change [sy] by [fallSpeed]</code> moves it down',
@@ -277,6 +280,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Catching the Star',
       goal: 'Score a point when the star touches the basket.',
+      checkpoint: 'Catch the star in the basket and a point should be scored.',
       points: [
         'In Scratch you use <code>if &lt;touching [Basket]?&gt;</code>',
         'On canvas we check if rectangles overlap',
@@ -306,6 +310,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Speed Ramp',
       goal: 'Make the star fall faster as the score grows.',
+      checkpoint: 'The star should fall faster as the score grows.',
       points: [
         'Formula: <code>fallSpeed = 2 + score / 5</code>',
         'Every 5 catches the speed increases by 1',
@@ -335,6 +340,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Score Display & Restart',
       goal: 'Show the score and let R restart the game.',
+      checkpoint: 'The score should show, and R should restart the game.',
       points: [
         'The score is drawn in white text at the top-left',
         'Pressing R resets score to 0, speed to 2, and repositions the star',

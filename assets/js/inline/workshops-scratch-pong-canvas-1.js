@@ -188,6 +188,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Paddle',
       goal: 'Place a white paddle at the bottom of the stage.',
+      checkpoint: 'A white paddle should sit at the bottom of the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'paddle sprite',
@@ -228,6 +229,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Paddle Movement',
       goal: 'Slide the paddle left and right with arrow keys.',
+      checkpoint: 'Press the arrow keys and the paddle should slide left and right.',
       engine: {
         name: 'Scratch 3',
         file: 'paddle sprite',
@@ -267,6 +269,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Bouncing Ball',
       goal: 'Launch a ball that bounces off the top and side walls.',
+      checkpoint: 'A ball should launch and bounce off the top and side walls.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -306,6 +309,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Paddle Bounce',
       goal: 'Bounce the ball off the paddle and score a point.',
+      checkpoint: 'The ball should bounce off the paddle and a point should be scored.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -345,6 +349,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Lives System',
       goal: 'Lose a life when the ball passes the paddle, game over at zero.',
+      checkpoint: 'Miss the ball and a life should drop. At zero lives the game ends.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -384,6 +389,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Game Over & Restart',
       goal: 'Show the final score and restart with R.',
+      checkpoint: 'A final score should show, and R should restart the game.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',

@@ -214,6 +214,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Basket Sprite',
       goal: 'Place an orange basket at the bottom of the Scratch stage.',
+      checkpoint: 'An orange basket should sit at the bottom of the Scratch stage.',
       engine: {
         name: 'Scratch 3',
         file: 'basket sprite',
@@ -255,6 +256,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Arrow Key Movement',
       goal: 'Move the basket left and right with arrow keys, staying on stage.',
+      checkpoint: 'Press the arrow keys and the basket should slide left and right, staying on stage.',
       engine: {
         name: 'Scratch 3',
         file: 'basket sprite',
@@ -295,6 +297,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Falling Fruit',
       goal: 'Spawn a fruit at a random x and let it fall down the stage.',
+      checkpoint: 'A piece of fruit should appear at a random x and fall down the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'fruit sprite',
@@ -334,6 +337,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Catching Fruit',
       goal: 'Detect when fruit touches the basket and score a point.',
+      checkpoint: 'Catch the fruit in the basket and the score should go up.',
       engine: {
         name: 'Scratch 3',
         file: 'fruit sprite',
@@ -373,6 +377,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Lives and Missing',
       goal: 'Lose a life when fruit hits the ground, game over at zero.',
+      checkpoint: 'Let the fruit hit the ground and a life should drop. At zero lives the game ends.',
       engine: {
         name: 'Scratch 3',
         file: 'fruit sprite',
@@ -412,6 +417,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Speed Ramp and Restart',
       goal: 'Make fruit fall faster as score grows, let R restart the game.',
+      checkpoint: 'The fruit should fall faster as the score climbs, and R should restart.',
       engine: {
         name: 'Scratch 3',
         file: 'fruit sprite',

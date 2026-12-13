@@ -48,7 +48,7 @@
       '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
         '<a href="/tools/pixel-studio.html#first-mission" style="display:inline-block;background:#4E7D80;color:#fff;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:10px">Make pixel art in Pixel Studio</a>' +
         '<a href="/tools/level-designer.html" style="display:inline-block;background:#fff;color:#403B33;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:10px;border:1.5px solid #D2B48C">Open the 2D level designer</a>' +
-        '<a href="/3d-builders" style="display:inline-block;color:#3D6B6E;font-weight:700;text-decoration:underline;padding:10px 4px">Back to 3D Builders</a>' +
+        '<a href="/pages/3d-builders.html" style="display:inline-block;color:#3D6B6E;font-weight:700;text-decoration:underline;padding:10px 4px">Back to 3D Builders</a>' +
       '</div>';
     host.insertBefore(box, host.firstChild);
   }

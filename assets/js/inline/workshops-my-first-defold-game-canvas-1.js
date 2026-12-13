@@ -195,6 +195,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 1,
       title: 'The Catcher',
       goal: 'Draw a blue catcher at the bottom of the screen.',
+      checkpoint: 'A blue catcher should sit at the bottom of the screen.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -236,6 +237,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 2,
       title: 'Keyboard Movement',
       goal: 'Move the catcher left and right with the arrow keys.',
+      checkpoint: 'Press the arrow keys and the catcher should move left and right.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -277,6 +279,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 3,
       title: 'Falling Star',
       goal: 'Spawn a yellow star at a random x position and let it fall.',
+      checkpoint: 'A yellow star should appear at a random x and fall down the screen.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -318,6 +321,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 4,
       title: 'Catching Stars',
       goal: 'Detect when the star overlaps the catcher and award a point.',
+      checkpoint: 'Catch the star and a point should be added.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -359,6 +363,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 5,
       title: 'Missed Stars Respawn',
       goal: 'When a star falls off the bottom, respawn it with no penalty.',
+      checkpoint: 'A star that falls off the bottom should respawn with no penalty.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -400,6 +405,7 @@ engineProject: { href: '/downloads/my-first-defold-starter.script', label: 'Down
       num: 6,
       title: 'Speed Ramp',
       goal: 'Make stars fall faster as the score grows to add challenge.',
+      checkpoint: 'The stars should fall faster as the score grows.',
       engine: {
         name: 'Defold',
         file: 'player.script',

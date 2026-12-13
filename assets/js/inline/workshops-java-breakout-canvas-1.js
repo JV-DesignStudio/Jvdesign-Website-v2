@@ -151,6 +151,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 1,
       title: 'The Paddle',
       goal: 'Draw a paddle that moves left and right with the arrow keys.',
+      checkpoint: 'An orange paddle should sit near the bottom of the screen. Press the arrow keys and it slides left and right.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -191,6 +192,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 2,
       title: 'The Bouncing Ball',
       goal: 'Get a ball bouncing off walls, ceiling and the paddle.',
+      checkpoint: 'A white ball should bounce around the court, off the side walls, the ceiling and the paddle.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -231,6 +233,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 3,
       title: 'The Brick Wall',
       goal: 'Fill the top of the screen with a grid of colourful bricks.',
+      checkpoint: 'Rows of colourful bricks should fill the top of the screen.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -271,6 +274,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 4,
       title: 'Smashing Bricks',
       goal: 'Make the ball destroy bricks on contact and rack up score.',
+      checkpoint: 'When the ball hits a brick, the brick should vanish and the score should climb.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -311,6 +315,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 5,
       title: 'Lives & Losing',
       goal: 'Lose a life when the ball drops past the paddle.',
+      checkpoint: 'Miss the ball and a life should disappear. At zero lives the game should end.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -351,6 +356,7 @@ engineProject: { href: '/downloads/java-breakout-workshop-reference.zip', label:
       num: 6,
       title: 'Win Check & Polish',
       goal: 'Detect when all bricks are gone and show the victory screen.',
+      checkpoint: 'Knock out the last brick and a victory screen should appear.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

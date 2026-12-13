@@ -167,6 +167,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 1,
       title: 'Hand Out the Gauntlet',
       goal: 'A tool called the Glitch Gauntlet, given to every player when a round starts.',
+      checkpoint: 'Every player should receive a Glitch Gauntlet tool when the round starts.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',
@@ -207,6 +208,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 2,
       title: 'The Shove',
       goal: 'Find nearby players in a cone in front of you and launch them away.',
+      checkpoint: 'Use the gauntlet and nearby players in a cone in front should be launched away.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',
@@ -247,6 +249,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 3,
       title: 'Rank and Eliminate',
       goal: 'At the end of a round, put the players in order and cut the last one.',
+      checkpoint: 'At round end, players should be ranked and the last one cut.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',
@@ -287,6 +290,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 4,
       title: 'Build the Final Arena',
       goal: 'A circular-looking platform built from square tiles, each tagged with its ring.',
+      checkpoint: 'The final arena should be built from square tiles, each tagged with its ring.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',
@@ -327,6 +331,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 5,
       title: 'The Arena Shrinks',
       goal: 'Delete the outermost ring on a timer and crown the last player standing.',
+      checkpoint: 'The outer ring should delete on a timer, shrinking the arena each round.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',
@@ -367,6 +372,7 @@ engineProject: { href: '/downloads/sim-lockdown-3-starter.lua', label: 'Download
       num: 6,
       title: 'Champion and Publish',
       goal: 'Celebrate the winner and put your game online.',
+      checkpoint: 'The last player standing should be crowned champion, ready to publish.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-3-starter.lua',

@@ -236,6 +236,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 1,
       title: 'Project Setup & Player',
       goal: 'Draw a blue player rectangle standing on a green ground platform.',
+      checkpoint: 'A blue player rectangle should stand on a green ground platform.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -277,6 +278,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 2,
       title: 'Gravity & Velocity',
       goal: 'Add vertical velocity so the player falls and lands on the ground.',
+      checkpoint: 'The player should fall under gravity and settle on the ground.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -318,6 +320,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 3,
       title: 'Jumping',
       goal: 'Press Up or Space to jump when the player is on the ground.',
+      checkpoint: 'Press Up or Space and the player should jump, but only while on the ground.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -359,6 +362,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 4,
       title: 'Platforms',
       goal: 'Add floating platforms the player can land on.',
+      checkpoint: 'Green platforms should float above the ground, and the player should land on them.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -400,6 +404,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 5,
       title: 'Coins & Score',
       goal: 'Collect coins on overlap and display the score.',
+      checkpoint: 'Golden coins should float around the level. Touch one and the score rises.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -441,6 +446,7 @@ engineProject: { href: '/downloads/python-platformer-workshop-reference.zip', la
       num: 6,
       title: 'The Goal & Falling Off',
       goal: 'Reach the goal flag to win. Falling off the screen costs a life. R to restart.',
+      checkpoint: 'Reach the goal flag to win, or fall off the screen to lose a life, with R to restart.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

@@ -230,6 +230,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 1,
       title: 'The Snake Head',
       goal: 'Draw a green snake head on a 16x16 grid.',
+      checkpoint: 'A green snake head should sit on a 16x16 grid.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',
@@ -271,6 +272,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 2,
       title: 'Grid Movement',
       goal: 'Move the snake one cell per tick using direction variables.',
+      checkpoint: 'The snake should move one cell per tick with the arrow-key direction.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',
@@ -312,6 +314,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 3,
       title: 'Food Pickup',
       goal: 'Place food on the grid and detect when the snake eats it.',
+      checkpoint: 'Food should appear on the grid, and eating it should grow the snake.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',
@@ -353,6 +356,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 4,
       title: 'Score Display',
       goal: 'Show the score on screen using PICO-8 print.',
+      checkpoint: 'The score should be printed on screen and climb as food is eaten.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',
@@ -394,6 +398,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 5,
       title: 'Self Collision',
       goal: 'End the game when the snake head hits its own body.',
+      checkpoint: 'Steer the head into its own body and the game should end.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',
@@ -435,6 +440,7 @@ engineProject: { href: '/downloads/pico8-snake-reference.zip', label: 'Download 
       num: 6,
       title: 'Restart & Speed Up',
       goal: 'Press R to restart and make the snake faster as it grows.',
+      checkpoint: 'Press R to restart, and the snake should speed up as it grows.',
       engine: {
         name: 'PICO-8',
         file: 'snake.p8',

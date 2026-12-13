@@ -214,6 +214,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 1,
       title: 'Player & Ground',
       goal: 'Draw a blue player on a green ground platform.',
+      checkpoint: 'A blue player should stand on a green ground platform.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -255,6 +256,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 2,
       title: 'Horizontal Movement',
       goal: 'Move the player left and right with arrow keys, clamped to the screen.',
+      checkpoint: 'Press the left and right arrows and the player should slide along, staying on screen.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -296,6 +298,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 3,
       title: 'Gravity & Platforms',
       goal: 'Add gravity that pulls the player down, stopped by platforms.',
+      checkpoint: 'Gravity should pull the player down, and platforms should stop the fall.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -337,6 +340,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 4,
       title: 'Jumping',
       goal: 'Let the player jump when on a platform by pressing Up or Space.',
+      checkpoint: 'Press Up or Space on a platform and the player should jump.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -378,6 +382,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 5,
       title: 'Coins',
       goal: 'Place collectible coins on platforms. Touch them to pick them up.',
+      checkpoint: 'Coins should sit on the platforms, and touching one should collect it.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -419,6 +424,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       num: 6,
       title: 'Goal Flag & Win',
       goal: 'Reach the flag at the top with all coins collected to win.',
+      checkpoint: 'Collect all the coins and reach the top flag to see the win state.',
       engine: {
         name: 'Defold',
         file: 'player.script',

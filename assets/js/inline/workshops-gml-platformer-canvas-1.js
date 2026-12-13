@@ -222,6 +222,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 1,
       title: 'Player, Wall & the Grid',
       goal: 'Set up the player and wall objects, lay out a room with platforms, and declare the movement variables.',
+      checkpoint: 'A player should stand on a platform in a room with walls, with movement variables set.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -263,6 +264,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 2,
       title: 'place_meeting Movement',
       goal: 'Implement collision-safe horizontal and vertical movement - the most famous 10 lines in GameMaker.',
+      checkpoint: 'Press left and right and the player should move without sinking into walls or platforms.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -304,6 +306,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 3,
       title: 'Jumping & Coyote Time',
       goal: 'Add jumping with coyote time and jump buffering - the pro-level polish that makes jumps feel psychic.',
+      checkpoint: 'Press jump and the player should leap, with a little grace time after leaving a ledge.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -345,6 +348,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 4,
       title: 'Camera & A Bigger World',
       goal: 'Expand the room and add a smooth-follow camera using lerp.',
+      checkpoint: 'The room should be larger than the view, and the camera should ease along after the player.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -386,6 +390,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 5,
       title: 'Coins, Spikes & Respawn',
       goal: 'Add collectable coins and deadly spikes with a respawn point.',
+      checkpoint: 'Golden coins should be collectable, and red spikes should send the player back to the respawn point.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -427,6 +432,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       num: 6,
       title: 'The Goal & Multiple Rooms',
       goal: 'Add a goal flag that advances to the next room, completing the game loop.',
+      checkpoint: 'Touch the goal flag and the next room should load.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',

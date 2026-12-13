@@ -205,6 +205,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 1,
       title: 'The Tile Grid',
       goal: 'Fill an 8x8 grid with random coloured tiles.',
+      checkpoint: 'An 8x8 grid of random coloured tiles should fill the board.',
       engine: {
         name: 'Defold',
         file: 'board.script',
@@ -246,6 +247,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 2,
       title: 'Tile Selection',
       goal: 'Click a tile to select it, shown with a white border.',
+      checkpoint: 'Click a tile and a white border should show it is selected.',
       engine: {
         name: 'Defold',
         file: 'board.script',
@@ -287,6 +289,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 3,
       title: 'Swapping Tiles',
       goal: 'Click a second adjacent tile to swap them.',
+      checkpoint: 'Click an adjacent tile and the two should swap places.',
       engine: {
         name: 'Defold',
         file: 'board.script',
@@ -328,6 +331,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 4,
       title: 'Match Detection',
       goal: 'Find 3 or more tiles of the same colour in a row or column.',
+      checkpoint: 'Three or more matching tiles in a line should be found as a match.',
       engine: {
         name: 'Defold',
         file: 'board.script',
@@ -369,6 +373,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 5,
       title: 'Dropping Tiles',
       goal: 'After clearing matches, tiles above fall down to fill the gaps.',
+      checkpoint: 'Clear a match and the tiles above should drop into the gaps.',
       engine: {
         name: 'Defold',
         file: 'board.script',
@@ -410,6 +415,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
       num: 6,
       title: 'Refill & Chain Combos',
       goal: 'Fill empty cells with new random tiles and check for chain matches.',
+      checkpoint: 'New tiles should fill the empty cells, and chain matches should be checked again.',
       engine: {
         name: 'Defold',
         file: 'board.script',

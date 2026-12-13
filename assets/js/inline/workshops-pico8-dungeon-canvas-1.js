@@ -245,6 +245,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 1,
       title: 'Dungeon Room',
       goal: 'Draw the player in a walled dungeon room.',
+      checkpoint: 'A small player sprite should stand inside a room bordered by dungeon walls.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',
@@ -286,6 +287,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 2,
       title: 'Four-Way Movement',
       goal: 'Walk in four directions and collide with walls.',
+      checkpoint: 'Press the arrow keys and the player should walk in four directions, stopping at the walls.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',
@@ -327,6 +329,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 3,
       title: 'Patrolling Enemies',
       goal: 'Add red enemies that bounce between walls.',
+      checkpoint: 'Red enemies should bounce between the dungeon walls.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',
@@ -368,6 +371,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 4,
       title: 'Damage & HP',
       goal: 'Touching an enemy costs 1 HP and resets the player position.',
+      checkpoint: 'Touch an enemy and one heart should drop, with the player sent back to the start.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',
@@ -409,6 +413,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 5,
       title: 'Sword Attack',
       goal: 'Press X to swing a sword in the direction you face.',
+      checkpoint: 'Press X and a sword should swing out in the direction the player faces.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',
@@ -450,6 +455,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
       num: 6,
       title: 'Gems & Victory',
       goal: 'Collect green gems to clear the dungeon.',
+      checkpoint: 'Collect every green gem and the dungeon should show its clear state.',
       engine: {
         name: 'PICO-8',
         file: 'dungeon.p8',

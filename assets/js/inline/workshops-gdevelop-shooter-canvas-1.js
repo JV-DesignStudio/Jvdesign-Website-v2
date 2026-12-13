@@ -206,6 +206,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 1,
       title: 'Ship & Starfield',
       goal: 'Place a ship at the bottom of a scrolling starfield.',
+      checkpoint: 'A ship should sit at the bottom of a scrolling starfield.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -247,6 +248,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 2,
       title: 'Ship Movement',
       goal: 'Move the ship left and right with arrow keys, staying on screen.',
+      checkpoint: 'Press the arrow keys and the ship should move left and right, staying on screen.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -288,6 +290,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 3,
       title: 'Firing Bullets',
       goal: 'Press Space to fire yellow bullets upward from the ship.',
+      checkpoint: 'Press Space and a yellow bullet should fire upward from the ship.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -329,6 +332,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 4,
       title: 'Enemy Spawning',
       goal: 'Spawn red enemies at random X positions that fall downward.',
+      checkpoint: 'Red enemies should spawn at random x positions and fall downward.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -370,6 +374,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 5,
       title: 'Hit Detection',
       goal: 'Destroy enemies when bullets hit them. Lose a life when enemies reach the bottom.',
+      checkpoint: 'A bullet should destroy an enemy, and an enemy reaching the bottom should cost a life.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -411,6 +416,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
       num: 6,
       title: 'Waves & Restart',
       goal: 'Speed up enemy spawning in waves. Press R to restart after game over.',
+      checkpoint: 'Enemy spawns should speed up in waves, and R should restart after game over.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',

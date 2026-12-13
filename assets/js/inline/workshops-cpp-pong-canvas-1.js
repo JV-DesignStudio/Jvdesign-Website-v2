@@ -210,6 +210,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 1,
       title: 'Court & Paddles',
       goal: 'Draw the Pong court with a centre line and two paddles. Move the left paddle with W/S or arrow keys.',
+      checkpoint: 'A dashed centre line should split the court, with a paddle on each side. W/S or the arrows move the left paddle.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',
@@ -251,6 +252,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 2,
       title: 'Ball & Bouncing',
       goal: 'Add a ball that moves each frame and bounces off the top and bottom walls.',
+      checkpoint: 'A ball should bounce off the top and bottom walls and travel from side to side across the court.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',
@@ -292,6 +294,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 3,
       title: 'Paddle Hits',
       goal: 'Make the ball rebound off both paddles with spin based on where it strikes.',
+      checkpoint: 'When the ball meets a paddle it should bounce back, and a hit near the paddle edge should angle it sharply.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',
@@ -333,6 +336,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 4,
       title: 'Scoring & First to 7',
       goal: 'Award points when the ball exits left or right, and end the match at 7.',
+      checkpoint: 'When the ball leaves a side, the other player\'s score should go up. The first to 7 ends the match.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',
@@ -374,6 +378,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 5,
       title: 'Computer Opponent',
       goal: 'Replace player 2 with an AI that chases the ball but can be beaten.',
+      checkpoint: 'The right paddle should chase the ball on its own, yet still miss when the ball angles away.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',
@@ -415,6 +420,7 @@ engineProject: { href: '/downloads/cpp-pong-workshop-reference.zip', label: 'Dow
       num: 6,
       title: 'Polish & Win Screen',
       goal: 'Add a score flash, rally speed-up, and a proper win screen with restart.',
+      checkpoint: 'Scores should flash on a point, the ball should speed up during long rallies, and a win screen shows with a restart.',
       engine: {
         name: 'C++17 with SFML',
         file: 'pong.cpp',

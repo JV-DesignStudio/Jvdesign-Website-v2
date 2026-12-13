@@ -227,6 +227,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 1,
       title: 'The Ship',
       goal: 'Draw a cyan ship at the bottom of a scrolling starfield.',
+      checkpoint: 'A cyan ship should sit at the bottom of a scrolling starfield.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -268,6 +269,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 2,
       title: 'Shooting Bullets',
       goal: 'Press Space to fire yellow bullets upward from the ship.',
+      checkpoint: 'Press Space and a yellow bullet should fire upward from the ship.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -309,6 +311,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 3,
       title: 'Enemy Formation',
       goal: 'Spawn three rows of red enemies at the top.',
+      checkpoint: 'Three rows of red enemies should line up at the top.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -350,6 +353,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 4,
       title: 'Bullet-Enemy Collision',
       goal: 'Destroy enemies when a bullet hits them. Score 10 points each.',
+      checkpoint: 'A bullet that hits an enemy should destroy it and add 10 points.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -391,6 +395,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 5,
       title: 'Enemy Movement',
       goal: 'Enemies march side to side and drop down when hitting an edge.',
+      checkpoint: 'Enemies should march side to side and drop down when they reach an edge.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -432,6 +437,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
       num: 6,
       title: 'Waves & Game Over',
       goal: 'Clear all enemies for a faster wave. Lose lives or let them reach you for game over.',
+      checkpoint: 'Clear every enemy for a faster wave. Drop to zero lives or let enemies reach you for game over.',
       engine: {
         name: 'Defold',
         file: 'player.script',

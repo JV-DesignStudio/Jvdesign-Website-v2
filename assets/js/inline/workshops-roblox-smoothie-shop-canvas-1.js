@@ -485,6 +485,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Draw the Shop',
       goal: 'Draw the pink counter and a customer.',
+      checkpoint: 'A pink counter should be drawn with a customer waiting at it.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',
@@ -521,6 +522,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Show the Order',
       goal: 'Return the text that goes on the order board.',
+      checkpoint: 'The order board should show the text for the customer\'s order.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',
@@ -557,6 +559,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Add an Ingredient',
       goal: 'Add a fruit to the blender mix, once.',
+      checkpoint: 'Add a fruit and it should enter the blender mix only once.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',
@@ -593,6 +596,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Blend and Match',
       goal: 'Turn the mix into a smoothie and pay for it.',
+      checkpoint: 'Blend the mix into a smoothie and it should pay out for a match.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',
@@ -630,6 +634,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Upgrade Tips',
       goal: 'Spend $50 to raise the tip by $5.',
+      checkpoint: 'Spend $50 and the tip should rise by $5.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',
@@ -666,6 +671,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Sparkle Polish',
       goal: 'Spawn sparkle particles when a smoothie is blended.',
+      checkpoint: 'Blend a smoothie and sparkle particles should burst around it.',
       engine: {
         name: 'Roblox Studio',
         file: 'roblox-smoothie-shop-workshop.html',

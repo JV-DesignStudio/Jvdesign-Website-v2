@@ -161,6 +161,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 1,
       title: 'Give Each Map a Theme',
       goal: 'Three themes, each with its own look and its own favourite obstacles.',
+      checkpoint: 'Three map themes should each show their own look and favourite obstacles.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',
@@ -201,6 +202,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 2,
       title: 'A Path of Nodes',
       goal: 'Turn a random list of positions into a walkable course.',
+      checkpoint: 'A random list of positions should be turned into a walkable path of nodes.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',
@@ -241,6 +243,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 3,
       title: 'Layout Archetypes',
       goal: 'Make the course come out in completely different shapes, not just dots.',
+      checkpoint: 'The course should come out in different shapes, not just a line of dots.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',
@@ -281,6 +284,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 4,
       title: 'Mood and Obstacles',
       goal: 'Two maps of the same theme should still feel different, because obstacles land by weight.',
+      checkpoint: 'Two maps of the same theme should still feel different as obstacles land by weight.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',
@@ -321,6 +325,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 5,
       title: 'A Fresh Map Every Round',
       goal: 'Hook the generator into the match loop so every round gets a new course.',
+      checkpoint: 'Each new round should pull a freshly generated course.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',
@@ -361,6 +366,7 @@ engineProject: { href: '/downloads/sim-lockdown-2-starter.lua', label: 'Download
       num: 6,
       title: 'Play It Twice',
       goal: 'Run the game a few times and watch a different course appear each time.',
+      checkpoint: 'Replay the game and a different course should appear each run.',
       engine: {
         name: 'Roblox Studio',
         file: 'sim-lockdown-2-starter.lua',

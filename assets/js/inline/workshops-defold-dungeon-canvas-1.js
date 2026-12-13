@@ -253,6 +253,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 1,
       title: 'The Dungeon Map',
       goal: 'Draw a tile-based dungeon with walls and a player character.',
+      checkpoint: 'A tile dungeon of walls and floor should appear with a player standing in it.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -294,6 +295,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 2,
       title: 'Tile-Based Movement',
       goal: 'Move the player one tile at a time, blocked by walls.',
+      checkpoint: 'Press the arrow keys and the player should move one tile at a time, stopped by walls.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -335,6 +337,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 3,
       title: 'Patrolling Enemies',
       goal: 'Add red enemies that patrol back and forth through the rooms.',
+      checkpoint: 'Red enemies should patrol back and forth through the rooms.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -376,6 +379,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 4,
       title: 'Sword Attack',
       goal: 'Press Space to swing a sword and defeat adjacent enemies.',
+      checkpoint: 'Press Space and a sword swing should hit an adjacent enemy.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -417,6 +421,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 5,
       title: 'Key & Door',
       goal: 'Place a golden key and a locked door. The key unlocks the exit.',
+      checkpoint: 'A golden key should sit in the dungeon, and picking it up should unlock the exit door.',
       engine: {
         name: 'Defold',
         file: 'player.script',
@@ -458,6 +463,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       num: 6,
       title: 'Escape & Victory',
       goal: 'Reach the door with the key to escape. Lose all HP and it is game over.',
+      checkpoint: 'Reach the door with the key to escape. Lose all HP and a game-over message shows.',
       engine: {
         name: 'Defold',
         file: 'player.script',

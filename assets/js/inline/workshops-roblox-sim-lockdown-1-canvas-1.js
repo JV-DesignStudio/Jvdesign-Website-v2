@@ -112,6 +112,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 1,
       title: 'Set Up the Project',
       goal: 'Create the shared Config that holds every number the match needs.',
+      checkpoint: 'A shared Config should be set, holding every number the match needs.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -152,6 +153,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 2,
       title: 'Build the Lobby',
       goal: 'Give every player a place to wait on the lobby floor.',
+      checkpoint: 'Every player should have a place to wait on the lobby floor.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -192,6 +194,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 3,
       title: 'The Match Loop',
       goal: 'Run the whole match in one loop that changes a "phase" as it goes.',
+      checkpoint: 'A single match loop should switch the phase from lobby to countdown to round.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -232,6 +235,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 4,
       title: 'Wait, Count Down, Launch',
       goal: 'Wait for enough players, then show a countdown before the round.',
+      checkpoint: 'When enough players are ready, a countdown should appear before the round.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -272,6 +276,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 5,
       title: 'Run One Round',
       goal: 'A round function the loop can call, moving players along the course.',
+      checkpoint: 'The round function should move players along the course.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -312,6 +317,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 6,
       title: 'Test With Two Players',
       goal: 'Show the live match state so you can watch a full loop.',
+      checkpoint: 'The live match state should be shown so a full loop can be watched with two players.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

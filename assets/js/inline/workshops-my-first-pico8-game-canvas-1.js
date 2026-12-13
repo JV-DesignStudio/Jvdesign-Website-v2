@@ -216,6 +216,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 1,
       title: 'The Catcher',
       goal: 'Draw a blue catcher at the bottom of the PICO-8 screen.',
+      checkpoint: 'A blue catcher should sit at the bottom of the PICO-8 screen.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',
@@ -257,6 +258,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 2,
       title: 'Arrow Key Movement',
       goal: 'Move the catcher left and right with btn(0) and btn(1).',
+      checkpoint: 'Press the left and right arrows and the catcher should move.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',
@@ -298,6 +300,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 3,
       title: 'Falling Star',
       goal: 'Spawn a yellow star at a random position and make it fall.',
+      checkpoint: 'A yellow star should spawn at a random position and fall.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',
@@ -339,6 +342,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 4,
       title: 'Catching Stars',
       goal: 'Detect when the star overlaps the catcher and award a point.',
+      checkpoint: 'Catch the star in the catcher and a point should be added.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',
@@ -380,6 +384,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 5,
       title: 'Missed Stars Just Respawn',
       goal: 'When a star misses, just send it back to the top - no punishment.',
+      checkpoint: 'A missed star should simply respawn at the top, with no penalty.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',
@@ -421,6 +426,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
       num: 6,
       title: 'Speed Ramp',
       goal: 'Make stars fall faster as the score grows.',
+      checkpoint: 'The stars should fall faster as the score grows.',
       engine: {
         name: 'PICO-8',
         file: 'my-first-pico8-starter.p8',

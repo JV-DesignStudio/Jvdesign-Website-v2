@@ -304,6 +304,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 1,
       title: '8-Way Movement & Depth',
       goal: 'Set up a top-down RPG room with smooth 8-directional movement and wall collisions.',
+      checkpoint: 'A hero should walk smoothly in eight directions around a top-down room, blocked by walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -345,6 +346,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 2,
       title: 'Dialogue Box & Typewriter',
       goal: 'Add NPCs with a dialogue box that reveals text character by character.',
+      checkpoint: 'Talk to an NPC and a dialogue box should fill its text one letter at a time.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -386,6 +388,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 3,
       title: 'Enemy States: Idle / Chase / Attack',
       goal: 'Give enemies a state machine that switches between idling, wandering, and chasing the player.',
+      checkpoint: 'Enemies should switch between wandering and chasing when the hero comes close.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -427,6 +430,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 4,
       title: 'Combat: Hearts & I-Frames',
       goal: 'Add a health system with hearts, contact damage with invincibility frames, and a melee attack.',
+      checkpoint: 'Touch damage should empty a heart, then leave the hero briefly flashing and safe.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -468,6 +472,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 5,
       title: 'World & Room Warps',
       goal: 'Connect rooms with warp objects that teleport the player between areas.',
+      checkpoint: 'Walk into a warp and the hero should reappear in the connected room.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -509,6 +514,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       num: 6,
       title: 'Save & Load with JSON',
       goal: 'Persist the game state to a file using json_stringify and json_parse.',
+      checkpoint: 'Save the game and a message should confirm the JSON was written, then load it back.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',

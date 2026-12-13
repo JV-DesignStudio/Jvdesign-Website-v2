@@ -222,6 +222,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 1,
       title: 'Setup & Paddle',
       goal: 'Draw a white paddle at the bottom of the screen.',
+      checkpoint: 'A white paddle should sit at the bottom of a dark screen, ready to move.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -263,6 +264,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 2,
       title: 'The Ball',
       goal: 'Launch a ball from the centre that bounces off walls and ceiling.',
+      checkpoint: 'A ball should launch from the centre and bounce off the side walls and ceiling.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -304,6 +306,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 3,
       title: 'Paddle Spin',
       goal: 'Make the ball bounce off the paddle with angle control.',
+      checkpoint: 'The ball should rebound off the paddle, and where it hits should change its angle.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -345,6 +348,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 4,
       title: 'The Brick Wall',
       goal: 'Build a grid of colourful bricks at the top of the screen.',
+      checkpoint: 'A grid of colourful bricks should fill the top of the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -386,6 +390,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 5,
       title: 'Smashing & Scoring',
       goal: 'Detect ball-brick collisions, smash bricks and earn points.',
+      checkpoint: 'When the ball hits a brick, the brick should vanish and the score should rise.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -427,6 +432,7 @@ engineProject: { href: '/downloads/python-breakout-workshop-reference.zip', labe
       num: 6,
       title: 'Lives, Loss & Victory',
       goal: 'Handle ball loss, game over, win condition and restart.',
+      checkpoint: 'Miss the ball and a life drops. Clear the wall to win, or lose all lives to see game over.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

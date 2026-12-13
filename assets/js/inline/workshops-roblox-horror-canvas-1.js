@@ -375,6 +375,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 1,
       title: 'Dark Room & Flashlight',
       goal: 'Render a pitch-black canvas with a flashlight cone that follows the mouse.',
+      checkpoint: 'A pitch-black room should be lit only by a flashlight cone that follows the mouse.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -415,6 +416,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 2,
       title: 'Player Movement in the Dark',
       goal: 'Move the player with arrow keys, blocked by maze walls.',
+      checkpoint: 'Press the arrow keys and the player should move through the maze, stopped by walls.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -455,6 +457,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 3,
       title: 'Key Collection',
       goal: 'Place glowing keys in the maze and collect them on touch.',
+      checkpoint: 'Glowing keys should sit in the maze and be collected on touch.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -495,6 +498,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 4,
       title: 'Locked Door',
       goal: 'A door that only opens when all 3 keys are collected.',
+      checkpoint: 'The locked door should stay shut until all 3 keys are collected.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -535,6 +539,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 5,
       title: 'Ghost Enemy',
       goal: 'A flickering ghost that chases the player through the maze.',
+      checkpoint: 'A flickering ghost should chase the player through the maze.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -575,6 +580,7 @@ engineProject: { href: '/downloads/roblox-horror-workshop-reference.zip', label:
       num: 6,
       title: 'Timer & Atmospheric Polish',
       goal: 'Add a countdown timer and win/lose conditions with spooky effects.',
+      checkpoint: 'A countdown timer should run, with a win or lose screen and spooky effects.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

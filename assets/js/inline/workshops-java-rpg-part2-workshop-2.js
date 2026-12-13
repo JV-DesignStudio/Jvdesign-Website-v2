@@ -302,6 +302,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 1,
       title: 'The Monster',
       goal: 'Create a monster with a factory method and draw it on the battle screen with its HP bar.',
+      checkpoint: 'A monster figure should stand on the battle screen with its own HP bar.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -342,6 +343,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 2,
       title: 'Battle Layout',
       goal: 'Draw the full battle screen: hero on the left, monster on the right, action menu at the bottom.',
+      checkpoint: 'The battle screen should show the hero on the left, the monster on the right and an action menu below.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -382,6 +384,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 3,
       title: 'Attack & Damage',
       goal: 'Click Attack to deal damage - HP bars decrease, damage numbers float up.',
+      checkpoint: 'Click Attack and the monster\'s HP bar should fall while a damage number floats up.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -422,6 +425,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 4,
       title: 'Defend & Flee',
       goal: 'Defend halves the incoming damage. Flee has a 60% chance to escape the battle.',
+      checkpoint: 'Click Defend and incoming damage should halve. Click Flee and the hero should sometimes escape.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -462,6 +466,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 5,
       title: 'Victory & XP',
       goal: 'Defeat the monster to earn XP and gold. Level up when XP reaches the threshold.',
+      checkpoint: 'Beat the monster and XP and gold should rise, with a Level Up message at the threshold.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -502,6 +507,7 @@ engineProject: { href: '/downloads/java-rpg-part2-workshop-reference.zip', label
       num: 6,
       title: 'Defeat & Balance',
       goal: 'Handle losing gracefully: respawn with half HP and half gold, then tune the combat numbers.',
+      checkpoint: 'Lose the battle and the hero should respawn with half HP and half gold.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

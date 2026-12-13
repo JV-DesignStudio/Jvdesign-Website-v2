@@ -337,6 +337,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 1,
       title: 'Patrolling Enemies',
       goal: 'Add enemies that walk back and forth between two patrol points.',
+      checkpoint: 'Red enemies should pace back and forth between two patrol points.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -378,6 +379,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 2,
       title: 'The Stomp',
       goal: 'Destroy enemies by landing on them from above. Touch the side and you respawn.',
+      checkpoint: 'Land on an enemy from above and it should vanish. Touch its side and the player respawns.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -419,6 +421,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 3,
       title: 'The Scrolling Camera',
       goal: 'Add a camera offset so the level can be wider than the screen.',
+      checkpoint: 'The level should be wider than the screen, and the view should scroll to follow the player.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -460,6 +463,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 4,
       title: 'Moving Platforms',
       goal: 'Add platforms that move vertically or horizontally, carrying the player with them.',
+      checkpoint: 'Platforms should move up and down or side to side, carrying the player along.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -501,6 +505,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 5,
       title: 'Spikes & Checkpoints',
       goal: 'Add deadly spike hazards and checkpoint flags that update the respawn point.',
+      checkpoint: 'Red spikes should line the floor. Touch them and the player respawns at the last checkpoint flag.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -542,6 +547,7 @@ engineProject: { href: '/downloads/python-platformer-part2-workshop-reference.zi
       num: 6,
       title: 'Levels & The Finale',
       goal: 'Define multiple levels as data and transition between them. The final door shows YOU WIN.',
+      checkpoint: 'Finish the last level and a YOU WIN screen should appear.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

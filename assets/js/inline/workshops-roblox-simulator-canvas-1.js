@@ -323,6 +323,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 1,
       title: 'Player & Resource Spawning',
       goal: 'Set up a player character and spawn collectible orbs across the world.',
+      checkpoint: 'A player should stand in a world full of collectible orbs.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -363,6 +364,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 2,
       title: 'Collection Mechanics',
       goal: 'Let the player walk over orbs or click them to collect resources.',
+      checkpoint: 'Walk over an orb or click it and the resource should be collected.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -403,6 +405,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 3,
       title: 'Backpack & Sell Zone',
       goal: 'Add a backpack limit and a sell zone to trade resources for permanent coins.',
+      checkpoint: 'The backpack should fill to its limit, and the sell zone should trade resources for coins.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -443,6 +446,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 4,
       title: 'Shop & Upgrade System',
       goal: 'Build a shop panel where players spend coins on upgrades.',
+      checkpoint: 'A shop panel should open where coins buy upgrades.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -483,6 +487,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 5,
       title: 'Auto-Collect & Speed',
       goal: 'Make the auto-collect upgrade pull nearby orbs towards the player.',
+      checkpoint: 'Buy auto-collect and nearby orbs should pull toward the player.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -519,6 +524,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       num: 6,
       title: 'Rebirth & Polish',
       goal: 'Add a rebirth system that resets progress for a permanent multiplier.',
+      checkpoint: 'Rebirth should reset progress and grant a permanent multiplier.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

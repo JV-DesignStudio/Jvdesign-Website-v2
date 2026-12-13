@@ -195,6 +195,7 @@ function render(){
     const col=board[i];
     if(c.dataset.color!==col){ c.dataset.color=col; c.textContent=EMOJI[col]||''; }
     c.classList.toggle('selected',i===sel);
+    c.classList.toggle('kbfocus',kbActive&&i===kbFocus);
   });
   updHUD();
 }
@@ -257,10 +258,29 @@ function rollScore(target){
 
 // -- Input --------------------------------------------
 let inputWired=false;
+let kbFocus=0,kbActive=false;
 function addInput(){
   if(inputWired) return;
   inputWired=true;
   boardEl.addEventListener('click',onClick);
+  document.addEventListener('keydown',function(e){
+    if(!gameOn||busy||arcadePaused) return;
+    const t=e.target;
+    if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    const k=e.key;
+    if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'){
+      e.preventDefault(); kbActive=true;
+      if(k==='ArrowLeft') kbFocus=Math.max(0,kbFocus-1);
+      if(k==='ArrowRight') kbFocus=Math.min(TOTAL-1,kbFocus+1);
+      if(k==='ArrowUp') kbFocus=Math.max(0,kbFocus-GRID);
+      if(k==='ArrowDown') kbFocus=Math.min(TOTAL-1,kbFocus+GRID);
+      render(); return;
+    }
+    if(k==='Enter'||k===' '||e.code==='Space'){
+      e.preventDefault(); kbActive=true; pick(kbFocus); return;
+    }
+    if(k==='Escape'){ sel=-1; render(); }
+  });
   let tx,ty,ti;
   boardEl.addEventListener('touchstart',e=>{
     if(!gameOn||busy||arcadePaused) return;
@@ -284,12 +304,13 @@ function addInput(){
 function onClick(e){
   if(!gameOn||busy||arcadePaused) return;
   const c=e.target.closest('.cell');
-  if(c) pick(+c.dataset.index);
+  if(c){ kbActive=false; kbFocus=+c.dataset.index; pick(+c.dataset.index); }
 }
 
 function pick(i){
   clrHint();
   if(board[i]==='empty') return;
+  kbFocus=i;
   if(sel===-1){ sel=i;render();schHint();return; }
   if(sel===i){ sel=-1;render();schHint();return; }
   if(nbrs(sel).includes(i)){ const f=sel;sel=-1;swap(f,i); }

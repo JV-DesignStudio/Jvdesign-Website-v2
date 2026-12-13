@@ -182,6 +182,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 1,
       title: 'The Building',
       goal: 'Set up a dark building with four rooms to patrol.',
+      checkpoint: 'A dark building with four rooms should appear on screen.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scenes/main.tscn',
@@ -223,6 +224,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 2,
       title: 'Guard Movement',
       goal: 'Move the security guard with WASD, staying inside the building.',
+      checkpoint: 'Press WASD and the guard should move around, staying inside the building.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scripts/main.gd',
@@ -264,6 +266,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 3,
       title: 'Flashlight',
       goal: 'Add a flashlight cone that follows the mouse cursor.',
+      checkpoint: 'A flashlight cone should follow the mouse cursor through the dark.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scripts/main.gd',
@@ -305,6 +308,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 4,
       title: 'Room Checking',
       goal: 'Mark rooms as checked when the guard enters their centre area.',
+      checkpoint: 'Enter a room\'s centre and it should be marked as checked.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scripts/main.gd',
@@ -346,6 +350,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 5,
       title: 'Spooky Events',
       goal: 'Trigger random atmospheric events to build tension.',
+      checkpoint: 'Random spooky events should trigger to build tension.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scripts/main.gd',
@@ -387,6 +392,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       num: 6,
       title: 'Patrol Complete',
       goal: 'End the shift when all four rooms are checked.',
+      checkpoint: 'Check all four rooms and the shift should end with a patrol-complete message.',
       engine: {
         name: 'Godot 4',
         file: 'NightWatch/scripts/main.gd',

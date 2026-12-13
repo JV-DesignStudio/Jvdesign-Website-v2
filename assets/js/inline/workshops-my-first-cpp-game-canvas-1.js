@@ -202,6 +202,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 1,
       title: 'The Catcher',
       goal: 'Draw a blue catcher on a dark background with a ground line. The catcher sits near the bottom of the screen.',
+      checkpoint: 'A blue catcher should sit near the bottom of a dark screen above a ground line.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',
@@ -245,6 +246,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 2,
       title: 'Keyboard Movement',
       goal: 'Move the catcher left and right with arrow keys or A/D. Clamp it so it stays on screen.',
+      checkpoint: 'Press the arrows or A/D and the catcher should slide left and right, staying on screen.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',
@@ -288,6 +290,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 3,
       title: 'Falling Stars',
       goal: 'Spawn golden stars at random x positions and move them downward each frame.',
+      checkpoint: 'Golden stars should spawn at random x positions and fall down the screen.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',
@@ -331,6 +334,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 4,
       title: 'Catching & Missing',
       goal: 'Detect when a star hits the catcher (caught!) or falls past the ground (missed  -  lose a life).',
+      checkpoint: 'Catch a star for a point, or let one hit the ground and lose a life.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',
@@ -374,6 +378,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 5,
       title: 'Score, Lives & Game Over',
       goal: 'Display the score and lives on screen. End the game when lives reach zero.',
+      checkpoint: 'The score and lives should show on screen, and at zero lives the game ends.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',
@@ -417,6 +422,7 @@ engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download t
       num: 6,
       title: 'Polish & Restart',
       goal: 'Add a high-score tracker, speed ramp, and a clean restart with the R key.',
+      checkpoint: 'A high score and a speed ramp should run, and R should restart after game over.',
       engine: {
         name: 'C++17 with SFML',
         file: 'my-first-cpp-starter.cpp',

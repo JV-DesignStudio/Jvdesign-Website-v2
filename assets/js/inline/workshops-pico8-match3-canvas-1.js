@@ -235,6 +235,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 1,
       title: 'The Gem Grid',
       goal: 'Fill an 8x8 grid with random coloured gems.',
+      checkpoint: 'The board should show an 8x8 grid packed with randomly coloured gems.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',
@@ -276,6 +277,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 2,
       title: 'Cursor Movement',
       goal: 'Move a cursor across the grid with arrow keys.',
+      checkpoint: 'Press the arrow keys and a cursor should move cell to cell across the grid.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',
@@ -317,6 +319,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 3,
       title: 'Swapping Gems',
       goal: 'Press Z to swap the two gems under the cursor.',
+      checkpoint: 'Press Z and the two gems under the cursor should swap places.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',
@@ -358,6 +361,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 4,
       title: 'Finding Matches',
       goal: 'Scan the grid for 3+ gems in a row or column.',
+      checkpoint: 'Line up three or more gems and they should be marked as a match.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',
@@ -399,6 +403,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 5,
       title: 'Gravity Drop',
       goal: 'After clearing matches, gems fall down and new gems fill the top.',
+      checkpoint: 'Clear a match and the gems above should fall down while new gems drop in at the top.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',
@@ -440,6 +445,7 @@ engineProject: { href: '/downloads/pico8-match3-reference.zip', label: 'Download
       num: 6,
       title: 'Chain Combos',
       goal: 'After gems drop, check for new matches and multiply points for chains.',
+      checkpoint: 'When falling gems line up again, the chain should score extra points.',
       engine: {
         name: 'PICO-8',
         file: 'match3.p8',

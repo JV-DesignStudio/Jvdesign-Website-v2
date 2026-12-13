@@ -236,6 +236,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Question Display',
       goal: 'Show a question with three answer choices on stage.',
+      checkpoint: 'A question should appear on stage with three answer choices.',
       engine: {
         name: 'Scratch 3',
         file: 'question sprite',
@@ -276,6 +277,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Click or Press to Answer',
       goal: 'Let players click buttons or press 1, 2, 3 to pick an answer.',
+      checkpoint: 'Players should be able to click an answer or press 1, 2 or 3.',
       engine: {
         name: 'Scratch 3',
         file: 'answer buttons',
@@ -315,6 +317,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Right or Wrong Feedback',
       goal: 'Show green "Correct!" or red "Wrong!" after each answer.',
+      checkpoint: 'After an answer, a green Correct! or red Wrong! message should show.',
       engine: {
         name: 'Scratch 3',
         file: 'question sprite',
@@ -354,6 +357,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Question Timer',
       goal: 'Add a 10-second countdown for each question.',
+      checkpoint: 'A 10-second countdown should run for each question.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',
@@ -393,6 +397,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Score Tracking',
       goal: 'Track and display the running score throughout the quiz.',
+      checkpoint: 'The running score should be displayed and update as answers are given.',
       engine: {
         name: 'Scratch 3',
         file: 'score sprite',
@@ -432,6 +437,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Results and Restart',
       goal: 'Show final results with a message based on score, press R to retry.',
+      checkpoint: 'At the end, a results message should show based on the score, with R to retry.',
       engine: {
         name: 'Scratch 3',
         file: 'question sprite',

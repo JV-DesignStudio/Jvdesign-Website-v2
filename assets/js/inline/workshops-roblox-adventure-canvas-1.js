@@ -366,6 +366,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 1,
       title: 'Player Movement',
       goal: 'Set up top-down movement so the player can walk around the village.',
+      checkpoint: 'A player character should stand in a village. The arrow keys should walk it around in top-down view.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -406,6 +407,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 2,
       title: 'Room Layout & Walls',
       goal: 'Define rooms with walls so the player explores a structured world.',
+      checkpoint: 'Walls should fence off rooms, and the player should stop when walking into them.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -446,6 +448,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 3,
       title: 'Doors & Room Transitions',
       goal: 'Let the player walk through doors to move between rooms.',
+      checkpoint: 'Walk into a door and the player should move into the next room.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -486,6 +489,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 4,
       title: 'Collectible Items & Keys',
       goal: 'Add keys and crystals that the player can pick up by walking over them.',
+      checkpoint: 'Keys and crystals should sit in the world and vanish when the player walks over them.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -526,6 +530,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 5,
       title: 'NPC Dialogue',
       goal: 'Let NPCs speak when the player presses E nearby.',
+      checkpoint: 'Stand near an NPC and press E - a dialogue line should appear.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -562,6 +567,7 @@ engineProject: { href: '/downloads/roblox-adventure-workshop-reference.zip', lab
       num: 6,
       title: 'Win Condition & Polish',
       goal: 'Add a boss encounter in the Volcano room and a victory screen.',
+      checkpoint: 'Enter the Volcano room, beat the boss, and a victory screen should appear.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

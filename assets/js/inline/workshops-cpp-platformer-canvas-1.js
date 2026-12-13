@@ -203,6 +203,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 1,
       title: 'Player & Ground',
       goal: 'Draw an orange player rectangle standing on a green ground platform.',
+      checkpoint: 'You should see an orange rectangle standing on a green bar that runs across the bottom of the canvas.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',
@@ -244,6 +245,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 2,
       title: 'Movement & Gravity',
       goal: 'Move the player left and right with arrow keys while gravity pulls it down each frame.',
+      checkpoint: 'Press the left and right arrows and the orange rectangle should slide along the ground while gravity holds it down.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',
@@ -285,6 +287,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 3,
       title: 'Jumping',
       goal: 'Press Space to jump, but only when standing on the ground.',
+      checkpoint: 'Press Space and the player should hop upward, then fall back to the ground. It should not jump again in mid-air.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',
@@ -326,6 +329,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 4,
       title: 'Platforms & Landing',
       goal: 'Add floating platforms and detect when the player lands on them from above.',
+      checkpoint: 'Green platforms should float above the ground. Jump onto one and the player should land on top instead of passing through.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',
@@ -367,6 +371,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 5,
       title: 'Coins & Score',
       goal: 'Place collectible gold coins above platforms and track the score.',
+      checkpoint: 'Golden coins should float above the platforms. Touch one and it vanishes while the score ticks up.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',
@@ -408,6 +413,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       num: 6,
       title: 'Win & Restart',
       goal: 'Win when all coins are collected. Press R to play again.',
+      checkpoint: 'Collect every coin and a win message should appear. Press R and a fresh run starts.',
       engine: {
         name: 'C++17 with SFML',
         file: 'platformer.cpp',

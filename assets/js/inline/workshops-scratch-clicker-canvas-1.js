@@ -207,6 +207,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Target Sprite',
       goal: 'Draw a colourful bullseye target in the centre of the stage.',
+      checkpoint: 'A colourful bullseye target should sit in the centre of the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
@@ -248,6 +249,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Click to Move',
       goal: 'When clicked, the target jumps to a random position on stage.',
+      checkpoint: 'Click the target and it should jump to a random spot on the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
@@ -287,6 +289,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Score Counter',
       goal: 'Add 1 to the score each time you successfully click the target.',
+      checkpoint: 'Each successful click should add 1 to the score.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
@@ -326,6 +329,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Countdown Timer',
       goal: 'Add a 30-second countdown. Game over when time runs out.',
+      checkpoint: 'A 30-second countdown should tick down on screen.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',
@@ -366,6 +370,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Shrinking Target',
       goal: 'Make the target smaller as the score grows for increasing difficulty.',
+      checkpoint: 'The target should shrink as the score grows, making clicks harder.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
@@ -405,6 +410,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Game Over and Restart',
       goal: 'Show the final score when time runs out, press R to play again.',
+      checkpoint: 'When the timer hits zero, the final score should show and R should play again.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',

@@ -198,6 +198,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 1,
       title: 'The Catcher',
       goal: 'Draw a blue rectangle at the bottom of the screen. This is your catcher!',
+      checkpoint: 'A blue rectangle catcher should sit at the bottom of the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -241,6 +242,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 2,
       title: 'Arrow Keys',
       goal: 'Move the catcher left and right with the arrow keys. Keep it on screen!',
+      checkpoint: 'Press the arrow keys and the catcher should move, staying on screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -284,6 +286,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 3,
       title: 'A Falling Star',
       goal: 'A yellow star falls from a random spot at the top. When it goes off screen, it resets.',
+      checkpoint: 'A yellow star should fall from a random spot at the top and reset when it leaves the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -327,6 +330,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 4,
       title: 'Catching!',
       goal: 'When the star touches the catcher, score a point and reset the star.',
+      checkpoint: 'Touch the star with the catcher and the score should go up while the star resets.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -370,6 +374,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 5,
       title: 'Score Display',
       goal: 'Show the score on screen. When the player reaches 10, show a congratulations!',
+      checkpoint: 'The score should show on screen, and at 10 a congratulations message should appear.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -413,6 +418,7 @@ engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 
       num: 6,
       title: 'Make It Yours',
       goal: 'Customise your game! Change a colour, size, or speed to make it your own.',
+      checkpoint: 'Change a colour, size or speed and the game should update to your version.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

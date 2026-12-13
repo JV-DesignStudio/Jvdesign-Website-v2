@@ -242,6 +242,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 1,
       title: 'Towers Open Fire',
       goal: 'Make towers spawn bullets at the nearest enemy on a cooldown timer. Click the canvas to place towers.',
+      checkpoint: 'Placed towers should fire bullets at nearby enemies on a timer, and clicking empty ground still builds.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -283,6 +284,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 2,
       title: 'Homing Bullets',
       goal: 'Bullets home in on their target, deal damage on hit, and pay gold bounties on kills.',
+      checkpoint: 'Bullets should curve toward their target, damage it on contact, and award gold when it dies.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -324,6 +326,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 3,
       title: 'The Wave System',
       goal: 'Spawn enemies in numbered waves with growing difficulty, separated by rest periods.',
+      checkpoint: 'Enemies should arrive in numbered waves, with a short rest between each and a wave label on screen.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -365,6 +368,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 4,
       title: 'Tower Upgrades',
       goal: 'Right-click a tower to upgrade it: more damage, wider range, faster firing.',
+      checkpoint: 'Right-click a tower and it should upgrade: more damage, a wider range circle and faster shots.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -406,6 +410,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 5,
       title: 'The Boss Wave',
       goal: 'Wave 5 spawns a boss: massive HP, slow speed, instant defeat if it escapes.',
+      checkpoint: 'Wave 5 should bring one large, slow boss. Let it escape and you lose instantly.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -447,6 +452,7 @@ engineProject: { href: '/downloads/cpp-tower-part2-workshop-reference.zip', labe
       num: 6,
       title: 'Victory, Defeat & Restart',
       goal: 'End the game on defeat or victory, show the result, and let the player restart with R.',
+      checkpoint: 'Clearing every wave shows a victory screen. Losing shows defeat. Press R to restart.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',

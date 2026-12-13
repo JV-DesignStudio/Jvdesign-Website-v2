@@ -165,6 +165,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 1,
       title: 'Player & Gravity',
       goal: 'Draw a player rectangle that falls with gravity and lands on the ground.',
+      checkpoint: 'A blue player rectangle should fall and settle on the ground.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -205,6 +206,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 2,
       title: 'Arrow Keys & Jump',
       goal: 'Move left and right with arrow keys and jump with Up or Space.',
+      checkpoint: 'Press the arrows to run left and right, and Up or Space to jump.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -245,6 +247,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 3,
       title: 'Platforms & Collision',
       goal: 'Add platform rectangles and make the player land on them.',
+      checkpoint: 'Green platforms should sit above the ground, and the player should land on their tops.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -285,6 +288,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 4,
       title: 'Coins & Score',
       goal: 'Place collectible coins and track the player\'s score.',
+      checkpoint: 'Golden coins should float above the platforms. Touch one and it vanishes while the score rises.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -325,6 +329,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 5,
       title: 'Enemies & Health',
       goal: 'Add patrolling enemies that cost a heart on contact.',
+      checkpoint: 'Enemies should patrol the platforms. Touch one and a heart should drop.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -365,6 +370,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       num: 6,
       title: 'Camera & Polish',
       goal: 'Make the camera follow the player through a wider level.',
+      checkpoint: 'The level should scroll as the player moves right, keeping them in view.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

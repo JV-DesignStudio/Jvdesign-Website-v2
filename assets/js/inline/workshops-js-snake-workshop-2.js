@@ -152,6 +152,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Grid & Tick Loop',
       goal: 'Make the snake move one cell every 120 ms.',
+      checkpoint: 'The snake should move one cell every 120 ms on the grid.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',
@@ -194,6 +195,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'The Input Queue',
       goal: 'Queue arrow-key presses so fast combos work.',
+      checkpoint: 'Press the arrow keys quickly and the snake should follow the queued directions.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',
@@ -230,6 +232,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Food & Growth',
       goal: 'Spawn food that avoids the snake; eat to grow.',
+      checkpoint: 'Food should appear away from the snake, and eating it should grow the body.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',
@@ -270,6 +273,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Death & Wrap-Around',
       goal: 'Add wall collision, self-bite, and a wrap toggle.',
+      checkpoint: 'Hit a wall or your own body and the snake should die, with wrap-around as a toggle.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',
@@ -306,6 +310,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Touch Controls',
       goal: 'Swipe detection makes it playable on phones.',
+      checkpoint: 'Swipe on the screen and the snake should turn, so it plays on phones.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',
@@ -345,6 +350,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Gradient Body',
       goal: 'Draw each segment with fading HSL colour.',
+      checkpoint: 'Each body segment should fade in colour from head to tail.',
       engine: {
         name: 'Your browser',
         file: 'my-snake-game.html',

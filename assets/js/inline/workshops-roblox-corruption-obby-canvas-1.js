@@ -226,6 +226,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 1,
       title: 'The Failing Simulation',
       goal: 'Understand the mechanic, set up the world and write the Config of zones.',
+      checkpoint: 'A glitching world should appear with the zones from the Config ready to run.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -266,6 +267,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 2,
       title: 'Data Shards',
       goal: 'Scatter glowing collectibles that count exactly once each.',
+      checkpoint: 'Glowing data shards should scatter around, and each should count only once when collected.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -306,6 +308,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 3,
       title: 'Self-Destructing Platforms',
       goal: 'The world deletes itself behind you as you run.',
+      checkpoint: 'Run forward and the platforms behind the player should delete themselves.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -346,6 +349,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 4,
       title: 'The Corruption Zone',
       goal: 'A wall of pure glitch that slides forward and kills on touch.',
+      checkpoint: 'A wall of glitch should slide forward and end the run if it touches the player.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -386,6 +390,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 5,
       title: 'Corrupted Obstacles',
       goal: 'Spinning neon blades and flickering unstable platforms.',
+      checkpoint: 'Spinning neon blades and flickering unstable platforms should block the path.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -426,6 +431,7 @@ engineProject: { href: '/downloads/roblox-corruption-obby-workshop-reference.zip
       num: 6,
       title: 'Speed Timer and Publish',
       goal: 'Add a live timer HUD, tweak difficulty and publish the game.',
+      checkpoint: 'A live timer HUD should tick while the run plays, ready to publish.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

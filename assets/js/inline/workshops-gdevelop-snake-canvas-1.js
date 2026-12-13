@@ -197,6 +197,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 1,
       title: 'The Snake Head',
       goal: 'Place a green square on a 20x20 grid. This is the snake head.',
+      checkpoint: 'A green snake-head square should sit on a 20x20 grid.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -238,6 +239,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 2,
       title: 'Direction Control',
       goal: 'Change the snake direction with arrow keys, preventing reversal.',
+      checkpoint: 'Press the arrow keys and the direction should change, with no 180-degree reversal.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -279,6 +281,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 3,
       title: 'Food on the Grid',
       goal: 'Place a red food square at a random grid position.',
+      checkpoint: 'A red food square should appear at a random grid position.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -320,6 +323,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 4,
       title: 'Eating & Growing',
       goal: 'When the snake head reaches the food, grow the snake and score a point.',
+      checkpoint: 'Reach the food and the snake should grow while the score goes up.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -361,6 +365,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 5,
       title: 'Wall Collision',
       goal: 'End the game when the snake hits any wall.',
+      checkpoint: 'Hit any wall and the game should end.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -402,6 +407,7 @@ engineProject: { href: '/downloads/gdevelop-snake-workshop-reference.zip', label
       num: 6,
       title: 'Self Collision & Restart',
       goal: 'End the game if the snake hits its own body. Press R to restart.',
+      checkpoint: 'Hit your own body and the game should end. Press R to restart.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',

@@ -349,6 +349,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 1,
       title: 'Build the Arena & Player',
       goal: 'Set up the player and top-down movement inside a walled arena.',
+      checkpoint: 'A player should stand inside a walled arena and move around in top-down view.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -389,6 +390,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 2,
       title: 'Spawn Enemies',
       goal: 'Add enemy NPCs that chase the player around the arena.',
+      checkpoint: 'Enemy NPCs should spawn and chase the player across the arena.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -429,6 +431,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 3,
       title: 'Click to Attack!',
       goal: 'Add a sword swing attack triggered by clicking.',
+      checkpoint: 'Click and a sword swing should arc out from the player.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -469,6 +472,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 4,
       title: 'Health & Damage',
       goal: 'Add health bars and let enemies deal contact damage.',
+      checkpoint: 'Health bars should sit above the fighters, and enemy contact should drain the player\'s.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -509,6 +513,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 5,
       title: 'Knockback & Effects',
       goal: 'Add knockback so enemies fly back when hit by the sword.',
+      checkpoint: 'A sword hit should send the enemy flying backward.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -545,6 +550,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       num: 6,
       title: 'Victory & Defeat',
       goal: 'Add win/lose conditions and a retry mechanic.',
+      checkpoint: 'Clear the enemies for a win screen, or lose all health for a retry screen.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

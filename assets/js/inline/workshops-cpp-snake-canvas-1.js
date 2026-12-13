@@ -211,6 +211,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 1,
       title: 'Grid & Head',
       goal: 'Draw a 20×20 grid and place the snake head as a green cell at the centre.',
+      checkpoint: 'A dark grid should fill the canvas with a single green snake head at the centre.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',
@@ -252,6 +253,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 2,
       title: 'Movement & Input',
       goal: 'Move the snake one cell per tick and steer with arrow keys, blocking 180° reversal.',
+      checkpoint: 'The green head should step cell by cell with the arrow keys, and pressing the opposite direction should be ignored.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',
@@ -293,6 +295,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 3,
       title: 'Growing the Snake',
       goal: 'Add food, grow the body when eaten, and track segments with an array (deque).',
+      checkpoint: 'A red food cell should appear. Eat it and the snake should grow longer by one segment.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',
@@ -334,6 +337,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 4,
       title: 'Wall Collision',
       goal: 'End the game when the snake hits any edge of the grid.',
+      checkpoint: 'Steer the snake into a wall and the game should stop with a game-over message.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',
@@ -375,6 +379,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 5,
       title: 'Self Collision',
       goal: 'Detect when the snake runs into its own body.',
+      checkpoint: 'Turn the snake back into its own body and the game should end.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',
@@ -416,6 +421,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
       num: 6,
       title: 'Score & Polish',
       goal: 'Display the score, speed up with each food eaten, track high score, and restart with R.',
+      checkpoint: 'The score should climb with each food and the snake should speed up. Press R after game over to restart.',
       engine: {
         name: 'C++17 with SFML',
         file: 'snake.cpp',

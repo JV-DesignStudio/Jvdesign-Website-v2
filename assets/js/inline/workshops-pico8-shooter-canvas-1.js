@@ -232,6 +232,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 1,
       title: 'Ship & Starfield',
       goal: 'Draw a ship at the bottom of a scrolling starfield.',
+      checkpoint: 'A ship should sit at the bottom of a starfield that keeps scrolling.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',
@@ -273,6 +274,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 2,
       title: 'Firing Bullets',
       goal: 'Press Z to fire yellow bullets upward from the ship.',
+      checkpoint: 'Press Z and a yellow bullet should fire upward from the ship.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',
@@ -314,6 +316,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 3,
       title: 'Enemy Waves',
       goal: 'Spawn red enemies that drift down from the top.',
+      checkpoint: 'Red enemies should drift down from the top of the screen.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',
@@ -355,6 +358,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 4,
       title: 'Hit Detection',
       goal: 'Bullets destroy enemies and add to the score.',
+      checkpoint: 'A bullet that hits an enemy should destroy it and raise the score.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',
@@ -396,6 +400,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 5,
       title: 'Lives & Collision',
       goal: 'Lose a life when an enemy touches the ship.',
+      checkpoint: 'Let an enemy touch the ship and a life should drop.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',
@@ -437,6 +442,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
       num: 6,
       title: 'Wave Difficulty & Restart',
       goal: 'Enemies spawn faster over time. Press R to restart after game over.',
+      checkpoint: 'Enemies should spawn faster over time, and R should restart after game over.',
       engine: {
         name: 'PICO-8',
         file: 'shooter.p8',

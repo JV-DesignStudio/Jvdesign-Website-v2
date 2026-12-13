@@ -229,6 +229,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 1,
       title: 'The Court & Paddles',
       goal: 'Draw two paddles and a dashed centre line on the PICO-8 screen.',
+      checkpoint: 'Two paddles should sit at the sides of a PICO-8 court, split by a dashed centre line.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',
@@ -270,6 +271,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 2,
       title: 'Ball Movement',
       goal: 'Launch a ball and bounce it off the top and bottom walls.',
+      checkpoint: 'A ball should bounce off the top and bottom walls.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',
@@ -311,6 +313,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 3,
       title: 'Paddle Collision',
       goal: 'Bounce the ball off paddles with angle spin.',
+      checkpoint: 'The ball should rebound off a paddle at an angle set by where it lands.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',
@@ -352,6 +355,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 4,
       title: 'Scoring',
       goal: 'Award points when the ball exits left or right and re-serve.',
+      checkpoint: 'When the ball leaves a side, a point should be awarded and the ball re-served.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',
@@ -393,6 +397,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 5,
       title: 'AI Paddle',
       goal: 'Make the right paddle chase the ball with a beatable AI.',
+      checkpoint: 'The right paddle should chase the ball on its own, but be beatable.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',
@@ -434,6 +439,7 @@ engineProject: { href: '/downloads/pico8-pong-reference.zip', label: 'Download t
       num: 6,
       title: 'Win Condition & Restart',
       goal: 'First to 5 wins. Show the winner and press R to restart.',
+      checkpoint: 'The first to 5 should win, and R should start a new match.',
       engine: {
         name: 'PICO-8',
         file: 'pong.p8',

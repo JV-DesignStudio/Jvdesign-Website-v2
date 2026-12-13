@@ -235,6 +235,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 1,
       title: 'Player & Ground',
       goal: 'Draw a player square standing on a ground platform.',
+      checkpoint: 'A player square should stand on a ground platform.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',
@@ -276,6 +277,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 2,
       title: 'Gravity & Running',
       goal: 'Add gravity that pulls the player down and left/right movement.',
+      checkpoint: 'The player should fall with gravity, and the arrow keys should run it left and right.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',
@@ -317,6 +319,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 3,
       title: 'Jumping',
       goal: 'Press Z or Up to jump, but only when standing on the ground.',
+      checkpoint: 'Press Z or Up and the player should jump, but only from the ground.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',
@@ -358,6 +361,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 4,
       title: 'More Platforms',
       goal: 'Add platforms at different heights to create a vertical level.',
+      checkpoint: 'Platforms should float at different heights, making a climbable level.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',
@@ -399,6 +403,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 5,
       title: 'Coins',
       goal: 'Place collectible coins on platforms.',
+      checkpoint: 'Coins should sit on the platforms, and touching one should collect it.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',
@@ -440,6 +445,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
       num: 6,
       title: 'Win Screen & Replay',
       goal: 'Show a win message when all coins are collected and R to replay.',
+      checkpoint: 'Collect every coin and a win message should appear. Press R to replay.',
       engine: {
         name: 'PICO-8',
         file: 'platformer.p8',

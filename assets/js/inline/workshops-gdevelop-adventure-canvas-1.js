@@ -211,6 +211,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 1,
       title: 'Player & World',
       goal: 'Place a player on a green field surrounded by grey walls.',
+      checkpoint: 'A player should stand on a green field ringed by grey walls.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -252,6 +253,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 2,
       title: 'Four-Way Movement',
       goal: 'Move the player in all four directions with arrow keys.',
+      checkpoint: 'Press the arrow keys and the player should move in all four directions.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -293,6 +295,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 3,
       title: 'Wall Collision',
       goal: 'Block the player from walking through walls.',
+      checkpoint: 'Walls should block the player, stopping it from passing through.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -334,6 +337,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 4,
       title: 'NPCs & Dialog',
       goal: 'Add characters the player can talk to by pressing E.',
+      checkpoint: 'Stand near an NPC and press E - a dialogue line should appear.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -375,6 +379,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 5,
       title: 'Item Collection',
       goal: 'Place gem items around the world that the player can pick up.',
+      checkpoint: 'Gem items should sit around the world and vanish when the player collects them.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',
@@ -416,6 +421,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
       num: 6,
       title: 'Win Condition & Restart',
       goal: 'Win when all gems are collected. Press R to explore again.',
+      checkpoint: 'Collect every gem and a win message should appear. Press R to explore again.',
       engine: {
         name: 'GDevelop 5',
         file: 'README.txt',

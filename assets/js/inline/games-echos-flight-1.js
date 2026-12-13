@@ -936,7 +936,9 @@ if (location.search.indexOf('debug') !== -1){
       return !!ahead;
     },
     state: function(){
-      const ahead = gates.filter(function(g){ return g.x + 72 > echo.x; }).sort(function(a, b){ return a.x - b.x; })[0];
+      // Expose the nearest upcoming gate, even when it is far away, so tests
+      // and debug overlays can aim early enough to line up the gap.
+      const ahead = gates.filter(function(g){ return g.x > echo.x - 24; }).sort(function(a, b){ return a.x - b.x; })[0];
       return {
         phase: state,
         paused: paused,

@@ -200,6 +200,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 1,
       title: 'Court & Paddles',
       goal: 'Draw the Pong court with a centre line and two paddles. Move the left paddle with W/S or arrow keys.',
+      checkpoint: 'A dashed centre line should split the court with a paddle on each side. W/S or the arrows move the left paddle.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -241,6 +242,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 2,
       title: 'Ball & Bouncing',
       goal: 'Add a ball that moves each frame and bounces off the top and bottom walls.',
+      checkpoint: 'A white ball should bounce off the top and bottom edges and zip left and right.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -282,6 +284,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 3,
       title: 'Paddle Hits',
       goal: 'Make the ball rebound off both paddles with spin based on where it strikes.',
+      checkpoint: 'The ball should rebound off a paddle, and hitting near its edge should send it off at an angle.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -323,6 +326,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 4,
       title: 'Scoring & First to 7',
       goal: 'Award points when the ball exits left or right, and end the match at 7.',
+      checkpoint: 'When the ball leaves a side, the other player\'s score should go up. Reaching 7 ends the match.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -364,6 +368,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 5,
       title: 'Computer Opponent',
       goal: 'Replace player 2 with an AI that chases the ball but can be beaten.',
+      checkpoint: 'The right paddle should move on its own to chase the ball, but a sharp angle should still beat it.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -405,6 +410,7 @@ engineProject: { href: '/downloads/java-pong-workshop-reference.zip', label: 'Do
       num: 6,
       title: 'Polish & Win Screen',
       goal: 'Add a score flash, rally speed-up, and a proper win screen with restart.',
+      checkpoint: 'Scores should flash on a point and the ball should speed up in a long rally. A win screen shows at the end.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

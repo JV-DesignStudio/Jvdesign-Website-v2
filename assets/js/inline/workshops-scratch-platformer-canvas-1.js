@@ -240,6 +240,7 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Player Sprite',
       goal: 'Draw a yellow player on the green ground platform.',
+      checkpoint: 'A yellow player should stand on a green ground platform.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -280,6 +281,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Left and Right Running',
       goal: 'Move the player left and right with arrow keys.',
+      checkpoint: 'Press the arrow keys and the player should run left and right.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -319,6 +321,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Gravity and Platforms',
       goal: 'Add gravity that pulls the player down and platforms that catch them.',
+      checkpoint: 'Gravity should pull the player down, and platforms should catch it.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -359,6 +362,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Jumping',
       goal: 'Press space or up arrow to jump - but only when on the ground.',
+      checkpoint: 'Press Space or Up and the player should jump, but only from the ground.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -398,6 +402,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Collectible Coins',
       goal: 'Add gold coins on platforms that the player can collect.',
+      checkpoint: 'Gold coins should sit on the platforms, and touching one should collect it.',
       engine: {
         name: 'Scratch 3',
         file: 'coin sprite',
@@ -437,6 +442,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Win Screen and Restart',
       goal: 'Collect all 5 coins to win. Press R to reset and play again.',
+      checkpoint: 'Collect all 5 coins and a win screen should show. Press R to reset.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',

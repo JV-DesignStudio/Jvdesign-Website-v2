@@ -205,6 +205,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 1,
       title: 'The Runner',
       goal: 'Draw a green rectangle player at the bottom-centre of the screen.',
+      checkpoint: 'A green rectangle runner should stand at the bottom-centre of the screen.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -246,6 +247,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 2,
       title: 'Keyboard Movement',
       goal: 'Move the runner left and right with the arrow keys, clamped to the screen edges.',
+      checkpoint: 'Press the arrow keys and the runner should slide left and right, clamped to the edges.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -287,6 +289,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 3,
       title: 'The Spawn Timer',
       goal: 'Spawn falling star objects from random x positions at timed intervals.',
+      checkpoint: 'Stars should drop from random spots at the top on a timer.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -328,6 +331,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 4,
       title: 'Bombs: Weighted Random',
       goal: 'Introduce bomb objects alongside stars using a random threshold.',
+      checkpoint: 'Some falling objects should be bombs, mixed in with the collectable stars.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -369,6 +373,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 5,
       title: 'Catch or Boom',
       goal: 'Detect collisions: catch stars for points, hit bombs to lose lives. Game over at 0 lives.',
+      checkpoint: 'Catch stars to score, touch a bomb to lose a life, and at zero lives a game-over screen shows.',
       engine: {
         name: 'Python 3',
         file: 'game.py',
@@ -410,6 +415,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
       num: 6,
       title: 'The Difficulty Curve',
       goal: 'Increase spawn rate and fall speed based on score. Track high score. Press R to restart.',
+      checkpoint: 'The drops should get faster as the score grows, a high score is kept, and R restarts.',
       engine: {
         name: 'Python 3',
         file: 'game.py',

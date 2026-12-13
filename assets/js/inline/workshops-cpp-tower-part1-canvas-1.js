@@ -224,6 +224,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 1,
       title: 'The Path: Waypoints',
       goal: 'Define the enemy path as waypoints and draw the road on a green field.',
+      checkpoint: 'A winding grey road should cross a green field, marked out by waypoint corners.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -265,6 +266,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 2,
       title: 'Path-Following Enemies',
       goal: 'Make enemies walk the path corner to corner at constant speed using normalised direction vectors.',
+      checkpoint: 'Enemies should march along the road, turning at each corner at a steady speed.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -306,6 +308,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 3,
       title: 'Grid Placement Preview',
       goal: 'Show a snapped, colour-coded ghost tower under the cursor on a 40px grid.',
+      checkpoint: 'Move the mouse and a translucent tower should snap to the 40px grid, turning green wherever it can be placed.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -347,6 +350,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 4,
       title: 'Towers & the Gold Economy',
       goal: 'Place towers on click, spend gold, and block double-building on occupied cells.',
+      checkpoint: 'Click an empty cell and a tower appears while the gold total drops. Clicking an occupied cell does nothing.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -388,6 +392,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 5,
       title: 'Range Circles & Targeting',
       goal: 'Visualise tower range on hover and detect enemies within it using squared-distance maths.',
+      checkpoint: 'Hover a tower and a translucent range circle appears. Enemies inside it should light up as targets.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',
@@ -429,6 +434,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
       num: 6,
       title: 'Economy Balance & Lives',
       goal: 'Add lives that decrease when enemies escape, tune the economy, and prep hooks for Part 2.',
+      checkpoint: 'When an enemy reaches the end of the road a life drops. Run out of lives and the game ends.',
       engine: {
         name: 'C++17 with SFML',
         file: 'tower.cpp',

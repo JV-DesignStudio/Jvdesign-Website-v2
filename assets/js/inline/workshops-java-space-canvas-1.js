@@ -201,6 +201,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 1,
       title: 'Player Ship',
       goal: 'Draw a triangle ship at the bottom of space that moves left and right with arrow keys.',
+      checkpoint: 'A triangle ship should sit at the bottom of a starry screen. The arrow keys slide it left and right.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -241,6 +242,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 2,
       title: 'Firing Lasers',
       goal: 'Press Space to fire lasers that fly upward and disappear off screen.',
+      checkpoint: 'Press Space and a laser should shoot up from the ship and vanish off the top.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -281,6 +283,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 3,
       title: 'The Alien Wave',
       goal: 'Spawn a grid of aliens that march side-to-side and step down at the walls.',
+      checkpoint: 'A grid of alien shapes should march side to side and step down when they reach a wall.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -321,6 +324,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 4,
       title: 'Blasting Aliens',
       goal: 'Lasers destroy aliens on contact - remove both objects and add to the score.',
+      checkpoint: 'A laser that hits an alien should remove both and raise the score.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -361,6 +365,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 5,
       title: 'Waves & Difficulty',
       goal: 'When a wave is cleared, spawn the next one faster and worth more points.',
+      checkpoint: 'Clear the aliens and a faster, richer wave should spawn.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',
@@ -401,6 +406,7 @@ engineProject: { href: '/downloads/java-space-workshop-reference.zip', label: 'D
       num: 6,
       title: 'Game Over & Polish',
       goal: 'Lose when aliens reach the ship line, show a game over screen with score and wave.',
+      checkpoint: 'Let the aliens reach the ship line and a GAME OVER screen should show your score and wave.',
       engine: {
         name: 'Java 17',
         file: 'GamePanel.java',

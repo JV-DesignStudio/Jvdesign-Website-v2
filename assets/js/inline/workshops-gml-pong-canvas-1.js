@@ -229,6 +229,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 1,
       title: 'Room, Sprite & First Object',
       goal: 'Set up the court: two paddles, dark background, dashed centre line. Move the left paddle with W/S.',
+      checkpoint: 'A dark court should show two paddles and a dashed centre line. W/S moves the left paddle.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -270,6 +271,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 2,
       title: 'The Ball: hspeed & vspeed',
       goal: 'Launch a ball with built-in speed variables and bounce it off the top and bottom walls.',
+      checkpoint: 'A ball should launch and bounce off the top and bottom walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -311,6 +313,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 3,
       title: 'Collision Events & Spin',
       goal: 'Bounce the ball off both paddles with position-based spin using GameMaker collision events.',
+      checkpoint: 'The ball should rebound off both paddles with spin based on where it lands.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -352,6 +355,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 4,
       title: 'Scoring & the Controller Object',
       goal: 'Track score with global variables in a controller object and re-serve after points.',
+      checkpoint: 'A controller object should keep score, and the ball should re-serve after each point.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -393,6 +397,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 5,
       title: 'AI Paddle with Dead Zone',
       goal: 'Replace player 2 with an AI that chases the ball but can be beaten.',
+      checkpoint: 'The right paddle should chase the ball with a dead zone, still beatable with angles.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -434,6 +439,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 6,
       title: 'Win Screen & Polish',
       goal: 'Add a score flash, first-to-7 win condition, and a restart loop.',
+      checkpoint: 'Scores should flash, the first to 7 should win, and a restart should begin a new match.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
