@@ -253,6 +253,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 1,
       title: 'Build the Dropper',
       goal: 'Create a dropper that spawns falling bricks every 2 seconds.',
+      checkpoint: 'A dropper should spawn falling bricks every 2 seconds.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -293,6 +294,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 2,
       title: 'Add the Collector',
       goal: 'Place a collector that catches falling bricks.',
+      checkpoint: 'A collector should sit below and catch the falling bricks.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -333,6 +335,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 3,
       title: 'Cash System',
       goal: 'Award cash when bricks are collected and display it on screen.',
+      checkpoint: 'Collect a brick and cash should rise, with the total shown on screen.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -373,6 +376,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 4,
       title: 'Buy Pad Upgrades',
       goal: 'Add upgrade buttons that let players spend cash on improvements.',
+      checkpoint: 'Upgrade buttons should let the player spend cash on improvements.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -413,6 +417,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 5,
       title: 'Cash GUI Display',
       goal: 'Add an on-canvas cash display with glow effects.',
+      checkpoint: 'A glowing cash display should sit on the canvas and update live.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',
@@ -453,6 +458,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       num: 6,
       title: 'Polish & Particles',
       goal: 'Add collection particle effects and final visual polish.',
+      checkpoint: 'Collecting bricks should throw off particle effects as final polish.',
       engine: {
         name: 'Roblox Studio',
         file: 'README.txt',

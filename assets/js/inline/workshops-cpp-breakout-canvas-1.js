@@ -211,6 +211,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 1,
       title: 'Paddle & Controls',
       goal: 'Draw an orange paddle at the bottom and move it with arrow keys or the mouse.',
+      checkpoint: 'You should see an orange paddle sitting at the bottom of the dark court. Press the arrow keys and it slides left and right.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
@@ -252,6 +253,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 2,
       title: 'Ball & Bouncing',
       goal: 'Add a ball that moves each frame and bounces off the top, left and right walls.',
+      checkpoint: 'A white ball should move across the court and bounce off the left, right and top walls. It disappears past the bottom.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
@@ -293,6 +295,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 3,
       title: 'Paddle Hit & Spin',
       goal: 'Make the ball rebound off the paddle with a launch angle based on where it strikes.',
+      checkpoint: 'Hit the ball with the paddle and it bounces back up. A hit near the paddle edge should send it off at a sharper angle.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
@@ -334,6 +337,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 4,
       title: 'Brick Grid',
       goal: 'Build a grid of colourful bricks using nested loops and an array.',
+      checkpoint: 'Rows of brightly coloured bricks should fill the top of the court, ready to be knocked out.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
@@ -375,6 +379,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 5,
       title: 'Brick Collision',
       goal: 'Detect when the ball hits a brick, remove it and add to the score.',
+      checkpoint: 'When the ball strikes a brick, that brick should vanish and the score in the corner should go up.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
@@ -416,6 +421,7 @@ engineProject: { href: '/downloads/cpp-breakout-workshop-reference.zip', label: 
       num: 6,
       title: 'Win, Lose & Polish',
       goal: 'Add lives, game over, win detection and a restart key to complete the game.',
+      checkpoint: 'Miss the ball and a life should drop. At zero lives a GAME OVER screen shows, and R starts a fresh game.',
       engine: {
         name: 'C++17 with SFML',
         file: 'breakout.cpp',
