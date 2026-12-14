@@ -228,8 +228,11 @@ function staticStyleChecks(css) {
       try {
         await page.goto(`http://localhost:${actualPort}/${rel}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
         const blocks = await page.evaluate(() => {
+          // Count only top-level rule-opening braces. Nested braces inside
+          // @keyframes/@media would otherwise look like corruption.
+          const topOpens = (t) => { let d = 0, n = 0; for (const ch of t) { if (ch === '{') { if (d === 0) n++; d++; } else if (ch === '}') { if (d > 0) d--; } } return n; };
           return [...document.querySelectorAll('style')].map((st, i) => {
-            const opens = (st.textContent.match(/\{/g) || []).length;
+            const opens = topOpens(st.textContent);
             let rules = -1;
             try { rules = st.sheet ? st.sheet.cssRules.length : -1; } catch (e) { rules = -2; }
             return { i, opens, rules };

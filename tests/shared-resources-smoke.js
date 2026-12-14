@@ -98,7 +98,7 @@ try {
       await page.waitForFunction(() => !document.querySelector('script[src*="game-system.js"]') || typeof WeeklyChallenge !== 'undefined');
       assert.equal(await page.$$eval('script[src]', scripts => scripts.some(s => /crashlytics\.js|telemetry\.js|\/cdn-cgi\//.test(s.src))), false, file);
       if (file === 'pages/press.html') {
-        const links = await page.$$eval('.btn-dl-press, .cc-value a, .cc-link', els => els.map(el => el.getAttribute('href')).filter(Boolean));
+        const links = await page.$$eval('.btn-rose, .btn-dl-press, .cc-value a, .cc-link', els => els.map(el => el.getAttribute('href')).filter(Boolean));
         assert.ok(links.filter(href => href.startsWith('mailto:')).length >= 3);
         assert.equal(await page.$('[data-cfemail]'), null);
       }
