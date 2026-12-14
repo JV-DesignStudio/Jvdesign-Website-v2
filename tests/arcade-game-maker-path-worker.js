@@ -144,6 +144,9 @@ function makeGridScript() {
     const player = await browser.newPage();
     await player.goto(BASE + '__exported_game.html', { waitUntil:'domcontentloaded' });
     await player.waitForFunction(() => window.__exportMode === true, { timeout:20000 });
+    // __exportMode is set in <head> before the 1.18MB runtime runs, so wait for
+    // the path helper itself before reading it (otherwise the check races).
+    await player.waitForFunction(() => window.ArcadePaths && typeof window.ArcadePaths.findBatch === 'function', { timeout:20000 });
     const exportPaths = await player.evaluate(async () => {
       if (!window.ArcadePaths || typeof ArcadePaths.findBatch !== 'function') return { ok:false };
       const g = { cols:6, rows:6, blocked:[0,0,0,0,0,0, 0,1,1,1,1,0, 0,0,0,0,0,0, 0,0,1,1,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0] };
