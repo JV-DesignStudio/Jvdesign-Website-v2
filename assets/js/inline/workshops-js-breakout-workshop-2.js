@@ -21,7 +21,10 @@ var INPUT_TOUCH = 'function cwMovePaddle(cx){var r=canvas.getBoundingClientRect(
   'addEventListener("keyup",function(e){cwKeys[String(e.key).toLowerCase()]=false;});' +
   'function cwKeyLoop(){if(cwKeys.arrowleft||cwKeys.a){cwKeyStep(-6);}if(cwKeys.arrowright||cwKeys.d){cwKeyStep(6);}requestAnimationFrame(cwKeyLoop);}requestAnimationFrame(cwKeyLoop);';
 
-var SETUP_BASIC = 'const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");' + INPUT_TOUCH;
+// A3531: post the live state about five times a second for the studio pane.
+var INSPECT = 'setInterval(function(){try{var s={paddle:Math.round(paddle.x)};if(typeof ball!=="undefined"){s.ballX=Math.round(ball.x);s.ballY=Math.round(ball.y);s.vx=ball.vx;s.vy=ball.vy;}if(typeof score!=="undefined")s.score=score;if(typeof lives!=="undefined")s.lives=lives;if(typeof level!=="undefined")s.level=level;parent.postMessage({cwState:s},"*");}catch(e){}},200);';
+
+var SETUP_BASIC = 'const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");' + INPUT_TOUCH + INSPECT;
 
 var PADDLE_OBJ = 'const paddle={x:160,y:475,w:80,h:12};';
 
@@ -87,6 +90,7 @@ window.CW_CONFIG = {
   downloadName: 'my-breakout-game.html',
   studio: true,
   previewSolutionWhenBlank: true,
+  stateInspector: true,
   engineProject: {
     href: '/downloads/js-breakout-starter.zip',
     label: 'Download the Breakout starter project'
@@ -210,6 +214,11 @@ window.CW_CONFIG = {
       title: 'Canvas & Mouse Paddle',
       goal: 'Set up a 400x500 canvas and make a paddle follow the mouse.',
       checkpoint: 'A 400x500 canvas should show a paddle that follows the mouse, a finger drag, or the Left and Right arrows.',
+      debugClues: {
+        clue1: 'The paddle jumps to the wrong place, or it stops short of the right wall. The handler runs, so the maths is the suspect.',
+        clue2: 'Mouse events give page coordinates, not canvas coordinates. And 400 is the court width, not the right edge of the paddle.',
+        answer: 'Subtract the canvas offset first (<code>e.clientX - rect.left - paddle.w / 2</code>), then clamp with <code>if (paddle.x &gt; 400 - paddle.w) paddle.x = 400 - paddle.w;</code>. Without the offset the paddle is shifted by where the canvas sits on the page; without subtracting the paddle width it stops one paddle-width early.'
+      },
       predict: {
         question: 'You drag the mouse past the right wall. What should the paddle do?',
         options: [
@@ -334,6 +343,11 @@ window.CW_CONFIG = {
       title: 'Paddle Rebound',
       goal: 'Make the ball bounce off the paddle with spin based on hit position.',
       checkpoint: 'The ball should bounce off the paddle, and the hit position should change its angle.',
+      debugClues: {
+        clue1: 'The ball bounces straight back no matter where it hits the paddle, or it shoots sideways off the court. The collision fires, so the angle maths is the suspect.',
+        clue2: 'The hit value should run from -1 at the left edge to 1 at the right edge. And the ball must always leave the paddle going upward, even if vy was already positive.',
+        answer: 'Use <code>ball.vy = -Math.abs(ball.vy);</code> so it always heads up, then <code>var hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2); ball.vx = hit * 5;</code>. Leaving out <code>Math.abs</code> keeps a downward vy; dividing by the wrong centre gives the wrong angle.'
+      },
       predict: {
         question: 'You hit the ball with the very edge of the paddle. What should happen?',
         options: [
@@ -399,6 +413,11 @@ window.CW_CONFIG = {
       title: 'Bricks & Glow',
       goal: 'Create a grid of colourful bricks that shatter when the ball hits them.',
       checkpoint: 'A grid of colourful bricks should shatter when the ball strikes them, with a soft glow.',
+      debugClues: {
+        clue1: 'Broken bricks still score, or the ball passes through a brick without breaking it. The loop runs, so check the skip and the overlap test.',
+        clue2: 'Broken bricks have <code>alive = false</code>. And a rectangle overlap has to compare both edges on each axis, not just the corners.',
+        answer: 'Keep <code>if (!b.alive) continue;</code> so dead bricks are skipped, and test all four edges: <code>ball.x + ball.r &gt; b.x &amp;&amp; ball.x - ball.r &lt; b.x + b.w &amp;&amp; ball.y + ball.r &gt; b.y &amp;&amp; ball.y - ball.r &lt; b.y + b.h</code>. Then set <code>b.alive = false</code> and add the score once.'
+      },
       predict: {
         question: 'The loop reaches a brick that is already broken. What should it do?',
         options: [

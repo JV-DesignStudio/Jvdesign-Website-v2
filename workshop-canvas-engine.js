@@ -757,6 +757,8 @@ window.addEventListener('message', function (e) {
   if (e.data.cwTestResult) { settleStepTest(e.data.cwTestResult); return; }
   if (e.data.cwCaptureResult) { cwSettleCapture(e.data.cwCaptureResult); return; }
   if (e.data.cwPreviewError) { if (CFG.studio) showPreviewError(e.data.cwPreviewError); return; }
+  if (e.data.cwConsole) { if (CFG.studio) cwConsoleLine(e.data.cwConsole); return; }
+  if (e.data.cwState) { if (CFG.studio && CFG.stateInspector) cwStateShow(e.data.cwState); return; }
   if (!e.data.cwPreviewEscape) return;
   var btn = document.querySelector('.cw-play-preview');
   if (btn) { try { btn.focus(); } catch (err) {} }
@@ -910,6 +912,10 @@ function loadState() {
   } catch(e) {}
 }
 
+var cwUserActed = false;
+document.addEventListener('pointerdown', function () { cwUserActed = true; }, { capture: true, passive: true });
+document.addEventListener('keydown', function () { cwUserActed = true; }, { capture: true });
+
 function saveState() {
   try {
     var codes = {};
@@ -941,6 +947,10 @@ function saveState() {
     }));
     savePassport(codes);
     wsMarkProfileComplete();
+    if (cwUserActed && Object.keys(completed).length && window.JVDSFunnel) {
+      if (window.JVDSFunnel.localOnce) window.JVDSFunnel.localOnce('first_save', { surface: 'workshops' });
+      if (window.JVDSFunnel.save) window.JVDSFunnel.save({ trigger: 'autosave' });
+    }
   } catch(e) {}
 }
 
@@ -1347,7 +1357,7 @@ function renderSteps() {
       ((isActive || isDone) ? '<p class="cw-expect"><strong>What you should see:</strong> ' + (step.expect || step.goal) + '</p>' : '') +
       predictHtml +
       '<ul class="cw-explain">' + step.points.map(function(p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
-      (step.solution && String(step.solution).trim() ?
+      (step.solution && String(step.solution).trim() && !step.debugClues ?
         '<details class="cw-example"><summary>See a worked example</summary>' +
           '<p class="cw-example-note">One way to finish this step. Try your own first, then compare.</p>' +
           '<pre class="cw-example-code">' + escapeHtml(String(step.solution)) + '</pre></details>' : '') +
@@ -1710,16 +1720,58 @@ function showPreviewError(err) {
   hint.textContent = 'Error' + line + ': ' + msg;
 }
 
+/* A3531: console and live-state pane for studio pages. */
+function ensureDebugPanel() {
+  if (!CFG.studio) return;
+  var panel = document.getElementById('canvasPanel');
+  if (!panel || document.getElementById('cwDebug')) return;
+  var box = document.createElement('div');
+  box.className = 'cw-debug';
+  box.id = 'cwDebug';
+  box.innerHTML = '<div class="cw-debug-head">Console and live state</div>' +
+    (CFG.stateInspector ? '<div class="cw-debug-state" id="cwState" aria-live="polite">Waiting for the game...</div>' : '') +
+    '<pre class="cw-debug-console" id="cwConsole" aria-live="polite"></pre>';
+  panel.appendChild(box);
+}
+
+function cwConsoleLine(entry) {
+  var box = document.getElementById('cwConsole');
+  if (!box || !entry) return;
+  var line = document.createElement('div');
+  line.className = 'cw-debug-line cw-log-' + String(entry.level || 'log').replace(/[^a-z]/g, '');
+  line.textContent = String(entry.text == null ? '' : entry.text);
+  box.appendChild(line);
+  while (box.childElementCount > 60) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+
+function cwStateShow(s) {
+  var el = document.getElementById('cwState');
+  if (!el || !s) return;
+  var parts = [];
+  if (s.paddle != null) parts.push('Paddle ' + s.paddle);
+  if (s.ballX != null) parts.push('Ball ' + s.ballX + ',' + s.ballY);
+  if (s.vx != null) parts.push('vx ' + Number(s.vx).toFixed(1) + ' vy ' + Number(s.vy).toFixed(1));
+  if (s.score != null) parts.push('Score ' + s.score);
+  if (s.lives != null) parts.push('Lives ' + s.lives);
+  if (s.level != null) parts.push('Level ' + s.level);
+  el.textContent = parts.length ? parts.join(' | ') : 'Waiting for the game...';
+}
+
 function showPreview(val, test) {
   var frame = document.getElementById('gameFrame');
   if (!frame) return;
   if (CFG.studio) {
     var hintEl = document.getElementById('canvasHint');
     if (hintEl) hintEl.classList.remove('cw-hint-error');
+    var conEl = document.getElementById('cwConsole');
+    if (conEl) conEl.innerHTML = '';
+    var stateEl = document.getElementById('cwState');
+    if (stateEl) stateEl.textContent = 'Waiting for the game...';
   }
   var msg = (val && val.cwParts) ? { cwParts: val.cwParts } : { cwPreview: val };
   if (test) msg.cwTest = test;
-  if (CFG.studio) msg.reportErrors = true;
+  if (CFG.studio) { msg.reportErrors = true; msg.debugPane = true; }
   var seq = ++previewSeq;
   if (previewReady) {
     try { frame.contentWindow.postMessage(msg, '*'); } catch (e) {}
@@ -2479,6 +2531,7 @@ function downloadGame() {
   a.download = CFG.downloadName || 'my-game.html';
   a.click();
   URL.revokeObjectURL(a.href);
+  try { window.dispatchEvent(new CustomEvent('jvds:standalone-exported', { detail: { trigger: 'canvas-download' } })); } catch (e) {}
 }
 
 /* Focus iframe on click so keyboard input works */
@@ -3071,6 +3124,7 @@ loadState();
 courseStartedAt = Date.now();
 ensureProgressStrip();
 ensureStageTools();
+ensureDebugPanel();
 renderSteps();
 loadStepImages();
 mountVersionNotice();
@@ -3329,6 +3383,7 @@ maybeShowResume();
         var a=document.createElement('a');a.href=URL.createObjectURL(blob);
         a.download='my-'+(window.CW.getPassport().series||'project')+'.zip';
         document.body.appendChild(a);a.click();a.remove();
+        try { window.dispatchEvent(new CustomEvent('jvds:standalone-exported', { detail: { trigger: 'project-zip' } })); } catch (e) {}
         setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
       }catch(e){}
     }
@@ -3624,6 +3679,7 @@ maybeShowResume();
         document.body.appendChild(a);
         a.click();
         a.remove();
+        try { window.dispatchEvent(new CustomEvent('jvds:backpack-downloaded')); } catch (e) {}
         setStatus('Card saved. Send it to someone to show what you made.');
       }).catch(function () {
         setStatus('Could not make the card. You can still download the game.');

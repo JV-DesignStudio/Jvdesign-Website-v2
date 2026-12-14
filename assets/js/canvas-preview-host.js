@@ -17,6 +17,20 @@
     'try{Object.defineProperty(window,"localStorage",{configurable:true,value:s});}catch(_){try{window.localStorage=s}catch(__){}}' +
     '})();';
 
+  // A3531: mirror console output from the stage to the workshop page. Learner
+  // code runs in the stage, so wrapping its console is the only way to show a
+  // real console pane. Failures never break the game.
+  function consoleWrap() {
+    return '(function(){var send=function(level){return function(){try{var args=Array.prototype.slice.call(arguments).map(function(x){try{return typeof x==="object"?JSON.stringify(x):String(x);}catch(e){return String(x);}});parent.postMessage({cwConsole:{level:level,text:args.join(" ")}},"*");}catch(e){}};};var c=window.console;["log","info","warn","error"].forEach(function(k){var orig=c[k];c[k]=function(){send(k).apply(null,arguments);try{orig.apply(c,arguments);}catch(e){}};});})();';
+  }
+
+  function injectConsole(html) {
+    if (html.indexOf('__cwConsoleWrap') !== -1) return html;
+    var src = '<script>/*__cwConsoleWrap*/' + consoleWrap().replace(/<\//g, '<\\/') + '<\/script>';
+    if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, function (m) { return m + src; });
+    return src + html;
+  }
+
   function injectStorageShim(html) {
     if (html.indexOf('__jvdsStorageShim') !== -1) return html;
     var src = '<script>/*__jvdsStorageShim*/' + STORAGE_SHIM.replace(/<\//g, '<\\/') + '<\/script>';
@@ -72,7 +86,7 @@
     if (cfg.cwTest && cfg.cwTest.src) parts.test = testSource(cfg.cwTest);
     // Escape closing tags so learner code cannot end the bootstrap script early.
     var json = JSON.stringify(parts).replace(/<\//g, '<\\/');
-    var boot = 'var _p=' + json + ';' +
+    var boot = (cfg.debugPane ? consoleWrap() : '') + 'var _p=' + json + ';' +
       // A3502: report learner-code errors back to the workshop page so Run and
       // Check can show a real message instead of a silent blank canvas. Only the
       // first error is sent, so a later generated part cannot hide the real one.
@@ -146,6 +160,7 @@
       if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var cfg = e.data.cwParts;
       if (e.data.cwTest) cfg.cwTest = e.data.cwTest;
+      if (e.data.debugPane) cfg.debugPane = true;
       if (e.data.reportErrors && cfg.blobSrc) cfg.blobSrc = reportCaughtErrors(cfg.blobSrc);
       stage.srcdoc = injectStorageShim(buildStage(cfg));
     } else if (typeof e.data.cwPreview === 'string') {
@@ -153,6 +168,7 @@
       if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var html = e.data.cwTest ? injectTest(e.data.cwPreview, e.data.cwTest) : e.data.cwPreview;
       if (e.data.reportErrors) html = reportCaughtErrors(html);
+      if (e.data.debugPane) html = injectConsole(html);
       stage.srcdoc = injectStorageShim(injectCapture(html));
     } else if (e.data.cwCapture) {
       if (!fromParent) return;
@@ -170,6 +186,14 @@
       if (!fromStage) return;
       // A3502: forward the first learner-code error to the workshop page.
       parent.postMessage({ cwPreviewError: e.data.cwPreviewError }, parentOrigin);
+    } else if (e.data.cwConsole) {
+      if (!fromStage) return;
+      // A3531: forward a console line from learner code.
+      parent.postMessage({ cwConsole: e.data.cwConsole }, parentOrigin);
+    } else if (e.data.cwState) {
+      if (!fromStage) return;
+      // A3531: forward the live game state snapshot.
+      parent.postMessage({ cwState: e.data.cwState }, parentOrigin);
     } else if (e.data.cwPreviewEscape) {
       if (!fromStage) return;
       parent.postMessage({ cwPreviewEscape: true }, parentOrigin);
