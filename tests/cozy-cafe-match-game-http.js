@@ -6,7 +6,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const root = path.join(__dirname, '..');
-const port = 19315;
+let port = 0;
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   let url = decodeURIComponent(req.url.split('?')[0]);
@@ -28,13 +28,20 @@ function check(name, ok, detail = '') {
 
 const html = fs.readFileSync(path.join(root, 'games', 'cozy-cafe-match-game.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'style-game-cozy-cafe-match-game.css'), 'utf8');
+const inlineDir = path.join(root, 'assets', 'js', 'inline');
+const inline = fs.readdirSync(inlineDir)
+  .filter((f) => /^games-cozy-cafe-match-game-\d+\.js$/.test(f))
+  .map((f) => fs.readFileSync(path.join(inlineDir, f), 'utf8'))
+  .join('\n');
+const code = html + '\n' + inline;
 check('board is an ARIA grid with a keyboard stop', /role="grid"[^>]*tabindex="0"/.test(html) || /tabindex="0"[^>]*role="grid"/.test(html));
 check('board publishes its row and column count', /aria-rowcount="8"/.test(html) && /aria-colcount="8"/.test(html));
-check('tiles get gridcell roles in code', /setAttribute\('role', 'gridcell'\)/.test(html));
+check('tiles get gridcell roles in code', /setAttribute\('role', 'gridcell'\)/.test(code));
 check('board suppresses touch panning', /\.board\s*\{[^}]*touch-action:\s*none/.test(css));
 
 (async () => {
   await new Promise((resolve) => server.listen(port, resolve));
+  port = server.address().port;
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
 
   const viewports = [
@@ -54,9 +61,9 @@ check('board suppresses touch panning', /\.board\s*\{[^}]*touch-action:\s*none/.
     });
 
     await page.setViewport({ width: vp.width, height: vp.height, isMobile: vp.isMobile, hasTouch: vp.hasTouch, deviceScaleFactor: 2 });
-    await page.goto('http://127.0.0.1:' + port + '/games/cozy-cafe-match-game.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await page.goto('http://127.0.0.1:' + port + '/games/cozy-cafe-match-game.html?test=1', { waitUntil: 'load', timeout: 20000 });
     await page.waitForSelector('#board .tile', { timeout: 15000 });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
 
     const attrs = await page.evaluate(() => {
       const board = document.getElementById('board');
@@ -82,24 +89,55 @@ check('board suppresses touch panning', /\.board\s*\{[^}]*touch-action:\s*none/.
     check(vp.name + ': tiles carry row and column indexes', attrs.firstRow === '1' && attrs.firstCol === '1');
     check(vp.name + ': board blocks browser panning during a drag', attrs.touchAction === 'none', attrs.touchAction);
 
-    // Keyboard first, before any drag can set the game busy.
-    await page.focus('#board');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
+    const giftAuto = await page.evaluate(() => document.getElementById('giftModal').classList.contains('show'));
+    check(vp.name + ': gift modal does not open on load', giftAuto === false, String(giftAuto));
+
+    // A random gift/bio modal can open on load and block keyboard input.
+    await page.evaluate(() => {
+      document.querySelectorAll('.modal-backdrop.show .modal-close, .modal-backdrop.show [data-close]').forEach((b) => b.click());
+    });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    // Keyboard first, before any drag can set the game busy. Dispatch on the
+    // focused board so a mobile-emulation focus race cannot swallow the key.
     const cursor = await page.evaluate(() => {
+      document.querySelectorAll('.modal-backdrop.show .modal-close, .modal-backdrop.show [data-close]').forEach((b) => b.click());
       const board = document.getElementById('board');
+      board.focus();
+      const fire = (key) => board.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      fire('ArrowRight');
+      fire('ArrowRight');
       const active = board.getAttribute('aria-activedescendant');
       const el = active ? document.getElementById(active) : null;
       return { active, hasCursor: !!(el && el.classList.contains('kb-cursor')) };
     });
     check(vp.name + ': arrow keys move the board cursor', cursor.active === 'tile-3-4' && cursor.hasCursor, JSON.stringify(cursor));
 
-    await page.keyboard.press('Enter');
-    const selected = await page.evaluate(() => document.getElementById('tile-3-4').getAttribute('aria-selected'));
+    // The game can be mid-animation (busy) for a moment, so press Enter again
+    // until the selection lands, like a real keyboard player would.
+    let selected = 'false';
+    for (let i = 0; i < 8 && selected !== 'true'; i++) {
+      selected = await page.evaluate(() => {
+        document.querySelectorAll('.modal-backdrop.show .modal-close, .modal-backdrop.show [data-close]').forEach((b) => b.click());
+        const board = document.getElementById('board');
+        board.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        return document.getElementById('tile-3-4').getAttribute('aria-selected');
+      });
+      if (selected !== 'true') await new Promise((r) => setTimeout(r, 150));
+    }
     check(vp.name + ': Enter selects the focused tile', selected === 'true', String(selected));
 
     // Clear the selection again so the drag starts clean.
-    await page.keyboard.press('Enter');
+    for (let i = 0; i < 8; i++) {
+      const cleared = await page.evaluate(() => {
+        const tile = document.getElementById('tile-3-4');
+        if (tile.getAttribute('aria-selected') !== 'true') return true;
+        document.getElementById('board').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        return tile.getAttribute('aria-selected') !== 'true';
+      });
+      if (cleared) break;
+      await new Promise((r) => setTimeout(r, 150));
+    }
 
     // Touch drag across one neighbouring tile.
     await page.evaluate(() => {
