@@ -49,6 +49,41 @@ function countWords(text) {
   return text.replace(/<[^>]+>/g, '').trim().split(/\s+/).filter(Boolean).length;
 }
 
+function normWords(text) {
+  return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function fillAnswers(body) {
+  const out = [];
+  const tags = body.match(/<input\b[^>]*>/g) || [];
+  for (const tag of tags) {
+    if (!/cf-blank/.test(tag)) continue;
+    const b64 = (tag.match(/data-a="([^"]*)"/) || [])[1];
+    const plain = (tag.match(/data-answer="([^"]*)"/) || [])[1];
+    let raw = b64 != null ? Buffer.from(b64, 'base64').toString('utf8') : (plain || '');
+    try { raw = decodeURIComponent(raw); } catch (_) {}
+    for (const part of String(raw).split('|')) {
+      const value = part.trim();
+      if (value) out.push(value);
+    }
+  }
+  return out;
+}
+
+function repeatedFillInQuiz(stepBody) {
+  const quizStart = stepBody.indexOf('<div class="quiz-gate"');
+  if (quizStart < 0) return [];
+  const quizText = normWords(stepBody.slice(quizStart).replace(/<[^>]+>/g, ' '));
+  const quizWords = new Set(quizText.split(' '));
+  const stop = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'you', 'your', 'are', 'not', 'but', 'can', 'from', 'into', 'will', 'they', 'them', 'then', 'when', 'what', 'which', 'its', 'has', 'have', 'was', 'were', 'all', 'any', 'one', 'two', 'out', 'use', 'used', 'uses', 'add', 'make']);
+  return fillAnswers(stepBody).filter((answer) => {
+    const words = normWords(answer).split(' ').filter(Boolean);
+    if (!words.length) return false;
+    if (words.length === 1) return words[0].length >= 3 && !stop.has(words[0]) && quizWords.has(words[0]);
+    return quizText.includes(words.join(' '));
+  });
+}
+
 function codeBlockLines(match) {
   const content = match[1] || match[2] || '';
   return content.replace(/<[^>]+>/g, '').split('\n').length;
@@ -83,6 +118,14 @@ PUBLIC_FILES.forEach(file => {
     const hasCodeCheck = CODE_CHECK_RE.test(stepBody);
     if (!hasQuiz && !hasFill && !hasOrder && !hasCodeCheck) {
       addFinding('errors', file, stepNum, 'checkpoint', 'Step has no interactive checkpoint');
+    }
+
+    // duplicate-checkpoint (A2337)
+    if (hasQuiz && hasFill) {
+      const repeated = repeatedFillInQuiz(stepBody);
+      if (repeated.length) {
+        addFinding('warnings', file, stepNum, 'duplicate-checkpoint', `Fill answer "${repeated.join(', ')}" is repeated in the quiz`);
+      }
     }
 
     // quiz-options

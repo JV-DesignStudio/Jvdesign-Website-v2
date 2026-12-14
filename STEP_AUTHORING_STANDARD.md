@@ -94,6 +94,17 @@ order of preference:
 | Predict before run | `.predict-gate` | The learner guesses the output before running |
 | Manual confirm | `.step-confirm` or `.check-task` | External-engine steps where only the learner can see the result |
 
+Checkpoint density rule (A2337):
+
+- One checkpoint per step is the default. Do not stack a quiz and a fill on the
+  same step unless they teach two clearly different ideas.
+- Use a concept fill when the step introduces vocabulary, labels or values.
+- Use a quiz gate when the step explains a concept or a why question.
+- If a fill answer already appears in the quiz question, options or answer,
+  the fill is a duplicate. Remove it and keep the quiz.
+- If a fill is the stronger check, drop the quiz and keep the step advance
+  button, rather than asking the learner the same thing twice.
+
 Rules for checkpoints:
 
 - A quiz gate has three or four options (three preferred). The correct
@@ -170,6 +181,7 @@ public workshop page:
 | `action-count` | Action list has 1 to 7 items | warning |
 | `checkpoint` | Step has at least one interactive checkpoint | error |
 | `quiz-options` | Quiz gates have 3 or 4 options | error |
+| `duplicate-checkpoint` | A fill answer is not repeated in the quiz on the same step | warning |
 | `code-length` | No code block exceeds 30 lines | warning |
 | `title-length` | Step title is 7 words or fewer | warning |
 | `step-numbering` | Step numbers are sequential with no gaps | error |

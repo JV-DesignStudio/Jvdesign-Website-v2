@@ -64,7 +64,7 @@ const server=http.createServer((req,res)=>{
     }));
     check(PAGE+': 6 steps',m.steps===6,'steps '+m.steps);
     check(PAGE+': 6 quiz gates',m.quizzes===6,'quizzes '+m.quizzes);
-    check(PAGE+': 6 concept fills',m.fills===6,'fills '+m.fills);
+    check(PAGE+': duplicate fills trimmed',m.fills===4,'fills '+m.fills);
     check(PAGE+': has a parsons problem',m.parsons>=1,'parsons '+m.parsons);
     check(PAGE+': first step open',m.firstOpen);
     check(PAGE+': engine key set',m.engine);

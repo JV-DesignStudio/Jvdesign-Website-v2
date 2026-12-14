@@ -65,7 +65,7 @@ const server=http.createServer((req,res)=>{
       }));
       check(file+': 4+ steps',ep.steps>=4,'steps '+ep.steps);
       check(file+': every step has a quiz',ep.quizzes===ep.steps && ep.quizzes>=4,'quizzes '+ep.quizzes+' steps '+ep.steps);
-      check(file+': has fill-in-the-blanks',ep.fills>=2,'fills '+ep.fills);
+      check(file+': concept fills stay sparse',ep.fills<ep.steps,'fills '+ep.fills);
       check(file+': total matches steps',ep.total===ep.steps,ep.total+' vs '+ep.steps);
       check(file+': engine key set',/^jvds-mugen-world-ep/.test(ep.key||''),ep.key);
       check(file+': shared engine hooks exposed',ep.engine);
