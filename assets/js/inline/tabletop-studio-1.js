@@ -6569,6 +6569,9 @@
     }
     pushUndo();
     resetBoardDoc();
+    if (id === 'blank') {
+      firstSteps = { paint: false, piece: false, roll: false, dismissed: false, celebrated: false };
+    }
     S.templateId = id === 'blank' ? '' : id;
     S.name = id === 'blank' ? 'My board' : (names[id] || 'My board');
     S.decks = [];
