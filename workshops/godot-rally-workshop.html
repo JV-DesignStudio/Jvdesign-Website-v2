@@ -124,6 +124,7 @@
     </div>
     <div class="rally-cta">
       <a href="#steps" class="rally-btn">? Start the rally</a>
+      <a href="#tuning-bay" class="rally-btn ghost">Ember's Tuning Bay</a>
       <a href="#cameras" class="rally-btn ghost">?? Jump to the camera rig</a>
       <a href="../low-poly-rally-starter.zip" download class="rally-btn ghost">? Free full game project</a>
       <a href="demos/low-poly-rally/index.html" target="_blank" rel="noopener" class="rally-btn">? Play the finished game</a>
@@ -206,6 +207,210 @@
     <div class="callout parent">
       <span class="callout-icon">?????????</span>
       <div><strong>Grown-up note:</strong> the car physics step is the fiddly one. It is normal for the first drive to feel like a shopping trolley. Step 4 exists to fix that, so do not spend an hour on step 3.</div>
+    </div>
+  </section>
+
+  <section class="rally-section" id="tuning-bay">
+    <p class="tune-kicker"><img src="/assets/mascots/ember-badge.webp" alt="" width="22" height="22" loading="lazy"> Ember's tuning bay</p>
+    <h2>Write the code, then feel the car</h2>
+    <p class="rally-lede">Before you open Godot, change the numbers that make a rally car move. Edit the code, press Run, then drive it. These are the same values you will paste into <span class="rinline">car.gd</span> in step 3, so the car you build is your own.</p>
+    <div class="tune-bay">
+      <div class="tune-code">
+        <label class="tune-label" for="tune-source">car.gd values (edit, then Run)</label>
+        <textarea id="tune-source" class="tune-source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">mass = 1200
+engine_power = 4200
+brake_power = 600
+reverse_power = 2500
+handbrake_grip = 1.2
+base_grip = 3.0</textarea>
+        <div class="tune-run-row">
+          <button id="tune-run" class="rally-btn tune-run" type="button">Run my car</button>
+          <span id="tune-status" class="tune-status" role="status" aria-live="polite">Stock car ready. Press Run or start driving.</span>
+          <button id="tune-sound" class="tune-sound" type="button" aria-pressed="false">Sound off</button>
+          <button id="tune-replay" class="tune-sound tune-replay" type="button">Replay last run</button>
+        </div>
+        <div class="tune-presets" role="group" aria-label="Silly car presets">
+          <span class="tune-presets-label">Try a silly setup</span>
+          <button type="button" class="tune-preset" data-preset="stock">Stock</button>
+          <button type="button" class="tune-preset" data-preset="rocket">Rocket</button>
+          <button type="button" class="tune-preset" data-preset="feather">Featherweight</button>
+          <button type="button" class="tune-preset" data-preset="butter">Butter tyres</button>
+          <button type="button" class="tune-preset" data-preset="tank">Tank</button>
+        </div>
+      </div>
+      <div class="tune-stage">
+        <canvas id="tune-canvas" width="960" height="540" tabindex="0" role="img" aria-label="Top-down rally car. Click the track, then use the arrow keys or W A S D to drive, and Space for the handbrake."></canvas>
+        <p class="tune-hint">Click the track, then use <b>W A S D</b> or the arrows. Hold <b>Space</b> for the handbrake.</p>
+        <div class="tune-controls" role="group" aria-label="Drive controls">
+          <button type="button" class="tune-pad" data-drive="left" aria-label="Steer left">&#9664;</button>
+          <button type="button" class="tune-pad" data-drive="accelerate" aria-label="Accelerate">Go</button>
+          <button type="button" class="tune-pad" data-drive="brake" aria-label="Brake">Brake</button>
+          <button type="button" class="tune-pad" data-drive="handbrake" aria-label="Handbrake">Slide</button>
+          <button type="button" class="tune-pad" data-drive="right" aria-label="Steer right">&#9654;</button>
+        </div>
+        <div class="tune-hud">
+          <span>Speed <b id="tune-speed">0</b> km/h</span>
+          <span>0-100 <b id="tune-accel">--</b> s</span>
+          <label class="tune-surface-label">Surface
+            <select id="tune-surface">
+              <option value="tarmac">Tarmac</option>
+              <option value="gravel">Gravel</option>
+              <option value="mud">Mud</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+    <p class="rally-note tune-why" id="tune-why">A heavier car is slower to speed up and slower to stop. More engine push makes it quicker; less grip makes every input softer.</p>
+    <div class="tune-take">
+      <p class="tune-take-title">Take it to Godot</p>
+      <p class="tune-take-note">Set the Car node <b>Mass</b>, then paste these values into <span class="rinline">car.gd</span> in step 3.</p>
+      <pre class="tune-snippet"><code id="tune-snippet">@export var engine_power := 4200.0
+@export var brake_power := 600.0
+@export var reverse_power := 2500.0
+@export var handbrake_grip := 1.2
+@export var base_grip := 3.0</code></pre>
+      <button id="tune-copy" class="tune-copy" type="button">Copy for car.gd</button>
+    </div>
+  </section>
+
+  <section class="rally-section" id="garage">
+    <div class="garage-pass">
+      <div class="garage-pass-top">
+        <img src="/assets/mascots/ember-badge.webp" alt="" width="26" height="26" loading="lazy">
+        <span class="garage-pass-kicker">Rally Garage</span>
+        <span class="garage-stamp">CREW ACCESS</span>
+      </div>
+      <h2>The bit most tutorials skip: break it, then fix it</h2>
+      <p>Welcome to the garage. Try the silly mistakes below, laugh at what they do, then put them right. Nothing here can break your computer, only your lap times. Every fix is a move you will use in Godot.</p>
+      <p class="garage-pass-meta"><span id="garage-progress">0 of 4 cleared</span> &middot; Pit pass &middot; about 5 minutes</p>
+    </div>
+
+    <div class="garage-grid">
+      <article class="garage-card" data-challenge="handbrake">
+        <p class="garage-tag">Echo &middot; debug it</p>
+        <h3>The car that will not stop sliding</h3>
+        <p class="garage-setup">A learner taps the handbrake once, then the car slides forever. Which line is the silly mistake?</p>
+        <pre class="garage-code"><code>if handbrake:
+    brake = handbrake_power
+    for wheel in rear_wheels:
+        wheel.wheel_friction_slip = 1.2</code></pre>
+        <div class="garage-options" role="group" aria-label="Pick the silly mistake">
+          <button type="button" data-ok="0">The handbrake power is too small</button>
+          <button type="button" data-ok="1">Nothing puts the rear grip back when you let go</button>
+          <button type="button" data-ok="0">The wheels are in the wrong order</button>
+        </div>
+        <p class="garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="garage-card" data-challenge="mass">
+        <p class="garage-tag">Echo &middot; debug it</p>
+        <h3>The car that launches into orbit</h3>
+        <p class="garage-setup">One tiny bump and the car flies away. What did the learner forget?</p>
+        <pre class="garage-code"><code>Car (VehicleBody3D)
+    Mass = 1
+    engine_power = 4200</code></pre>
+        <div class="garage-options" role="group" aria-label="Pick the silly mistake">
+          <button type="button" data-ok="1">Mass is 1 kg, so the push sends it flying</button>
+          <button type="button" data-ok="0">The engine is far too small</button>
+          <button type="button" data-ok="0">The camera is too close</button>
+        </div>
+        <p class="garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="garage-card" data-challenge="camera">
+        <p class="garage-tag">Echo &middot; debug it</p>
+        <h3>The camera that watches the clouds</h3>
+        <p class="garage-setup">The rig is in the scene but never follows the car. Why?</p>
+        <pre class="garage-code"><code>CameraRig
+    car = (empty)</code></pre>
+        <div class="garage-options" role="group" aria-label="Pick the silly mistake">
+          <button type="button" data-ok="0">The FOV is too low</button>
+          <button type="button" data-ok="1">The car slot is empty, so the rig has nothing to follow</button>
+          <button type="button" data-ok="0">The spring arm is too long</button>
+        </div>
+        <p class="garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="garage-card" data-fill="line">
+        <p class="garage-tag">Lumo &middot; fill the blank</p>
+        <h3>Finish the driving line</h3>
+        <p class="garage-setup">Pick the value for each blank. One choice is a joke, so think before you tap.</p>
+        <div class="garage-code garage-fill"><code>engine_force = throttle * engine_power * <select class="garage-blank" data-answer="boost" aria-label="First blank"></select> * <select class="garage-blank" data-answer="surface_grip" aria-label="Second blank"></select>
+if speed &lt; 0.6:
+    engine_force = -<select class="garage-blank" data-answer="reverse_power" aria-label="Third blank"></select> * brake_input</code></div>
+        <p class="garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="garage-card garage-signals" data-signals="timer">
+        <p class="garage-tag">Lumo &middot; connect the signals</p>
+        <h3>Wire the timer to the HUD</h3>
+        <p class="garage-setup">Click a signal, then click the HUD function it should call. Wire all five to make the clock talk.</p>
+        <div class="signal-board">
+          <svg class="signal-wires" aria-hidden="true"></svg>
+          <div class="signal-col">
+            <span class="signal-col-title">StageTimer</span>
+            <button type="button" class="signal-node" data-signal="countdown_updated">countdown_updated</button>
+            <button type="button" class="signal-node" data-signal="race_started">race_started</button>
+            <button type="button" class="signal-node" data-signal="split_taken">split_taken</button>
+            <button type="button" class="signal-node" data-signal="time_updated">time_updated</button>
+            <button type="button" class="signal-node" data-signal="stage_finished">stage_finished</button>
+          </div>
+          <div class="signal-col">
+            <span class="signal-col-title">HUD</span>
+            <button type="button" class="signal-node signal-target" data-target="split">_on_split</button>
+            <button type="button" class="signal-node signal-target" data-target="finish">_on_finish</button>
+            <button type="button" class="signal-node signal-target" data-target="countdown">_on_countdown</button>
+            <button type="button" class="signal-node signal-target" data-target="time">_on_time</button>
+            <button type="button" class="signal-node signal-target" data-target="race_started">_on_race_started</button>
+          </div>
+        </div>
+        <p class="garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="rally-section" id="your-turn">
+    <p class="tune-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's next move</p>
+    <h2>Your turn: write the driving loop</h2>
+    <p class="rally-lede">The garage gave you the pieces. Now write the physics loop yourself. The checker looks for the right ideas, not perfect spelling, so have a go before you peek at the reference.</p>
+    <div class="write-code">
+      <label class="tune-label" for="write-source">_physics_process (your version)</label>
+      <textarea id="write-source" class="tune-source write-source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">extends VehicleBody3D
+# Write _physics_process below.
+# Read the throttle, the brake and the steering.
+# Turn the steering with move_toward.
+# Set engine_force and brake using the car's speed.</textarea>
+      <div class="write-row">
+        <button id="write-check" class="rally-btn" type="button">Check my code</button>
+        <button id="write-reference" class="tune-copy" type="button" aria-expanded="false">Show reference</button>
+      </div>
+      <p id="write-feedback" class="garage-feedback" role="status" aria-live="polite"></p>
+      <ul id="write-checklist" class="write-checklist">
+        <li data-check="throttle">Reads the throttle</li>
+        <li data-check="brake">Reads the brake</li>
+        <li data-check="steer">Uses move_toward for steering</li>
+        <li data-check="force">Sets engine_force</li>
+        <li data-check="speed">Uses the car's speed</li>
+      </ul>
+      <pre id="write-ref" class="garage-code" hidden><code>func _physics_process(delta: float) -> void:
+    var throttle := Input.get_action_strength("accelerate")
+    var brake_input := Input.get_action_strength("brake")
+    var steer_input := Input.get_axis("steer_right", "steer_left")
+
+    steer = move_toward(steer, steer_input * max_steer, steer_speed * delta)
+    steering = steer
+
+    var speed := linear_velocity.length()
+    if brake_input &gt; 0.01:
+        engine_force = 0.0
+        brake = brake_input * brake_power
+    elif speed * 3.6 &lt; top_speed_kmh:
+        engine_force = throttle * engine_power * surface_grip
+        brake = 0.0
+    else:
+        engine_force = 0.0
+        brake = 0.0</code></pre>
     </div>
   </section>
 
@@ -941,6 +1146,82 @@ func _show_best(best: float) -> void:
 </div>
 
 
+<div class="rally-wrap">
+  <section class="rally-section" id="explain-back">
+    <p class="tune-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's explain it back</p>
+    <h2>Say it in your own words</h2>
+    <p class="rally-lede">Answer one question per step. Writing it down is how you find out if you really know it. Your answers save on this device, and you can compare with a model answer after you have had a go.</p>
+    <div class="explain-grid">
+      <div class="explain" data-explain="1">
+        <p class="explain-step">Step 1</p>
+        <p class="explain-prompt">Why does a rally stage want a narrow road and only a few corners?</p>
+        <label class="explain-label sr-only" for="explain-1">Your answer for step 1</label>
+        <input id="explain-1" class="explain-input" type="text" data-step="1" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="1" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="1" hidden>A narrow road makes speed feel fast, and a few clear corners are easy to read, so you can learn the stage without getting lost.</p>
+      </div>
+      <div class="explain" data-explain="2">
+        <p class="explain-step">Step 2</p>
+        <p class="explain-prompt">Why keep the four wheels as separate objects?</p>
+        <label class="explain-label sr-only" for="explain-2">Your answer for step 2</label>
+        <input id="explain-2" class="explain-input" type="text" data-step="2" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="2" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="2" hidden>Godot moves each wheel on its own, so each one needs to be its own VehicleWheel3D and its own mesh.</p>
+      </div>
+      <div class="explain" data-explain="3">
+        <p class="explain-step">Step 3</p>
+        <p class="explain-prompt">What does engine_force do?</p>
+        <label class="explain-label sr-only" for="explain-3">Your answer for step 3</label>
+        <input id="explain-3" class="explain-input" type="text" data-step="3" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="3" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="3" hidden>It is the push the engine sends to the wheels each frame. More force means quicker acceleration, and it is scaled by the throttle and the grip.</p>
+      </div>
+      <div class="explain" data-explain="4">
+        <p class="explain-step">Step 4</p>
+        <p class="explain-prompt">Why lower the rear grip for the handbrake?</p>
+        <label class="explain-label sr-only" for="explain-4">Your answer for step 4</label>
+        <input id="explain-4" class="explain-input" type="text" data-step="4" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="4" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="4" hidden>Lower rear grip lets the back slide, so the car rotates into the corner instead of stopping dead.</p>
+      </div>
+      <div class="explain" data-explain="5">
+        <p class="explain-step">Step 5</p>
+        <p class="explain-prompt">Why keep the camera out of the car?</p>
+        <label class="explain-label sr-only" for="explain-5">Your answer for step 5</label>
+        <input id="explain-5" class="explain-input" type="text" data-step="5" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="5" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="5" hidden>A camera in world space can lag, look ahead and shake. Welded to the car, every bump would feel the same and corners would be harder to read.</p>
+      </div>
+      <div class="explain" data-explain="6">
+        <p class="explain-step">Step 6</p>
+        <p class="explain-prompt">What starts and stops the clock?</p>
+        <label class="explain-label sr-only" for="explain-6">Your answer for step 6</label>
+        <input id="explain-6" class="explain-input" type="text" data-step="6" placeholder="In your own words" autocomplete="off">
+        <div class="explain-row">
+          <button type="button" class="explain-show" data-step="6" aria-expanded="false">Model answer</button>
+          <span class="explain-status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="explain-model" data-model="6" hidden>The countdown switches the timer to running and records the start time. Crossing the finish gate stops it and saves the best time.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- WS-STUCK:START -->
 <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-rally-workshop">
   <div class="ws-stuck-inner">
@@ -1052,6 +1333,25 @@ func _show_best(best: float) -> void:
 
 <p class="rally-foot">Made for JVDesignStudio. Free to follow, free to change, free to share. ??</p>
 
+<div class="rally-wrap">
+  <section class="rally-section" id="build-journal">
+    <p class="tune-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's build journal</p>
+    <h2>Your build journal</h2>
+    <p class="rally-lede">This is what you have made so far. Copy it into your dev log, or print it and keep it. It stays on this device.</p>
+    <div class="journal-card">
+      <p class="journal-head"><b>Low-Poly Rally</b> <span id="journal-date"></span></p>
+      <div class="journal-body" id="journal-body"></div>
+      <div class="journal-actions">
+        <button id="journal-refresh" class="tune-copy" type="button">Refresh</button>
+        <button id="journal-copy" class="tune-copy" type="button">Copy as Markdown</button>
+        <button id="journal-print" class="tune-copy" type="button">Print</button>
+      </div>
+      <p id="journal-status" class="journal-status" role="status" aria-live="polite"></p>
+      <pre id="journal-markdown" class="garage-code" hidden><code></code></pre>
+    </div>
+  </section>
+</div>
+
 <!-- WS-FINISH:START -->
 <section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-rally-workshop">
   <div class="ws-finish-inner">
@@ -1140,6 +1440,12 @@ func _show_best(best: float) -> void:
 <script defer src="../rally-precache.js"></script>
 <script defer src="../rally-track.js"></script>
 <script defer src="/assets/js/rally-copy-code.js"></script>
+<script defer src="/assets/js/rally-tuning-bay.js"></script>
+<script defer src="/assets/js/rally-garage.js"></script>
+<script defer src="/assets/js/rally-signals.js"></script>
+<script defer src="/assets/js/rally-write-code.js"></script>
+<script defer src="/assets/js/rally-explain.js"></script>
+<script defer src="/assets/js/rally-journal.js"></script>
 
 <script defer src="/assets/js/engine-feel.js"></script>
 </body>
