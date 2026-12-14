@@ -51,28 +51,29 @@ const EXCLUDE_FILES = new Set([
 // excluded from the sitemap, search index and arcade grid. The live line-up is
 // games-registry.js; curated filesystem count = raw - GAME_ORPHANS.
 const GAME_ORPHANS = [
-  'games/cozy-cafe-match-game.html','games/cozy-biscuit-clicker.html',
+  'games/cozy-biscuit-clicker.html',
   'games/arcane_citadel_page.html','games/backpack-quest.html','games/beat-builder-battle.html',
-  'games/bread-blocks.html','games/bubble-pop-galaxy.html','games/call-of-the-cards-playtest.html',
-  'games/candy_kingdom.html','games/cozy_creatures.html',
+  'games/bread-blocks.html','games/call-of-the-cards-playtest.html',
+  'games/cozy_creatures.html',
   'games/creature-rescue-clinic.html','games/critter-whack-page.html',
-  'games/crypt-crawlers.html','games/dough-dash.html',
-  'games/dungeon-delve.html','games/echo_fruit_catch.html',
-  'games/garden-defense.html','games/little_steps.html','games/lumo-dash-page.html',
-  'games/lumo-dash.html','games/lumo-run.html',
+  'games/crypt-crawlers.html',
+  'games/lumo-dash-page.html','games/lumo-run.html',
   'games/marble-run-lab.html','games/millionaire-quiz.html','games/mini-theme-park-builder.html',
   'games/mobile-games.html','games/neon-tiles.html','games/nibble-quest-page.html',
-  'games/nibble-quest.html','games/paper-toss-deluxe.html','games/pastry-match.html',
-  'games/pip_star_connect.html','games/pixel-pet-arena.html',
+  'games/pastry-match.html',
+  'games/pixel-pet-arena.html',
   'games/index.html','games/play.html','games/sky_high_squirt.html','games/stack-attack-page.html',
-  'games/stack-attack.html','games/star-chef.html','games/stardust-ruins.html',
-  'games/stardust_collection.html','games/tiger_smash.html','games/voidrush.html',
-  'games/tower-drop.html',
+  'games/star-chef.html',
+  'games/stardust_collection.html','games/tiger_smash.html',
+  // The 16 Beta games in games-extras.js are first-class in the catalogue, so
+  // they are indexed in the sitemap and search index too. Only games awaiting
+  // rework, redirect stubs and legacy wrappers remain orphans below.
   // lumo-run.html is a noindex redirect to lumo-dash.html (A967 consolidation).
   // tiger_smash.html is a noindex redirect to ember-smash.html (A980).
+  // sky_high_squirt.html is a noindex redirect to sky_high_with_friends.html.
   // play.html is a noindex redirect stub for old cover links, not a curated game.
   // The rest are awaiting rework before they return to the arcade line-up.
-];
+  ];
 
 const BASE_URL = 'https://jvdesignstudio.co.uk';
 

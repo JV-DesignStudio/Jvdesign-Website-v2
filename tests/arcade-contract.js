@@ -99,6 +99,13 @@ ok('card names the guide', /Guide:.*g\.character|g\.character.*Guide:/.test(arca
 ok('card links straight to the game file', /games\/' \+ encodeURI\(g\.file\)/.test(arcade));
 ok('arcade.css styles the cabinet grid', /\.arc-grid\{/.test(arcadeCss) && /\.cab\{/.test(arcadeCss));
 
+/* 4b. the static <noscript> catalogue stays in sync with the line-up so
+ * crawlers and no-JS visitors can reach every game. */
+const noscriptHtml = (arcade.match(/<noscript>[\s\S]*?<\/noscript>/gi) || []).join('\n');
+for (const g of liveGames.concat(extras)) {
+  ok('noscript catalogue links ' + g.id, noscriptHtml.includes('games/' + g.file), g.file);
+}
+
 console.log('\nArcade contract: ' + passes + ' static checks passed, ' + failures.length + ' failed');
 
 /* ── 5. layout at 390px and 1440px ────────────────────────────── */

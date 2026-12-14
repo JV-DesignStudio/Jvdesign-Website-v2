@@ -79,14 +79,14 @@ const server = http.createServer((req, res) => {
         title: document.getElementById('arcContinueTitle').textContent,
         meta: document.getElementById('arcContinueMeta').textContent,
         href: document.getElementById('arcContinuePlay').getAttribute('href'),
-        startHidden: document.querySelector('.hub-start').hidden
+        startHidden: document.getElementById('arcFirstNudge').hidden
       };
     });
     check('continue band appears after a game', !cont.hidden, JSON.stringify(cont));
     check('continue band names the last game', /Gem Match/i.test(cont.title), cont.title);
     check('continue band shows the best score', /120/.test(cont.meta), cont.meta);
     check('continue band links to that game', /games\/gem_match\.html$/.test(cont.href), cont.href);
-    check('continue band replaces the start band when present', cont.startHidden, String(cont.startHidden));
+    check('continue band hides the first-play nudge', cont.startHidden, String(cont.startHidden));
 
     /* 5b. card face is calm, details live in Quick look */
     const pills = await page.evaluate(() => {
@@ -106,7 +106,7 @@ const server = http.createServer((req, res) => {
       starters: !!document.querySelector('.arc-starters'),
       guide: !!document.getElementById('arcGuide')
     }));
-    check('pre-grid routing cards are gone', !trimmed.routes && !trimmed.spotlight && !trimmed.starters, JSON.stringify(trimmed));
+    check('pre-grid route and starter cards are gone (Studio Pick stays)', !trimmed.routes && !trimmed.starters, JSON.stringify(trimmed));
     check('guide filter replaces the character picker', trimmed.guide);
 
     /* 4. guide-coloured card frames are applied */
