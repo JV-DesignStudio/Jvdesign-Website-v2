@@ -62,29 +62,35 @@ function listHtmlFiles(dir) {
 // content/workshops.json. generate-engine-hubs.js silently drops an unknown id,
 // which makes a whole section and its Pip callout vanish while the build still
 // passes. Fail loudly instead (A2615).
+//
+// A3476: build canvases (workshops/<id>-canvas.html) are the in-page browser
+// version of a guide workshop and are deliberately NOT catalogue entries. A hub
+// may still point at one, so an id is valid when it is a catalogue entry OR a
+// real workshop page on disk.
 function checkEngineHubs() {
   const hubs = loadJson('content/engine-hubs.json');
   const workshops = loadJson('content/workshops.json');
   const known = new Set((workshops || []).map((w) => w.id));
+  const hasPage = (id) => fs.existsSync(path.join(ROOT, 'workshops', id + '.html'));
   console.log(`\n--- content/engine-hubs.json (${(hubs.engines || []).length} engines) ---`);
   let missing = 0;
   for (const engine of hubs.engines || []) {
     for (const section of engine.sections || []) {
       for (const id of section.workshops || []) {
-        if (!known.has(id)) {
-          warn('engine-hubs', `${engine.id}/${section.id || section.title}: ${id} - MISSING from content/workshops.json`);
+        if (!known.has(id) && !hasPage(id)) {
+          warn('engine-hubs', `${engine.id}/${section.id || section.title}: ${id} - no catalogue entry or workshop page`);
           missing++;
         }
       }
     }
     for (const id of Object.keys(engine.notes || {})) {
-      if (!known.has(id)) {
-        warn('engine-hubs', `${engine.id}/notes: ${id} - MISSING from content/workshops.json`);
+      if (!known.has(id) && !hasPage(id)) {
+        warn('engine-hubs', `${engine.id}/notes: ${id} - no catalogue entry or workshop page`);
         missing++;
       }
     }
   }
-  if (!missing) ok('engine-hubs', 'every hub section id is in the workshop catalogue');
+  if (!missing) ok('engine-hubs', 'every hub section id is a catalogue entry or a real workshop page');
   return missing;
 }
 
@@ -211,6 +217,14 @@ checkCatalogue(
       /my-progress|my-achievements|start-here|tiny-learners/,
       // cheatsheets are companion reference pages, not workshop entries
       /-cheatsheet\.html$/,
+      // A3556: demo/play pages (e.g. a browser demo named by jvds-alternative)
+      // are real pages linked from their workshop, not catalogue cards.
+      u => {
+        try {
+          const h = fs.readFileSync(path.join(ROOT, u.replace(/^\//, '')), 'utf8');
+          return /<meta\s+name=["']jvds-kind["']\s+content=["'](demo|builder-shell|engine-hub)["']/i.test(h);
+        } catch (e) { return false; }
+      },
     ],
   }
 );
