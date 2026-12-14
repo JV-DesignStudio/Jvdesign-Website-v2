@@ -210,7 +210,6 @@ const CORE=[
   // v81: Pit Pass offline route: hub spec/taster, car art, Scratch route and My Progress stamps.
   '/pit-pass-spec.js',
   '/workshop-taster.js',
-  '/assets/js/play-build-bridge.js',
   '/assets/game-art/highway-dodge/pip-car.png',
   '/workshops/scratch-platformer-workshop.html',
   '/workshops/scratch-platformer-workshop-extras.js',
