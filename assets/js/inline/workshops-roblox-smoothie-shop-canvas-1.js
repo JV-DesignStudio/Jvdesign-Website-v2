@@ -24,9 +24,10 @@ summary{cursor:pointer;font-weight:700;color:#f472b6}
 #recipeList div,#achievementList div{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 </style>`;
 
-var CANVAS_SMOOTHIE = `<div class="row" id="hud"><span>Cash: <b id="cash">$0</b></span><span>Served: <b id="served">0</b></span><span>Tip: <b id="tip">+$0</b></span><span>Shift: <b id="shift">2:00</b></span><span>Queue: <b id="queue">3</b></span></div>
+var CANVAS_SMOOTHIE = `<div class="row" id="hud"><span>Cash: <b id="cash">$0</b></span><span>Served: <b id="served">0</b></span><span>Tip: <b id="tip">+$0</b></span><span>Shift: <b id="shift">2:00</b></span><span>Queue: <b id="queue">3</b></span><span>Shop: <b id="shopName">HQ</b></span><span>Stars: <b id="stars">0</b></span></div>
 <canvas id="game" width="960" height="600" aria-label="Smoothie shop game preview. Use the buttons below to take orders, add fruit and blend."></canvas>
 <div class="row" id="ingredients"></div>
+<div class="row" id="shops"></div>
 <div class="row"><button class="btn" id="orderBtn">Take Order</button><button class="btn" id="blendBtn">Blend Smoothie</button><button class="btn" id="upgradeBtn">Tip +$5 ($50)</button><button class="btn" id="luckyBtn">Lucky x2 ($150)</button></div>
 <div class="row"><span>Job: <select id="jobSelect"><option>Cashier</option><option>Blender</option><option>Fruit Fetcher</option><option>Cleaner</option></select></span><button class="btn" id="restockBtn">Restock Fruit</button><button class="btn" id="cleanBtn">Clean Spill</button></div>
 <details id="recipeBook"><summary>Recipe book</summary><div id="recipeList"></div></details>
@@ -89,6 +90,8 @@ function updateHUD(){
   var t=document.getElementById("tip"); if(t)t.textContent="+$"+tipBonus;
   var sh=document.getElementById("shift"); if(sh)sh.textContent=Math.floor(shiftTime/60)+":"+pad2(shiftTime%60);
   var q=document.getElementById("queue"); if(q)q.textContent=queue;
+  var sn=document.getElementById("shopName"); if(sn&&typeof activeShop!=="undefined"&&activeShop)sn.textContent=activeShop.name;
+  var st=document.getElementById("stars"); if(st&&typeof careerStars!=="undefined")st.textContent=careerStars;
 }
 function findRecipe(list){
   var wanted=list.slice().sort();
@@ -345,6 +348,7 @@ setInterval(function(){
     shiftMsg="Shift over! Served "+shiftServed+"  Earned $"+shiftCash;
     shiftUntil=Date.now()+6000;
     setTimeout(function(){
+      if(typeof addCareerStar==="function"&&shiftServed>=3)addCareerStar();
       shiftTime=SHIFT_TIME;shiftServed=0;shiftCash=0;queue=3;running=true;currentOrder=null;mix=[];combo=0;updateHUD();
     },6000);
   }
@@ -428,6 +432,23 @@ var DEFAULT_UPGRADE = `
 function buyUpgrade(){if(cash<50)return;cash-=50;tipBonus+=5;updateHUD();}
 `;
 
+var CAREER_PRELUDE = `
+var SHOPS=[{id:"hq",name:"Smoothie Squad HQ",tint:"#ec4899"},{id:"beach",name:"Beach Bar",tint:"#f59e0b"}];
+var activeShop=SHOPS[0];
+var careerStars=0;
+function addCareerStar(){careerStars++;updateHUD();}
+var shopWrap=document.getElementById("shops");
+if(shopWrap){
+  SHOPS.forEach(function(s){
+    var b=document.createElement("button");
+    b.type="button";b.className="btn";b.textContent=s.name;
+    b.onclick=function(){if(typeof selectShop==="function")selectShop(s.id);};
+    shopWrap.appendChild(b);
+  });
+}
+updateHUD();
+`;
+
 var AFTER = `
 updateHUD();
 function loop(){
@@ -468,7 +489,8 @@ window.CW_CONFIG = {
     'Click a fruit to add it, then Blend Smoothie',
     'Match the order, catch the special, build a combo',
     'Every 5, 10, 25 and 50 served pays a milestone bonus',
-    'Buy the tip pad and the LuckyPad to earn more'
+    'Buy the tip pad and the LuckyPad to earn more',
+    'Pick a career shop and earn a star each good shift'
   ],
 
   templates: {
@@ -477,7 +499,8 @@ window.CW_CONFIG = {
     3: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER, u); },
     4: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER + DEFAULT_ADD, u); },
     5: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER + DEFAULT_ADD + DEFAULT_BLEND, u); },
-    6: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER + DEFAULT_ADD + DEFAULT_BLEND + DEFAULT_UPGRADE, u); }
+    6: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER + DEFAULT_ADD + DEFAULT_BLEND + DEFAULT_UPGRADE, u); },
+    7: function (u) { return makeStep(BASE + DEFAULT_SHOP + DEFAULT_ORDER + DEFAULT_ADD + DEFAULT_BLEND + DEFAULT_UPGRADE + CAREER_PRELUDE, u); }
   },
 
   steps: [
@@ -701,6 +724,43 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Which of these did you NOT build in this workshop?',
         options: ['A racing system with checkpoints', 'A blender that makes smoothies', 'A cash leaderboard'],
+        correct: 0
+      }
+    },
+    {
+      num: 7,
+      title: 'Pick a Career Shop',
+      goal: 'Add a shop selector so the player can switch between two shops.',
+      checkpoint: 'Two shop buttons switch the active shop and the HUD shows it.',
+      engine: {
+        name: 'Roblox Studio',
+        file: 'roblox-smoothie-shop-workshop.html',
+        intro: 'Open the full workshop beside this canvas and follow Step 13.',
+        do: [
+          'Open the full workshop Step 13.',
+          'Add the Config.SHOPS list and the SelectShop remote.',
+          'Make the server switch the shared shop and send the new state.',
+          'Press Play and switch shops during Get ready.'
+        ],
+        check: 'Pick a shop from the selector and the HUD shows it.'
+      },
+      points: [
+        'SHOPS is a small list of shop objects',
+        'selectShop finds the matching shop by id',
+        'The HUD shows the active shop and your career stars'
+      ],
+      challenge: 'Write selectShop() so it finds the matching shop by id:',
+      starter: '// Pick a career shop by id\nfunction selectShop(id){\n  for (var i = 0; i < SHOPS.length; i++){\n    if (SHOPS[i].id === id){ activeShop = ???; updateHUD(); }\n  }\n}',
+      solution: 'function selectShop(id){\n  for (var i = 0; i < SHOPS.length; i++){\n    if (SHOPS[i].id === id){ activeShop = SHOPS[i]; updateHUD(); }\n  }\n}',
+      checks: ['function selectshop', 'shops[i].id', 'activeshop', 'updatehud'],
+      height: 180,
+      fills: {
+        text: 'Each shop has an ___ we match, and the HUD shows the active shop and your career ___.',
+        answers: ['id', 'stars']
+      },
+      quiz: {
+        question: 'What should switching a shop keep the same?',
+        options: ['The rest of the loop and the player progress', 'The whole server', 'Only the colour'],
         correct: 0
       }
     }

@@ -2821,14 +2821,56 @@ local function decorPart(folder, name, size, cframe, color, material)
 	return part
 end
 
--- Each shop gets its own decor so the rooms feel like different places, not a recolour.
+-- Each shop gets its own structural layout and decor so the rooms feel like different places.
+local function resetShell()
+	local ceiling = workspace:FindFirstChild("ShopCeiling")
+	if ceiling then
+		ceiling.Transparency = 0
+		ceiling.Color = Color3.fromRGB(247, 240, 227)
+	end
+	local wall = workspace:FindFirstChild("WallFront")
+	if wall then
+		wall.Transparency = 0.55
+		wall.Material = Enum.Material.Glass
+		wall.Color = Color3.fromRGB(185, 222, 235)
+	end
+	pcall(function()
+		Lighting.Brightness = 2.6
+		Lighting.Ambient = Color3.fromRGB(140, 130, 122)
+		Lighting.OutdoorAmbient = Color3.fromRGB(165, 155, 145)
+	end)
+end
+
 local function buildShopDecor(shop)
 	clearShopDecor()
+	resetShell()
 	local folder = Instance.new("Folder")
 	folder.Name = "ShopDecor"
 	folder.Parent = workspace
 	local id = shop and shop.id or "hq"
 	if id == "beach" then
+		local ceiling = workspace:FindFirstChild("ShopCeiling")
+		if ceiling then
+			ceiling.Transparency = 1
+		end
+		decorPart(folder, "BeachSand", Vector3.new(54, 0.04, 24), CFrame.new(0, 0.64, 13), Color3.fromRGB(246, 224, 170), Enum.Material.Sand)
+		decorPart(folder, "BeachDeck", Vector3.new(56, 0.12, 4), CFrame.new(0, 0.66, 3.5), Color3.fromRGB(164, 108, 78), Enum.Material.WoodPlanks)
+		local awning = decorPart(folder, "BeachAwning", Vector3.new(22, 0.5, 9), CFrame.new(0, 6.4, 4) * CFrame.Angles(math.rad(-10), 0, 0), Color3.fromRGB(255, 150, 130), Enum.Material.Fabric)
+		for stripe = -2, 2 do
+			decorPart(folder, "BeachStripe", Vector3.new(3.4, 0.53, 9), awning.CFrame * CFrame.new(stripe * 4.2, 0.02, 0), Color3.fromRGB(245, 239, 224), Enum.Material.Fabric)
+		end
+		for _, x in ipairs({ -18, -9, 0, 9, 18 }) do
+			local bulb = decorPart(folder, "StringLight", Vector3.new(0.5, 0.5, 0.5), CFrame.new(x, 7.6, 12), Color3.fromRGB(255, 230, 160), Enum.Material.Neon)
+			bulb.Shape = Enum.PartType.Ball
+		end
+		for _, x in ipairs({ -26, -17 }) do
+			decorPart(folder, "SurfRack", Vector3.new(9, 0.3, 0.4), CFrame.new(x, 5.2, -2), Color3.fromRGB(164, 108, 78), Enum.Material.WoodPlanks)
+		end
+		pcall(function()
+			Lighting.Brightness = 3.1
+			Lighting.Ambient = Color3.fromRGB(170, 190, 200)
+			Lighting.OutdoorAmbient = Color3.fromRGB(190, 210, 225)
+		end)
 		for _, x in ipairs({ -20, 20 }) do
 			decorPart(folder, "ParasolPole", Vector3.new(0.4, 7, 0.4), CFrame.new(x, 3.5, 23), Color3.fromRGB(235, 225, 205), Enum.Material.Wood)
 			local canopy = decorPart(folder, "ParasolCanopy", Vector3.new(9, 0.6, 9), CFrame.new(x, 7.1, 23), x < 0 and Color3.fromRGB(255, 150, 130) or Color3.fromRGB(120, 210, 220))
@@ -2842,6 +2884,26 @@ local function buildShopDecor(shop)
 			ball.Shape = Enum.PartType.Ball
 		end
 	elseif id == "cosmic" then
+		local ceiling = workspace:FindFirstChild("ShopCeiling")
+		if ceiling then
+			ceiling.Color = Color3.fromRGB(18, 14, 36)
+			ceiling.Material = Enum.Material.Neon
+		end
+		decorPart(folder, "CosmicDais", Vector3.new(24, 0.5, 14), CFrame.new(0, 0.85, 4), Color3.fromRGB(70, 60, 120), Enum.Material.SmoothPlastic)
+		local daisGlow = decorPart(folder, "CosmicDaisGlow", Vector3.new(24.6, 0.08, 14.6), CFrame.new(0, 0.62, 4), Color3.fromRGB(120, 210, 220), Enum.Material.Neon)
+		daisGlow.Transparency = 0.2
+		for _, x in ipairs({ -6, 6 }) do
+			decorPart(folder, "PortalPillar", Vector3.new(1, 9, 1), CFrame.new(x, 4.5, -12), Color3.fromRGB(178, 158, 236), Enum.Material.Neon)
+		end
+		decorPart(folder, "PortalTop", Vector3.new(13, 1, 1), CFrame.new(0, 9, -12), Color3.fromRGB(120, 210, 220), Enum.Material.Neon)
+		for _, z in ipairs({ -14, -6, 2, 10 }) do
+			decorPart(folder, "CosmicGrid", Vector3.new(50, 0.02, 0.2), CFrame.new(0, 0.65, z), Color3.fromRGB(90, 80, 170), Enum.Material.Neon)
+		end
+		pcall(function()
+			Lighting.Brightness = 1.4
+			Lighting.Ambient = Color3.fromRGB(70, 60, 110)
+			Lighting.OutdoorAmbient = Color3.fromRGB(90, 80, 130)
+		end)
 		local stars = {
 			Vector3.new(-18, 11.2, -16), Vector3.new(-6, 11.4, -22), Vector3.new(10, 11.1, -14),
 			Vector3.new(20, 11.3, 2), Vector3.new(-20, 11.2, 8), Vector3.new(2, 11.5, 12),
@@ -2862,6 +2924,18 @@ local function buildShopDecor(shop)
 			decorPart(folder, "CosmicMat", Vector3.new(8, 0.03, 3), CFrame.new(x, 0.63, 9), Color3.fromRGB(60, 50, 110), Enum.Material.Neon)
 		end
 	elseif id == "legend" then
+		for _, x in ipairs({ -11, 11 }) do
+			decorPart(folder, "HallPillar", Vector3.new(1.4, 9, 1.4), CFrame.new(x, 4.5, -2), Color3.fromRGB(212, 180, 120), Enum.Material.Marble)
+			decorPart(folder, "HallPillar", Vector3.new(1.4, 9, 1.4), CFrame.new(x, 4.5, 20), Color3.fromRGB(212, 180, 120), Enum.Material.Marble)
+		end
+		for _, z in ipairs({ 2, -14 }) do
+			decorPart(folder, "HallRail", Vector3.new(54, 0.4, 0.4), CFrame.new(0, 5.2, z), Color3.fromRGB(212, 168, 92), Enum.Material.Metal)
+		end
+		pcall(function()
+			Lighting.Brightness = 2.1
+			Lighting.Ambient = Color3.fromRGB(150, 120, 110)
+			Lighting.OutdoorAmbient = Color3.fromRGB(150, 130, 120)
+		end)
 		decorPart(folder, "GoldRunner", Vector3.new(6, 0.04, 22), CFrame.new(0, 0.64, 6), Color3.fromRGB(150, 40, 60), Enum.Material.Fabric)
 		for _, x in ipairs({ -10, 10 }) do
 			decorPart(folder, "GoldPillar", Vector3.new(1, 8, 1), CFrame.new(x, 4, 25), Color3.fromRGB(255, 201, 84), Enum.Material.Metal)

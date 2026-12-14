@@ -40,10 +40,14 @@ live in `Config.SHOPS` (`src/GameConfig.lua`):
 | Cosmic Cooler | 5 stars | fast, short patience | 3 |
 | Legend Lounge | 9 stars | fastest, shortest patience | 3 |
 
-Each shop builds its own decor: parasols and surfboards at the Beach Bar, neon
-stars and a planet at the Cosmic Cooler, and gold pillars and a chandelier at the
-Legend Lounge. The menu shows a career map of shop nodes with star marks, locks
-and a highlight on the shop you are playing.
+Each shop changes the room itself, not just the colours. The Beach Bar opens the
+ceiling and adds a striped awning, sand, string lights and surf racks. The Cosmic
+Cooler adds a glowing dais, a portal arch and a floor grid under a dark neon
+ceiling. The Legend Lounge adds a marble pillar hall, gold rails and chandeliers.
+They still share the same decor props: parasols and surfboards at the Beach Bar,
+neon stars and a planet at the Cosmic Cooler, and gold pillars at the Legend
+Lounge. The menu shows a career map of shop nodes with star marks, locks and a
+highlight on the shop you are playing.
 
 A shift earns up to 3 stars. Best stars are kept per shop, and career stars are the
 sum, so a good shift unlocks the next shop. Stars save with the rest of the progress.
