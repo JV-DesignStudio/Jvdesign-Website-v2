@@ -16,8 +16,8 @@ const MIME = {
   '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.wav': 'audio/wav'
 };
 const pages = [
-  { file: '/tools/pixel-studio.html', label: /Available offline after one visit/i },
-  { file: '/tools/godot-cheatsheet.html', label: /Needs a connection for the first visit/i }
+  { file: '/tools/pixel-studio.html', label: /Works offline after loading/i },
+  { file: '/tools/godot-cheatsheet.html', label: /Needs one online visit first/i }
 ];
 
 (async () => {
