@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="../style-workshop-openrct2-world-workshop.css?v=1">
 <noscript><link rel="stylesheet" href="../style-workshop-openrct2-world-workshop.css?v=1"></noscript>
+<link rel="stylesheet" href="../style-workshop-openrct2-mod-bay.css?v=1">
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="/style-mascots.css">
 <link rel="stylesheet" href="../style-workshop.css?v=17">
@@ -145,6 +146,7 @@
     </div>
     <div class="hero-btns">
       <a href="openrct2-world-ep1-setup.html" class="btn-start">🎢 Start Episode 1</a>
+      <a href="#mod-bay" class="btn-start">🔧 Try the live Mod Bay</a>
     </div>
   </div>
 </section>
@@ -186,7 +188,7 @@
     <div><strong>Ember says:</strong> a mod here is just a small text file that changes the park. We start by getting the folders right, then we write a few lines that add something real, like a new shop. Small steps, real results.</div>
   </div>
 
-    <div style="border:1.5px solid var(--border);border-radius:16px;padding:18px 20px;margin:0 0 28px;background:var(--beige)">
+    <div style="border:1.5px solid var(--border);border-radius:16px;padding:18px 20px;margin:0 0 28px;background:var(--card)">
     <div style="font-family:'Fredoka',sans-serif;font-size:1.1rem;margin-bottom:8px">⏱️ Your first 15 minutes (no install)</div>
     <ol style="margin:0;padding-left:22px;font-size:.9rem;color:var(--charcoal-lt);line-height:1.7">
       <li>Give your plugin a name and pick when it runs, then tick something for it to do.</li>
@@ -259,6 +261,143 @@
       <div class="rct-ep-desc">Folder paths, the mod layout, plugin hooks and the common errors, all on one page.</div>
     </a>
   </div>
+
+  <section class="rct-lab" id="mod-bay" aria-labelledby="mod-bay-title">
+    <p class="rct-lab-kicker"><img src="/assets/mascots/ember-badge.webp" alt="" width="22" height="22" loading="lazy"> Ember's Mod Bay</p>
+    <h2 id="mod-bay-title">Write real plugin code, then watch the park react</h2>
+    <p class="rct-lab-lede">This uses the same shape as a real OpenRCT2 plugin: <span class="rinline">context</span>, <span class="rinline">park</span>, <span class="rinline">map</span> and <span class="rinline">ui</span>. Change the code, press Run plugin, and the little park reacts. The values you learn here are the ones you paste into <span class="rinline">main.js</span> later.</p>
+    <div class="rct-bay">
+      <div class="rct-bay-code">
+        <label class="rct-bay-label" for="rctBaySource">main.js (edit, then Run)</label>
+        <textarea id="rctBaySource" class="rct-bay-source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="soft"></textarea>
+        <div class="rct-bay-run-row">
+          <button type="button" id="rctBayRun" class="rct-bay-btn">Run plugin</button>
+          <button type="button" id="rctBayReset" class="rct-bay-btn rct-bay-btn--ghost">Reset</button>
+          <button type="button" id="rctBayCopy" class="rct-bay-btn rct-bay-btn--ghost">Copy code</button>
+          <span id="rctBayStatus" class="rct-bay-status" role="status" aria-live="polite">Stock plugin ready. Press Run.</span>
+        </div>
+        <div class="rct-bay-presets" role="group" aria-label="Try a plugin">
+          <span class="rct-bay-presets-label">Try one</span>
+          <button type="button" class="rct-bay-preset" data-rct-preset="default">Stock</button>
+          <button type="button" class="rct-bay-preset" data-rct-preset="cheap">Cheap day</button>
+          <button type="button" class="rct-bay-preset" data-rct-preset="premium">Premium park</button>
+          <button type="button" class="rct-bay-preset" data-rct-preset="rain">Money rain</button>
+        </div>
+      </div>
+      <div class="rct-bay-stage">
+        <canvas id="rctBayCanvas" width="960" height="540" role="img" aria-label="A small theme park drawn live. Shops show their prices and guests walk the path. The park reacts when you run your plugin."></canvas>
+        <div class="rct-bay-hud">
+          <span>Cash <b id="rctBayCash">£50,000</b></span>
+          <span>Park rating <b id="rctBayRating">520</b></span>
+          <span>Guests <b id="rctBayGuests">26</b></span>
+        </div>
+        <div class="rct-bay-menu" id="rctBayMenu" aria-label="Plugin menu buttons"></div>
+        <pre class="rct-bay-log" id="rctBayLog" aria-label="Plugin console">Ready.</pre>
+      </div>
+    </div>
+    <div class="rct-bay-take">
+      <p><b>Take it to the real game.</b> A real plugin is a folder with <span class="rinline">plugin.json</span> and <span class="rinline">main.js</span>. Paste this code into <span class="rinline">main.js</span>, drop the folder into <span class="rinline">Documents/OpenRCT2/plugin</span>, then restart OpenRCT2.</p>
+      <p>Real calls used here: <span class="rinline">park.postMessage</span>, <span class="rinline">context.executeAction("ridesetprice", ...)</span>, <span class="rinline">ui.registerMenuItem</span> and <span class="rinline">context.subscribe("interval.tick", ...)</span>. The Mod Bay is a small model of the API: the calls use the real names, and the park is a stand-in so you can practise safely.</p>
+    </div>
+  </section>
+
+  <section class="rct-lab" id="garage" aria-labelledby="garage-title">
+    <div class="rct-garage-head">
+      <p class="rct-lab-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's Garage</p>
+      <h2 id="garage-title">Break it, then fix it</h2>
+      <p>These are the mistakes that catch almost every new modder. Read the clue, pick the bug, and Echo will tell you if you got it. Nothing here can break your computer.</p>
+      <p class="rct-garage-meta"><span id="rctGarageProgress">0 of 4 cleared</span> &middot; about 5 minutes</p>
+    </div>
+    <div class="rct-garage-grid">
+      <article class="rct-garage-card" data-challenge="folder" data-fix="Restart OpenRCT2 after adding the file, and check it sits in Documents/OpenRCT2/plugin.">
+        <p class="rct-garage-tag">Echo &middot; debug it</p>
+        <h3>The plugin that never shows up</h3>
+        <p class="rct-garage-setup">A learner saves main.js but the game menu never shows their button. What is the usual cause?</p>
+        <pre class="rct-garage-code"><code>Documents/OpenRCT2/plugin/
+  main.js</code></pre>
+        <div class="rct-garage-opts" role="group" aria-label="Pick the bug">
+          <button type="button" class="rct-garage-opt" data-ok="0">The button text is too short</button>
+          <button type="button" class="rct-garage-opt" data-ok="1">The file is in the wrong folder, or the game was not restarted</button>
+          <button type="button" class="rct-garage-opt" data-ok="0">The park needs more guests first</button>
+        </div>
+        <p class="rct-garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="rct-garage-card" data-challenge="load" data-fix="Open the plugin console and read the file and line number. Fix the typo, then reload.">
+        <p class="rct-garage-tag">Echo &middot; debug it</p>
+        <h3>The plugin that breaks on load</h3>
+        <p class="rct-garage-setup">The game shows a script error as soon as it starts. Where should the learner look first?</p>
+        <pre class="rct-garage-code"><code>park.postMessage("Hello park);</code></pre>
+        <div class="rct-garage-opts" role="group" aria-label="Pick the bug">
+          <button type="button" class="rct-garage-opt" data-ok="0">The park has no guests yet</button>
+          <button type="button" class="rct-garage-opt" data-ok="1">A missing quote makes a syntax error, so read the console</button>
+          <button type="button" class="rct-garage-opt" data-ok="0">The plugin is too small to load</button>
+        </div>
+        <p class="rct-garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="rct-garage-card" data-challenge="price" data-fix="Use ride and price, and set isPrimaryPrice to true. The action is ridesetprice.">
+        <p class="rct-garage-tag">Echo &middot; debug it</p>
+        <h3>The price that never changes</h3>
+        <p class="rct-garage-setup">This code runs without an error, but the shop price stays the same. Why?</p>
+        <pre class="rct-garage-code"><code>context.executeAction("ridesetprice", {
+  ride: 0, value: 8
+});</code></pre>
+        <div class="rct-garage-opts" role="group" aria-label="Pick the bug">
+          <button type="button" class="rct-garage-opt" data-ok="1">The arguments are wrong: it needs price and isPrimaryPrice, not value</button>
+          <button type="button" class="rct-garage-opt" data-ok="0">Shops in OpenRCT2 cannot change price</button>
+          <button type="button" class="rct-garage-opt" data-ok="0">ride must be a name, not a number</button>
+        </div>
+        <p class="rct-garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="rct-garage-card" data-challenge="tick" data-fix="interval.tick runs about 40 times a second. Use interval.day, or add a flag so the money is added once.">
+        <p class="rct-garage-tag">Echo &middot; debug it</p>
+        <h3>The money rain that never stops</h3>
+        <p class="rct-garage-setup">The park gets flooded with cash a moment after the plugin loads. What went wrong?</p>
+        <pre class="rct-garage-code"><code>context.subscribe("interval.tick", function () {
+  park.cash += 999;
+});</code></pre>
+        <div class="rct-garage-opts" role="group" aria-label="Pick the bug">
+          <button type="button" class="rct-garage-opt" data-ok="0">park.cash is read only</button>
+          <button type="button" class="rct-garage-opt" data-ok="0">999 is too small to notice</button>
+          <button type="button" class="rct-garage-opt" data-ok="1">interval.tick runs many times a second, so the cash adds again and again</button>
+        </div>
+        <p class="rct-garage-feedback" role="status" aria-live="polite"></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="rct-lab" id="write-code" aria-labelledby="write-title">
+    <p class="rct-lab-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's next move</p>
+    <h2 id="write-title">Your turn: write a plugin that reacts</h2>
+    <p class="rct-lab-lede">The garage showed you the traps. Now write a small plugin of your own. The checker looks for the right ideas, not perfect spelling, so have a go before you peek at the reference.</p>
+    <div class="rct-write">
+      <label class="rct-bay-label" for="rctWriteSource">main.js (your version)</label>
+      <textarea id="rctWriteSource" class="rct-write-source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="soft">// Make a plugin that:
+// 1. reads the park
+// 2. reacts with context.subscribe
+// 3. shows a message with park.postMessage
+// 4. changes something (cash, rating or a price)
+// 5. wraps at least one part in a function</textarea>
+      <div class="rct-write-row">
+        <button type="button" id="rctWriteCheck" class="rct-bay-btn">Check my plugin</button>
+        <button type="button" id="rctWriteReference" class="rct-bay-btn rct-bay-btn--ghost" aria-expanded="false">Show reference</button>
+      </div>
+      <p id="rctWriteFeedback" class="rct-garage-feedback" role="status" aria-live="polite"></p>
+      <ul id="rctWriteChecklist" class="rct-write-checklist">
+        <li data-check="data">Reads the park with park.name, park.cash or map.getAllEntities</li>
+        <li data-check="subscribe">Uses context.subscribe to react to the game</li>
+        <li data-check="message">Shows a message with park.postMessage</li>
+        <li data-check="change">Changes something with cash, rating or a price</li>
+        <li data-check="fn">Wraps at least one part in a function</li>
+      </ul>
+      <pre id="rctWriteRef" class="rct-garage-code rct-write-ref" hidden><code>context.subscribe("interval.day", function () {
+  park.postMessage("A new day in " + park.name + "!");
+  park.cash += 500;
+});</code></pre>
+    </div>
+  </section>
 
   <div class="rct-need-grid">
     <div class="rct-need">
@@ -415,5 +554,6 @@
 
 <script src="/assets/js/inline/workshops-openrct2-world-workshop-4.js"></script>
 <script defer src="workshop-keep-card.js"></script>
+<script defer src="/assets/js/openrct2-mod-bay.js"></script>
 </body>
 </html>
