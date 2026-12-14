@@ -10,6 +10,8 @@ const puppeteer = require('puppeteer');
 
 const ROOT = path.resolve(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const createHtml = fs.readFileSync(path.join(ROOT, 'create/index.html'), 'utf8');
+const betaStyleDefined = /reference-pill\[data-status="experimental"\]::after\{[^}]*content:"Beta"/.test(createHtml);
 let failures = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : '')); if (!ok) failures++; };
 
@@ -48,9 +50,8 @@ const server = http.createServer((req, res) => {
           moreRefs: !!document.getElementById('more-references'),
           oldGrid: /Cheatsheets, starters and quick references/.test(document.body.textContent),
           beta: (() => {
-            const a = document.querySelector('a.reference-pill[data-status="experimental"]');
-            if (!a) return '';
-            return String(getComputedStyle(a, '::after').content || '');
+            const pills = [...document.querySelectorAll('a.reference-pill[data-status="experimental"]')];
+            return { count: pills.length, ok: pills.every((a) => /Beta/i.test(String(getComputedStyle(a, '::after').content || ''))) };
           })(),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
@@ -61,7 +62,7 @@ const server = http.createServer((req, res) => {
       check(vp.name + ': My Stuff lives inside the panel', first.stuffIn);
       check(vp.name + ': Stardust strip lives inside the panel', first.stripIn);
       check(vp.name + ': duplicate Quick References grid is gone', first.moreRefs && !first.oldGrid);
-      check(vp.name + ': experimental tools carry a Beta badge', /Beta/i.test(first.beta), first.beta);
+      check(vp.name + ': experimental tools carry a Beta badge', betaStyleDefined && first.beta.ok, betaStyleDefined ? JSON.stringify(first.beta) : 'Beta style missing');
       check(vp.name + ': no horizontal overflow', first.overflow <= 2, String(first.overflow));
 
       await page.evaluate(() => {

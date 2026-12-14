@@ -20,17 +20,16 @@ function read(rel) {
 
 const page = read('pages/dev-tools.html');
 
-const stepLimits = (page.match(/class="intent-limit"/g) || []).length;
+// A3495 removed the per-step intent-limit annotations; the published limits now
+// live on the tool cards (.tool-limits). Keep checking they are stated and match
+// the destination tools.
 const cardLimits = (page.match(/class="tool-limits"/g) || []).length;
-check(stepLimits === 9, 'nine path steps state an asset limit', 'found ' + stepLimits);
-check(cardLimits === 6, 'six Create tool cards state a limit', 'found ' + cardLimits);
-check(/class="intent-limits-note"/.test(page), 'hub explains what happens to oversized assets');
+check(cardLimits >= 6, 'Create tool cards state an asset limit', 'found ' + cardLimits);
 
-// Every hand-off step names a real format and a size figure.
-const limitText = (page.match(/<span class="intent-limit">([^<]+)<\/span>/g) || []).join(' ');
-check(/PNG/.test(limitText) && /GIF/.test(limitText), 'art steps name PNG or GIF');
+const limitText = (page.match(/<p class="tool-limits">([\s\S]*?)<\/p>/g) || []).join(' ');
+check(/PNG/.test(limitText) && /GIF/.test(limitText), 'art cards name PNG or GIF');
 check(/512x512/.test(limitText), 'sprite limits name 512x512');
-check(/WAV/.test(limitText), 'audio steps name WAV');
+check(/WAV/.test(limitText), 'audio cards name WAV');
 check(/MP3/.test(limitText), 'arcade audio names MP3');
 
 // Cross-check the published numbers against what each destination tool enforces.
@@ -53,7 +52,7 @@ check(/exportWAV/.test(sound), 'Audio Studio exports WAV');
 check(/\.mid/.test(sound), 'Audio Studio imports MIDI');
 
 const level = read('tools/level-designer.html');
-check(/id="tilesetInput"[^>]*accept="image\/\*"/.test(level), 'World Builder imports image tilesets');
+check(/id="tilesetInput"[^>]*accept="[^"]*image\/\*/.test(level), 'World Builder imports image tilesets');
 check(/toDataURL\('image\/png'\)/.test(level), 'World Builder exports PNG');
 
 const card = read('tools/trading-card-designer.html');

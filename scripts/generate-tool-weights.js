@@ -34,5 +34,15 @@ try {
   }
 } catch (e) {}
 
+// The combined 3D Builder hub page is also a Create card, but it is not one of
+// the preset ids above, so it would otherwise have no readiness data.
+try {
+  const rel = 'workshops/3d-builder.html';
+  const file = path.join(ROOT, rel);
+  if (fs.existsSync(file)) {
+    out['3d-builder'] = { kb: Math.max(1, Math.round(fs.statSync(file).size / 1024)), offline: sw.includes("'/" + rel + "'") };
+  }
+} catch (e) {}
+
 fs.writeFileSync(path.join(ROOT, 'content', 'tool-weights.json'), JSON.stringify(out, null, 2) + '\n');
 console.log('Wrote content/tool-weights.json for ' + Object.keys(out).length + ' tools.');

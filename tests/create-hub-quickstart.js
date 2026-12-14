@@ -116,6 +116,10 @@ const server = http.createServer((req, res) => {
       await page.setViewport({ width, height: 800, isMobile: width < 700, hasTouch: true });
       await open(`http://127.0.0.1:${PORT}/pages/dev-tools.html`);
       await waitFor(() => document.querySelectorAll('.intent-quick').length === 12, 10000);
+      // The guided paths are collapsed behind "Show paths" by default; open the
+      // panel before measuring tap-target heights.
+      await page.evaluate(() => { const p = document.getElementById('intentPanel'); if (p) p.hidden = false; });
+      await new Promise((r) => setTimeout(r, 120));
       const hub = await page.evaluate(() => ({
         paths: document.querySelectorAll('.intent-path').length,
         links: document.querySelectorAll('.intent-quick').length,

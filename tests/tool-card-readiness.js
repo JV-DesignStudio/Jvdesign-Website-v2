@@ -48,7 +48,7 @@ function check(name, ok, detail = '') {
         cards: cards.length,
         ready: ready.length,
         weights: ready.filter((x) => /~\d+ KB/.test(x.innerText)).length,
-        offline: ready.filter((x) => /Offline ready/.test(x.innerText)).length,
+        offline: ready.filter((x) => /Works offline/.test(x.innerText)).length,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
       };
     });
