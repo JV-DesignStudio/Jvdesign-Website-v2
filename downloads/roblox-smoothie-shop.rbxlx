@@ -1431,6 +1431,7 @@ local tutorialResetEvent = makeRemote("TutorialReset")
 local setJobEvent = makeRemote("SetJob")
 local startShiftEvent = makeRemote("StartShift")
 local juiceEvent = makeRemote("Juice")
+local selectShopEvent = makeRemote("SelectShop")
 
 local sfxGroup = ReplicatedStorage:FindFirstChild("SmoothieSFX")
 if not sfxGroup then
@@ -1465,6 +1466,11 @@ local nextCustomerId = 0
 local spawnTimer = 0
 local specialJob = nil
 local rushUntil = 0
+local activeShopId = Config.DEFAULT_SHOP
+
+local function currentShop()
+	return Config.SHOP_BY_ID[activeShopId] or Config.SHOPS[1]
+end
 
 local function shiftGoal(st)
 	if not st then
@@ -1541,13 +1547,18 @@ local function maxQueue()
 end
 
 local function spawnInterval()
+	local shopScale = currentShop().spawnScale or 1
 	if rushActive() then
-		return Config.RUSH_SPAWN
+		return Config.RUSH_SPAWN * shopScale
 	end
 	local upgrades = maxUpgrade("spawn") * 2
 	local levelSpeed = math.min(3, math.max(0, (serverLevel() - 1) * Config.LEVEL_SPAWN_SCALE))
 	local repSpeed = math.max(0, (serverReputation() - 50) / 50) * Config.REP_SPAWN_BONUS * Config.SPAWN_INTERVAL
-	return math.max(3.5, Config.SPAWN_INTERVAL - upgrades - levelSpeed - repSpeed)
+	return math.max(3.5, Config.SPAWN_INTERVAL - upgrades - levelSpeed - repSpeed) * shopScale
+end
+
+local function shopTierCap()
+	return math.max(1, math.min(Recipes.maxTierForLevel(serverLevel()), currentShop().maxTier or 3))
 end
 
 local function newState(data)
@@ -1587,6 +1598,9 @@ local function newState(data)
 		saving = false,
 		saveQueued = false,
 		lastGlobalSave = 0,
+		shopId = Config.DEFAULT_SHOP,
+		shopStars = {},
+		careerStars = 0,
 	}
 
 	for id in pairs(Config.DEFAULT_OWNED) do
@@ -1648,7 +1662,21 @@ local function newState(data)
 				end
 			end
 		end
+		if Config.SHOP_BY_ID[data.shopId] then
+			st.shopId = data.shopId
+		end
+		if type(data.shopStars) == "table" then
+			for _, shop in ipairs(Config.SHOPS) do
+				st.shopStars[shop.id] = cleanNumber(data.shopStars[shop.id], 0, Config.STARS_PER_SHOP)
+			end
+		end
 	end
+
+	local starTotal = 0
+	for _, value in pairs(st.shopStars) do
+		starTotal = starTotal + value
+	end
+	st.careerStars = starTotal
 
 	while st.milestoneIndex < #Config.MILESTONES and st.served >= Config.MILESTONES[st.milestoneIndex + 1] do
 		st.milestoneIndex = st.milestoneIndex + 1
@@ -1675,6 +1703,9 @@ local function snapshot(st)
 		owned = st.owned,
 		equipped = st.equipped,
 		unlocked = st.unlocked,
+		shopId = st.shopId,
+		shopStars = st.shopStars,
+		careerStars = st.careerStars,
 		tutorialDone = st.tutorialDone,
 	}
 end
@@ -1757,6 +1788,26 @@ local function mergeSnapshots(old, new)
 			end
 		end
 	end
+	merged.shopId = new.shopId
+	local stars = {}
+	if type(new.shopStars) == "table" then
+		for id, value in pairs(new.shopStars) do
+			stars[id] = value
+		end
+	end
+	if type(old.shopStars) == "table" then
+		for id, value in pairs(old.shopStars) do
+			if type(value) == "number" then
+				stars[id] = math.max(stars[id] or 0, math.floor(value))
+			end
+		end
+	end
+	merged.shopStars = stars
+	local careerTotal = 0
+	for _, value in pairs(stars) do
+		careerTotal = careerTotal + value
+	end
+	merged.careerStars = careerTotal
 	return merged
 end
 
@@ -1897,6 +1948,10 @@ local function publicState(st)
 		unlocked = st.unlocked,
 		achievementCount = unlockedCount(st),
 		special = special and special.name or nil,
+		shopId = st.shopId,
+		activeShop = activeShopId,
+		shopStars = st.shopStars,
+		careerStars = st.careerStars,
 		tutorialDone = st.tutorialDone,
 		saveEnabled = storeAvailable,
 	}
@@ -2429,10 +2484,11 @@ local function spawnCustomer()
 	if #queue >= maxQueue() then
 		return
 	end
-	local maxTier = Recipes.maxTierForLevel(serverLevel())
+	local maxTier = shopTierCap()
 	local recipe = Recipes.random(rng, maxTier)
 	local name = Config.CUSTOMER_NAMES[rng:NextInteger(1, #Config.CUSTOMER_NAMES)]
 	local color = Config.CUSTOMER_COLORS[rng:NextInteger(1, #Config.CUSTOMER_COLORS)]
+	local patience = Config.CUSTOMER_PATIENCE * (currentShop().patienceScale or 1)
 	nextCustomerId = nextCustomerId + 1
 	local record = {
 		id = nextCustomerId,
@@ -2443,8 +2499,8 @@ local function spawnCustomer()
 		served = false,
 		angry = false,
 		vip = rng:NextNumber() < vipChance(),
-		patienceLeft = Config.CUSTOMER_PATIENCE,
-		maxPatience = Config.CUSTOMER_PATIENCE,
+		patienceLeft = patience,
+		maxPatience = patience,
 	}
 	table.insert(queue, record)
 	makeCustomer(record)
@@ -2583,6 +2639,8 @@ local function movePart(part, cframe, size)
 	end
 end
 
+local shopSignLabel = nil
+
 local function buildMap()
 	movePart(workspace:FindFirstChild("SpawnLocation"), CFrame.new(0, 1, -23) * CFrame.Angles(0, math.rad(180), 0), Vector3.new(10, 1, 10))
 	movePart(counter, CFrame.new(0, 2, 4), Vector3.new(20, 4, 4))
@@ -2647,6 +2705,7 @@ local function buildMap()
 	signLabel.Font = Enum.Font.GothamBold
 	signLabel.TextColor3 = Color3.fromRGB(255, 214, 120)
 	signLabel.Text = "SMOOTHIE SQUAD\nFresh fruit, made while you wait"
+	shopSignLabel = signLabel
 
 	local counterSign = mapPart("CounterSign", Vector3.new(12, 2, 0.3), CFrame.new(0, 7, 1.8), Color3.fromRGB(42, 34, 29), Enum.Material.SmoothPlastic, false)
 	local _, counterText = makeBoard(counterSign, "StaffSignGui", UDim2.new(0, 260, 0, 70), Vector3.new(0, 0, -2))
@@ -2740,6 +2799,108 @@ end
 
 buildMap()
 
+local function clearShopDecor()
+	local old = workspace:FindFirstChild("ShopDecor")
+	if old then
+		old:Destroy()
+	end
+end
+
+local function decorPart(folder, name, size, cframe, color, material)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = cframe
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Color = color or Color3.fromRGB(220, 210, 195)
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Parent = folder
+	return part
+end
+
+-- Each shop gets its own decor so the rooms feel like different places, not a recolour.
+local function buildShopDecor(shop)
+	clearShopDecor()
+	local folder = Instance.new("Folder")
+	folder.Name = "ShopDecor"
+	folder.Parent = workspace
+	local id = shop and shop.id or "hq"
+	if id == "beach" then
+		for _, x in ipairs({ -20, 20 }) do
+			decorPart(folder, "ParasolPole", Vector3.new(0.4, 7, 0.4), CFrame.new(x, 3.5, 23), Color3.fromRGB(235, 225, 205), Enum.Material.Wood)
+			local canopy = decorPart(folder, "ParasolCanopy", Vector3.new(9, 0.6, 9), CFrame.new(x, 7.1, 23), x < 0 and Color3.fromRGB(255, 150, 130) or Color3.fromRGB(120, 210, 220))
+			canopy.Material = Enum.Material.Fabric
+		end
+		for index, x in ipairs({ -24, 24 }) do
+			decorPart(folder, "Surfboard", Vector3.new(0.6, 6, 2), CFrame.new(x, 3.4, 6) * CFrame.Angles(0, 0, math.rad(6)), index == 1 and Color3.fromRGB(255, 201, 84) or Color3.fromRGB(120, 210, 220))
+		end
+		for _, spot in ipairs({ Vector3.new(-8, 1, 18), Vector3.new(9, 1, 19) }) do
+			local ball = decorPart(folder, "BeachBall", Vector3.new(1.6, 1.6, 1.6), CFrame.new(spot), Color3.fromRGB(255, 140, 120))
+			ball.Shape = Enum.PartType.Ball
+		end
+	elseif id == "cosmic" then
+		local stars = {
+			Vector3.new(-18, 11.2, -16), Vector3.new(-6, 11.4, -22), Vector3.new(10, 11.1, -14),
+			Vector3.new(20, 11.3, 2), Vector3.new(-20, 11.2, 8), Vector3.new(2, 11.5, 12),
+			Vector3.new(16, 11.2, 18), Vector3.new(-12, 11.3, 20),
+		}
+		for index, spot in ipairs(stars) do
+			local star = decorPart(folder, "CosmicStar", Vector3.new(0.7, 0.7, 0.7), CFrame.new(spot), index % 2 == 0 and Color3.fromRGB(178, 158, 236) or Color3.fromRGB(120, 210, 220), Enum.Material.Neon)
+			star.Shape = Enum.PartType.Ball
+			local light = Instance.new("PointLight")
+			light.Color = star.Color
+			light.Brightness = 0.7
+			light.Range = 8
+			light.Parent = star
+		end
+		local planet = decorPart(folder, "CosmicPlanet", Vector3.new(6, 6, 6), CFrame.new(0, 10.5, 22), Color3.fromRGB(178, 158, 236), Enum.Material.Neon)
+		planet.Shape = Enum.PartType.Ball
+		for _, x in ipairs({ -10, 0, 10 }) do
+			decorPart(folder, "CosmicMat", Vector3.new(8, 0.03, 3), CFrame.new(x, 0.63, 9), Color3.fromRGB(60, 50, 110), Enum.Material.Neon)
+		end
+	elseif id == "legend" then
+		decorPart(folder, "GoldRunner", Vector3.new(6, 0.04, 22), CFrame.new(0, 0.64, 6), Color3.fromRGB(150, 40, 60), Enum.Material.Fabric)
+		for _, x in ipairs({ -10, 10 }) do
+			decorPart(folder, "GoldPillar", Vector3.new(1, 8, 1), CFrame.new(x, 4, 25), Color3.fromRGB(255, 201, 84), Enum.Material.Metal)
+			decorPart(folder, "GoldCap", Vector3.new(2, 0.6, 2), CFrame.new(x, 8.3, 25), Color3.fromRGB(232, 96, 166), Enum.Material.Neon)
+		end
+		local chandelier = decorPart(folder, "Chandelier", Vector3.new(5, 0.6, 5), CFrame.new(0, 9.6, 6), Color3.fromRGB(255, 214, 120), Enum.Material.Neon)
+		local chandelierLight = Instance.new("PointLight")
+		chandelierLight.Color = Color3.fromRGB(255, 214, 120)
+		chandelierLight.Brightness = 1.4
+		chandelierLight.Range = 26
+		chandelierLight.Parent = chandelier
+	end
+end
+
+local function applyShopTheme(shop)
+	if not shop then
+		return
+	end
+	local function recolor(name, color)
+		local part = workspace:FindFirstChild(name)
+		if part and color then
+			part.Color = color
+		end
+	end
+	recolor("CounterFront", shop.counter)
+	recolor("StaffFloor", shop.staffFloor)
+	recolor("CustomerFloor", shop.customerFloor)
+	recolor("Rug", shop.rug)
+	if shopSignLabel then
+		shopSignLabel.Text = (shop.sign or shop.name) .. "\n" .. (shop.blurb or "")
+	end
+	pcall(function()
+		Lighting.ClockTime = shop.sky or 15.5
+	end)
+	buildShopDecor(shop)
+end
+
+applyShopTheme(currentShop())
+
 local recipeBoard, recipeLabel = makeBoard(recipeBoardPart, "RecipeBoardGui", UDim2.new(0, 380, 0, 320), Vector3.new(0, 0, 2))
 recipeLabel.TextScaled = false
 recipeLabel.TextSize = 13
@@ -2788,6 +2949,10 @@ local function updateBoards()
 	local minutes = math.floor(seconds / 60)
 	local remainder = seconds % 60
 	local extras = {}
+	local shopName = currentShop() and currentShop().name
+	if shopName then
+		table.insert(extras, shopName)
+	end
 	if specialJob then
 		table.insert(extras, "Job of shift: " .. specialJob .. " x2")
 	end
@@ -2835,6 +3000,24 @@ local function updateBoards()
 		globalLines[index + 1] = index .. ". " .. entry.name .. "  " .. fmtMoney(entry.cash)
 	end
 	globalLeaderLabel.Text = table.concat(globalLines, "\n")
+end
+
+local function setActiveShop(id)
+	local shop = Config.SHOP_BY_ID[id]
+	if not shop then
+		return
+	end
+	activeShopId = id
+	applyShopTheme(shop)
+	updateBoards()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local st = playerState[player]
+		if st then
+			st.shopId = id
+			push(player)
+		end
+		notify(player, "Shop set to " .. shop.name .. ".", shop.accent or Color3.fromRGB(255, 214, 120))
+	end
 end
 
 local function refreshGlobalTop()
@@ -3426,7 +3609,7 @@ local function setPhase(newPhase, duration)
 		clearCustomers()
 		clearSpills()
 	elseif newPhase == "SHIFT" then
-		special = Recipes.random(rng, Recipes.maxTierForLevel(serverLevel()))
+		special = Recipes.random(rng, shopTierCap())
 		specialJob = Config.JOBS[rng:NextInteger(1, #Config.JOBS)].job
 		rushUntil = 0
 		spawnTimer = 2
@@ -3481,6 +3664,22 @@ local function setPhase(newPhase, duration)
 			if stars > (st.bestStars or 0) then
 				st.bestStars = stars
 			end
+			st.shopStars = st.shopStars or {}
+			local beforeStars = st.careerStars or 0
+			local shopKey = st.shopId or activeShopId
+			st.shopStars[shopKey] = math.max(st.shopStars[shopKey] or 0, stars)
+			local career = 0
+			for _, value in pairs(st.shopStars) do
+				career = career + value
+			end
+			st.careerStars = career
+			if career > beforeStars then
+				for _, shop in ipairs(Config.SHOPS) do
+					if shop.unlockStars > beforeStars and shop.unlockStars <= career then
+						notify(player, "New shop unlocked: " .. shop.name .. ".", shop.accent or Color3.fromRGB(255, 214, 120))
+					end
+				end
+			end
 			st.lastShift = {
 				earned = st.shiftEarned,
 				served = st.shiftServed,
@@ -3490,6 +3689,7 @@ local function setPhase(newPhase, duration)
 				goal = goal,
 				goalMet = goalMet,
 				best = st.bestShift,
+				shop = shopKey,
 			}
 			st.mix = {}
 			st.order = nil
@@ -3622,6 +3822,25 @@ startShiftEvent.OnServerEvent:Connect(function(player)
 	if phase == "PREP" then
 		setPhase("SHIFT", Config.SHIFT_TIME)
 	end
+end)
+selectShopEvent.OnServerEvent:Connect(function(player, id)
+	local st = playerState[player]
+	if not st or type(id) ~= "string" then
+		return
+	end
+	local shop = Config.SHOP_BY_ID[id]
+	if not shop then
+		return
+	end
+	if phase ~= "PREP" then
+		notify(player, "Pick a new shop during Get ready, before the shift starts.", Color3.fromRGB(235, 190, 90))
+		return
+	end
+	if (st.careerStars or 0) < shop.unlockStars then
+		notify(player, "Earn " .. shop.unlockStars .. " stars to unlock " .. shop.name .. ".", Color3.fromRGB(235, 190, 90))
+		return
+	end
+	setActiveShop(id)
 end)
 padSignal.Event:Connect(function(player, action)
 	local st = playerState[player]
@@ -7238,6 +7457,7 @@ local tutorialResetEvent = remotes:WaitForChild("TutorialReset")
 local setJobEvent = remotes:WaitForChild("SetJob")
 local startShiftEvent = remotes:WaitForChild("StartShift")
 local juiceEvent = remotes:WaitForChild("Juice")
+local selectShopEvent = remotes:WaitForChild("SelectShop")
 
 local CREAM = Color3.fromRGB(245, 239, 224)
 local CREAM_DIM = Color3.fromRGB(196, 186, 170)
@@ -7451,6 +7671,9 @@ stroke(jobsButton, MINT, 1.5)
 local fruitButton = makeButton(gui, "Fruit  [F]", UDim2.new(0, 82, 0, 32), UDim2.new(0, 292, 0, 94), PANEL)
 fruitButton.TextScaled = true
 stroke(fruitButton, MINT, 1.5)
+local menuButton = makeButton(gui, "Menu  [Esc]", UDim2.new(0, 96, 0, 30), UDim2.new(1, -106, 1, -112), PANEL)
+menuButton.TextScaled = true
+stroke(menuButton, MINT, 1.5)
 
 local orderCard = Instance.new("Frame")
 orderCard.Name = "OrderCard"
@@ -7638,8 +7861,104 @@ resultsBody.TextXAlignment = Enum.TextXAlignment.Center
 local resultsCountdown = makeLabel(resultsPanel, "", UDim2.new(1, -24, 0, 24), UDim2.new(0, 12, 1, -42), Enum.Font.GothamBold, 16, MINT_BRIGHT)
 resultsCountdown.TextScaled = true
 resultsCountdown.TextXAlignment = Enum.TextXAlignment.Center
-local resultsShopButton = makeButton(resultsPanel, "Open shop", UDim2.new(0, 160, 0, 34), UDim2.new(0.5, -80, 0, 168), MINT)
+local resultsShopButton = makeButton(resultsPanel, "Open shop", UDim2.new(0, 150, 0, 34), UDim2.new(0.5, -158, 0, 168), MINT)
 resultsShopButton.TextScaled = true
+local resultsMenuButton = makeButton(resultsPanel, "Choose next shop", UDim2.new(0, 150, 0, 34), UDim2.new(0.5, 8, 0, 168), GOLD)
+resultsMenuButton.TextColor3 = DARK
+resultsMenuButton.TextScaled = true
+
+local menuPanel = Instance.new("Frame")
+menuPanel.Name = "MenuPanel"
+menuPanel.Size = UDim2.new(1, 0, 1, 0)
+menuPanel.Position = UDim2.new(0, 0, 0, 0)
+menuPanel.BackgroundColor3 = DARK
+menuPanel.BackgroundTransparency = 0.2
+menuPanel.BorderSizePixel = 0
+menuPanel.Visible = true
+menuPanel.Active = true
+menuPanel.ZIndex = 30
+menuPanel.Parent = gui
+
+local menuCard = Instance.new("Frame")
+menuCard.Name = "MenuCard"
+menuCard.AnchorPoint = UDim2.new(0.5, 0, 0.5, 0)
+menuCard.Position = UDim2.new(0.5, 0, 0.5, 0)
+menuCard.Size = UDim2.new(0, 600, 0, 560)
+menuCard.BackgroundColor3 = PANEL
+menuCard.BorderSizePixel = 0
+menuCard.Active = true
+menuCard.ZIndex = 31
+menuCard.Parent = menuPanel
+corner(menuCard, 18)
+stroke(menuCard, MINT, 2)
+
+local menuTitle = makeLabel(menuCard, "SMOOTHIE SQUAD", UDim2.new(1, -40, 0, 46), UDim2.new(0, 20, 0, 14), Enum.Font.GothamBold, 34, GOLD)
+menuTitle.TextScaled = true
+menuTitle.TextXAlignment = Enum.TextXAlignment.Center
+local menuSubtitle = makeLabel(menuCard, "Pick a shop, then run the shift. Earn stars to unlock the next shop.", UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0, 60), Enum.Font.Gotham, 15, CREAM_DIM)
+menuSubtitle.TextScaled = true
+menuSubtitle.TextWrapped = true
+menuSubtitle.TextXAlignment = Enum.TextXAlignment.Center
+local menuCareer = makeLabel(menuCard, "Career stars: 0", UDim2.new(1, -40, 0, 24), UDim2.new(0, 20, 0, 90), Enum.Font.GothamBold, 16, MINT_BRIGHT)
+menuCareer.TextScaled = true
+menuCareer.TextXAlignment = Enum.TextXAlignment.Center
+
+local careerMapLabel = makeLabel(menuCard, "Career map", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 116), Enum.Font.GothamBold, 13, CREAM_DIM)
+careerMapLabel.TextScaled = true
+careerMapLabel.TextXAlignment = Enum.TextXAlignment.Center
+local careerPath = Instance.new("Frame")
+careerPath.Name = "CareerPath"
+careerPath.Position = UDim2.new(0, 20, 0, 136)
+careerPath.Size = UDim2.new(1, -40, 0, 56)
+careerPath.BackgroundTransparency = 1
+careerPath.ZIndex = 32
+careerPath.Parent = menuCard
+local pathRail = Instance.new("Frame")
+pathRail.Position = UDim2.new(0, 10, 0.5, -2)
+pathRail.Size = UDim2.new(1, -20, 0, 4)
+pathRail.BackgroundColor3 = PANEL_DARK
+pathRail.BorderSizePixel = 0
+pathRail.ZIndex = 32
+pathRail.Parent = careerPath
+corner(pathRail, 2)
+local careerRow = Instance.new("Frame")
+careerRow.Size = UDim2.new(1, 0, 1, 0)
+careerRow.BackgroundTransparency = 1
+careerRow.ZIndex = 33
+careerRow.Parent = careerPath
+local careerRowLayout = Instance.new("UIListLayout")
+careerRowLayout.FillDirection = Enum.FillDirection.Horizontal
+careerRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+careerRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+careerRowLayout.Padding = UDim.new(0, 10)
+careerRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+careerRowLayout.Parent = careerRow
+
+local menuList = Instance.new("ScrollingFrame")
+menuList.Name = "MenuShops"
+menuList.Position = UDim2.new(0, 20, 0, 204)
+menuList.Size = UDim2.new(1, -40, 1, -268)
+menuList.BackgroundTransparency = 1
+menuList.BorderSizePixel = 0
+menuList.ScrollBarThickness = 5
+menuList.ScrollBarImageColor3 = MINT
+menuList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+menuList.CanvasSize = UDim2.new(0, 0, 0, 0)
+menuList.ZIndex = 32
+menuList.Parent = menuCard
+local menuLayout = Instance.new("UIListLayout")
+menuLayout.Padding = UDim.new(0, 8)
+menuLayout.SortOrder = Enum.SortOrder.LayoutOrder
+menuLayout.Parent = menuList
+
+local menuStart = makeButton(menuCard, "Open the shop now", UDim2.new(0.5, -10, 0, 40), UDim2.new(0, 20, 1, -56), MINT_BRIGHT)
+menuStart.TextColor3 = DARK
+menuStart.TextScaled = true
+local menuHelp = makeButton(menuCard, "How to play", UDim2.new(0.5, -10, 0, 40), UDim2.new(0.5, 10, 1, -56), PANEL)
+menuHelp.TextScaled = true
+stroke(menuHelp, MINT, 1.5)
+local menuCloseX = makeButton(menuCard, "X", UDim2.new(0, 40, 0, 32), UDim2.new(1, -52, 0, 14), ROSE)
+menuCloseX.TextScaled = true
 
 local helpPanel = Instance.new("Frame")
 helpPanel.Name = "HelpPanel"
@@ -7992,6 +8311,136 @@ local function clearChildren(parent)
 	end
 end
 
+local menuKey = nil
+
+local function starMarks(count)
+	local text = ""
+	for index = 1, Config.STARS_PER_SHOP do
+		text = text .. (index <= (count or 0) and "★" or "☆")
+	end
+	return text
+end
+
+local function menuSignature()
+	local st = state
+	local parts = {
+		tostring(st and st.phase or ""),
+		tostring(st and st.careerStars or 0),
+		tostring(st and (st.activeShop or st.shopId) or Config.DEFAULT_SHOP),
+	}
+	for _, shop in ipairs(Config.SHOPS) do
+		table.insert(parts, tostring((st and st.shopStars and st.shopStars[shop.id]) or 0))
+	end
+	return table.concat(parts, "|")
+end
+
+local function renderMenu()
+	if not state then
+		menuCareer.Text = "Pick a shop to begin."
+		return
+	end
+	local career = state.careerStars or 0
+	local activeId = state.activeShop or state.shopId or Config.DEFAULT_SHOP
+	local activeShop = Config.SHOP_BY_ID[activeId]
+	menuCareer.Text = "Career stars: " .. career .. " / " .. (#Config.SHOPS * Config.STARS_PER_SHOP) .. (activeShop and ("   Now: " .. activeShop.name) or "")
+	if state.phase == "PREP" then
+		menuStart.Text = "Open the shop now"
+	else
+		menuStart.Text = "Back to the shop"
+	end
+	clearChildren(careerRow)
+	local nodeOrder = 0
+	for _, shop in ipairs(Config.SHOPS) do
+		nodeOrder = nodeOrder + 1
+		local earned = (state.shopStars and state.shopStars[shop.id]) or 0
+		local locked = career < shop.unlockStars
+		local isActive = shop.id == activeId
+		local node = Instance.new("TextButton")
+		node.Size = UDim2.new(0, 52, 0, 52)
+		node.BackgroundColor3 = isActive and (shop.accent or MINT) or (locked and PANEL_DARK or PANEL)
+		node.TextColor3 = isActive and DARK or (locked and CREAM_DIM or CREAM)
+		node.Font = Enum.Font.GothamBold
+		node.TextSize = 13
+		node.Text = locked and "?" or starMarks(earned)
+		node.TextScaled = true
+		node.BorderSizePixel = 0
+		node.LayoutOrder = nodeOrder
+		node.ZIndex = 34
+		node.Parent = careerRow
+		corner(node, 26)
+		stroke(node, isActive and GOLD or (shop.accent or MINT), isActive and 3 or 1.5)
+		node.Activated:Connect(function()
+			selectShopEvent:FireServer(shop.id)
+		end)
+	end
+	clearChildren(menuList)
+	local order = 0
+	for _, shop in ipairs(Config.SHOPS) do
+		order = order + 1
+		local earned = (state.shopStars and state.shopStars[shop.id]) or 0
+		local locked = career < shop.unlockStars
+		local isActive = shop.id == activeId
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, 64)
+		row.BackgroundColor3 = isActive and Color3.fromRGB(50, 66, 60) or PANEL_DARK
+		row.BorderSizePixel = 0
+		row.LayoutOrder = order
+		row.ZIndex = 33
+		row.Parent = menuList
+		corner(row, 10)
+		stroke(row, shop.accent or MINT, isActive and 2 or 1)
+		local name = makeLabel(row, shop.name, UDim2.new(0.44, -12, 0, 22), UDim2.new(0, 12, 0, 8), Enum.Font.GothamBold, 18, locked and CREAM_DIM or CREAM)
+		name.TextScaled = true
+		name.ZIndex = 34
+		local detail = locked and ("Need " .. shop.unlockStars .. " stars") or shop.blurb
+		local blurb = makeLabel(row, detail, UDim2.new(0.56, -132, 0, 20), UDim2.new(0, 12, 0, 30), Enum.Font.Gotham, 13, locked and ROSE or CREAM_DIM)
+		blurb.TextScaled = true
+		blurb.TextWrapped = true
+		blurb.ZIndex = 34
+		local marks = makeLabel(row, starMarks(earned), UDim2.new(0.56, -132, 0, 18), UDim2.new(0, 12, 0, 44), Enum.Font.GothamBold, 14, GOLD)
+		marks.TextScaled = true
+		marks.ZIndex = 34
+		local choose = makeButton(row, isActive and "Playing" or (locked and "Locked" or "Play"), UDim2.new(0, 110, 0, 38), UDim2.new(1, -122, 0.5, -19), locked and PANEL or (isActive and PANEL_DARK or MINT))
+		choose.TextScaled = true
+		choose.ZIndex = 34
+		choose.Activated:Connect(function()
+			selectShopEvent:FireServer(shop.id)
+		end)
+	end
+end
+
+local function setControlsEnabled(enabled)
+	pcall(function()
+		local playerScripts = player:FindFirstChild("PlayerScripts")
+		local playerModule = playerScripts and playerScripts:FindFirstChild("PlayerModule")
+		if playerModule then
+			local controls = require(playerModule):GetControls()
+			if controls then
+				if enabled then
+					controls:Enable()
+				else
+					controls:Disable()
+				end
+			end
+		end
+	end)
+end
+
+local function openMenu()
+	menuPanel.Visible = true
+	shopPanel.Visible = false
+	helpPanel.Visible = false
+	jobsPanel.Visible = false
+	fruitPanel.Visible = false
+	setControlsEnabled(false)
+	renderMenu()
+end
+
+local function closeMenu()
+	menuPanel.Visible = false
+	setControlsEnabled(true)
+end
+
 local function sortedKeys(t)
 	local keys = {}
 	for key in pairs(t) do
@@ -8157,13 +8606,16 @@ end
 local function renderResults()
 	if state and state.phase == "RESULTS" and state.lastShift then
 		resultsPanel.Visible = true
+		local shopName = state.lastShift.shop and Config.SHOP_BY_ID[state.lastShift.shop] and Config.SHOP_BY_ID[state.lastShift.shop].name or ""
+		resultsTitle.Text = shopName ~= "" and ("Shift complete: " .. shopName) or "Shift complete!"
 		resultsBody.Text = string.format(
-			"Shift goal %s (%d perfects)\nEarned %s\nMissed customers %d\nRating %d/3 stars\nBest shift %s",
+			"Shift goal %s (%d perfects)\nEarned %s\nMissed customers %d\nRating %d/3 stars  %s\nBest shift %s",
 			state.lastShift.goalMet and "met" or "missed",
 			state.lastShift.goal or 5,
 			fmtMoney(state.lastShift.earned),
 			state.lastShift.missed or 0,
 			state.lastShift.stars or 0,
+			starMarks(state.lastShift.stars),
 			fmtMoney(state.lastShift.best)
 		)
 	else
@@ -8260,6 +8712,12 @@ end
 local function render()
 	if not state then
 		return
+	end
+
+	local shop = state.activeShop and Config.SHOP_BY_ID[state.activeShop]
+	if shop and shop.accent then
+		blendButton.BackgroundColor3 = shop.accent
+		queueLabel.TextColor3 = shop.accent
 	end
 
 	cashLabel.Text = "Cash " .. fmtMoney(state.cash)
@@ -8460,6 +8918,8 @@ local function updateLayout()
 	jobsPanel.Size = UDim2.new(0, math.min(460, viewport.X - 28), 0, math.min(340, viewport.Y - 64))
 	fruitPanel.Size = UDim2.new(0, math.min(480, viewport.X - 28), 0, math.min(360, viewport.Y - 64))
 	resultsPanel.Size = UDim2.new(0, math.min(420, viewport.X - 28), 0, math.min(270, viewport.Y - 64))
+	menuCard.Size = UDim2.new(0, math.min(600, viewport.X - 28), 0, math.min(560, viewport.Y - 40))
+	menuButton.Position = UDim2.new(1, -106, 1, (viewport.X < 560 or portrait) and -206 or -112)
 end
 
 local function action(_, inputState)
@@ -8517,6 +8977,22 @@ helpClose.Activated:Connect(function()
 	helpPanel.Visible = false
 end)
 resultsShopButton.Activated:Connect(openShop)
+resultsMenuButton.Activated:Connect(openMenu)
+menuButton.Activated:Connect(openMenu)
+menuCloseX.Activated:Connect(closeMenu)
+menuStart.Activated:Connect(function()
+	if state and state.phase == "PREP" then
+		startShiftEvent:FireServer()
+	end
+	closeMenu()
+end)
+menuHelp.Activated:Connect(function()
+	closeMenu()
+	helpPanel.Visible = true
+	shopPanel.Visible = false
+	jobsPanel.Visible = false
+	fruitPanel.Visible = false
+end)
 upgradeTab.Activated:Connect(function()
 	shopTab = "Upgrades"
 	renderShop()
@@ -8595,7 +9071,21 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.M then
+	if input.KeyCode == Enum.KeyCode.Escape then
+		if menuPanel.Visible then
+			closeMenu()
+		elseif shopPanel.Visible then
+			closeShop()
+		elseif helpPanel.Visible then
+			helpPanel.Visible = false
+		elseif jobsPanel.Visible then
+			closeJobs()
+		elseif fruitPanel.Visible then
+			closeFruit()
+		else
+			openMenu()
+		end
+	elseif input.KeyCode == Enum.KeyCode.M then
 		if shopPanel.Visible then
 			closeShop()
 		elseif helpPanel.Visible then
@@ -8624,6 +9114,13 @@ stateEvent.OnClientEvent:Connect(function(newState)
 	render()
 	if jobsPanel.Visible then
 		renderJobs()
+	end
+	if menuPanel.Visible then
+		local sig = menuSignature()
+		if sig ~= menuKey then
+			menuKey = sig
+			renderMenu()
+		end
 	end
 end)
 
@@ -8693,6 +9190,10 @@ buildLocalCup()
 globalRequest:FireServer()
 updateLayout()
 render()
+
+if menuPanel.Visible then
+	setControlsEnabled(false)
+end
 
 if Config.MUSIC_ID ~= "" then
 	local track = Instance.new("Sound")
@@ -9360,6 +9861,83 @@ Config.PHASE_LABELS = {
 	SHIFT = "Shop open",
 	RESULTS = "Shift over",
 }
+
+-- Career shops. Each shop re-colours the room and changes the difficulty.
+-- Stars are earned with a good shift in a shop, and they unlock the next shop.
+Config.SHOPS = {
+	{
+		id = "hq",
+		name = "Smoothie Squad HQ",
+		blurb = "The original shop. Friendly pace and simple blends.",
+		accent = Color3.fromRGB(150, 230, 200),
+		counter = Color3.fromRGB(78, 125, 128),
+		staffFloor = Color3.fromRGB(196, 214, 188),
+		customerFloor = Color3.fromRGB(238, 214, 186),
+		rug = Color3.fromRGB(188, 110, 120),
+		sign = "SMOOTHIE SQUAD",
+		sky = 15.5,
+		spawnScale = 1,
+		patienceScale = 1,
+		maxTier = 1,
+		unlockStars = 0,
+	},
+	{
+		id = "beach",
+		name = "Beach Bar",
+		blurb = "Sunny seaside rush. Faster customers, brighter fruit.",
+		accent = Color3.fromRGB(255, 201, 84),
+		counter = Color3.fromRGB(232, 156, 96),
+		staffFloor = Color3.fromRGB(246, 226, 178),
+		customerFloor = Color3.fromRGB(255, 238, 196),
+		rug = Color3.fromRGB(86, 184, 210),
+		sign = "BEACH BAR",
+		sky = 16.5,
+		spawnScale = 0.85,
+		patienceScale = 0.9,
+		maxTier = 2,
+		unlockStars = 2,
+	},
+	{
+		id = "cosmic",
+		name = "Cosmic Cooler",
+		blurb = "Out-of-this-world orders. Fast queue and tidy tips.",
+		accent = Color3.fromRGB(178, 158, 236),
+		counter = Color3.fromRGB(96, 84, 160),
+		staffFloor = Color3.fromRGB(150, 140, 200),
+		customerFloor = Color3.fromRGB(206, 196, 240),
+		rug = Color3.fromRGB(120, 210, 220),
+		sign = "COSMIC COOLER",
+		sky = 0.4,
+		spawnScale = 0.72,
+		patienceScale = 0.8,
+		maxTier = 3,
+		unlockStars = 5,
+	},
+	{
+		id = "legend",
+		name = "Legend Lounge",
+		blurb = "The toughest shop. Complex blends and short patience.",
+		accent = Color3.fromRGB(232, 96, 166),
+		counter = Color3.fromRGB(132, 60, 96),
+		staffFloor = Color3.fromRGB(210, 170, 190),
+		customerFloor = Color3.fromRGB(246, 214, 228),
+		rug = Color3.fromRGB(255, 214, 120),
+		sign = "LEGEND LOUNGE",
+		sky = 18.5,
+		spawnScale = 0.62,
+		patienceScale = 0.7,
+		maxTier = 3,
+		unlockStars = 9,
+	},
+}
+Config.SHOP_BY_ID = {}
+Config.SHOP_ORDER = {}
+for index, shop in ipairs(Config.SHOPS) do
+	Config.SHOP_BY_ID[shop.id] = shop
+	Config.SHOP_ORDER[index] = shop.id
+end
+Config.DEFAULT_SHOP = "hq"
+Config.STARS_PER_SHOP = 3
 
 return Config
 ]]></ProtectedString>

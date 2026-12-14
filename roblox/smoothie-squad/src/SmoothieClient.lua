@@ -27,6 +27,7 @@ local tutorialResetEvent = remotes:WaitForChild("TutorialReset")
 local setJobEvent = remotes:WaitForChild("SetJob")
 local startShiftEvent = remotes:WaitForChild("StartShift")
 local juiceEvent = remotes:WaitForChild("Juice")
+local selectShopEvent = remotes:WaitForChild("SelectShop")
 
 local CREAM = Color3.fromRGB(245, 239, 224)
 local CREAM_DIM = Color3.fromRGB(196, 186, 170)
@@ -240,6 +241,9 @@ stroke(jobsButton, MINT, 1.5)
 local fruitButton = makeButton(gui, "Fruit  [F]", UDim2.new(0, 82, 0, 32), UDim2.new(0, 292, 0, 94), PANEL)
 fruitButton.TextScaled = true
 stroke(fruitButton, MINT, 1.5)
+local menuButton = makeButton(gui, "Menu  [Esc]", UDim2.new(0, 96, 0, 30), UDim2.new(1, -106, 1, -112), PANEL)
+menuButton.TextScaled = true
+stroke(menuButton, MINT, 1.5)
 
 local orderCard = Instance.new("Frame")
 orderCard.Name = "OrderCard"
@@ -427,8 +431,104 @@ resultsBody.TextXAlignment = Enum.TextXAlignment.Center
 local resultsCountdown = makeLabel(resultsPanel, "", UDim2.new(1, -24, 0, 24), UDim2.new(0, 12, 1, -42), Enum.Font.GothamBold, 16, MINT_BRIGHT)
 resultsCountdown.TextScaled = true
 resultsCountdown.TextXAlignment = Enum.TextXAlignment.Center
-local resultsShopButton = makeButton(resultsPanel, "Open shop", UDim2.new(0, 160, 0, 34), UDim2.new(0.5, -80, 0, 168), MINT)
+local resultsShopButton = makeButton(resultsPanel, "Open shop", UDim2.new(0, 150, 0, 34), UDim2.new(0.5, -158, 0, 168), MINT)
 resultsShopButton.TextScaled = true
+local resultsMenuButton = makeButton(resultsPanel, "Choose next shop", UDim2.new(0, 150, 0, 34), UDim2.new(0.5, 8, 0, 168), GOLD)
+resultsMenuButton.TextColor3 = DARK
+resultsMenuButton.TextScaled = true
+
+local menuPanel = Instance.new("Frame")
+menuPanel.Name = "MenuPanel"
+menuPanel.Size = UDim2.new(1, 0, 1, 0)
+menuPanel.Position = UDim2.new(0, 0, 0, 0)
+menuPanel.BackgroundColor3 = DARK
+menuPanel.BackgroundTransparency = 0.2
+menuPanel.BorderSizePixel = 0
+menuPanel.Visible = true
+menuPanel.Active = true
+menuPanel.ZIndex = 30
+menuPanel.Parent = gui
+
+local menuCard = Instance.new("Frame")
+menuCard.Name = "MenuCard"
+menuCard.AnchorPoint = UDim2.new(0.5, 0, 0.5, 0)
+menuCard.Position = UDim2.new(0.5, 0, 0.5, 0)
+menuCard.Size = UDim2.new(0, 600, 0, 560)
+menuCard.BackgroundColor3 = PANEL
+menuCard.BorderSizePixel = 0
+menuCard.Active = true
+menuCard.ZIndex = 31
+menuCard.Parent = menuPanel
+corner(menuCard, 18)
+stroke(menuCard, MINT, 2)
+
+local menuTitle = makeLabel(menuCard, "SMOOTHIE SQUAD", UDim2.new(1, -40, 0, 46), UDim2.new(0, 20, 0, 14), Enum.Font.GothamBold, 34, GOLD)
+menuTitle.TextScaled = true
+menuTitle.TextXAlignment = Enum.TextXAlignment.Center
+local menuSubtitle = makeLabel(menuCard, "Pick a shop, then run the shift. Earn stars to unlock the next shop.", UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0, 60), Enum.Font.Gotham, 15, CREAM_DIM)
+menuSubtitle.TextScaled = true
+menuSubtitle.TextWrapped = true
+menuSubtitle.TextXAlignment = Enum.TextXAlignment.Center
+local menuCareer = makeLabel(menuCard, "Career stars: 0", UDim2.new(1, -40, 0, 24), UDim2.new(0, 20, 0, 90), Enum.Font.GothamBold, 16, MINT_BRIGHT)
+menuCareer.TextScaled = true
+menuCareer.TextXAlignment = Enum.TextXAlignment.Center
+
+local careerMapLabel = makeLabel(menuCard, "Career map", UDim2.new(1, -40, 0, 18), UDim2.new(0, 20, 0, 116), Enum.Font.GothamBold, 13, CREAM_DIM)
+careerMapLabel.TextScaled = true
+careerMapLabel.TextXAlignment = Enum.TextXAlignment.Center
+local careerPath = Instance.new("Frame")
+careerPath.Name = "CareerPath"
+careerPath.Position = UDim2.new(0, 20, 0, 136)
+careerPath.Size = UDim2.new(1, -40, 0, 56)
+careerPath.BackgroundTransparency = 1
+careerPath.ZIndex = 32
+careerPath.Parent = menuCard
+local pathRail = Instance.new("Frame")
+pathRail.Position = UDim2.new(0, 10, 0.5, -2)
+pathRail.Size = UDim2.new(1, -20, 0, 4)
+pathRail.BackgroundColor3 = PANEL_DARK
+pathRail.BorderSizePixel = 0
+pathRail.ZIndex = 32
+pathRail.Parent = careerPath
+corner(pathRail, 2)
+local careerRow = Instance.new("Frame")
+careerRow.Size = UDim2.new(1, 0, 1, 0)
+careerRow.BackgroundTransparency = 1
+careerRow.ZIndex = 33
+careerRow.Parent = careerPath
+local careerRowLayout = Instance.new("UIListLayout")
+careerRowLayout.FillDirection = Enum.FillDirection.Horizontal
+careerRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+careerRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+careerRowLayout.Padding = UDim.new(0, 10)
+careerRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
+careerRowLayout.Parent = careerRow
+
+local menuList = Instance.new("ScrollingFrame")
+menuList.Name = "MenuShops"
+menuList.Position = UDim2.new(0, 20, 0, 204)
+menuList.Size = UDim2.new(1, -40, 1, -268)
+menuList.BackgroundTransparency = 1
+menuList.BorderSizePixel = 0
+menuList.ScrollBarThickness = 5
+menuList.ScrollBarImageColor3 = MINT
+menuList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+menuList.CanvasSize = UDim2.new(0, 0, 0, 0)
+menuList.ZIndex = 32
+menuList.Parent = menuCard
+local menuLayout = Instance.new("UIListLayout")
+menuLayout.Padding = UDim.new(0, 8)
+menuLayout.SortOrder = Enum.SortOrder.LayoutOrder
+menuLayout.Parent = menuList
+
+local menuStart = makeButton(menuCard, "Open the shop now", UDim2.new(0.5, -10, 0, 40), UDim2.new(0, 20, 1, -56), MINT_BRIGHT)
+menuStart.TextColor3 = DARK
+menuStart.TextScaled = true
+local menuHelp = makeButton(menuCard, "How to play", UDim2.new(0.5, -10, 0, 40), UDim2.new(0.5, 10, 1, -56), PANEL)
+menuHelp.TextScaled = true
+stroke(menuHelp, MINT, 1.5)
+local menuCloseX = makeButton(menuCard, "X", UDim2.new(0, 40, 0, 32), UDim2.new(1, -52, 0, 14), ROSE)
+menuCloseX.TextScaled = true
 
 local helpPanel = Instance.new("Frame")
 helpPanel.Name = "HelpPanel"
@@ -781,6 +881,136 @@ local function clearChildren(parent)
 	end
 end
 
+local menuKey = nil
+
+local function starMarks(count)
+	local text = ""
+	for index = 1, Config.STARS_PER_SHOP do
+		text = text .. (index <= (count or 0) and "★" or "☆")
+	end
+	return text
+end
+
+local function menuSignature()
+	local st = state
+	local parts = {
+		tostring(st and st.phase or ""),
+		tostring(st and st.careerStars or 0),
+		tostring(st and (st.activeShop or st.shopId) or Config.DEFAULT_SHOP),
+	}
+	for _, shop in ipairs(Config.SHOPS) do
+		table.insert(parts, tostring((st and st.shopStars and st.shopStars[shop.id]) or 0))
+	end
+	return table.concat(parts, "|")
+end
+
+local function renderMenu()
+	if not state then
+		menuCareer.Text = "Pick a shop to begin."
+		return
+	end
+	local career = state.careerStars or 0
+	local activeId = state.activeShop or state.shopId or Config.DEFAULT_SHOP
+	local activeShop = Config.SHOP_BY_ID[activeId]
+	menuCareer.Text = "Career stars: " .. career .. " / " .. (#Config.SHOPS * Config.STARS_PER_SHOP) .. (activeShop and ("   Now: " .. activeShop.name) or "")
+	if state.phase == "PREP" then
+		menuStart.Text = "Open the shop now"
+	else
+		menuStart.Text = "Back to the shop"
+	end
+	clearChildren(careerRow)
+	local nodeOrder = 0
+	for _, shop in ipairs(Config.SHOPS) do
+		nodeOrder = nodeOrder + 1
+		local earned = (state.shopStars and state.shopStars[shop.id]) or 0
+		local locked = career < shop.unlockStars
+		local isActive = shop.id == activeId
+		local node = Instance.new("TextButton")
+		node.Size = UDim2.new(0, 52, 0, 52)
+		node.BackgroundColor3 = isActive and (shop.accent or MINT) or (locked and PANEL_DARK or PANEL)
+		node.TextColor3 = isActive and DARK or (locked and CREAM_DIM or CREAM)
+		node.Font = Enum.Font.GothamBold
+		node.TextSize = 13
+		node.Text = locked and "?" or starMarks(earned)
+		node.TextScaled = true
+		node.BorderSizePixel = 0
+		node.LayoutOrder = nodeOrder
+		node.ZIndex = 34
+		node.Parent = careerRow
+		corner(node, 26)
+		stroke(node, isActive and GOLD or (shop.accent or MINT), isActive and 3 or 1.5)
+		node.Activated:Connect(function()
+			selectShopEvent:FireServer(shop.id)
+		end)
+	end
+	clearChildren(menuList)
+	local order = 0
+	for _, shop in ipairs(Config.SHOPS) do
+		order = order + 1
+		local earned = (state.shopStars and state.shopStars[shop.id]) or 0
+		local locked = career < shop.unlockStars
+		local isActive = shop.id == activeId
+		local row = Instance.new("Frame")
+		row.Size = UDim2.new(1, -6, 0, 64)
+		row.BackgroundColor3 = isActive and Color3.fromRGB(50, 66, 60) or PANEL_DARK
+		row.BorderSizePixel = 0
+		row.LayoutOrder = order
+		row.ZIndex = 33
+		row.Parent = menuList
+		corner(row, 10)
+		stroke(row, shop.accent or MINT, isActive and 2 or 1)
+		local name = makeLabel(row, shop.name, UDim2.new(0.44, -12, 0, 22), UDim2.new(0, 12, 0, 8), Enum.Font.GothamBold, 18, locked and CREAM_DIM or CREAM)
+		name.TextScaled = true
+		name.ZIndex = 34
+		local detail = locked and ("Need " .. shop.unlockStars .. " stars") or shop.blurb
+		local blurb = makeLabel(row, detail, UDim2.new(0.56, -132, 0, 20), UDim2.new(0, 12, 0, 30), Enum.Font.Gotham, 13, locked and ROSE or CREAM_DIM)
+		blurb.TextScaled = true
+		blurb.TextWrapped = true
+		blurb.ZIndex = 34
+		local marks = makeLabel(row, starMarks(earned), UDim2.new(0.56, -132, 0, 18), UDim2.new(0, 12, 0, 44), Enum.Font.GothamBold, 14, GOLD)
+		marks.TextScaled = true
+		marks.ZIndex = 34
+		local choose = makeButton(row, isActive and "Playing" or (locked and "Locked" or "Play"), UDim2.new(0, 110, 0, 38), UDim2.new(1, -122, 0.5, -19), locked and PANEL or (isActive and PANEL_DARK or MINT))
+		choose.TextScaled = true
+		choose.ZIndex = 34
+		choose.Activated:Connect(function()
+			selectShopEvent:FireServer(shop.id)
+		end)
+	end
+end
+
+local function setControlsEnabled(enabled)
+	pcall(function()
+		local playerScripts = player:FindFirstChild("PlayerScripts")
+		local playerModule = playerScripts and playerScripts:FindFirstChild("PlayerModule")
+		if playerModule then
+			local controls = require(playerModule):GetControls()
+			if controls then
+				if enabled then
+					controls:Enable()
+				else
+					controls:Disable()
+				end
+			end
+		end
+	end)
+end
+
+local function openMenu()
+	menuPanel.Visible = true
+	shopPanel.Visible = false
+	helpPanel.Visible = false
+	jobsPanel.Visible = false
+	fruitPanel.Visible = false
+	setControlsEnabled(false)
+	renderMenu()
+end
+
+local function closeMenu()
+	menuPanel.Visible = false
+	setControlsEnabled(true)
+end
+
 local function sortedKeys(t)
 	local keys = {}
 	for key in pairs(t) do
@@ -946,13 +1176,16 @@ end
 local function renderResults()
 	if state and state.phase == "RESULTS" and state.lastShift then
 		resultsPanel.Visible = true
+		local shopName = state.lastShift.shop and Config.SHOP_BY_ID[state.lastShift.shop] and Config.SHOP_BY_ID[state.lastShift.shop].name or ""
+		resultsTitle.Text = shopName ~= "" and ("Shift complete: " .. shopName) or "Shift complete!"
 		resultsBody.Text = string.format(
-			"Shift goal %s (%d perfects)\nEarned %s\nMissed customers %d\nRating %d/3 stars\nBest shift %s",
+			"Shift goal %s (%d perfects)\nEarned %s\nMissed customers %d\nRating %d/3 stars  %s\nBest shift %s",
 			state.lastShift.goalMet and "met" or "missed",
 			state.lastShift.goal or 5,
 			fmtMoney(state.lastShift.earned),
 			state.lastShift.missed or 0,
 			state.lastShift.stars or 0,
+			starMarks(state.lastShift.stars),
 			fmtMoney(state.lastShift.best)
 		)
 	else
@@ -1049,6 +1282,12 @@ end
 local function render()
 	if not state then
 		return
+	end
+
+	local shop = state.activeShop and Config.SHOP_BY_ID[state.activeShop]
+	if shop and shop.accent then
+		blendButton.BackgroundColor3 = shop.accent
+		queueLabel.TextColor3 = shop.accent
 	end
 
 	cashLabel.Text = "Cash " .. fmtMoney(state.cash)
@@ -1249,6 +1488,8 @@ local function updateLayout()
 	jobsPanel.Size = UDim2.new(0, math.min(460, viewport.X - 28), 0, math.min(340, viewport.Y - 64))
 	fruitPanel.Size = UDim2.new(0, math.min(480, viewport.X - 28), 0, math.min(360, viewport.Y - 64))
 	resultsPanel.Size = UDim2.new(0, math.min(420, viewport.X - 28), 0, math.min(270, viewport.Y - 64))
+	menuCard.Size = UDim2.new(0, math.min(600, viewport.X - 28), 0, math.min(560, viewport.Y - 40))
+	menuButton.Position = UDim2.new(1, -106, 1, (viewport.X < 560 or portrait) and -206 or -112)
 end
 
 local function action(_, inputState)
@@ -1306,6 +1547,22 @@ helpClose.Activated:Connect(function()
 	helpPanel.Visible = false
 end)
 resultsShopButton.Activated:Connect(openShop)
+resultsMenuButton.Activated:Connect(openMenu)
+menuButton.Activated:Connect(openMenu)
+menuCloseX.Activated:Connect(closeMenu)
+menuStart.Activated:Connect(function()
+	if state and state.phase == "PREP" then
+		startShiftEvent:FireServer()
+	end
+	closeMenu()
+end)
+menuHelp.Activated:Connect(function()
+	closeMenu()
+	helpPanel.Visible = true
+	shopPanel.Visible = false
+	jobsPanel.Visible = false
+	fruitPanel.Visible = false
+end)
 upgradeTab.Activated:Connect(function()
 	shopTab = "Upgrades"
 	renderShop()
@@ -1384,7 +1641,21 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.M then
+	if input.KeyCode == Enum.KeyCode.Escape then
+		if menuPanel.Visible then
+			closeMenu()
+		elseif shopPanel.Visible then
+			closeShop()
+		elseif helpPanel.Visible then
+			helpPanel.Visible = false
+		elseif jobsPanel.Visible then
+			closeJobs()
+		elseif fruitPanel.Visible then
+			closeFruit()
+		else
+			openMenu()
+		end
+	elseif input.KeyCode == Enum.KeyCode.M then
 		if shopPanel.Visible then
 			closeShop()
 		elseif helpPanel.Visible then
@@ -1413,6 +1684,13 @@ stateEvent.OnClientEvent:Connect(function(newState)
 	render()
 	if jobsPanel.Visible then
 		renderJobs()
+	end
+	if menuPanel.Visible then
+		local sig = menuSignature()
+		if sig ~= menuKey then
+			menuKey = sig
+			renderMenu()
+		end
 	end
 end)
 
@@ -1482,6 +1760,10 @@ buildLocalCup()
 globalRequest:FireServer()
 updateLayout()
 render()
+
+if menuPanel.Visible then
+	setControlsEnabled(false)
+end
 
 if Config.MUSIC_ID ~= "" then
 	local track = Instance.new("Sound")

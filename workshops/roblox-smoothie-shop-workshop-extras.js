@@ -50,6 +50,18 @@
       why: 'A full shift playthrough tests: order generated → ingredients collected → blend validated → cash credited → upgrade purchased → DataStore saved. Time the full loop  -  a single order should take 20 - 40 seconds at the base level. Under 20 seconds feels rushed; over 60 seconds feels slow for a shop game.',
       mistake: 'Testing only the happy path (correct order, correct ingredients). Test the fail paths too: wrong ingredients → reject message, timer expires → customer leaves with negative feedback, server lag during blend. Failure paths are the ones that frustrate players if not handled gracefully.'
     },
+    13: {
+      why: 'Shops are data plus one shared active id. The server owns activeShopId so every player sees the same shop, and the client only sends a request. Colours and pace read from Config.SHOPS, so adding a shop is one table entry rather than new code everywhere.',
+      mistake: 'Letting the client decide the shop or the perk values. A player could unlock every shop locally. Keep the unlock check and the pace values on the server.'
+    },
+    14: {
+      why: 'Decor is built into a folder you can clear, so switching shops is just destroy and rebuild. Anchored, non-colliding parts keep decor visual only and stop players getting stuck.',
+      mistake: 'Leaving decor parts collidable or unanchored. A parasol you can walk into, or one that falls over, breaks the shop the moment a customer walks through.'
+    },
+    15: {
+      why: 'A menu keeps the game closed until the player is ready, and a career map turns a flat list into a path. Stars come from shift results, so the map shows progress the player actually earned.',
+      mistake: 'Trusting the client for unlocks. Always check careerStars on the server before switching the shared shop.'
+    },
   };
 
   function injectAllFoldouts() {

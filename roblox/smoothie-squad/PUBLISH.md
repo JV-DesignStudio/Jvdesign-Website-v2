@@ -17,6 +17,8 @@ The place is a full shop game, not just the workshop demo:
 - A rebuilt shop layout: staff work area at the back, customers queuing at the front counter, warm ceiling lights, floor zones and decor.
 - Six upgrades, eleven cosmetics, levels and twelve achievements.
 - A tutorial that highlights the counter, fruit, blender and shop until the first order is served and an upgrade is bought.
+- A title menu that opens on join with shop select, career stars, how to play and sound.
+- Four career shops (HQ, Beach Bar, Cosmic Cooler, Legend Lounge) with their own room colours, sign, difficulty, patience and recipe tier, unlocked by earning stars.
 - A global top-cash leaderboard through `OrderedDataStore`, plus a server board.
 - Jobs, co-op teamwork tips, the Lucky Pad and cleaner spills.
 - DataStore progress with `UpdateAsync`, retry and a session fallback when API services are off.
@@ -24,6 +26,29 @@ The place is a full shop game, not just the workshop demo:
 - Layered procedural shop music that speeds up during rush hour when `Config.MUSIC_ID` is empty.
 - Optional Roblox badges for achievements and best-effort `AnalyticsService` events, both config gated.
 - No Robux purchases, gamepasses or external links.
+
+## Career shops
+
+The title menu appears when a player joins. Players pick a shop, press **Open the
+shop now**, and the world re-colours and swaps in that shop's decor. Four shops
+live in `Config.SHOPS` (`src/GameConfig.lua`):
+
+| Shop | Unlock | Pace | Tier cap |
+|---|---|---|---|
+| Smoothie Squad HQ | free | normal | 1 |
+| Beach Bar | 2 stars | a little faster | 2 |
+| Cosmic Cooler | 5 stars | fast, short patience | 3 |
+| Legend Lounge | 9 stars | fastest, shortest patience | 3 |
+
+Each shop builds its own decor: parasols and surfboards at the Beach Bar, neon
+stars and a planet at the Cosmic Cooler, and gold pillars and a chandelier at the
+Legend Lounge. The menu shows a career map of shop nodes with star marks, locks
+and a highlight on the shop you are playing.
+
+A shift earns up to 3 stars. Best stars are kept per shop, and career stars are the
+sum, so a good shift unlocks the next shop. Stars save with the rest of the progress.
+During a shift the shop is locked; pick a new one during **Get ready**. The shift
+board and the sign show the active shop.
 
 ## Rebuild and check
 
@@ -95,6 +120,10 @@ turned on for the experience in the Creator Dashboard to collect them.
 - Results: finish a shift and check the star rating and missed-customer count.
 - Tutorial: the gold hint moves from the counter to a fruit station, then the
   blender, then the shop after the first serve.
+- Shops: open the menu, try a locked shop (it should say how many stars are
+  needed), earn stars in HQ, then check the next shop unlocks.
+- Theme: pick Beach Bar and confirm the room colours, sign, pace and patience all
+  change, and that the shop cannot switch during a shift.
 - Wrong mix: the order stays and the combo resets.
 - Daily special: the recipe board names it and the order pays double.
 - Shop: buy an upgrade, buy and equip a trail or hat, respawn and check the
@@ -138,6 +167,7 @@ turned on for the experience in the Creator Dashboard to collect them.
 | Help | H | R1 | Help button |
 | Open shop early | G | - | Open the shop now button |
 | Close panel | Esc or M | B | X button |
+| Main menu | Esc (no panel open) | - | Menu button |
 
 ## Sound
 

@@ -262,4 +262,81 @@ Config.PHASE_LABELS = {
 	RESULTS = "Shift over",
 }
 
+-- Career shops. Each shop re-colours the room and changes the difficulty.
+-- Stars are earned with a good shift in a shop, and they unlock the next shop.
+Config.SHOPS = {
+	{
+		id = "hq",
+		name = "Smoothie Squad HQ",
+		blurb = "The original shop. Friendly pace and simple blends.",
+		accent = Color3.fromRGB(150, 230, 200),
+		counter = Color3.fromRGB(78, 125, 128),
+		staffFloor = Color3.fromRGB(196, 214, 188),
+		customerFloor = Color3.fromRGB(238, 214, 186),
+		rug = Color3.fromRGB(188, 110, 120),
+		sign = "SMOOTHIE SQUAD",
+		sky = 15.5,
+		spawnScale = 1,
+		patienceScale = 1,
+		maxTier = 1,
+		unlockStars = 0,
+	},
+	{
+		id = "beach",
+		name = "Beach Bar",
+		blurb = "Sunny seaside rush. Faster customers, brighter fruit.",
+		accent = Color3.fromRGB(255, 201, 84),
+		counter = Color3.fromRGB(232, 156, 96),
+		staffFloor = Color3.fromRGB(246, 226, 178),
+		customerFloor = Color3.fromRGB(255, 238, 196),
+		rug = Color3.fromRGB(86, 184, 210),
+		sign = "BEACH BAR",
+		sky = 16.5,
+		spawnScale = 0.85,
+		patienceScale = 0.9,
+		maxTier = 2,
+		unlockStars = 2,
+	},
+	{
+		id = "cosmic",
+		name = "Cosmic Cooler",
+		blurb = "Out-of-this-world orders. Fast queue and tidy tips.",
+		accent = Color3.fromRGB(178, 158, 236),
+		counter = Color3.fromRGB(96, 84, 160),
+		staffFloor = Color3.fromRGB(150, 140, 200),
+		customerFloor = Color3.fromRGB(206, 196, 240),
+		rug = Color3.fromRGB(120, 210, 220),
+		sign = "COSMIC COOLER",
+		sky = 0.4,
+		spawnScale = 0.72,
+		patienceScale = 0.8,
+		maxTier = 3,
+		unlockStars = 5,
+	},
+	{
+		id = "legend",
+		name = "Legend Lounge",
+		blurb = "The toughest shop. Complex blends and short patience.",
+		accent = Color3.fromRGB(232, 96, 166),
+		counter = Color3.fromRGB(132, 60, 96),
+		staffFloor = Color3.fromRGB(210, 170, 190),
+		customerFloor = Color3.fromRGB(246, 214, 228),
+		rug = Color3.fromRGB(255, 214, 120),
+		sign = "LEGEND LOUNGE",
+		sky = 18.5,
+		spawnScale = 0.62,
+		patienceScale = 0.7,
+		maxTier = 3,
+		unlockStars = 9,
+	},
+}
+Config.SHOP_BY_ID = {}
+Config.SHOP_ORDER = {}
+for index, shop in ipairs(Config.SHOPS) do
+	Config.SHOP_BY_ID[shop.id] = shop
+	Config.SHOP_ORDER[index] = shop.id
+end
+Config.DEFAULT_SHOP = "hq"
+Config.STARS_PER_SHOP = 3
+
 return Config
