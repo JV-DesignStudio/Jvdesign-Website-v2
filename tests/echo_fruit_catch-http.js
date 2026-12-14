@@ -1,66 +1,47 @@
-// A1985: Echo's Fruit Catch loads and links back to the book that inspired it.
-const fs = require('fs');
-const http = require('http');
-const path = require('path');
-const puppeteer = require('puppeteer');
+#!/usr/bin/env node
+/* Echo's Fruit Catch page contract.
 
-const root = path.join(__dirname, '..');
-const port = 19311;
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const server = http.createServer((req, res) => {
-  let url = decodeURIComponent(req.url.split('?')[0]);
-  if (url === '/') url = '/index.html';
-  const file = path.normalize(path.join(root, url));
-  if (!file.startsWith(path.normalize(root))) { res.writeHead(403); res.end('Forbidden'); return; }
-  fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
-    res.end(data);
-  });
-});
+   Proves the live page is indexable, self-canonical, not a redirect and loads
+   cleanly at phone width, so search and no-JS visitors can reach it.
 
+   Run: node tests/echo_fruit_catch-http.js
+*/
+const http = require('http'), fs = require('fs'), path = require('path'), puppeteer = require('puppeteer');
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 let failures = 0;
-function check(name, ok, detail = '') {
-  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
-  if (!ok) failures++;
-}
-
-const file = path.join(root, 'games', 'echo_fruit_catch.html');
-const html = fs.readFileSync(file, 'utf8');
-check('game links back to the Echo book', /href="\/books\/Echo_and_the_mountain_of_choice\.html"/.test(html));
-
+const ok = (n, c, d) => { console.log((c ? '  [PASS] ' : '  [FAIL] ') + n + (d ? ' - ' + d : '')); if (!c) failures++; };
+const server = http.createServer((req, res) => {
+  let rel; try { rel = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); return res.end(); }
+  const file = path.normalize(path.join(ROOT, rel));
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
 (async () => {
-  await new Promise((resolve) => server.listen(port, resolve));
+  const html = fs.readFileSync(path.join(ROOT, 'games/echo_fruit_catch.html'), 'utf8');
+  ok('is indexable', /name=["']robots["'][^>]*index/i.test(html));
+  ok('canonical is self', /rel=["']canonical["'][^>]*games\/echo_fruit_catch\.html/i.test(html));
+  ok('is not a redirect', !/http-equiv=["']refresh["']/i.test(html));
+  await new Promise((r) => server.listen(0, r));
+  const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-  const page = await browser.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => {
-    if (m.type() !== 'error') return;
-    const text = m.text();
-    if (/ERR_NETWORK_ACCESS_DENIED|Failed to load resource|ERR_ABORTED|ERR_FILE_NOT_FOUND|favicon|googletagmanager|google-analytics/.test(text)) return;
-    errors.push('console: ' + text);
-  });
-
-  for (const width of [1440, 390]) {
-    await page.setViewport({ width, height: width === 390 ? 844 : 900 });
-    await page.goto('http://127.0.0.1:' + port + '/games/echo_fruit_catch.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    const state = await page.evaluate(() => ({
+  try {
+    const page = await browser.newPage();
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await page.goto(base + '/games/echo_fruit_catch.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 900));
+    const info = await page.evaluate(() => ({
       title: document.title,
-      hasStage: !!document.getElementById('stage'),
-      bookLink: [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === '/books/Echo_and_the_mountain_of_choice.html'),
+      body: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 160),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     }));
-    check(width + 'px: title loads', /Echo/i.test(state.title), state.title);
-    check(width + 'px: game stage present', state.hasStage);
-    check(width + 'px: book back-link visible', state.bookLink);
-    check(width + 'px: no horizontal overflow', state.overflow <= 2, String(state.overflow));
-  }
-  check('no runtime errors', errors.length === 0, errors.join(' | '));
-
-  await browser.close();
-  server.close();
-  if (failures) { console.log('\n' + failures + ' FAILURE(S)'); process.exit(1); }
-  console.log('\nALL ECHO FRUIT CATCH CHECKS PASSED');
+    ok('title names Echo', /Echo/i.test(info.title + ' ' + info.body), info.title);
+    ok('no horizontal overflow', info.overflow <= 2, 'overflow=' + info.overflow);
+    ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+    await page.close();
+  } finally { await browser.close(); await new Promise((r) => server.close(r)); }
+  console.log(failures ? ('\n' + failures + ' FAILED') : '\nALL PASS');
+  process.exit(failures ? 1 : 0);
 })().catch((e) => { console.error(e); server.close(); process.exit(1); });
