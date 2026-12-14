@@ -16,7 +16,7 @@ check('exactly one four-path hub', hubCards === 4, 'hub cards=' + hubCards);
 const hubHrefs = [...html.matchAll(/class="hub-card[^"]*"\s+href="([^"]+)"/g)].map(m => m[1]).sort().join(',');
 check('the four hub paths are Learn/Play/Create/Read', hubHrefs === ['/arcade.html', '/books', '/create', '/workshop'].sort().join(','), hubHrefs);
 
-const entryCards = (html.match(/class="home-entry-card"/g) || []).length;
+const entryCards = (html.match(/class="[^"]*\bhome-entry-card\b[^"]*"/g) || []).length;
 check('four Start Here intent cards', entryCards === 4, 'intent cards=' + entryCards);
 check('guided first-make section present', /id="first-make"/.test(html));
 
