@@ -32,7 +32,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m3xaOMkZit5cepNKyI5h9AyEQd3RnfztlVmmOLiGc/M=' 'sha256-sp5rP5+hIUzMD0RoTBBjLVHL4fTuilFZYsvFriWuXTI=' 'sha256-NiweBOC2bWBH1t1R01/79tPyFm4SwuEoSFM4E+k04J4=' 'sha256-HhKqwUwRlP2XPyJ9rG4E3r0px2qBVLzfXwjXw0hf6Ws=' 'sha256-xRsI0Y1q9h/4jeqyvYp8gnAPazVql7JpSa8jVkRXkTY=' 'sha256-NKeXkGCCLohKsE/GpyjroM+mPweOQtMD1ef46ezbZtg=' 'sha256-bAFzUTuHC1qL8rNBQRnqSZHvc/3VHNc+w1QESf5fPWY=' 'sha256-XaU5JRevyEN5WVSMlbyzAZDqgoLTl/F9A/xbtt4ylXI=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m3xaOMkZit5cepNKyI5h9AyEQd3RnfztlVmmOLiGc/M=' 'sha256-sp5rP5+hIUzMD0RoTBBjLVHL4fTuilFZYsvFriWuXTI=' 'sha256-iiWTIUlMfGf+0tCpmGoALyvxdYictwhCMfhVixd7vYk=' 'sha256-HhKqwUwRlP2XPyJ9rG4E3r0px2qBVLzfXwjXw0hf6Ws=' 'sha256-xRsI0Y1q9h/4jeqyvYp8gnAPazVql7JpSa8jVkRXkTY=' 'sha256-NKeXkGCCLohKsE/GpyjroM+mPweOQtMD1ef46ezbZtg=' 'sha256-bAFzUTuHC1qL8rNBQRnqSZHvc/3VHNc+w1QESf5fPWY=' 'sha256-XaU5JRevyEN5WVSMlbyzAZDqgoLTl/F9A/xbtt4ylXI=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -400,9 +400,9 @@ body > .site-footer, body > footer { order: 10; }
         <span class="section-eyebrow">Start with what you want to make</span>
         <h2 class="section-title" id="hubIntentsTitle">Pick a path and make something shareable</h2>
         <p class="section-sub">Each path is three small steps through tools you already have. Every one ends with something you can save, export or share.</p>
-        <button type="button" class="intents-toggle" id="intentsToggle" aria-expanded="false" aria-controls="intentPanel">Show paths ↓</button>
+        <button type="button" class="intents-toggle" id="intentsToggle" aria-expanded="true" aria-controls="intentPanel">Hide paths ↑</button>
     </div>
-    <div id="intentPanel" hidden>
+    <div id="intentPanel">
     <!-- BUILD:tools-intents -->
 <div class="intent-grid">
     <article class="intent-path" data-intent="character">
@@ -593,7 +593,10 @@ body > .site-footer, body > footer { order: 10; }
   if(!btn||!panel)return;
   var stored=null;
   try{stored=localStorage.getItem('jvds_intents_open');}catch(e){}
-  if(stored==='1'){panel.hidden=false;btn.textContent='Hide paths ↑';btn.setAttribute('aria-expanded','true');}
+  var open=stored!=='0';
+  panel.hidden=!open;
+  btn.textContent=open?'Hide paths ↑':'Show paths ↓';
+  btn.setAttribute('aria-expanded',String(open));
   btn.addEventListener('click',function(){
     var open=panel.hidden;
     panel.hidden=!open;
@@ -822,7 +825,7 @@ body > .site-footer, body > footer { order: 10; }
         <span class="tool-cta">Open Tool →</span>
     </div>
 </a>
-<a href="../tools/sprite-animator.html" class="tool-card reveal" data-tool-card data-category="asset pipeline" data-search="sprite animator: free pixel animation maker got a spritesheet already? upload it, choose frames, set the timing and export a pack. drawing a character from scratch? pixel studio includes animate, so you can draw and animate in one place. spritesheet preview json gif png json zip sprite sheet animator asset pipeline sprite-animator">
+<a href="../tools/sprite-animator.html" class="tool-card reveal" data-tool-card data-category="asset pipeline" data-search="sprite animator: free pixel animation maker got a spritesheet already? upload it, choose frames, set the timing and export a pack. drawing a character from scratch? pixel studio includes animate, so you can draw and animate in one place. spritesheet preview json gif png json zip sprite sheet animator spritesheet importer legacy asset pipeline sprite-animator">
     <div class="tool-thumb">
         <span class="tool-year">2026</span>
         <span class="tool-emoji">🎨</span>
@@ -831,12 +834,13 @@ body > .site-footer, body > footer { order: 10; }
         <div class="tool-meta">
             <span class="tool-type">Art &amp; Audio Pipeline</span>
             <span class="tool-difficulty" data-difficulty="beginner">Beginner</span>
+            <span class="tool-input-badge">Spritesheet importer</span>
         </div>
         <h3 class="tool-title">Sprite Animator</h3>
-        <p class="tool-desc">Got a spritesheet already? Upload it, choose frames, set the timing and export a pack. Drawing a character from scratch? Pixel Studio includes Animate, so you can draw and animate in one place.</p>
+        <p class="tool-desc">Specialist spritesheet importer. Upload a sheet, choose frames, set the timing and export a pack. For new characters, draw and animate them in Pixel Studio, which has Animate built in.</p>
         <p class="tool-learn"><b>You'll learn</b> frames and timing.</p>
         <p class="tool-merged"><b>Includes</b> Sprite Sheet Animator.</p>
-        <div class="tool-tags"><span class="tool-tag">Spritesheet</span><span class="tool-tag">Preview</span><span class="tool-tag">JSON</span></div>
+        <div class="tool-tags"><span class="tool-tag">Spritesheet</span><span class="tool-tag">Importer</span><span class="tool-tag">Preview</span><span class="tool-tag">JSON</span></div>
         <div class="tool-outputs"><span class="tool-output-badge">GIF</span><span class="tool-output-badge">PNG</span><span class="tool-output-badge">JSON</span><span class="tool-output-badge">ZIP</span></div>
         <p class="tool-limits"><b>Limits</b> Upload a PNG or GIF sheet. Frame size up to 512x512.</p>
         <span class="tool-cta">Open Tool →</span>
