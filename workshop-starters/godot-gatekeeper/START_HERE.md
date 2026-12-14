@@ -31,6 +31,17 @@ Walk close to the gate first. Scan with E and F, then press Q or X.
 If you cannot play the game in a browser, the finished build is on the workshop
 page ("Play the finished game").
 
+## 1b. Play with a friend (same Wi-Fi)
+
+1. One player clicks **Host co-op**. The game opens and listens on port 7777.
+2. Find the host's local IP (Windows: run `ipconfig` and look for the IPv4 Address).
+3. The other player types that IP in the box and clicks **Join co-op**.
+4. Allow port 7777 through the host's firewall if Windows asks.
+
+Everyone shares the same checkpoint: the same visitors, credits, base health and
+day. Each player has their own guard to walk around. This works on a home or
+school network and does not use the internet. To test on one PC, join 127.0.0.1.
+
 ## 2. How a round works
 
 - Each day has a **rule**. Read the sign inside the booth, or the "TODAY:" line

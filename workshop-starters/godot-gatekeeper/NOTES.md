@@ -28,6 +28,8 @@ runs on a locked-down school machine and needs no downloads.
   (buttons make the game playable with a mouse or touch).
 - Sound: a stamp on a correct call, a buzzer on a mistake, and a short fanfare
   when the team survives. The three small WAVs live in `sfx/`.
+- LAN co-op: Host / Join on the menu shares one checkpoint and economy. The host
+  is the authority; clients send their admit/deny calls over ENet (port 7777).
 
 ## File map
 
@@ -44,6 +46,7 @@ runs on a locked-down school machine and needs no downloads.
 | `scripts/rulebook.gd` | The 3D rule board. |
 | `scripts/day_manager.gd` | The per-day clock. |
 | `scripts/hud.gd` | All on-screen labels, buttons and panels. |
+| `scripts/net.gd` | ENet host/join peer and the offline/host/client role. |
 | `scripts/menu.gd` | Title screen. |
 | `tests/smoke_test.gd` | Headless rules test. |
 
@@ -61,8 +64,10 @@ runs on a locked-down school machine and needs no downloads.
 
 ## Caveats
 
-- Single-player. The workshop teaches the co-op idea (ENet) as an advanced
-  extension; it is not wired in this build so the export stays reliable.
+- Co-op is LAN only (ENet on port 7777). It does not use the internet, and the
+  host's firewall must allow the port. The host + client handshake and world load
+  are tested headlessly (`tests/net_world_host.gd` + `net_world_client.gd`); a
+  two-device playtest is still worth doing for feel.
 - Web audio only starts after a user gesture. The Play button supplies that, so
   sounds play during play.
 - Headless tests cannot judge feel or visuals; do a real playtest.
@@ -83,7 +88,6 @@ runs on a locked-down school machine and needs no downloads.
 
 ## Next
 
-- Optional: add real ENet co-op with a `MultiplayerSpawner`.
-- Add sound effects (stamp, alarm) with `AudioStreamPlayer3D`.
-- Add a garage-style "break it then fix it" section to the workshop pages.
+- Two-device co-op playtest for feel and latency.
 - Add camera presets or a free-look camera.
+- Add touch controls for tablets (admit/deny/scan buttons already exist on the HUD).

@@ -50,6 +50,24 @@ func begin_day() -> void:
     state_changed.emit(game_state)
 
 
+# Clients mirror the host's economy. This sets the shared numbers and refreshes
+# the HUD without running any of the authority-only decision logic.
+func apply_network_state(day_value: int, health: int, credits_value: int, remaining: int, rule_text: String) -> void:
+    day = day_value
+    base_health = health
+    credits = credits_value
+    visitors_remaining = remaining
+    if rule.size() == 0:
+        rule = {"text": rule_text}
+    elif rule_text != "":
+        rule["text"] = rule_text
+    day_changed.emit(day)
+    health_changed.emit(base_health)
+    credits_changed.emit(credits)
+    visitor_changed.emit(visitors_remaining)
+    rule_changed.emit(rule)
+
+
 # Is this visitor allowed in under the current day's rule?
 func is_safe(stats: Dictionary, current_rule: Dictionary) -> bool:
     var temp := float(stats.get("temperature", 98.0))
