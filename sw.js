@@ -79,7 +79,7 @@
 // v77 - precache the 9 smaller arcade games (under 50KB) so they open offline
 //       without a prior visit; the 5 largest games still cache on first play.
 // v78 - precache the Low Poly Rally demo on demand so repeat plays start fast.
-const CACHE='jvds-v80';
+const CACHE='jvds-v82';
 const CORE=[
   '/',
   '/offline.html',
@@ -207,6 +207,23 @@ const CORE=[
   // A1691: core entry and hub pages, precached so the whole site opens offline
   // after one online visit (school-computer rule). Heavy game pages stay out.
   '/pages/workshop.html',
+  // v81: Pit Pass offline route: hub spec/taster, car art, Scratch route and My Progress stamps.
+  '/pit-pass-spec.js',
+  '/workshop-taster.js',
+  '/assets/js/play-build-bridge.js',
+  '/assets/game-art/highway-dodge/pip-car.png',
+  '/workshops/scratch-platformer-workshop.html',
+  '/workshops/scratch-platformer-workshop-extras.js',
+  '/workshops/workshop-engine.js',
+  '/workshops/workshop-track.js',
+  '/workshops/workshop-interactive.js',
+  '/workshops/workshop-step-deeplink.js',
+  '/workshop-canvas-engine.js?v=2',
+  '/assets/js/inline/workshops-scratch-platformer-canvas-1.js',
+  '/style-workshop-scratch-platformer-workshop.css?v=17',
+  '/workshops/my-progress.html',
+  '/workshops/my-progress-pit-pass.js',
+  '/style-workshop-my-progress.css?v=18',
   '/pages/learn-hub.html',
   '/pages/dev-tools.html',
   '/arcade.html',
@@ -232,6 +249,8 @@ const CORE=[
   '/analytics-loader.js',
   '/sw-register.js',
   '/games-registry.js',
+  '/games-extras.js',
+  '/game-learn.js',
   '/games/lumo_firefly_night.html',
   '/style-game-lumo_firefly_night.css',
   '/assets/js/inline/games-lumo-firefly-night-1.js',

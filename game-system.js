@@ -2,6 +2,18 @@
    JVDS Game System, Progression, Achievements, Leaderboard
    --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- */
 
+(function () {
+  try {
+    if (navigator.vibrate) {
+      var vibrate = navigator.vibrate.bind(navigator);
+      navigator.vibrate = function (pattern) {
+        try { if (localStorage.getItem('jvds_arc_haptics') === '0') return false; } catch (e) {}
+        return vibrate(pattern);
+      };
+    }
+  } catch (e) {}
+})();
+
 class GameSystem {
   constructor(gameId, gameName, gameCharacter = 'squirt') {
     this.gameId = gameId;
@@ -186,7 +198,7 @@ class GameSystem {
       return r;
     }
     this.state.xp += amount;
-    const xpPerLevel = 1000;
+    const xpPerLevel = 100;
     const newLevel = Math.floor(this.state.xp / xpPerLevel) + 1;
 
     if (newLevel > this.state.level) {
@@ -276,7 +288,7 @@ class GameSystem {
         return { current: p.current, max: p.max, percentage: p.percentage };
       }
     } catch (e) { /* fall back to per-game xp */ }
-    const xpPerLevel = 1000;
+    const xpPerLevel = 100;
     const currentXP = this.state.xp % xpPerLevel;
     return {
       current: currentXP,
@@ -1469,7 +1481,18 @@ if (typeof document !== 'undefined') {
     s.onload = flushPending;
     (document.head || document.documentElement).appendChild(s);
   }
+  // Play -> Create bridge: show the game's "Learn how" link on the game page.
+  function ensureLearnScript() {
+    if (window.__JVDS_GAME_LEARN__) return;
+    if (document.querySelector('script[src*="game-learn"]')) return;
+    var base = scriptSrc ? scriptSrc.replace(/game-system\.js.*$/, 'game-learn.js') : '/game-learn.js';
+    var s = document.createElement('script');
+    s.src = base;
+    s.onerror = function () { /* the bridge is optional */ };
+    (document.head || document.documentElement).appendChild(s);
+  }
   ensureChallengeScripts();
+  ensureLearnScript();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureProfileLoaded);
   } else {
@@ -1695,10 +1718,13 @@ if (typeof document !== 'undefined') {
     var hapticBtn=null;
     if(canHaptic){
       hapticBtn=mkBtn('gs-haptic-btn','📳','Toggle haptics');
-      var hOn=localStorage.getItem('jvds_haptic')!=='0';
+      var arcHaptic=localStorage.getItem('jvds_arc_haptics');
+      var hOn=arcHaptic!=null?arcHaptic!=='0':localStorage.getItem('jvds_haptic')!=='0';
       hapticBtn.textContent=hOn?'📳':'📴';
       hapticBtn.addEventListener('click',function(){
-        var on=localStorage.getItem('jvds_haptic')!=='0';
+        var on=arcHaptic!=null?localStorage.getItem('jvds_arc_haptics')!=='0':localStorage.getItem('jvds_haptic')!=='0';
+        arcHaptic=on?'0':'1';
+        localStorage.setItem('jvds_arc_haptics', on?'0':'1');
         localStorage.setItem('jvds_haptic', on?'0':'1');
         hapticBtn.textContent=on?'📴':'📳';
         if(window.JVDS) JVDS.announce(on?'Haptics off':'Haptics on');

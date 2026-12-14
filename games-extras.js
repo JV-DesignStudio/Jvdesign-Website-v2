@@ -35,7 +35,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-10",
     "controls": "Tap to drop a block. Read the clue before you drop.",
     "objective": "Build a 30-floor maths tower.",
-    "tip": "Perfect drops earn repair beams, so wait for the right moment."
+    "tip": "Perfect drops earn repair beams, so wait for the right moment.",
+    "learnHref": "/tools/arcade-game-maker.html",
+    "learnLabel": "Make your own stacking game"
   },
   {
     "id": "garden-defense",
@@ -73,7 +75,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-10",
     "controls": "Tap star 1, then follow the glowing stars in order.",
     "objective": "Trace Orion in order before the sky darkens.",
-    "tip": "A clean trace with no wrong taps and no hints earns three stars."
+    "tip": "A clean trace with no wrong taps and no hints earns three stars.",
+    "learnHref": "/tools/arcade-game-maker.html",
+    "learnLabel": "Make your own constellation puzzle"
   },
   {
     "id": "bubble-pop-galaxy",
@@ -91,7 +95,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Tap a cluster of 2 or more matching bubbles.",
     "objective": "Light the Lantern Nebula in 14 moves.",
-    "tip": "Big clusters make specials; chain them for stars."
+    "tip": "Big clusters make specials; chain them for stars.",
+    "learnHref": "/workshops/pico8-match3-workshop.html",
+    "learnLabel": "Build a match-3 game in PICO-8"
   },
   {
     "id": "paper-toss-deluxe",
@@ -109,7 +115,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Drag from the paper ball and flick upward toward the bin.",
     "objective": "Score 300 in 8 throws.",
-    "tip": "Curve the flick into the wind for a clean bonus."
+    "tip": "Curve the flick into the wind for a clean bonus.",
+    "learnHref": "/tools/arcade-game-maker.html",
+    "learnLabel": "Make your own paper-toss game"
   },
   {
     "id": "lumo-dash",
@@ -127,7 +135,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Space, Up or Tap to jump. Down or Swipe down to slide.",
     "objective": "Run as far as you can and collect stardust.",
-    "tip": "Collect stardust to keep the glow alive."
+    "tip": "Collect stardust to keep the glow alive.",
+    "learnHref": "/workshops/scratch-platformer-workshop.html",
+    "learnLabel": "Build a platformer in Scratch"
   },
   {
     "id": "little_steps",
@@ -145,7 +155,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 5-9",
     "controls": "Arrow keys, WASD, tap or swipe to move one step.",
     "objective": "Guide Pip through the trail to camp.",
-    "tip": "Collect stars without stepping in puddles."
+    "tip": "Collect stars without stepping in puddles.",
+    "learnHref": "/workshops/scratch-maze-workshop.html",
+    "learnLabel": "Build a maze game in Scratch"
   },
   {
     "id": "voidrush",
@@ -164,7 +176,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 8-14",
     "controls": "A/D or arrows steer. W/S or drag to fly high or skim low.",
     "objective": "Reach the Dawn Gate across five void sectors.",
-    "tip": "Low flight builds risky score; climb before a storm."
+    "tip": "Low flight builds risky score; climb before a storm.",
+    "learnHref": "/tools/arcade-game-maker.html",
+    "learnLabel": "Make your own endless runner"
   },
   {
     "id": "dough-dash",
@@ -182,7 +196,9 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Arrow keys, WASD, swipe or the on-screen pad.",
     "objective": "Collect the order ingredients, then dive into the oven.",
-    "tip": "Only ingredients on the order card score big."
+    "tip": "Only ingredients on the order card score big.",
+    "learnHref": "/workshops/scratch-catch-workshop.html",
+    "learnLabel": "Build a catch game in Scratch"
   },
   {
     "id": "stardust-ruins",

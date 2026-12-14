@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
 (async () => {
   const html = fs.readFileSync(path.join(ROOT, 'games', 'tower-drop.html'), 'utf8');
   check('single file has CSP hash for the inline game script', /script-src 'self' 'sha256-/.test(html));
-  check('page is noindex', /<meta name="robots" content="noindex">/.test(html));
+  check('page is indexable', /<meta name="robots" content="index, follow">/.test(html));
   check('canonical points at the game', /<link rel="canonical" href="https:\/\/jvdesignstudio\.co.uk\/games\/tower-drop\.html">/.test(html));
   check('no em-dashes in the file', !html.includes('\u2014'));
 
