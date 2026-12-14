@@ -1470,11 +1470,11 @@ function renderSteps() {
       card.innerHTML += '<div class="cw-explain-back">' +
         '<div class="cw-explain-back-head">🗣️ Explain it back</div>' +
         '<p class="cw-explain-back-q">' + step.explain + '</p>' +
-        '<textarea class="cw-explain-back-input" id="explain-' + step.num + '" rows="2" ' +
+        '<textarea class="cw-explain-back-input" id="cw-explain-' + step.num + '" rows="2" ' +
           'placeholder="In your own words...">' + escapeHtml(explainText[step.num] || '') + '</textarea>' +
         '<div class="cw-explain-back-actions">' +
           '<button class="cw-btn cw-btn-show" data-cw="saveExplain" data-cw-arg="' + step.num + '">Save my answer</button>' +
-          '<span class="cw-explain-back-fb" id="explain-fb-' + step.num + '" role="status" aria-live="polite"></span>' +
+          '<span class="cw-explain-back-fb" id="cw-explain-fb-' + step.num + '" role="status" aria-live="polite"></span>' +
         '</div></div>';
     }
 
@@ -2393,8 +2393,8 @@ function checkPredict(num) {
 }
 
 function saveExplain(num) {
-  var input = document.getElementById('explain-' + num);
-  var fb = document.getElementById('explain-fb-' + num);
+  var input = document.getElementById('cw-explain-' + num);
+  var fb = document.getElementById('cw-explain-fb-' + num);
   if (!input) return;
   explainText[num] = input.value.trim();
   saveState();
