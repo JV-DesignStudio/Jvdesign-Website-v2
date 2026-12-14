@@ -43,7 +43,7 @@ const HUB_FILES = new Set([
   'dialogue-tree-builder.html',
   'character-designer.html', 'drum-pad.html', 'easy-pixel-art.html',
   'map-generator.html', 'music-maker.html', 'palette-studio.html',
-  'sprite-sheet-animator.html', 'tileset-builder.html', 'voxel-studio.html',
+  'sprite-sheet-animator.html', 'voxel-studio.html',
   'world-builder-3d.html', 'roblox-builder.html', 'sfx-generator.html',
   // Workshop redirect pages (all moved to 3D Builder or Godot Lab)
   // 3d-builder.html is catalogued via preset URLs in tools.json
