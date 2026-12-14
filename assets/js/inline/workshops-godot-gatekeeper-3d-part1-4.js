@@ -565,6 +565,93 @@ function snippetIdFor(filename) {
   const raw = String(filename || "");
   return STEP_SNIPPETS[raw] || STEP_SNIPPETS[raw.replace(/\s*\([^)]*\)\s*$/, "").trim()] || "";
 }
+
+// Goal -> Run it -> You should see -> One tweak -> hint, same shape as Part 2.
+const STEP_CHECKS = {
+  "01": {
+    run: "Open world.tscn and press F5. Walk around with W A S D.",
+    see: "A grey floor, walls and a booth. You can stand on the floor and bump into the walls.",
+    tweak: "Scale the floor PlaneMesh up to 40 and check the walls still reach the edge.",
+    hint: "If you fall through, select the floor and use Mesh > Create Trimesh Static Body so it has collision."
+  },
+  "02": {
+    run: "Open menu.tscn and press F6. Host in one window, Join in another (Debug > Customize Run Instances, two instances).",
+    see: "Both windows change to world.tscn and you can walk around the same base.",
+    tweak: "Change the port from 7777 to 7778 in menu.gd on both sides.",
+    hint: "On one PC use 127.0.0.1. On a LAN use the host computer's local IP, and allow port 7777 through the firewall."
+  },
+  "03": {
+    run: "Open world.tscn and press F5, then hold W, A, S and D.",
+    see: "The sphere walks in four directions and the camera follows. Space makes it hop.",
+    tweak: "Change SPEED in player.gd from 5.0 to 8.0 and press F5 again.",
+    hint: "If the keys do nothing, open the player scene and check player.gd is attached to the CharacterBody3D.",
+    quick: { q: "Which Godot node lets a 3D character walk and collide?", a: "CharacterBody3D, using move_and_slide(). A Camera3D only looks; it does not move the body." }
+  },
+  "04": {
+    run: "Add your Survivor3D to world.tscn near the gate, then press F5.",
+    see: "A tall block walks from the far end of the path up to the gate and stops.",
+    tweak: "Change walk_speed in survivor_3d.gd from 2.0 to 4.0.",
+    hint: "If it never stops, check gate_pos matches the gate's real position in your world."
+  },
+  "05": {
+    run: "Add the Thermometer next to the player and press F5. Walk it into the survivor.",
+    see: "A label floats above the survivor showing a temperature like 102.0 F.",
+    tweak: "Set Label3D pixel_size to 0.01 so the text is bigger from far away.",
+    hint: "Only bodies in the survivor group trigger the scan. Check Node > Groups on the survivor."
+  },
+  "06": {
+    run: "Add the rule board inside the booth and press F5.",
+    see: "The board shows today's rule in bold text.",
+    tweak: "Add a day 4 entry to daily_rules and set GameManager.current_day to 4.",
+    hint: "If the text runs off the board, lower Label3D font_size or raise its width.",
+    quick: { q: "Why store the rule in a dictionary instead of typing it on the sign?", a: "So one script can show a different rule each day. rulebook.gd reads daily_rules[current_day]." }
+  },
+  "07": {
+    run: "Press F5 and walk into the green Area3D while a survivor is waiting.",
+    see: "The gate lifts, waits, then lowers. A wrong choice flashes the red alarm.",
+    tweak: "Change the Tween lift from 3.0 to 5.0 and watch the gate rise higher.",
+    hint: "If GameManager is red-underlined until step 8, that is expected. Create it next."
+  },
+  "08": {
+    run: "Make a wrong call, then press F5 again.",
+    see: "Base Health drops by 20 and the red alarm light flashes.",
+    tweak: "Change the mistake penalty in GameManager.mistake_made() from 20 to 10.",
+    hint: "Register game_manager.gd as an Autoload named GameManager or the calls fail.",
+    quick: { q: "Where should shared base health live so every scene can read it?", a: "In the GameManager Autoload. Any script can read GameManager.base_health and call mistake_made()." }
+  },
+  "09": {
+    run: "Press F5 and wait for the day timer (or set it to 10 seconds for a quick test).",
+    see: "Every player teleports to the safe room and the day number goes up.",
+    tweak: "Change day_timer.wait_time from 120 to 30 for a fast test day.",
+    hint: "Mark DayTimer, ClockLabel and SafeRoomMarker as Unique Name (%) or the lookups return null."
+  },
+  "10": {
+    run: "Import a .glb, add it to the scene, and press F5.",
+    see: "Your model stands in place of the grey placeholder box.",
+    tweak: "Scale the imported model so it is roughly 1.7 m tall next to the player.",
+    hint: "Keep models under about 2000 triangles so several players stay smooth."
+  }
+};
+
+function copyText(text, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
+    return;
+  }
+  legacyCopy(text, done);
+}
+function legacyCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  done();
+}
+
 function buildCard(step, i) {
   const isFirst = i === 0;
   const prevDone = i === 0 || state.completed.includes(i - 1);
@@ -625,16 +712,39 @@ function buildCard(step, i) {
     </div>
   `;
 
-  // Code block
+  const check = STEP_CHECKS[step.num] || {};
+  // Code block + Run / See / Tweak + hint
   body.innerHTML += `
     <div class="code-wrap">
       <div class="code-topbar">
         <span class="code-filename">${step.code.filename}</span>
-        <span class="code-lang">GDScript</span>
-        ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
+        <span class="code-right">
+          <span class="code-lang">GDScript</span>
+          ${snippetId ? `<a class="code-snippet-link" style="font-family:var(--font-head);font-size:11px;letter-spacing:.06em;color:#f59e0b;text-decoration:none;border:1px solid rgba(245,158,11,.4);border-radius:4px;padding:3px 8px;white-space:nowrap" href="/tools/code-snippet-generator.html#snippet=${snippetId}">Open this snippet</a>` : ""}
+          <button class="code-copy-btn" type="button">Copy</button>
+        </span>
       </div>
       <div class="code-block"><pre>${step.code.body}</pre></div>
     </div>
+    <div class="run-checks">
+      <div class="run-check">
+        <span class="run-check-label">▶ Run it</span>
+        <p>${check.run || ""}</p>
+      </div>
+      <div class="run-check">
+        <span class="run-check-label">👀 You should see</span>
+        <p>${check.see || ""}</p>
+      </div>
+      <div class="run-check tweak">
+        <span class="run-check-label">✨ One tweak</span>
+        <p>${check.tweak || ""}</p>
+      </div>
+    </div>
+    <details class="step-hint">
+      <summary>Need a hint?</summary>
+      <p>${check.hint || ""}</p>
+    </details>
+    ${check.quick ? `<div class="gk-quick"><p class="gk-quick-q"><strong>Quick check:</strong> ${check.quick.q}</p><details><summary>Show the answer</summary><p>${check.quick.a}</p></details></div>` : ""}
   `;
 
   // XP + Complete button row
@@ -651,6 +761,18 @@ function buildCard(step, i) {
   btn.addEventListener("click", () => completeStep(i));
   btnRow.appendChild(btn);
   body.appendChild(btnRow);
+
+  const copyBtn = body.querySelector(".code-copy-btn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const pre = body.querySelector(".code-block pre");
+      if (!pre) return;
+      copyText(pre.innerText, () => {
+        copyBtn.textContent = "Copied ✓";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+      });
+    });
+  }
 
   card.appendChild(body);
   return card;

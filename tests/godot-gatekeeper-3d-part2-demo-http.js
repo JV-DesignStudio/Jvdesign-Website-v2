@@ -46,6 +46,9 @@ async function painted(page) {
   const workshopHtml = fs.readFileSync(path.join(ROOT, WORKSHOP), 'utf8');
   assert.ok(workshopHtml.includes('/workshops/demos/godot-gatekeeper-3d-part2/index.html'),
     'workshop "Play the finished game" does not link the real export');
+  const part1Html = fs.readFileSync(path.join(ROOT, 'workshops/godot-gatekeeper-3d-part1.html'), 'utf8');
+  assert.ok(part1Html.includes('/workshops/demos/godot-gatekeeper-3d-part2/index.html'),
+    'Part 1 "Play the finished game" does not link the real export');
 
   const server = http.createServer((req, res) => {
     const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);

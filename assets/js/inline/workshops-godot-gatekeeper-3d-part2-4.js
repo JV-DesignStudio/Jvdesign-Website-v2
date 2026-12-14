@@ -7,6 +7,7 @@ const STEPS = [
     see: "A new visitor walks in from the far end and heads for the gate, so the line keeps refilling.",
     tweak: "Change <code>visitors_in_line = 5</code> to 10 and see how long the queue lasts.",
     hint: "If nobody appears, check that <code>next_visitor()</code> is called from <code>day_manager.gd</code> and that <code>survivor_3d.tscn</code> is saved in the same folder.",
+    quick: { q: "When the waiting line runs out, what should happen?", a: "The day should end. When visitors_in_line hits 0, call end_day() so the next day can start." },
     child: {
       intro: "How many people should visit our 3D checkpoint today? 5? 10? You decide! When one visitor walks away, the next one starts down the path toward the gate.",
       items: [
@@ -149,6 +150,7 @@ const STEPS = [
     see: "The end-of-day screen lists base rent and food, and your coin total drops by 30.",
     tweak: "Change BASE_RENT or FOOD_COST and see how many days you can survive.",
     hint: "If the summary is blank, check that EndOfDayScreen is marked Access as Unique Name and that <code>pay_bills()</code> runs inside <code>end_day()</code>.",
+    quick: { q: "Where does rent come from, and what happens if the team cannot pay?", a: "Rent is taken from the shared credits in end_day(). A shortfall costs base health, so the team can still lose." },
     child: {
       intro: "The day is over, but now the base has bills to pay! 20 coins for Base Rent and 10 coins for Food, every single day. Earn enough to keep the base alive!",
       items: [
@@ -309,6 +311,7 @@ const STEPS = [
     see: "An empty bank shows GAME OVER. Reaching Day 11 shows YOU SURVIVED with fireworks and sound.",
     tweak: "Add a final score on the result screen: correct stamps x 10 minus mistakes x 20.",
     hint: "If the banner never appears, check that <code>check_game_state()</code> is the very last line of <code>end_day()</code>.",
+    quick: { q: "What two numbers decide win or lose?", a: "Base health and credits end the run if either hits 0. Reaching Day 11 means the team survived." },
     child: {
       intro: "If your shared piggy bank runs out, GAME OVER for the whole team! But if you survive all 10 days, a giant YOU SURVIVED banner appears with golden fireworks! 🏆",
       items: [
@@ -554,6 +557,7 @@ function buildCard(step, i) {
       <summary>Need a hint?</summary>
       <p>${step.hint}</p>
     </details>
+    ${step.quick ? `<div class="gk-quick"><p class="gk-quick-q"><strong>Quick check:</strong> ${step.quick.q}</p><details><summary>Show the answer</summary><p>${step.quick.a}</p></details></div>` : ""}
   `;
 
   const copyBtn = body.querySelector(".code-copy-btn");

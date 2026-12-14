@@ -816,6 +816,7 @@ body {
 <meta name="jvds-alternative-title" content="Gatekeeper 3D Part 2 Build Canvas">
 <meta name="jvds-browser-alt" content="/workshops/godot-lab/index.html?project=gatekeeper-2">
 <meta name="jvds-browser-alt-title" content="the Godot Lab">
+<link rel="stylesheet" href="../style-gatekeeper-practice.css?v=1">
 </head>
 <body>
 
@@ -936,7 +937,7 @@ body {
 <div class="start-checks">
   <div class="start-checks-head"><img src="/assets/mascots/lumo-badge.webp" alt="" width="26" height="26" loading="lazy"> <strong>Lumo's before-you-start checklist</strong></div>
   <ul>
-    <li>You've finished <a href="godot-gatekeeper-3d-part1.html">Part 1</a>, or you'll open the downloaded reference project, which starts from the finished Part 1 base.</li>
+    <li>You've finished <a href="godot-gatekeeper-3d-part1.html">Part 1</a>, or you'll open the downloaded project, which already has the Part 1 base plus the economy you build here.</li>
     <li>Run the game after each step, so you catch a mistake while the code is still fresh.</li>
     <li>Keep one screen open, and ask a grown-up if a step will not run.</li>
   </ul>
@@ -964,6 +965,133 @@ body {
   <p>The waiting line, the booth clock, the shared piggy bank, base rent, Day 2 rules, the magnifying glass and the win-or-lose ending. Work through these seven steps in order.</p>
 </div>
 
+<!-- PRACTICE: Echo's Night Ledger (break it, then fix it) -->
+<section class="gk-practice" id="night-ledger" aria-labelledby="night-ledger-title" style="max-width:900px;margin:28px auto 0;padding:0 20px">
+  <p class="gk-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's Night Ledger</p>
+  <h2 class="gk-h2" id="night-ledger-title">Break it, then fix it</h2>
+  <p class="gk-lede">The economy breaks in a few sneaky ways. Read each incident report, spot the bug, then fix it. Nothing here can break your computer, only your base.</p>
+  <p class="gk-progress"><span id="gk-night-progress">0 of 5 cleared</span> &middot; about 5 minutes</p>
+  <div class="gk-room">
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The piggy bank that pays every frame</h3>
+      <p class="gk-setup">Coins shoot up while the team stands still. What is the bug?</p>
+      <pre class="gk-code"><code>func _process(delta):
+    if visitor_is_safe:
+        GameManager.shared_credits += 10</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="0">Nothing is wrong</button>
+        <button type="button" class="gk-opt" data-ok="1">It pays every frame instead of once per correct visitor</button>
+        <button type="button" class="gk-opt" data-ok="0">10 coins is too small</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The rent that never leaves</h3>
+      <p class="gk-setup">The day ends but the coin total never drops. Why?</p>
+      <pre class="gk-code"><code>func end_day():
+    GameManager.current_day += 1
+    start_next_day()</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="1">It never calls pay_bills() to take the rent</button>
+        <button type="button" class="gk-opt" data-ok="0">current_day should not go up</button>
+        <button type="button" class="gk-opt" data-ok="0">start_next_day() is missing</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The clock that keeps counting</h3>
+      <p class="gk-setup">After the day ends, the clock keeps going below zero. What is missing?</p>
+      <pre class="gk-code"><code>func _process(delta):
+    time_left -= delta
+    ClockLabel.text = format_time(time_left)</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="0">Label3D is too small</button>
+        <button type="button" class="gk-opt" data-ok="1">It keeps counting after the day is over, so it needs a running guard</button>
+        <button type="button" class="gk-opt" data-ok="0">time_left should be an int</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-fill>
+      <p class="gk-tag">Lumo &middot; finish the bill</p>
+      <h3 class="gk-title">Finish the end-of-day bill</h3>
+      <p class="gk-setup">Pick the value for each blank so rent leaves the bank and the base can survive.</p>
+      <div class="gk-code gk-fill"><code>func end_day():
+    var owed = BASE_RENT + FOOD_COST
+    GameManager.shared_credits <select class="gk-blank" data-answer="minus" aria-label="Credits change"><option value="">?</option><option value="minus">-=</option><option value="plus">+=</option></select> owed
+    if GameManager.shared_credits &lt; 0:
+        GameManager.base_health <select class="gk-blank" data-answer="minus" aria-label="Health change"><option value="">?</option><option value="minus">-=</option><option value="plus">+=</option></select> shortfall
+        GameManager.shared_credits = 0
+    <select class="gk-blank" data-answer="next" aria-label="Start next day"><option value="">?</option><option value="next">start_next_day</option><option value="restart">end_day</option></select>()</code></div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-signals>
+      <p class="gk-tag">Lumo &middot; connect the signals</p>
+      <h3 class="gk-title">Wire the night shift</h3>
+      <p class="gk-setup">Click a signal, then click the function it should call. Wire all three.</p>
+      <div class="gk-signal">
+        <div class="gk-sig-col">
+          <span class="gk-sig-title">Signals</span>
+          <button type="button" class="gk-node" data-signal="correct_call">correct_call</button>
+          <button type="button" class="gk-node" data-signal="day_ended">day_ended</button>
+          <button type="button" class="gk-node" data-signal="rent_paid">rent_paid</button>
+        </div>
+        <div class="gk-sig-col">
+          <span class="gk-sig-title">Handlers</span>
+          <button type="button" class="gk-node gk-target" data-target="pay_rent">pay_rent()</button>
+          <button type="button" class="gk-node gk-target" data-target="add_credits">add_credits()</button>
+          <button type="button" class="gk-node gk-target" data-target="next_day">next_day()</button>
+        </div>
+      </div>
+      <p class="gk-wired"><span id="gk-night-wired">0 of 3 wired</span></p>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+  </div>
+</section>
+
+<!-- PRACTICE: Lumo's Shift Check (your turn) -->
+<section class="gk-practice" id="shift-check" aria-labelledby="shift-check-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
+  <p class="gk-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's Shift Check</p>
+  <h2 class="gk-h2" id="shift-check-title">Your turn: write the end-of-day check</h2>
+  <p class="gk-lede">Write the code that takes rent and decides whether the base survives. The checker looks for the right ideas, not perfect spelling, so have a go before you peek at the reference.</p>
+  <div class="gk-turn">
+    <label class="gk-label" for="gk-shift-write">end_day()</label>
+    <textarea id="gk-shift-write" class="gk-write" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">extends Node
+
+func end_day() -> bool:
+    # 1. Work out the rent (BASE_RENT + FOOD_COST).
+    # 2. Take it from the shared credits.
+    # 3. A shortfall costs base health.
+    # 4. Move to the next day.
+    # 5. Return true if the base survived.</textarea>
+    <div class="gk-write-row">
+      <button type="button" class="gk-btn" id="gk-shift-check">Check my check</button>
+      <button type="button" class="gk-btn ghost" id="gk-shift-ref-toggle" aria-expanded="false">Show reference</button>
+    </div>
+    <p class="gk-feedback" id="gk-shift-feedback" role="status" aria-live="polite"></p>
+    <ul class="gk-checklist" id="gk-shift-checklist">
+      <li data-check="rent">Works out the rent owed</li>
+      <li data-check="credits">Takes it from the shared credits</li>
+      <li data-check="shortfall">Applies a shortfall to base health</li>
+      <li data-check="nextday">Moves to the next day</li>
+      <li data-check="return">Returns true or false</li>
+    </ul>
+    <pre class="gk-code" id="gk-shift-reference" hidden><code>func end_day() -&gt; bool:
+    var owed: int = BASE_RENT + FOOD_COST
+    GameManager.shared_credits -= owed
+    if GameManager.shared_credits &lt; 0:
+        GameManager.base_health += GameManager.shared_credits
+        GameManager.shared_credits = 0
+    GameManager.current_day += 1
+    if GameManager.base_health &lt;= 0:
+        return false
+    start_next_day()
+    return true</code></pre>
+  </div>
+</section>
+
 <div class="steps-list" id="steps-list"></div>
 
 <div class="finish-checks">
@@ -976,6 +1104,38 @@ body {
   </ul>
   <p class="finish-checks-note">If all four are true, you've built the full 10-day loop. Then change one thing to make it yours.</p>
 </div>
+
+<noscript>
+  <section class="gk-noscript" aria-label="Who Goes There? Part 2 steps">
+    <h2>Who Goes There? Part 2: the seven economy steps</h2>
+    <p>These steps normally open in the interactive guide. With JavaScript off you can still read and follow them here, then open the project in Godot.</p>
+    <ol>
+      <li><strong>The Waiting Line (The 3D Queue)</strong> &mdash; spawn the next visitor when one leaves. Script: <code>game_manager.gd</code>.</li>
+      <li><strong>The 3D Clock is Ticking!</strong> &mdash; show a day timer that turns red near the end. Script: <code>clock_display.gd</code>.</li>
+      <li><strong>Shared Piggy Bank (Earning Credits)</strong> &mdash; correct calls add credits, mistakes cost them. Script: <code>game_manager.gd</code>.</li>
+      <li><strong>Paying Base Rent (End of Day Room)</strong> &mdash; take rent and show an end-of-day summary. Script: <code>end_of_day.gd</code>.</li>
+      <li><strong>Day 2 Rules, Escalating Difficulty</strong> &mdash; make the rulebook harder each day. Script: <code>rule_generator.gd</code>.</li>
+      <li><strong>The Co-op Magnifying Glass</strong> &mdash; scan visitors for green spots. Script: <code>magnifying_glass.gd</code>.</li>
+      <li><strong>Winning and Losing Together!</strong> &mdash; end the run when the bank or base runs out, or win on Day 10. Script: <code>win_lose_checker.gd</code>.</li>
+    </ol>
+    <p>Print this page if you want the steps on paper.</p>
+  </section>
+</noscript>
+
+<!-- PRACTICE: build journal -->
+<section class="gk-practice" id="build-journal" aria-labelledby="journal-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
+  <p class="gk-kicker">Echo's logbook</p>
+  <h2 class="gk-h2" id="journal-title">Your build journal</h2>
+  <p class="gk-lede">Write down how the economy went, what you changed and what you want to try next. It saves on this device only, so it stays yours.</p>
+  <div class="gk-journal">
+    <label class="gk-label" for="gk-journal-p2">Today's shift notes</label>
+    <textarea id="gk-journal-p2" class="gk-write" spellcheck="true" autocomplete="off" placeholder="How many days did we survive?&#10;What I changed...&#10;What I want to try next..."></textarea>
+    <div class="gk-write-row">
+      <button type="button" class="gk-btn ghost" id="gk-journal-p2-clear">Clear notes</button>
+    </div>
+    <p class="gk-feedback" id="gk-journal-p2-status" role="status" aria-live="polite"></p>
+  </div>
+</section>
 
 <!-- COMPLETION BANNER -->
 <div class="completion-banner" id="completion-banner">
@@ -1113,9 +1273,9 @@ body {
     <h2 id="ws-export-title" style="font-family:'Fredoka',cursive;font-size:1.3rem;margin:0 0 8px;color:#F0EAD6">Turn your preview into a game you can export</h2>
     <p style="font-size:.9rem;line-height:1.65;margin:0 0 12px;color:rgba(240,234,214,.8)">The canvas is a live preview. To keep the game and play it on another computer, open the same project in Godot 4 and export it.</p>
     <ol style="font-size:.88rem;line-height:1.75;margin:0;padding-left:20px;color:rgba(240,234,214,.8)">
-      <li>Download the starter project: <a href="/downloads/godot-gatekeeper-3d-part2-reference.zip" download style="color:#9CCFD2;font-weight:700">the Part 2 reference project</a>.</li>
+      <li>Download the full project: <a href="/downloads/godot-gatekeeper-3d-part2-reference.zip" download style="color:#9CCFD2;font-weight:700">the Who Goes There? 3D project</a>.</li>
       <li>Unzip it, open Godot 4 from <strong>godotengine.org</strong>, choose <strong>Import</strong> and pick <code>project.godot</code>.</li>
-      <li>Copy each step's GDScript from the canvas into the script named in that step, then press <strong>F5</strong> to play.</li>
+      <li>Open the script named in each step and compare it with the code in the canvas. Press <strong>F5</strong> to play at any time.</li>
       <li>Check the start, the win and the game over before you export.</li>
       <li>Open <strong>Project &gt; Export</strong>, click <strong>Download Export Templates</strong> if asked, add a <strong>Windows Desktop</strong> or <strong>Web</strong> preset, then choose <strong>Export Project</strong>.</li>
       <li>Keep the whole export folder, not just the .exe, so the game still runs when you copy it.</li>
@@ -1139,21 +1299,6 @@ body {
   <a href="engine-godot.html" style="color:#9CCFD2">All Godot workshops</a>
 </p>
 <!-- WS-NEXT:END -->
-
-<!-- WS-FINISH:START -->
-<section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-gatekeeper-3d-part2">
-  <div class="ws-finish-inner">
-    <p class="ws-finish-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's finish line</p>
-    <h2 class="ws-finish-title" id="ws-finish-title">You're finished when...</h2>
-    <p class="ws-finish-condition">your polished 3D level runs and you tested it with a friend or exported it.</p>
-    <p class="ws-finish-body">That is the proof you finished: the level plays, and someone else has walked through it or you have an export you can share. Take a screenshot of the best room and show it off.</p>
-    <div class="ws-finish-actions">
-      <a class="ws-finish-next" href="engine-godot.html">Next step: All Godot workshops &rarr;</a>
-      <a class="ws-finish-progress" href="my-progress.html">See my progress</a>
-    </div>
-  </div>
-</section>
-<!-- WS-FINISH:END -->
 
 <!-- WS-STUCK:START -->
 <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-gatekeeper-3d-part2">
@@ -1252,6 +1397,7 @@ body {
 <script defer src="../workshop-canvas-engine.js?v=1"></script>
 <script defer src="workshop-interactive.js"></script>
 <script defer src="workshop-track.js"></script>
+<script defer src="godot-gatekeeper-nightshift.js?v=1"></script>
 <script defer src="/assets/js/workshop-course-nav.js"></script>
 <script defer src="/feedback-widget.js"></script>
 <script defer src="/jvds-funnel.js"></script>

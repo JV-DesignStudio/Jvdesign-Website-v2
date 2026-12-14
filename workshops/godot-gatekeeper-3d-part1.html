@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="../workshop-canvas.css?v=2">
 <link rel="stylesheet" href="../style-workshop.css?v=17">
-<link rel="stylesheet" href="../style-workshop-godot-gatekeeper.css?v=1">
+<link rel="stylesheet" href="../style-workshop-godot-gatekeeper.css?v=2">
 <script defer src="../player-profile.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Course","name":"Who Goes There? Part 1: Build a 3D Co-op Checkpoint in Godot","description":"Part 1 of a free two-part Godot 4 workshop for ages 8+ with a grown-up. Build a 3D checkpoint base, connect players over the network, scan visitors with a thermometer and run the gate levers.","url":"https://jvdesignstudio.co.uk/workshops/godot-gatekeeper-3d-part1.html","provider":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"},"isAccessibleForFree":true,"educationalLevel":"Beginner","inLanguage":"en"}
@@ -110,7 +110,7 @@
 <canvas id="confetti-canvas"></canvas>
 
 <main id="main-content">
-<div class="callout tip" style="margin:0 0 16px;border-left:3px solid #478cbf;background:rgba(71,140,191,.1)"><div class="callout-icon">🛠️</div><div><strong>Two ways to follow along:</strong> <a href="/workshops/godot-gatekeeper-3d-part1-canvas.html" style="color:#2f6f9e;font-weight:800;text-decoration:underline;">Play the finished game</a> to see what you're building, or <a href="godot-lab/index.html?project=gatekeeper-1" style="color:#2f6f9e;font-weight:800;text-decoration:underline;" target="_blank" rel="noopener">open this project in the Godot editor</a> to build alongside. <span style="font-size:.85em;color:var(--charcoal-lt,#5a5449)">Or <a href="/downloads/godot-gatekeeper-3d-part1-reference.zip" download style="color:var(--teal-dk,#4e7d80);font-weight:700">download the reference scripts</a>. Or <a href="/tools/code-snippet-generator.html#workshop=godot-gatekeeper-3d-part1.html" style="color:var(--teal-dk,#4e7d80);font-weight:700">open the full code pack</a>.</span></div></div>
+<div class="callout tip" style="margin:0 0 16px;border-left:3px solid #478cbf;background:rgba(71,140,191,.1)"><div class="callout-icon">🛠️</div><div><strong>Two ways to follow along:</strong> <a href="/workshops/demos/godot-gatekeeper-3d-part2/index.html" target="_blank" rel="noopener" style="color:#2f6f9e;font-weight:800;text-decoration:underline;">Play the finished game</a> to see what you're building, or <a href="godot-lab/index.html?project=gatekeeper-1" style="color:#2f6f9e;font-weight:800;text-decoration:underline;" target="_blank" rel="noopener">open this project in the Godot editor</a> to build alongside. <span style="font-size:.85em;color:var(--charcoal-lt,#5a5449)">Or <a href="/downloads/godot-gatekeeper-3d-part1-reference.zip" download style="color:var(--teal-dk,#4e7d80);font-weight:700">download the full playable project</a>. Or <a href="/tools/code-snippet-generator.html#workshop=godot-gatekeeper-3d-part1.html" style="color:var(--teal-dk,#4e7d80);font-weight:700">open the full code pack</a>.</span></div></div>
 
 <!-- BREADCRUMB -->
 <nav class="gk-crumbs" aria-label="Breadcrumb">
@@ -159,6 +159,128 @@
   </div>
 </div>
 
+<!-- PRACTICE: Echo's Incident Room (break it, then fix it) -->
+<section class="gk-practice" id="incident-room" aria-labelledby="incident-title" style="max-width:900px;margin:28px auto 0;padding:0 20px">
+  <p class="gk-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's Incident Room</p>
+  <h2 class="gk-h2" id="incident-title">Break it, then fix it</h2>
+  <p class="gk-lede">Every checkpoint breaks in the same handful of ways. Read each incident report, spot what went wrong, then fix it. Nothing here can break your computer, only your gate.</p>
+  <p class="gk-progress"><span id="gk-incident-progress">0 of 5 cleared</span> &middot; about 5 minutes</p>
+  <div class="gk-room">
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The gate that lets everyone through</h3>
+      <p class="gk-setup">A learner writes this rule check. Sick visitors walk straight into the base. What is the bug?</p>
+      <pre class="gk-code"><code>if stats["temperature"] &gt; rule["max_temp"]:
+    return true</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="0">The gate mesh is missing</button>
+        <button type="button" class="gk-opt" data-ok="1">It returns true for a fever, so sick visitors are admitted</button>
+        <button type="button" class="gk-opt" data-ok="0">max_temp is not a number</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The scanner that reads the wrong stat</h3>
+      <p class="gk-setup">The thermometer shows 0.0 F for every visitor. Why?</p>
+      <pre class="gk-code"><code>var temp = survivor.hidden_stats["has_spots"]</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="1">It reads has_spots instead of temperature</button>
+        <button type="button" class="gk-opt" data-ok="0">The Label3D is too small</button>
+        <button type="button" class="gk-opt" data-ok="0">The survivor is not in the group</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-mc>
+      <p class="gk-tag">Echo &middot; debug it</p>
+      <h3 class="gk-title">The gate that never closes</h3>
+      <p class="gk-setup">The gate lifts for one visitor and stays up all day. Which line is missing?</p>
+      <pre class="gk-code"><code>func open_gate():
+    var tw = create_tween()
+    tw.tween_property(gate, "position:y", 3.0, 0.5)</code></pre>
+      <div class="gk-options" role="group" aria-label="Pick the bug">
+        <button type="button" class="gk-opt" data-ok="0">Nothing lifts the gate</button>
+        <button type="button" class="gk-opt" data-ok="1">Nothing lowers the gate back after the visitor leaves</button>
+        <button type="button" class="gk-opt" data-ok="0">The tween is too slow</button>
+      </div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-fill>
+      <p class="gk-tag">Lumo &middot; finish the check</p>
+      <h3 class="gk-title">Finish the safety check</h3>
+      <p class="gk-setup">Pick the value for each blank so the check turns away the right visitors.</p>
+      <div class="gk-code gk-fill"><code>if stats["temperature"] <select class="gk-blank" data-answer="gt" aria-label="Temperature compare"><option value="">?</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="eq">==</option></select> rule["max_temp"]:
+    return <select class="gk-blank" data-answer="false" aria-label="High temperature result"><option value="">?</option><option value="false">false</option><option value="true">true</option></select>
+if rule.get("deny_spots", false) and stats["has_spots"]:
+    return <select class="gk-blank" data-answer="false" aria-label="Spots result"><option value="">?</option><option value="false">false</option><option value="true">true</option></select>
+return <select class="gk-blank" data-answer="true" aria-label="Safe result"><option value="">?</option><option value="true">true</option><option value="false">false</option></select></code></div>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+    <article class="gk-card" data-signals>
+      <p class="gk-tag">Lumo &middot; connect the signals</p>
+      <h3 class="gk-title">Wire the guard buttons</h3>
+      <p class="gk-setup">Click a signal, then click the function it should call. Wire all three to make the gate talk.</p>
+      <div class="gk-signal">
+        <div class="gk-sig-col">
+          <span class="gk-sig-title">Signals</span>
+          <button type="button" class="gk-node" data-signal="green_pressed">green_pressed</button>
+          <button type="button" class="gk-node" data-signal="red_pressed">red_pressed</button>
+          <button type="button" class="gk-node" data-signal="day_ended">day_ended</button>
+        </div>
+        <div class="gk-sig-col">
+          <span class="gk-sig-title">Handlers</span>
+          <button type="button" class="gk-node gk-target" data-target="admit_visitor">admit_visitor()</button>
+          <button type="button" class="gk-node gk-target" data-target="next_day">next_day()</button>
+          <button type="button" class="gk-node gk-target" data-target="deny_visitor">deny_visitor()</button>
+        </div>
+      </div>
+      <p class="gk-wired"><span id="gk-wired-count">0 of 3 wired</span></p>
+      <p class="gk-feedback" role="status" aria-live="polite"></p>
+    </article>
+  </div>
+</section>
+
+<!-- PRACTICE: Lumo's Inspection Test (your turn) -->
+<section class="gk-practice" id="inspection-test" aria-labelledby="inspection-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
+  <p class="gk-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's Inspection Test</p>
+  <h2 class="gk-h2" id="inspection-title">Your turn: write the visitor check</h2>
+  <p class="gk-lede">The incident room gave you the pieces. Now write the rule check yourself. The checker looks for the right ideas, not perfect spelling, so have a go before you peek at the reference.</p>
+  <div class="gk-turn">
+    <label class="gk-label" for="gk-write">is_safe(stats, rule)</label>
+    <textarea id="gk-write" class="gk-write" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">extends Node
+
+func is_safe(stats, rule):
+    # 1. Read the visitor's temperature and the rule max_temp.
+    # 2. Return false if the temperature is too high.
+    # 3. Check green spots when the rule says so.
+    # 4. Check the district and the permit.
+    # 5. Return true if the visitor is safe.</textarea>
+    <div class="gk-write-row">
+      <button type="button" class="gk-btn" id="gk-check">Check my check</button>
+      <button type="button" class="gk-btn ghost" id="gk-ref-toggle" aria-expanded="false">Show reference</button>
+    </div>
+    <p class="gk-feedback" id="gk-write-feedback" role="status" aria-live="polite"></p>
+    <ul class="gk-checklist" id="gk-checklist">
+      <li data-check="temp">Reads the visitor's temperature</li>
+      <li data-check="max">Compares it to the rule's max_temp</li>
+      <li data-check="spots">Checks green spots</li>
+      <li data-check="permit">Checks the permit or district</li>
+      <li data-check="return">Returns true or false</li>
+    </ul>
+    <pre class="gk-code" id="gk-reference" hidden><code>func is_safe(stats: Dictionary, rule: Dictionary) -&gt; bool:
+    if stats["temperature"] &gt; rule["max_temp"]:
+        return false
+    if rule.get("deny_spots", false) and stats["has_spots"]:
+        return false
+    var allowed: Array = rule.get("allowed_districts", [])
+    if allowed.size() &gt; 0 and not (stats["district"] in allowed):
+        return false
+    if rule.get("require_permit", false) and not stats["has_permit"]:
+        return false
+    return true</code></pre>
+  </div>
+</section>
+
 <!-- STEPS -->
 <!-- A: inline build canvas (build it in the browser) -->
 <div class="cw-header" style="max-width:900px;margin:24px auto 0">
@@ -182,6 +304,41 @@
 </div>
 
 <div class="steps-list" id="steps-list"></div>
+
+<noscript>
+  <section class="gk-noscript" aria-label="Who Goes There? Part 1 steps">
+    <h2>Who Goes There? Part 1: the ten steps</h2>
+    <p>These steps normally open in the interactive guide. With JavaScript off you can still read and follow them here, then open the project in Godot. The finished game is on the workshop page.</p>
+    <ol>
+      <li><strong>The 3D Base Environment</strong> &mdash; build a grey-box scene with a floor, walls and a checkpoint booth. Script: <code>world.gd</code>.</li>
+      <li><strong>Connecting Together (Local Co-op)</strong> &mdash; use Godot's multiplayer tools so players share one base. Script: <code>menu.gd</code>.</li>
+      <li><strong>Walking Around the Checkpoint</strong> &mdash; give the player 3D movement and a RayCast3D to interact. Script: <code>player.gd</code>.</li>
+      <li><strong>The 3D Survivor Spawner</strong> &mdash; spawn visitors that walk to the gate and stop. Script: <code>survivor_3d.gd</code>.</li>
+      <li><strong>Shared Tools, The 3D Thermometer</strong> &mdash; scan a visitor to reveal their temperature. Script: <code>thermometer.gd</code>.</li>
+      <li><strong>The Daily Rulebook</strong> &mdash; show the day's rule on a board in the booth. Script: <code>rulebook.gd</code>.</li>
+      <li><strong>The Co-op Gate Levers</strong> &mdash; green and red buttons that admit or deny a visitor. Script: <code>gate_controller.gd</code>.</li>
+      <li><strong>Base Health and Alarms</strong> &mdash; mistakes cost shared health and flash a red alarm. Script: <code>game_manager.gd</code>.</li>
+      <li><strong>The Day Cycle and Lobby</strong> &mdash; a day timer that sends players to the safe room. Script: <code>day_manager.gd</code>.</li>
+      <li><strong>From Grey Box to Final Art (Bonus)</strong> &mdash; swap the placeholders for real low-poly models. Script: <code>character_swap.gd</code>.</li>
+    </ol>
+    <p>Print this page if you want the steps on paper.</p>
+  </section>
+</noscript>
+
+<!-- PRACTICE: build journal -->
+<section class="gk-practice" id="build-journal" aria-labelledby="journal-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
+  <p class="gk-kicker">Echo's logbook</p>
+  <h2 class="gk-h2" id="journal-title">Your build journal</h2>
+  <p class="gk-lede">Write down what you built, what you changed and what you want to try next. It saves on this device only, so it stays yours.</p>
+  <div class="gk-journal">
+    <label class="gk-label" for="gk-journal">Today's checkpoint notes</label>
+    <textarea id="gk-journal" class="gk-write" spellcheck="true" autocomplete="off" placeholder="What I built...&#10;What I changed...&#10;What I want to try next..."></textarea>
+    <div class="gk-write-row">
+      <button type="button" class="gk-btn ghost" id="gk-journal-clear">Clear notes</button>
+    </div>
+    <p class="gk-feedback" id="gk-journal-status" role="status" aria-live="polite"></p>
+  </div>
+</section>
 
 <!-- COMPLETION -->
 <div class="completion-banner" id="completion-banner">
@@ -295,9 +452,9 @@
     <h2 id="ws-export-title" class="ws-export-title">Turn your preview into a game you can export</h2>
     <p class="ws-export-intro">The canvas is a live preview. To keep the game and play it on another computer, open the same project in Godot 4 and export it.</p>
     <ol>
-      <li>Download the starter project: <a href="/downloads/godot-gatekeeper-3d-part1-reference.zip" download style="color:#9CCFD2;font-weight:700">the Part 1 reference project</a>.</li>
+      <li>Download the full project: <a href="/downloads/godot-gatekeeper-3d-part1-reference.zip" download style="color:#9CCFD2;font-weight:700">the Who Goes There? 3D project</a>.</li>
       <li>Unzip it, open Godot 4 from <strong>godotengine.org</strong>, choose <strong>Import</strong> and pick <code>project.godot</code>.</li>
-      <li>Copy each step's GDScript from the canvas into the script named in that step, then press <strong>F5</strong> to play.</li>
+      <li>Open the script named in each step and compare it with the code in the canvas. Press <strong>F5</strong> to play at any time.</li>
       <li>Check the start, the win and the game over before you export.</li>
       <li>Open <strong>Project &gt; Export</strong>, click <strong>Download Export Templates</strong> if asked, add a <strong>Windows Desktop</strong> or <strong>Web</strong> preset, then choose <strong>Export Project</strong>.</li>
       <li>Keep the whole export folder, not just the .exe, so the game still runs when you copy it.</li>
@@ -321,21 +478,6 @@
   <a href="engine-godot.html">All Godot workshops</a>
 </p>
 <!-- WS-NEXT:END -->
-
-<!-- WS-FINISH:START -->
-<section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-gatekeeper-3d-part1">
-  <div class="ws-finish-inner">
-    <p class="ws-finish-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's finish line</p>
-    <h2 class="ws-finish-title" id="ws-finish-title">You're finished when...</h2>
-    <p class="ws-finish-condition">your 3D checkpoint scene opens in Godot and you can walk around it.</p>
-    <p class="ws-finish-body">That is the proof you finished: the scene runs outside this page. Save the project, walk the level once, then take on Part 2.</p>
-    <div class="ws-finish-actions">
-      <a class="ws-finish-next" href="godot-gatekeeper-3d-part2.html">Next step: Who Goes There? Part 2 &rarr;</a>
-      <a class="ws-finish-progress" href="my-progress.html">See my progress</a>
-    </div>
-  </div>
-</section>
-<!-- WS-FINISH:END -->
 
 <!-- WS-STUCK:START -->
 <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-gatekeeper-3d-part1">
@@ -434,6 +576,7 @@
 <script defer src="../workshop-canvas-engine.js?v=1"></script>
 <script defer src="workshop-interactive.js"></script>
 <script defer src="workshop-track.js"></script>
+<script defer src="godot-gatekeeper-incident.js?v=1"></script>
 <script defer src="/assets/js/workshop-course-nav.js"></script>
 <script defer src="/feedback-widget.js"></script>
 <script defer src="/jvds-funnel.js"></script>
