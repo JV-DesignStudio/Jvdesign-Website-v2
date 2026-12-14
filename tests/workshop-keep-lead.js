@@ -7,18 +7,9 @@ const path = require('path');
 const assert = require('assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ALLOW = new Set([
-  'unreal-2d-platformer','unreal-blueprint-shooter','unreal-clicker-builder',
-  'unreal-fighter-workshop','unreal-zombie-survivor',
-  'roblox-adventure-workshop','roblox-battle-workshop','roblox-collapse-obby-workshop',
-  'roblox-corruption-obby-workshop','roblox-horror-workshop','roblox-obby-workshop',
-  'roblox-pirate-workshop','roblox-sim-lockdown-1-workshop','roblox-sim-lockdown-2-workshop',
-  'roblox-sim-lockdown-3-workshop','roblox-simulator-workshop','roblox-tycoon-workshop',
-  'blender-workshop','engine-blender','engine-defold','engine-gdevelop','engine-general',
-  'engine-godot','engine-minecraft','engine-pico-8','engine-roblox','engine-scratch',
-  'engine-tinkercad','godot-gdscript-essentials','minecraft-custom-block-mod',
-  'minecraft-custom-food-mod','minecraft-custom-mob-mod','minecraft-custom-tool-mod',
-  'minecraft-lucky-mod','my-first-3d-prints-fidget-toy','my-first-series','my-progress','my-achievements',
-  'pico8-platformer-workshop','traffic-dash-workshop'
+  'blender-workshop','minecraft-custom-block-mod','minecraft-custom-food-mod',
+  'minecraft-custom-mob-mod','minecraft-custom-tool-mod','minecraft-lucky-mod',
+  'roblox-sim-lockdown-3-workshop','unreal-blueprint-shooter'
 ]);
 const catalogue = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/workshops.json'), 'utf8'));
 const bad = [];
