@@ -6582,7 +6582,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-14T17:26:34.000Z",
+    "generated": "2026-12-14T17:57:38.000Z",
     "workshops": 277,
     "games": 34,
     "tools": 54,
