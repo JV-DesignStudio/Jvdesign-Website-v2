@@ -60,6 +60,10 @@
     fontFamily:'"Inter",sans-serif', boxSizing:'border-box', maxWidth:'100vw', overflow:'hidden'
   });
 
+  var compact = document.createElement('style');
+  compact.textContent = '@media(max-width:560px){#cookie-banner{padding:8px 10px!important}#cookie-banner>div{gap:8px!important}#cookie-banner p{font-size:.74rem!important;line-height:1.35!important;min-width:0!important}#cookie-banner button{min-height:38px!important;padding:6px 12px!important;font-size:.78rem!important}}';
+  (document.head || document.documentElement).appendChild(compact);
+
   document.body.appendChild(banner);
   document.body.classList.add('jvds-consent-open');
 

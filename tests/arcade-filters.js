@@ -53,11 +53,15 @@ const server = http.createServer((req, res) => {
     // filter toolbar, so a real click would land on the banner instead.
     if (await page.$('#cookie-decline')) { try { await page.click('#cookie-decline'); } catch (e) {} }
 
+    // games-extras.js is a deferred script; wait for it before deriving counts.
+    await page.waitForFunction(() => Array.isArray(window.JVDS_EXTRA_GAMES), { timeout: 5000 }).catch(() => {});
     const allGames = await page.evaluate(() => window.JVDS_GAMES || []);
-    // The grid shows non-classroom games the arcade has not hidden; classroom games
-    // appear in a separate section. Derive both counts from the live registry so the
-    // test never goes stale when a game is added or re-labelled.
-    const registry = allGames.filter(g => !g.classroom && String(g.quality || '').toUpperCase() !== 'HIDDEN');
+    const extras = await page.evaluate(() => (window.JVDS_EXTRA_GAMES || []).map(g => Object.assign({ quality: 'BETA' }, g)));
+    // The grid shows the curated registry plus the Beta extras the Arcade lists.
+    // Derive every count from the live data so the test never goes stale when a
+    // game is added or re-labelled.
+    const registry = allGames.concat(extras)
+      .filter(g => !g.classroom && String(g.quality || '').toUpperCase() !== 'HIDDEN');
     const sessionOf = g => g.session || g.arcadeSession || '';
     const titles = () => page.evaluate(() => Array.from(document.querySelectorAll('#grid .cab-title')).map(e => e.textContent));
     const count = async () => (await titles()).length;

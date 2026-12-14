@@ -64,7 +64,7 @@ else if (Number(n[1]) !== stats.workshops) add(`index.html: numberOfItems ${n[1]
 // 4) Known-stale phrases must never reappear on marketing pages.
 const FORBID = [
   [/\b(?:160|170|178|182|187|193)\s+(?:free\s+|interactive\s+|guided\s+)?(?:workshops?|courses?)/i, 'stale workshop/course count'],
-  [/\b(?:32|33|38)\s+(?:free\s+|listed\s+|browser\s+)?games?/i, 'stale games count'],
+  [/\b(?:32|38)\s+(?:free\s+|listed\s+|browser\s+)?games?/i, 'stale games count'],
   [/\b(?:30|60)\s+(?:free\s+|creative\s+|focused\s+)?tools?/i, 'stale tools count'],
   [/\b6\s+books?\s/i, 'stale books count (should be 5)'],
 ];
@@ -91,7 +91,8 @@ for (const f of MARKET_PAGES) {
 // 6) The arcade is the single catalogue (A947). Its advertised games count is
 //    the live registry line-up; the tools page states the tools display.
 const registrySrc = read('games-registry.js');
-const lineup = (registrySrc.match(/"id"\s*:/g) || []).length;
+const extraSrc = read('games-extras.js');
+const lineup = (registrySrc.match(/"id"\s*:/g) || []).length + (extraSrc.match(/"id"\s*:/g) || []).length;
 if (lineup !== parseInt(marketing.games.display.replace(/[^0-9]/g, ''), 10))
   add(`games-registry.js: live line-up ${lineup} != marketing.games.display "${marketing.games.display}"`);
 if (!read('arcade.html').includes('window.JVDS_GAMES'))

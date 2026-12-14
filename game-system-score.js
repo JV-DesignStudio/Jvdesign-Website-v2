@@ -8,7 +8,7 @@
   'use strict';
   var api = root.JVDSEngine = root.JVDSEngine || {};
   api.version = api.version || '2.4.0';
-  var XP_PER_LEVEL = 1000;
+  var XP_PER_LEVEL = 100;
   api.score = {
     version: '2.4.0',
     XP_PER_LEVEL: XP_PER_LEVEL,

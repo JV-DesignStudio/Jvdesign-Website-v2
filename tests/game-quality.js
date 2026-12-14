@@ -19,7 +19,10 @@ function check(name, ok, detail) {
 // 1. load the registry (it assigns window.JVDS_GAMES and JVDS_GAME_QUALITY)
 global.window = {};
 require(path.join(root, 'games-registry.js'));
-const games = global.window.JVDS_GAMES || [];
+require(path.join(root, 'games-extras.js'));
+const games = (global.window.JVDS_GAMES || []).concat(
+  (global.window.JVDS_EXTRA_GAMES || []).map(g => Object.assign({ quality: 'BETA' }, g))
+);
 const labels = global.window.JVDS_GAME_QUALITY || {};
 
 const ALLOWED = ['READY', 'BETA', 'EXPERIMENT', 'HIDDEN'];

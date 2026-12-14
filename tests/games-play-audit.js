@@ -62,7 +62,11 @@ const START = {
   'dungeon-delve': ['#restart', '#newRun'],
   'stack-attack': ['#startBtn'],
   'garden-defense': ['#startBtn'],
-  'pip_star_connect': ['#next', '#reset']
+  'pip_star_connect': ['#next', '#reset'],
+  'stardust-ruins': ['#playBtn'],
+  'tower-drop': ['#startBtn'],
+  'echo-fruit-catch': ['#startBtn'],
+  'candy-kingdom': ['.choice', '#rollBtn']
 };
 const PAUSE_SELECTOR = '#gs-pause-btn:not([hidden]),#pauseBtn,#pause,#pause-btn,.hud-pause-btn,' +
   '[data-on="openPause"],#gs-pause-btn';
@@ -180,6 +184,12 @@ async function clickPauseControl(page) {
 
       const steps = START[game.id] || [];
       let started = false;
+      if (game.id === 'nibble-quest') {
+        started = await page.evaluate(() => document.querySelectorAll('#grid .cell').length > 0);
+      }
+      if (game.id === 'cozy-cafe-match') {
+        started = await page.evaluate(() => document.querySelectorAll('.tile,.cell,.gem').length > 0);
+      }
       for (const sel of steps) {
         if (await clickFirst(page, [sel])) {
           started = true;

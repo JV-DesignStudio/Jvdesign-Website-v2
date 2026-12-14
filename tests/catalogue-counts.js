@@ -38,9 +38,10 @@ for (const f of ['index.html', 'pages/about.html', 'pages/learn-hub.html']) {
   }
 }
 
-// the arcade is the single catalogue; its live count is the registry line-up
+// the arcade is the single catalogue; its live count is registry + extras
 const registry = read('games-registry.js');
-const lineup = (registry.match(/"id"\s*:/g) || []).length;
+const extras = read('games-extras.js');
+const lineup = (registry.match(/"id"\s*:/g) || []).length + (extras.match(/"id"\s*:/g) || []).length;
 check(`marketing.games "${marketing.games.display}" matches the live arcade line-up (${lineup})`,
   parseInt(marketing.games.display, 10) === lineup);
 check('arcade.html reads the registry line-up', /window\.JVDS_GAMES/.test(read('arcade.html')));
