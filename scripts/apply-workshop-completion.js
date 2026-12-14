@@ -172,14 +172,21 @@ function apply(options) {
     const file = path.join(ROOT, entry.page);
     if (!fs.existsSync(file)) { failed.push(entry.id + ' (missing file)'); continue; }
 
-    /* Canvas pages and reference pages must not carry a stamped block: the
-       canvas engine draws its own next box, and reference pages have no steps.
-       Strip any stale block left by an earlier mode. */
+    /* Canvas pages must not carry a stamped block: the canvas engine draws its
+       own next box, so strip any stale block left by an earlier mode. Reference
+       pages have no steps, but a hand-written closing finish line is still a
+       valid finish signal (the recovery gate requires one on kind=workshop
+       reference pages), so leave that alone. */
     if (!['engine', 'steps', 'builder'].includes(entry.mode)) {
       const html = fs.readFileSync(file, 'utf8');
       const start = html.indexOf(START);
       const end = html.indexOf(END);
       if (start >= 0 && end > start) {
+        const existing = html.slice(start, end);
+        if (entry.mode === 'reference' && /<section[^>]*id=["']wsFinish["']/.test(existing)) {
+          clean.push(entry.id);
+          continue;
+        }
         const next = stripBlock(html);
         if (check) { stale.push(entry.id + ' (block on ' + entry.mode + ' page)'); continue; }
         fs.writeFileSync(file, next);

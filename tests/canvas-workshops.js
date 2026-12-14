@@ -1,9 +1,10 @@
 // canvas-workshops.js - guards the interactive Build Canvas workshop pages.
 //
 // Every workshops/*-canvas.html build-along must be a real page (title, shared
-// engine, CW_CONFIG steps), registered in content/workshops.json, and linked
-// from the workshop hub. The hub catalogue must also be in sync with the data
-// so a new canvas page can never be added without being reachable.
+// engine, CW_CONFIG steps) and reachable: either linked from another workshop or
+// hub page, or offered as a browser door by the shared kit (A3476: canvas pages
+// are previews, not separate catalogue cards). The hub catalogue must also be in
+// sync with the data so a new canvas page can never be added without being reachable.
 //
 // Run: node tests/canvas-workshops.js
 const fs = require('fs');
@@ -12,7 +13,7 @@ const path = require('path');
 const SITE = path.resolve(__dirname, '..');
 const WORKSHOPS = path.join(SITE, 'workshops');
 const DATA = path.join(SITE, 'content', 'workshops.json');
-const HUB = path.join(SITE, 'pages', 'workshop.html');
+const KITS = path.join(SITE, 'content', 'workshop-kits.json');
 
 let failures = 0;
 const ok = (name, cond, extra) => {
@@ -22,8 +23,22 @@ const ok = (name, cond, extra) => {
 
 const files = fs.readdirSync(WORKSHOPS).filter((f) => /-canvas\.html$/.test(f)).sort();
 const entries = JSON.parse(fs.readFileSync(DATA, 'utf8'));
-const hub = fs.readFileSync(HUB, 'utf8');
-const registered = new Set(entries.map((e) => String(e.url).replace(/^\//, '')));
+const kits = JSON.stringify(JSON.parse(fs.readFileSync(KITS, 'utf8')));
+
+/* Pages a learner can click through from: the workshop pages (including engine
+   hubs and parent guides) and the top-level pages. */
+const linkCorpus = [];
+for (const dir of [WORKSHOPS, path.join(SITE, 'pages')]) {
+  for (const f of fs.readdirSync(dir)) {
+    if (!/\.html$/i.test(f)) continue;
+    linkCorpus.push({ name: f, html: fs.readFileSync(path.join(dir, f), 'utf8') });
+  }
+}
+function linkedFromPage(file) {
+  const esc = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hrefRe = new RegExp('href\\s*=\\s*"[^"]*' + esc + '"', 'i');
+  return linkCorpus.some((p) => p.name !== file && hrefRe.test(p.html));
+}
 
 /* A1707: inline scripts are externalised (CSP), so CW_CONFIG now lives in
    assets/js/inline/*.js, not in the page HTML. Read every local script the
@@ -46,14 +61,13 @@ ok('canvas build-along pages exist', files.length > 0, 'found ' + files.length);
 const missingTitle = [];
 const missingEngine = [];
 const missingConfig = [];
-const notRegistered = [];
-const notLinked = [];
+const notReachable = [];
 
 const redirectStubs = [];
 for (const file of files) {
   const html = fs.readFileSync(path.join(WORKSHOPS, file), 'utf8');
   // A2338: redirect stubs replace redundant canvas pages whose content already
-  // lives in the workshop page. Skip them for engine/config/hub checks.
+  // lives in the workshop page. Skip them for engine/config/kit checks.
   if (/http-equiv="refresh"/.test(html) && /location\.replace/.test(html)) {
     redirectStubs.push(file);
     continue;
@@ -63,15 +77,15 @@ for (const file of files) {
   if (!/<title>[^<]+<\/title>/i.test(html)) missingTitle.push(file);
   if (!html.includes('workshop-canvas-engine.js')) missingEngine.push(file);
   if (!config) missingConfig.push(file);
-  if (!registered.has('workshops/' + file)) notRegistered.push(file);
-  if (!hub.includes('href="../workshops/' + file + '"')) notLinked.push(file);
+  // A3476: canvas pages are the browser preview of a guide, so reachability is
+  // either a real link from a workshop/hub page or a browser door in the kit.
+  if (!linkedFromPage(file) && !kits.includes('/workshops/' + file)) notReachable.push(file);
 }
 
 ok('every canvas page has a title', missingTitle.length === 0, missingTitle.join(', '));
 ok('every canvas page loads the shared engine', missingEngine.length === 0, missingEngine.join(', '));
 ok('every canvas page defines CW_CONFIG steps', missingConfig.length === 0, missingConfig.join(', '));
-ok('every canvas page is in content/workshops.json', notRegistered.length === 0, notRegistered.join(', '));
-ok('every canvas page is linked from the hub', notLinked.length === 0, notLinked.join(', '));
+ok('every live canvas page is reachable from a page or the workshop kit', notReachable.length === 0, notReachable.join(', '));
 
 const canvasEntries = entries.filter((e) => /-canvas\.html$/.test(e.url || ''));
 const entryNoFile = canvasEntries.filter((e) => !fs.existsSync(path.join(SITE, '.' + e.url)));
@@ -94,5 +108,5 @@ if (failures) {
   process.exit(1);
 }
 const live = files.length - redirectStubs.length;
-console.log('\nPASS canvas-workshops: ' + live + ' build-along pages registered, linked and in sync' +
+console.log('\nPASS canvas-workshops: ' + live + ' build-along pages reachable from the kit and in sync' +
   (redirectStubs.length ? ' (' + redirectStubs.length + ' consolidated into workshop pages)' : ''));

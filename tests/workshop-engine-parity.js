@@ -37,7 +37,7 @@ function loadConfig(file) {
   const el = () => ({ style: {}, dataset: {}, classList: { add: noop, remove: noop, toggle: noop }, setAttribute: noop, getAttribute: () => null, addEventListener: noop, appendChild: noop });
   const document = { getElementById: () => el(), querySelector: () => null, querySelectorAll: () => [], createElement: () => el(), addEventListener: noop, head: el(), body: el() };
   const window = { document, addEventListener: noop, localStorage: { getItem: () => null, setItem: noop }, location: { pathname: '/' }, matchMedia: () => ({ matches: false, addEventListener: noop }) };
-  const sandbox = { window, document, console, localStorage: window.localStorage, location: window.location, navigator: { userAgent: 'node' }, setTimeout, clearTimeout, requestAnimationFrame: noop };
+  const sandbox = { window, document, console, localStorage: window.localStorage, location: window.location, navigator: { userAgent: 'node' }, setTimeout, clearTimeout, requestAnimationFrame: noop, IntersectionObserver: function () { this.observe = noop; this.disconnect = noop; this.unobserve = noop; }, MutationObserver: function () { this.observe = noop; this.disconnect = noop; } };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(DIR, file), 'utf8'), sandbox, { timeout: 4000 });
   return sandbox.window.CW_CONFIG || null;
