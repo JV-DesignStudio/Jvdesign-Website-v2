@@ -72,6 +72,13 @@ const CHEAT_SHEETS = {
 /* The debugging data names GML by its short name. */
 const DEBUG_SERIES = { 'GML/GameMaker': 'GML' };
 
+const FAMILY_RULES = {
+  tutorial: 'A page with a finish condition. It must appear in workshop-completion.json and carry the five gradual-release moves.',
+  canvas: 'A browser preview. It is tracked as canvas only when it is not step-first; step-first pages are tracked as steps.',
+  builder: 'A live build page whose finished build is the proof. It still carries the five moves.',
+  reference: 'Hubs, cheat sheets and studios. No completion condition and no five-moves block.'
+};
+
 const STAGES = [
   { key: 'see', label: 'See it', character: 'Pip' },
   { key: 'understand', label: 'Understand it', character: 'Lumo' },
@@ -165,20 +172,33 @@ function build() {
 }
 
 if (require.main === module) {
+  const check = process.argv.includes('--check');
   const result = build();
-  fs.writeFileSync(OUT, JSON.stringify({
+  const payload = JSON.stringify({
     generatedBy: 'scripts/build-workshop-gradual-release.js',
     stages: result.stages,
+    rules: FAMILY_RULES,
     workshops: result.workshops
-  }, null, 2) + '\n');
+  }, null, 2) + '\n';
 
-  const withFix = result.workshops.filter((w) => w.stages.fix.url).length;
-  console.log('Workshop gradual release: ' + result.workshops.length + ' tutorials -> content/workshop-gradual-release.json');
-  console.log('  ' + withFix + ' link to a Debug It task, ' + (result.workshops.length - withFix) + ' use the self-debug prompt');
+  if (check) {
+    const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+    if (current !== payload) {
+      console.error('Workshop release registry is out of date. Run: npm run build:release');
+      process.exitCode = 1;
+    } else {
+      console.log('Workshop release registry is current (' + result.workshops.length + ' entries)');
+    }
+  } else {
+    fs.writeFileSync(OUT, payload);
+    const withFix = result.workshops.filter((w) => w.stages.fix.url).length;
+    console.log('Workshop gradual release: ' + result.workshops.length + ' tutorials -> content/workshop-gradual-release.json');
+    console.log('  ' + withFix + ' link to a Debug It task, ' + (result.workshops.length - withFix) + ' use the self-debug prompt');
+  }
   if (result.skipped.length) {
     console.log('  skipped: ' + result.skipped.join(', '));
     process.exitCode = 1;
   }
 }
 
-module.exports = { build, STAGES, ENGINE_HUBS, CHEAT_SHEETS };
+module.exports = { build, STAGES, FAMILY_RULES, ENGINE_HUBS, CHEAT_SHEETS };

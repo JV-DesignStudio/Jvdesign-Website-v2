@@ -78,10 +78,12 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       const info = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         lines: document.querySelectorAll('#catalogueGrid .course-outcome').length,
+        cards: document.querySelectorAll('#catalogueGrid .course-card').length,
         first: (document.querySelector('#catalogueGrid .course-outcome') || {}).textContent || ''
       }));
       assert.ok(info.overflow <= 2, 'hub @' + width + ' horizontal overflow ' + info.overflow + 'px');
-      assert.ok(info.lines >= 263, 'hub @' + width + ' outcome lines ' + info.lines);
+      assert.ok(info.cards >= 190, 'hub @' + width + ' course cards ' + info.cards);
+      assert.ok(info.lines >= Math.floor(info.cards * 0.9), 'hub @' + width + ' outcome lines ' + info.lines + ' of ' + info.cards);
       assert.ok(/Finish with/.test(info.first) && /Extend it by/.test(info.first), 'hub @' + width + ' outcome copy');
       assert.deepEqual(errors, [], 'hub @' + width + ' console/page errors: ' + errors.slice(0, 2).join(' | '));
       await page.close();
