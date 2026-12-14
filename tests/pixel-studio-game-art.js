@@ -121,7 +121,7 @@ const check = (name, ok, detail) => { console.log((ok?'PASS ':'FAIL ')+name+(det
     const a=buildAtlas().atlas;
     return {scale:a.meta.scale,padding:a.meta.padding,pivot:a.meta.pivot,f0:a.frames.frame_0,dur:a.frames.frame_1.duration};
   });
-  check('Atlas metadata is internally consistent', atlas.scale===1 && atlas.padding===1 && atlas.pivot.y===1);
+  check('Atlas metadata is internally consistent', atlas.scale===1 && atlas.padding===1 && atlas.pivot.y===atlas.f0.pivot.y && atlas.pivot.x===atlas.f0.pivot.x, JSON.stringify(atlas.pivot));
   check('Atlas sourceSize matches frame size', atlas.f0.sourceSize.w===16 && atlas.f0.frame.w===16);
   check('Atlas carries per-frame duration', atlas.dur===250, String(atlas.dur));
 

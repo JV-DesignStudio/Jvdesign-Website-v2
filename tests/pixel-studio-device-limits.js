@@ -110,26 +110,21 @@ function toastText(page) {
     });
     check('Export PNG still works when saving is blocked', !!kept && kept.w === 8 && kept.h === 8, JSON.stringify(kept));
 
-    // 2. Storage box full (QuotaExceededError). Save fails, offers a backup,
-    //    and Export PNG still works.
-    const quota = await page.evaluate(() => {
+    // 2. Storage box full (QuotaExceededError). localStorage is full but
+    //    IndexedDB can still take the project, so the work must be kept.
+    const quota = await page.evaluate(async () => {
       window.__quotaStorage = true;
-      window.__backupCalled = false;
-      const orig = window.exportProjectFile;
-      window.exportProjectFile = function () { window.__backupCalled = true; };
-      const ok = saveProject();
+      let ok = saveProject();
+      if (ok && typeof ok.then === 'function') ok = await ok;
       window.__quotaStorage = false;
-      window.exportProjectFile = orig;
       return {
         ok: ok,
         saved: !!window._projectSaved,
-        backup: !!window.__backupCalled,
-        toast: (document.getElementById('toast') || {}).textContent || '',
-        downloads: (window.__downloads || []).length
+        toast: (document.getElementById('toast') || {}).textContent || ''
       };
     });
-    check('full storage fails visibly and offers a backup', quota.ok === false && quota.saved === false && quota.backup === true, JSON.stringify(quota));
-    check('full storage names a way to keep the work', /storage full|export png|backup/i.test(quota.toast), quota.toast);
+    check('full storage still keeps the work (IndexedDB fallback)', quota.ok === true && quota.saved === true, JSON.stringify(quota));
+    check('full storage says it saved on this device', /large project|saved on this device/i.test(quota.toast), quota.toast);
 
     const keptFull = await page.evaluate(() => {
       const before = (window.__downloads || []).length;
