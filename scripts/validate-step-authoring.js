@@ -24,11 +24,11 @@ const PUBLIC_FILES = ALL_FILES.filter(f => {
 });
 
 const STEP_CARD_RE = /<div\s+class="step-card[^"]*"[^>]*data-step="(\d+)"[^>]*>([\s\S]*?)(?=<div\s+class="step-card|<!-- STEPS-END|<\/main>|$)/g;
-const GOAL_RE = /class="goal-box"|<strong>Goal for this step<\/strong>/;
+const GOAL_RE = /class="goal-box"|class="big-goal"|<strong>Goal for this step<\/strong>|<strong>Goal,/;
 const QUIZ_RE = /class="quiz-gate"/;
 const FILL_RE = /class="concept-fill"/;
 const ORDER_RE = /class="order-challenge"/;
-const CODE_CHECK_RE = /class="predict-gate"|class="step-confirm"|CW\.check|checkCode/;
+const CODE_CHECK_RE = /class="predict-gate"|class="step-confirm"|class="check-task"|CW\.check|checkCode/;
 const COMPLETE_RE = /completeStep|data-on="completeStep"/;
 const QUIZ_OPT_RE = /class="quiz-opt"/g;
 const IMG_RE = /<img\s[^>]*>/g;

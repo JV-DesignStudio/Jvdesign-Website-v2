@@ -41,7 +41,16 @@ const CASES = [
   { page: 'workshops/python-platformer-part2-workshop.html', next: 'my-first-python-game.html' },
   { page: 'workshops/python-world-workshop.html', next: 'my-first-python-game.html' },
   { page: 'workshops/python-game-builder.html', next: 'python-studio.html' },
-  { page: 'workshops/python-studio.html', next: 'python-game-builder.html' }
+  { page: 'workshops/python-studio.html', next: 'python-game-builder.html' },
+  { page: 'workshops/barrel-blast-workshop.html', next: 'pixel-quest-workshop.html' },
+  { page: 'workshops/jump-jump-mario-workshop.html', next: 'nuclear-throne-guide.html' },
+  { page: 'workshops/night-watch-part3-workshop.html', next: 'my-first-video-game.html' },
+  { page: 'workshops/pixel-quest-workshop.html', next: 'night-watch-workshop.html' },
+  { page: 'workshops/add-your-own-stage.html', next: 'mugen-workshop.html' },
+  { page: 'workshops/cyber-security.html', next: 'engine-general.html' },
+  { page: 'workshops/world-builder-3d.html', next: 'blender-workshop.html' },
+  { page: 'workshops/make-a-trading-card.html', next: '../tools/trading-card-designer.html' },
+  { page: 'workshops/openrct2-swim-rescue.html', next: 'openrct2-world-workshop.html' }
 ];
 
 for (const { page, next } of CASES) {

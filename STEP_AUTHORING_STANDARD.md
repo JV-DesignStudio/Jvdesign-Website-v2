@@ -42,6 +42,10 @@ your hero.`
 Do not restate the title. The goal is the test: if the learner can show the
 result, the step is done.
 
+The linter accepts the shared `.goal-box` pattern, or an equivalent `.big-goal`
+block whose heading starts `Goal,`. An older page that already states the goal
+in either form does not fail.
+
 ### 3. Explanation (teach before asking)
 
 - **For external-engine workshops** (Godot, Unity, Roblox, Minecraft): use the
@@ -88,7 +92,7 @@ order of preference:
 | Order challenge | `.order-challenge` | The step is a procedure worth rehearsing |
 | Code challenge | `CW_CONFIG` check | Canvas build-along: the engine checks the learner's code |
 | Predict before run | `.predict-gate` | The learner guesses the output before running |
-| Manual confirm | `.step-confirm` | External-engine steps where only the learner can see the result |
+| Manual confirm | `.step-confirm` or `.check-task` | External-engine steps where only the learner can see the result |
 
 Rules for checkpoints:
 
