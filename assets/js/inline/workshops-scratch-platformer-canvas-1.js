@@ -53,7 +53,7 @@ var CANVAS_TAG = '<canvas id="game" width="480" height="360"></canvas>';
 
 var SETUP = 'const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");';
 
-var PLAYER_VARS = 'let px=40,py=280,pw=24,ph=24,pvx=0,pvy=0,pSpeed=4,gravity=0.5,jumpForce=-9,onGround=false;';
+var PLAYER_VARS = 'let px=40,py=280,pw=24,ph=24,pvx=0,pvy=0,pSpeed=4,gravity=-0.5,jumpForce=9,onGround=false;';
 
 var COIN_VARS = 'let coins=[{x:160,y:250},{x:280,y:180},{x:400,y:120},{x:120,y:140},{x:350,y:250}];let coinSize=14;';
 
@@ -157,8 +157,8 @@ window.CW_CONFIG = {
         'window.cwStep=function(){' + scratchToJs(u) + '};',
         'function loop(){' +
         'if(leftHeld)pvx=-pSpeed;else if(rightHeld)pvx=pSpeed;else pvx=0;' +
-        'pvy+=gravity;px+=pvx;py+=pvy;' +
-        'var hit=platBelow(px,py);if(hit&&pvy>=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
+        'pvy+=gravity;px+=pvx;py-=pvy;' +
+        'var hit=platBelow(px,py);if(hit&&pvy<=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
         'if(py>360){py=280;px=40;pvy=0}' +
         'if(window.cwStep)cwStep();' +
         'px=Math.max(0,Math.min(456,px));' +
@@ -176,8 +176,8 @@ window.CW_CONFIG = {
         'if(leftHeld)pvx=-pSpeed;else if(rightHeld)pvx=pSpeed;else pvx=0;' +
         'pvy+=gravity;' +
         'if(window.cwStep)cwStep();' +
-        'px+=pvx;py+=pvy;' +
-        'var hit=platBelow(px,py);if(hit&&pvy>=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
+        'px+=pvx;py-=pvy;' +
+        'var hit=platBelow(px,py);if(hit&&pvy<=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
         'if(py>360){py=280;px=40;pvy=0}' +
         'px=Math.max(0,Math.min(456,px));' +
         DRAW_BG + DRAW_PLATS + DRAW_PLAYER +
@@ -194,8 +194,8 @@ window.CW_CONFIG = {
         'if(leftHeld)pvx=-pSpeed;else if(rightHeld)pvx=pSpeed;else pvx=0;' +
         'pvy+=gravity;' +
         'if((upHeld||spaceHeld)&&onGround){pvy=jumpForce}' +
-        'px+=pvx;py+=pvy;' +
-        'var hit=platBelow(px,py);if(hit&&pvy>=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
+        'px+=pvx;py-=pvy;' +
+        'var hit=platBelow(px,py);if(hit&&pvy<=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
         'if(py>360){py=280;px=40;pvy=0}' +
         'if(window.cwStep)cwStep();' +
         'px=Math.max(0,Math.min(456,px));' +
@@ -216,8 +216,8 @@ window.CW_CONFIG = {
         'if(leftHeld)pvx=-pSpeed;else if(rightHeld)pvx=pSpeed;else pvx=0;' +
         'pvy+=gravity;' +
         'if((upHeld||spaceHeld)&&onGround){pvy=jumpForce}' +
-        'px+=pvx;py+=pvy;' +
-        'var hit=platBelow(px,py);if(hit&&pvy>=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
+        'px+=pvx;py-=pvy;' +
+        'var hit=platBelow(px,py);if(hit&&pvy<=0){py=hit.y-ph;pvy=0;onGround=true}else{onGround=false}' +
         'if(py>360){py=280;px=40;pvy=0}' +
         'for(var ci=coins.length-1;ci>=0;ci--){var c=coins[ci];if(px+pw>c.x-coinSize/2&&px<c.x+coinSize/2&&py+ph>c.y-coinSize/2&&py<c.y+coinSize/2){coins.splice(ci,1);score++}}' +
         'if(score>=5)gameState="win";' +
@@ -327,26 +327,26 @@ window.CW_CONFIG = {
         file: 'player sprite',
         do: [
           'Make a pvy variable.',
-          'Change pvy by 0.5 inside the forever loop, then change y by pvy.',
+          'Change pvy by -0.5 inside the forever loop, then change y by pvy.',
           'Draw the platforms as colours and use a touching colour block to land.',
           'On landing, set pvy to 0 and onGround to true.'
         ],
         check: 'The player falls and stops on each platform instead of dropping through.'
       },
       points: [
-        'Gravity adds 0.5 to vertical speed each frame: <code>change [pvy] by [0.5]</code>',
+        'Gravity subtracts 0.5 from vertical speed each frame: <code>change [pvy] by [-0.5]</code>',
         'When the player lands on a platform, stop falling: <code>set [pvy] to [0]</code>',
         'Six platforms at different heights create a climbing path',
         'If the player falls off screen, reset to the ground - no lives lost'
       ],
       challenge: '🐱 Write the gravity logic:',
       starter: '// Apply gravity each frame\nchange [pvy] by [___]\n\n// When landing on a platform\nset [pvy] to [___]\nset [onGround] to [true]',
-      solution: '// Apply gravity each frame\nchange [pvy] by [0.5]\n\n// When landing on a platform\nset [pvy] to [0]\nset [onGround] to [true]',
-      checks: ['pvy', '0.5', '0', 'onground', 'true'],
+      solution: '// Apply gravity each frame\nchange [pvy] by [-0.5]\n\n// When landing on a platform\nset [pvy] to [0]\nset [onGround] to [true]',
+      checks: ['pvy', '-0.5', '0', 'onground', 'true'],
       height: 140,
       fills: {
-        text: 'Gravity adds ___ to the vertical speed each frame. This creates smooth acceleration, not constant falling speed. Landing sets onGround to ___.',
-        answers: ['0.5', 'true']
+        text: 'Gravity changes the vertical speed by ___ each frame. This creates smooth acceleration, not constant falling speed. Landing sets onGround to ___.',
+        answers: ['-0.5', 'true']
       },
       quiz: {
         question: 'Why use acceleration (0.5 per frame) instead of constant fall speed?',
@@ -369,31 +369,31 @@ window.CW_CONFIG = {
         do: [
           'Add an if block for the space key pressed.',
           'Only jump when onGround is true.',
-          'Set pvy to -9 so the player rises, then let gravity pull it back down.'
+          'Set pvy to 9 so the player rises, then let gravity pull it back down.'
         ],
         check: 'Space jumps from a platform, and pressing it in mid-air does nothing.'
       },
       points: [
-        'Jump by setting a negative vertical speed: <code>set [pvy] to [-9]</code>',
+        'Jump by setting a positive vertical speed: <code>set [pvy] to [9]</code>',
         'Only allow jumping when <code>onGround</code> is true - no double jumps',
         'In Scratch: <code>if &lt;key [space] pressed?&gt; and &lt;onGround = true&gt; then</code>',
-        'The jump force of -9 combined with gravity of 0.5 creates a nice arc'
+        'The jump force of 9 combined with gravity of -0.5 creates a nice arc'
       ],
       challenge: '🐱 Write the jump logic:',
       starter: '// Jump when on ground\nif <key [space] pressed?> then\n  set [pvy] to [___]\nend',
-      solution: '// Jump when on ground\nif <key [space] pressed?> then\n  set [pvy] to [-9]\nend',
-      checks: ['space', 'pvy', '-9'],
+      solution: '// Jump when on ground\nif <key [space] pressed?> then\n  set [pvy] to [9]\nend',
+      checks: ['space', 'pvy', '9'],
       height: 120,
       fills: {
-        text: 'The jump force is ___ (negative means upward). Checking onGround prevents ___ jumping in mid-air.',
-        answers: ['-9', 'double']
+        text: 'The jump force is ___ (positive means upward). Checking onGround prevents ___ jumping in mid-air.',
+        answers: ['9', 'double']
       },
       quiz: {
-        question: 'Why is the jump force negative?',
+        question: 'Why is the jump force positive?',
         options: [
-          'Negative numbers are stronger',
-          'On screen y=0 is the top - a negative velocity moves upward, and gravity gradually reverses it for a smooth arc',
-          'Scratch requires negative jumps'
+          'Positive numbers are stronger',
+          'In Scratch, y increases upward - a positive velocity moves up, and gravity gradually reverses it for a smooth arc',
+          'Scratch requires positive jumps'
         ],
         correct: 1
       }

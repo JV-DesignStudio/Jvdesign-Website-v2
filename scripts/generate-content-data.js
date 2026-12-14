@@ -57,6 +57,17 @@ const EXISTING_WORKSHOPS = (() => {
 const EXISTING_LEGACY = new Set(
   EXISTING_WORKSHOPS.filter(w => w && w.legacyOverride).map(w => w.id)
 );
+// Page scraping cannot always infer the install requirement (a series hub or a
+// written guide has no jvds-needs meta), and parent-check labels such as `app`
+// are hand-written. Keep both across rebuilds.
+const EXISTING_META = new Map(
+  EXISTING_WORKSHOPS.filter(w => w && w.id).map(w => [w.id, w])
+);
+
+function decodeEntities(value) {
+  const map = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'", '&nbsp;': ' ' };
+  return String(value == null ? '' : value).replace(/&(?:amp|lt|gt|quot|#39|#x27|nbsp);/gi, (m) => map[m.toLowerCase()] || m);
+}
 
 // A1582: canvas build-alongs (workshops/*-canvas.html) are the in-page version of
 // the same project as their guide workshop, so they should carry that project's
@@ -85,6 +96,7 @@ function generateWorkshops() {
   const files = walk(path.join(ROOT, 'workshops'), { ext: '.html', ignore: IGNORE_DIRS });
   const workshops = [];
   const engines = {};
+  const canvasGuides = loadCanvasGuides();
 
   for (const file of files) {
     const slug = slugFromFilename(file);
@@ -112,13 +124,20 @@ function generateWorkshops() {
     // Skip redirect stubs (retired or de-duplicated pages that forward elsewhere)
     if (/http-equiv=["']refresh["']/i.test(html)) continue;
 
-    const title = extract(html, /<title>([^<|]+)/);
-    const desc = extract(html, /<meta\s+name="description"\s+content="([^"]+)"/);
+    // A3476: a build canvas is the in-page version of its guide workshop and is
+    // linked from that card as the browser alternative. Never list it as a
+    // separate catalogue card.
+    if (/-canvas$/.test(slug)) continue;
+
+    const title = decodeEntities(extract(html, /<title>([^<|]+)/));
+    const desc = decodeEntities(extract(html, /<meta\s+name="description"\s+content="([^"]+)"/));
     const themeColor = extract(html, /<meta\s+name="theme-color"\s+content="([^"]+)"/);
+    const prev = EXISTING_META.get(slug);
     /* A3070: a build-along can be browser-first even when its engine needs an
        install. The page declares that explicitly so the catalogue and the needs
        banner do not tell a learner to install the app before they start. */
-    const needs = extract(html, /<meta\s+name=["']jvds-needs["']\s+content=["']([^"']+)["']/);
+    const pageNeeds = extract(html, /<meta\s+name=["']jvds-needs["']\s+content=["']([^"']+)["']/);
+    const needs = pageNeeds || (prev && prev.needs) || '';
     const engineOverride = extract(html, /<meta\s+name=["']jvds-engine["']\s+content=["']([^"']+)["']/);
     /* A3100: an install workshop can name the browser page a school learner can
        use for the same step. The catalogue and kit read this instead of guessing
@@ -151,9 +170,12 @@ function generateWorkshops() {
     if (combined.includes('advanced') || combined.includes('procedural') || combined.includes('shaders')) difficulty = 'advanced';
     else if (combined.includes('intermediate') || combined.includes('part 2') || combined.includes('level 2')) difficulty = 'intermediate';
 
-    // Determine age range
+    // Determine age range. A page that states "Ages 12+" keeps that exact guide;
+    // otherwise fall back to the coarse catalogue buckets.
     let ageRange = '10+';
-    if (combined.includes('ages 4') || combined.includes('ages 5') || combined.includes('tiny learners')) ageRange = '4-6';
+    const ageMatch = combined.match(/ages\s+(\d+)\s*\+/);
+    if (ageMatch) ageRange = ageMatch[1] + '+';
+    else if (combined.includes('ages 4') || combined.includes('ages 5') || combined.includes('tiny learners')) ageRange = '4-6';
     else if (combined.includes('ages 6') || combined.includes('ages 7') || combined.includes('ages 8')) ageRange = '7-9';
     else if (combined.includes('ages 10') || combined.includes('ages 12') || combined.includes('teen')) ageRange = '10-14';
 
@@ -216,6 +238,7 @@ function generateWorkshops() {
       cover: cover,
       url: `/workshops/${rel}`,
       ...(needs ? { needs } : {}),
+      ...(prev && prev.app ? { app: prev.app } : {}),
       ...(alternative ? { alternative: { title: alternativeTitle || 'the browser studio', url: alternative } } : {}),
       ...(EXISTING_LEGACY.has(slug) ? { legacyOverride: true } : {})
     });
@@ -225,7 +248,6 @@ function generateWorkshops() {
   }
 
   // A1582: a canvas page inherits the age of the project it builds.
-  const canvasGuides = loadCanvasGuides();
   const byId = new Map(workshops.map((w) => [w.id, w]));
   const engineAges = {};
   for (const w of workshops) {
@@ -1306,10 +1328,22 @@ function generatePaths() {
 
 /* ── STATS ───────────────────────────────────────────────── */
 
+// Count the public workshop pages (not the grouped catalogue cards). This is
+// the number shown to visitors and matches validate-workshops: every
+// workshops/*.html page that is not marked noindex. Canvas build-alongs are
+// noindex, so a page count and the catalogue count differ by design.
+function publicWorkshopPageCount() {
+  const dir = path.join(ROOT, 'workshops');
+  return fs.readdirSync(dir)
+    .filter((file) => file.endsWith('.html'))
+    .filter((file) => !/<meta\s+name=["']robots["'][^>]*noindex/i.test(read(path.join(dir, file))))
+    .length;
+}
+
 function generateStats(workshops, games, tools, books) {
   const stats = {
     generated: buildTime(),
-    workshops: workshops.length,
+    workshops: publicWorkshopPageCount(),
     games: games.length,
     tools: tools.filter(t => !t.comingSoon).length,
     books: books.length,

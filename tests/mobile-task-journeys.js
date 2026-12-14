@@ -71,7 +71,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     });
 
     const open = async (url, vp) => {
-      const page = await browser.newPage();
+      // One fresh context per journey: game saves and session flags must not
+      // leak from one viewport to the next and change the next page's start.
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
+      page.on('close', () => { context.close().catch(() => {}); });
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', m => {
@@ -88,6 +92,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         } catch (e) {}
       });
       await page.goto(base + url, { waitUntil: 'load', timeout: 40000 });
+      // The journey is about the page's own controls, not first-run overlays.
+      // The consent choice is already set above; clear any late banner/card so
+      // it cannot sit over a Start or play control in the hit test.
+      await page.evaluate(() => {
+        const banner = document.getElementById('cookie-banner');
+        if (banner) banner.remove();
+        const onboard = document.getElementById('jvds-onboard');
+        if (onboard) onboard.hidden = true;
+      });
       page.__cdp = await page.target().createCDPSession();
       return { page, errors };
     };
@@ -148,7 +161,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           const b = document.querySelector('#start-overlay [data-on="closeStart"]');
           if (b) b.click();
         });
-        await sleep(250);
+        // Wait for the overlay to actually leave the hit test, not just for a
+        // fixed delay, or the canvas check can run while it is still fading.
+        await page.waitForFunction(() => {
+          const o = document.getElementById('start-overlay');
+          return !o || getComputedStyle(o).display === 'none' || o.getBoundingClientRect().height <= 5;
+        }, { timeout: 3000 }).catch(() => {});
+        await sleep(150);
       }
     };
 
@@ -158,12 +177,56 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const label = 'game ' + vp.w;
       await page.waitForFunction(() => !!(window.__echoSwim && window.__echoSwim.state), { timeout: 20000 });
       await page.waitForFunction(() => document.getElementById('startScreen') && !document.getElementById('startScreen').classList.contains('hidden'), { timeout: 10000 });
+      // Deterministic gate heights (centred) so this journey proves touch
+      // steering, not whether the auto-pilot got a lucky random layout.
+      await page.evaluate(() => { Math.random = () => 0.5; });
 
       await tapSelector(page, '#startBtn');
       await sleep(200);
       let state = await page.evaluate(() => window.__echoSwim.state());
       assert.notEqual(state.phase, 'over', label + ': run ended before it started');
       if (state.phase === 'waiting') { await tapSelector(page, '#game'); await sleep(120); }
+
+      // Steer with real taps on the canvas through two gates. This runs on the
+      // fresh run, before the rotation flap, so the gate check tests steering
+      // rather than whether the auto-pilot recovers from a ceiling pin.
+      const geo = await page.evaluate(() => {
+        const r = document.getElementById('game').getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height };
+      });
+      const quickTap = async () => {
+        await touch(page, 'touchStart', [{ x: geo.x, y: geo.y }]);
+        // A real tap has a duration. Firing touchEnd in the same frame can be
+        // treated as a cancelled touch, so hold briefly before releasing.
+        await sleep(40);
+        await touch(page, 'touchEnd', []);
+      };
+      state = null;
+      let lastTap = 0;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        for (let i = 0; i < 700; i++) {
+          state = await page.evaluate(() => window.__echoSwim.state());
+          if (state.phase === 'over' || state.passed >= 2) break;
+          const target = state.next ? state.next.center : geo.h / 2;
+          // Human-paced taps: a tap sets upward velocity, so firing one every
+          // frame pins Echo to the ceiling. Flap only when below the gap and
+          // at most about six times a second.
+          if (state.y > target + 10 && Date.now() - lastTap > 150) {
+            await quickTap();
+            lastTap = Date.now();
+          }
+          await sleep(16);
+        }
+        if (state && state.passed >= 2) break;
+        // A missed gate ends the run: use the replay control and try once more.
+        if (state && state.phase === 'over') {
+          await tapSelector(page, '#againBtn');
+          await sleep(250);
+          await quickTap();
+          await sleep(100);
+        }
+      }
+      assert.ok(state && state.passed >= 2, label + ': touch taps did not clear two gates (passed=' + (state && state.passed) + ')');
 
       // Keep flapping while the device turns, then prove the run survived it.
       const flapFor = async ms => {
@@ -182,7 +245,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       // Rotate to landscape while the run is live: it must continue and fit.
       await page.setViewport({ width: vp.h, height: vp.w, isMobile: vp.w < 700, hasTouch: true, deviceScaleFactor: vp.w < 700 ? 2 : 1 });
       await flapFor(350);
-      let landscape = await page.evaluate(() => {
+      const landscape = await page.evaluate(() => {
         const c = document.getElementById('game');
         return { phase: window.__echoSwim.state().phase, canvasH: Math.round(c.getBoundingClientRect().height), overflow: document.documentElement.scrollWidth - window.innerWidth };
       });
@@ -192,35 +255,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await page.setViewport({ width: vp.w, height: vp.h, isMobile: vp.w < 700, hasTouch: true, deviceScaleFactor: vp.w < 700 ? 2 : 1 });
       await flapFor(350);
       assert.notEqual(await page.evaluate(() => window.__echoSwim.state().phase), 'over', label + ': rotating back ended the run');
-
-      // Steer with real taps on the canvas through two gates.
-      const geo = await page.evaluate(() => {
-        const r = document.getElementById('game').getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height };
-      });
-      const quickTap = async () => {
-        await touch(page, 'touchStart', [{ x: geo.x, y: geo.y }]);
-        await touch(page, 'touchEnd', []);
-      };
-      state = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        for (let i = 0; i < 700; i++) {
-          state = await page.evaluate(() => window.__echoSwim.state());
-          if (state.phase === 'over' || state.passed >= 2) break;
-          const target = state.next ? state.next.center : geo.h / 2;
-          if (state.y > target - 16) await quickTap();
-          await sleep(16);
-        }
-        if (state && state.passed >= 2) break;
-        // A missed gate ends the run: use the replay control and try once more.
-        if (state && state.phase === 'over') {
-          await tapSelector(page, '#againBtn');
-          await sleep(250);
-          await quickTap();
-          await sleep(100);
-        }
-      }
-      assert.ok(state && state.passed >= 2, label + ': touch taps did not clear two gates (passed=' + (state && state.passed) + ')');
 
       // Stop tapping: the run must end and offer a replay the finger can reach.
       let ended = false;

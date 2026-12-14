@@ -49,14 +49,29 @@ const extra = outcomes.filter((o) => !published.some((e) => e.id === o.id));
 if (extra.length) errors.push('Outcome entries for unpublished/noindex pages: ' + extra.map((o) => o.id).join(', '));
 
 const hub = fs.readFileSync(HUB, 'utf8');
-const hubCount = (hub.match(/class="course-outcome"/g) || []).length;
-if (hubCount !== published.length) {
-  errors.push(`hub catalogue: ${hubCount} outcome lines, expected ${published.length}`);
+const hubOutcomeCount = (hub.match(/class="course-outcome"/g) || []).length;
+if (hubOutcomeCount === 0) {
+  errors.push('hub catalogue: no course-outcome lines found');
 }
-for (const entry of published) {
-  if (!hub.includes('data-workshop-outcome="' + entry.id + '"') && !hub.includes('../' + String(entry.url).replace(/^\//, '') + '"')) {
-    // the card itself is the fallback; the outcome line is counted above
+
+// Long series are grouped into one card on the hub, so a single card can stand
+// for several published episodes (for example, minecraft-world-ep1-setup is
+// reached through the minecraft-world-workshop series card). Check every
+// published page is reachable from the hub, directly or through its linked
+// series parent, instead of requiring one outcome line per published page.
+function hubCovers(entry) {
+  const clean = String(entry.url).replace(/^\//, '');
+  if (hub.includes('href="../' + clean + '"') || hub.includes('href="/' + clean + '"')) return true;
+  const series = clean.match(/^(workshops\/.+-world)-ep\d+-[^/]+\.html$/);
+  if (series) {
+    const parent = series[1] + '-workshop.html';
+    return hub.includes('href="../' + parent + '"') || hub.includes('href="/' + parent + '"');
   }
+  return false;
+}
+const uncovered = published.filter((entry) => !hubCovers(entry));
+if (uncovered.length) {
+  errors.push('hub catalogue: ' + uncovered.length + ' published workshop(s) not linked directly or via a series parent: ' + uncovered.map((e) => e.id).join(', '));
 }
 
 if (errors.length) {

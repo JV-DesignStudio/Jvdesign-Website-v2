@@ -6,6 +6,197 @@
 
 const POSTS = [
     {
+        id: 702,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot section: add Stuck and finish parity to remaining workshops',
+        excerpt: 'Bring the remaining Godot workshops to the Low-Poly Rally bar.',
+        image: '/assets/devlog/2026-12-11-workshops-godot-rally-workshop-html.webp',
+        content: 'The low-poly rally build now has a quick check that asks which Godot node gives the car real wheel physics, with the answer hidden until you need it. Two of the three pages already had checks: godot-creator-brief has a finished-work checklist and make-a-trading-card has a three-question quiz. The new coverage test records all three.'
+    },
+
+    {
+        id: 701,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'Known Issues page: visual overhaul to match current site design',
+        excerpt: 'now matches the current site look, but its status is still hand-maintained.',
+        image: '/assets/devlog/2026-12-11-pages-known-issues-html.webp',
+        content: 'the Known Issues page now keeps itself current and makes reporting a problem one tap. Screenshot /known-issues. Live status comes from /board-data.json (generated date, sw.version, validate.broken); added an If a page looks stuck card and a copy-details helper. Also finished the visual overhaul (hero + Echo callout + cards, dark theme).'
+    },
+
+    {
+        id: 700,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Fix Terraria engine hub regression (WA-01)',
+        excerpt: 'The Terraria engine hub lost the paid-game/tModLoader setup note, the Start Episode 1 primary CTA, coursePrerequisites and the correct episode count after the hub redesign.',
+        image: '/assets/devlog/2026-12-11-workshops-engine-terraria-html.webp',
+        content: 'The Terraria hub now says up front that Terraria is a paid game and the tools are free, then starts with a clear Episode 1 button. Related blocker fixed: the shared workshop lanes script no longer requests the retired Stardew lane data. The full 294-page workshop browser suite also passed locally (540 loads, 0 console errors, 0 overflow).'
+    },
+
+    {
+        id: 699,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Defold cluster: add Stuck? recovery panels',
+        excerpt: 'Add a tailored Stuck?',
+        image: '/assets/devlog/2026-12-11-workshops-defold-dungeon-workshop-html.webp',
+        content: 'The Defold workshops now have a Stuck? Try this panel, so you can fix the common movement, collision and input problems and finish the game.'
+    },
+
+    {
+        id: 697,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'Contact page: second visual overhaul to match the modern site',
+        excerpt: 'Rebuild and on the current JVDS design system so Contact matches the modern homepage and About look: a warm two-column hero with crew artwork a',
+        image: '/assets/devlog/2026-12-11-pages-contact-html.webp',
+        content: 'The contact page has a fresh, warmer look that matches the rest of the studio, with clearer routes to get in touch and a quicker message form.'
+    },
+
+    {
+        id: 696,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Blender cluster: add Stuck? recovery panels to the remaining workshops',
+        excerpt: 'The Blender workshops are the biggest cluster with no Stuck?',
+        image: '/assets/devlog/2026-12-11-workshops-blender-workshop-html.webp',
+        content: 'The Blender workshops now have a Stuck? Try this rescue panel, so you can fix the common modelling, render and rigging problems without giving up.'
+    },
+
+    {
+        id: 695,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Add the WA-13 checkpoint to the two audit-named Unreal pages',
+        excerpt: 'The WA-13 report names unreal-fighter-workshop and unreal-zombie-survivor as the 20-30 step builds.',
+        image: '/assets/devlog/2026-12-11-workshops-unreal-fighter-workshop-html.webp',
+        content: 'The Unreal fighter and zombie builds now tell you where to stop at step 10 and check the preview before carrying on. This follows , which covered the other three long Unreal builds.'
+    },
+
+    {
+        id: 694,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Add halfway checkpoints to the overlong builds (WA-13)',
+        excerpt: 'The 20-30 step Unreal builds have no break, and the audit listed the Gatekeeper and MUGEN pages as two-in-one.',
+        image: '/assets/devlog/2026-12-11-workshops-unreal-2d-platformer-html.webp',
+        content: 'The long Unreal builds now tell you where to stop at step 10, test the preview and check what you understand before carrying on. The Gatekeeper pages already have separate Part 1/Part 2 URLs and a labelled warm-up, and MUGEN already has part headings, so no new URLs were created.'
+    },
+
+    {
+        id: 693,
+        date: '13 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Breakout workshop: predict-first and drag-to-order tasks',
+        excerpt: 'The JS Breakout canvas workshop steps in only ask learners to fill in code.',
+        image: '/assets/devlog/2026-12-13-workshops-js-breakout-workshop-html.webp',
+        content: 'the Breakout workshop now lets you play the finished game first, then build it in a numbered editor with a Run button at every step.'
+    },
+
+    {
+        id: 692,
+        date: '13 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Low-Poly Rally: a smoother first drive',
+        excerpt: 'The rally car now lets go of the handbrake, launches without crashing, and the camera and timer steps explain every click.',
+        image: '/assets/devlog/2026-12-13-workshops-godot-rally-workshop-html.webp',
+        content: 'The Low-Poly Rally workshop is easier to finish on the first try. The handbrake now gives the rear tyres their grip back when you let go, the car starts with the right mass and engine force so it does not fire into the sky, and the steps now spell out the scene tree, the camera target and the timer gates. There is also a quick test car you can build in Godot if you want to try driving before opening Blender.'
+    },
+
+    {
+        id: 691,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Add paid-app and account labels to workshops (WA-06)',
+        excerpt: 'PICO-8 is paid software but only one page says so.',
+        image: '/assets/devlog/2026-12-11-pages-workshop-html.webp',
+        content: 'Workshop cards now show a more accurate time based on the real number of steps, so a 12-step build no longer looks like a 6-step one. Screenshot: /workshop. The lesson count behind each workshop card is now accurate; 77 catalogue step counts were synced from WORKSHOP_TOTAL, data-workshop-total, step cards or STEPS arrays; the two Gatekeeper pages use 16 and 13, and the long-form Space Invaders, Dot Smash and trading-card pages use 11, 4 and 4.'
+    },
+
+    {
+        id: 688,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🧱',
+        title: 'Don\'t Fall: Collapse, a ready-to-play obby',
+        excerpt: 'Two of our Roblox obby workshops are now one free template place you can open, play and remix in Studio.',
+        image: '/assets/devlog/662-workshops-roblox-obby-workshop.webp',
+        links: [
+            { label: 'Build the first obby', href: '/workshops/roblox-obby-workshop.html' },
+            { label: 'Build the collapse obby', href: '/workshops/roblox-collapse-obby-workshop.html' }
+        ],
+        content: 'We took the two Roblox obby workshops and joined them into one template place. You get a safe zone, a run of platforms across three colour-coded worlds, a collapse wall that chases you, checkpoints, coins and relics, jump and boost pads, a pause pickup, enemies, and a timer bar that turns red when the wall gets close. Touch the final pad and your best time is saved.\n\nThere is also an endless runner mode in the same place. Your character is carried forward automatically, new jump sections spawn ahead, and the collapse wall stays behind you as the fail pressure. Pip likes this one because you can keep going until you fall, then try again straight away.\n\nEverything is tuned from one Config file, so you can make the wall faster, the jumps higher, or the freeze longer without hunting through scripts. Open the place in Roblox Studio, press Play, and change one number to see what happens. Lumo\'s workshop pages walk you through the original builds step by step if you want to make your own version from scratch.'
+    },
+
+    {
+        id: 687,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Echo\'s Swim has more to chase',
+        excerpt: 'Chain gates for combos, collect pearls and fill the Tide for double score.',
+        image: '/assets/devlog/680-games-echos-flight.webp',
+        content: 'Clean gates now build a combo worth up to x3. Every seventh gate carries a pearl that heals Echo, and three bubbles fill the Tide meter. Tide Rush doubles your score and wraps Echo in a bubble shield. Later corals slide their gaps, and fish drift through the lagoon.'
+    },
+
+    {
+        id: 686,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Nova Siege gets tougher',
+        excerpt: 'Enemies scale with the stage, bosses enrage and a new Hunter wave fires aimed shots.',
+        image: '/assets/devlog/678-games-nova-siege.webp',
+        content: 'Nova Siege is harder in a fairer way. Swarms gain more health as the stages climb, the mini-boss now charges at you between volleys, and bosses release a shockwave when they enrage. There is a new Hunter wave too, where enemies fire aimed shots. Shop upgrades cost a little more, so every credit matters.'
+    },
+
+    {
+        id: 685,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Highway Dodge: the Gauntlet',
+        excerpt: 'A new 75-second mode with three waves of thickening traffic.',
+        image: '/assets/devlog/681-games-highway-dodge.webp',
+        content: 'Gauntlet runs for 75 seconds and steps up every 25. Each wave tightens the gaps, lifts near-miss score to x1.25 and then x1.5, and pays a wave bonus. The finish bonus grows with the wave you reach, so a late run is worth the risk.'
+    },
+
+    {
+        id: 684,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Ember Smash: charge the Blast',
+        excerpt: 'Smash bricks to charge a flame column, then fire it through the wall.',
+        image: '/assets/devlog/682-games-ember-smash.webp',
+        content: 'Every brick you hit charges Ember\'s Blast. When the button lights up, press Space or tap Blast to fire a flame column through the wall. It deals two damage to every brick above the paddle, and the beam, debris and shake make it feel huge.'
+    },
+
+    {
+        id: 683,
+        date: '11 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Call of the Cards gets a table makeover',
+        excerpt: 'A velvet table, framed card art and a hand that reads clearly on a phone.',
+        image: '/assets/devlog/679-games-call-of-the-cards.webp',
+        content: 'The card duel now sits on a warm velvet table with a rune crest and a carved fortress centrepiece. Every card has a framed art window, a gem cost badge and text you can read at a glance. On a phone the hand wraps into two rows, so names and effects stay visible.'
+    },
+
+    {
         id: 677,
         date: '11 December 2026',
         tag: 'site',

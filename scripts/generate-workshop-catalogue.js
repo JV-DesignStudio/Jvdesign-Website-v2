@@ -176,11 +176,40 @@ const APP_TEXT = {
 const CODE_ENGINES = new Set(['Godot', 'JavaScript', 'Python', 'C++', 'Java', 'GML/GameMaker', 'PICO-8', 'Unity', 'Unreal']);
 const DRAG_ENGINES = new Set(['Scratch', 'TinkerCAD']);
 
+// Some courses are filed under "General" but still need a desktop engine. Read
+// the engine from the title/description so the parent check names the real app
+// instead of showing "Free General".
+const ENGINE_HINTS = [
+  ['Godot', /\bgodot\b/i],
+  ['Blender', /\bblender\b/i],
+  ['Unity', /\bunity\b/i],
+  ['Unreal', /\bunreal\b/i],
+  ['MUGEN', /\bmugen\b/i],
+  ['GML/GameMaker', /\bgame\s?maker\b|\bgml\b/i],
+  ['Roblox', /\broblox\b/i],
+  ['Minecraft', /\bminecraft\b|\bfabric\b|\bforge\b/i],
+  ['PICO-8', /\bpico-?8\b/i],
+  ['Python', /\bpython\b|\bpygame\b/i],
+  ['C++', /\bc\+\+\b|\bsfml\b/i],
+  ['Java', /\bjava\b/],
+  ['Defold', /\bdefold\b/i],
+  ['GDevelop', /\bgdevelop\b/i],
+  ['TinkerCAD', /\btinkercad\b/i]
+];
+function taughtEngine(e) {
+  if (e.engine && e.engine !== 'General') return e.engine;
+  const hay = [e.title, e.desc, (e.tags || []).join(' ')].join(' ');
+  for (const [engine, pattern] of ENGINE_HINTS) {
+    if (pattern.test(hay)) return engine;
+  }
+  return 'General';
+}
+
 function fitFor(e, needs) {
-  const engine = e.engine || 'General';
-  const level = String(e.difficulty || 'beginner').toLowerCase();
   const install = needs === 'install';
   const account = needs === 'account';
+  const engine = install ? taughtEngine(e) : (e.engine || 'General');
+  const level = String(e.difficulty || 'beginner').toLowerCase();
   const reading = DRAG_ENGINES.has(engine)
     ? 'Pictures and short words'
     : (level === 'advanced' || ['C++', 'Unreal', 'Java', 'Unity'].includes(engine))
@@ -196,8 +225,9 @@ function fitFor(e, needs) {
     : account
       ? 'A grown-up may help with the account'
       : 'No grown-up needed';
+  const app = e.app || APP_TEXT[engine] || (engine === 'General' ? 'A free app' : 'Free ' + engine);
   const software = install
-    ? (APP_TEXT[engine] || ('Free ' + engine)) + (e.alternative ? ', or the browser build' : '')
+    ? app + (e.alternative ? ', or the browser build' : '')
     : account
       ? 'Browser and a free account'
       : 'Browser only';
