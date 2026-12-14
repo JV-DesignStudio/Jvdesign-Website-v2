@@ -138,7 +138,13 @@ const ACTIONS = {
             el.scrollIntoView({ block: 'center', inline: 'center' });
             window.scrollTo(0, Math.max(0, r0.top + window.scrollY - (innerHeight - r0.height) / 2));
           }, sel);
-          await sleep(180);
+          await page.waitForFunction((s) => {
+            const el = document.querySelector(s);
+            if (!el) return false;
+            const r = el.getBoundingClientRect();
+            return r.height > 4 && r.top < innerHeight - 4 && r.bottom > 4;
+          }, { timeout: 2500 }, sel).catch(() => {});
+          await sleep(60);
           const hit = await page.evaluate(s => {
             const el = document.querySelector(s);
             if (!el) return { err: 'missing ' + s };
