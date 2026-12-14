@@ -78,7 +78,6 @@ const SERIES = [
       'python-breakout-workshop.html',
       'python-breakout-part2-workshop.html',
       'python-platformer-part2-workshop.html',
-      'python-world-workshop.html',
       'python-game-builder.html',
       'python-studio.html'
     ],

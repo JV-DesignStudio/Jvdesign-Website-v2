@@ -1,6 +1,8 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const puppeteer=require('puppeteer');
 const root=path.resolve(__dirname,'..');
+const STUB='/workshops/python-world-workshop.html';
+const TARGET='/workshops/my-first-python-game.html';
 const EPISODES=['python-catch-workshop.html','python-platformer-workshop.html','python-dodge-workshop.html','python-maze-workshop.html','python-breakout-workshop.html','python-breakout-part2-workshop.html','python-platformer-part2-workshop.html'];
 let failures=0;
 function check(name,ok,detail=''){console.log((ok?'PASS ':'FAIL ')+name+(detail?' , '+detail:''));if(!ok)failures++;}
@@ -13,6 +15,14 @@ const server=http.createServer((req,res)=>{
   fs.createReadStream(f).pipe(res);
 });
 (async()=>{
+  // Static contract: python-world is retired as a redirect stub to the single hub.
+  const stubHtml=fs.readFileSync(path.join(root,'workshops','python-world-workshop.html'),'utf8');
+  check('stub redirects to the canonical hub',/http-equiv=["']refresh["'][^>]*url=\/workshops\/my-first-python-game\.html/i.test(stubHtml));
+  check('stub canonical points at the canonical hub',/<link\s+rel=["']canonical["']\s+href=["']https:\/\/jvdesignstudio\.co\.uk\/workshops\/my-first-python-game\.html["']/i.test(stubHtml));
+  check('stub is noindex so it leaves the sitemap/search',/<meta\s+name=["']robots["'][^>]*noindex/i.test(stubHtml));
+  check('stub has a clickable fallback link',/href="\/workshops\/my-first-python-game\.html"/.test(stubHtml));
+  check('stub is not a second workshop hub',!/py-ep/.test(stubHtml));
+
   server.listen(0);
   await new Promise(r=>server.once('listening',r));
   const base='http://127.0.0.1:'+server.address().port;
@@ -22,35 +32,31 @@ const server=http.createServer((req,res)=>{
     page.on('pageerror',e=>errors.push(e.message));
     await page.setRequestInterception(true);
     page.on('request',r=>{const u=r.url();(u.startsWith(base)||u.startsWith('data:')||u.startsWith('blob:'))?r.continue():r.abort();});
-    await page.setViewport({width:1440,height:1200});
-    await page.goto(base+'/workshops/python-world-workshop.html',{waitUntil:'load'});
-    if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
 
+    // The retired URL should send a real browser to the canonical hub.
+    await page.goto(base+STUB,{waitUntil:'domcontentloaded'});
+    let landed=false;
+    try{await page.waitForFunction(t=>location.pathname.endsWith(t),{timeout:4000},TARGET.slice(TARGET.lastIndexOf('/')));landed=true;}catch{}
+    check('browser follows the redirect to the canonical hub',landed,page.url());
+
+    await page.setViewport({width:1440,height:1200});
+    await page.goto(base+TARGET,{waitUntil:'load'});
+    if(await page.$('#cookie-decline'))await page.click('#cookie-decline');
     const hub=await page.evaluate(()=>({
-      cards:document.querySelectorAll('a.py-ep').length,
-      episodeLinks:Array.from(document.querySelectorAll('a.py-ep')).filter(a=>/\.html$/.test(a.getAttribute('href')||'')).length,
-      hero:!!document.getElementById('pyHero'),
-      prog:!!document.getElementById('pyProgText'),
-      badge:!!document.getElementById('pyProgBadge'),
-      cheat:!!document.querySelector('a[href*="python-cheatsheet.html"]'),
-      dashes:(document.body.innerText.match(/[\u2013\u2014]/g)||[]).length,
+      episodeLinks:Array.from(document.querySelectorAll('a[href$="-workshop.html"]')).filter(a=>/python-(catch|platformer|dodge|maze|breakout)/.test(a.getAttribute('href')||'')).length,
+      studio:!!document.querySelector('a[href*="python-studio.html"]'),
       sw:document.documentElement.scrollWidth
     }));
-    check('hub lists all 7 episodes',hub.cards>=7,'cards '+hub.cards);
-    check('hub links the episode pages',hub.episodeLinks>=7,'links '+hub.episodeLinks);
-    check('hub has the live scene hero',hub.hero);
-    check('hub has the progress dashboard',hub.prog&&hub.badge);
-    check('hub links the cheat sheet',hub.cheat);
-    check('hub has no dashes',hub.dashes===0,'dashes '+hub.dashes);
-    check('hub desktop no overflow',hub.sw<=1442,hub.sw+'');
+    check('canonical hub links every python episode',hub.episodeLinks>=7,'links '+hub.episodeLinks);
+    check('canonical hub links the Python Studio',hub.studio);
+    check('canonical hub desktop no overflow',hub.sw<=1442,hub.sw+'');
+    await page.setViewport({width:390,height:844,isMobile:true});
+    await page.reload({waitUntil:'load'});
+    const mh=await page.evaluate(()=>document.documentElement.scrollWidth);
+    check('canonical hub 390px no overflow',mh<=392,'scrollWidth '+mh);
+    await page.setViewport({width:1440,height:900});
 
-    const a1=await page.$eval('#pyHero',c=>c.toDataURL());
-    await new Promise(r=>setTimeout(r,240));
-    const a2=await page.$eval('#pyHero',c=>c.toDataURL());
-    check('hero scene animates',a1!==a2);
-
-    check('hub no browser errors',errors.length===0,errors.slice(0,2).join(' | '));
-
+    // Episode pages keep their two-path handoff and build-your-own CTA.
     for(const file of EPISODES){
       errors.length=0;
       const exists=fs.existsSync(path.join(root,'workshops',file));
@@ -74,11 +80,6 @@ const server=http.createServer((req,res)=>{
       check(file+': 390px no overflow',mob<=392,'scrollWidth '+mob);
       await page.setViewport({width:1440,height:900});
     }
-
-    await page.setViewport({width:390,height:844,isMobile:true});
-    await page.goto(base+'/workshops/python-world-workshop.html',{waitUntil:'load'});
-    const mh=await page.evaluate(()=>document.documentElement.scrollWidth);
-    check('hub 390px no overflow',mh<=392,'scrollWidth '+mh);
   } finally { await browser.close(); await new Promise(r=>server.close(r)); }
   console.log(failures?('\n'+failures+' FAILED'):'\nALL PASS');
   process.exit(failures?1:0);

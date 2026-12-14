@@ -39,7 +39,6 @@ const CASES = [
   { page: 'workshops/python-breakout-workshop.html', next: 'python-breakout-part2-workshop.html' },
   { page: 'workshops/python-breakout-part2-workshop.html', next: 'python-platformer-part2-workshop.html' },
   { page: 'workshops/python-platformer-part2-workshop.html', next: 'my-first-python-game.html' },
-  { page: 'workshops/python-world-workshop.html', next: 'my-first-python-game.html' },
   { page: 'workshops/python-game-builder.html', next: 'python-studio.html' },
   { page: 'workshops/python-studio.html', next: 'python-game-builder.html' },
   { page: 'workshops/barrel-blast-workshop.html', next: 'pixel-quest-workshop.html' },

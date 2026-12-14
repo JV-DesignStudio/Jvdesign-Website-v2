@@ -25,7 +25,7 @@ window.JVDS_CONTENT = {
       "desc": "Learn Blender from scratch! Navigate the interface, model in 3D, add materials, lighting and render your very own scene. A parent and child workshop no experience needed. Ages 10+.",
       "engine": "Blender",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -41,7 +41,7 @@ window.JVDS_CONTENT = {
       "desc": "Start Blender from zero: navigate the view, add a cube and render your first 3D scene. Free beginner tutorial, ages 10+.",
       "engine": "Blender",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -89,7 +89,7 @@ window.JVDS_CONTENT = {
       "desc": "A free Blender series for beginners: from your first cube to a rigged, animated and lit 3D scene. Sketch a blockout in your browser, then install the free Blender and build it for real. Ages 10+.",
       "engine": "Blender",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -213,7 +213,7 @@ window.JVDS_CONTENT = {
       "desc": "Build Pong in C++ with SFML: the window, the ball, the paddles and scoring. Free beginner tutorial, ages 12+.",
       "engine": "C++",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -255,7 +255,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a tower defence game in C++ step by step: grid, towers, enemies, upgrades and boss waves. Free browser build-along, ages 11+.",
       "engine": "C++",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -269,7 +269,7 @@ window.JVDS_CONTENT = {
       "desc": "A free C++ and SFML series for beginners: Pong, Snake, Breakout, Platformer and Tower Defence, step by step. Design your level in the browser, then build it with C++. Ages 12+.",
       "engine": "C++",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -299,7 +299,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a dungeon crawler in Defold! A free workshop. Learn tilemaps, enemies, health systems and room transitions with Lua scripting. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -313,7 +313,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a platformer in Defold! A free workshop. Learn box2d physics, one-way platforms, level switching and checkpoints. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -330,7 +330,7 @@ window.JVDS_CONTENT = {
       "desc": "Build your first Defold game! A free workshop. Learn sprites, input, collision detection and the component lifecycle by building a classic Pong clone. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -344,7 +344,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a match-3 puzzle game in Defold! A free workshop. Learn grid swapping, piece animations, combo scoring and countdown timers. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "puzzle",
@@ -361,7 +361,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Snake game in Defold! A free workshop. Learn grid logic, food spawning, body growth and game states with Lua scripting. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -375,7 +375,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a space shooter in Defold! A free workshop. Learn bullet spawning, enemy waves, power-ups and particle effects with Lua scripting. Ages 10+.",
       "engine": "Defold",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -387,11 +387,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-platformer-workshop",
-      "title": "Platformer , Build a Platformer in GDevelop",
+      "title": "Platformer: Build a Platformer in GDevelop",
       "desc": "Build a Platformer game in GDevelop! A free grown-up & child workshop. Platforms, player, enemies. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -403,11 +403,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-pointclick-workshop",
-      "title": "Point &amp; Click , Build an Adventure in GDevelop",
+      "title": "Point & Click: Build an Adventure in GDevelop",
       "desc": "Build a Point & Click adventure in GDevelop! A free grown-up & child workshop. Inventory, puzzles, dialogue. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "puzzle"
@@ -419,11 +419,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-pong-workshop",
-      "title": "Pong Clone , Build a Pong Game in GDevelop",
+      "title": "Pong Clone: Build a Pong Game in GDevelop",
       "desc": "Build your first GDevelop game! A free grown-up & child workshop. Create paddles, a bouncing ball and score tracking. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -433,11 +433,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-snake-workshop",
-      "title": "Snake , Build a Snake Game in GDevelop",
+      "title": "Snake: Build a Snake Game in GDevelop",
       "desc": "Build a Snake game in GDevelop! A free grown-up & child workshop. Direction, growth and game over. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -447,11 +447,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-shooter-workshop",
-      "title": "Space Shooter , Build a Shooter in GDevelop",
+      "title": "Space Shooter: Build a Shooter in GDevelop",
       "desc": "Build a Space Shooter in GDevelop! A free grown-up & child workshop. Bullets, spawning, waves. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -463,11 +463,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "gdevelop-adventure-workshop",
-      "title": "Top-Down Adventure , Build an RPG in GDevelop",
+      "title": "Top-Down Adventure: Build an RPG in GDevelop",
       "desc": "Build a Top-Down Adventure in GDevelop! A free grown-up & child workshop. Movement, NPCs, quests. No coding needed. Ages 8+.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "rpg"
@@ -499,13 +499,14 @@ window.JVDS_CONTENT = {
       "desc": "A complete beginner's tutorial for building your first MUGEN stage. Step by step, no prior experience needed. Includes a free starter pack you can edit. By JVDesignStudio. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/og/add-your-own-stage.webp",
-      "url": "/workshops/add-your-own-stage.html"
+      "url": "/workshops/add-your-own-stage.html",
+      "needs": "install"
     },
     {
       "id": "nuclear-throne-guide",
@@ -513,7 +514,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a top-down shooter in Godot inspired by Nuclear Throne! Weapons, enemies, rooms, and roguelike progression, all from scratch. Free. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -521,7 +522,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#f5f5f0",
       "cover": "/og/nuclear-throne-guide.webp",
-      "url": "/workshops/nuclear-throne-guide.html"
+      "url": "/workshops/nuclear-throne-guide.html",
+      "needs": "install"
     },
     {
       "id": "barrel-blast-workshop",
@@ -529,13 +531,14 @@ window.JVDS_CONTENT = {
       "desc": "Build a Donkey Kong-style game in Godot! Roll barrels, climb platforms, and build classic arcade action from scratch. Free beginner workshop. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#fdf6ee",
       "cover": "/og/barrel-blast-workshop.webp",
-      "url": "/workshops/barrel-blast-workshop.html"
+      "url": "/workshops/barrel-blast-workshop.html",
+      "needs": "install"
     },
     {
       "id": "build-a-game-15-min",
@@ -557,7 +560,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a sci-fi endless runner step by step in JavaScript. Set speed, obstacles and shields, then watch it run live. Free, ages 11+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -571,13 +574,14 @@ window.JVDS_CONTENT = {
       "desc": "Build a complete Space Invaders clone in Godot 4 from scratch. 11 chapters, real GDScript, ages 8+. Free guide by JVDesignStudio.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/space-invaders.webp",
-      "url": "/workshops/space_invaders_tutorial.html"
+      "url": "/workshops/space_invaders_tutorial.html",
+      "needs": "install"
     },
     {
       "id": "castle-siege-blueprint",
@@ -613,13 +617,14 @@ window.JVDS_CONTENT = {
       "desc": "Build your own Vampire Survivors-style game in Godot! Waves of enemies, XP pickups, and level-up choices, all from scratch. Free beginner workshop. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#f5f5f0",
       "cover": "/og/fairy-survivors-guide.webp",
-      "url": "/workshops/fairy-survivors-guide.html"
+      "url": "/workshops/fairy-survivors-guide.html",
+      "needs": "install"
     },
     {
       "id": "my-first-browser-game-run-sheet",
@@ -691,7 +696,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Mario-style platformer in Godot! Jump on enemies, collect coins, and create your own levels. A free beginner game dev workshop. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -699,7 +704,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#fef9f0",
       "cover": "/og/jump-jump-mario-workshop.webp",
-      "url": "/workshops/jump-jump-mario-workshop.html"
+      "url": "/workshops/jump-jump-mario-workshop.html",
+      "needs": "install"
     },
     {
       "id": "make-a-trading-card",
@@ -707,7 +713,7 @@ window.JVDS_CONTENT = {
       "desc": "Design your own trading card in the browser: pick a character, add art, set stats and print it. A free step-by-step workshop for young makers. Ages 8+. No install.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -722,7 +728,7 @@ window.JVDS_CONTENT = {
       "desc": "A free Ages 8+ guide to making your first playable board game in 15 minutes. Pick a board, change one rule, add a card and play it in Tabletop Studio. No install or account.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -740,7 +746,7 @@ window.JVDS_CONTENT = {
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ffd166",
+      "themeColor": "#fbf8f2",
       "cover": "/og/hub-devtools.webp",
       "url": "/workshops/my-achievements.html"
     },
@@ -750,7 +756,7 @@ window.JVDS_CONTENT = {
       "desc": "7 free beginner Blender workshops. Learn 3D modelling, character creation, rigging, animation, materials, lighting and a full scene. Interactive quizzes and XP. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "animation",
@@ -760,7 +766,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#ff70b8",
       "cover": "/og/my-first-3d-model.webp",
-      "url": "/workshops/my-first-3d-model.html"
+      "url": "/workshops/my-first-3d-model.html",
+      "needs": "install"
     },
     {
       "id": "my-first-3d-prints-fidget-toy",
@@ -768,7 +775,7 @@ window.JVDS_CONTENT = {
       "desc": "Free grown-up & child TinkerCad workshop. Design and 3D print your first fidget toy. No experience needed. Ages 8+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "series",
       "tags": [
         "3d",
@@ -782,10 +789,10 @@ window.JVDS_CONTENT = {
     {
       "id": "my-first-browser-game",
       "title": "My First Browser Game",
-      "desc": "6 free beginner JavaScript game workshops. Build Flappy Bird, a memory game, Breakout, Snake and a platformer , right in the browser. Interactive quizzes and XP. Ages 10+.",
+      "desc": "6 free beginner JavaScript game workshops. Build Flappy Bird, a memory game, Breakout, Snake and a platformer, right in the browser. Interactive quizzes and XP. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "platformer",
@@ -802,7 +809,7 @@ window.JVDS_CONTENT = {
       "desc": "7 free beginner C++ game workshops with SFML. Build Pong, Snake, Breakout, a platformer and a two-part tower defence. Interactive quizzes and XP. Ages 12+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "series",
       "tags": [
         "platformer",
@@ -811,23 +818,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#a78bfa",
       "cover": "/og/my-first-cpp-game.webp",
-      "url": "/workshops/my-first-cpp-game.html"
-    },
-    {
-      "id": "my-first-cpp-game-canvas",
-      "title": "My First C++ Game Build Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-cpp-game-canvas.webp",
-      "url": "/workshops/my-first-cpp-game-canvas.html"
+      "url": "/workshops/my-first-cpp-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-defold-game",
@@ -835,7 +827,7 @@ window.JVDS_CONTENT = {
       "desc": "6 free Defold game engine workshops. Build a pong clone, snake, dungeon crawler, space shooter, puzzle match and platformer with Lua scripting. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "platformer",
@@ -846,31 +838,16 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#2196F3",
       "cover": "/assets/workshop-covers/my-first-defold-game.webp",
-      "url": "/workshops/my-first-defold-game.html"
-    },
-    {
-      "id": "my-first-defold-game-canvas",
-      "title": "My First Defold Game Build Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-defold-game-canvas.webp",
-      "url": "/workshops/my-first-defold-game-canvas.html"
+      "url": "/workshops/my-first-defold-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-fighting-game",
       "title": "My First Fighting Game",
-      "desc": "5 free beginner MUGEN workshops. Build your own fighting game , add fighters, program AI, design stages and package a complete game. Interactive quizzes and XP. Ages 10+.",
+      "desc": "5 free beginner MUGEN workshops. Build your own fighting game, add fighters, program AI, design stages and package a complete game. Interactive quizzes and XP. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "series"
@@ -878,7 +855,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#f87171",
       "cover": "/og/my-first-fighting-game.webp",
-      "url": "/workshops/my-first-fighting-game.html"
+      "url": "/workshops/my-first-fighting-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-gamemaker-game",
@@ -886,7 +864,7 @@ window.JVDS_CONTENT = {
       "desc": "5 free beginner GameMaker game workshops. Build real 2D games with GML, Pong, a platformer, Breakout, a live-code space shooter and an RPG. No experience needed. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "platformer",
@@ -898,15 +876,16 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-gamemaker-game.webp",
-      "url": "/workshops/my-first-gamemaker-game.html"
+      "url": "/workshops/my-first-gamemaker-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-gdevelop-game",
       "title": "My First GDevelop Game",
-      "desc": "6 free grown-up & child GDevelop workshops. Build a Pong, Snake, Platformer, Shooter, Point & Click and Top-Down Adventure no coding needed. Ages 8+.",
+      "desc": "6 free grown-up & child GDevelop workshops. Build a Pong, Snake, Platformer, Shooter, Point & Click and Top-Down Adventure. No coding needed. Ages 8+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "series",
       "tags": [
         "platformer",
@@ -916,39 +895,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/my-first-gdevelop-game.webp",
-      "url": "/workshops/my-first-gdevelop-game.html"
-    },
-    {
-      "id": "my-first-gdevelop-game-canvas",
-      "title": "My First GDevelop Game Build Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-gdevelop-game-canvas.webp",
-      "url": "/workshops/my-first-gdevelop-game-canvas.html"
-    },
-    {
-      "id": "my-first-godot-game-canvas",
-      "title": "My First Godot Game Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-godot-game-canvas.webp",
-      "url": "/workshops/my-first-godot-game-canvas.html"
+      "url": "/workshops/my-first-gdevelop-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-java-game",
@@ -956,7 +904,7 @@ window.JVDS_CONTENT = {
       "desc": "7 free beginner Java game workshops. Build a platformer, breakout, space shooter, Pong and a 3-part RPG with real Java code. Interactive quizzes and XP. Ages 11+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "series",
       "tags": [
         "platformer",
@@ -967,15 +915,16 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#f59e0b",
       "cover": "/og/my-first-java-game.webp",
-      "url": "/workshops/my-first-java-game.html"
+      "url": "/workshops/my-first-java-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-minecraft-mod",
       "title": "My First Minecraft Mod",
-      "desc": "6 free beginner Minecraft Java modding workshops. Create custom items, blocks, tools, food and mobs using Fabric no experience needed. Ages 10+.",
+      "desc": "6 free beginner Minecraft Java modding workshops. Create custom items, blocks, tools, food and mobs using Fabric. No experience needed. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "series"
@@ -983,15 +932,16 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-minecraft-mod.webp",
-      "url": "/workshops/my-first-minecraft-mod.html"
+      "url": "/workshops/my-first-minecraft-mod.html",
+      "needs": "install"
     },
     {
       "id": "my-first-pico8-game",
       "title": "My First Pico-8 Game",
-      "desc": "6 free grown-up & child Pico-8 workshops. Build Pong, Snake, a dungeon crawler, space shooter, match-3 and platformer no experience needed. Ages 8+.",
+      "desc": "6 free grown-up & child Pico-8 workshops. Build Pong, Snake, a dungeon crawler, space shooter, match-3 and platformer. No experience needed. Ages 8+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1001,23 +951,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/my-first-pico8-game.webp",
-      "url": "/workshops/my-first-pico8-game.html"
-    },
-    {
-      "id": "my-first-pico8-game-canvas",
-      "title": "My First PICO-8 Game Build Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-pico8-game-canvas.webp",
-      "url": "/workshops/my-first-pico8-game-canvas.html"
+      "url": "/workshops/my-first-pico8-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-python-game",
@@ -1025,7 +960,7 @@ window.JVDS_CONTENT = {
       "desc": "7 free beginner Python game workshops with Pygame. Build a catch game, platformer, dodge game, maze, breakout and more. Interactive quizzes and XP. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1034,23 +969,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#06d6a0",
       "cover": "/og/my-first-python-game.webp",
-      "url": "/workshops/my-first-python-game.html"
-    },
-    {
-      "id": "my-first-python-game-canvas",
-      "title": "My First Python Game Build Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-python-game-canvas.webp",
-      "url": "/workshops/my-first-python-game-canvas.html"
+      "url": "/workshops/my-first-python-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-roblox-studio-game",
@@ -1058,7 +978,7 @@ window.JVDS_CONTENT = {
       "desc": "13 free grown-up & child Roblox Studio workshops. Build an obby, tycoon, simulator, battle game, horror maze, pirate adventure, RPG and a Fall Guys style party game, no experience needed. Ages 7+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "series",
       "tags": [
         "rpg",
@@ -1071,15 +991,16 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/my-first-roblox-studio-game.html"
+      "url": "/workshops/my-first-roblox-studio-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-scratch-game",
       "title": "My First Scratch Game",
-      "desc": "6 free grown-up & child Scratch workshops. Build a platformer, quiz, catch game, maze, story and clicker no experience needed. Ages 7+.",
+      "desc": "6 free grown-up & child Scratch workshops. Build a platformer, quiz, catch game, maze, story and clicker. No experience needed. Ages 7+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1092,28 +1013,12 @@ window.JVDS_CONTENT = {
       "url": "/workshops/my-first-scratch-game.html"
     },
     {
-      "id": "my-first-scratch-game-canvas",
-      "title": "My First Scratch Game Canvas",
-      "desc": "",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-scratch-game-canvas.webp",
-      "url": "/workshops/my-first-scratch-game-canvas.html"
-    },
-    {
       "id": "my-first-series",
       "title": "My First Series Grown-up & Child Game Building Workshops",
       "desc": "Free grown-up & child game building workshops. No experience needed. Build real games together in Godot, Scratch, Roblox, Minecraft, Unity, Unreal & GameMaker. Ages 5+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "4-6",
+      "ageRange": "5+",
       "type": "series",
       "tags": [
         "series"
@@ -1121,7 +1026,9 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/my-first-series.webp",
-      "url": "/workshops/my-first-series.html"
+      "url": "/workshops/my-first-series.html",
+      "needs": "install",
+      "app": "Free Godot, Unity, Unreal or GameMaker, plus Scratch and Roblox"
     },
     {
       "id": "my-first-unity-game",
@@ -1129,7 +1036,7 @@ window.JVDS_CONTENT = {
       "desc": "8 free beginner Unity game workshops. Build real games with C# Pong, a 2D platformer, Breakout, a top-down shooter, a 3D platformer, an action RPG, UI & menus, and multiplayer basics. No experience needed. Ages 12+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1142,7 +1049,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-unity-game.webp",
-      "url": "/workshops/my-first-unity-game.html"
+      "url": "/workshops/my-first-unity-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-unreal-game",
@@ -1150,7 +1058,7 @@ window.JVDS_CONTENT = {
       "desc": "9 free Unreal Engine 5 game workshops. Build real games with Blueprints and C++ clicker, shooter, platformer, fighter, zombie survivor, advanced systems and multiplayer. No experience needed. Ages 10+.",
       "engine": "General",
       "difficulty": "advanced",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1160,7 +1068,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-unreal-game.webp",
-      "url": "/workshops/my-first-unreal-game.html"
+      "url": "/workshops/my-first-unreal-game.html",
+      "needs": "install"
     },
     {
       "id": "my-first-video-game",
@@ -1168,7 +1077,7 @@ window.JVDS_CONTENT = {
       "desc": "9 free grown-up & child Godot workshops. Build a racing game, platformer, shooter, survivors game, Donkey Kong clone, Zelda adventure, and a 3-part FNAF-style horror game. No experience needed. Ages 5+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "4-6",
+      "ageRange": "5+",
       "type": "series",
       "tags": [
         "platformer",
@@ -1180,7 +1089,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#BC4749",
       "cover": "/og/my-first-video-game.webp",
-      "url": "/workshops/my-first-video-game.html"
+      "url": "/workshops/my-first-video-game.html",
+      "needs": "install"
     },
     {
       "id": "night-watch-workshop",
@@ -1196,7 +1106,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
-      "url": "/workshops/night-watch-workshop.html"
+      "url": "/workshops/night-watch-workshop.html",
+      "needs": "install"
     },
     {
       "id": "night-watch-part2-workshop",
@@ -1204,13 +1115,14 @@ window.JVDS_CONTENT = {
       "desc": "Part 2 of the FNAF-style Godot workshop! Add Bonnie, Chica & Foxy, multiple nights, a main menu, audio cues, hallway lights, and a death screen. Free beginner workshop. Ages 10+.",
       "engine": "General",
       "difficulty": "intermediate",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
-      "url": "/workshops/night-watch-part2-workshop.html"
+      "url": "/workshops/night-watch-part2-workshop.html",
+      "needs": "install"
     },
     {
       "id": "night-watch-part3-workshop",
@@ -1218,7 +1130,7 @@ window.JVDS_CONTENT = {
       "desc": "Part 3 of the FNAF-style Godot workshop! Add camera static, flickering lights, screen shake, custom sprites, sound effects, a power warning, and more. Polish your horror game! Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "horror"
@@ -1226,7 +1138,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
-      "url": "/workshops/night-watch-part3-workshop.html"
+      "url": "/workshops/night-watch-part3-workshop.html",
+      "needs": "install"
     },
     {
       "id": "nuclear-blueprint",
@@ -1234,7 +1147,7 @@ window.JVDS_CONTENT = {
       "desc": "Nuclear-style game blueprint, design a top-down survival game with this free guide. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1248,7 +1161,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Zelda-style adventure game in Godot! Top-down movement, sword attacks, puzzles, and dungeons. A free beginner workshop. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "puzzle"
@@ -1256,7 +1169,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#f0fdf4",
       "cover": "/og/pixel-quest-workshop.webp",
-      "url": "/workshops/pixel-quest-workshop.html"
+      "url": "/workshops/pixel-quest-workshop.html",
+      "needs": "install"
     },
     {
       "id": "race-builder",
@@ -1264,7 +1178,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a top-down JavaScript racing game step by step. Set your car stats, add rivals, wire up laps, boost pads and a finish line, watch it race live. Ages 11+. Free.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [
         "racing"
@@ -1280,7 +1194,7 @@ window.JVDS_CONTENT = {
       "desc": "Racing game blueprint, design your own racing game with this free guide from JVDesignStudio. Ages 10+.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "racing"
@@ -1296,7 +1210,7 @@ window.JVDS_CONTENT = {
       "desc": "Wire blueprints to build a Five Nights at Freddy's style survival game. Power system, animatronic AI, camera feeds, doors and night timer. Ages 13+. Free.",
       "engine": "General",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "13+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1370,7 +1284,7 @@ window.JVDS_CONTENT = {
       "desc": "Build Pong in GameMaker with GML: sprites, events and collision. Free beginner tutorial, ages 10+.",
       "engine": "GML/GameMaker",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1411,29 +1325,12 @@ window.JVDS_CONTENT = {
       "url": "/workshops/gml-rpg-workshop.html"
     },
     {
-      "id": "godot-autoclicker-canvas",
-      "title": "Biscuit Tycoon Build Canvas",
-      "desc": "Build a Biscuit Tin style auto clicker in the browser. Tap for biscuits, hire auto tappers and buy upgrades. Ages 8+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "workshop",
-      "tags": [
-        "tycoon"
-      ],
-      "steps": 6,
-      "themeColor": "#c98a2e",
-      "cover": "/assets/workshop-covers/godot-autoclicker-canvas.webp",
-      "url": "/workshops/godot-autoclicker-canvas.html",
-      "needs": "browser"
-    },
-    {
       "id": "godot-autoclicker-workshop",
       "title": "Biscuit Tycoon! Build an Auto Clicker in Godot",
       "desc": "Build your own auto clicker in Godot. Tap for biscuits, hire auto tappers, buy upgrades and add a golden bonus. Free browser build-along, Ages 8+.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "tycoon"
@@ -1481,27 +1378,12 @@ window.JVDS_CONTENT = {
       "needs": "browser"
     },
     {
-      "id": "godot-gdscript-essentials-canvas",
-      "title": "GDScript Essentials Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-gdscript-essentials-canvas.webp",
-      "url": "/workshops/godot-gdscript-essentials-canvas.html",
-      "needs": "browser"
-    },
-    {
       "id": "godot-gdscript-essentials",
       "title": "GDScript Essentials: Learn Before You Build",
       "desc": "Learn GDScript fundamentals before building Godot games. Variables, functions, control flow, objects and more. Free interactive course for ages 10+.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 7,
@@ -1515,27 +1397,12 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "godot-tutorial-canvas",
-      "title": "Godot Basics Tutorial Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-tutorial-canvas.webp",
-      "url": "/workshops/godot-tutorial-canvas.html",
-      "needs": "browser"
-    },
-    {
       "id": "godot-creator-brief",
       "title": "Godot Creator: Build a Level from a Brief (Advanced)",
       "desc": "An advanced Godot Creator brief for ages 10+. Plan a small level, build it independently in the browser or the Godot editor, test it, write a design note and share it. No step-by-step instructions.",
       "engine": "Godot",
       "difficulty": "advanced",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1545,97 +1412,12 @@ window.JVDS_CONTENT = {
       "needs": "browser"
     },
     {
-      "id": "godot-gatekeeper-3d-part1-canvas",
-      "title": "Godot Gatekeeper 3D Part 1 Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-gatekeeper-3d-part1-canvas.webp",
-      "url": "/workshops/godot-gatekeeper-3d-part1-canvas.html",
-      "needs": "browser"
-    },
-    {
-      "id": "godot-gatekeeper-3d-part2-canvas",
-      "title": "Godot Gatekeeper 3D Part 2 Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "intermediate",
-      "ageRange": "7-9",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-gatekeeper-3d-part2-canvas.webp",
-      "url": "/workshops/godot-gatekeeper-3d-part2-canvas.html",
-      "needs": "browser"
-    },
-    {
-      "id": "godot-platformer-canvas",
-      "title": "Godot Platformer Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-platformer-canvas.webp",
-      "url": "/workshops/godot-platformer-canvas.html",
-      "needs": "browser"
-    },
-    {
-      "id": "godot-puzzle-canvas",
-      "title": "Godot Puzzle Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [
-        "puzzle"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-puzzle-canvas.webp",
-      "url": "/workshops/godot-puzzle-canvas.html",
-      "needs": "browser"
-    },
-    {
-      "id": "godot-racing-2-canvas",
-      "title": "Godot Racing Part 2 Build Canvas",
-      "desc": "",
-      "engine": "Godot",
-      "difficulty": "intermediate",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "racing"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/godot-racing-2-canvas.webp",
-      "url": "/workshops/godot-racing-2-canvas.html",
-      "needs": "browser"
-    },
-    {
       "id": "godot-world-workshop",
       "title": "Godot World Workshop",
       "desc": "A free Godot series for beginners: build a platformer, a racing game and a 3D co-op level. Design your scene in the browser, then open it in the free Godot engine and finish it. Ages 10+.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -1658,7 +1440,7 @@ window.JVDS_CONTENT = {
       "desc": "A complete beginner guide to building a 2D platformer in Godot 4 with GDScript. 8 modules, free PDF, ages 10+. By JVDesignStudio.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -1680,7 +1462,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "racing",
@@ -1702,7 +1484,7 @@ window.JVDS_CONTENT = {
       "desc": "Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1721,7 +1503,7 @@ window.JVDS_CONTENT = {
       "desc": "Part 1 of a free two-part Godot 4 workshop for ages 8+ with a grown-up. Build a 3D checkpoint base, connect players over the network, scan visitors with a thermometer and run the gate levers.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -1742,7 +1524,7 @@ window.JVDS_CONTENT = {
       "desc": "Part 2 of the Who Goes There? Godot 4 workshop for ages 8+ with a grown-up. Add a shared coin bank, daily rent, rules that get stricter each day, a magnifying glass and a 10-day win or lose ending.",
       "engine": "Godot",
       "difficulty": "intermediate",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -1844,7 +1626,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Java platformer step by step: the window, a player and jumping. Free beginner tutorial, ages 11+.",
       "engine": "Java",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -1978,7 +1760,7 @@ window.JVDS_CONTENT = {
       "desc": "Turn your Flappy game into a level 2 game. Add a level variable, a moving obstacle and a higher target score, then test and remix it. Free Builder workshop for ages 10+.",
       "engine": "JavaScript",
       "difficulty": "intermediate",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2203,7 +1985,7 @@ window.JVDS_CONTENT = {
       "desc": "A free step-by-step Minecraft workshop series: design a crafting recipe and a datapack in your browser, then take it further with Fabric mods. Ages 10+, shared-computer friendly.",
       "engine": "Minecraft",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2231,7 +2013,7 @@ window.JVDS_CONTENT = {
       "desc": "Build your first MUGEN fighter: sprites, basics and a first move. Free beginner tutorial, ages 10+.",
       "engine": "MUGEN",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2301,7 +2083,7 @@ window.JVDS_CONTENT = {
       "desc": "A free MUGEN workshop series: build your own fighter, add a stage, give it AI and set up a complete game. Ages 10+.",
       "engine": "MUGEN",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2454,7 +2236,7 @@ window.JVDS_CONTENT = {
     {
       "id": "openrct2-cheatsheet",
       "title": "Free OpenRCT2 Modding Cheat Sheet",
-      "desc": "Free printable OpenRCT2 plugin modding cheat sheet plugin basics, park/ride/guest API, UI windows, map and tiles and common code snippets. No sign-up needed.",
+      "desc": "Free printable OpenRCT2 plugin modding cheat sheet: plugin basics, park/ride/guest API, UI windows, map and tiles and common code snippets. No sign-up needed.",
       "engine": "OpenRCT2",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2583,7 +2365,7 @@ window.JVDS_CONTENT = {
       "desc": "Learn to mod OpenRCT2 with Python. Add custom shops, new menu items, and stall upgrades step by step with a live park preview. Ages 11+. Free.",
       "engine": "OpenRCT2",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [],
       "steps": 12,
@@ -2594,10 +2376,10 @@ window.JVDS_CONTENT = {
     {
       "id": "openrct2-swim-rescue",
       "title": "OpenRCT2 Swim Rescue Save Your Guests with JavaScript",
-      "desc": "Write a real OpenRCT2 plugin in JavaScript detect when guests fall into water and save them before they drown. 13 steps, live simulation. Ages 10+. Free.",
+      "desc": "Write a real OpenRCT2 plugin in JavaScript that detects when guests fall into water and save them before they drown. 13 steps, live simulation. Ages 10+. Free.",
       "engine": "OpenRCT2",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2611,7 +2393,7 @@ window.JVDS_CONTENT = {
       "desc": "A free OpenRCT2 modding series: get set up, then add custom shops and items with Python and write real plugins in JavaScript. Ages 10+, shared-computer friendly.",
       "engine": "OpenRCT2",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2625,7 +2407,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a dungeon crawler in Pico-8! A free grown-up & child workshop. Explore rooms, fight enemies, manage health with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2639,7 +2421,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Match-3 puzzle game in Pico-8! A free grown-up & child workshop. Swap gems, create combos, race the clock with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "puzzle"
@@ -2655,7 +2437,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a platformer in Pico-8! A free grown-up & child workshop. Gravity, jumping, enemies, coins and a finish flag with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -2671,7 +2453,7 @@ window.JVDS_CONTENT = {
       "desc": "Build your first Pico-8 game! A free grown-up & child workshop. Create paddles, a bouncing ball and score tracking with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2685,7 +2467,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Snake game in Pico-8! A free grown-up & child workshop. Learn grid movement, growth mechanics and collision detection with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2699,7 +2481,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a space shooter in Pico-8! A free grown-up & child workshop. Pilot a ship, fire bullets, defeat enemies with real Lua code. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -2715,7 +2497,7 @@ window.JVDS_CONTENT = {
       "desc": "A free browser studio for the PICO-8 workshop series. Pick a game (Pong, Snake, Platformer, Shooter, Dungeon, Match 3), tune it, play it live at 128x128, then export a real .p8 cartridge you can open in PICO-8 or a free compatible player. No install to start. Ages 8+.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -2814,11 +2596,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "python-game-builder",
-      "title": "Build a Python Game Dodge &amp; Collect",
+      "title": "Build a Python Game: Dodge & Collect",
       "desc": "Fill in the numbers, make the decisions, and watch your game run live. Build a dodge and collect game. Ages 11+. Free.",
       "engine": "Python",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "11+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -2848,7 +2630,7 @@ window.JVDS_CONTENT = {
       "desc": "A free browser studio for the My First Python Game series. Pick a game (Fruit Catch, Dodge, Maze, Breakout, Platformer), tune it, play it live, then download a runnable Pygame project with real main.py code. No install to start. Ages 10+.",
       "engine": "Python",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -2857,22 +2639,6 @@ window.JVDS_CONTENT = {
       "themeColor": "#06d6a0",
       "cover": "/og/my-first-python-game.webp",
       "url": "/workshops/python-studio.html"
-    },
-    {
-      "id": "python-world-workshop",
-      "title": "Python World Workshop",
-      "desc": "A free Python and Pygame series for beginners: catch, dodge, maze, breakout and platformer games, step by step. Design your level in the browser, then run it with Python. Ages 10+.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#3776ab",
-      "cover": "/og/python-world-workshop.png",
-      "url": "/workshops/python-world-workshop.html"
     },
     {
       "id": "roblox-pirate-workshop",
@@ -2920,7 +2686,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a 3rd-person neon jumping puzzle where the simulation fails behind you. Platforms delete themselves, a Corruption Zone chases you, and being caught glitches your screen. Free workshop for ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "puzzle",
@@ -2942,7 +2708,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Roblox horror maze game! Dark corridors, a chasing ghost, key collecting and a countdown timer. Free grown-up & child workshop. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "horror"
@@ -2963,7 +2729,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Roblox RPG island adventure! Talk to NPCs, complete quests, collect loot and defeat a final boss. Free grown-up & child workshop. Ages 9+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "9+",
       "type": "workshop",
       "tags": [
         "rpg"
@@ -3021,72 +2787,12 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "roblox-adventure-canvas",
-      "title": "Roblox Adventure Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-adventure-canvas.webp",
-      "url": "/workshops/roblox-adventure-canvas.html"
-    },
-    {
-      "id": "roblox-battle-canvas",
-      "title": "Roblox Battle Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-battle-canvas.webp",
-      "url": "/workshops/roblox-battle-canvas.html"
-    },
-    {
-      "id": "roblox-collapse-obby-canvas",
-      "title": "Roblox Collapse Obby Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-collapse-obby-canvas.webp",
-      "url": "/workshops/roblox-collapse-obby-canvas.html"
-    },
-    {
-      "id": "roblox-corruption-obby-canvas",
-      "title": "Roblox Corruption Obby Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-corruption-obby-canvas.webp",
-      "url": "/workshops/roblox-corruption-obby-canvas.html"
-    },
-    {
       "id": "roblox-creator-journey",
       "title": "Roblox Creator Journey, Learn to Build Cosmetics",
       "desc": "An interactive step-by-step guide for ages 12+ to learn how to create Roblox cosmetics, t-shirts, clothing, and 3D accessories. No experience needed.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -3097,147 +2803,12 @@ window.JVDS_CONTENT = {
       "url": "/workshops/roblox-creator-journey.html"
     },
     {
-      "id": "roblox-horror-canvas",
-      "title": "Roblox Horror Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10-14",
-      "type": "workshop",
-      "tags": [
-        "horror"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-horror-canvas.webp",
-      "url": "/workshops/roblox-horror-canvas.html"
-    },
-    {
-      "id": "roblox-obby-canvas",
-      "title": "Roblox Obby Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-obby-canvas.webp",
-      "url": "/workshops/roblox-obby-canvas.html"
-    },
-    {
-      "id": "roblox-pirate-canvas",
-      "title": "Roblox Pirate Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-pirate-canvas.webp",
-      "url": "/workshops/roblox-pirate-canvas.html"
-    },
-    {
-      "id": "roblox-sim-lockdown-1-canvas",
-      "title": "Roblox Sim Lockdown Part 1 Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-sim-lockdown-1-canvas.webp",
-      "url": "/workshops/roblox-sim-lockdown-1-canvas.html"
-    },
-    {
-      "id": "roblox-sim-lockdown-2-canvas",
-      "title": "Roblox Sim Lockdown Part 2 Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "intermediate",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-sim-lockdown-2-canvas.webp",
-      "url": "/workshops/roblox-sim-lockdown-2-canvas.html"
-    },
-    {
-      "id": "roblox-sim-lockdown-3-canvas",
-      "title": "Roblox Sim Lockdown Part 3 Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-sim-lockdown-3-canvas.webp",
-      "url": "/workshops/roblox-sim-lockdown-3-canvas.html"
-    },
-    {
-      "id": "roblox-simulator-canvas",
-      "title": "Roblox Simulator Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "simulator"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-simulator-canvas.webp",
-      "url": "/workshops/roblox-simulator-canvas.html"
-    },
-    {
-      "id": "roblox-smoothie-shop-canvas",
-      "title": "Roblox Smoothie Squad Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ec4899",
-      "cover": "/assets/workshop-covers/roblox-smoothie-shop-canvas.webp",
-      "url": "/workshops/roblox-smoothie-shop-canvas.html",
-      "legacyOverride": true
-    },
-    {
-      "id": "roblox-tycoon-canvas",
-      "title": "Roblox Tycoon Build Canvas",
-      "desc": "",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "tycoon"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/roblox-tycoon-canvas.webp",
-      "url": "/workshops/roblox-tycoon-canvas.html"
-    },
-    {
       "id": "roblox-sim-lockdown-1-workshop",
       "title": "SIM LOCKDOWN Ep 1: Build a Fall Guys Roblox Game",
       "desc": "Build a Fall Guys style Roblox party game in Roblox Studio. Episode 1 sets up the lobby and the match loop that runs round after round. Free beginner-friendly workshop, ages 9+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "9+",
       "type": "workshop",
       "tags": [
         "obby"
@@ -3258,7 +2829,7 @@ window.JVDS_CONTENT = {
       "desc": "Build three themed Roblox race maps that are completely different every time you play. Random layout archetypes, palettes and obstacles in Roblox Studio. Free tutorial, ages 9+.",
       "engine": "Roblox",
       "difficulty": "advanced",
-      "ageRange": "10+",
+      "ageRange": "9+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3273,11 +2844,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "roblox-sim-lockdown-3-workshop",
-      "title": "SIM LOCKDOWN Ep 3: Shove, Eliminate &amp; the Final",
+      "title": "SIM LOCKDOWN Ep 3: Shove, Eliminate & the Final",
       "desc": "Add a shove-people-off gauntlet, elimination rounds and a top-5 last-one-standing final to your Roblox party game. Free Roblox Studio tutorial, ages 9+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "9+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3296,10 +2867,10 @@ window.JVDS_CONTENT = {
       "desc": "Build a Roblox smoothie shop where the ingredients you add to the blender decide which smoothie you make. Serve customers, earn cash and buy upgrades. Free beginner workshop, ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
-      "steps": 12,
+      "steps": 15,
       "themeColor": "#ec4899",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-smoothie-shop-workshop.html",
@@ -3335,7 +2906,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a Roblox obby where the world crumbles behind you! 30-second collapse, coins, enemies, trampolines, time-freeze and a boss level. Free grown-up & child workshop. Ages 7+.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "workshop",
       "tags": [
         "obby"
@@ -3356,7 +2927,7 @@ window.JVDS_CONTENT = {
       "desc": "Build an idle clicker game in Scratch! A free grown-up & child workshop. Click for coins, buy upgrades and unlock auto-earners. Ages 8+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3370,7 +2941,7 @@ window.JVDS_CONTENT = {
       "desc": "Build your first Scratch game! A free grown-up & child workshop. Move a basket to catch falling fruit, add a score counter and game-over screen. Ages 7+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3384,7 +2955,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a maze game in Scratch! A free grown-up & child workshop. Draw walls, collect keys, unlock exits across 3 levels. Ages 7+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3394,11 +2965,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "scratch-platformer-workshop",
-      "title": "Jump &amp; Run! Build a Platformer in Scratch",
+      "title": "Jump & Run! Build a Platformer in Scratch",
       "desc": "Build a side-scrolling platformer in Scratch! A free grown-up & child workshop. Gravity, jumping, platforms, coins and a finish flag. Ages 7+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "workshop",
       "tags": [
         "platformer"
@@ -3414,7 +2985,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a quiz game in Scratch! A free grown-up & child workshop. 10 questions, timer, score and results screen. Ages 7+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "7+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3423,26 +2994,12 @@ window.JVDS_CONTENT = {
       "url": "/workshops/scratch-quiz-workshop.html"
     },
     {
-      "id": "scratch-pong-canvas",
-      "title": "Scratch Pong Build Canvas",
-      "desc": "",
-      "engine": "Scratch",
-      "difficulty": "beginner",
-      "ageRange": "7-9",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/scratch-pong-canvas.webp",
-      "url": "/workshops/scratch-pong-canvas.html"
-    },
-    {
       "id": "scratch-studio",
       "title": "Scratch Studio: Build a Scratch Game in Your Browser",
       "desc": "A free browser studio for the Scratch workshops. Pick a game (Catch, Clicker, Quiz, Maze, Platformer or Story), set up the sprites and values, play it live, then export a real .sb3 project file you can open in Scratch. No install, works on a shared computer. Ages 6+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "6+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -3459,7 +3016,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a branching story game in Scratch! A free grown-up & child workshop. Add choices, animated characters and multiple endings. Ages 8+.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "narrative"
@@ -3489,7 +3046,7 @@ window.JVDS_CONTENT = {
       "desc": "A free step-by-step Stardew Valley modding series: edit a map in Tiled, package it as a Content Patcher mod and import your own custom world. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3503,7 +3060,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 1 of the free Stardew World Workshop. Install SMAPI, Content Patcher and Tiled, find your Mods folder and read the SMAPI console. Beginner, ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3517,7 +3074,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 10 of the free Stardew World Workshop. Read the SMAPI log, fix the common map mistakes, back up your mod and finish your own world challenge. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3531,7 +3088,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 11 of the free Stardew World Workshop. Play your built world with real collision, name the mod, share the zip and take a screenshot. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3545,7 +3102,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 12 of the free Stardew World Workshop. Learn level design thinking: purpose, paths, flow, balance and detail, then test it in Stardew Valley. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3559,7 +3116,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 2 of the free Stardew World Workshop. Tour the Mods folder and learn how SMAPI loads a mod from its manifest.json and content.json. Beginner, ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3573,7 +3130,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 3 of the free Stardew World Workshop. Copy the farm map, open it in Tiled, change a tile and load it into the game. Beginner, ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3587,7 +3144,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 4 of the free Stardew World Workshop. Learn Back, Buildings, Front, Paths and AlwaysFront layers, and why their order changes what you see and walk on. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3601,7 +3158,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 5 of the free Stardew World Workshop. Make a tile walkable, water, tillable or diggable using Tiled tile properties, then test it in-game. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3615,7 +3172,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 6 of the free Stardew World Workshop. Place a building, add trees, paths and decorations, and turn a plain plot into a real place. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3629,7 +3186,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 7 of the free Stardew World Workshop. Add warps and entrances so the player can walk between areas safely, and stop falling through the world. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3643,7 +3200,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 8 of the free Stardew World Workshop. Create a small new location from a blank map and connect it to your world with a warp. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3657,7 +3214,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 9 of the free Stardew World Workshop. Write a clean manifest and content file, then export your custom world as a mod you can share. Ages 10+.",
       "engine": "Stardew Valley",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3671,7 +3228,7 @@ window.JVDS_CONTENT = {
       "desc": "A free beginner Terraria modding series: set up tModLoader Developer Mode, create a mod project, add your first item and build a .tmod. Ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3686,7 +3243,7 @@ window.JVDS_CONTENT = {
       "desc": "Set up tModLoader for Terraria modding: turn on Developer Mode, create a mod project in ModSources, add a Mod class and build a blank .tmod. Ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3715,7 +3272,7 @@ window.JVDS_CONTENT = {
       "desc": "A free step-by-step Terraria world workshop: edit a world in TEdit, shape biomes, decorate it, and share your own custom world. Ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3729,7 +3286,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 1 of the free Terraria World Workshop. Install tModLoader and TEdit, find your Worlds folder, back up a world and read the load log. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3743,7 +3300,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 10 of the free Terraria World Workshop. Read the load log, fix version mismatches and nested folders, restore a backup world and ask for help well. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3753,11 +3310,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep11-play-share",
-      "title": "Terraria World Workshop Ep 11: Play &amp; Share",
+      "title": "Terraria World Workshop Ep 11: Play & Share",
       "desc": "Episode 11 of the free Terraria World Workshop. Load your finished world in tModLoader, test it in game, fix the last issues, then save, name and share it. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3771,7 +3328,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 12 of the free Terraria World Workshop. Plan purpose, paths, flow, balance and detail, then test your world and claim your World Builder badge. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3785,7 +3342,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 2 of the free Terraria World Workshop. Tour the Worlds folder and learn what a .wld file really holds: tiles, walls, chests, signs and metadata. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3799,7 +3356,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 3 of the free Terraria World Workshop. Copy a world, open it in TEdit, change one tile, save it and load it back in the game. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3809,11 +3366,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep4-layers",
-      "title": "Terraria World Workshop Ep 4: Walls &amp; Layers",
+      "title": "Terraria World Workshop Ep 4: Walls & Layers",
       "desc": "Episode 4 of the free Terraria World Workshop. Learn the difference between foreground tiles and background walls, place walls in TEdit and turn a space into a safe room. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3823,11 +3380,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep5-biomes",
-      "title": "Terraria World Workshop Ep 5: Biomes &amp; Rules",
+      "title": "Terraria World Workshop Ep 5: Biomes & Rules",
       "desc": "Episode 5 of the free Terraria World Workshop. Learn how the game counts blocks to make biomes, place a biome patch in TEdit, test it in the game and fix one that will not trigger. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3837,11 +3394,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep6-build-decorate",
-      "title": "Terraria World Workshop Ep 6: Build &amp; Decorate",
+      "title": "Terraria World Workshop Ep 6: Build & Decorate",
       "desc": "Episode 6 of the free Terraria World Workshop. Plan a plot, build the walls and roof, add platforms and doors, then light and decorate your build with furniture and loot. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3851,11 +3408,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep7-tunnels",
-      "title": "Terraria World Workshop Ep 7: Tunnels &amp; Traversal",
+      "title": "Terraria World Workshop Ep 7: Tunnels & Traversal",
       "desc": "Episode 7 of the free Terraria World Workshop. Learn why tunnels help you travel and hide, then dig a safe, walled and lit tunnel in TEdit. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3869,7 +3426,7 @@ window.JVDS_CONTENT = {
       "desc": "Episode 8 of the free Terraria World Workshop. Pick an empty spot, carve out the space, build a floor and walls, connect it with a tunnel and test a brand-new area. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3879,11 +3436,11 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "terraria-world-ep9-package-share",
-      "title": "Terraria World Workshop Ep 9: Package &amp; Share Your World",
+      "title": "Terraria World Workshop Ep 9: Package & Share Your World",
       "desc": "Episode 9 of the free Terraria World Workshop. Save and name your world, find the .wld file, zip it, write a README and share it safely with a friend. Beginner, ages 10+.",
       "engine": "Terraria",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -3897,13 +3454,14 @@ window.JVDS_CONTENT = {
       "desc": "Design a personalized keychain with your name in TinkerCAD. Free grown-up & child workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep7-keychain.webp",
-      "url": "/workshops/tinkercad-ep7-keychain.html"
+      "url": "/workshops/tinkercad-ep7-keychain.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep1-spinner",
@@ -3911,7 +3469,7 @@ window.JVDS_CONTENT = {
       "desc": "Design a working fidget spinner in TinkerCAD with proper weight distribution and export it for 3D printing. Free grown-up & child workshop, no experience needed. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -3919,7 +3477,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep1-spinner.webp",
-      "url": "/workshops/tinkercad-ep1-spinner.html"
+      "url": "/workshops/tinkercad-ep1-spinner.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-cheatsheet",
@@ -3943,13 +3502,14 @@ window.JVDS_CONTENT = {
       "desc": "Create a complete geometric shape set with storage tray in TinkerCAD. Free grown-up & child workshop combining everything from all 8 episodes. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep8-shapes.webp",
-      "url": "/workshops/tinkercad-ep8-shapes.html"
+      "url": "/workshops/tinkercad-ep8-shapes.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep3-blocks",
@@ -3957,13 +3517,14 @@ window.JVDS_CONTENT = {
       "desc": "Design interlocking building blocks with magnet holes and connector pegs. Learn tolerances, alignment, and precision design in TinkerCad. Free workshop for ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep3-blocks.webp",
-      "url": "/workshops/tinkercad-ep3-blocks.html"
+      "url": "/workshops/tinkercad-ep3-blocks.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep6-marblerun",
@@ -3971,7 +3532,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a marble run with ramps, funnels, and zigzag channels in TinkerCAD. Free grown-up & child 3D printing workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -3979,7 +3540,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep6-marblerun.webp",
-      "url": "/workshops/tinkercad-ep6-marblerun.html"
+      "url": "/workshops/tinkercad-ep6-marblerun.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep4-pattern",
@@ -3987,7 +3549,7 @@ window.JVDS_CONTENT = {
       "desc": "Design a unique pop-it with custom shapes, creative patterns, and mixed bubble sizes in TinkerCAD. Free grown-up & child 3D printing workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -3995,7 +3557,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep4-pattern.webp",
-      "url": "/workshops/tinkercad-ep4-pattern.html"
+      "url": "/workshops/tinkercad-ep4-pattern.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep5-phonestand",
@@ -4003,7 +3566,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a functional phone stand in TinkerCAD! Learn about angles, stability, hollowing and cable management. Free grown-up & child 3D printing workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [
         "3d"
@@ -4011,7 +3574,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep5-phonestand.webp",
-      "url": "/workshops/tinkercad-ep5-phonestand.html"
+      "url": "/workshops/tinkercad-ep5-phonestand.html",
+      "needs": "account"
     },
     {
       "id": "tinkercad-ep2-popit",
@@ -4019,13 +3583,14 @@ window.JVDS_CONTENT = {
       "desc": "Design a pop-it fidget toy with custom holes in TinkerCAD. Learn duplicate, hole, and align features. Free grown-up & child workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
-      "ageRange": "7-9",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep2-popit.webp",
-      "url": "/workshops/tinkercad-ep2-popit.html"
+      "url": "/workshops/tinkercad-ep2-popit.html",
+      "needs": "account"
     },
     {
       "id": "unity-breakout-workshop",
@@ -4047,7 +3612,7 @@ window.JVDS_CONTENT = {
       "desc": "Build Pong in Unity with C#: the paddle, the ball and physics. Free beginner tutorial, ages 12+.",
       "engine": "Unity",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -4088,10 +3653,10 @@ window.JVDS_CONTENT = {
     {
       "id": "unity-2d-platformer",
       "title": "Unity 2D Platformer Characters, Physics & Scenes",
-      "desc": "Build a 2D platformer in Unity from scratch. Learn C#, Rigidbody2D, collisions, animations, scene management, and more 10 steps, live preview, complete beginner. Free. Ages 10+.",
+      "desc": "Build a 2D platformer in Unity from scratch. Learn C#, Rigidbody2D, collisions, animations, scene management, and more. 10 steps, live preview, complete beginner. Free. Ages 10+.",
       "engine": "Unity",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -4106,10 +3671,10 @@ window.JVDS_CONTENT = {
     {
       "id": "unity-3d-platformer",
       "title": "Unity 3D Platformer C#, Physics & Scenes",
-      "desc": "Build a 3D platformer in Unity from scratch. Learn C#, CharacterController, 3D physics, camera systems, lighting, audio and more 25 steps, live preview, complete beginner. Free. Ages 10+.",
+      "desc": "Build a 3D platformer in Unity from scratch. Learn C#, CharacterController, 3D physics, camera systems, lighting, audio and more. 25 steps, live preview, complete beginner. Free. Ages 10+.",
       "engine": "Unity",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -4140,7 +3705,7 @@ window.JVDS_CONTENT = {
       "desc": "A free browser studio for the Unity workshop series. Pick a game (Platformer, Pong, Breakout, Top-Down Shooter, Action RPG, UI and Multiplayer), set it up the Unity way with GameObjects and Components, play it live, then export real C# scripts and a ready-to-run scene you can open in Unity. No install to start. Ages 12+.",
       "engine": "Unity",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "12+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -4155,10 +3720,10 @@ window.JVDS_CONTENT = {
     {
       "id": "unity-top-down-shooter",
       "title": "Unity Top-Down Shooter Learn C# with Unity",
-      "desc": "Build a top-down shooter in Unity from scratch. Learn C#, MonoBehaviour, Input, Instantiate, collisions, and coroutines 10 steps, live preview, complete beginner. Free. Ages 10+.",
+      "desc": "Build a top-down shooter in Unity from scratch. Learn C#, MonoBehaviour, Input, Instantiate, collisions, and coroutines. 10 steps, live preview, complete beginner. Free. Ages 10+.",
       "engine": "Unity",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -4216,7 +3781,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a 2D platformer in Unreal Engine using Blueprints. Connect nodes step by step, unlock features, play live in browser. Free interactive course. Ages 10+.",
       "engine": "Unreal",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer",
@@ -4233,7 +3798,7 @@ window.JVDS_CONTENT = {
       "desc": "Build a clicker game in Unreal Engine 5 using Blueprints. Connect nodes, type values, unlock coins, upgrades and idle income, 25 steps, fully interactive. Ages 10+.",
       "engine": "Unreal",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -4244,10 +3809,10 @@ window.JVDS_CONTENT = {
     {
       "id": "unreal-blueprint-shooter",
       "title": "Unreal Blueprint Top-Down Shooter Learn Blueprints",
-      "desc": "Build a Nuclear Throne-style top-down shooter in Unreal Engine 5 using Blueprints. Connect nodes, type values, unlock the game 30 steps, fully interactive. Ages 10+.",
+      "desc": "Build a Nuclear Throne-style top-down shooter in Unreal Engine 5 using Blueprints. Connect nodes, type values, unlock the game. 30 steps, fully interactive. Ages 10+.",
       "engine": "Unreal",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
@@ -4288,7 +3853,7 @@ window.JVDS_CONTENT = {
     {
       "id": "unreal-top-down-shooter",
       "title": "Unreal Engine Top-Down Shooter Learn C++ with Unreal",
-      "desc": "Build a Nuclear Throne-style top-down shooter in Unreal Engine 5. Learn C++, Actors, Enhanced Input, collision, AI, HUD, and more 25 steps, live preview, complete beginner.",
+      "desc": "Build a Nuclear Throne-style top-down shooter in Unreal Engine 5. Learn C++, Actors, Enhanced Input, collision, AI, HUD, and more. 25 steps, live preview, complete beginner.",
       "engine": "Unreal",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -4307,7 +3872,7 @@ window.JVDS_CONTENT = {
       "desc": "A free browser studio for the My First Unreal Game series. Arrange Blueprint nodes, set the variables that drive the logic, play a live top-down sketch, then export a real Blueprint recipe you can follow in Unreal Engine 5. No install to start. Ages 10+.",
       "engine": "Unreal",
       "difficulty": "beginner",
-      "ageRange": "10-14",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
@@ -4378,6 +3943,7 @@ window.JVDS_CONTENT = {
       "tag": "Build · Defend",
       "emoji": "🗼",
       "category": "Strategy",
+      "cover": "TowerDefenceCover.webp",
       "bg": "linear-gradient(135deg,#0a0b10,#3a2a5a)",
       "desc": "Build a kingdom through the ages and hold back the endless night: place defenders, upgrade them and survive each wave.",
       "kids": false,
@@ -4419,6 +3985,7 @@ window.JVDS_CONTENT = {
       "tag": "Traffic Runner",
       "emoji": "🚗",
       "category": "Action",
+      "cover": "assets/game-art/covers/highway-dodge-cover.png",
       "bg": "linear-gradient(135deg,#0a0a1a,#f59e0b)",
       "desc": "Swerve through oncoming traffic at high speed. There is always a gap, so chain near-misses for combo points, collect fuel and coins, then spend them on new cars and upgrades in the garage.",
       "kids": false,
@@ -4428,7 +3995,7 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "sky-high-friends",
-      "title": "Sky High With Friends",
+      "title": "Sky High",
       "tag": "Solo Climb · Action",
       "emoji": "🎈",
       "category": "Action",
@@ -4460,6 +4027,7 @@ window.JVDS_CONTENT = {
       "tag": "Road Hopper",
       "emoji": "🐸",
       "category": "Action",
+      "cover": "assets/game-art/covers/crossy-crew-cover.png",
       "bg": "linear-gradient(135deg,#1a472a,#2e7d32)",
       "desc": "Pip and Echo, brother and sister, lead the crew across busy roads and rushing rivers. Hop forward, dodge the traffic, ride the logs and see how far the crew can get.",
       "kids": true,
@@ -4473,6 +4041,7 @@ window.JVDS_CONTENT = {
       "tag": "Formation Defence",
       "emoji": "🐝",
       "category": "Action",
+      "cover": "assets/game-art/covers/lumo-hive-cover.png",
       "bg": "linear-gradient(135deg,#0d0620,#3b0764)",
       "desc": "A tactical formation defence. Break the Hive's linked clusters, bank honey, draft garden boons and build honey turrets between waves, then topple a three-phase queen.",
       "kids": true,
@@ -4486,6 +4055,7 @@ window.JVDS_CONTENT = {
       "tag": "Hex Match Puzzle",
       "emoji": "🌻",
       "category": "Puzzle",
+      "cover": "LumoFireflyCover.webp",
       "bg": "linear-gradient(135deg,#0d0620,#14532d)",
       "desc": "A cosy hex match puzzle. Launch firefly bubbles into the hanging garden, match three or more colours, rescue fireflies and keep the shadow rows away from Lumo's lantern.",
       "kids": true,
@@ -4522,7 +4092,7 @@ window.JVDS_CONTENT = {
     {
       "id": "call-of-cards",
       "title": "Call of the Cards",
-      "tag": "One fortress · Alpha",
+      "tag": "One fortress · Duel",
       "emoji": "🃏",
       "category": "Card",
       "bg": "linear-gradient(135deg,#1a1226,#3a2050)",
@@ -4557,6 +4127,199 @@ window.JVDS_CONTENT = {
       "age": "Ages 8-14",
       "character": "Pip",
       "url": "/games/pips-bakery-empire.html"
+    },
+    {
+      "id": "dungeon-delve",
+      "title": "Dungeon Delve: Map Logic",
+      "tag": "Dungeon · Logic",
+      "emoji": "🗺️",
+      "category": "Puzzle",
+      "desc": "Guide Lumo through a torch-lit dungeon. Read the clues, pick the route, find the key and escape with the treasure.",
+      "kids": false,
+      "age": "Ages 8-12",
+      "character": null,
+      "url": "/games/dungeon-delve.html"
+    },
+    {
+      "id": "stack-attack",
+      "title": "Stack Attack",
+      "tag": "Maths · Stacking",
+      "emoji": "🧱",
+      "category": "Arcade",
+      "desc": "Read each maths clue, pick the correct block and build a 30-floor tower with careful drops.",
+      "kids": false,
+      "age": "Ages 6-10",
+      "character": null,
+      "url": "/games/stack-attack.html"
+    },
+    {
+      "id": "garden-defense",
+      "title": "Lumo's Garden Defense",
+      "tag": "Tower Defence · Plants",
+      "emoji": "🌻",
+      "category": "Defense",
+      "desc": "Plant and defend Lumo's garden against waves of hungry critters.",
+      "kids": false,
+      "age": "Ages 7-12",
+      "character": "Lumo",
+      "url": "/games/garden-defense.html"
+    },
+    {
+      "id": "pip_star_connect",
+      "title": "Pip's Star Connect",
+      "tag": "Constellation · Puzzle",
+      "emoji": "✨",
+      "category": "Puzzle",
+      "desc": "Trace the constellation Orion with Pip before the sky goes dark.",
+      "kids": false,
+      "age": "Ages 6-10",
+      "character": "Pip",
+      "url": "/games/pip_star_connect.html"
+    },
+    {
+      "id": "bubble-pop-galaxy",
+      "title": "Bubble Pop Galaxy",
+      "tag": "Bubble · Puzzle",
+      "emoji": "🫧",
+      "category": "Puzzle",
+      "desc": "A juicy galaxy puzzle full of chain reactions, colour missions, bombs, rockets and wild bubbles.",
+      "kids": false,
+      "age": "Ages 7-12",
+      "character": null,
+      "url": "/games/bubble-pop-galaxy.html"
+    },
+    {
+      "id": "paper-toss-deluxe",
+      "title": "Paper Toss: Wind Lab",
+      "tag": "Trick Shot · Arcade",
+      "emoji": "🗑️",
+      "category": "Arcade",
+      "desc": "Flick paper balls, curve around the wind and land trick shots in the bin.",
+      "kids": false,
+      "age": "Ages 7-12",
+      "character": null,
+      "url": "/games/paper-toss-deluxe.html"
+    },
+    {
+      "id": "lumo-dash",
+      "title": "Lumo's Dash",
+      "tag": "Endless Runner",
+      "emoji": "🦊",
+      "category": "Runner",
+      "desc": "An endless runner starring Lumo: jump gaps, slide under branches and collect stardust.",
+      "kids": false,
+      "age": "Ages 6-11",
+      "character": "Lumo",
+      "url": "/games/lumo-dash.html"
+    },
+    {
+      "id": "little_steps",
+      "title": "Little Steps",
+      "tag": "Gentle Maze · Adventure",
+      "emoji": "🐢",
+      "category": "Adventure",
+      "desc": "Guide Pip through a maze trail, collect stars and reach camp. A gentle adventure.",
+      "kids": false,
+      "age": "Ages 5-9",
+      "character": null,
+      "url": "/games/little_steps.html"
+    },
+    {
+      "id": "voidrush",
+      "title": "VoidRush: Chase the Sun",
+      "tag": "Chase · Runner",
+      "emoji": "🚀",
+      "category": "Runner",
+      "cover": "VoidrushCoverimage.webp",
+      "desc": "A fast chase-the-sun runner with boost gates, near-misses, shields and storms.",
+      "kids": false,
+      "age": "Ages 8-14",
+      "character": null,
+      "url": "/games/voidrush.html"
+    },
+    {
+      "id": "dough-dash",
+      "title": "Dough Dash",
+      "tag": "Bakery · Runner",
+      "emoji": "🍩",
+      "category": "Runner",
+      "desc": "Steer a dough ball through kitchen lanes, collect ingredients and dodge hazards.",
+      "kids": false,
+      "age": "Ages 6-11",
+      "character": null,
+      "url": "/games/dough-dash.html"
+    },
+    {
+      "id": "stardust-ruins",
+      "title": "Stardust Ruins",
+      "tag": "Memory · Sequence",
+      "emoji": "✨",
+      "category": "Puzzle",
+      "desc": "Watch the ancient symbols glow, then tap them back in order. Each ruin adds more to remember.",
+      "kids": false,
+      "age": "Ages 6-11",
+      "character": "Stardust",
+      "url": "/games/stardust-ruins.html"
+    },
+    {
+      "id": "tower-drop",
+      "title": "Tower Drop",
+      "tag": "Stacking · Arcade",
+      "emoji": "🐾",
+      "category": "Arcade",
+      "desc": "Drop the swinging platform at the right moment, keep the overlap and build the tallest tower you can.",
+      "kids": false,
+      "age": "Ages 6-12",
+      "character": null,
+      "url": "/games/tower-drop.html"
+    },
+    {
+      "id": "echo-fruit-catch",
+      "title": "Echo's Fruit Catch",
+      "tag": "Sorting · Gentle play",
+      "emoji": "🦎",
+      "category": "Family Activity",
+      "desc": "Catch the fruit Echo asks for, leave the wrong fruit and rocks behind, and fill the picnic basket.",
+      "kids": false,
+      "age": "Ages 5-9",
+      "character": "Echo",
+      "url": "/games/echo_fruit_catch.html"
+    },
+    {
+      "id": "nibble-quest",
+      "title": "Nibble Quest: Orchard Routes",
+      "tag": "Route planning · Puzzle",
+      "emoji": "🐛",
+      "category": "Puzzle",
+      "desc": "Plan a careful route, collect the fruit in order and reach the gate without trapping Nibble.",
+      "kids": false,
+      "age": "Ages 7-11",
+      "character": null,
+      "url": "/games/nibble-quest.html"
+    },
+    {
+      "id": "candy-kingdom",
+      "title": "Candy Kingdom Adventure",
+      "tag": "Tabletop · Adventure",
+      "emoji": "🍬",
+      "category": "Adventure",
+      "desc": "Read the GM scene, choose the candy hero who fits the clue, then roll the d6 to finish one short adventure.",
+      "kids": false,
+      "age": "Ages 7-12",
+      "character": null,
+      "url": "/games/candy_kingdom.html"
+    },
+    {
+      "id": "cozy-cafe-match",
+      "title": "Cozy Cafe Match",
+      "tag": "Match-3 · Cafe",
+      "emoji": "☕",
+      "category": "Puzzle",
+      "desc": "Serve five morning-rush guests by matching pastries, filling cravings and keeping the cafe calm.",
+      "kids": false,
+      "age": "Ages 6-11",
+      "character": null,
+      "url": "/games/cozy-cafe-match-game.html"
     }
   ],
   "tools": [
@@ -4990,7 +4753,13 @@ window.JVDS_CONTENT = {
       "category": "General",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/store-page-builder.html"
+      "url": "/tools/store-page-builder.html",
+      "aliases": [
+        "game logo maker",
+        "screenshot generator",
+        "Game Logo Maker",
+        "Screenshot Generator"
+      ]
     },
     {
       "id": "story-editor",
@@ -5028,15 +4797,6 @@ window.JVDS_CONTENT = {
         "tabletop simulator",
         "board maker"
       ]
-    },
-    {
-      "id": "tileset-builder",
-      "title": "Tileset Builder: Free Game Tileset Maker",
-      "desc": "Free browser tileset maker. Slice a spritesheet into tiles, arrange an atlas, tag solid tiles and export a PNG + JSON for World Builder.",
-      "category": "Make Art",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/tileset-builder.html"
     },
     {
       "id": "trading-card-designer",
@@ -5759,31 +5519,657 @@ window.JVDS_CONTENT = {
         }
       ],
       "certificate": "Tiny Creator"
+    },
+    {
+      "id": "blender-beginner",
+      "title": "Blender and 3D Modelling Path",
+      "emoji": "🧊",
+      "desc": "From a first cube to a finished, lit 3D scene",
+      "color": "#e8833a",
+      "engine": "Blender",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: First 3D Scene",
+          "workshops": [
+            "blender-cube-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Character and Rig",
+          "workshops": [
+            "blender-character-workshop",
+            "blender-rigging-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Animate and Texture",
+          "workshops": [
+            "blender-animation-workshop",
+            "blender-materials-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Light and Finish",
+          "workshops": [
+            "blender-lighting-workshop",
+            "blender-scene-workshop"
+          ]
+        }
+      ],
+      "certificate": "Blender Scene Creator"
+    },
+    {
+      "id": "cpp-beginner",
+      "title": "C++ Game Development Path",
+      "emoji": "⚙️",
+      "desc": "Build real games with C++ and SFML, from Pong to tower defence",
+      "color": "#8ab8e8",
+      "engine": "C++",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Pong and Snake",
+          "workshops": [
+            "cpp-pong-workshop",
+            "cpp-snake-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Breakout",
+          "workshops": [
+            "cpp-breakout-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Platformer",
+          "workshops": [
+            "cpp-platformer-workshop",
+            "cpp-platformer-part2-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Tower Defence",
+          "workshops": [
+            "cpp-tower-part1-workshop",
+            "cpp-tower-part2-workshop"
+          ]
+        }
+      ],
+      "certificate": "C++ Game Developer"
+    },
+    {
+      "id": "defold-beginner",
+      "title": "Defold Game Path",
+      "emoji": "🐉",
+      "desc": "Six small games that teach the Defold way",
+      "color": "#d94f5c",
+      "engine": "Defold",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Pong",
+          "workshops": [
+            "defold-pong-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Snake and Dungeon",
+          "workshops": [
+            "defold-snake-workshop",
+            "defold-dungeon-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Shooter and Puzzle",
+          "workshops": [
+            "defold-shooter-workshop",
+            "defold-puzzle-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Platformer",
+          "workshops": [
+            "defold-platformer-workshop"
+          ]
+        }
+      ],
+      "certificate": "Defold Game Builder"
+    },
+    {
+      "id": "gdevelop-beginner",
+      "title": "GDevelop Visual Game Path",
+      "emoji": "🎨",
+      "desc": "Make games with visual events, no typing needed",
+      "color": "#8b5cf6",
+      "engine": "GDevelop",
+      "ageRange": "7-9",
+      "levels": [
+        {
+          "title": "Level 1: Pong and Snake",
+          "workshops": [
+            "gdevelop-pong-workshop",
+            "gdevelop-snake-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Platformer",
+          "workshops": [
+            "gdevelop-platformer-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Shooter",
+          "workshops": [
+            "gdevelop-shooter-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Point and Click Adventure",
+          "workshops": [
+            "gdevelop-pointclick-workshop",
+            "gdevelop-adventure-workshop"
+          ]
+        }
+      ],
+      "certificate": "GDevelop Creator"
+    },
+    {
+      "id": "gml-beginner",
+      "title": "GameMaker Path",
+      "emoji": "🎮",
+      "desc": "Learn GML through five finished games",
+      "color": "#f5c842",
+      "engine": "GML/GameMaker",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Pong",
+          "workshops": [
+            "gml-pong-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Platformer",
+          "workshops": [
+            "gml-platformer-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Breakout and Shooter",
+          "workshops": [
+            "gml-breakout-workshop",
+            "gml_shooter_trainer_project"
+          ]
+        },
+        {
+          "title": "Level 4: RPG",
+          "workshops": [
+            "gml-rpg-workshop"
+          ]
+        }
+      ],
+      "certificate": "GameMaker Creator"
+    },
+    {
+      "id": "java-beginner",
+      "title": "Java Game Development Path",
+      "emoji": "☕",
+      "desc": "From Pong to a three-part Java RPG",
+      "color": "#f89820",
+      "engine": "Java",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Pong and Breakout",
+          "workshops": [
+            "java-pong-workshop",
+            "java-breakout-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Space Shooter",
+          "workshops": [
+            "java-space-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: RPG World",
+          "workshops": [
+            "java-rpg-part1-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: RPG Combat and Quests",
+          "workshops": [
+            "java-rpg-part2-workshop",
+            "java-rpg-part3-workshop"
+          ]
+        }
+      ],
+      "certificate": "Java Game Developer"
+    },
+    {
+      "id": "javascript-beginner",
+      "title": "JavaScript Browser Game Path",
+      "emoji": "🌐",
+      "desc": "Six browser games with no installs",
+      "color": "#f7df1e",
+      "engine": "JavaScript",
+      "ageRange": "10-14",
+      "levels": [
+        {
+          "title": "Level 1: Flappy and Memory",
+          "workshops": [
+            "js-flappy-workshop",
+            "js-memory-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Breakout and Snake",
+          "workshops": [
+            "js-breakout-workshop",
+            "js-snake-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Platformer Builder",
+          "workshops": [
+            "js-platformer-builder"
+          ]
+        },
+        {
+          "title": "Level 4: Platformer Part 2",
+          "workshops": [
+            "js-platformer-part2-workshop"
+          ]
+        }
+      ],
+      "certificate": "Browser Game Developer"
+    },
+    {
+      "id": "mugen-beginner",
+      "title": "MUGEN Fighter Path",
+      "emoji": "🥊",
+      "desc": "Build a fighter, a stage and a full MUGEN game",
+      "color": "#bc4749",
+      "engine": "MUGEN",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: First Stage and Fighter",
+          "workshops": [
+            "add-your-own-stage",
+            "mugen-basics-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Fighter Files",
+          "workshops": [
+            "mugen-world-ep1-setup",
+            "mugen-world-ep2-fighter-files",
+            "mugen-world-ep3-sprites-palette"
+          ]
+        },
+        {
+          "title": "Level 3: Moves and States",
+          "workshops": [
+            "mugen-world-ep4-animations",
+            "mugen-world-ep5-commands",
+            "mugen-world-ep6-states",
+            "mugen-world-ep7-hitboxes"
+          ]
+        },
+        {
+          "title": "Level 4: Stage, AI and Full Game",
+          "workshops": [
+            "mugen-world-ep8-stage",
+            "mugen-world-ep9-ai",
+            "mugen-world-ep10-game",
+            "mugen-ai-workshop"
+          ]
+        }
+      ],
+      "certificate": "MUGEN Fighter Creator"
+    },
+    {
+      "id": "minecraft-beginner",
+      "title": "Minecraft Datapack and Mod Path",
+      "emoji": "⛏️",
+      "desc": "Start with datapacks, then build a full Fabric mod",
+      "color": "#4f8a2c",
+      "engine": "Minecraft",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Datapack Basics",
+          "workshops": [
+            "minecraft-world-ep1-setup",
+            "minecraft-world-ep2-first-recipe"
+          ]
+        },
+        {
+          "title": "Level 2: Datapack Data",
+          "workshops": [
+            "minecraft-world-ep3-namespace",
+            "minecraft-world-ep4-functions",
+            "minecraft-world-ep5-loot"
+          ]
+        },
+        {
+          "title": "Level 3: Datapack Design",
+          "workshops": [
+            "minecraft-world-ep6-tags-advancements",
+            "minecraft-world-ep7-debug",
+            "minecraft-world-ep8-design-share"
+          ]
+        },
+        {
+          "title": "Level 4: First Mod",
+          "workshops": [
+            "minecraft-first-item-mod",
+            "minecraft-custom-block-mod",
+            "minecraft-custom-food-mod"
+          ]
+        },
+        {
+          "title": "Level 5: Mod Capstone",
+          "workshops": [
+            "minecraft-custom-tool-mod",
+            "minecraft-custom-mob-mod",
+            "minecraft-lucky-mod"
+          ]
+        }
+      ],
+      "certificate": "Minecraft Modder"
+    },
+    {
+      "id": "openrct2-beginner",
+      "title": "OpenRCT2 Plugin Path",
+      "emoji": "🎢",
+      "desc": "Write real park plugins in JavaScript and Python",
+      "color": "#c98a2e",
+      "engine": "OpenRCT2",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Setup and First Plugin",
+          "workshops": [
+            "openrct2-world-ep1-setup",
+            "openrct2-world-ep2-first-plugin"
+          ]
+        },
+        {
+          "title": "Level 2: Events and Park Data",
+          "workshops": [
+            "openrct2-world-ep3-events",
+            "openrct2-world-ep4-read-the-park"
+          ]
+        },
+        {
+          "title": "Level 3: Guests and Rescue",
+          "workshops": [
+            "openrct2-world-ep5-guests",
+            "openrct2-world-ep6-swim-rescue"
+          ]
+        },
+        {
+          "title": "Level 4: Debug, Share and Python",
+          "workshops": [
+            "openrct2-world-ep7-test-debug",
+            "openrct2-world-ep8-design-share",
+            "openrct2-modding-builder"
+          ]
+        }
+      ],
+      "certificate": "OpenRCT2 Plugin Developer"
+    },
+    {
+      "id": "pico8-beginner",
+      "title": "PICO-8 Cart Path",
+      "emoji": "🕹️",
+      "desc": "Six tiny games for the fantasy console",
+      "color": "#ff004d",
+      "engine": "PICO-8",
+      "ageRange": "7-9",
+      "levels": [
+        {
+          "title": "Level 1: Pong",
+          "workshops": [
+            "pico8-pong-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Snake and Dungeon",
+          "workshops": [
+            "pico8-snake-workshop",
+            "pico8-dungeon-workshop"
+          ]
+        },
+        {
+          "title": "Level 3: Shooter and Match-3",
+          "workshops": [
+            "pico8-shooter-workshop",
+            "pico8-match3-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Platformer",
+          "workshops": [
+            "pico8-platformer-workshop"
+          ]
+        }
+      ],
+      "certificate": "PICO-8 Cart Creator"
+    },
+    {
+      "id": "stardew-beginner",
+      "title": "Stardew Valley World Path",
+      "emoji": "🌾",
+      "desc": "Edit, decorate and share your own Stardew world",
+      "color": "#8bc34a",
+      "engine": "Stardew Valley",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Setup and Mods Folder",
+          "workshops": [
+            "stardew-world-ep1-setup",
+            "stardew-world-ep2-mods-folder"
+          ]
+        },
+        {
+          "title": "Level 2: First Map Change",
+          "workshops": [
+            "stardew-world-ep3-first-tile",
+            "stardew-world-ep4-layers"
+          ]
+        },
+        {
+          "title": "Level 3: Properties and Build",
+          "workshops": [
+            "stardew-world-ep5-tile-properties",
+            "stardew-world-ep6-build-and-decorate",
+            "stardew-world-ep7-warps"
+          ]
+        },
+        {
+          "title": "Level 4: New Area and Package",
+          "workshops": [
+            "stardew-world-ep8-new-area",
+            "stardew-world-ep9-package-mod"
+          ]
+        },
+        {
+          "title": "Level 5: Fix, Play and Design",
+          "workshops": [
+            "stardew-world-ep10-troubleshoot",
+            "stardew-world-ep11-play-share",
+            "stardew-world-ep12-design"
+          ]
+        }
+      ],
+      "certificate": "Stardew World Builder"
+    },
+    {
+      "id": "terraria-beginner",
+      "title": "Terraria World Path",
+      "emoji": "🌳",
+      "desc": "Build, shape and share a Terraria world",
+      "color": "#7cb342",
+      "engine": "Terraria",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Setup and World File",
+          "workshops": [
+            "terraria-world-ep1-setup",
+            "terraria-world-ep2-world-file"
+          ]
+        },
+        {
+          "title": "Level 2: First Change and Layers",
+          "workshops": [
+            "terraria-world-ep3-first-change",
+            "terraria-world-ep4-layers"
+          ]
+        },
+        {
+          "title": "Level 3: Biomes and Build",
+          "workshops": [
+            "terraria-world-ep5-biomes",
+            "terraria-world-ep6-build-decorate",
+            "terraria-world-ep7-tunnels"
+          ]
+        },
+        {
+          "title": "Level 4: New Area and Share",
+          "workshops": [
+            "terraria-world-ep8-new-area",
+            "terraria-world-ep9-package-share"
+          ]
+        },
+        {
+          "title": "Level 5: Fix, Play and Design",
+          "workshops": [
+            "terraria-world-ep10-fix-it",
+            "terraria-world-ep11-play-share",
+            "terraria-world-ep12-design"
+          ]
+        }
+      ],
+      "certificate": "Terraria World Builder"
+    },
+    {
+      "id": "tinkercad-beginner",
+      "title": "TinkerCAD 3D Print Path",
+      "emoji": "🧱",
+      "desc": "Eight designs that end in something you can print",
+      "color": "#9333ea",
+      "engine": "TinkerCAD",
+      "ageRange": "7-9",
+      "levels": [
+        {
+          "title": "Level 1: First Prints",
+          "workshops": [
+            "tinkercad-ep1-spinner",
+            "tinkercad-ep2-popit"
+          ]
+        },
+        {
+          "title": "Level 2: Blocks and Patterns",
+          "workshops": [
+            "tinkercad-ep3-blocks",
+            "tinkercad-ep4-pattern"
+          ]
+        },
+        {
+          "title": "Level 3: Useful Objects",
+          "workshops": [
+            "tinkercad-ep5-phonestand",
+            "tinkercad-ep6-marblerun"
+          ]
+        },
+        {
+          "title": "Level 4: Personal and Shape Set",
+          "workshops": [
+            "tinkercad-ep7-keychain",
+            "tinkercad-ep8-shapes"
+          ]
+        }
+      ],
+      "certificate": "3D Print Designer"
+    },
+    {
+      "id": "unreal-beginner",
+      "title": "Unreal Engine Blueprint Path",
+      "emoji": "🔺",
+      "desc": "From Blueprint basics to a networked game",
+      "color": "#e8841a",
+      "engine": "Unreal",
+      "ageRange": "10+",
+      "levels": [
+        {
+          "title": "Level 1: Blueprint Basics",
+          "workshops": [
+            "unreal-basics-workshop"
+          ]
+        },
+        {
+          "title": "Level 2: Shooter and Clicker",
+          "workshops": [
+            "unreal-blueprint-shooter",
+            "unreal-clicker-builder"
+          ]
+        },
+        {
+          "title": "Level 3: 2D and Fighter",
+          "workshops": [
+            "unreal-2d-platformer",
+            "unreal-fighter-workshop"
+          ]
+        },
+        {
+          "title": "Level 4: Survival and C++",
+          "workshops": [
+            "unreal-zombie-survivor",
+            "unreal-top-down-shooter"
+          ]
+        },
+        {
+          "title": "Level 5: Advanced and Multiplayer",
+          "workshops": [
+            "unreal-advanced-workshop",
+            "unreal-multiplayer-workshop"
+          ]
+        }
+      ],
+      "certificate": "Unreal Blueprint Developer"
     }
   ],
   "stats": {
-    "generated": "2026-12-10T21:53:39.000Z",
-    "workshops": 278,
-    "games": 18,
-    "tools": 54,
+    "generated": "2026-12-14T12:59:44.000Z",
+    "workshops": 269,
+    "games": 34,
+    "tools": 53,
     "books": 5,
     "engines": {
       "Blender": 10,
       "C++": 9,
       "Defold": 6,
       "GDevelop": 6,
-      "General": 53,
+      "General": 46,
       "GML/GameMaker": 5,
-      "Godot": 20,
+      "Godot": 12,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,
       "MUGEN": 16,
       "OpenRCT2": 12,
       "PICO-8": 7,
-      "Python": 10,
-      "Roblox": 27,
-      "Scratch": 8,
+      "Python": 9,
+      "Roblox": 14,
+      "Scratch": 7,
       "Stardew Valley": 14,
       "Terraria": 16,
       "TinkerCAD": 9,
@@ -5793,7 +6179,7 @@ window.JVDS_CONTENT = {
     "toolCategories": {
       "General": 7,
       "Build & Ship": 3,
-      "Make Art": 7,
+      "Make Art": 6,
       "Reference": 19,
       "Plan & Write": 4,
       "Build Worlds": 13,
