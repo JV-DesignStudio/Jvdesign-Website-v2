@@ -49,6 +49,8 @@ function wrap(code) {
 window.CW_CONFIG = {
   storageKey: 'jvds-js-flappy-canvas',
   downloadName: 'my-flappy-game.html',
+  studio: true,
+  previewSolutionWhenBlank: true,
   engineProject: {
     href: '/downloads/js-flappy-starter.zip',
     label: 'Download the Flappy starter project'

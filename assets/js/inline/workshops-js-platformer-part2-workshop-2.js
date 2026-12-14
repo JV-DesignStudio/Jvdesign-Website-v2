@@ -78,6 +78,8 @@ function wrap(code) {
 window.CW_CONFIG = {
   storageKey: 'jvds-js-platformer-part2-canvas',
   downloadName: 'my-platformer-part2.html',
+  studio: true,
+  previewSolutionWhenBlank: true,
   engineProject: {
     href: '/downloads/js-platformer-part2-workshop-reference.zip',
     label: 'Download the finished platformer project'

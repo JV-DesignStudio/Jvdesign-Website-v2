@@ -756,6 +756,7 @@ window.addEventListener('message', function (e) {
   if (!cwFrameEl || e.source !== cwFrameEl.contentWindow) return;
   if (e.data.cwTestResult) { settleStepTest(e.data.cwTestResult); return; }
   if (e.data.cwCaptureResult) { cwSettleCapture(e.data.cwCaptureResult); return; }
+  if (e.data.cwPreviewError) { if (CFG.studio) showPreviewError(e.data.cwPreviewError); return; }
   if (!e.data.cwPreviewEscape) return;
   var btn = document.querySelector('.cw-play-preview');
   if (btn) { try { btn.focus(); } catch (err) {} }
@@ -1352,6 +1353,7 @@ function renderSteps() {
           '<pre class="cw-example-code">' + escapeHtml(String(step.solution)) + '</pre></details>' : '') +
       (step.nodeTree ? '<div class="cw-node-tree-wrap"><div class="cw-node-tree-label">📄 Godot Scene Tree</div>' + renderNodeTree(step.nodeTree) + '</div>' : '') +
       '<div class="cw-challenge">' + step.challenge + '</div>' +
+      (CFG.studio ? '<div class="cw-studio"><div class="cw-gutter" id="gutter-' + step.num + '" aria-hidden="true"></div>' : '') +
       '<textarea class="cw-editor" id="editor-' + step.num + '"' +
         ' aria-label="Code editor for step ' + step.num + '"' +
         ' spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"' +
@@ -1359,7 +1361,9 @@ function renderSteps() {
         (isDone ? ' readonly' : '') +
         (!isActive && !isDone ? ' disabled' : '') +
       '></textarea>' +
+      (CFG.studio ? '</div>' : '') +
       '<div class="cw-actions">' +
+        (CFG.studio && (isActive || isDone) ? '<button class="cw-btn cw-btn-run" data-cw="runStep" data-cw-arg="' + step.num + '" title="Run this code in the canvas">&#9654; Run</button>' : '') +
         '<button class="cw-btn cw-btn-check' + (isDone ? ' done' : '') + '"' +
           ' data-cw="checkStep" data-cw-arg="' + step.num + '"' +
           (isDone ? ' disabled' : '') + '>' +
@@ -1507,9 +1511,11 @@ function renderSteps() {
       var actions = card.querySelector('.cw-actions');
       (actions || ta).insertAdjacentElement('afterend', live);
       ta.addEventListener('input', function() {
+        if (CFG.studio) syncStudioGutters();
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(updateCanvas, 350);
       });
+      if (CFG.studio) ta.addEventListener('scroll', syncStudioGutters);
       // A2292: a big paste is allowed, but it asks one short question before
       // the step can be marked done. Small edits and typing never trigger it.
       ta.addEventListener('paste', function(e) {
@@ -1529,6 +1535,7 @@ function renderSteps() {
   if (stepImageMap) injectStepImages(stepImageMap);
   injectPrototypeChip();
   mountReviewBlock();
+  if (CFG.studio) syncStudioGutters();
 }
 
 var BLANK_PLACEHOLDER = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
@@ -1692,11 +1699,27 @@ var PREVIEW_RUNNER = '/assets/canvas-preview.html';
 var previewReady = false;
 var previewSeq = 0;
 
+/* A3502: show the first learner-code error under the canvas, like an editor. */
+function showPreviewError(err) {
+  var hint = document.getElementById('canvasHint');
+  if (!hint) return;
+  hint.hidden = false;
+  hint.classList.add('cw-hint-error');
+  var msg = (err && err.message) ? String(err.message).replace(/^Uncaught\s+/, '') : 'Your code stopped with an error.';
+  var line = (err && err.line) ? ' (line ' + err.line + ')' : '';
+  hint.textContent = 'Error' + line + ': ' + msg;
+}
+
 function showPreview(val, test) {
   var frame = document.getElementById('gameFrame');
   if (!frame) return;
+  if (CFG.studio) {
+    var hintEl = document.getElementById('canvasHint');
+    if (hintEl) hintEl.classList.remove('cw-hint-error');
+  }
   var msg = (val && val.cwParts) ? { cwParts: val.cwParts } : { cwPreview: val };
   if (test) msg.cwTest = test;
+  if (CFG.studio) msg.reportErrors = true;
   var seq = ++previewSeq;
   if (previewReady) {
     try { frame.contentWindow.postMessage(msg, '*'); } catch (e) {}
@@ -2009,6 +2032,46 @@ function answerPaste(num) {
   var box = document.getElementById('feedback-' + num);
   if (box) { box.className = 'cw-feedback'; box.textContent = ''; }
   checkStep(num);
+}
+
+/* A3498: studio editor helpers. Only pages that set CFG.studio get line numbers
+   and a Run button, so the rest of the canvas workshops keep their layout. */
+function syncStudioGutters() {
+  if (!CFG.studio) return;
+  STEPS.forEach(function(s) {
+    var ta = editors[s.num];
+    var g = document.getElementById('gutter-' + s.num);
+    if (!ta || !g) return;
+    var lines = (ta.value.match(/\n/g) || []).length + 1;
+    if (g.childElementCount !== lines) {
+      var out = '';
+      for (var i = 1; i <= lines; i++) out += '<span>' + i + '</span>';
+      g.innerHTML = out;
+    }
+    g.scrollTop = ta.scrollTop;
+  });
+}
+
+function runStep(num) {
+  var step = STEPS.find(function(s) { return s.num === num; });
+  var ta = editors[num];
+  if (!step || !ta) return;
+  var code = ta.value;
+  var blanks = hasUnfilled(code);
+  var target = code;
+  var note = 'Running your code. Fix any errors before you press Check my code.';
+  if (blanks && step.solution && !hasUnfilled(step.solution)) {
+    target = step.solution;
+    note = 'That is the finished step. Fill the blanks, then press Run to try yours.';
+  }
+  try {
+    showPreview(polishPreview(TEMPLATES[num](target)));
+    updateLive(num);
+  } catch (e) {
+    note = 'That code did not run yet. Check the brackets and blanks, then press Run again.';
+  }
+  var hint = document.getElementById('canvasHint');
+  if (hint) { hint.hidden = false; hint.textContent = note; }
 }
 
 function checkStep(num) {
@@ -2447,6 +2510,19 @@ window.CW = {
   gameHtml: gameHtml,
   capturePreview: cwCapturePreview,
   shareInfo: function () { return { done: Object.keys(completed).length, total: (STEPS || []).length }; },
+  goToStep: function (num) {
+    var index = -1;
+    for (var i = 0; i < STEPS.length; i++) {
+      if (STEPS[i] && STEPS[i].num === num) { index = i; break; }
+    }
+    if (index < 0) return false;
+    currentStep = index;
+    renderSteps();
+    try { updateCanvas(); } catch (e) {}
+    var card = document.getElementById('card-' + num);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  },
   getPassport: buildPassport,
   importPassport: function(p) { try { return bringPassportForward(p); } catch(e) { return 0; } },
   projectCode: function() { try { return encodeProject(buildPassport()); } catch(e) { return ''; } },
@@ -2736,6 +2812,7 @@ document.addEventListener('click', function(e) {
   else if (action === 'expandStage') expandStage();
   else if (action === 'takeHome') takeHome();
   else if (action === 'toggleSound') toggleSound();
+  else if (action === 'runStep') runStep(arg);
   else if (action === 'checkParsons') checkParsons(arg);
   else if (action === 'resetParsons') resetParsons(arg);
 });

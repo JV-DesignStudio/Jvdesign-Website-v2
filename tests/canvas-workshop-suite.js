@@ -53,6 +53,65 @@ async function run(pagePath, opts) {
     check('page has no em or en dashes',info.dashCount===0,'dashes '+info.dashCount);
     check('desktop no overflow',info.scrollWidth<=1440+2,info.scrollWidth+'');
 
+    if(/js-breakout-workshop\.html$/.test(pagePath)){
+      const inter=await page.evaluate(()=>{
+        const s=window.CW_CONFIG.steps[0];
+        const ed=document.getElementById('editor-'+s.num);
+        const gut=document.getElementById('gutter-'+s.num);
+        const play=document.querySelector('.breakout-play-frame');
+        const hint=document.getElementById('canvasHint');
+        const before=hint?hint.textContent:'';
+        const run=document.querySelector('.cw-btn-run');
+        if(run)run.click();
+        return {
+          hasPredict:!!s.predict,
+          hasParsons:!!s.parsons,
+          predictBlocks:document.querySelectorAll('.cw-predict').length,
+          parsonsBlocks:document.querySelectorAll('.cw-parsons').length,
+          parsonsLines:document.querySelectorAll('[data-cw-parsons="'+s.num+'"] .cw-parsons-line').length,
+          cfgLines:s.parsons?s.parsons.lines.length:0,
+          correctInRange:!!(s.predict&&Array.isArray(s.predict.options)&&Number.isInteger(s.predict.correct)&&s.predict.correct>=0&&s.predict.correct<s.predict.options.length),
+          studioBlocks:document.querySelectorAll('.cw-studio').length,
+          gutterLines:gut?gut.children.length:0,
+          editorLines:ed?String(ed.value||'').split('\n').length:0,
+          runClicked:!!run,
+          hintBefore:before,
+          playFrame:!!play,
+          playSrc:play?(play.getAttribute('src')||''):''
+        };
+      });
+      await new Promise(r=>setTimeout(r,200));
+      const runHint=await page.evaluate(()=>(document.getElementById('canvasHint')||{}).textContent||'');
+      check('breakout shows a predict-first prompt',inter.hasPredict&&inter.predictBlocks>=1,'blocks '+inter.predictBlocks);
+      check('breakout predict has a valid answer option',inter.correctInRange);
+      check('breakout shows a drag-to-order task',inter.hasParsons&&inter.parsonsBlocks>=1&&inter.parsonsLines===inter.cfgLines,'lines '+inter.parsonsLines+'/'+inter.cfgLines);
+      check('breakout studio shows numbered lines',inter.studioBlocks>=1&&inter.gutterLines>0&&inter.gutterLines===inter.editorLines,'gutter '+inter.gutterLines+' editor '+inter.editorLines);
+      check('breakout Run button re-runs the canvas',inter.runClicked&&/finished step|Running your code/.test(runHint),runHint);
+      check('breakout embeds the finished game to play first',inter.playFrame&&/demos\/js-breakout-workshop\.html$/.test(inter.playSrc||''),inter.playSrc||'');
+      // A3502: a broken Run must show an error line, and a fix must clear it.
+      await page.evaluate(()=>{
+        const s=window.CW_CONFIG.steps[0];
+        const ta=document.getElementById('editor-'+s.num);
+        ta.disabled=false; ta.readOnly=false;
+        ta.value='notDefinedAnywhere();';
+        const run=document.querySelector('.cw-btn-run');
+        if(run)run.click();
+      });
+      await new Promise(r=>setTimeout(r,900));
+      const errState=await page.evaluate(()=>{const h=document.getElementById('canvasHint');return {text:h?h.textContent:'',cls:h?h.className:''};});
+      check('breakout Run shows a learner-code error',/cw-hint-error/.test(errState.cls)&&/Error/.test(errState.text),errState.text);
+      await page.evaluate(()=>{
+        const s=window.CW_CONFIG.steps[0];
+        const ta=document.getElementById('editor-'+s.num);
+        ta.value=s.solution;
+        const run=document.querySelector('.cw-btn-run');
+        if(run)run.click();
+      });
+      await new Promise(r=>setTimeout(r,600));
+      const fixedState=await page.evaluate(()=>{const h=document.getElementById('canvasHint');return {text:h?h.textContent:'',cls:h?h.className:''};});
+      check('breakout Run clears the error after a fix',!/cw-hint-error/.test(fixedState.cls),fixedState.text);
+    }
+
     if(/pico8-/.test(pagePath)){
       const cta=await page.evaluate(()=>{
         const sections=[...document.querySelectorAll('section[aria-label="Two ways to follow along"]')];

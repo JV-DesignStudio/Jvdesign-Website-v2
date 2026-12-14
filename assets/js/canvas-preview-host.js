@@ -73,6 +73,11 @@
     // Escape closing tags so learner code cannot end the bootstrap script early.
     var json = JSON.stringify(parts).replace(/<\//g, '<\\/');
     var boot = 'var _p=' + json + ';' +
+      // A3502: report learner-code errors back to the workshop page so Run and
+      // Check can show a real message instead of a silent blank canvas. Only the
+      // first error is sent, so a later generated part cannot hide the real one.
+      'var _err=false;function _report(m,l){if(_err)return;_err=true;try{parent.postMessage({cwPreviewError:{message:String(m||"Your code stopped with an error."),line:l||0}},"*");}catch(_){}}' +
+      'window.addEventListener("error",function(e){_report((e&&e.message)||"Your code stopped with an error.",(e&&e.lineno)||0);});' +
       'var _q=["artKit","presetup","blobSrc","afterBlob","test"];' +
       'function _run(i){' +
       'if(i>=_q.length)return;' +
@@ -83,7 +88,7 @@
       'var s=document.createElement("script");' +
       's.src=u;' +
       's.onload=function(){URL.revokeObjectURL(u);_run(i+1);};' +
-      's.onerror=function(){URL.revokeObjectURL(u);_run(i+1);};' +
+      's.onerror=function(){URL.revokeObjectURL(u);_report("That code has a syntax error. Check the brackets and spelling.",0);_run(i+1);};' +
       'document.head.appendChild(s);' +
       '}' +
       '_run(0);' +
@@ -93,6 +98,16 @@
     return '<!DOCTYPE html><html><head><meta charset="UTF-8">' + (cfg.css || '') +
       '</head><body>' + (cfg.canvas || '') + (cfg.fxOverlay || '') +
       '<script>' + boot + '</script></body></html>';
+  }
+
+  // A3502: templates often wrap learner code in an empty catch so the game keeps
+  // running. For studio pages, turn each empty catch into one that reports the
+  // error to the workshop page, so a broken Run is not silent.
+  function reportCaughtErrors(code) {
+    return String(code).replace(/catch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*\{\s*\}/g, function (m, name) {
+      return 'catch(' + name + '){try{parent.postMessage({cwPreviewError:{message:String((' + name +
+        '&&' + name + '.message)||' + name + '),line:0}},"*");}catch(_){}}';
+    });
   }
 
   // Older templates return a complete HTML string instead of cwParts. Append
@@ -131,11 +146,13 @@
       if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var cfg = e.data.cwParts;
       if (e.data.cwTest) cfg.cwTest = e.data.cwTest;
+      if (e.data.reportErrors && cfg.blobSrc) cfg.blobSrc = reportCaughtErrors(cfg.blobSrc);
       stage.srcdoc = injectStorageShim(buildStage(cfg));
     } else if (typeof e.data.cwPreview === 'string') {
       if (!fromParent) return;
       if (e.origin && e.origin !== 'null') parentOrigin = e.origin;
       var html = e.data.cwTest ? injectTest(e.data.cwPreview, e.data.cwTest) : e.data.cwPreview;
+      if (e.data.reportErrors) html = reportCaughtErrors(html);
       stage.srcdoc = injectStorageShim(injectCapture(html));
     } else if (e.data.cwCapture) {
       if (!fromParent) return;
@@ -149,6 +166,10 @@
       // A test ran inside the sandboxed stage. Forward its verdict to the
       // workshop page, which is this host's parent.
       parent.postMessage(e.data, parentOrigin);
+    } else if (e.data.cwPreviewError) {
+      if (!fromStage) return;
+      // A3502: forward the first learner-code error to the workshop page.
+      parent.postMessage({ cwPreviewError: e.data.cwPreviewError }, parentOrigin);
     } else if (e.data.cwPreviewEscape) {
       if (!fromStage) return;
       parent.postMessage({ cwPreviewEscape: true }, parentOrigin);

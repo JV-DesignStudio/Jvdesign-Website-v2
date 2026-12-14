@@ -52,6 +52,8 @@ function wrap(css, html, code) {
 window.CW_CONFIG = {
   storageKey: 'jvds-js-snake-canvas',
   downloadName: 'my-snake-game.html',
+  studio: true,
+  previewSolutionWhenBlank: true,
   engineProject: {
     href: '/downloads/js-snake-starter.zip',
     label: 'Download the Snake starter project'

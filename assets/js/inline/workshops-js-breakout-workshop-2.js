@@ -8,7 +8,20 @@ var CSS_GAME = '<style>body{display:flex;flex-direction:column;align-items:cente
 
 var CANVAS_TAG = '<canvas id="game" width="400" height="500"></canvas>';
 
-var SETUP_BASIC = 'const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");';
+// A3503: touch, pen and keyboard control. Mouse stays the learner's lesson in
+// step 1, so the shared handler ignores pointerType "mouse" and only adds touch
+// plus the arrow keys (and A/D). Every template includes it via SETUP_BASIC.
+var INPUT_TOUCH = 'function cwMovePaddle(cx){var r=canvas.getBoundingClientRect();paddle.x=cx-r.left-paddle.w/2;if(paddle.x<0)paddle.x=0;if(paddle.x>400-paddle.w)paddle.x=400-paddle.w;}' +
+  'canvas.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse"){cwMovePaddle(e.clientX);}});' +
+  'canvas.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"){cwMovePaddle(e.clientX);}});' +
+  'canvas.addEventListener("touchstart",function(e){if(e.touches&&e.touches.length){cwMovePaddle(e.touches[0].clientX);}e.preventDefault();},{passive:false});' +
+  'canvas.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length){cwMovePaddle(e.touches[0].clientX);}e.preventDefault();},{passive:false});' +
+  'function cwKeyStep(dx){paddle.x+=dx;if(paddle.x<0)paddle.x=0;if(paddle.x>400-paddle.w)paddle.x=400-paddle.w;}' +
+  'var cwKeys={};addEventListener("keydown",function(e){var k=String(e.key).toLowerCase();if(k==="arrowleft"||k==="arrowright"||k==="a"||k==="d"){cwKeys[k]=true;e.preventDefault();cwKeyStep((k==="arrowleft"||k==="a")?-6:6);}});' +
+  'addEventListener("keyup",function(e){cwKeys[String(e.key).toLowerCase()]=false;});' +
+  'function cwKeyLoop(){if(cwKeys.arrowleft||cwKeys.a){cwKeyStep(-6);}if(cwKeys.arrowright||cwKeys.d){cwKeyStep(6);}requestAnimationFrame(cwKeyLoop);}requestAnimationFrame(cwKeyLoop);';
+
+var SETUP_BASIC = 'const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");' + INPUT_TOUCH;
 
 var PADDLE_OBJ = 'const paddle={x:160,y:475,w:80,h:12};';
 
@@ -72,6 +85,8 @@ function wrap(code) {
 window.CW_CONFIG = {
   storageKey: 'jvds-js-breakout-canvas',
   downloadName: 'my-breakout-game.html',
+  studio: true,
+  previewSolutionWhenBlank: true,
   engineProject: {
     href: '/downloads/js-breakout-starter.zip',
     label: 'Download the Breakout starter project'
@@ -194,6 +209,28 @@ window.CW_CONFIG = {
       num: 1,
       title: 'Canvas & Mouse Paddle',
       goal: 'Set up a 400x500 canvas and make a paddle follow the mouse.',
+      checkpoint: 'A 400x500 canvas should show a paddle that follows the mouse, a finger drag, or the Left and Right arrows.',
+      predict: {
+        question: 'You drag the mouse past the right wall. What should the paddle do?',
+        options: [
+          'Slide off the canvas',
+          'Stop at the right edge',
+          'Wrap around to the left',
+          'Turn into the ball'
+        ],
+        correct: 1
+      },
+      parsons: {
+        prompt: 'Drag the mouse handler into order. The blank target is the right edge.',
+        lines: [
+          'canvas.addEventListener("mousemove", function(e) {',
+          '  var rect = canvas.getBoundingClientRect();',
+          '  paddle.x = e.clientX - rect.left - paddle.w / 2;',
+          '  if (paddle.x < 0) paddle.x = 0;',
+          '  if (paddle.x > 400 - paddle.w) paddle.x = 400 - paddle.w;',
+          '});'
+        ]
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
@@ -204,12 +241,13 @@ window.CW_CONFIG = {
           'Find the mousemove handler and check it moves paddle.x with the mouse, clamped to the walls.',
           'Save, then double-click the file to play it in Chrome or Edge.'
         ],
-        check: 'The paddle follows your mouse and stops at both edges of the canvas.'
+        check: 'The paddle follows your mouse, a finger drag and the arrow keys, and stops at both edges of the canvas.'
       },
       points: [
         '<code>mousemove</code> fires every time the pointer moves - perfect for a paddle',
         '<code>getBoundingClientRect()</code> converts page coordinates to canvas coordinates',
-        'Clamp the paddle so it stays within the canvas edges'
+        'Clamp the paddle so it stays within the canvas edges',
+        'The game already reads touch drags and the Left and Right arrows (or A and D), so your mouse handler is the only new control to write'
       ],
       challenge: 'Write the mousemove handler so the paddle tracks the mouse:',
       starter: '// Make the paddle follow the mouse\ncanvas.addEventListener("mousemove", function(e) {\n  // Get the canvas position on the page\n  var rect = canvas.getBoundingClientRect();\n  // Set paddle x to mouse position, centred on paddle\n  paddle.x = e.clientX - rect.left - paddle.w / 2;\n  // Clamp: keep paddle inside canvas\n  if (paddle.x < 0) paddle.x = 0;\n  if (paddle.x > 400 - paddle.w) paddle.x = ___;\n});',
@@ -236,6 +274,25 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Ball & Wall Bounce',
       goal: 'Add a ball that moves with velocity and bounces off three walls.',
+      checkpoint: 'A ball should move with velocity and bounce off the side walls and ceiling.',
+      predict: {
+        question: 'The ball is moving right and hits the right wall. What should happen?',
+        options: [
+          'It sticks to the wall',
+          'Its horizontal direction flips',
+          'It falls straight down',
+          'It speeds up'
+        ],
+        correct: 1
+      },
+      parsons: {
+        prompt: 'Left wall, right wall, then ceiling. Drag the three bounce checks into order.',
+        lines: [
+          'if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = -ball.vx; }',
+          'if (ball.x + ball.r > 400) { ball.x = 400 - ball.r; ball.vx = -ball.vx; }',
+          'if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = -ball.vy; }'
+        ]
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
@@ -276,6 +333,31 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Paddle Rebound',
       goal: 'Make the ball bounce off the paddle with spin based on hit position.',
+      checkpoint: 'The ball should bounce off the paddle, and the hit position should change its angle.',
+      predict: {
+        question: 'You hit the ball with the very edge of the paddle. What should happen?',
+        options: [
+          'It bounces straight up',
+          'It shoots off at a sharp angle',
+          'It slows down',
+          'It misses the paddle'
+        ],
+        correct: 1
+      },
+      parsons: {
+        prompt: 'Test the overlap, flip vy, then aim vx. Drag the paddle rebound into order.',
+        lines: [
+          'if (ball.y + ball.r >= paddle.y &&',
+          '    ball.y - ball.r <= paddle.y + paddle.h &&',
+          '    ball.x >= paddle.x &&',
+          '    ball.x <= paddle.x + paddle.w) {',
+          '  ball.vy = -Math.abs(ball.vy);',
+          '  var hit = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);',
+          '  ball.vx = hit * 5;',
+          '  ball.y = paddle.y - ball.r;',
+          '}'
+        ]
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
@@ -316,6 +398,34 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Bricks & Glow',
       goal: 'Create a grid of colourful bricks that shatter when the ball hits them.',
+      checkpoint: 'A grid of colourful bricks should shatter when the ball strikes them, with a soft glow.',
+      predict: {
+        question: 'The loop reaches a brick that is already broken. What should it do?',
+        options: [
+          'Destroy it again',
+          'Add 10 more points',
+          'Skip it and move on',
+          'End the game'
+        ],
+        correct: 2
+      },
+      parsons: {
+        prompt: 'Loop the bricks, skip broken ones, then test the overlap. Drag the lines into order.',
+        lines: [
+          'for (var i = 0; i < bricks.length; i++) {',
+          '  var b = bricks[i];',
+          '  if (!b.alive) continue;',
+          '  if (ball.x + ball.r > b.x &&',
+          '      ball.x - ball.r < b.x + b.w &&',
+          '      ball.y + ball.r > b.y &&',
+          '      ball.y - ball.r < b.y + b.h) {',
+          '    b.alive = false;',
+          '    ball.vy = -ball.vy;',
+          '    score += 10;',
+          '  }',
+          '}'
+        ]
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
@@ -356,6 +466,17 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Particle Explosions',
       goal: 'Spawn particles that burst out when a brick breaks.',
+      checkpoint: 'Break a brick and a burst of particles should fly out from the spot.',
+      predict: {
+        question: 'A brick breaks and eight particles spawn. Where should they start?',
+        options: [
+          'Top-left corner',
+          'At the centre of the brick',
+          'Under the paddle',
+          'Off screen'
+        ],
+        correct: 1
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
@@ -396,6 +517,17 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Lives, Levels & Ship It',
       goal: 'Add 3 lives, level progression with speed increase, and a restart flow.',
+      checkpoint: 'You should have 3 lives, the level should speed up as you clear bricks, and the game should restart cleanly.',
+      predict: {
+        question: 'The ball falls past the bottom and you still have lives. What should happen?',
+        options: [
+          'Game over straight away',
+          'The ball resets and play continues',
+          'All bricks respawn',
+          'The paddle moves'
+        ],
+        correct: 1
+      },
       engine: {
         name: 'Your browser',
         file: 'my-breakout-game.html',
