@@ -63,7 +63,7 @@ function check(name, ok, detail) {
   check('twelve mechanic cards present', ui.mechDeck === 12, 'got ' + ui.mechDeck);
   check('mechanics drawer present', ui.drawer);
   check('doodle canvas present', ui.canvas);
-  check('six studio vibes present', ui.vibes === 6, 'got ' + ui.vibes);
+  check('five studio vibes present', ui.vibes === 5, 'got ' + ui.vibes);
   check('QR modal present', ui.qr);
   check('two cross-tool import buttons', ui.importBtns === 2, 'got ' + ui.importBtns);
   check('upgrade API exposed', ui.functions);
@@ -82,7 +82,7 @@ function check(name, ok, detail) {
   check('light beige theme is the default', ap.bg.replace(/\s/g, '') === 'rgb(240,234,214)', ap.bg);
   check('guided-mode bar present', ap.wizard);
   check('sprite size choices present', ap.spriteChips === 5, 'got ' + ap.spriteChips);
-  check('studio IP picker present', ap.ipPicker === 6, 'got ' + ap.ipPicker);
+  check('studio IP picker present', ap.ipPicker === 5, 'got ' + ap.ipPicker);
   if (ap.sr !== 'undefined') check('voice mic buttons are injected', ap.dictate > 0, 'got ' + ap.dictate);
 
   const studio = await page.evaluate(() => {
@@ -104,7 +104,7 @@ function check(name, ok, detail) {
     const g = await gddIdbGet('assets', 'studio-ip');
     return Array.isArray(g) ? g.length : 0;
   });
-  check('studio IP gallery is preloaded in IndexedDB', ipGallery === 6, 'got ' + ipGallery);
+  check('studio IP gallery is preloaded in IndexedDB', ipGallery === 5, 'got ' + ipGallery);
 
   // ── Starter template ────────────────────────────────────────────────────
   const tpl = await page.evaluate(async () => {
@@ -430,7 +430,7 @@ function check(name, ok, detail) {
 
   // ── Service worker strategy ─────────────────────────────────────────────
   const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  check('service worker precaches GDD fonts, icons and QR helper', /\/qrcode-generator\.js/.test(swText) && /fredoka-400-normal-latin/.test(swText) && /echo-badge\.webp/.test(swText) && /jvds-v50/.test(swText));
+  check('service worker precaches GDD fonts, icons and QR helper', /\/qrcode-generator\.js/.test(swText) && /fredoka-400-normal-latin/.test(swText) && /echo-badge\.webp/.test(swText) && /jvds-v\d+/.test(swText));
   check('service worker uses stale-while-revalidate for the GDD', /stale-while-revalidate/i.test(swText) && /gdd-builder\.html/.test(swText));
 
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
