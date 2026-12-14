@@ -198,7 +198,13 @@ async function run(pagePath, opts) {
     errors.length=0;
     const stepTotal=await page.evaluate(()=>window.CW_CONFIG.steps.length);
     await page.evaluate(()=>{window.__cwQuizDone={};});
-    for(let guard=0;guard<stepTotal*3;guard++){
+    for(let guard=0;guard<stepTotal*8;guard++){
+      const complete=await page.evaluate(()=>{
+        const t=document.getElementById('progressCount').textContent||'';
+        const m=t.match(/(\d+)\s*\/\s*(\d+)/);
+        return !!m&&Number(m[1])>=Number(m[2]);
+      });
+      if(complete)break;
       const progressed=await page.evaluate(()=>{
         const active=document.querySelector('.cw-step.active');
         if(!active)return false;
