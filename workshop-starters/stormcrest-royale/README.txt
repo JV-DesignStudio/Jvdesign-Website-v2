@@ -1,0 +1,125 @@
+STORMCREST ROYALE - Low-Poly Battle Royale FPS (Godot 4)
+=======================================================
+
+A complete, original low-poly Battle Royale FPS that runs in the browser.
+You drop onto Crestfall Island with 20 AI rivals, loot weapons, ammo, shields
+and healing, avoid the shrinking storm and try to be the last ranger standing.
+
+This project is the finished game and the coding workshop project for
+JVDesignStudio. Everything in the island is built from code and simple
+low-poly primitives, so the whole download is a few hundred KB plus the
+Godot web engine.
+
+Controls
+--------
+W A S D      move
+Mouse        look
+Left click   fire
+Right click  aim (mouse wheel changes zoom; sniper opens a scope)
+F3           FPS and render-scale overlay
+R            reload
+E            pick up loot
+1 - 5        switch weapon slot
+H            use best healing item
+G            drink a shield potion
+Tab          open / close the ranger backpack
+Shift        sprint
+Ctrl         crouch (collision capsule shrinks)
+Space        jump
+Esc          pause (also frees the mouse in the browser)
+
+The browser demo shows a control briefing before you drop in. Click Drop In
+to lock the mouse, and press Esc to pause and get the pointer back.
+
+Weapons
+-------
+Pepper Pistol     common sidearm, light ammo
+Zippy SMG         fast fire rate, light ammo
+Ranger AR         balanced automatic rifle, medium ammo
+Boomstick         eight-pellet shotgun, shells
+Starlight Sniper  high damage, slow fire, heavy ammo
+
+Every weapon drops in five rarities: Common, Uncommon, Rare, Epic and
+Legendary. Rarity raises damage and changes the glow colour.
+
+Loot
+----
+Weapons, ammo, medkits, bandages and shield potions spawn around the island.
+Landmarks: Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
+(forest), Lake Lumo, Crest Mountain, Old Watch (ruins), Mossy Hollow, plus two
+hidden loot spots (Sky Dock and Hidden Grove).
+
+AI rivals
+---------
+20 rivals use NavigationAgent3D with avoidance enabled and a small state
+machine: explore, loot, combat, retreat, cover and storm. They find cover
+points behind buildings and crates, and the pause / main-menu AI difficulty
+setting scales accuracy, damage, fire rate and speed. Each one has a personality:
+  Aggressive  pushes fights and prefers close range
+  Defensive   keeps distance and heals early
+  Explorer    roams widely and fights when close
+  Scavenger   hunts loot first and fights at short range
+
+Open the project
+----------------
+1. Install Godot 4.7 or newer from godotengine.org.
+2. Open Godot, choose Import, and pick project.godot in this folder.
+3. Press F5. The main menu appears. Click Play, then Drop In.
+4. Press F5 with F6 to run a single scene if you want to test one part.
+
+Project layout
+--------------
+project.godot              engine settings (Compatibility renderer, autoloads)
+scenes/main.tscn           main menu
+scenes/game.tscn           match root (builds the island, player, AI, loot, storm)
+scenes/player.tscn         first-person ranger
+scenes/enemy.tscn          AI rival
+scenes/loot.tscn           one loot pickup
+scripts/settings.gd        sensitivity, aim sensitivity, volume, render scale, shadows, AI difficulty (autoload)
+scripts/sound.gd           small pooled sound effects (autoload)
+scripts/weapons.gd         all five weapons and the five rarities
+scripts/world.gd           procedural island, buildings, props, loot points, navigation
+scripts/player.gd          movement, mouse look, shooting, reloading, inventory
+scripts/enemy.gd           AI personalities, states, navigation, shooting
+scripts/loot.gd            loot visual and pickup text
+scripts/loot_manager.gd    random loot spawning and drops
+scripts/storm.gd           shrinking storm, damage, safe-zone maths
+scripts/hud.gd             HUD, briefing, pause, inventory, victory / defeat
+scripts/minimap.gd         island map with safe zone and storm circle
+scripts/overlay.gd         crosshair, hit marker, damage flash, sniper scope
+scripts/game.gd            match flow, stats, victory / defeat
+assets/audio/*.wav         small synthesised sound effects
+tests/smoke.gd             headless smoke test
+tests/full_match.gd        full-match pacing, door pathing and victory simulation
+build_web.ps1              export and brand the browser build
+tools/brand-web.cjs        adds loading note, fullscreen button and workshop link
+
+Export for the browser
+----------------------
+1. In Godot open Editor > Manage Export Templates and install the Web
+   templates for your Godot version (once per computer).
+2. Run the helper from a terminal in this folder:
+
+     .\build_web.ps1
+
+   Or use Project > Export > Web in the editor.
+3. The export appears in build\web. The build uses the Compatibility renderer
+   and has threads disabled, so it does not need special COOP/COEP headers.
+4. Test over a local web server, not by double-clicking index.html:
+
+     python -m http.server 8000 --directory build\web
+
+   Then open http://localhost:8000/ in Chrome, Edge or Firefox.
+
+What to try next
+----------------
+- Play with the pause settings: sensitivity, aim sensitivity, volume, render
+  scale and AI difficulty all save between runs.
+- Add a sixth weapon in scripts/weapons.gd, then add a model in
+  player.gd (_rebuild_viewmodel) and a sound in sound.gd.
+- Change the storm timings in scripts/storm.gd (STAGES).
+- Move a landmark in scripts/world.gd (POI_DEFS) or change a building colour.
+- Give the AI a new personality in scripts/enemy.gd (PERSONALITIES).
+- Improve loot odds in scripts/loot_manager.gd (RARITY_WEIGHTS).
+
+See START_HERE.md for a guided tour and NOTES.md for technical notes.

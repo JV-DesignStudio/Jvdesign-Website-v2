@@ -40,6 +40,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var settings = root.get_node("Settings")
 	var game_scene = load("res://scenes/game.tscn")
 	var game = game_scene.instantiate()
 	root.add_child(game)
@@ -71,6 +72,77 @@ func _run() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	check("player moves with input", game.player.global_position.distance_to(start_pos) > 1.2, "moved %.2f" % game.player.global_position.distance_to(start_pos))
+	# New control and AI features
+	var sens_before: float = settings.aim_sensitivity
+	settings.aim_sensitivity = 0.6
+	settings.render_scale = 0.7
+	settings.apply()
+	check("settings expose aim sensitivity and render scale", is_equal_approx(settings.aim_sensitivity, 0.6) and absf(root.scaling_3d_scale - 0.7) < 0.02, "aim=%.2f scale=%.2f" % [settings.aim_sensitivity, root.scaling_3d_scale])
+	settings.render_scale = 1.0
+	settings.apply()
+	# Crouch shrinks the collision capsule, not just the camera.
+	var ctrl_press := InputEventKey.new()
+	ctrl_press.physical_keycode = KEY_CTRL
+	ctrl_press.keycode = KEY_CTRL
+	ctrl_press.pressed = true
+	Input.parse_input_event(ctrl_press)
+	await _wait_physics(8)
+	var crouch_h: float = game.player._capsule.height
+	var crouch_y: float = game.player._collision_shape.position.y
+	var ctrl_release := InputEventKey.new()
+	ctrl_release.physical_keycode = KEY_CTRL
+	ctrl_release.keycode = KEY_CTRL
+	ctrl_release.pressed = false
+	Input.parse_input_event(ctrl_release)
+	await _wait_physics(8)
+	check("crouch changes the collision capsule", crouch_h < 1.5 and absf(crouch_y - crouch_h * 0.5) < 0.01 and is_equal_approx(game.player._capsule.height, 1.8), "crouch=%.2f y=%.2f stand=%.2f" % [crouch_h, crouch_y, game.player._capsule.height])
+	# Aim zoom, ADS viewmodel alignment and sniper scope overlay.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	game.player._input(wheel)
+	game.player.change_zoom(1)
+	game.player.change_zoom(5)
+	check("mouse wheel changes zoom level", game.player.zoom_level == 2, "zoom=%d" % game.player.zoom_level)
+	game.player.change_zoom(-9)
+	game.player.slots.append({"id": "sniper", "rarity": 2, "mag": 5})
+	game.player.switch_weapon(1)
+	await _wait_physics(2)
+	game.player.aiming = true
+	game.player._process(0.016)
+	check("sniper aim triggers scope overlay", game.player.is_using_scope() and game.player.viewmodel.visible == false, "scope=%s viewmodel=%s" % [str(game.player.is_using_scope()), str(game.player.viewmodel.visible)])
+	game.player.aiming = false
+	game.player._process(0.016)
+	check("non-scope aim shows aligned viewmodel", game.player.viewmodel.visible, "visible=%s" % str(game.player.viewmodel.visible))
+	game.player.slots.pop_back()
+	game.player.current_slot = 0
+	game.player.switch_timer = 0.0
+	game.player.reloading = false
+	game.player._rebuild_viewmodel()
+	game.player.zoom_level = 0
+	settings.aim_sensitivity = sens_before
+	# Smarter AI features
+	var ai_probe = game.enemies[0]
+	var diff_before: float = settings.get_difficulty_scale()["damage"]
+	settings.ai_difficulty = "hard"
+	var diff_hard: float = settings.get_difficulty_scale()["damage"]
+	settings.ai_difficulty = "normal"
+	check("per-difficulty AI scales exist", diff_hard > diff_before and diff_hard > 1.2, "normal=%.2f hard=%.2f" % [diff_before, diff_hard])
+	check("AI uses avoidance and cover search", ai_probe.nav_agent.avoidance_enabled and game.world.has_method("find_cover_point"), "avoidance=%s" % str(ai_probe.nav_agent.avoidance_enabled))
+	# Pause settings panel and FPS overlay
+	var pause_ok: bool = game.hud._pause != null and game.hud._pause_labels.has("sens") and game.hud._pause_labels.has("aim") and game.hud._pause_labels.has("volume") and game.hud._pause_labels.has("scale")
+	var f3 := InputEventKey.new()
+	f3.physical_keycode = KEY_F3
+	f3.keycode = KEY_F3
+	f3.pressed = true
+	game.hud._unhandled_input(f3)
+	check("pause settings panel and FPS overlay exist", pause_ok and game.hud._fps_visible, "pause=%s fps=%s" % [str(pause_ok), str(game.hud._fps_visible)])
+	game.hud._on_pause_difficulty(2)
+	var live_hard: bool = is_equal_approx(game.enemies[0].accuracy_scale, 1.25) and game.enemies[0].damage_scale > 0.4
+	game.hud._on_pause_difficulty(1)
+	check("pause difficulty applies live to rivals", live_hard, "accuracy=%.2f damage=%.2f" % [game.enemies[0].accuracy_scale, game.enemies[0].damage_scale])
+	game.hud._unhandled_input(f3)
 	# Park every rival for deterministic tests, then wake only the one under test.
 	for i in game.enemies.size():
 		var parked = game.enemies[i]
@@ -176,6 +248,7 @@ func _run() -> void:
 	fighter.last_seen_pos = game.player.global_position
 	await _wait_physics(70)
 	check("AI shoots player", game.player.health < 100.0, "player hp=%.1f" % game.player.health)
+	check("damage records attacker for direction marker", game.player.last_hit_from == fighter and game.player.last_hit_time > 0.0, "hit_time=%.2f" % game.player.last_hit_time)
 	fighter.set_physics_process(false)
 	fighter.global_position = Vector3(-90.0, -40.0, 0.0)
 	# AI fights other AI
@@ -222,6 +295,7 @@ func _run() -> void:
 	game.storm.safe_radius = 2.0
 	await _wait_physics(30)
 	check("storm hurts player outside zone", game.player.health < 100.0, "hp=%.1f" % game.player.health)
+	check("storm warning label shows outside the circle", game.hud._storm_warning.visible, "visible=%s" % str(game.hud._storm_warning.visible))
 	var storm_victim = game.enemies[5]
 	storm_victim.set_physics_process(false)
 	storm_victim.hp = 100.0

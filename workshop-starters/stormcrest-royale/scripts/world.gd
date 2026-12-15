@@ -910,6 +910,36 @@ func _is_inside_building(p2: Vector2, margin: float) -> bool:
 	return _near_any_poi_building(p2, margin)
 
 
+
+func find_cover_point(from_pos: Vector3, threat_pos: Vector3, max_radius: float = 9.0) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var threat_chest := threat_pos + Vector3(0, 1.2, 0)
+	var best := Vector3.ZERO
+	var best_score := -INF
+	for ring in [3.0, 5.5, 8.0]:
+		if ring > max_radius:
+			continue
+		for i in 12:
+			var angle := TAU * float(i) / 12.0 + float(i % 2) * 0.2
+			var cand: Vector3 = from_pos + Vector3(cos(angle), 0.0, sin(angle)) * float(ring)
+			cand = clamp_to_island(cand)
+			if is_in_water(cand):
+				continue
+			var down := PhysicsRayQueryParameters3D.create(cand + Vector3(0, 3.0, 0), cand - Vector3(0, 3.0, 0), 1)
+			var ground := space.intersect_ray(down)
+			if ground.is_empty():
+				continue
+			var eye: Vector3 = ground["position"] + Vector3(0, 1.15, 0)
+			var sight := PhysicsRayQueryParameters3D.create(eye, threat_chest, 1)
+			var blocker := space.intersect_ray(sight)
+			if blocker.is_empty():
+				continue
+			var score: float = -cand.distance_to(from_pos) * 1.2 - Vector2(cand.x, cand.z).distance_to(Vector2(threat_pos.x, threat_pos.z)) * 0.12
+			if score > best_score:
+				best_score = score
+				best = Vector3(cand.x, ground["position"].y, cand.z)
+	return best
+
 func is_in_water(pos: Vector3) -> bool:
 	return Vector2(pos.x, pos.z).distance_to(LAKE_CENTER) < LAKE_RADIUS and Vector2(pos.x, pos.z).distance_to(LAKE_CENTER) > 4.2
 

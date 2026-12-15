@@ -16,6 +16,10 @@ const JUMP_VELOCITY := 8.4
 const GRAVITY_FALL := 24.0
 const EYE_HEIGHT := 1.62
 const CROUCH_EYE := 1.02
+const CROUCH_HEIGHT := 1.25
+const BASE_FOV := 76.0
+const AIM_FOVS := [58.0, 50.0, 42.0]
+const SCOPE_FOVS := [34.0, 22.0, 14.0]
 const MOUSE_SENS := 0.0022
 const MAX_SLOTS := 5
 
@@ -32,6 +36,7 @@ var recoil_pitch := 0.0
 var recoil_yaw := 0.0
 var aiming := false
 var crouching := false
+var zoom_level := 0
 var sprinting := false
 var slots: Array[Dictionary] = []
 var current_slot := 0
@@ -61,6 +66,15 @@ var _muzzle_flash: MeshInstance3D
 var _flash_timer := 0.0
 var _reload_sound_timer := 0.0
 var _rng := RandomNumberGenerator.new()
+var _capsule: CapsuleShape3D
+var _collision_shape: CollisionShape3D
+var _crouch_active := false
+var last_hit_from = null
+var last_hit_time := 0.0
+var last_hit_headshot := false
+var aim_toggled := false
+var _step_timer := 0.0
+var _heartbeat_timer := 0.0
 
 
 func _ready() -> void:
@@ -69,18 +83,18 @@ func _ready() -> void:
 	collision_mask = 3
 	floor_max_angle = deg_to_rad(52.0)
 	floor_snap_length = 0.35
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.4
-	capsule.height = 1.8
-	var shape := CollisionShape3D.new()
-	shape.shape = capsule
-	shape.position = Vector3(0, 0.9, 0)
-	add_child(shape)
+	_capsule = CapsuleShape3D.new()
+	_capsule.radius = 0.4
+	_capsule.height = 1.8
+	_collision_shape = CollisionShape3D.new()
+	_collision_shape.shape = _capsule
+	_collision_shape.position = Vector3(0, 0.9, 0)
+	add_child(_collision_shape)
 	head = Node3D.new()
 	head.position = Vector3(0, EYE_HEIGHT, 0)
 	add_child(head)
 	camera = Camera3D.new()
-	camera.fov = 76.0
+	camera.fov = Settings.fov
 	camera.near = 0.05
 	camera.far = 450.0
 	camera.current = true
@@ -114,6 +128,7 @@ func set_input_enabled(enabled: bool) -> void:
 	input_enabled = enabled
 	if not enabled:
 		aiming = false
+		aim_toggled = false
 		sprinting = false
 
 
@@ -123,9 +138,11 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			var sens := Settings.sensitivity * MOUSE_SENS * (0.62 if aiming else 1.0)
+			var sens := Settings.sensitivity * MOUSE_SENS
+			if aiming:
+				sens *= Settings.aim_sensitivity
 			yaw -= motion.relative.x * sens
-			pitch -= motion.relative.y * sens
+			pitch -= motion.relative.y * sens * (-1.0 if Settings.invert_y else 1.0)
 			pitch = clampf(pitch, -1.45, 1.45)
 			_sway += motion.relative * 0.0006
 			_sway = _sway.limit_length(0.06)
@@ -134,8 +151,13 @@ func _input(event: InputEvent) -> void:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 				_fire_just_pressed = true
-			elif button.button_index == MOUSE_BUTTON_RIGHT:
-				aiming = button.pressed
+			elif button.button_index == MOUSE_BUTTON_RIGHT and button.pressed and Settings.toggle_aim:
+				aim_toggled = not aim_toggled
+				Sound.play("click", -16.0, 1.3)
+			elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_UP:
+				change_zoom(-1)
+			elif button.pressed and button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				change_zoom(1)
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
@@ -175,7 +197,17 @@ func _physics_process(delta: float) -> void:
 			velocity.y -= GRAVITY_FALL * delta
 		move_and_slide()
 		return
+	if health < 35.0:
+		_heartbeat_timer -= delta
+		if _heartbeat_timer <= 0.0:
+			_heartbeat_timer = 0.85
+			Sound.play("heartbeat", -8.0)
+	else:
+		_heartbeat_timer = 0.0
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	last_hit_time = maxf(0.0, last_hit_time - delta)
+	if last_hit_time <= 0.0:
+		last_hit_from = null
 	switch_timer = maxf(0.0, switch_timer - delta)
 	_recoil_kick = maxf(0.0, _recoil_kick - delta * 0.9)
 	_flash_timer = maxf(0.0, _flash_timer - delta)
@@ -198,11 +230,13 @@ func _physics_process(delta: float) -> void:
 		if Input.is_physical_key_pressed(KEY_D):
 			input_vec.x += 1.0
 		crouching = Input.is_physical_key_pressed(KEY_CTRL)
-		aiming = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		aiming = (aim_toggled if Settings.toggle_aim else right_held) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		sprinting = Input.is_physical_key_pressed(KEY_SHIFT) and input_vec.y < -0.1 and not crouching and not aiming and not reloading
 	else:
 		crouching = false
 		aiming = false
+		aim_toggled = false
 		sprinting = false
 	var dir2 := input_vec.normalized()
 	var direction := (transform.basis * Vector3(dir2.x, 0.0, dir2.y))
@@ -233,11 +267,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if game and game.world:
 		global_position = game.world.clamp_to_island(global_position)
+	# Crouch changes the collision capsule, not just the camera height.
+	_set_crouch_collision(crouching)
+	if _crouch_active:
+		crouching = true
 	# Camera feel
 	var target_eye := CROUCH_EYE if crouching else EYE_HEIGHT
 	head.position.y = lerpf(head.position.y, target_eye, 1.0 - exp(-12.0 * delta))
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var moving := horizontal_speed > 0.5 and is_on_floor()
+	if moving:
+		_step_timer -= delta
+		if _step_timer <= 0.0:
+			_step_timer = 0.34 if sprinting else (0.58 if crouching else 0.45)
+			Sound.play("footstep", -18.0 if crouching else -14.0, _rng.randf_range(0.85, 1.1))
+	else:
+		_step_timer = 0.0
 	if moving:
 		_bob_time += delta * (12.0 if sprinting else 8.5)
 	var bob_amount := 0.032 if moving else 0.0
@@ -248,7 +293,15 @@ func _physics_process(delta: float) -> void:
 	rotation.y = yaw
 	camera.rotation.x = clampf(pitch + recoil_pitch, -1.5, 1.5)
 	camera.rotation.y = recoil_yaw
-	var target_fov := 58.0 if aiming else 76.0
+	var base_fov := Settings.fov
+	var target_fov := base_fov
+	if aiming:
+		var zoom_scale: float = float(AIM_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
+		if is_using_scope():
+			zoom_scale = float(SCOPE_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
+		target_fov = base_fov * zoom_scale
+	else:
+		target_fov = base_fov - float(zoom_level) * 5.0
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-10.0 * delta))
 	# Shooting
 	if can_control and not reloading and switch_timer <= 0.0 and fire_cooldown <= 0.0:
@@ -272,10 +325,40 @@ func _process(delta: float) -> void:
 		var t := clampf(1.0 - reload_timer / reload_total, 0.0, 1.0)
 		reload_dip = sin(t * PI) * 0.22
 	var switch_dip := (switch_timer / 0.32) * 0.22 if switch_timer > 0.0 else 0.0
-	var target_pos := Vector3(0.3 + bob_x - _sway.x, -0.27 + bob_y - _sway.y - reload_dip - switch_dip, -0.55 + _recoil_kick)
+	var ads_t := 1.0 if aiming and not is_using_scope() else 0.0
+	var base_pos := Vector3(0.3, -0.27, -0.55).lerp(Vector3(0.0, -0.16, -0.42), ads_t)
+	var target_pos := base_pos + Vector3(bob_x - _sway.x * (1.0 - ads_t * 0.5), bob_y - _sway.y - reload_dip - switch_dip, _recoil_kick)
+	viewmodel.visible = not is_using_scope()
 	viewmodel.position = viewmodel.position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
 	viewmodel.rotation.x = lerp_angle(viewmodel.rotation.x, _recoil_kick * 1.8 - reload_dip * 1.4, 1.0 - exp(-16.0 * delta))
 	viewmodel.rotation.z = lerp_angle(viewmodel.rotation.z, -_sway.x * 2.5, 1.0 - exp(-12.0 * delta))
+
+
+func change_zoom(step: int) -> void:
+	zoom_level = clampi(zoom_level + step, 0, 2)
+
+
+func is_using_scope() -> bool:
+	return aiming and alive and not slots.is_empty() and str(slots[current_slot]["id"]) == "sniper"
+
+
+func _set_crouch_collision(active: bool) -> void:
+	if active == _crouch_active or _capsule == null:
+		return
+	if not active and _crouch_active and is_inside_tree():
+		var stand := CapsuleShape3D.new()
+		stand.radius = 0.4
+		stand.height = 1.8
+		var probe := PhysicsShapeQueryParameters3D.new()
+		probe.shape = stand
+		probe.transform = Transform3D(Basis(), global_position + Vector3(0, 0.95, 0))
+		probe.collision_mask = 1
+		probe.exclude = [get_rid()]
+		if not get_world_3d().direct_space_state.intersect_shape(probe, 1).is_empty():
+			return
+	_crouch_active = active
+	_capsule.height = CROUCH_HEIGHT if active else 1.8
+	_collision_shape.position.y = _capsule.height * 0.5
 
 
 func _rebuild_viewmodel() -> void:
@@ -369,6 +452,8 @@ func _fire() -> void:
 	if aiming:
 		spread *= 0.45
 	var did_hit := false
+	var hit_world := false
+	last_hit_headshot = false
 	var camera_basis := camera.global_transform.basis
 	var origin := camera.global_position
 	for i in int(def["pellets"]):
@@ -381,15 +466,27 @@ func _fire() -> void:
 		if not hit.is_empty():
 			end_point = hit["position"]
 			var collider = hit["collider"]
+			var hit_character := false
 			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
+				hit_character = true
 				var dist := origin.distance_to(end_point)
 				var falloff := clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * 0.5, 0.5, 1.0)
+				var headshot: bool = collider.is_in_group("enemy") and hit["position"].y >= collider.global_position.y + 1.45
 				var dmg := float(def["damage"]) * float(rar["mult"]) * falloff
+				if headshot:
+					dmg *= 1.5
+					last_hit_headshot = true
 				collider.take_damage(dmg, self, true)
 				did_hit = true
 				if collider.is_in_group("enemy"):
 					damage_dealt += dmg
+			if not hit_character:
+				hit_world = true
 		game.spawn_tracer(_muzzle_world_pos(), end_point)
+	if hit_world:
+		Sound.play("impact", -10.0, _rng.randf_range(0.9, 1.1))
+		if _rng.randf() < 0.3:
+			Sound.play("ricochet", -13.0, _rng.randf_range(0.9, 1.2))
 	if did_hit:
 		shots_hit += 1
 		hit_marker.emit()
@@ -542,7 +639,12 @@ func take_damage(amount: float, source = null, _from_weapon: bool = true) -> voi
 		var absorbed := minf(shield, remaining)
 		shield -= absorbed
 		remaining -= absorbed
+		if shield <= 0.0:
+			Sound.play("shield_break", -5.0)
 	health -= remaining
+	if source != null and is_instance_valid(source):
+		last_hit_from = source
+		last_hit_time = 1.1
 	damaged.emit()
 	Sound.play("hurt", -5.0)
 	if health <= 0.0:
@@ -553,6 +655,8 @@ func take_damage(amount: float, source = null, _from_weapon: bool = true) -> voi
 func take_storm_damage(amount: float) -> void:
 	if not alive:
 		return
+	last_hit_from = null
+	last_hit_time = 0.0
 	health -= amount
 	damaged.emit()
 	if health <= 0.0:

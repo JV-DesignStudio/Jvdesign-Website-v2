@@ -33,6 +33,7 @@ var _shield_bar
 var _health_bar
 var _storm_label: Label
 var _stage_label: Label
+var _storm_warning: Label
 var _alive_label: Label
 var _weapon_label: Label
 var _ammo_label: Label
@@ -53,6 +54,11 @@ var _pause: Control
 var _result: Control
 var _result_title: Label
 var _result_stats: Label
+var _fps_label: Label
+var _fps_visible := false
+var _pause_labels: Dictionary = {}
+var _low_fps_time := 0.0
+var _low_fps_noticed := false
 
 
 func _ready() -> void:
@@ -167,8 +173,12 @@ func _build_hud() -> void:
 	_storm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage_label = _make_label("Zone 1 / 6", 13, Color(0.86, 0.82, 1.0))
 	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_storm_warning = _make_label("OUTSIDE THE STORM - MOVE TO SAFE ZONE", 14, Color(1.0, 0.35, 0.32), true)
+	_storm_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_storm_warning.visible = false
 	storm_box.add_child(_storm_label)
 	storm_box.add_child(_stage_label)
+	storm_box.add_child(_storm_warning)
 	storm_panel.add_child(storm_box)
 	storm_panel.custom_minimum_size = Vector2(260, 0)
 	_root.add_child(storm_panel)
@@ -255,6 +265,13 @@ func _build_hud() -> void:
 	_feed_label.position = Vector2(22, 148)
 
 
+	_fps_label = _make_label("", 12, Color(0.85, 0.95, 0.85), true)
+	_fps_label.visible = false
+	_root.add_child(_fps_label)
+	_fps_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 14)
+	_fps_label.position = Vector2(14, -44)
+
+
 func _build_inventory() -> void:
 	_inventory_panel = _make_panel(Color(0.07, 0.09, 0.17, 0.94), Color(0.6, 0.8, 1.0, 0.6), 20)
 	_inventory_label = _make_label("", 17, Color(0.94, 0.96, 1.0))
@@ -304,9 +321,9 @@ func _build_briefing() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	var controls := _make_label(
-		"W A S D  move        Mouse  look        Left click  fire        Right click  aim\n" +
+		"W A S D  move        Mouse  look        Left click  fire        Right click  aim + wheel zoom\n" +
 		"Space  jump        Shift  sprint        Ctrl  crouch        R  reload        E  pick up\n" +
-		"1 - 5  weapons        H  heal        G  shield        Tab  inventory        Esc  pause",
+		"1 - 5  weapons        H  heal        G  shield        Tab  inventory        F3  FPS        Esc  pause + settings",
 		16, Color(0.95, 0.96, 1.0))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(controls)
@@ -344,9 +361,129 @@ func _build_pause() -> void:
 	buttons.add_child(restart)
 	buttons.add_child(menu)
 	box.add_child(buttons)
-	var keys := _make_label("WASD move | Mouse look | Left click fire | R reload | E pickup | 1-5 weapons", 12, Color(0.74, 0.82, 0.94))
+	var settings_title := _make_label("Settings", 17, Color(1.0, 0.9, 0.62))
+	settings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(settings_title)
+	box.add_child(_make_pause_slider("Mouse sensitivity", 0.3, 2.5, 0.05, Settings.sensitivity, "sens"))
+	box.add_child(_make_pause_slider("Aim sensitivity", 0.2, 1.5, 0.05, Settings.aim_sensitivity, "aim"))
+	box.add_child(_make_pause_slider("Field of view", 60.0, 110.0, 1.0, Settings.fov, "fov"))
+	box.add_child(_make_pause_slider("Master volume", 0.0, 1.0, 0.05, Settings.master_volume, "volume"))
+	box.add_child(_make_pause_slider("Render scale", 0.5, 1.0, 0.05, Settings.render_scale, "scale"))
+	var opt_row := HBoxContainer.new()
+	opt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	opt_row.add_theme_constant_override("separation", 14)
+	var invert_check := CheckButton.new()
+	invert_check.text = "Invert Y"
+	invert_check.button_pressed = Settings.invert_y
+	invert_check.toggled.connect(_on_pause_invert_toggled)
+	opt_row.add_child(invert_check)
+	var toggle_check := CheckButton.new()
+	toggle_check.text = "Toggle aim"
+	toggle_check.button_pressed = Settings.toggle_aim
+	toggle_check.toggled.connect(_on_pause_toggle_aim_toggled)
+	opt_row.add_child(toggle_check)
+	box.add_child(opt_row)
+	var diff_row := HBoxContainer.new()
+	diff_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	diff_row.add_theme_constant_override("separation", 10)
+	var diff_name := _make_label("AI difficulty", 13, Color(0.86, 0.92, 1.0))
+	diff_name.custom_minimum_size = Vector2(150, 0)
+	diff_row.add_child(diff_name)
+	var diff_opt := OptionButton.new()
+	diff_opt.add_item("Easy")
+	diff_opt.add_item("Normal")
+	diff_opt.add_item("Hard")
+	diff_opt.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
+	diff_opt.custom_minimum_size = Vector2(130, 30)
+	diff_opt.item_selected.connect(_on_pause_difficulty)
+	diff_row.add_child(diff_opt)
+	box.add_child(diff_row)
+	var keys := _make_label("WASD move | Mouse look | Right click aim | Wheel zoom | R reload | E pickup", 12, Color(0.74, 0.82, 0.94))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys)
+
+
+
+func _make_pause_slider(text: String, minv: float, maxv: float, step: float, value: float, key: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var name_label := _make_label(text, 13, Color(0.86, 0.92, 1.0))
+	name_label.custom_minimum_size = Vector2(150, 0)
+	row.add_child(name_label)
+	var slider := HSlider.new()
+	slider.min_value = minv
+	slider.max_value = maxv
+	slider.step = step
+	slider.value = value
+	slider.custom_minimum_size = Vector2(180, 26)
+	row.add_child(slider)
+	var val_label := _make_label("", 13, Color(1.0, 0.95, 0.8))
+	val_label.custom_minimum_size = Vector2(60, 0)
+	row.add_child(val_label)
+	_pause_labels[key] = val_label
+	_update_pause_label(key, value)
+	slider.value_changed.connect(func(v: float): _on_pause_slider(key, v))
+	return row
+
+
+func _update_pause_label(key: String, value: float) -> void:
+	if not _pause_labels.has(key):
+		return
+	var label: Label = _pause_labels[key]
+	match key:
+		"volume":
+			label.text = "%d%%" % int(round(value * 100.0))
+		"scale":
+			label.text = "%d%%" % int(round(value * 100.0))
+		"fov":
+			label.text = "%d deg" % int(round(value))
+		_:
+			label.text = "%.2f" % value
+
+
+func _on_pause_slider(key: String, value: float) -> void:
+	match key:
+		"sens":
+			Settings.sensitivity = value
+		"aim":
+			Settings.aim_sensitivity = value
+		"volume":
+			Settings.master_volume = value
+		"scale":
+			Settings.render_scale = value
+		"fov":
+			Settings.fov = value
+	_update_pause_label(key, value)
+	Settings.save_settings()
+	Settings.apply()
+	if game and game.world and game.world.has_method("refresh_quality"):
+		game.world.refresh_quality()
+
+
+func _on_pause_invert_toggled(enabled: bool) -> void:
+	Settings.invert_y = enabled
+	Settings.save_settings()
+
+
+func _on_pause_toggle_aim_toggled(enabled: bool) -> void:
+	Settings.toggle_aim = enabled
+	Settings.save_settings()
+
+
+func _on_pause_difficulty(index: int) -> void:
+	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
+	Settings.save_settings()
+	if game:
+		for e in game.enemies:
+			if is_instance_valid(e):
+				var diff: Dictionary = Settings.get_difficulty_scale()
+				e.damage_scale = 0.32 * float(diff["damage"])
+				e.fire_rate_scale = 0.55 * float(diff["fire_rate"])
+				e.accuracy_scale = float(diff["accuracy"])
+				e.speed_scale = float(diff["speed"])
+				if e.nav_agent:
+					e.nav_agent.max_speed = float(e.stats["speed"]) * e.speed_scale
 
 
 func _build_result() -> void:
@@ -377,6 +514,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE and game != null:
 			if game.state == "playing" or game.state == "paused":
 				game.toggle_pause()
+		elif key.pressed and not key.echo and key.physical_keycode == KEY_F3:
+			_fps_visible = not _fps_visible
+			_fps_label.visible = _fps_visible
 
 
 func _on_drop_in() -> void:
@@ -404,7 +544,8 @@ func _on_menu() -> void:
 
 
 func _on_hit_marker() -> void:
-	overlay.hit_timer = 0.18
+	overlay.hit_headshot = bool(player.last_hit_headshot)
+	overlay.hit_timer = 0.24 if overlay.hit_headshot else 0.18
 
 
 func _on_damaged() -> void:
@@ -505,6 +646,17 @@ func _process(delta: float) -> void:
 	if _message_timer > 0.0:
 		_message_timer -= delta
 	_message_label.modulate.a = clampf(_message_timer / 0.45, 0.0, 1.0)
+	if _fps_visible and _fps_label:
+		_fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
+	if game and game.state == "playing":
+		var fps_now := Engine.get_frames_per_second()
+		if fps_now > 0.0 and fps_now < 25.0:
+			_low_fps_time += delta
+			if _low_fps_time > 4.0 and not _low_fps_noticed:
+				_low_fps_noticed = true
+				show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
+		else:
+			_low_fps_time = maxf(0.0, _low_fps_time - delta)
 	if not _feed.is_empty():
 		var changed := false
 		for entry in _feed:
@@ -525,6 +677,10 @@ func _process(delta: float) -> void:
 	if storm:
 		_storm_label.text = storm.get_status_text()
 		_stage_label.text = storm.get_stage_label()
+		var outside_now: bool = player.alive and storm.is_outside(player.global_position) and game.state == "playing"
+		_storm_warning.visible = outside_now
+		if outside_now:
+			_storm_warning.modulate.a = 0.65 + 0.35 * sin(float(Time.get_ticks_msec()) * 0.006)
 	var alive_count := 1
 	if game and game.has_method("get_alive_count"):
 		alive_count = game.get_alive_count()
@@ -535,7 +691,7 @@ func _process(delta: float) -> void:
 	if player.reloading:
 		_reload_label.text = "RELOADING  %d%%" % int(player.get_reload_progress() * 100.0)
 	else:
-		_reload_label.text = "R reload | Right click aim"
+		_reload_label.text = "R reload | Right click aim | Wheel zoom"
 	var slot_parts: Array[String] = []
 	for i in player.slots.size():
 		var sid := str(player.slots[i]["id"])

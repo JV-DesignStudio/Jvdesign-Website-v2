@@ -127,6 +127,7 @@
       <a class="br-btn play" href="demos/stormcrest-royale/index.html" target="_blank" rel="noopener">Play Stormcrest Royale</a>
       <a class="br-btn" href="#steps">Start building</a>
       <a class="br-btn ghost" href="../battle-royale-starter.zip" download>Download the Godot project</a>
+      <a class="br-btn ghost" href="../battle-royale-empty-starter.zip" download>Empty starter with TODOs</a>
       <a class="br-btn ghost" href="godot-lab/index.html?project=stormcrest-royale">Build it in the Godot Lab</a>
     </div>
   </div>
@@ -223,11 +224,12 @@
     <div class="br-session"><strong>Session 4 &middot; 2.5 hours</strong>Stages 7 to 9. Add the storm, join everything together and export your game.</div>
   </div>
   <div class="br-note"><strong>For the learner:</strong> You do not need to finish the whole workshop in one go. Every stage ends with something that runs, so stop at the end of a stage and save your project. If a stage feels long, press Play on the demo to remind yourself what you are building.</div>
-  <div class="br-note adult"><strong>For the grown-up or mentor:</strong> Godot 4.7 (Standard, not .NET) is free from godotengine.org and needs no account. The web export templates are a one-time download inside Godot (Editor &gt; Manage Export Templates). Stages 3, 4 and 7 are the fiddly ones; it is normal to spend two sessions there. The full project zip in the hero is the finished game, so a learner can compare, copy a reference solution, or start from the finished code and take it apart.</div>
-  <div class="br-note tech"><strong>Technical notes:</strong> The project uses GDScript only, the Compatibility renderer (WebGL 2), and a single-threaded web export (no special server headers needed). All geometry is built from code and simple meshes, so the project zip is tiny and the browser downloads only the Godot engine plus a small PCK. The default keys are WASD to move, mouse to look, left click to fire, right click to aim, R to reload, E to pick up, 1 to 5 for weapons, H to heal, G for shield, Shift to sprint, Ctrl to crouch, Space to jump, Tab for the backpack and Esc to pause.</div>
+  <div class="br-note adult"><strong>For the grown-up or mentor:</strong> Godot 4.7 (Standard, not .NET) is free from godotengine.org and needs no account. The web export templates are a one-time download inside Godot (Editor &gt; Manage Export Templates). Stages 3, 4 and 7 are the fiddly ones; it is normal to spend two sessions there. The empty starter zip in the hero has every script stubbed with TODO markers per stage so a learner really assembles the game themselves. The full project zip is the finished reference solution to compare against when a stage gets stuck, or to take apart when finished.</div>
+  <div class="br-note tech"><strong>Technical notes:</strong> The project uses GDScript only, the Compatibility renderer (WebGL 2), and a single-threaded web export (no special server headers needed). All geometry is built from code and simple meshes, so the project zip is tiny and the browser downloads only the Godot engine plus a small PCK. The default keys are WASD to move, mouse to look, left click to fire, right click to aim with the mouse wheel changing zoom, R to reload, E to pick up, 1 to 5 for weapons, H to heal, G for shield, Shift to sprint, Ctrl to crouch (the collision capsule shrinks too), Space to jump, Tab for the backpack, F3 for the FPS overlay and Esc to pause. The pause menu has live sliders for sensitivity, aim sensitivity, volume and render scale plus AI difficulty.</div>
   <div class="br-links-row">
     <a href="demos/stormcrest-royale/index.html" target="_blank" rel="noopener">Play the finished browser game</a>
     <a href="../battle-royale-starter.zip" download>Download the full Godot project</a>
+    <a href="../battle-royale-empty-starter.zip" download>Download the empty TODO starter</a>
     <a href="godot-lab/index.html?project=stormcrest-royale">Open it in the Godot Lab</a>
   </div>
 </section>
@@ -242,7 +244,7 @@
         <h3 class="br-lab-title">Weapon Tuning Lab</h3>
         <span class="br-lab-owner">Ember's build bench</span>
       </div>
-      <p class="br-lab-desc">Change damage, fire rate, magazine size and recoil. Hold the fire button (or click the range) and watch the recoil climb, the magazine empty and the 100 HP dummy take hits. Look at the damage per second and time to knock out the dummy.</p>
+      <p class="br-lab-desc">Change damage, fire rate, magazine size, recoil, range, damage falloff and reload time. Pick a target distance, hold the fire button (or click the range) and watch the recoil climb, the magazine empty, the reload run and the 100 HP dummy take distance-adjusted hits. The maths matches scripts/player.gd and scripts/weapons.gd.</p>
       <div class="br-lab-canvas-wrap"><canvas id="wpn-canvas" width="640" height="320" role="img" aria-label="Shooting range showing a dummy target, crosshair, tracers and recoil. Use the sliders and hold the fire button to test a weapon."></canvas></div>
       <div class="br-lab-controls">
         <label for="wpn-damage">Damage per shot <span class="br-lab-val" id="wpn-damage-val">22</span>
@@ -257,6 +259,18 @@
         <label for="wpn-recoil">Recoil <span class="br-lab-val" id="wpn-recoil-val">2.0%</span>
           <input type="range" id="wpn-recoil" min="0" max="10" step="0.5" value="2">
         </label>
+        <label for="wpn-range">Weapon range <span class="br-lab-val" id="wpn-range-val">65 m</span>
+          <input type="range" id="wpn-range" min="15" max="200" step="5" value="65">
+        </label>
+        <label for="wpn-falloff">Falloff at max range <span class="br-lab-val" id="wpn-falloff-val">50%</span>
+          <input type="range" id="wpn-falloff" min="0" max="80" step="5" value="50">
+        </label>
+        <label for="wpn-reload">Reload time <span class="br-lab-val" id="wpn-reload-val">1.3 s</span>
+          <input type="range" id="wpn-reload" min="0.5" max="4" step="0.1" value="1.3">
+        </label>
+        <label for="wpn-distance">Target distance <span class="br-lab-val" id="wpn-distance-val">25 m</span>
+          <input type="range" id="wpn-distance" min="2" max="100" step="1" value="25">
+        </label>
       </div>
       <div class="br-lab-actions">
         <button type="button" class="br-lab-btn primary" id="wpn-fire-btn">Hold to fire</button>
@@ -266,6 +280,8 @@
         <span>DPS: <b id="wpn-dps">176</b></span>
         <span>Time to knock out 100 HP: <b id="wpn-ttk">0.57 s</b></span>
         <span>Time to empty mag: <b id="wpn-magtime">3.75 s</b></span>
+        <span>Damage at target: <b id="wpn-effective">18.1</b></span>
+        <span>Reload: <b id="wpn-reload-stat">1.3 s</b></span>
       </p>
       <p class="br-lab-stats"><span id="wpn-live">Shots fired: 0</span></p>
     </div>
@@ -275,7 +291,7 @@
         <h3 class="br-lab-title">AI Behaviour Lab</h3>
         <span class="br-lab-owner">Pip's rival arena</span>
       </div>
-      <p class="br-lab-desc">Switch the rival's personality and watch how it behaves. Each one uses the same attributes as enemy.gd: accuracy, view distance, engage range, preferred range, speed and loot search radius. The storm circle shrinks on a 30 second loop so you can see the storm state too.</p>
+      <p class="br-lab-desc">Switch the rival's personality and watch how it behaves around cover blocks. Each one uses the same attributes as enemy.gd: accuracy, view distance, engage range, preferred range, speed and loot search radius. The rival takes cover behind solid blocks when reloading or hurt, and the storm circle shrinks on a 30 second loop.</p>
       <div class="br-lab-canvas-wrap"><canvas id="ai-canvas" width="640" height="320" role="img" aria-label="Top-down arena simulation with a blue player dot, a coloured AI rival dot, loot pickups, a white safe zone circle and a purple storm circle."></canvas></div>
       <div class="br-lab-actions" role="group" aria-label="Choose an AI personality">
         <button type="button" class="br-lab-btn is-active ai-persona" data-persona="aggressive">Aggressive</button>
@@ -300,20 +316,20 @@
         <h3 class="br-lab-title">Storm Simulator</h3>
         <span class="br-lab-owner">Echo's timing bench</span>
       </div>
-      <p class="br-lab-desc">Change the starting radius, how long each shrink takes, the damage per second and the final safe-zone size. Press Play and watch the purple storm wall close in over five zones while a test ranger runs for safety. The total time updates as you move the sliders.</p>
+      <p class="br-lab-desc">Change the starting radius, time scale, damage scale and final safe-zone size. Press Play and watch the purple storm wall close in over the same six zones as scripts/storm.gd while a test ranger runs for safety. The total time updates as you move the sliders.</p>
       <div class="br-lab-canvas-wrap"><canvas id="storm-canvas" width="640" height="320" role="img" aria-label="Island map with a purple storm circle shrinking toward a white safe zone circle, and a coloured ranger dot with a health bar."></canvas></div>
       <div class="br-lab-controls">
         <label for="storm-start">Starting radius <span class="br-lab-val" id="storm-start-val">100 m</span>
           <input type="range" id="storm-start" min="40" max="100" step="2" value="100">
         </label>
-        <label for="storm-shrink">Shrink time <span class="br-lab-val" id="storm-shrink-val">20 s</span>
-          <input type="range" id="storm-shrink" min="5" max="40" step="1" value="20">
+        <label for="storm-shrink">Time scale <span class="br-lab-val" id="storm-shrink-val">1.0x</span>
+          <input type="range" id="storm-shrink" min="0.25" max="3" step="0.25" value="1">
         </label>
-        <label for="storm-dps">Storm damage <span class="br-lab-val" id="storm-dps-val">4 hp/s</span>
-          <input type="range" id="storm-dps" min="1" max="30" step="1" value="4">
+        <label for="storm-dps">Damage scale <span class="br-lab-val" id="storm-dps-val">1.0x</span>
+          <input type="range" id="storm-dps" min="0.25" max="3" step="0.25" value="1">
         </label>
-        <label for="storm-final">Final safe zone <span class="br-lab-val" id="storm-final-val">8 m</span>
-          <input type="range" id="storm-final" min="3" max="30" step="1" value="8">
+        <label for="storm-final">Final safe zone <span class="br-lab-val" id="storm-final-val">4 m</span>
+          <input type="range" id="storm-final" min="2" max="30" step="1" value="4">
         </label>
       </div>
       <div class="br-lab-actions">
@@ -322,9 +338,9 @@
       </div>
       <p class="br-lab-stats">
         <span>Phase: <b id="storm-phase">Waiting</b></span>
-        <span>Zone: <b id="storm-zone">1 / 5</b></span>
+        <span>Zone: <b id="storm-zone">1 / 6</b></span>
         <span>Radius: <b id="storm-radius">100 m</b></span>
-        <span>Total storm time: <b id="storm-total">2:30</b></span>
+        <span>Total storm time: <b id="storm-total">10:00</b></span>
         <span>Test ranger: <b id="storm-ranger">100%</b></span>
       </p>
     </div>
@@ -334,7 +350,7 @@
         <h3 class="br-lab-title">Loot Designer</h3>
         <span class="br-lab-owner">Stardust's treasure table</span>
       </div>
-      <p class="br-lab-desc">Move the rarity weights and the item mix, then roll 500 drops. The bar charts show what a learner would actually find on the island. In the real project these values live in scripts/loot_manager.gd.</p>
+      <p class="br-lab-desc">Move the rarity weights and the five exact item types from the game (weapon, ammo, medkit, bandage, shield), then roll 500 drops. The bar charts show what a learner would actually find on the island. In the real project these values live in scripts/loot_manager.gd.</p>
       <div class="br-lab-canvas-wrap"><canvas id="loot-canvas" width="640" height="260" role="img" aria-label="Bar charts showing the rarity and item type distribution of 500 simulated loot drops."></canvas></div>
       <div class="br-lab-controls">
         <label for="loot-common">Common weight <input type="range" id="loot-common" min="0" max="100" step="1" value="44"></label>
@@ -344,7 +360,8 @@
         <label for="loot-legendary">Legendary weight <input type="range" id="loot-legendary" min="0" max="100" step="1" value="4"></label>
         <label for="loot-weapon">Weapon weight <input type="range" id="loot-weapon" min="0" max="100" step="1" value="30"></label>
         <label for="loot-ammo">Ammo weight <input type="range" id="loot-ammo" min="0" max="100" step="1" value="27"></label>
-        <label for="loot-heal">Healing weight <input type="range" id="loot-heal" min="0" max="100" step="1" value="26"></label>
+        <label for="loot-medkit">Medkit weight <input type="range" id="loot-medkit" min="0" max="100" step="1" value="13"></label>
+        <label for="loot-bandage">Bandage weight <input type="range" id="loot-bandage" min="0" max="100" step="1" value="13"></label>
         <label for="loot-shield">Shield weight <input type="range" id="loot-shield" min="0" max="100" step="1" value="17"></label>
         <label for="loot-ammo-qty">Ammo per box <span class="br-lab-val" id="loot-ammo-qty-val">30</span>
           <input type="range" id="loot-ammo-qty" min="10" max="60" step="2" value="30">
@@ -431,13 +448,13 @@ renderer/rendering_method.mobile="gl_compatibility"</code></pre></div>
 const ISLAND_RADIUS := 96.0
 const PLAY_RADIUS := 91.0
 
-func build(seed_value: int = 0) -> void:
+func build(seed_value: int = 0) -&gt; void:
     _build_environment()
     _build_ground()
     _build_water()
     _build_town()
 
-func _build_ground() -> void:
+func _build_ground() -&gt; void:
     # The visual ground is a flat SurfaceTool mesh. We set every normal to
     # Vector3.UP so sunlight lights the whole island evenly.
     var st := SurfaceTool.new()
@@ -451,7 +468,7 @@ func _build_ground() -> void:
     mi.mesh = mesh
     mi.material_override = mat
     add_child(mi)
-    _add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200))</code></pre></div>
+    _add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200), 0.0)</code></pre></div>
         <details class="br-lines"><summary>Line by line (Lumo)</summary>
           <ul>
             <li><code>config/features=PackedStringArray("4.7", "GL Compatibility")</code> tells Godot this project is meant for desktop and browser GPUs. The Compatibility renderer is the one that exports to WebGL 2.</li>
@@ -468,7 +485,20 @@ func _build_ground() -> void:
           <details><summary>Show answer</summary><p>Add a ground collider. In the project this is the line <span class="br-inline">_add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200))</span> inside <span class="br-inline">_build_ground()</span>. Check the box is below the visual floor so its top face is at y = 0.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Change the island's colour palette (the <span class="br-inline">colours</span> list in <span class="br-inline">_build_ground</span>), or add a giant landmark in the middle: a 6 metre tower of stacked boxes, a ring of cones, anything with a strong silhouette. Try making an island with red grass or purple sand.</div>
-        <div class="br-complete"><strong>Completion check:</strong> Your project opens in Godot 4.7 with the Compatibility renderer, F5 shows the island with sky and water, the ground stops you falling, and you can explain the difference between a mesh and a collider in one sentence.</div>
+                <div class="br-checkpoint" data-checkpoint="1" data-answer="collider">
+          <h4 class="br-checkpoint-title">Checkpoint 1 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">Which node actually stops the player falling through the island?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 1 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-1" value="visual"> A MeshInstance3D, because you can see it</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-1" value="collider"> A StaticBody3D collider under the floor</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-1" value="sky"> The WorldEnvironment sky</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-1">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-1" class="br-explain" data-explain="1" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-1.zip" download>Checkpoint 1: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> Your project opens in Godot 4.7 with the Compatibility renderer, F5 shows the island with sky and water, the ground stops you falling, and you can explain the difference between a mesh and a collider in one sentence.</div>
       </div>
     </article>
 
@@ -526,7 +556,7 @@ const EYE_HEIGHT := 1.62
 const CROUCH_EYE := 1.02
 const MOUSE_SENS := 0.0022
 
-func _physics_process(delta: float) -> void:
+func _physics_process(delta: float) -&gt; void:
     if Input.is_physical_key_pressed(KEY_W):
         input_vec.y -= 1.0
     if Input.is_physical_key_pressed(KEY_S):
@@ -535,7 +565,7 @@ func _physics_process(delta: float) -> void:
         input_vec.x -= 1.0
     if Input.is_physical_key_pressed(KEY_D):
         input_vec.x += 1.0
-    var direction := transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)
+    var direction := (transform.basis * Vector3(dir2.x, 0.0, dir2.y))
     if not is_on_floor():
         velocity.y -= GRAVITY_FALL * delta
     else:
@@ -546,11 +576,13 @@ func _physics_process(delta: float) -> void:
     jump_requested = false
     move_and_slide()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (mouse look)
-func _input(event: InputEvent) -> void:
+func _input(event: InputEvent) -&gt; void:
     if event is InputEventMouseMotion:
         var motion := event as InputEventMouseMotion
         if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-            var sens := Settings.sensitivity * MOUSE_SENS * (0.62 if aiming else 1.0)
+            var sens := Settings.sensitivity * MOUSE_SENS
+    if aiming:
+        sens *= Settings.aim_sensitivity
             yaw -= motion.relative.x * sens
             pitch -= motion.relative.y * sens
             pitch = clampf(pitch, -1.45, 1.45)</code></pre></div>
@@ -571,7 +603,20 @@ func _input(event: InputEvent) -> void:
           <details><summary>Show answer</summary><p>Set <span class="br-inline">collision_mask = 3</span> on the player and make sure the island has a <span class="br-inline">StaticBody3D</span> collider (stage 1). If the mask is 0 the player collides with nothing at all. You can also try Echo's interactive version in the debugging challenges below.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Make the movement feel like your game. Try a faster walk speed, a floatier jump, a lower crouch, or a subtle camera bob while walking. Add a mouse sensitivity slider to the settings menu and test it at the lowest and highest values.</div>
-        <div class="br-complete"><strong>Completion check:</strong> You can move in all four directions, jump onto the floor, slide along walls, look around with a locked mouse, and release the mouse to pause. You can point to the line that applies gravity and the line that clamps your view.</div>
+                <div class="br-checkpoint" data-checkpoint="2" data-answer="look">
+          <h4 class="br-checkpoint-title">Checkpoint 2 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">What does the pitch variable control in the player controller?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 2 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-2" value="turn"> Turning left and right</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-2" value="look"> Looking up and down</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-2" value="speed"> Sprint speed</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-2">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-2" class="br-explain" data-explain="2" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-2.zip" download>Checkpoint 2: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> You can move in all four directions, jump onto the floor, slide along walls, look around with a locked mouse, and release the mouse to pause. You can point to the line that applies gravity and the line that clamps your view.</div>
       </div>
     </article>
 
@@ -586,7 +631,7 @@ func _input(event: InputEvent) -> void:
         <label class="br-stage-check"><input type="checkbox" data-step-check="3"> Stage done</label>
       </header>
       <div class="br-stage-body">
-        <div class="br-callout see"><strong>See it &middot; Pip</strong>In the demo, left click to fire and right click to aim. Watch the tracer, the muzzle flash, the crosshair open up as you fire, and the ammo number count down. Press R when the magazine is empty and the weapon dips while it reloads. Try the <a href="#lab-weapon">Weapon Tuning Lab</a> above to see how damage, fire rate, magazine and recoil change the feel.</div>
+        <div class="br-callout see"><strong>See it &middot; Pip</strong>In the demo, left click to fire and right click to aim. While aiming, roll the mouse wheel to change zoom; the viewmodel moves to the centre for normal guns and the Starlight Sniper shows a scope overlay. Watch the tracer, the muzzle flash, the crosshair open up as you fire, and the ammo number count down. Press R when the magazine is empty and the weapon dips while it reloads. Try the <a href="#lab-weapon">Weapon Tuning Lab</a> above to see how damage, fire rate, magazine and recoil change the feel.</div>
         <div class="br-callout learn"><strong>Understand it &middot; Lumo</strong>Hitscan weapons do not fire a real bullet you can see travelling. When you click, the game draws an invisible straight line (a ray) from the camera forward, asks physics what it hit first, and applies damage to that object. That is fast and accurate, which is perfect for a browser FPS. All five weapons share one <span class="br-inline">Weapons.DEFS</span> dictionary, so adding a sixth weapon means adding one entry, not rewriting the combat code.</div>
         <h3>What you're building</h3>
         <p>A <span class="br-inline">weapons.gd</span> data file with five weapons (Pepper Pistol, Zippy SMG, Ranger AR, Boomstick, Starlight Sniper) and five rarities, plus weapon handling inside <span class="br-inline">player.gd</span>: a viewmodel built from boxes, firing with spread and recoil, reloading from a reserve ammo pool, and hotkeys 1 to 5.</p>
@@ -630,40 +675,95 @@ const RARITIES := [
 
 const DEFS := {
     "pistol": {
-        "name": "Pepper Pistol", "damage": 18.0, "range": 65.0, "mag": 12,
-        "fire_rate": 4.5, "reload": 1.3, "recoil": 0.022, "spread": 0.012,
-        "pellets": 1, "auto": false, "ammo": "light",
-        "color": Color(1.0, 0.78, 0.25), "body": Color(0.25, 0.28, 0.36),
+        "name": "Pepper Pistol",
+        "damage": 18.0,
+        "range": 65.0,
+        "mag": 12,
+        "fire_rate": 4.5,
+        "reload": 1.3,
+        "recoil": 0.022,
+        "spread": 0.012,
+        "pellets": 1,
+        "auto": false,
+        "ammo": "light",
+        "color": Color(1.0, 0.78, 0.25),
+        "body": Color(0.25, 0.28, 0.36),
     },
     "ar": {
-        "name": "Ranger AR", "damage": 22.0, "range": 130.0, "mag": 30,
-        "fire_rate": 8.0, "reload": 2.0, "recoil": 0.018, "spread": 0.014,
-        "pellets": 1, "auto": true, "ammo": "medium",
-        "color": Color(0.25, 0.85, 0.8), "body": Color(0.22, 0.26, 0.32),
+        "name": "Ranger AR",
+        "damage": 22.0,
+        "range": 130.0,
+        "mag": 30,
+        "fire_rate": 8.0,
+        "reload": 2.0,
+        "recoil": 0.018,
+        "spread": 0.014,
+        "pellets": 1,
+        "auto": true,
+        "ammo": "medium",
+        "color": Color(0.25, 0.85, 0.8),
+        "body": Color(0.22, 0.26, 0.32),
     },
     # smg, shotgun and sniper follow the same pattern
 }</code></pre></div>
-        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (_fire, simplified)
-func _fire() -> void:
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (_fire)
+func _fire() -&gt; void:
+    if slots.is_empty():
+        return
     var weapon := slots[current_slot]
     var def := _current_def()
     if int(weapon["mag"]) &lt;= 0:
+        Sound.play("click")
         start_reload()
         return
-    fire_cooldown = 1.0 / float(def["fire_rate"])
+    var fire_rate: float = def["fire_rate"]
+    fire_cooldown = 1.0 / fire_rate
     weapon["mag"] = int(weapon["mag"]) - 1
+    shots_fired += 1
     var rar := Weapons.rarity(int(weapon["rarity"]))
     var spread: float = float(def["spread"]) + spread_bloom
+    if aiming:
+        spread *= 0.45
+    var did_hit := false
+    var camera_basis := camera.global_transform.basis
+    var origin := camera.global_position
     for i in int(def["pellets"]):
-        var dir := (-camera.global_transform.basis.z).rotated(camera.global_transform.basis.y, _rng.randf_range(-1.0, 1.0) * spread)
-        var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position + dir * float(def["range"]), 3, [get_rid()])
+        var dir := (-camera_basis.z).rotated(camera_basis.y, _rng.randf_range(-1.0, 1.0) * spread)
+        dir = dir.rotated(camera_basis.x, _rng.randf_range(-1.0, 1.0) * spread).normalized()
+        var end_point := origin + dir * float(def["range"])
+        var query := PhysicsRayQueryParameters3D.create(origin, end_point, 3, [get_rid()])
+        query.collide_with_areas = false
         var hit := get_world_3d().direct_space_state.intersect_ray(query)
         if not hit.is_empty():
+            end_point = hit["position"]
             var collider = hit["collider"]
-            if collider.has_method("take_damage") and collider.is_in_group("enemy"):
-                var dmg := float(def["damage"]) * float(rar["mult"])
+            if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
+                var dist := origin.distance_to(end_point)
+                var falloff := clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * 0.5, 0.5, 1.0)
+                var dmg := float(def["damage"]) * float(rar["mult"]) * falloff
                 collider.take_damage(dmg, self, true)
-    Sound.play_weapon(str(weapon["id"]))</code></pre></div>
+                did_hit = true
+                if collider.is_in_group("enemy"):
+                    damage_dealt += dmg
+        game.spawn_tracer(_muzzle_world_pos(), end_point)
+    if did_hit:
+        shots_hit += 1
+        hit_marker.emit()
+        Sound.play("hit", -2.0)
+    # Recoil and feedback
+    var recoil: float = def["recoil"]
+    pitch = clampf(pitch + recoil * 0.35, -1.45, 1.45)
+    recoil_pitch += recoil * 0.65 * _rng.randf_range(0.8, 1.2)
+    recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.45
+    _recoil_kick = minf(_recoil_kick + (0.06 if aiming else 0.1), 0.16)
+    spread_bloom = minf(spread_bloom + spread * 1.2, spread * 3.0)
+    _flash_timer = 0.05
+    if _muzzle_flash:
+        _muzzle_flash.visible = true
+        _muzzle_flash.rotation.z = _rng.randf_range(0, TAU)
+    Sound.play_weapon(str(weapon["id"]), -2.0)
+    if int(weapon["mag"]) &lt;= 0:
+        start_reload()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (_finish_reload)
 func _finish_reload() -> void:
     reloading = false
@@ -692,7 +792,20 @@ func _finish_reload() -> void:
           <details><summary>Show answer</summary><p>The two branches are swapped. The correct line is <span class="br-inline">var wants_fire: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) if def["auto"] else _fire_just_pressed</span>. There is a full interactive version in Echo's debugging challenges below.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Add a sixth weapon of your own, such as a three-round burst rifle or a paint blaster. Add an entry to <span class="br-inline">Weapon.DEFS</span>, give it a colour, a sound in <span class="br-inline">sound.gd</span>, and a shape in <span class="br-inline">_rebuild_viewmodel</span>. Or use the Weapon Tuning Lab to pick numbers you like and paste them into the AR entry.</div>
-        <div class="br-complete"><strong>Completion check:</strong> Your weapon fires rays, deals damage to rivals, reloads using reserve ammo without going negative, shows a viewmodel and muzzle flash, and switches between at least two weapons with the number keys.</div>
+                <div class="br-checkpoint" data-checkpoint="3" data-answer="held">
+          <h4 class="br-checkpoint-title">Checkpoint 3 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">For an automatic rifle, what should wants_fire check?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 3 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-3" value="held"> Whether the left mouse button is held down</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-3" value="click"> The one-frame click flag only</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-3" value="always"> Always true</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-3">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-3" class="br-explain" data-explain="3" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-3.zip" download>Checkpoint 3: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> Your weapon fires rays, deals damage to rivals, reloads using reserve ammo without going negative, shows a viewmodel and muzzle flash, and switches between at least two weapons with the number keys.</div>
       </div>
     </article>
 
@@ -752,8 +865,8 @@ const PERSONALITIES := {
         "speed": 4.5, "loot_radius": 15.0, "heal_at": 0.62,
     },
     "explorer": {
-        "accuracy": 0.30, "view": 56.0, "engage": 30.0, "preferred": 17.0,
-        "speed": 5.7, "loot_radius": 26.0, "heal_at": 0.40,
+        "accuracy": 0.3, "view": 56.0, "engage": 30.0, "preferred": 17.0,
+        "speed": 5.7, "loot_radius": 26.0, "heal_at": 0.4, "label": "Explorer",
     },
     "scavenger": {
         "accuracy": 0.29, "view": 50.0, "engage": 27.0, "preferred": 14.0,
@@ -761,25 +874,66 @@ const PERSONALITIES := {
     },
 }</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (spotting a target)
-func _perceive() -> void:
+func _perceive() -&gt; void:
     var space := get_world_3d().direct_space_state
     var eye := global_position + Vector3(0, 1.55, 0)
+    var candidates: Array = []
     for node in get_tree().get_nodes_in_group("enemy"):
-        if node == self or not node.alive:
+        if node != self and node.alive:
+            candidates.append(node)
+    for node in get_tree().get_nodes_in_group("player"):
+        if node.alive:
+            candidates.append(node)
+    var best = null
+    var best_score := -INF
+    var view_range: float = stats["view"]
+    for node in candidates:
+        if not is_instance_valid(node):
             continue
-        if global_position.distance_to(node.global_position) &gt; float(stats["view"]):
+        var dist := global_position.distance_to(node.global_position)
+        if dist &gt; view_range:
             continue
         var chest: Vector3 = node.global_position + Vector3(0, 1.15, 0)
         var query := PhysicsRayQueryParameters3D.create(eye, chest, 3, [get_rid()])
+        query.collide_with_areas = false
         var hit := space.intersect_ray(query)
-        if not hit.is_empty() and hit["collider"] == node:
-            target = node
+        if hit.is_empty() or hit["collider"] != node:
+            continue
+        var score := -dist
+        if node == target:
+            score += 10.0
+        if node == last_attacker:
+            score += 16.0
+        if personality_id == "aggressive" and node.is_in_group("player"):
+            score += view_range * 0.3
+        if personality_id == "explorer" and node.is_in_group("enemy"):
+            score += 4.0
+        if score &gt; best_score:
+            best_score = score
+            best = node
+    if best != null:
+        var dist := global_position.distance_to(best.global_position)
+        var engage_range: float = stats["engage"]
+        var should_engage: bool = dist &lt;= engage_range or best == last_attacker or (state == "combat" and best == target)
+        if should_engage and not _is_storm_escaping():
+            if best != target:
+                target = best
+                reaction_timer = rng.randf_range(0.45, 0.95)
+                strafe_timer = rng.randf_range(0.8, 2.0)
             target_visible = true
+            last_seen_pos = best.global_position
+            last_seen_time = 0.0
             if state != "combat" and state != "retreat":
                 state = "combat"
-                reaction_timer = rng.randf_range(0.45, 0.95)</code></pre></div>
+                repath_timer = 0.0
+        elif target == best:
+            target_visible = true
+            last_seen_pos = best.global_position
+            last_seen_time = 0.0
+    else:
+        target_visible = false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (moving along the NavigationAgent3D path)
-func _move_toward_target(delta: float, speed: float) -> void:
+func _move_toward_target(delta: float, speed: float) -&gt; void:
     var direction := Vector3.ZERO
     if nav_agent:
         if nav_agent.target_position.distance_to(move_target) &gt; 0.7:
@@ -790,12 +944,24 @@ func _move_toward_target(delta: float, speed: float) -> void:
         if direction.length() &lt; 0.08:
             direction = move_target - global_position
             direction.y = 0.0
-    if direction.length() &gt;= 0.2:
-        direction = direction.normalized()
-    else:
+    if direction.length() &lt; 0.2:
         direction = Vector3.ZERO
-    velocity.x = move_toward(velocity.x, direction.x * speed, 32.0 * delta)
-    velocity.z = move_toward(velocity.z, direction.z * speed, 32.0 * delta)</code></pre></div>
+    else:
+        direction = direction.normalized()
+    var move_speed := speed * speed_scale
+    if game and game.world and game.world.is_in_water(global_position):
+        move_speed *= 0.65
+    var target_velocity := direction * move_speed
+    if nav_agent and nav_agent.avoidance_enabled:
+        nav_agent.set_velocity(target_velocity)
+        if _safe_velocity.length() &gt; 0.05 or target_velocity.length() &lt;= 0.05:
+            target_velocity = _safe_velocity
+    velocity.x = move_toward(velocity.x, target_velocity.x, 32.0 * delta)
+    velocity.z = move_toward(velocity.z, target_velocity.z, 32.0 * delta)
+    if direction != Vector3.ZERO and (state == "explore" or state == "loot" or state == "storm"):
+        _face_direction(direction, delta)
+    elif direction != Vector3.ZERO and state == "retreat":
+        _face_direction(direction, delta)</code></pre></div>
         <details class="br-lines"><summary>Line by line (Lumo)</summary>
           <ul>
             <li><code>stats["view"]</code> is how far the rival can see in metres. A longer view makes a rival notice you sooner.</li>
@@ -806,14 +972,27 @@ func _move_toward_target(delta: float, speed: float) -> void:
             <li><code>take_damage()</code> removes shield first, then health. When health reaches zero, <code>_die()</code> drops loot and calls <code>game.on_enemy_died()</code>.</li>
           </ul>
         </details>
-        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload and drop loot when defeated. Then add 20 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you.</div>
+        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add 20 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
         <details class="br-debug"><summary>Debug it &middot; Echo: why does the rival stand still?</summary>
           <p><b>Symptom:</b> The rival spawns and looks around but never moves, even though the path exists.</p>
           <details><summary>Clue</summary><p>What value are you giving <span class="br-inline">nav_agent.target_position</span>? If it is set to the rival's own position, the path has zero length and the rival has nowhere to go.</p></details>
           <details><summary>Show answer</summary><p>Set the agent target to the destination: <span class="br-inline">nav_agent.target_position = move_target</span>, and make sure <span class="br-inline">move_target</span> is a point on the NavigationRegion3D. If the navmesh failed to bake, the rival also has no path. Run the smoke test or print <span class="br-inline">nav_polygon_count</span> to check.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Design a new rival personality. Copy one entry in <span class="br-inline">PERSONALITIES</span>, give it a name, its own colour and numbers, and add it to the <span class="br-inline">PERSONALITY_CYCLE</span> in <span class="br-inline">game.gd</span>. Try a "Sniper" that stays 35 metres away or a "Berserker" that never retreats.</div>
-        <div class="br-complete"><strong>Completion check:</strong> Rivals spawn with different colours and behaviour, navigate around walls and into buildings, fight you and each other, take damage and get eliminated, and drop loot when they fall.</div>
+                <div class="br-checkpoint" data-checkpoint="4" data-answer="ray">
+          <h4 class="br-checkpoint-title">Checkpoint 4 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">How does a rival check whether it can see a target?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 4 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-4" value="ray"> A physics ray for line of sight</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-4" value="dist"> Distance alone</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-4" value="storm"> The storm timer</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-4">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-4" class="br-explain" data-explain="4" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-4.zip" download>Checkpoint 4: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> Rivals spawn with different colours and behaviour, navigate around walls and into buildings, fight you and each other, take damage and get eliminated, and drop loot when they fall.</div>
       </div>
     </article>
 
@@ -928,7 +1107,20 @@ func _build_navigation() -> void:
           <details><summary>Show answer</summary><p>Make the door gap wider than two agent radii, or reduce <span class="br-inline">agent_radius</span> to 0.4. Check the door opening is clear at floor height and the navmesh was baked after the building colliders were added. In this project the door is 2.4 m wide and the agent radius is 0.5 m, so the gap is 1.4 m wider than the agent needs.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Add an eleventh landmark in <span class="br-inline">POI_DEFS</span>, such as a skate park, a lighthouse or a crashed spaceship, and write a builder function for it in the same style as <span class="br-inline">_build_ruins()</span>. Move one existing landmark to a new position and see how the minimap and the storm routes change.</div>
-        <div class="br-complete"><strong>Completion check:</strong> You can recognise at least eight landmarks on the island, buildings have collision and doorways you can enter, the navmesh has polygons, and rivals can navigate around walls and into buildings.</div>
+                <div class="br-checkpoint" data-checkpoint="5" data-answer="path">
+          <h4 class="br-checkpoint-title">Checkpoint 5 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">Why does the island need a baked NavigationMesh?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 5 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-5" value="path"> So NavigationAgent3D can path around buildings and through doors</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-5" value="draw"> So the island looks brighter</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-5" value="save"> So loot saves between sessions</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-5">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-5" class="br-explain" data-explain="5" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-5.zip" download>Checkpoint 5: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> You can recognise at least eight landmarks on the island, buildings have collision and doorways you can enter, the navmesh has polygons, and rivals can navigate around walls and into buildings.</div>
       </div>
     </article>
 
@@ -984,24 +1176,31 @@ const HIDDEN_RARITY_WEIGHTS := [14, 24, 28, 22, 12]
 const WEAPON_WEIGHTS := {"pistol": 18, "smg": 22, "ar": 22, "shotgun": 20, "sniper": 18}
 const AMMO_AMOUNTS := {"light": 36, "medium": 30, "shells": 8, "heavy": 6}
 
-func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
+func _roll_item(rng: RandomNumberGenerator, tier: int) -&gt; Dictionary:
     var kind_roll := rng.randf()
-    var weights: Array = HIDDEN_RARITY_WEIGHTS if tier &gt; 0 else RARITY_WEIGHTS
+    var weapon_roll := rng.randf() * 100.0
+    var weights := HIDDEN_RARITY_WEIGHTS if tier &gt; 0 else RARITY_WEIGHTS
     var rarity := _weighted_index(weights, rng.randf() * 100.0)
     if kind_roll &lt; 0.3:
         var weapon_id := _weighted_key(WEAPON_WEIGHTS, rng.randf() * 100.0)
-        return {"kind": "weapon", "weapon_id": weapon_id, "rarity": rarity,
-                "display_name": Weapons.display_name(weapon_id, rarity)}
+        return {
+            "kind": "weapon", "weapon_id": weapon_id, "rarity": rarity,
+            "display_name": Weapons.display_name(weapon_id, rarity),
+        }
     elif kind_roll &lt; 0.57:
-        var ammo_type: String = Weapons.get_def(_weighted_key(WEAPON_WEIGHTS, rng.randf() * 100.0))["ammo"]
-        return {"kind": "ammo", "weapon_id": ammo_type, "rarity": rarity,
-                "amount": int(AMMO_AMOUNTS[ammo_type]) + rng.randi_range(-2, 6)}
+        var ammo_type: String = Weapons.get_def(_weighted_key(WEAPON_WEIGHTS, weapon_roll)).get("ammo", "light")
+        var base: int = AMMO_AMOUNTS.get(ammo_type, 20)
+        return {
+            "kind": "ammo", "weapon_id": ammo_type, "rarity": rarity,
+            "amount": base + rng.randi_range(-2, 6),
+            "display_name": Weapons.AMMO_NAMES.get(ammo_type, "Ammo"),
+        }
     elif kind_roll &lt; 0.7:
-        return {"kind": "health", "weapon_id": "", "rarity": rarity, "amount": 60}
+        return {"kind": "health", "weapon_id": "", "rarity": rarity, "amount": 60, "display_name": "Medkit"}
     elif kind_roll &lt; 0.83:
-        return {"kind": "bandage", "weapon_id": "", "rarity": rarity, "amount": 25}
+        return {"kind": "bandage", "weapon_id": "", "rarity": rarity, "amount": 25, "display_name": "Bandage"}
     else:
-        return {"kind": "shield", "weapon_id": "", "rarity": rarity, "amount": 50}</code></pre></div>
+        return {"kind": "shield", "weapon_id": "", "rarity": rarity, "amount": 50, "display_name": "Shield Potion"}</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (picking up a weapon)
 "weapon":
     var wid: String = loot.weapon_id
@@ -1014,7 +1213,7 @@ func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
         message.emit("Picked up %s" % Weapons.display_name(wid, rarity), Weapons.rarity(rarity)["color"])
     else:
         slots[current_slot] = entry
-        message.emit("Swapped for %s" % Weapons.display_name(wid, rarity), Weapons.rarity(rarity)["color"])
+        message.emit("Swapped %s for %s" % [Weapons.get_def(str(replaced["id"]))["name"], Weapons.display_name(wid, rarity)], Weapons.rarity(rarity)["color"])
     reloading = false
     switch_timer = 0.32
     _rebuild_viewmodel()</code></pre></div>
@@ -1035,7 +1234,20 @@ func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
           <details><summary>Show answer</summary><p>Use <span class="br-inline">var take := mini(need, available)</span> before adding to the magazine and subtracting from <span class="br-inline">ammo_pool[ammo_type]</span>. There is an interactive version in Echo's debugging challenges below.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Use the <a href="#lab-loot">Loot Designer</a> to invent your own odds, then paste the weights into <span class="br-inline">loot_manager.gd</span>. Add a new item type such as a speed boost or a shield bubble, or add a rare golden crate to a landmark with its own tier.</div>
-        <div class="br-complete"><strong>Completion check:</strong> Around 96 loot items spawn across the island, rarity is obvious from colour and beams, picking items up with E updates the correct inventory, H and G use healing and shield items, and the Tab backpack shows accurate counts.</div>
+                <div class="br-checkpoint" data-checkpoint="6" data-answer="smaller">
+          <h4 class="br-checkpoint-title">Checkpoint 6 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">On reload, how many rounds move from the reserve into the magazine?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 6 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-6" value="need"> The full amount the magazine needs</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-6" value="available"> Everything in the reserve</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-6" value="smaller"> mini(need, available), the smaller of the two</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-6">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-6" class="br-explain" data-explain="6" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-6.zip" download>Checkpoint 6: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> Around 96 loot items spawn across the island, rarity is obvious from colour and beams, picking items up with E updates the correct inventory, H and G use healing and shield items, and the Tab backpack shows accurate counts.</div>
       </div>
     </article>
 
@@ -1148,7 +1360,20 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
           <details><summary>Show answer</summary><p>The damage loop is missing the <span class="br-inline">is_outside(node.global_position)</span> check. Without it, every node in the group takes damage every physics tick. Add the check to both loops (player and enemy). There is an interactive version in the debugging challenges below.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Use the <a href="#lab-storm">Storm Simulator</a> to test a storm where the final circle is larger, or where each shrink is faster. Then copy the numbers you like into <span class="br-inline">STAGES</span>. Try making a storm with seven zones, or a "sudden death" final zone of radius 2 that closes very fast.</div>
-        <div class="br-complete"><strong>Completion check:</strong> The purple wall is visible and shrinks through six zones, the countdown updates in the HUD, only characters outside the circle take damage, the minimap shows both the storm and the safe zone, and rivals move into the safe zone before it closes.</div>
+                <div class="br-checkpoint" data-checkpoint="7" data-answer="outside">
+          <h4 class="br-checkpoint-title">Checkpoint 7 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">Which characters take storm damage?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 7 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-7" value="all"> Everyone in the match</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-7" value="outside"> Only characters outside the current storm circle</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-7" value="player"> Only the player</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-7">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-7" class="br-explain" data-explain="7" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-7.zip" download>Checkpoint 7: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> The purple wall is visible and shrinks through six zones, the countdown updates in the HUD, only characters outside the circle take damage, the minimap shows both the storm and the safe zone, and rivals move into the safe zone before it closes.</div>
       </div>
     </article>
 
@@ -1205,43 +1430,53 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
           6. Put the settings in an autoload (<span class="br-inline">Settings</span>) so sensitivity, volume, shadows and render quality work in both scenes. Export to Web and test the exported game, not just F5.
         </div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (match states and elimination)
-func start_match() -> void:
+func start_match() -&gt; void:
     if state != "briefing":
         return
     state = "playing"
-    lock_grace = 0.6
+    _lock_grace = 0.6
     match_time = 0.0
     hud.hide_briefing()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     player.set_input_enabled(true)
     storm.start()
+    Sound.play("click")
 
-func on_enemy_died(enemy, source) -> void:
+func on_enemy_died(enemy, source) -&gt; void:
+    if enemy == null or not is_instance_valid(enemy):
+        return
     var ename := str(enemy.display_name)
+    var col: Color = enemy.stats["color"]
+    var pos: Vector3 = enemy.global_position + Vector3(0, 1.0, 0)
     enemies.erase(enemy)
-    spawn_elimination_burst(enemy.global_position + Vector3(0, 1.0, 0), enemy.stats["color"])
-    if source == player:
-        player.kills += 1
+    spawn_elimination_burst(pos, col)
+    var killer_text := "Storm"
+    if source != null and is_instance_valid(source):
+        if source == player:
+            killer_text = "You"
+            player.kills += 1
+        elif source.get("display_name") != null:
+            killer_text = str(source.display_name)
+    if killer_text == "You":
         hud.add_kill_feed("You eliminated %s" % ename)
-    elif source != null and source.get("display_name") != null:
-        hud.add_kill_feed("%s eliminated %s" % [str(source.display_name), ename])
     else:
-        hud.add_kill_feed("Storm eliminated %s" % ename)
+        hud.add_kill_feed("%s eliminated %s" % [killer_text, ename])
     if state == "playing" and enemies.is_empty():
-        _end_match(true)
+        _end_match(true, "You")
 
-func on_player_died(_source) -> void:
+func on_player_died(source) -&gt; void:
     if state != "playing":
         return
     state = "lost"
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     player.set_input_enabled(false)
     Sound.play("lose")
-    hud.show_result(false, _match_stats(false, enemies.size() + 1))</code></pre></div>
+    var placement := enemies.size() + 1
+    hud.show_result(false, _match_stats(false, placement))</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (web pointer handling and the smoke test command)
 # In _process, after start_match has captured the mouse:
 if state == "playing":
-    if lock_grace &gt; 0.0:
+    if _lock_grace &gt; 0.0:
         lock_grace -= delta
     elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
         toggle_pause()
@@ -1258,14 +1493,27 @@ if state == "playing":
             <li><code>lock_grace = 0.6</code> gives the browser half a second to grant pointer lock after a click before we assume it was lost.</li>
           </ul>
         </details>
-        <div class="br-test"><strong>Practical test:</strong> Run a full match from the main menu. Check the briefing screen, Drop In, pause and resume, restart, the Tab backpack, victory and defeat screens, and the settings sliders. Then run the smoke test from a terminal in the project folder: <span class="br-inline">godot --headless --path . -s tests/smoke.gd</span>. You should see <span class="br-inline">RESULT 26/26 checks passed, 0 failed</span>.</div>
+        <div class="br-test"><strong>Practical test:</strong> Run a full match from the main menu. Check the briefing screen, Drop In, pause and resume, restart, the Tab backpack, victory and defeat screens, the pause settings sliders, the F3 FPS overlay and render-scale fallback. Then run the smoke test from a terminal in the project folder: <span class="br-inline">godot --headless --path . -s tests/smoke.gd</span>. You should see every check pass. For the full-match pacing and door-pathing test run <span class="br-inline">godot --headless --fixed-fps 60 --path . -s tests/full_match.gd</span> and check it reports a win inside the storm window.</div>
         <details class="br-debug"><summary>Debug it &middot; Echo: why does the victory screen never appear?</summary>
           <p><b>Symptom:</b> You eliminate every rival (the alive counter reaches 1) but the match keeps running.</p>
           <details><summary>Clue</summary><p>The victory check looks at the <span class="br-inline">enemies</span> array. Is the dead rival still in that array? Is <span class="br-inline">on_enemy_died()</span> actually called from <span class="br-inline">_die()</span>?</p></details>
           <details><summary>Show answer</summary><p>Make sure <span class="br-inline">_die()</span> calls <span class="br-inline">game.on_enemy_died(self, source)</span> and <span class="br-inline">on_enemy_died()</span> calls <span class="br-inline">enemies.erase(enemy)</span> before testing <span class="br-inline">enemies.is_empty()</span>. Also check the match is still in the "playing" state; if the player died first, the outcome is defeat, not victory.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Add one polished touch that makes the match feel like yours: a kill feed colour, a louder storm warning, an extra settings option, a personal best saved on the device, or a fun victory message. Then export your own browser build with <span class="br-inline">.\build_web.ps1</span> and test it over a local web server.</div>
-        <div class="br-complete"><strong>Completion check:</strong> The whole loop works: main menu to briefing to match to victory or defeat, pause frees the mouse and resume captures it, restart works, settings save, the smoke test reports 26/26, and the exported browser build loads and plays in Chrome or Edge.</div>
+                <div class="br-checkpoint" data-checkpoint="8" data-answer="pause">
+          <h4 class="br-checkpoint-title">Checkpoint 8 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">What should happen when the browser drops pointer lock during play?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 8 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-8" value="ignore"> Nothing, keep playing</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-8" value="pause"> Open the pause menu and show the mouse</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-8" value="quit"> Close the game</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-8">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-8" class="br-explain" data-explain="8" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-8.zip" download>Checkpoint 8: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> The whole loop works: main menu to briefing to match to victory or defeat, pause frees the mouse and resume captures it, restart works, pause and main-menu settings save, the smoke test passes, the full-match simulation passes, and the exported browser build loads and plays in Chrome or Edge.</div>
       </div>
     </article>
 
@@ -1318,12 +1566,113 @@ if state == "playing":
           <details><summary>Show answer</summary><p>Open it from a local server such as <span class="br-inline">python -m http.server 8000 --directory build\web</span> and visit http://localhost:8000/. Make sure index.html, index.js, index.wasm and index.pck are all in the same folder, the server sends <span class="br-inline">.wasm</span> as <span class="br-inline">application/wasm</span>, and the Web export templates are installed for your Godot version. The project's build script sets threads off, so you do not need COOP/COEP headers.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Give your version a name, a tagline and a signature colour palette. Add one secret that is not in this guide: a hidden room, a lucky golden weapon, a silly sound, a personal victory message. If it runs and you can explain it, it is yours.</div>
-        <div class="br-complete"><strong>Completion check:</strong> You have made at least three changes of your own, tested them in a full match, exported a browser build that runs, and can explain what you changed and why.</div>
+                <div class="br-checkpoint" data-checkpoint="9" data-answer="one">
+          <h4 class="br-checkpoint-title">Checkpoint 9 &middot; quiz and explain it back</h4>
+          <p class="br-quiz-q">What is the best way to test a change to your game?</p>
+          <div class="br-quiz-options" role="radiogroup" aria-label="Checkpoint 9 question">
+          <label class="br-quiz-opt"><input type="radio" name="brq-9" value="many"> Change five things at once so it is faster</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-9" value="one"> Make one change, run the smoke test, then play a match</label>
+          <label class="br-quiz-opt"><input type="radio" name="brq-9" value="none"> Skip testing if it compiles</label>
+          </div>
+          <p class="br-quiz-fb" aria-live="polite"></p>
+          <label class="br-explain-label" for="br-explain-9">Explain it back in one sentence (saved on this device):</label>
+          <textarea id="br-explain-9" class="br-explain" data-explain="9" rows="2" placeholder="In my own words, this stage works by..."></textarea>
+        </div>
+        <p class="br-stage-download"><a href="../battle-royale-checkpoint-9.zip" download>Checkpoint 9: download the reference scripts for this stage</a> (use only if you get stuck).</p>
+<div class="br-complete"><strong>Completion check:</strong> You have made at least three changes of your own, tested them in a full match, exported a browser build that runs, and can explain what you changed and why.</div>
       </div>
     </article>
 
   </div>
 </section>
+
+  <section class="br-section" id="inside-the-code">
+    <h2>Inside the finished code: HUD, minimap, settings and sound</h2>
+    <p class="br-lede">The stages build the main systems step by step. These four short walkthroughs show how the remaining interface and support scripts fit together. Every snippet below comes from the finished project, and the screenshots are taken from the browser build.</p>
+    <figure class="br-shot">
+      <img src="../assets/workshop-stormcrest/gameplay.webp" alt="Stormcrest Royale gameplay showing the health and shield bars, storm timer, minimap, weapon panel and interaction hints" loading="lazy" decoding="async">
+      <figcaption>The real HUD in play: health and shield on the left, storm timer at the top, minimap and alive count on the right, weapon and ammo at the bottom right, and the backpack prompts at the bottom left.</figcaption>
+    </figure>
+    <div class="br-walk-grid">
+      <article class="br-walk-card">
+        <h3>HUD construction (scripts/hud.gd)</h3>
+        <p>The HUD is one CanvasLayer with <span class="br-inline">process_mode = Node.PROCESS_MODE_ALWAYS</span> so pause buttons still work while the tree is frozen. <span class="br-inline">_build_hud()</span> creates top-left stat bars from the custom <span class="br-inline">StatBar</span> Control, top-centre storm labels, the top-right minimap panel, bottom-right weapon panel and bottom-left item hints. The pause menu now also includes live settings sliders so sensitivity, aim sensitivity, volume and render scale can be changed mid-match.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (stat bar and always-on layer)
+func _ready() -> void:
+    layer = 10
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    _root = Control.new()
+    _root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(_root)
+
+class StatBar extends Control:
+    func _draw() -> void:
+        draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.13, 0.82))
+        var w := size.x * clampf(value, 0.0, 1.0)
+        if w > 0.0:
+            draw_rect(Rect2(Vector2.ZERO, Vector2(w, size.y)), fill_color)</code></pre></div>
+        <p>Each frame <span class="br-inline">_process()</span> copies the player and storm values into those controls. The F3 key toggles a small FPS and render-scale readout for checking performance on school laptops.</p>
+      </article>
+      <article class="br-walk-card">
+        <h3>Minimap drawing (scripts/minimap.gd)</h3>
+        <p>The minimap is a Control that redraws itself every frame. A single <span class="br-inline">_map_scale</span> converts metres to pixels: 100 metres maps to half the widget width. Island circles are drawn first, then landmark dots from <span class="br-inline">world.get_pois()</span>, then the white safe-zone arc and purple storm arc, and finally the player arrow from <span class="br-inline">player.yaw</span>.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/minimap.gd (drawing the rings and arrow)
+_map_scale = (map_size * 0.5 - 4.0) / 100.0
+if storm:
+    var safe_c: Vector2 = center + storm.get_safe_center() * _map_scale
+    var safe_r: float = storm.get_safe_radius() * _map_scale
+    draw_arc(safe_c, safe_r, 0.0, TAU, 48, Color(1, 1, 1, 0.92), 2.0, true)
+    var cur_c: Vector2 = center + storm.current_center * _map_scale
+    var cur_r: float = storm.current_radius * _map_scale
+    draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</code></pre></div>
+        <figure class="br-shot small">
+          <img src="../assets/workshop-stormcrest/briefing.webp" alt="The briefing modal over the island with the minimap and storm timer behind it" loading="lazy" decoding="async">
+          <figcaption>The briefing is shown over the live HUD before Drop In starts the match.</figcaption>
+        </figure>
+      </article>
+      <article class="br-walk-card">
+        <h3>Settings autoload (scripts/settings.gd)</h3>
+        <p><span class="br-inline">Settings</span> is an autoload, so both the main menu and the in-game pause menu read and write the same values. It stores mouse sensitivity, aim sensitivity, master volume, render scale, shadows and AI difficulty in <span class="br-inline">user://stormcrest_settings.cfg</span>. <span class="br-inline">apply()</span> pushes the volume to the Master bus and the render scale to <span class="br-inline">Viewport.scaling_3d_scale</span>.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (saving and applying)
+func apply() -> void:
+    var master_index := AudioServer.get_bus_index("Master")
+    if master_index >= 0:
+        AudioServer.set_bus_volume_db(master_index, linear_to_db(clampf(master_volume, 0.001, 1.0)))
+        AudioServer.set_bus_mute(master_index, master_volume <= 0.001)
+    var viewport := get_viewport()
+    if viewport:
+        viewport.scaling_3d_scale = clampf(render_scale, 0.5, 1.0)</code></pre></div>
+        <p>Open the pause menu with Esc to see the same controls as live sliders. Lowering render scale to 50% or 70% is the quickest way to keep a shared laptop smooth.</p>
+        <figure class="br-shot small">
+          <img src="../assets/workshop-stormcrest/pause-settings.webp" alt="Pause menu with Resume, Restart Match, Main Menu and live settings sliders for mouse sensitivity, aim sensitivity, master volume and render scale plus AI difficulty" loading="lazy" decoding="async">
+          <figcaption>The pause menu now has live settings for sensitivity, aim sensitivity, volume, render scale and AI difficulty.</figcaption>
+        </figure>
+
+      </article>
+      <article class="br-walk-card">
+        <h3>Sound pool (scripts/sound.gd)</h3>
+        <p>Fourteen tiny synthesised WAV files are preloaded in a dictionary. Instead of creating a new player for every shot, <span class="br-inline">Sound</span> keeps ten <span class="br-inline">AudioStreamPlayer</span> nodes and cycles through them, so overlapping gunfire never cuts itself off. <span class="br-inline">play_weapon()</span> maps the weapon id to its sound and adds a small random pitch variation.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/sound.gd (pooled effects)
+func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
+    if not SFX.has(sound_name):
+        return
+    if _players.is_empty():
+        return
+    var player := _players[_next]
+    _next = (_next + 1) % _players.size()
+    player.stream = SFX[sound_name]
+    player.volume_db = volume_db
+    player.pitch_scale = pitch
+    player.play()</code></pre></div>
+        <p>The Sound autoload also runs with <span class="br-inline">PROCESS_MODE_ALWAYS</span>, so menu clicks play even when the match tree is paused. Browsers only allow audio after a click, which is why the main menu Play button provides the first interaction.</p>
+      </article>
+    </div>
+    <figure class="br-shot">
+      <img src="../assets/workshop-stormcrest/menu.webp" alt="Stormcrest Royale main menu with Play, How to Play and Settings buttons over a drawn island scene" loading="lazy" decoding="async">
+      <figcaption>The main menu uses the same Settings autoload that the pause menu uses.</figcaption>
+    </figure>
+  </section>
 
 <section class="br-section ws-challenge" id="debug-challenges">
   <h2>Echo's debugging challenges</h2>

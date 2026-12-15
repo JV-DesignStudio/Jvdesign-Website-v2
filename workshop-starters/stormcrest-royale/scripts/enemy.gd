@@ -29,6 +29,11 @@ const PERSONALITIES := {
 
 const ENEMY_DAMAGE_SCALE := 0.32
 const ENEMY_FIRE_RATE_SCALE := 0.55
+const DIFFICULTY_SCALES := {
+	"easy": {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9},
+	"normal": {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0},
+	"hard": {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08},
+}
 const GRAVITY_FALL := 24.0
 
 var game
@@ -67,6 +72,15 @@ var _visual: Node3D
 var _weapon_mesh: MeshInstance3D
 var _kills := 0
 var _idle_time := 0.0
+var _hit_flash := 0.0
+var _visual_mats: Array[StandardMaterial3D] = []
+var cover_target := Vector3.ZERO
+var cover_timer := 0.0
+var damage_scale := ENEMY_DAMAGE_SCALE
+var fire_rate_scale := ENEMY_FIRE_RATE_SCALE
+var accuracy_scale := 1.0
+var speed_scale := 1.0
+var _safe_velocity := Vector3.ZERO
 
 
 func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: String, seed_value: int) -> void:
@@ -76,6 +90,11 @@ func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: Str
 	display_name = name_text
 	position = spawn_pos
 	rng.seed = seed_value
+	var diff: Dictionary = Settings.get_difficulty_scale()
+	damage_scale = ENEMY_DAMAGE_SCALE * float(diff["damage"])
+	fire_rate_scale = ENEMY_FIRE_RATE_SCALE * float(diff["fire_rate"])
+	accuracy_scale = float(diff["accuracy"])
+	speed_scale = float(diff["speed"])
 
 
 func _ready() -> void:
@@ -98,8 +117,12 @@ func _ready() -> void:
 	nav_agent.path_desired_distance = 1.0
 	nav_agent.target_desired_distance = 1.2
 	nav_agent.path_max_distance = 3.0
-	nav_agent.max_speed = float(stats["speed"])
-	nav_agent.avoidance_enabled = false
+	nav_agent.max_speed = float(stats["speed"]) * speed_scale
+	nav_agent.avoidance_enabled = true
+	nav_agent.max_neighbors = 8
+	nav_agent.neighbor_distance = 6.0
+	nav_agent.time_horizon_agents = 0.8
+	nav_agent.velocity_computed.connect(_on_velocity_computed)
 	add_child(nav_agent)
 	# Starting kit
 	var weapon_roll := rng.randf()
@@ -124,6 +147,7 @@ func _ready() -> void:
 
 
 func _build_visual() -> void:
+	_visual_mats.clear()
 	_visual = Node3D.new()
 	add_child(_visual)
 	var body_col: Color = stats["color"]
@@ -154,6 +178,7 @@ func _part(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
 	mi.material_override = mat
 	mi.position = pos
 	_visual.add_child(mi)
+	_visual_mats.append(mat)
 	return mi
 
 
@@ -174,15 +199,27 @@ func _update_weapon_visual() -> void:
 	_weapon_mesh.scale = Vector3(1.0, 1.0, length / 0.62)
 
 
+func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	_safe_velocity = Vector3(safe_velocity.x, 0.0, safe_velocity.z)
+
+
 func _physics_process(delta: float) -> void:
 	if not alive:
 		return
+	if _hit_flash > 0.0:
+		_hit_flash = maxf(0.0, _hit_flash - delta)
+		var glow := clampf(_hit_flash / 0.18, 0.0, 1.0)
+		for mat in _visual_mats:
+			mat.emission_enabled = glow > 0.0
+			mat.emission = Color(1.0, 0.94, 0.8)
+			mat.emission_energy_multiplier = glow * 2.4
 	if game == null or game.state != "playing":
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	loot_seek_cooldown = maxf(0.0, loot_seek_cooldown - delta)
 	reaction_timer = maxf(0.0, reaction_timer - delta)
 	strafe_timer -= delta
+	cover_timer = maxf(0.0, cover_timer - delta)
 	repath_timer -= delta
 	move_retarget_timer -= delta
 	perception_timer -= delta
@@ -249,10 +286,14 @@ func _move_toward_target(delta: float, speed: float) -> void:
 		direction = Vector3.ZERO
 	else:
 		direction = direction.normalized()
-	var move_speed := speed
+	var move_speed := speed * speed_scale
 	if game and game.world and game.world.is_in_water(global_position):
 		move_speed *= 0.65
 	var target_velocity := direction * move_speed
+	if nav_agent and nav_agent.avoidance_enabled:
+		nav_agent.set_velocity(target_velocity)
+		if _safe_velocity.length() > 0.05 or target_velocity.length() <= 0.05:
+			target_velocity = _safe_velocity
 	velocity.x = move_toward(velocity.x, target_velocity.x, 32.0 * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, 32.0 * delta)
 	if direction != Vector3.ZERO and (state == "explore" or state == "loot" or state == "storm"):
@@ -450,8 +491,14 @@ func _update_combat_state(delta: float) -> void:
 		_face_direction(dir, delta)
 		var yaw := atan2(-dir.x, -dir.z)
 		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-14.0 * delta))
-	# Move to a good shooting spot
-	if repath_timer <= 0.0:
+	# Look for real cover when reloading or hurt; otherwise keep a good shooting spot.
+	if cover_timer <= 0.0 and target_visible and target != null and (reload_timer > 0.0 or hp_ratio <= maxf(float(stats["heal_at"]) + 0.18, 0.5)):
+		cover_timer = 2.4
+		if game.world and game.world.has_method("find_cover_point"):
+			cover_target = game.world.find_cover_point(global_position, target.global_position, 8.0)
+	if cover_timer > 0.0 and cover_target != Vector3.ZERO:
+		move_target = cover_target
+	elif repath_timer <= 0.0:
 		repath_timer = 0.4
 		var preferred: float = stats["preferred"]
 		if target_visible:
@@ -499,10 +546,16 @@ func _update_retreat_state(delta: float) -> void:
 		var dir: Vector3 = to_target.normalized() if to_target.length() > 0.01 else Vector3.FORWARD
 		var away: Vector3 = global_position - dir * 9.0
 		move_target = game.world.clamp_to_island(away)
+		if cover_timer <= 0.0 and game.world and game.world.has_method("find_cover_point"):
+			cover_timer = 2.4
+			cover_target = game.world.find_cover_point(global_position, target.global_position, 9.0)
+		if cover_target != Vector3.ZERO:
+			move_target = cover_target
 		_face_direction(-dir, delta)
 	else:
 		repath_timer = 0.0
 	_move_toward_target(delta, float(stats["speed"]) * 1.05)
+	cover_target = Vector3.ZERO
 	if retreat_timer <= 0.0:
 		if heal_items > 0:
 			heal_items -= 1
@@ -528,12 +581,12 @@ func _shoot_at(tgt) -> void:
 	var def := Weapons.get_def(str(weapon["id"]))
 	var rar := Weapons.rarity(int(weapon["rarity"]))
 	ammo_in_mag = maxi(0, ammo_in_mag - 1)
-	fire_cooldown = 1.0 / (float(def["fire_rate"]) * ENEMY_FIRE_RATE_SCALE)
+	fire_cooldown = 1.0 / (float(def["fire_rate"]) * fire_rate_scale)
 	var eye := global_position + Vector3(0, 1.5, 0)
 	var target_pos: Vector3 = tgt.global_position + Vector3(0, 1.1, 0)
 	var dist := eye.distance_to(target_pos)
 	var base_dir := (target_pos - eye).normalized()
-	var chance: float = float(stats["accuracy"]) * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
+	var chance: float = float(stats["accuracy"]) * accuracy_scale * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
 	var space := get_world_3d().direct_space_state
 	for p in int(def["pellets"]):
 		var dir := base_dir
@@ -552,7 +605,7 @@ func _shoot_at(tgt) -> void:
 			var collider = hit["collider"]
 			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
 				var falloff := clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * 0.5, 0.5, 1.0)
-				var dmg := float(def["damage"]) * float(rar["mult"]) * ENEMY_DAMAGE_SCALE * falloff * rng.randf_range(0.85, 1.15)
+				var dmg := float(def["damage"]) * float(rar["mult"]) * damage_scale * falloff * rng.randf_range(0.85, 1.15)
 				collider.take_damage(dmg, self, false)
 		game.spawn_tracer(eye + dir * 0.6, end_point, true)
 	var listener = game.player
@@ -577,7 +630,10 @@ func take_damage(amount: float, source = null, from_player: bool = false) -> voi
 		var absorbed := minf(shield_val, remaining)
 		shield_val -= absorbed
 		remaining -= absorbed
+		if shield_val <= 0.0:
+			Sound.play("shield_break", -9.0)
 	hp -= remaining
+	_hit_flash = 0.18
 	if source != null and is_instance_valid(source) and source != self:
 		last_attacker = source
 		if _is_alive(source) and not _is_storm_escaping():

@@ -71,6 +71,8 @@ func _build_match() -> void:
 	world.name = "Island"
 	_visual_root.add_child(world)
 	world.build(0)
+	if world.has_method("refresh_quality"):
+		world.refresh_quality()
 	loot_manager = LOOT_MANAGER_SCRIPT.new()
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
@@ -206,6 +208,12 @@ func go_to_menu() -> void:
 
 func _process(delta: float) -> void:
 	_update_effects(delta)
+	if state == "playing" and storm != null and player != null and is_instance_valid(player):
+		var gap := absf(storm.distance_outside(player.global_position))
+		var intensity := 1.0 if storm.is_outside(player.global_position) else clampf(1.0 - gap / 40.0, 0.15, 1.0)
+		Sound.set_storm_ambience(true, intensity)
+	else:
+		Sound.set_storm_ambience(false, 0.0)
 	if state == "playing":
 		match_time += delta
 		if _lock_grace > 0.0:

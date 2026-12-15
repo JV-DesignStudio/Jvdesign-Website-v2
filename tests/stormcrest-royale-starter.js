@@ -27,6 +27,9 @@ function check(name, ok, detail = '') {
   const zipLinks = [...html.matchAll(/<a[^>]*href="\.\.\/battle-royale-starter\.zip"[^>]*>/g)].map((m) => m[0]);
   check('page links the starter zip with download', zipLinks.length >= 2 && zipLinks.every((l) => /\bdownload\b/.test(l)), 'links ' + zipLinks.length);
   check('page links the browser demo', /href="demos\/stormcrest-royale\/index\.html"/.test(html));
+  check('page links the empty TODO starter zip', /href="\.\.\/battle-royale-empty-starter\.zip"[^>]*download/.test(html));
+  const checkpointLinks = [...html.matchAll(/href="\.\.\/battle-royale-checkpoint-(\d)\.zip"[^>]*download/g)].map((m) => m[1]);
+  check('page links all nine stage checkpoint zips', checkpointLinks.length === 9 && new Set(checkpointLinks).size === 9, checkpointLinks.join(','));
   check('page links the Godot Lab project', /godot-lab\/index\.html\?project=stormcrest-royale/.test(html));
   check('page has nine stages', (html.match(/class="step-card br-stage"/g) || []).length === 9);
   check('page has four lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas'].every((id) => html.includes('id="' + id + '"')));
@@ -115,6 +118,31 @@ function check(name, ok, detail = '') {
     check('starter zip is up to date with source', true);
   } catch (e) {
     check('starter zip is up to date with source', false, String(e.stdout || e.message).trim().slice(0, 120));
+  }
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-battle-royale-empty.js'), '--check'], { stdio: 'pipe' });
+    check('empty starter zip is up to date with source', true);
+  } catch (e) {
+    check('empty starter zip is up to date with source', false, String(e.stdout || e.message).trim().slice(0, 120));
+  }
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-battle-royale-checkpoints.js'), '--check'], { stdio: 'pipe' });
+    check('stage checkpoint zips are up to date with source', true);
+  } catch (e) {
+    check('stage checkpoint zips are up to date with source', false, String(e.stdout || e.message).trim().slice(0, 120));
+  }
+  const emptyZipFile = path.join(ROOT, 'battle-royale-empty-starter.zip');
+  if (fs.existsSync(emptyZipFile)) {
+    const emptyZip = await JSZip.loadAsync(fs.readFileSync(emptyZipFile));
+    const read = async (n) => { const f = emptyZip.file('StormcrestRoyale/' + n); return f ? await f.async('string') : ''; };
+    const emptyMain = await read('scripts/main.gd');
+    const emptyPlayer = await read('scripts/player.gd');
+    const emptyEnemy = await read('scripts/enemy.gd');
+    const emptyWorld = await read('scripts/world.gd');
+    check('empty starter carries TODOs for the main systems', /TODO Stage 8/.test(emptyMain) && /TODO Stage 2/.test(emptyPlayer) && /TODO Stage 4/.test(emptyEnemy) && /TODO Stage 5/.test(emptyWorld));
+    check('empty starter opens as a Godot project', (await read('project.godot')).includes('config/name="Stormcrest Royale"') && (await read('scenes/main.tscn')).includes('main.gd'));
+  } else {
+    check('empty starter zip exists', false);
   }
   const labFiles = Object.keys(labZip.files).filter((n) => !labZip.files[n].dir);
   check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');

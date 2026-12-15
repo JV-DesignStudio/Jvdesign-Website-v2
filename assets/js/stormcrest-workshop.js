@@ -16,13 +16,50 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage may be off */ }
   }
 
-  /* ---------- Progress tracking ---------- */
+  /* ---------- Progress tracking, quizzes and explain-back ---------- */
   function initProgress() {
     var state = loadState();
     if (!Array.isArray(state.steps)) state.steps = [];
     if (!Array.isArray(state.debug)) state.debug = [];
+    if (!state.quizzes || typeof state.quizzes !== 'object') state.quizzes = {};
+    if (!state.explain || typeof state.explain !== 'object') state.explain = {};
     var checks = Array.prototype.slice.call(document.querySelectorAll('input[data-step-check]'));
     var total = checks.length || 9;
+
+    function quizSolved(n) {
+      var cp = document.querySelector('.br-checkpoint[data-checkpoint="' + n + '"]');
+      if (!cp) return true;
+      return state.quizzes[String(n)] === cp.getAttribute('data-answer');
+    }
+
+    function refreshCheckpoints() {
+      document.querySelectorAll('.br-checkpoint').forEach(function (cp) {
+        var n = Number(cp.getAttribute('data-checkpoint'));
+        var solved = quizSolved(n);
+        cp.classList.toggle('is-solved', solved);
+        var fb = cp.querySelector('.br-quiz-fb');
+        if (fb) {
+          if (solved) {
+            fb.textContent = 'Checkpoint passed. You can tick Stage done below.';
+            fb.className = 'br-quiz-fb ok';
+          } else if (state.quizzes[String(n)]) {
+            fb.textContent = 'Not quite. Read the stage again and try a different answer.';
+            fb.className = 'br-quiz-fb bad';
+          } else {
+            fb.textContent = 'Answer this checkpoint to unlock the Stage done tick.';
+            fb.className = 'br-quiz-fb';
+          }
+        }
+        cp.querySelectorAll('.br-quiz-opt input[type="radio"]').forEach(function (radio) {
+          radio.checked = state.quizzes[String(n)] === radio.value;
+        });
+        var cb = document.querySelector('input[data-step-check="' + n + '"]');
+        if (cb) {
+          cb.disabled = !solved;
+          cb.title = solved ? '' : 'Pass the checkpoint quiz first';
+        }
+      });
+    }
 
     function apply() {
       var done = 0;
@@ -46,6 +83,10 @@
 
     function setStep(n, on) {
       n = Number(n);
+      if (on && !quizSolved(n)) {
+        refreshCheckpoints();
+        return;
+      }
       var idx = state.steps.indexOf(n);
       if (on && idx === -1) state.steps.push(n);
       if (!on && idx !== -1) state.steps.splice(idx, 1);
@@ -59,12 +100,43 @@
       });
     });
 
+    document.querySelectorAll('.br-checkpoint').forEach(function (cp) {
+      var n = Number(cp.getAttribute('data-checkpoint'));
+      var answer = cp.getAttribute('data-answer');
+      cp.querySelectorAll('.br-quiz-opt input[type="radio"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (!radio.checked) return;
+          if (radio.value === answer) {
+            state.quizzes[String(n)] = radio.value;
+            saveState(state);
+          } else if (state.quizzes[String(n)] !== answer) {
+            state.quizzes[String(n)] = radio.value;
+            saveState(state);
+          }
+          refreshCheckpoints();
+        });
+      });
+    });
+
+    document.querySelectorAll('textarea[data-explain]').forEach(function (ta) {
+      var n = ta.getAttribute('data-explain');
+      if (typeof state.explain[n] === 'string') ta.value = state.explain[n];
+      ta.addEventListener('input', function () {
+        state.explain[n] = ta.value;
+        saveState(state);
+      });
+    });
+
     var reset = byId('brProgressReset');
     if (reset) {
       reset.addEventListener('click', function () {
         state.steps = [];
         state.debug = [];
+        state.quizzes = {};
+        state.explain = {};
         saveState(state);
+        document.querySelectorAll('textarea[data-explain]').forEach(function (ta) { ta.value = ''; });
+        refreshCheckpoints();
         apply();
         document.querySelectorAll('.dbg-card').forEach(function (card) {
           card.classList.remove('is-solved');
@@ -78,6 +150,7 @@
 
     window.toggleStep = function (n) { setStep(n, state.steps.indexOf(Number(n)) === -1); };
     window.completeStep = function (n) { setStep(n, true); };
+    refreshCheckpoints();
     apply();
 
     document.querySelectorAll('.dbg-card').forEach(function (card) {
@@ -130,16 +203,19 @@
     done();
   }
 
-  /* ---------- Lab 1: Weapon Tuning ---------- */
+    /* ---------- Lab 1: Weapon Tuning ---------- */
   function initWeaponLab() {
     var canvas = byId('wpn-canvas');
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext('2d');
     var els = {
       damage: byId('wpn-damage'), fire: byId('wpn-fire'), mag: byId('wpn-mag'), recoil: byId('wpn-recoil'),
+      range: byId('wpn-range'), falloff: byId('wpn-falloff'), reload: byId('wpn-reload'), distance: byId('wpn-distance'),
       damageVal: byId('wpn-damage-val'), fireVal: byId('wpn-fire-val'), magVal: byId('wpn-mag-val'), recoilVal: byId('wpn-recoil-val'),
+      rangeVal: byId('wpn-range-val'), falloffVal: byId('wpn-falloff-val'), reloadVal: byId('wpn-reload-val'), distanceVal: byId('wpn-distance-val'),
       fireBtn: byId('wpn-fire-btn'), resetBtn: byId('wpn-reset-btn'),
-      dps: byId('wpn-dps'), ttk: byId('wpn-ttk'), magtime: byId('wpn-magtime'), live: byId('wpn-live')
+      dps: byId('wpn-dps'), ttk: byId('wpn-ttk'), magtime: byId('wpn-magtime'), live: byId('wpn-live'),
+      effective: byId('wpn-effective'), reloadStat: byId('wpn-reload-stat')
     };
     if (!els.damage) return;
     var sim = { firing: false, cooldown: 0, ammo: 30, shots: 0, dummyHp: 100, deadTimer: 0, heat: 0, flash: 0, reload: 0, tracers: [], last: 0 };
@@ -147,21 +223,35 @@
     function cfg() {
       return {
         damage: Number(els.damage.value), fire: Number(els.fire.value),
-        mag: Math.round(Number(els.mag.value)), recoil: Number(els.recoil.value)
+        mag: Math.round(Number(els.mag.value)), recoil: Number(els.recoil.value),
+        range: Number(els.range ? els.range.value : 65), falloff: Number(els.falloff ? els.falloff.value : 50),
+        reload: Number(els.reload ? els.reload.value : 1.3), distance: Number(els.distance ? els.distance.value : 25)
       };
     }
+    function falloffFactor(c) {
+      var minMult = Math.max(0, 1 - c.falloff / 100);
+      return clamp(1 - (c.distance / Math.max(c.range, 1)) * (c.falloff / 100), minMult, 1);
+    }
+    function effectiveDamage(c) { return c.damage * falloffFactor(c); }
     function updateStats() {
       var c = cfg();
       var dps = c.damage * c.fire;
-      var ttk = dps > 0 ? 100 / dps : Infinity;
+      var eff = effectiveDamage(c);
+      var ttk = (eff * c.fire) > 0 ? 100 / (eff * c.fire) : Infinity;
       var magTime = c.fire > 0 ? c.mag / c.fire : Infinity;
       els.damageVal.textContent = String(c.damage);
       els.fireVal.textContent = c.fire.toFixed(1) + '/s';
       els.magVal.textContent = String(c.mag);
       els.recoilVal.textContent = c.recoil.toFixed(1) + '%';
+      if (els.rangeVal) els.rangeVal.textContent = c.range + ' m';
+      if (els.falloffVal) els.falloffVal.textContent = c.falloff + '%';
+      if (els.reloadVal) els.reloadVal.textContent = c.reload.toFixed(1) + ' s';
+      if (els.distanceVal) els.distanceVal.textContent = c.distance + ' m';
       if (els.dps) els.dps.textContent = dps.toFixed(0);
       if (els.ttk) els.ttk.textContent = isFinite(ttk) ? ttk.toFixed(2) + ' s' : 'never';
       if (els.magtime) els.magtime.textContent = isFinite(magTime) ? magTime.toFixed(2) + ' s' : 'never';
+      if (els.effective) els.effective.textContent = eff.toFixed(1);
+      if (els.reloadStat) els.reloadStat.textContent = c.reload.toFixed(1) + ' s';
     }
     function resetSim() {
       var c = cfg();
@@ -172,11 +262,11 @@
     }
     function fireShot(c) {
       if (sim.reload > 0) return;
-      if (sim.ammo <= 0) { sim.reload = 1.5; return; }
+      if (sim.ammo <= 0) { sim.reload = c.reload; return; }
       sim.ammo--;
       sim.shots++;
       if (sim.deadTimer <= 0) {
-        sim.dummyHp -= c.damage;
+        sim.dummyHp -= effectiveDamage(c);
         if (sim.dummyHp <= 0) { sim.dummyHp = 0; sim.deadTimer = 0.85; }
       }
       sim.heat = Math.min(1.6, sim.heat + (c.recoil / 100) * 0.34 + 0.02);
@@ -184,8 +274,8 @@
       var spread = 4 + sim.heat * 46;
       sim.tracers.push({ life: 0.08, ox: (Math.random() * 2 - 1) * spread, oy: (Math.random() * 2 - 1) * spread });
     }
-    [els.damage, els.fire, els.mag, els.recoil].forEach(function (el) {
-      el.addEventListener('input', function () { resetSim(); });
+    [els.damage, els.fire, els.mag, els.recoil, els.range, els.falloff, els.reload, els.distance].forEach(function (el) {
+      if (el) el.addEventListener('input', function () { resetSim(); });
     });
     if (els.fireBtn) {
       els.fireBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); sim.firing = true; els.fireBtn.classList.add('is-active'); });
@@ -204,7 +294,7 @@
         sim.cooldown -= dt;
         var guard = 0;
         while (sim.cooldown <= 0 && sim.reload <= 0 && guard < 4) {
-          if (sim.ammo <= 0) { sim.reload = 1.5; break; }
+          if (sim.ammo <= 0) { sim.reload = c.reload; break; }
           fireShot(c);
           sim.cooldown += 1 / Math.max(c.fire, 0.1);
           guard++;
@@ -227,7 +317,7 @@
         if (sim.tracers[i].life <= 0) sim.tracers.splice(i, 1);
       }
       if (els.live) {
-        els.live.textContent = 'Shots fired: ' + sim.shots + ' | Ammo: ' + (sim.reload > 0 ? 'reloading' : sim.ammo) + ' | Dummy HP: ' + Math.max(0, Math.round(sim.dummyHp));
+        els.live.textContent = 'Shots fired: ' + sim.shots + ' | Ammo: ' + (sim.reload > 0 ? 'reloading ' + Math.max(0, sim.reload).toFixed(1) + 's' : sim.ammo) + ' | Dummy HP: ' + Math.max(0, Math.round(sim.dummyHp));
       }
     }
 
@@ -237,18 +327,16 @@
       var bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, '#15234a'); bg.addColorStop(0.6, '#1b3a5e'); bg.addColorStop(1, '#122033');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-      // Range floor
       ctx.fillStyle = 'rgba(10,16,30,0.55)'; ctx.fillRect(0, h * 0.62, w, h * 0.38);
       ctx.strokeStyle = 'rgba(103,217,208,0.25)'; ctx.lineWidth = 2;
       for (var i = 1; i <= 5; i++) {
         var x = 90 + i * 90;
         ctx.beginPath(); ctx.moveTo(x, h * 0.62); ctx.lineTo(x - 40, h); ctx.stroke();
       }
-      // Distance posts
       ctx.fillStyle = '#b3bfdc'; ctx.font = '12px Segoe UI, sans-serif';
-      ctx.fillText('5 m', 150, h * 0.58); ctx.fillText('10 m', 300, h * 0.58); ctx.fillText('20 m', 500, h * 0.58);
-      // Target
+      ctx.fillText('0 m', 118, h * 0.58); ctx.fillText(c.range + ' m max', 490, h * 0.58);
       var tx = 510, ty = 156;
+      ctx.fillStyle = 'rgba(255,215,104,0.18)'; ctx.fillRect(tx - 2, 20, 4, ty + 40);
       ctx.save();
       if (sim.deadTimer > 0) { ctx.translate(tx, ty); ctx.rotate(-0.35); ctx.translate(-tx, -ty); ctx.globalAlpha = 0.45; }
       ctx.fillStyle = '#3a2a1e'; ctx.fillRect(tx - 5, ty, 10, 100);
@@ -257,23 +345,19 @@
       ctx.fillStyle = '#eef2ff'; ctx.beginPath(); ctx.arc(tx, ty, 20, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e35d5d'; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      // Dummy health bar
       ctx.fillStyle = 'rgba(5,8,16,0.7)'; ctx.fillRect(tx - 48, ty - 62, 96, 10);
       ctx.fillStyle = sim.dummyHp > 35 ? '#6fe39a' : '#ff7d9c'; ctx.fillRect(tx - 48, ty - 62, 96 * (sim.dummyHp / 100), 10);
-      // Tracers
       sim.tracers.forEach(function (t) {
         ctx.strokeStyle = 'rgba(255,225,120,' + clamp(t.life / 0.08, 0, 1) + ')';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(70, h - 52); ctx.lineTo(tx + t.ox, ty + t.oy); ctx.stroke();
       });
-      // Muzzle
       ctx.fillStyle = '#1b2545'; ctx.fillRect(40, h - 66, 110, 24);
       ctx.fillStyle = '#ffd768'; ctx.fillRect(145, h - 60, 36, 12);
       if (sim.flash > 0) {
         ctx.fillStyle = 'rgba(255,230,120,0.9)';
         ctx.beginPath(); ctx.arc(186, h - 54, 12 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
       }
-      // Crosshair
       var cx = 190, cy = 150 - sim.heat * 44;
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
       ctx.beginPath();
@@ -281,11 +365,11 @@
       ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy - 4); ctx.moveTo(cx, cy + 4); ctx.lineTo(cx, cy + 12);
       ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
-      // Labels
       ctx.fillStyle = 'rgba(238,242,255,0.9)'; ctx.font = '700 13px Segoe UI, sans-serif';
       ctx.fillText(sim.reload > 0 ? 'RELOADING...' : (sim.firing ? 'FIRING' : 'HOLD TO FIRE'), 30, 30);
       ctx.font = '12px Segoe UI, sans-serif'; ctx.fillStyle = '#b3bfdc';
-      ctx.fillText('Damage ' + c.damage + ' | ' + c.fire.toFixed(1) + ' shots/s | mag ' + c.mag + ' | recoil ' + c.recoil.toFixed(1) + '%', 30, 50);
+      ctx.fillText('Damage ' + c.damage + ' | ' + c.fire.toFixed(1) + '/s | mag ' + c.mag + ' | range ' + c.range + ' m | target ' + c.distance + ' m', 30, 50);
+      ctx.fillText('Falloff ' + falloffFactor(c).toFixed(2) + 'x at target -> ' + effectiveDamage(c).toFixed(1) + ' dmg | reload ' + c.reload.toFixed(1) + ' s', 30, 68);
     }
 
     function loop(ts) {
@@ -311,16 +395,57 @@
       explorer: { name: 'Explorer', color: '#58cf78', accuracy: 0.30, view: 56, engage: 30, preferred: 17, speed: 5.7, loot: 26, healAt: 0.40, desc: 'Roams widely, checks loot within 26 m and fights when someone gets close. Accuracy 30%.' },
       scavenger: { name: 'Scavenger', color: '#b879f2', accuracy: 0.29, view: 50, engage: 27, preferred: 14, speed: 5.0, loot: 38, healAt: 0.48, desc: 'Hunts loot first (38 m search) and only fights at short range. Accuracy 29%.' }
     };
-    var S = 5; // pixels per metre
+    var S = 5;
     var CX = 330, CY = 160, PLAYER_X = 480, PLAYER_Y = 160;
+    var blocks = [
+      { x: 270, y: 82, w: 42, h: 58 },
+      { x: 288, y: 212, w: 54, h: 40 },
+      { x: 386, y: 112, w: 30, h: 58 }
+    ];
     var state = {};
     var personaKey = 'aggressive';
     var lootSpots = [{ x: 220, y: 72 }, { x: 390, y: 245 }, { x: 150, y: 250 }];
-    var timers = { lootRespawn: 0 };
     var els = {
       desc: byId('ai-desc'), state: byId('ai-state'), dist: byId('ai-dist'), shots: byId('ai-shots'),
       loot: byId('ai-loot'), hp: byId('ai-hp'), php: byId('ai-php')
     };
+
+    function pointInBlock(x, y, pad) {
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        if (x > b.x - pad && x < b.x + b.w + pad && y > b.y - pad && y < b.y + b.h + pad) return true;
+      }
+      return false;
+    }
+    function segmentBlocked(x1, y1, x2, y2) {
+      for (var s = 1; s < 24; s++) {
+        var t = s / 24;
+        if (pointInBlock(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 0)) return true;
+      }
+      return false;
+    }
+    function moveWithBlocks(x, y, dx, dy) {
+      var nx = clamp(x + dx, 26, 614), ny = clamp(y + dy, 26, 294);
+      if (!pointInBlock(nx, ny, 10)) return { x: nx, y: ny };
+      if (!pointInBlock(nx, y, 10)) return { x: nx, y: y };
+      if (!pointInBlock(x, ny, 10)) return { x: x, y: ny };
+      return { x: x, y: y };
+    }
+    function findCover(ax, ay) {
+      var best = null, bestScore = -Infinity;
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        var bcx = b.x + b.w * 0.5, bcy = b.y + b.h * 0.5;
+        var vx = bcx - PLAYER_X, vy = bcy - PLAYER_Y;
+        var len = Math.hypot(vx, vy) || 1;
+        var candX = clamp(bcx + (vx / len) * 38, 26, 614), candY = clamp(bcy + (vy / len) * 38, 26, 294);
+        if (pointInBlock(candX, candY, 12)) continue;
+        if (!segmentBlocked(PLAYER_X, PLAYER_Y, candX, candY)) continue;
+        var score = -Math.hypot(candX - ax, candY - ay);
+        if (score > bestScore) { bestScore = score; best = { x: candX, y: candY }; }
+      }
+      return best;
+    }
 
     function reset() {
       var p = personas[personaKey];
@@ -328,7 +453,8 @@
         ai: { x: 190, y: 160, hp: 100, ammo: 30, medkits: 1, reload: 0, fireCd: 0, strafeDir: 1, strafeTimer: 0, healTimer: 0 },
         playerHp: 100, playerReset: 0, shots: 0, lootCount: 0, state: 'explore',
         target: { x: 220, y: 72 }, strafeTimer: 0, tracers: [], flash: 0, msg: p.name + ' ranger', time: 0,
-        lootTaken: [false, false, false], lootTimer: [0, 0, 0], last: 0
+        lootTaken: [false, false, false], lootTimer: [0, 0, 0], last: 0,
+        cover: null, coverTimer: 0, coverCooldown: 0
       };
       if (els.desc) els.desc.textContent = p.desc;
       document.querySelectorAll('.ai-persona').forEach(function (b) {
@@ -359,20 +485,17 @@
       var p = personas[personaKey];
       var st = state;
       st.time += dt;
-      // Storm cycle: safe zone shrinks then resets.
       var cycle = st.time % 30;
       var safeR = cycle < 18 ? 195 : 195 - ((cycle - 18) / 12) * 75;
       var cx = CX, cy = CY;
       var dPlayer = Math.hypot(PLAYER_X - st.ai.x, PLAYER_Y - st.ai.y);
       var distFromCenter = Math.hypot(st.ai.x - cx, st.ai.y - cy);
-      // Respawn loot that was taken
       for (var li = 0; li < 3; li++) {
         if (st.lootTaken[li]) {
           st.lootTimer[li] -= dt;
           if (st.lootTimer[li] <= 0) st.lootTaken[li] = false;
         }
       }
-      // Player reset after being knocked out (keeps the demo moving)
       if (st.playerReset > 0) {
         st.playerReset -= dt;
         if (st.playerReset <= 0) { st.playerHp = 100; }
@@ -382,6 +505,7 @@
         if (st.ai.reload <= 0) st.ai.ammo = 30;
       }
       if (st.ai.fireCd > 0) st.ai.fireCd -= dt;
+      st.coverCooldown = Math.max(0, st.coverCooldown - dt);
       st.flash = Math.max(0, st.flash - dt);
       for (var t = st.tracers.length - 1; t >= 0; t--) {
         st.tracers[t].life -= dt;
@@ -389,7 +513,7 @@
       }
       var moveX = 0, moveY = 0;
       var speed = p.speed * S;
-      // Storm overrides everything when outside the safe zone.
+      var losClear = !segmentBlocked(st.ai.x, st.ai.y, PLAYER_X, PLAYER_Y);
       if (distFromCenter > safeR - 8) {
         st.state = 'storm';
         var toC = Math.hypot(cx - st.ai.x, cy - st.ai.y) || 1;
@@ -397,7 +521,7 @@
         st.msg = 'Running from the storm';
       } else {
         var loot = (personaKey === 'scavenger' || personaKey === 'explorer') ? pickLoot(p) : null;
-        if (st.playerHp > 0 && dPlayer <= p.engage * S && st.state !== 'retreat') {
+        if (st.playerHp > 0 && dPlayer <= p.engage * S && st.state !== 'retreat' && st.state !== 'cover') {
           if (st.ai.hp / 100 <= p.healAt && st.ai.medkits > 0 && dPlayer > 8 * S) {
             st.state = 'retreat';
             st.healTimer = 2.4;
@@ -418,35 +542,64 @@
             st.ai.hp = Math.min(100, st.ai.hp + 50);
             st.state = 'explore';
           }
+        } else if (st.state === 'cover') {
+          st.coverTimer -= dt;
+          var cov = st.cover;
+          if (cov) {
+            var cvx = cov.x - st.ai.x, cvy = cov.y - st.ai.y;
+            var cvl = Math.hypot(cvx, cvy) || 1;
+            moveX = cvx / cvl; moveY = cvy / cvl;
+            if (cvl < 12) {
+              moveX = 0; moveY = 0;
+              st.msg = 'In cover (safe)';
+              if (st.ai.hp < 70 && st.ai.medkits > 0 && st.ai.reload <= 0) {
+                st.ai.medkits--; st.ai.hp = Math.min(100, st.ai.hp + 45);
+              }
+            } else {
+              st.msg = 'Taking cover';
+            }
+          }
+          if (st.coverTimer <= 0) { st.state = losClear ? 'combat' : 'explore'; st.msg = losClear ? 'Fighting: ' + p.name.toLowerCase() : 'Exploring the island'; }
         } else if (st.state === 'combat') {
           var dx = PLAYER_X - st.ai.x, dy = PLAYER_Y - st.ai.y;
           var len = Math.hypot(dx, dy) || 1;
           var nx = dx / len, ny = dy / len;
           var pref = p.preferred * S;
-          if (dPlayer > pref + 16) { moveX = nx; moveY = ny; }
-          else if (dPlayer < pref * 0.55) { moveX = -nx; moveY = -ny; }
-          else {
-            if (st.strafeTimer <= 0) { st.strafeTimer = 1.6; if (Math.random() < 0.55) st.ai.strafeDir = -st.ai.strafeDir; }
-            moveX = -ny * st.ai.strafeDir; moveY = nx * st.ai.strafeDir;
-            speed *= 0.82;
+          var hurt = st.ai.hp / 100 <= p.healAt + 0.16;
+          if ((st.ai.reload > 0.7 || hurt) && st.coverCooldown <= 0) {
+            var covSpot = findCover(st.ai.x, st.ai.y);
+            if (covSpot) {
+              st.cover = covSpot; st.coverTimer = 2.6; st.coverCooldown = 5.0; st.state = 'cover'; st.msg = 'Taking cover';
+            }
           }
-          st.strafeTimer -= dt;
-          // Shoot
-          if (st.ai.reload <= 0 && st.ai.fireCd <= 0) {
-            if (st.ai.ammo <= 0) { st.ai.reload = 1.5; }
+          if (st.state === 'combat') {
+            if (!losClear) {
+              moveX = nx; moveY = ny;
+              st.msg = 'Moving to line of sight';
+            } else if (dPlayer > pref + 16) { moveX = nx; moveY = ny; }
+            else if (dPlayer < pref * 0.55) { moveX = -nx; moveY = -ny; }
             else {
-              st.ai.ammo--;
-              st.shots++;
-              st.ai.fireCd = 0.34;
-              st.flash = 0.07;
-              var hitChance = p.accuracy * clamp(1 - dPlayer / (p.view * S * 1.7), 0.3, 1);
-              var hit = Math.random() < hitChance;
-              var jitterX = hit ? 0 : (Math.random() * 2 - 1) * 26;
-              var jitterY = hit ? 0 : (Math.random() * 2 - 1) * 22;
-              st.tracers.push({ life: 0.09, x1: st.ai.x, y1: st.ai.y, x2: PLAYER_X + jitterX, y2: PLAYER_Y + jitterY });
-              if (hit && st.playerHp > 0) {
-                st.playerHp = Math.max(0, st.playerHp - (6 + p.accuracy * 14));
-                if (st.playerHp <= 0) st.playerReset = 1.3;
+              if (st.strafeTimer <= 0) { st.strafeTimer = 1.6; if (Math.random() < 0.55) st.ai.strafeDir = -st.ai.strafeDir; }
+              moveX = -ny * st.ai.strafeDir; moveY = nx * st.ai.strafeDir;
+              speed *= 0.82;
+            }
+            st.strafeTimer -= dt;
+            if (losClear && st.ai.reload <= 0 && st.ai.fireCd <= 0) {
+              if (st.ai.ammo <= 0) { st.ai.reload = 1.5; }
+              else {
+                st.ai.ammo--;
+                st.shots++;
+                st.ai.fireCd = 0.34;
+                st.flash = 0.07;
+                var hitChance = p.accuracy * clamp(1 - dPlayer / (p.view * S * 1.7), 0.3, 1);
+                var hit = Math.random() < hitChance;
+                var jitterX = hit ? 0 : (Math.random() * 2 - 1) * 26;
+                var jitterY = hit ? 0 : (Math.random() * 2 - 1) * 22;
+                st.tracers.push({ life: 0.09, x1: st.ai.x, y1: st.ai.y, x2: PLAYER_X + jitterX, y2: PLAYER_Y + jitterY });
+                if (hit && st.playerHp > 0) {
+                  st.playerHp = Math.max(0, st.playerHp - (6 + p.accuracy * 14));
+                  if (st.playerHp <= 0) st.playerReset = 1.3;
+                }
               }
             }
           }
@@ -475,8 +628,8 @@
           speed *= 0.7;
         }
       }
-      st.ai.x = clamp(st.ai.x + moveX * speed * dt, 26, 614);
-      st.ai.y = clamp(st.ai.y + moveY * speed * dt, 26, 294);
+      var moved = moveWithBlocks(st.ai.x, st.ai.y, moveX * speed * dt, moveY * speed * dt);
+      st.ai.x = moved.x; st.ai.y = moved.y;
       if (els.state) els.state.textContent = st.msg;
       if (els.dist) els.dist.textContent = (Math.hypot(PLAYER_X - st.ai.x, PLAYER_Y - st.ai.y) / S).toFixed(1) + ' m';
       if (els.shots) els.shots.textContent = String(st.shots);
@@ -494,21 +647,23 @@
       var cx = CX, cy = CY;
       var stormR = cycle < 18 ? 330 : 330 - ((cycle - 18) / 12) * 135;
       ctx.fillStyle = '#0b1425'; ctx.fillRect(0, 0, w, h);
-      // Island arena
       ctx.fillStyle = 'rgba(67,168,95,0.28)';
       ctx.beginPath(); ctx.arc(cx, cy, 155, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(103,217,208,0.25)'; ctx.lineWidth = 2;
       for (var r = 1; r <= 3; r++) { ctx.beginPath(); ctx.arc(cx, cy, 40 * r, 0, Math.PI * 2); ctx.stroke(); }
-      // Storm wall
       ctx.strokeStyle = 'rgba(181,140,255,0.9)'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(cx, cy, Math.max(30, stormR), 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(181,140,255,0.07)'; ctx.fill();
-      // Safe zone
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, safeR, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#b3bfdc'; ctx.font = '11px Segoe UI, sans-serif';
       ctx.fillText('Safe zone', cx - 26, cy - safeR - 6);
-      // Loot
+      blocks.forEach(function (b) {
+        ctx.fillStyle = 'rgba(124,140,170,0.75)'; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = 'rgba(230,238,255,0.65)'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = 'rgba(240,244,255,0.8)'; ctx.font = '9px Segoe UI, sans-serif';
+        ctx.fillText('cover', b.x + 5, b.y + b.h * 0.5 + 3);
+      });
       lootSpots.forEach(function (spot, i) {
         if (st.lootTaken[i]) return;
         var cols = ['#ffd768', '#b58cff', '#67d9d0'];
@@ -519,25 +674,27 @@
         ctx.fillStyle = '#fff'; ctx.font = '10px Segoe UI, sans-serif';
         ctx.fillText('loot', spot.x - 11, spot.y + 20);
       });
-      // Move target line
       if (st.state === 'explore' && st.target) {
         ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.setLineDash([4, 5]);
         ctx.beginPath(); ctx.moveTo(st.ai.x, st.ai.y); ctx.lineTo(st.target.x, st.target.y); ctx.stroke();
         ctx.setLineDash([]);
       }
-      // Tracers
+      if (st.cover) {
+        ctx.strokeStyle = 'rgba(111,227,154,0.65)'; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(st.ai.x, st.ai.y); ctx.lineTo(st.cover.x, st.cover.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#6fe39a'; ctx.beginPath(); ctx.arc(st.cover.x, st.cover.y, 4, 0, Math.PI * 2); ctx.fill();
+      }
       st.tracers.forEach(function (t) {
         ctx.strokeStyle = 'rgba(255,180,120,' + clamp(t.life / 0.09, 0, 1) + ')';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
       });
-      // Player
       ctx.fillStyle = '#4fa8ef'; ctx.beginPath(); ctx.arc(PLAYER_X, PLAYER_Y, 13, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '700 11px Segoe UI, sans-serif'; ctx.fillText('YOU', PLAYER_X - 15, PLAYER_Y - 20);
       ctx.fillStyle = 'rgba(5,8,16,0.7)'; ctx.fillRect(PLAYER_X - 28, PLAYER_Y + 16, 56, 8);
       ctx.fillStyle = '#4fa8ef'; ctx.fillRect(PLAYER_X - 28, PLAYER_Y + 16, 56 * (st.playerHp / 100), 8);
-      // AI rival
       ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(st.ai.x, st.ai.y, 13, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#0b1425'; ctx.lineWidth = 3; ctx.stroke();
       ctx.fillStyle = 'rgba(5,8,16,0.7)'; ctx.fillRect(st.ai.x - 22, st.ai.y - 34, 44, 8);
@@ -546,12 +703,11 @@
         ctx.fillStyle = 'rgba(255,230,120,0.9)';
         ctx.beginPath(); ctx.arc(st.ai.x + 14, st.ai.y, 6, 0, Math.PI * 2); ctx.fill();
       }
-      // Aim line during combat
-      if (st.state === 'combat') {
+      if (st.state === 'combat' && !segmentBlocked(st.ai.x, st.ai.y, PLAYER_X, PLAYER_Y)) {
         ctx.strokeStyle = 'rgba(255,125,156,0.35)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(st.ai.x, st.ai.y); ctx.lineTo(PLAYER_X, PLAYER_Y); ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(5,8,16,0.62)'; ctx.fillRect(10, h - 30, 290, 22);
+      ctx.fillStyle = 'rgba(5,8,16,0.62)'; ctx.fillRect(10, h - 30, 300, 22);
       ctx.fillStyle = p.color; ctx.font = '700 12px Segoe UI, sans-serif';
       ctx.fillText(p.name + ' ranger | safe radius ' + Math.round(safeR / S) + ' m', 20, h - 15);
     }
@@ -580,34 +736,54 @@
       phase: byId('storm-phase'), radius: byId('storm-radius'), zone: byId('storm-zone'), total: byId('storm-total'), ranger: byId('storm-ranger')
     };
     if (!els.start) return;
-    var S = 1.4; // pixels per metre (100 m = 140 px)
-    var sim = { running: false, idx: 0, phase: 'wait', timer: 10, radius: 100, centerR: 100, ranger: { x: 440, y: 200, hp: 100 }, last: 0, flash: 0 };
-    var waitTime = 10, zones = 5;
+    var S = 1.4;
+    var GAME_STAGES = [
+      { wait: 110, shrink: 45, radius: 72, dps: 1 },
+      { wait: 90, shrink: 40, radius: 52, dps: 2 },
+      { wait: 75, shrink: 35, radius: 36, dps: 4 },
+      { wait: 60, shrink: 30, radius: 22, dps: 7 },
+      { wait: 45, shrink: 25, radius: 11, dps: 12 },
+      { wait: 35, shrink: 20, radius: 4, dps: 22 }
+    ];
+    var zones = GAME_STAGES.length;
+    var sim = { running: false, idx: 0, phase: 'wait', timer: 110, radius: 100, centerR: 100, ranger: { x: 440, y: 200, hp: 100 }, last: 0, fromR: 100, toR: 72 };
 
     function params() {
       return {
-        start: Number(els.start.value), shrink: Number(els.shrink.value),
-        dps: Number(els.dps.value), final: Number(els.final.value)
+        start: Number(els.start.value), timeScale: Number(els.shrink.value),
+        dpsScale: Number(els.dps.value), final: Number(els.final.value)
       };
     }
-    function stageRadius(i, p) {
-      if (i <= 0) return p.start;
+    function radiusScale(p) { return p.start / 100; }
+    function stageTargetRadius(i, p) {
       if (i >= zones) return p.final;
-      return p.start + (p.final - p.start) * (i / zones);
+      if (i === zones - 1) return p.final;
+      return GAME_STAGES[i].radius * radiusScale(p);
+    }
+    function stageDps(i, p) {
+      var idx = clamp(i, 0, zones - 1);
+      return GAME_STAGES[idx].dps * p.dpsScale;
+    }
+    function totalSeconds(p) {
+      var t = 0;
+      for (var i = 0; i < zones; i++) t += (GAME_STAGES[i].wait + GAME_STAGES[i].shrink) * p.timeScale;
+      return Math.round(t);
     }
     function updateLabels() {
       var p = params();
       els.startVal.textContent = p.start + ' m';
-      els.shrinkVal.textContent = p.shrink + ' s';
-      els.dpsVal.textContent = p.dps + ' hp/s';
+      els.shrinkVal.textContent = p.timeScale.toFixed(2) + 'x';
+      els.dpsVal.textContent = p.dpsScale.toFixed(2) + 'x';
       els.finalVal.textContent = p.final + ' m';
-      var total = zones * (waitTime + p.shrink);
+      var total = totalSeconds(p);
       if (els.total) els.total.textContent = Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
     }
     function reset() {
       var p = params();
-      sim.idx = 0; sim.phase = 'wait'; sim.timer = waitTime; sim.centerR = p.start;
-      sim.radius = p.start * S; sim.ranger = { x: 320 + 120, y: 160 + 70, hp: 100 };
+      sim.idx = 0; sim.phase = 'wait'; sim.timer = GAME_STAGES[0].wait * p.timeScale;
+      sim.centerR = p.start; sim.radius = p.start * S;
+      sim.ranger = { x: 320 + 120, y: 160 + 70, hp: 100 };
+      sim.fromR = p.start; sim.toR = stageTargetRadius(0, p);
       sim.last = 0;
       updateLabels();
     }
@@ -637,33 +813,30 @@
       if (sim.running) {
         sim.timer -= dt;
         if (sim.phase === 'wait') {
-          sim.centerR = stageRadius(sim.idx, p);
-          sim.radius = sim.centerR * S;
           if (sim.timer <= 0) {
             sim.phase = 'shrink';
-            sim.timer = p.shrink;
-            sim.fromR = stageRadius(sim.idx, p);
-            sim.toR = stageRadius(sim.idx + 1, p);
+            sim.timer = GAME_STAGES[sim.idx].shrink * p.timeScale;
+            sim.fromR = sim.centerR;
+            sim.toR = stageTargetRadius(sim.idx, p);
           }
         } else if (sim.phase === 'shrink') {
-          var t = 1 - clamp(sim.timer / Math.max(p.shrink, 0.1), 0, 1);
+          var dur = GAME_STAGES[sim.idx].shrink * p.timeScale;
+          var t = 1 - clamp(sim.timer / Math.max(dur, 0.01), 0, 1);
           sim.centerR = sim.fromR + (sim.toR - sim.fromR) * t;
-          sim.radius = sim.centerR * S;
           if (sim.timer <= 0) {
+            sim.centerR = sim.toR;
             sim.idx++;
             if (sim.idx >= zones) {
               sim.phase = 'final';
               sim.centerR = p.final;
-              sim.radius = p.final * S;
             } else {
               sim.phase = 'wait';
-              sim.timer = waitTime;
-              sim.centerR = stageRadius(sim.idx, p);
+              sim.timer = GAME_STAGES[sim.idx].wait * p.timeScale;
             }
           }
         }
+        sim.radius = sim.centerR * S;
       }
-      // Ranger moves toward the storm centre and takes damage while outside.
       var cx = 320, cy = 160;
       var dx = cx - sim.ranger.x, dy = cy - sim.ranger.y;
       var len = Math.hypot(dx, dy);
@@ -675,7 +848,7 @@
       var outside = Math.hypot(sim.ranger.x - cx, sim.ranger.y - cy) > sim.radius;
       if (sim.running) {
         if (outside) {
-          sim.ranger.hp -= p.dps * dt;
+          sim.ranger.hp -= stageDps(sim.idx, p) * dt;
           if (sim.ranger.hp <= 0) {
             sim.ranger.hp = 100;
             sim.ranger.x = cx + 128; sim.ranger.y = cy + 70;
@@ -695,41 +868,34 @@
       var p = params();
       var cx = 320, cy = 160;
       ctx.fillStyle = '#0b1425'; ctx.fillRect(0, 0, w, h);
-      // Ocean
       ctx.fillStyle = 'rgba(32,88,140,0.6)';
       ctx.beginPath(); ctx.arc(cx, cy, 148, 0, Math.PI * 2); ctx.fill();
-      // Island
       ctx.fillStyle = 'rgba(67,168,95,0.85)';
       ctx.beginPath(); ctx.arc(cx, cy, 100 * S, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(226,208,151,0.85)'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(cx, cy, 98 * S, 0, Math.PI * 2); ctx.stroke();
-      // Danger tint outside storm
       var sx = 320, sy = 160;
       ctx.save();
       ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.arc(sx, sy, Math.max(sim.radius, 1), 0, Math.PI * 2, true); ctx.clip('evenodd');
       ctx.fillStyle = 'rgba(181,140,255,0.22)'; ctx.fillRect(0, 0, w, h);
       ctx.restore();
-      // Storm wall
       ctx.strokeStyle = 'rgba(181,140,255,0.95)'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(sim.radius, 1), 0, Math.PI * 2); ctx.stroke();
-      // Safe zone target
-      var targetR = stageRadius(Math.min(sim.idx + (sim.phase === 'wait' ? 0 : 1), zones), p) * S;
+      var targetR = stageTargetRadius(Math.min(sim.idx, zones - 1), p) * S;
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, Math.max(targetR, 1), 0, Math.PI * 2); ctx.stroke();
-      // Ranger
       var outside = Math.hypot(sim.ranger.x - cx, sim.ranger.y - cy) > sim.radius;
       ctx.fillStyle = outside ? '#ff7d9c' : '#4fa8ef';
       ctx.beginPath(); ctx.arc(sim.ranger.x, sim.ranger.y, 7, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = 'rgba(5,8,16,0.72)'; ctx.fillRect(sim.ranger.x - 20, sim.ranger.y - 20, 40, 6);
       ctx.fillStyle = outside ? '#ff7d9c' : '#6fe39a'; ctx.fillRect(sim.ranger.x - 20, sim.ranger.y - 20, 40 * (sim.ranger.hp / 100), 6);
-      // Text
       ctx.fillStyle = '#eef2ff'; ctx.font = '700 14px Segoe UI, sans-serif';
-      var phaseText = sim.phase === 'wait' ? 'Safe zone closes in ' + Math.max(0, sim.timer).toFixed(1) + ' s' : (sim.phase === 'shrink' ? 'Storm closing! ' + Math.max(0, sim.timer).toFixed(1) + ' s' : 'Final storm: ' + p.final + ' m');
+      var phaseText = sim.phase === 'wait' ? 'Zone ' + (sim.idx + 1) + ' waits: safe zone closes in ' + Math.max(0, sim.timer).toFixed(1) + ' s' : (sim.phase === 'shrink' ? 'Storm closing! ' + Math.max(0, sim.timer).toFixed(1) + ' s' : 'Final storm: ' + p.final + ' m');
       ctx.fillText(phaseText, 20, 28);
       ctx.font = '12px Segoe UI, sans-serif'; ctx.fillStyle = '#b3bfdc';
-      ctx.fillText('Purple ring = storm boundary. White ring = next safe zone. Ranger speed 38 px/s.', 20, 48);
-      ctx.fillStyle = '#ff7d9c'; ctx.fillText('Damage outside: ' + p.dps + ' hp per second', 20, h - 18);
+      ctx.fillText('Purple ring = storm boundary. White ring = next safe zone. 6 zones match scripts/storm.gd.', 20, 48);
+      ctx.fillStyle = '#ff7d9c'; ctx.fillText('Damage outside: ' + stageDps(sim.idx, p).toFixed(1) + ' hp per second', 20, h - 18);
     }
 
     function loop(ts) {
@@ -752,9 +918,9 @@
     var rarityIds = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
     var rarityNames = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
     var rarityCols = ['#c9d1e0', '#5ee37a', '#4f9df2', '#b879f2', '#ffc63d'];
-    var typeIds = ['weapon', 'ammo', 'heal', 'shield'];
-    var typeNames = ['Weapon', 'Ammo', 'Healing', 'Shield'];
-    var typeCols = ['#ffd768', '#67d9d0', '#6fe39a', '#4f9df2'];
+    var typeIds = ['weapon', 'ammo', 'medkit', 'bandage', 'shield'];
+    var typeNames = ['Weapon', 'Ammo', 'Medkit', 'Bandage', 'Shield'];
+    var typeCols = ['#ffd768', '#67d9d0', '#f28b8b', '#e8d6a8', '#4f9df2'];
     var els = {
       ammoQty: byId('loot-ammo-qty'), ammoQtyVal: byId('loot-ammo-qty-val'),
       roll: byId('loot-roll-btn'),
@@ -762,7 +928,7 @@
       ammoAvg: byId('loot-ammo-avg'), rolls: byId('loot-rolls')
     };
     var rollSeed = 7;
-    var sample = { rarity: [0, 0, 0, 0, 0], type: [0, 0, 0, 0], n: 0 };
+    var sample = { rarity: [0, 0, 0, 0, 0], type: [0, 0, 0, 0, 0], n: 0 };
 
     function readWeights() {
       var rw = rarityIds.map(function (id) { var el = byId('loot-' + id); return el ? Number(el.value) : 0; });
@@ -785,7 +951,7 @@
       var ammoQty = els.ammoQty ? Number(els.ammoQty.value) : 30;
       if (els.ammoQtyVal) els.ammoQtyVal.textContent = String(ammoQty);
       var rolls = 500;
-      sample = { rarity: [0, 0, 0, 0, 0], type: [0, 0, 0, 0], n: rolls };
+      sample = { rarity: [0, 0, 0, 0, 0], type: [0, 0, 0, 0, 0], n: rolls };
       var ammoTotal = 0;
       for (var i = 0; i < rolls; i++) {
         sample.rarity[pick(w.rw)]++;
@@ -802,13 +968,13 @@
       draw();
     }
     function drawBars(title, names, cols, counts, total, y, maxH) {
-      var x0 = 70, barW = 62, gap = 30;
+      var x0 = 60, barW = 52, gap = 22;
       ctx.fillStyle = '#eef2ff'; ctx.font = '700 12px Segoe UI, sans-serif';
       ctx.fillText(title, 20, y - 8);
       ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
       for (var g = 0; g <= 4; g++) {
         var gy = y + maxH - (maxH * g / 4);
-        ctx.beginPath(); ctx.moveTo(x0 - 6, gy); ctx.lineTo(560, gy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0 - 6, gy); ctx.lineTo(590, gy); ctx.stroke();
       }
       for (var i = 0; i < names.length; i++) {
         var p = total > 0 ? counts[i] / total : 0;
@@ -817,7 +983,7 @@
         ctx.fillStyle = cols[i];
         ctx.fillRect(bx, y + maxH - bh, barW, bh);
         ctx.fillStyle = '#eef2ff'; ctx.font = '700 11px Segoe UI, sans-serif';
-        ctx.fillText(Math.round(p * 100) + '%', bx + 12, y + maxH - bh - 5);
+        ctx.fillText(Math.round(p * 100) + '%', bx + 10, y + maxH - bh - 5);
         ctx.fillStyle = '#b3bfdc'; ctx.font = '11px Segoe UI, sans-serif';
         ctx.fillText(names[i], bx - 2, y + maxH + 16);
       }
@@ -828,7 +994,7 @@
       var rTotal = sample.rarity.reduce(function (a, b) { return a + b; }, 0);
       var tTotal = sample.type.reduce(function (a, b) { return a + b; }, 0);
       drawBars('Rarity out of 500 drops', rarityNames, rarityCols, sample.rarity, rTotal, 46, 62);
-      drawBars('Item type out of 500 drops', typeNames, typeCols, sample.type, tTotal, 168, 62);
+      drawBars('Item type out of 500 drops (5 exact game types)', typeNames, typeCols, sample.type, tTotal, 168, 62);
     }
     rarityIds.concat(typeIds).forEach(function (id) {
       var el = byId('loot-' + id);
@@ -839,7 +1005,7 @@
     recalc();
   }
 
-  /* ---------- Echo's debugging quiz ---------- */
+/* ---------- Echo's debugging quiz ---------- */
   function initDebugQuiz() {
     var cards = document.querySelectorAll('.dbg-card');
     if (!cards.length) return;

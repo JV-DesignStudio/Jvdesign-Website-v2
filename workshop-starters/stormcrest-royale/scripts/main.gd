@@ -1,0 +1,519 @@
+extends Control
+## Main menu for Stormcrest Royale: title, Play, How to Play and Settings.
+
+const GAME_SCENE := "res://scenes/game.tscn"
+const TITLE_COLOR := Color(1.0, 0.84, 0.34)
+const PANEL_BG := Color(0.07, 0.1, 0.2, 0.95)
+const PANEL_BORDER := Color(1.0, 0.82, 0.35, 0.55)
+
+var _how_layer: Control
+var _settings_layer: Control
+var _sens_label: Label
+var _aim_label: Label
+var _vol_label: Label
+var _scale_label: Label
+var _fov_label: Label
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Settings.apply()
+	_build_menu()
+	_build_how_to_play()
+	_build_settings()
+
+
+func _draw() -> void:
+	var w := size.x
+	var h := size.y
+	if w <= 0.0 or h <= 0.0:
+		return
+	# Sky gradient in bands
+	var bands := 28
+	var top := Color(0.09, 0.15, 0.36)
+	var mid := Color(0.36, 0.63, 0.92)
+	var horizon := Color(1.0, 0.74, 0.48)
+	for i in bands:
+		var t := float(i) / float(bands - 1)
+		var col: Color
+		if t < 0.62:
+			col = top.lerp(mid, t / 0.62)
+		else:
+			col = mid.lerp(horizon, (t - 0.62) / 0.38)
+		draw_rect(Rect2(0, t * h * 0.72, w, h * 0.72 / float(bands) + 1.0), col)
+	# Sun
+	var sun_pos := Vector2(w * 0.79, h * 0.27)
+	draw_circle(sun_pos, 118.0, Color(1.0, 0.86, 0.5, 0.16))
+	draw_circle(sun_pos, 82.0, Color(1.0, 0.88, 0.52, 0.32))
+	draw_circle(sun_pos, 56.0, Color(1.0, 0.92, 0.62, 0.95))
+	# Clouds
+	_cloud(Vector2(w * 0.18, h * 0.18), 1.15, w, h)
+	_cloud(Vector2(w * 0.62, h * 0.12), 0.8, w, h)
+	_cloud(Vector2(w * 0.88, h * 0.42), 0.65, w, h)
+	# Ocean
+	draw_rect(Rect2(0, h * 0.68, w, h * 0.32), Color(0.11, 0.43, 0.66))
+	draw_rect(Rect2(0, h * 0.68, w, 10.0), Color(0.2, 0.56, 0.78))
+	for i in 7:
+		var y := h * 0.72 + i * 22.0
+		draw_rect(Rect2(0, y, w, 3.0), Color(1, 1, 1, 0.06 + i * 0.012))
+	# Island
+	var base_y := h * 0.74
+	var cx := w * 0.5
+	var island_pts := PackedVector2Array([
+		Vector2(cx - w * 0.32, base_y), Vector2(cx - w * 0.24, base_y - h * 0.055),
+		Vector2(cx - w * 0.1, base_y - h * 0.085), Vector2(cx + w * 0.05, base_y - h * 0.07),
+		Vector2(cx + w * 0.22, base_y - h * 0.1), Vector2(cx + w * 0.33, base_y - h * 0.04),
+		Vector2(cx + w * 0.37, base_y),
+	])
+	draw_colored_polygon(island_pts, Color(0.88, 0.8, 0.56))
+	var grass_pts := PackedVector2Array([
+		Vector2(cx - w * 0.27, base_y), Vector2(cx - w * 0.2, base_y - h * 0.035),
+		Vector2(cx - w * 0.08, base_y - h * 0.06), Vector2(cx + w * 0.06, base_y - h * 0.045),
+		Vector2(cx + w * 0.2, base_y - h * 0.07), Vector2(cx + w * 0.28, base_y - h * 0.02),
+		Vector2(cx + w * 0.31, base_y),
+	])
+	draw_colored_polygon(grass_pts, Color(0.26, 0.62, 0.38))
+	# Mountain
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx - w * 0.02, base_y - h * 0.06), Vector2(cx + w * 0.04, base_y - h * 0.2),
+		Vector2(cx + w * 0.12, base_y - h * 0.055),
+	]), Color(0.46, 0.54, 0.62))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx + w * 0.018, base_y - h * 0.165), Vector2(cx + w * 0.04, base_y - h * 0.2),
+		Vector2(cx + w * 0.068, base_y - h * 0.158),
+	]), Color(0.95, 0.97, 1.0))
+	# Little town blocks
+	var block_cols := [Color(0.98, 0.46, 0.34), Color(0.28, 0.72, 0.76), Color(0.98, 0.74, 0.26), Color(0.62, 0.44, 0.86)]
+	for i in 6:
+		var bx := cx - w * 0.2 + i * w * 0.045
+		var bh := h * (0.028 + (i % 3) * 0.008)
+		var bw := w * 0.032
+		draw_rect(Rect2(bx, base_y - bh - h * 0.01, bw, bh), Color(0.98, 0.94, 0.84))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(bx - 3, base_y - bh - h * 0.01), Vector2(bx + bw * 0.5, base_y - bh - h * 0.01 - h * 0.02),
+			Vector2(bx + bw + 3, base_y - bh - h * 0.01),
+		]), block_cols[i % block_cols.size()])
+	# Trees
+	for i in 16:
+		var tx := cx + w * 0.07 + i * w * 0.014 + sin(float(i) * 2.3) * 10.0
+		var ty := base_y - h * 0.01 - absf(sin(float(i) * 1.7)) * h * 0.02
+		var th := h * 0.035
+		draw_rect(Rect2(tx - 2, ty - th * 0.4, 4, th * 0.4), Color(0.4, 0.28, 0.18))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(tx, ty - th * 1.4), Vector2(tx - th * 0.45, ty - th * 0.3), Vector2(tx + th * 0.45, ty - th * 0.3),
+		]), Color(0.16, 0.48, 0.3))
+	# Loot beams
+	draw_rect(Rect2(cx - w * 0.05, base_y - h * 0.16, 4, h * 0.14), Color(1.0, 0.78, 0.22, 0.75))
+	draw_rect(Rect2(cx + w * 0.13, base_y - h * 0.14, 4, h * 0.12), Color(0.74, 0.42, 1.0, 0.7))
+	draw_rect(Rect2(cx - w * 0.19, base_y - h * 0.12, 4, h * 0.1), Color(0.3, 0.63, 1.0, 0.7))
+	# Storm ring in the distance
+	draw_arc(Vector2(w * 0.88, h * 0.18), h * 0.17, 0.0, TAU, 40, Color(0.75, 0.42, 1.0, 0.5), 5.0, true)
+
+
+func _cloud(pos: Vector2, scale_factor: float, w: float, h: float) -> void:
+	var s := minf(w, h) * 0.055 * scale_factor
+	var col := Color(1, 1, 1, 0.72)
+	draw_circle(pos, s, col)
+	draw_circle(pos + Vector2(s * 1.1, s * 0.16), s * 0.78, col)
+	draw_circle(pos + Vector2(-s * 1.15, s * 0.28), s * 0.66, col)
+	draw_circle(pos + Vector2(s * 0.2, s * 0.42), s * 0.8, col)
+
+
+func _stylebox(bg: Color, border: Color, radius: int = 14, margin: int = 12) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(float(margin))
+	return sb
+
+
+func _make_label(text: String, font_size: int, color: Color, outline: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if outline:
+		label.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.16))
+		label.add_theme_constant_override("outline_size", 10)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _make_button(text: String, bg: Color, fg: Color = Color(0.08, 0.1, 0.18)) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(280, 52)
+	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_color_override("font_color", fg)
+	button.add_theme_color_override("font_hover_color", fg)
+	button.add_theme_color_override("font_pressed_color", fg)
+	button.add_theme_stylebox_override("normal", _stylebox(bg, bg.lightened(0.25), 14, 8))
+	button.add_theme_stylebox_override("hover", _stylebox(bg.lightened(0.18), Color(1, 1, 1, 0.9), 14, 8))
+	button.add_theme_stylebox_override("pressed", _stylebox(bg.darkened(0.16), bg, 14, 8))
+	button.add_theme_stylebox_override("focus", _stylebox(bg.lightened(0.1), Color(1, 1, 1, 0.95), 14, 8))
+	button.focus_mode = Control.FOCUS_ALL
+	return button
+
+
+func _build_menu() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 10)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(box)
+	var kicker := _make_label("JVDesignStudio presents", 16, Color(0.86, 0.92, 1.0), true)
+	box.add_child(kicker)
+	var title := _make_label("STORMCREST", 78, TITLE_COLOR, true)
+	box.add_child(title)
+	var subtitle := _make_label("ROYALE", 46, Color(0.95, 0.98, 1.0), true)
+	subtitle.add_theme_constant_override("outline_size", 10)
+	box.add_child(subtitle)
+	var tagline := _make_label("Drop in. Loot up. Outlast the storm.", 19, Color(0.96, 0.98, 1.0), true)
+	box.add_child(tagline)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 18)
+	box.add_child(gap)
+	var play := _make_button("Play", Color(0.34, 0.9, 0.55))
+	play.pressed.connect(_on_play)
+	box.add_child(play)
+	var how := _make_button("How to Play", Color(0.55, 0.75, 1.0))
+	how.pressed.connect(_on_how)
+	box.add_child(how)
+	var settings := _make_button("Settings", Color(1.0, 0.82, 0.35))
+	settings.pressed.connect(_on_settings)
+	box.add_child(settings)
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap2)
+	var note := _make_label("Browser demo | no install | Godot 4 Compatibility renderer", 14, Color(0.9, 0.94, 1.0), true)
+	box.add_child(note)
+	var credit := _make_label("A free workshop game from JVDesignStudio", 13, Color(0.82, 0.9, 1.0), true)
+	box.add_child(credit)
+
+
+func _make_modal() -> Array:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.visible = false
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.05, 0.11, 0.72)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _stylebox(PANEL_BG, PANEL_BORDER, 18, 24))
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	return [layer, box]
+
+
+func _build_how_to_play() -> void:
+	var built := _make_modal()
+	_how_layer = built[0]
+	var box: VBoxContainer = built[1]
+	box.add_child(_make_label("How to Play", 32, TITLE_COLOR, true))
+	var info := _make_label(
+		"W A S D  move          Mouse  look          Left click  fire\n" +
+		"Right click  aim + mouse wheel zoom          R  reload          E  pick up loot\n" +
+		"1 - 5  switch weapon          H  heal          G  shield potion          F3  FPS\n" +
+		"Space  jump          Shift  sprint          Ctrl  crouch\n" +
+		"Tab  inventory          Esc  pause, free your mouse and open settings",
+		17, Color(0.94, 0.96, 1.0))
+	box.add_child(info)
+	var tips := _make_label(
+		"Loot has five rarities: Common, Uncommon, Rare, Epic and Legendary.\n" +
+		"Shield absorbs damage before health. The purple storm hurts anyone outside it.\n" +
+		"Be the last ranger standing to win the match.",
+		15, Color(0.82, 0.9, 1.0))
+	box.add_child(tips)
+	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
+	back.pressed.connect(func(): _how_layer.visible = false)
+	box.add_child(back)
+
+
+func _build_settings() -> void:
+	var built := _make_modal()
+	_settings_layer = built[0]
+	var box: VBoxContainer = built[1]
+	box.add_child(_make_label("Settings", 32, TITLE_COLOR, true))
+	# Sensitivity
+	var sens_row := HBoxContainer.new()
+	sens_row.add_theme_constant_override("separation", 12)
+	var sens_name := Label.new()
+	sens_name.text = "Mouse sensitivity"
+	sens_name.custom_minimum_size = Vector2(190, 0)
+	sens_name.add_theme_font_size_override("font_size", 17)
+	sens_row.add_child(sens_name)
+	var sens_slider := HSlider.new()
+	sens_slider.min_value = 0.3
+	sens_slider.max_value = 2.5
+	sens_slider.step = 0.05
+	sens_slider.value = Settings.sensitivity
+	sens_slider.custom_minimum_size = Vector2(220, 28)
+	sens_row.add_child(sens_slider)
+	_sens_label = Label.new()
+	_sens_label.text = "%.2f" % Settings.sensitivity
+	_sens_label.add_theme_font_size_override("font_size", 16)
+	sens_row.add_child(_sens_label)
+	sens_slider.value_changed.connect(_on_sensitivity_changed)
+	box.add_child(sens_row)	# Aim sensitivity
+	var aim_row := HBoxContainer.new()
+	aim_row.add_theme_constant_override("separation", 12)
+	var aim_name := Label.new()
+	aim_name.text = "Aim sensitivity"
+	aim_name.custom_minimum_size = Vector2(190, 0)
+	aim_name.add_theme_font_size_override("font_size", 17)
+	aim_row.add_child(aim_name)
+	var aim_slider := HSlider.new()
+	aim_slider.min_value = 0.2
+	aim_slider.max_value = 1.5
+	aim_slider.step = 0.05
+	aim_slider.value = Settings.aim_sensitivity
+	aim_slider.custom_minimum_size = Vector2(220, 28)
+	aim_row.add_child(aim_slider)
+	_aim_label = Label.new()
+	_aim_label.text = "%.2f" % Settings.aim_sensitivity
+	_aim_label.add_theme_font_size_override("font_size", 16)
+	aim_row.add_child(_aim_label)
+	aim_slider.value_changed.connect(_on_aim_sensitivity_changed)
+	box.add_child(aim_row)
+	# Volume
+	var vol_row := HBoxContainer.new()
+	vol_row.add_theme_constant_override("separation", 12)
+	var vol_name := Label.new()
+	vol_name.text = "Master volume"
+	vol_name.custom_minimum_size = Vector2(190, 0)
+	vol_name.add_theme_font_size_override("font_size", 17)
+	vol_row.add_child(vol_name)
+	var vol_slider := HSlider.new()
+	vol_slider.min_value = 0.0
+	vol_slider.max_value = 1.0
+	vol_slider.step = 0.05
+	vol_slider.value = Settings.master_volume
+	vol_slider.custom_minimum_size = Vector2(220, 28)
+	vol_row.add_child(vol_slider)
+	_vol_label = Label.new()
+	_vol_label.text = "%d%%" % int(Settings.master_volume * 100.0)
+	_vol_label.add_theme_font_size_override("font_size", 16)
+	vol_row.add_child(_vol_label)
+	vol_slider.value_changed.connect(_on_volume_changed)
+	box.add_child(vol_row)
+	# Shadows
+	var shadow_row := HBoxContainer.new()
+	shadow_row.add_theme_constant_override("separation", 12)
+	var shadow_name := Label.new()
+	shadow_name.text = "Sun shadows"
+	shadow_name.custom_minimum_size = Vector2(190, 0)
+	shadow_name.add_theme_font_size_override("font_size", 17)
+	shadow_row.add_child(shadow_name)
+	var shadow_check := CheckButton.new()
+	shadow_check.button_pressed = Settings.shadows
+	shadow_check.text = "On"
+	shadow_check.toggled.connect(_on_shadows_toggled)
+	shadow_row.add_child(shadow_check)
+	box.add_child(shadow_row)
+	# Quality
+	var quality_row := HBoxContainer.new()
+	quality_row.add_theme_constant_override("separation", 12)
+	var quality_name := Label.new()
+	quality_name.text = "Render quality"
+	quality_name.custom_minimum_size = Vector2(190, 0)
+	quality_name.add_theme_font_size_override("font_size", 17)
+	quality_row.add_child(quality_name)
+	var quality_option := OptionButton.new()
+	quality_option.add_item("Low")
+	quality_option.add_item("Medium")
+	quality_option.add_item("High")
+	quality_option.selected = clampi(Settings.quality, 0, 2)
+	quality_option.custom_minimum_size = Vector2(160, 36)
+	quality_option.item_selected.connect(_on_quality_selected)
+	quality_row.add_child(quality_option)
+	box.add_child(quality_row)
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override("separation", 12)
+	var scale_name := Label.new()
+	scale_name.text = "Render scale"
+	scale_name.custom_minimum_size = Vector2(190, 0)
+	scale_name.add_theme_font_size_override("font_size", 17)
+	scale_row.add_child(scale_name)
+	var scale_slider := HSlider.new()
+	scale_slider.min_value = 0.5
+	scale_slider.max_value = 1.0
+	scale_slider.step = 0.05
+	scale_slider.value = Settings.render_scale
+	scale_slider.custom_minimum_size = Vector2(220, 28)
+	scale_row.add_child(scale_slider)
+	_scale_label = Label.new()
+	_scale_label.text = "%d%%" % int(round(Settings.render_scale * 100.0))
+	_scale_label.add_theme_font_size_override("font_size", 16)
+	scale_row.add_child(_scale_label)
+	scale_slider.value_changed.connect(_on_scale_changed)
+	box.add_child(scale_row)
+	# Field of view
+	var fov_row := HBoxContainer.new()
+	fov_row.add_theme_constant_override("separation", 12)
+	var fov_name := Label.new()
+	fov_name.text = "Field of view"
+	fov_name.custom_minimum_size = Vector2(190, 0)
+	fov_name.add_theme_font_size_override("font_size", 17)
+	fov_row.add_child(fov_name)
+	var fov_slider := HSlider.new()
+	fov_slider.min_value = 60.0
+	fov_slider.max_value = 110.0
+	fov_slider.step = 1.0
+	fov_slider.value = Settings.fov
+	fov_slider.custom_minimum_size = Vector2(220, 28)
+	fov_row.add_child(fov_slider)
+	_fov_label = Label.new()
+	_fov_label.text = "%d deg" % int(round(Settings.fov))
+	_fov_label.add_theme_font_size_override("font_size", 16)
+	fov_row.add_child(_fov_label)
+	fov_slider.value_changed.connect(_on_fov_changed)
+	box.add_child(fov_row)
+	# Aim style and vertical look
+	var opt_row := HBoxContainer.new()
+	opt_row.add_theme_constant_override("separation", 14)
+	var invert_check := CheckButton.new()
+	invert_check.text = "Invert Y"
+	invert_check.button_pressed = Settings.invert_y
+	invert_check.toggled.connect(_on_invert_toggled)
+	opt_row.add_child(invert_check)
+	var toggle_check := CheckButton.new()
+	toggle_check.text = "Toggle aim"
+	toggle_check.button_pressed = Settings.toggle_aim
+	toggle_check.toggled.connect(_on_toggle_aim_toggled)
+	opt_row.add_child(toggle_check)
+	box.add_child(opt_row)
+	# AI difficulty
+	var diff_row := HBoxContainer.new()
+	diff_row.add_theme_constant_override("separation", 12)
+	var diff_name := Label.new()
+	diff_name.text = "AI difficulty"
+	diff_name.custom_minimum_size = Vector2(190, 0)
+	diff_name.add_theme_font_size_override("font_size", 17)
+	diff_row.add_child(diff_name)
+	var diff_opt := OptionButton.new()
+	diff_opt.add_item("Easy")
+	diff_opt.add_item("Normal")
+	diff_opt.add_item("Hard")
+	diff_opt.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
+	diff_opt.custom_minimum_size = Vector2(160, 36)
+	diff_opt.item_selected.connect(_on_difficulty_selected)
+	diff_row.add_child(diff_opt)
+	box.add_child(diff_row)
+	var hint := Label.new()
+	hint.text = "Lower quality helps slower school laptops stay smooth."
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0))
+	box.add_child(hint)
+	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
+	back.pressed.connect(func(): _settings_layer.visible = false)
+	box.add_child(back)
+
+
+func _on_play() -> void:
+	Sound.play("click")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _on_how() -> void:
+	Sound.play("click")
+	_how_layer.visible = true
+	_settings_layer.visible = false
+
+
+func _on_settings() -> void:
+	Sound.play("click")
+	_settings_layer.visible = true
+	_how_layer.visible = false
+
+
+func _on_sensitivity_changed(value: float) -> void:
+	Settings.sensitivity = value
+	_sens_label.text = "%.2f" % value
+	Settings.save_settings()
+
+
+func _on_volume_changed(value: float) -> void:
+	Settings.master_volume = value
+	_vol_label.text = "%d%%" % int(value * 100.0)
+	Settings.save_settings()
+	Settings.apply()
+
+
+
+func _on_aim_sensitivity_changed(value: float) -> void:
+	Settings.aim_sensitivity = value
+	if _aim_label:
+		_aim_label.text = "%.2f" % value
+	Settings.save_settings()
+
+
+func _on_fov_changed(value: float) -> void:
+	Settings.fov = value
+	if _fov_label:
+		_fov_label.text = "%d deg" % int(round(value))
+	Settings.save_settings()
+
+
+func _on_invert_toggled(enabled: bool) -> void:
+	Settings.invert_y = enabled
+	Settings.save_settings()
+
+
+func _on_toggle_aim_toggled(enabled: bool) -> void:
+	Settings.toggle_aim = enabled
+	Settings.save_settings()
+
+
+func _on_scale_changed(value: float) -> void:
+	Settings.render_scale = value
+	if _scale_label:
+		_scale_label.text = "%d%%" % int(round(value * 100.0))
+	Settings.quality = 0 if value <= 0.72 else (1 if value <= 0.9 else 2)
+	Settings.save_settings()
+	Settings.apply()
+
+
+func _on_difficulty_selected(index: int) -> void:
+	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
+	Settings.save_settings()
+
+
+func _on_shadows_toggled(enabled: bool) -> void:
+	Settings.shadows = enabled
+	Settings.save_settings()
+
+
+func _on_quality_selected(index: int) -> void:
+	Settings.quality = index
+	Settings.render_scale = [0.7, 0.85, 1.0][clampi(index, 0, 2)]
+	if _scale_label:
+		_scale_label.text = "%d%%" % int(round(Settings.render_scale * 100.0))
+	Settings.save_settings()
+	Settings.apply()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+			if _how_layer and _how_layer.visible:
+				_how_layer.visible = false
+			elif _settings_layer and _settings_layer.visible:
+				_settings_layer.visible = false
