@@ -1,0 +1,137 @@
+{
+  "note": "A3622 Create tool import and export audit. Every studio card in content/tools-hub.json maps to its advertised output formats, at least one executable round-trip test, and the malformed-input behaviour checked by the test suite.",
+  "tools": {
+    "pixel-studio": {
+      "outputs": ["PNG", "GIF", "Spritesheet", "JSON"],
+      "imports": ["PNG", "Aseprite JSON + PNG"],
+      "roundTripTests": ["tests/pixel-studio-export-options.js", "tests/project-file-roundtrip.js"],
+      "malformed": "tests/tools-import-formats.js rejects a bad Aseprite file and keeps the canvas rendering"
+    },
+    "sprite-animator": {
+      "outputs": ["GIF", "PNG", "JSON", "ZIP"],
+      "imports": ["PNG spritesheet", "GIF"],
+      "roundTripTests": ["tests/sprite-animator-http.js"],
+      "malformed": "tests/sprite-animator-http.js checks invalid sheet input stays usable"
+    },
+    "bitmap-font-maker": {
+      "outputs": ["PNG", "JSON", "BMFont", "ZIP"],
+      "imports": ["Saved project JSON"],
+      "roundTripTests": ["tests/bitmap-font-maker-http.js"],
+      "malformed": "tests/bitmap-font-maker-http.js checks empty glyph and atlas edge cases"
+    },
+    "trading-card-designer": {
+      "outputs": ["PNG", "Print", "JSON"],
+      "imports": ["PNG", "JPG", "WebP art"],
+      "roundTripTests": ["tests/trading-card-designer-parity.js", "tests/trading-card-designer-http.js"],
+      "malformed": "tests/trading-card-designer-parity.js checks undo/clear and missing art states"
+    },
+    "minecraft-skin-editor": {
+      "outputs": ["PNG"],
+      "imports": ["64x64 PNG skin"],
+      "roundTripTests": ["tests/minecraft-skin-editor-http.js"],
+      "malformed": "tests/minecraft-skin-editor-http.js covers bad skin upload and 64x64 regions"
+    },
+    "colour-palette": {
+      "outputs": ["PNG", "CSS", "HEX"],
+      "imports": ["Saved palettes JSON"],
+      "roundTripTests": ["tests/colour-palette-http.js"],
+      "malformed": "tests/colour-palette-http.js checks empty and saved palette states"
+    },
+    "sound-studio": {
+      "outputs": ["WAV", "MP3", "Loop"],
+      "imports": ["WAV", "MP3", "MIDI", "Project JSON"],
+      "roundTripTests": ["tests/sound-studio-game-pack.js", "tests/sound-studio-http.js"],
+      "malformed": "tests/tools-import-formats.js rejects a non-audio file in My Sounds"
+    },
+    "buildlab": {
+      "outputs": ["OBJ", "GLTF", "RBXM"],
+      "imports": ["OBJ", "GLTF", "RBXM"],
+      "roundTripTests": ["tests/buildlab-export-fidelity.js", "tests/buildlab-import.js"],
+      "malformed": "tests/buildlab-import.js rejects an unknown import"
+    },
+    "level-designer": {
+      "outputs": ["JSON", "Tilemap", "PNG"],
+      "imports": ["PNG tileset", "Tiled .tmx", "World Builder JSON"],
+      "roundTripTests": ["tests/level-designer-http.js", "tests/tileset-builder-http.js"],
+      "malformed": "tests/tools-import-formats.js rejects a bad .tmx map and keeps the page usable"
+    },
+    "tileset-builder": {
+      "outputs": ["PNG", "JSON", "Tiled", "Godot"],
+      "imports": ["PNG sheet", "Tiled/Godot tileset JSON"],
+      "roundTripTests": ["tests/tileset-builder-http.js"],
+      "malformed": "tests/tileset-builder-http.js covers imports and World Builder round trip"
+    },
+    "tabletop-studio": {
+      "outputs": ["PNG", "JSON"],
+      "imports": ["Saved board JSON"],
+      "roundTripTests": ["tests/tabletop-studio-http.js"],
+      "malformed": "tests/tabletop-studio-http.js checks empty board and restored saves"
+    },
+    "particle-designer": {
+      "outputs": ["JSON", "Godot", "Unity", "PNG"],
+      "imports": ["Saved effect JSON"],
+      "roundTripTests": ["tests/particle-designer-http.js"],
+      "malformed": "tests/particle-designer-http.js checks preset and save behaviour"
+    },
+    "gdd-builder": {
+      "outputs": ["PDF", "JSON", "GDD"],
+      "imports": ["Saved GDD JSON"],
+      "roundTripTests": ["tests/gdd-builder-http.js", "tests/gdd-builder-upgrade.js"],
+      "malformed": "tests/gdd-builder-upgrade.js checks empty fields and restore states"
+    },
+    "story-editor": {
+      "outputs": ["JSON", "Dialog", "Export"],
+      "imports": ["Story JSON"],
+      "roundTripTests": ["tests/story-editor-http.js"],
+      "malformed": "tests/story-editor-http.js checks save slots and exports"
+    },
+    "arcade-game-maker": {
+      "outputs": ["Share", "HTML", "Phaser"],
+      "imports": ["PNG/JPG art", "WAV/MP3 audio", "Level JSON", "Palette", "Story", "GDD"],
+      "roundTripTests": ["tests/arcade-game-maker-export.js", "tests/arcade-game-maker-export-fidelity.js", "tests/project-file-roundtrip.js"],
+      "malformed": "tests/arcade-game-maker-resilience.js and project-file-roundtrip.js reject broken or foreign files safely"
+    },
+    "code-snippet-generator": {
+      "outputs": ["Snippet", "JS", "Copy"],
+      "imports": ["Share link"],
+      "roundTripTests": ["tests/code-snippet-generator-http.js"],
+      "malformed": "tests/code-snippet-generator-http.js checks unknown snippets stay safe"
+    },
+    "error-guide": {
+      "outputs": ["Guide", "Fix"],
+      "imports": ["Search text"],
+      "roundTripTests": ["tests/error-guide-http.js"],
+      "malformed": "tests/error-guide-http.js checks empty search results"
+    },
+    "quest-board": {
+      "outputs": ["Quests", "JSON", "Plan"],
+      "imports": ["Saved project JSON"],
+      "roundTripTests": ["tests/quest-board-http.js"],
+      "malformed": "tests/quest-board-http.js checks empty state and local restore"
+    },
+    "icon-generator": {
+      "outputs": ["PNG", "Icon", "32x32"],
+      "imports": ["Saved icon JSON"],
+      "roundTripTests": ["tests/icon-generator-http.js"],
+      "malformed": "tests/icon-generator-http.js checks default icon and PNG export"
+    },
+    "export-doctor": {
+      "outputs": ["Fix", "Guide"],
+      "imports": ["PNG", "WAV", "OBJ", "GLB", "JSON"],
+      "roundTripTests": ["tests/export-doctor-http.js"],
+      "malformed": "tests/export-doctor-http.js checks malformed and wrong-format files"
+    },
+    "store-page-builder": {
+      "outputs": ["PNG", "Copy"],
+      "imports": ["Saved store copy JSON"],
+      "roundTripTests": ["tests/store-page-builder-http.js"],
+      "malformed": "tests/store-page-builder-http.js checks empty release fields"
+    },
+    "rocket-builder": {
+      "outputs": ["OBJ", "GLB", "FBX", "STL"],
+      "imports": ["Preset model"],
+      "roundTripTests": ["tests/3d-export-fidelity.js", "tests/3d-builder-http.js"],
+      "malformed": "tests/3d-export-fidelity.js checks export geometry fidelity"
+    }
+  }
+}
