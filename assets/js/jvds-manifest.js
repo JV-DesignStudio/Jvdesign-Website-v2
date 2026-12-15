@@ -4,7 +4,7 @@
  * single place that knows them, so any tool can export a manifest and any tool can
  * read one back.
  *
- * Namespace (key prefixes):  jvds_  jvds-  jv_  qb-  pixel  sound  level
+ * Namespace (key prefixes):  jvds_  jvds-  jv_  qb-  wkp_  pixel  sound  level
  * Manifest shape:            { app:"jvds-manifest", v:1, exported:", keys:{ "<key>":"<string value>" } }
  *
  * API (all on window.JVDSManifest):
@@ -17,7 +17,7 @@
  *   openManifest()   -> file picker -> apply -> reload so the tool re-reads saves
  */
 (function () {
-  var RE = /^(jvds_|jvds-|jv_|qb-|pixel|sound|level)/;
+  var RE = /^(jvds_|jvds-|jv_|qb-|wkp_|pixel|sound|level)/;
   function isKey(k) { return typeof k === 'string' && RE.test(k); }
 
   function collect() {

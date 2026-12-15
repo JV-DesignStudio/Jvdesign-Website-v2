@@ -43,13 +43,24 @@ function readBackupObject(obj){
   if(!Object.keys(data).length)throw new Error('That file has no JVDS saves in it. Pick a backup you made on this site.');
   return {data,skipped};
 }
+function syncStoreBundle(){
+  try{
+    if(window.JVDS_AssetStore&&typeof JVDS_AssetStore.exportBundleSync==='function'){
+      const sb=JVDS_AssetStore.exportBundleSync();
+      if(sb&&((sb.handoff&&Object.keys(sb.handoff).length)||(sb.assets&&sb.assets.length)))return sb;
+    }
+  }catch(e){}
+  return null;
+}
 async function exportJSON(){
-  const data=collectLS();const blob=new Blob([JSON.stringify({v:1,exported:Date.now(),data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jvds-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);log('Exported JSON '+Object.keys(data).length+' keys');announce('Backup JSON exported');if(window.ToolXP)ToolXP.award('backup',20);
+  const data=collectLS();const bundle={v:1,exported:Date.now(),data};const sb=syncStoreBundle();if(sb)bundle.store=sb;
+  const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jvds-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);log('Exported JSON '+Object.keys(data).length+' keys'+(sb?', '+((sb.assets||[]).length)+' artwork/sound item(s)':''));announce('Backup JSON exported');if(window.ToolXP)ToolXP.award('backup',20);
 }
 async function exportZIP(){
   if(typeof JSZip==='undefined'){log('JSZip not loaded - falling back to JSON');return exportJSON();}
   const data=collectLS();const zip=new JSZip();Object.entries(data).forEach(([k,v])=>zip.file(k+'.json',v||''));zip.file('manifest.json',JSON.stringify({v:1,exported:Date.now(),count:Object.keys(data).length},null,2));
-  const blob=await zip.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jvds-backup-'+new Date().toISOString().slice(0,10)+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);log('Exported ZIP '+Object.keys(data).length+' files');announce('Backup ZIP exported');
+  const sb=syncStoreBundle();if(sb)zip.file('store.json',JSON.stringify(sb));
+  const blob=await zip.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jvds-backup-'+new Date().toISOString().slice(0,10)+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);log('Exported ZIP '+Object.keys(data).length+' files'+(sb?', plus artwork/sound store':''));announce('Backup ZIP exported');
 }
 function exportPNG(){
   const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#0a0514';ctx.fillRect(0,0,512,512);ctx.fillStyle='#f472b6';ctx.font='bold 32px Fredoka';ctx.fillText('JVDS Backup',24,48);ctx.fillStyle='#94a3b8';ctx.font='16px monospace';ctx.fillText(new Date().toLocaleString(),24,80);ctx.fillText(Object.keys(collectLS()).length+' keys backed up (see JSON/ZIP for data)',24,110);
@@ -61,9 +72,15 @@ async function previewFile(){
   const txt=await f.text();let parsed;
   try{parsed=JSON.parse(txt);}catch(e){$('preview').textContent='That file does not look like a JVDS backup: it is not readable as JSON. Nothing has been changed.';return;}
   try{
+    if(parsed&&(parsed.format==='jvds-backpack'||parsed.app==='jvds-my-stuff'||parsed.app==='jvds-asset-store')){
+      const store=parsed.store||(parsed.app==='jvds-asset-store'?parsed:null);
+      const assets=store&&Array.isArray(store.assets)?store.assets.length:0;
+      $('preview').textContent='Looks like a unified JVDS backup.\nImport restores matching saves'+(assets?', '+assets+' artwork/sound item(s)':'')+' after confirmation.';
+      $('preview').scrollTop=0;return;
+    }
     const bundle=readBackupObject(parsed);
     const names=Object.keys(bundle.data).sort();
-    $('preview').textContent='Looks like a JVDS backup.\n'+names.length+' save(s) can be restored:\n'+names.slice(0,20).join('\n')+(names.length>20?'\n...':'')+(bundle.skipped?'\n('+bundle.skipped+' entry that is not a JVDS save will be skipped)':'');
+    $('preview').textContent='Looks like a JVDS backup.\n'+names.length+' save(s) can be restored:\n'+names.slice(0,20).join('\n')+(names.length>20?'\n...':'')+(bundle.skipped?'\n('+bundle.skipped+' entry that is not a JVDS save will be skipped)':'')+(parsed&&parsed.store?'\nArtwork and sounds in the store will also be restored.':'');
   }catch(e){
     $('preview').textContent=e.message+' Nothing has been changed.';
   }
@@ -72,9 +89,13 @@ async function previewFile(){
 async function importZip(f){
   if(typeof JSZip==='undefined'){log('ZIP support did not load, so nothing was changed. Try the JSON backup instead.');return;}
   let zip;try{zip=await JSZip.loadAsync(f);}catch(e){log('Import stopped: that ZIP could not be opened, so nothing was changed.');announce('Not a backup file');return;}
-  let n=0,skipped=0;
+  let n=0,skipped=0,storeRestored=false;
   for(const [name,entry] of Object.entries(zip.files)){
     if(entry.dir||/^manifest\.json$/i.test(name))continue;
+    if(/^store\.json$/i.test(name)){
+      try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const data=JSON.parse(await entry.async('string')); await JVDS_AssetStore.importBundle(data); storeRestored=true; } }catch(e){ log('Could not restore artwork store from ZIP'); }
+      continue;
+    }
     if(!/\.json$/i.test(name)){skipped++;continue;}
     const k=name.replace(/\.json$/i,'').split('/').pop();
     if(!isJvdsKey(k)){skipped++;continue;}
@@ -83,8 +104,8 @@ async function importZip(f){
     if(!confirm('Restore '+k+'?'))continue;
     try{localStorage.setItem(k,v);n++;log('Restored '+k);}catch(e){log('Could not restore '+k+' (storage is full or blocked)');}
   }
-  if(!n){log('No JVDS saves found in that ZIP, so nothing was changed.');announce('No saves found');return;}
-  log('Imported '+n+' save(s) from ZIP'+(skipped?', skipped '+skipped+' other file(s)':'')+'.');
+  if(!n&&!storeRestored){log('No JVDS saves found in that ZIP, so nothing was changed.');announce('No saves found');return;}
+  log('Imported '+n+' save(s) from ZIP'+(storeRestored?', restored artwork/sound store':'')+(skipped?', skipped '+skipped+' other file(s)':'')+'.');
   announce('Restored '+n+' save(s)');renderKV();
 }
 async function doImport(){
@@ -93,14 +114,26 @@ async function doImport(){
   if(/\.zip$/i.test(f.name))return importZip(f);
   const txt=await f.text();let parsed;
   try{parsed=JSON.parse(txt);}catch(e){log('Import stopped: that file is not valid JSON, so nothing was changed.');announce('Not a backup file');return;}
+  if(parsed&&(parsed.format==='jvds-backpack'||parsed.app==='jvds-my-stuff'||parsed.app==='jvds-asset-store')){
+    if(!window.JVDS||!JVDS.backpack||!JVDS.backpack.restoreFull){log('Import stopped: the backup loader is not ready. Reload the page and try again.');return;}
+    if(!confirm('Restore this backup? Matching saves will be replaced. Unrelated saves stay.'))return;
+    try{const n=await JVDS.backpack.restoreFull(parsed);log('Imported '+n+' save(s) from the unified backup'+(parsed.store?', including artwork and sounds':'')+'.');announce('Restored '+n+' save(s)');renderKV();}
+    catch(e){log('Import stopped: '+e.message+' Nothing was changed.');announce('Not a backup file');}
+    return;
+  }
   let bundle;
   try{bundle=readBackupObject(parsed);}catch(e){log('Import stopped: '+e.message+' Nothing was changed.');$('preview').textContent=e.message;announce('Not a backup file');renderKV();return;}
   const names=Object.keys(bundle.data);let n=0;
-  names.forEach(k=>{
-    if(!confirm('Restore '+k+'?'))return;
+  for(const k of names){
+    if(!confirm('Restore '+k+'?'))continue;
     try{localStorage.setItem(k,bundle.data[k]);n++;log('Restored '+k);}catch(e){log('Could not restore '+k+' (storage is full or blocked)');}
-  });
-  log('Imported '+n+' of '+names.length+' save(s)'+(bundle.skipped?', skipped '+bundle.skipped+' entry that is not a JVDS save':'')+'.');
+  }
+  let storeMsg='';
+  if(parsed&&parsed.store){
+    try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const info=await JVDS_AssetStore.importBundle(parsed.store); storeMsg=', restored '+info.keys+' artwork/sound key(s) and '+info.assets+' item(s)'; log('Restored artwork and sounds'); } }
+    catch(e){storeMsg=', artwork store not restored: '+e.message;log('Could not restore artwork store: '+e.message);}
+  }
+  log('Imported '+n+' of '+names.length+' save(s)'+(bundle.skipped?', skipped '+bundle.skipped+' entry that is not a JVDS save':'')+storeMsg+'.');
   announce(n?'Restored '+n+' save(s)':'Nothing restored');renderKV();
 }
 $('btnJSON').onclick=exportJSON;$('btnZIP').onclick=exportZIP;$('btnPNG').onclick=exportPNG;$('btnPreview').onclick=previewFile;$('btnImport').onclick=doImport;$('btnScan').onclick=()=>{renderKV();log('Re-scanned');};$('btnWipe').onclick=()=>{if(!confirm('Wipe every JVDS save (jvds_*, jv_*, qb-*)? This cannot be undone. Export a backup first!'))return;Object.keys(collectLS()).forEach(k=>localStorage.removeItem(k));log('Wiped JVDS localStorage (jvds_*, jv_*, qb-*)');renderKV();};

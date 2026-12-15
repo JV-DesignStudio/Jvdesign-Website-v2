@@ -336,6 +336,19 @@
     });
   }
 
+  function exportBundleSync() {
+    var handoff = {};
+    Object.keys(memoryKv).forEach(function (k) { handoff[k] = memoryKv[k]; });
+    return {
+      app: 'jvds-asset-store',
+      v: 1,
+      exportedAt: new Date().toISOString(),
+      ready: hydrated,
+      handoff: handoff,
+      assets: memoryAssets.slice()
+    };
+  }
+
   function downloadBundle(name) {
     return exportBundle().then(function (bundle) {
       var filename = name || ('jvds-studio-backup-' + stamp() + '.jvds');
@@ -579,6 +592,7 @@
     removeAsset: removeAsset,
     clearAssets: clearAssets,
     exportBundle: exportBundle,
+    exportBundleSync: exportBundleSync,
     downloadBundle: downloadBundle,
     importBundle: importBundle,
     flush: flush,

@@ -97,34 +97,127 @@
     return { format: 'jvds-backpack', v: VERSION, savedAt: new Date().toISOString(), count: Object.keys(keys).length, keys: keys };
   }
 
-  // Accepts a backpack ({format:'jvds-backpack', keys:{...}}), an old
-  // My Progress file ({app:'jvdesignstudio-progress', data:{...}}) or an old
-  // flat jvds-backup.json ({key: "string"}). Checks everything before writing.
-  function restore(data) {
+  function assetStore() { return W.JVDS_AssetStore || null; }
+
+  function loadAssetStore() {
+    var st = assetStore();
+    if (st) return Promise.resolve(st);
+    return new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = '/jvds-asset-store.js';
+      sc.onload = function () { assetStore() ? resolve(assetStore()) : reject(new Error('Artwork store unavailable')); };
+      sc.onerror = function () { reject(new Error('Artwork store could not load')); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  // One unified backup: every localStorage save (tools, games, projects and
+  // workshop progress) plus the IndexedDB artwork/animation/sound/level store.
+  function collectFull() {
+    var pack = collect();
+    var st = assetStore();
+    if (st && typeof st.exportBundleSync === 'function') {
+      try {
+        var sb = st.exportBundleSync();
+        if (sb && ((sb.handoff && Object.keys(sb.handoff).length) || (sb.assets && sb.assets.length))) pack.store = sb;
+      } catch (e) {}
+    }
+    return pack;
+  }
+
+  function normaliseItem(v) {
+    if (v == null || typeof v === 'function' || typeof v === 'symbol') return null;
+    if (typeof v === 'string') return v;
+    if (typeof v === 'object' && typeof v.__raw === 'string') return v.__raw;
+    try { return JSON.stringify(v); } catch (e) { return null; }
+  }
+
+  function validStore(store) {
+    return !!(store && typeof store === 'object' && !Array.isArray(store) &&
+      store.app === 'jvds-asset-store' &&
+      ((store.handoff && typeof store.handoff === 'object' && !Array.isArray(store.handoff)) || Array.isArray(store.assets)));
+  }
+
+  // Accepts a backpack ({format:'jvds-backpack', keys:{...}}), a My Stuff
+  // project bundle ({app:'jvds-my-stuff', items, store}), an asset store
+  // bundle, an old My Progress file or an old flat jvds-backup.json.
+  // Checks everything before writing.
+  function extract(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Not a backpack file');
-    var keys = data.format === 'jvds-backpack' ? data.keys
-      : data.app === 'jvdesignstudio-progress' ? data.data
-      : data;
-    if (!keys || typeof keys !== 'object' || Array.isArray(keys)) throw new Error('Not a backpack file');
-    var names = Object.keys(keys).filter(packable);
-    // A real backpack always holds at least one app save. A random JSON file
-    // such as {"name":"me"} must never be written into storage.
+    var rawKeys = null;
+    if (data.format === 'jvds-backpack') rawKeys = data.keys;
+    else if (data.app === 'jvds-my-stuff' && data.items && typeof data.items === 'object' && !Array.isArray(data.items)) rawKeys = data.items;
+    else if (data.app === 'jvds-asset-store') rawKeys = {};
+    else if (data.app === 'jvdesignstudio-progress') rawKeys = data.data;
+    else rawKeys = data;
+    if (!rawKeys || typeof rawKeys !== 'object' || Array.isArray(rawKeys)) throw new Error('Not a backpack file');
+    var keys = {}, names = [];
+    Object.keys(rawKeys).forEach(function (k) {
+      if (!packable(k)) return;
+      var v = data.app === 'jvds-my-stuff' ? normaliseItem(rawKeys[k]) : rawKeys[k];
+      if (v == null) return;
+      keys[k] = v;
+      names.push(k);
+    });
+    var store = data.store && typeof data.store === 'object' ? data.store : null;
+    if (store && !validStore(store)) throw new Error('Not a backpack file');
+    // A real backup always holds at least one app save or artwork asset. A
+    // random JSON file such as {"name":"me"} must never be written to storage.
+    var hasStore = !!(store && ((store.handoff && Object.keys(store.handoff).length) || (store.assets && store.assets.length)));
     var looksLikeSaves = names.some(function (k) { return /^(jvds|jv_|qb-|wkp_|pixel|sound|level)/.test(k); });
-    if (!looksLikeSaves) throw new Error('No JVDS saves found in that file');
+    if (!looksLikeSaves && !hasStore) throw new Error('No JVDS saves found in that file');
     names.forEach(function (k) { if (typeof keys[k] !== 'string') throw new Error('Not a backpack file'); });
+    return { keys: keys, names: names, store: store };
+  }
+
+  function restoreKeys(keys, names) {
     var s = ls(); if (!s) throw new Error('Storage is blocked in this browser');
-    names.forEach(function (k) { s.setItem(k, keys[k]); });
+    var prev = {};
+    names.forEach(function (k) { try { prev[k] = s.getItem(k); } catch (e) { prev[k] = null; } });
+    var written = [];
+    try {
+      names.forEach(function (k) { s.setItem(k, keys[k]); written.push(k); });
+    } catch (e) {
+      written.reverse().forEach(function (k) {
+        try { if (prev[k] === null) s.removeItem(k); else s.setItem(k, prev[k]); } catch (e2) {}
+      });
+      throw new Error('Storage is full or blocked, so nothing was changed');
+    }
     return names.length;
+  }
+
+  function restore(data) {
+    var parsed = extract(data);
+    if (!parsed.names.length) throw new Error('No JVDS saves found in that file');
+    return restoreKeys(parsed.keys, parsed.names);
+  }
+
+  function restoreFull(data) {
+    var parsed;
+    try { parsed = extract(data); } catch (e) { return Promise.reject(e); }
+    var step = Promise.resolve();
+    if (parsed.store) {
+      step = loadAssetStore().then(function (st) {
+        if (!st || !st.importBundle) throw new Error('The artwork store is not available, so nothing was changed');
+        return st.importBundle(parsed.store);
+      });
+    }
+    return step.then(function () {
+      if (parsed.names.length) restoreKeys(parsed.keys, parsed.names);
+      return parsed.names.length;
+    });
   }
 
   function today() { return new Date().toISOString().slice(0, 10); }
 
   var backpack = {
     collect: collect,
+    collectFull: collectFull,
     restore: restore,
+    restoreFull: restoreFull,
     isPackable: packable,
     download: function () {
-      var pack = collect();
+      var pack = collectFull();
       var blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -138,7 +231,11 @@
         if (!file) return reject(new Error('No file chosen'));
         if (file.size > MAX_BYTES) return reject(new Error('That file is too big to be a backpack'));
         var r = new FileReader();
-        r.onload = function () { try { resolve(restore(JSON.parse(r.result))); } catch (e) { reject(e); } };
+        r.onload = function () {
+          var data;
+          try { data = JSON.parse(r.result); } catch (e) { return reject(e); }
+          restoreFull(data).then(resolve, reject);
+        };
         r.onerror = function () { reject(new Error('Could not read that file')); };
         r.readAsText(file);
       });
