@@ -15,9 +15,18 @@ const ROOT = __dirname;
 const stats = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stats.json'), 'utf8'));
 const marketing = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/marketing.json'), 'utf8'));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const workshopsCatalogue = JSON.parse(read('content/workshops.json'));
 
 const errors = [];
 const add = (m) => errors.push(m);
+
+// 0) stats.workshops must be the generated workshop catalogue count, and the
+//    per-engine totals must add up to it. Engine hub pages are not workshops.
+if (Number.isInteger(stats.workshops) && stats.workshops !== workshopsCatalogue.length)
+  add(`content/stats.json workshops ${stats.workshops} != content/workshops.json ${workshopsCatalogue.length}`);
+const engineSum = Object.values(stats.engines || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+if (Number.isInteger(stats.workshops) && engineSum !== stats.workshops)
+  add(`content/stats.json engines sum ${engineSum} != workshops ${stats.workshops}`);
 
 // 1) A rounded display must never overstate the real count.
 for (const [key, m] of Object.entries(marketing)) {
@@ -37,6 +46,47 @@ const entityOf = (label) => {
   if (/tools?/.test(l)) return 'tools';
   return null;
 };
+
+// 1b) Total-count phrases in the main marketing copy must use the canonical
+//     marketing.json display string, not a different total with or without +.
+const TOTAL_COUNT_PAGES = ['index.html', 'pages/about.html', 'pages/faq.html', 'pages/press.html', 'pages/downloads.html'];
+const TOTAL_COUNT_RE = /\b(\d{2,3})\+?\s+(?:(?:free|interactive|guided|step-by-step|browser|creative|picture)\s+){0,3}(workshops?|courses?|games?|tools?|books?)\b/gi;
+for (const f of TOTAL_COUNT_PAGES) {
+  const html = read(f);
+  const re = new RegExp(TOTAL_COUNT_RE.source, 'gi');
+  let m;
+  while ((m = re.exec(html))) {
+    const ent = entityOf(m[2]);
+    if (!ent) continue;
+    const phrase = m[0].replace(/\s+/g, ' ').trim();
+    const num = parseInt(m[1], 10);
+    const want = parseInt(marketing[ent].display.replace(/[^0-9]/g, ''), 10);
+    const wantPlus = marketing[ent].display.includes('+');
+    const hasPlus = phrase.includes('+');
+    if (num !== want || hasPlus !== wantPlus)
+      add(`${f}: count phrase "${phrase}" must match marketing.${ent}.display "${marketing[ent].display}"`);
+  }
+}
+
+// The workshop hub CollectionPage JSON-LD must state the canonical display too.
+const wsLd = read('pages/workshop.html').match(/"name":"Workshop: ([0-9]+\+?) Free Interactive Courses/);
+if (!wsLd) add('pages/workshop.html: CollectionPage name is missing the workshop count');
+else if (wsLd[1] !== marketing.workshops.display)
+  add(`pages/workshop.html: CollectionPage name shows "${wsLd[1]}", expected "${marketing.workshops.display}"`);
+
+// Press kit inline counts must show the canonical display (the + sits outside the span).
+const pressHtml = read('pages/press.html');
+for (const [id, suffix, want] of [
+  ['pressWorkshopCount', '+', marketing.workshops.display],
+  ['pressGameCount', '', marketing.games.display],
+  ['pressToolCount', '+', marketing.tools.display],
+  ['pressBookCount', '', marketing.books.display],
+]) {
+  const m = pressHtml.match(new RegExp(`id="${id}"[^>]*>([^<]+)<`));
+  if (!m) add(`pages/press.html: #${id} is missing`);
+  else if ((m[1].trim() + suffix) !== want)
+    add(`pages/press.html: #${id} shows "${m[1].trim()}${suffix}", expected "${want}"`);
+}
 
 // 2) Headline stat elements must show the canonical display string.
 // pages/learn-hub.html is a redirect to /workshop and carries no stats.
@@ -64,11 +114,12 @@ else if (Number(n[1]) !== stats.workshops) add(`index.html: numberOfItems ${n[1]
 // 4) Known-stale phrases must never reappear on marketing pages.
 const FORBID = [
   [/\b(?:160|170|178|182|187|193)\s+(?:free\s+|interactive\s+|guided\s+)?(?:workshops?|courses?)/i, 'stale workshop/course count'],
+  [/\b(?:248|269|270|280)\+?\s+(?:free\s+|interactive\s+|step-by-step\s+)?(?:workshops?|courses?)/i, 'workshop/course count disagrees with marketing.json'],
   [/\b(?:32|38)\s+(?:free\s+|listed\s+|browser\s+)?games?/i, 'stale games count'],
-  [/\b(?:30|60)\s+(?:free\s+|creative\s+|focused\s+)?tools?/i, 'stale tools count'],
+  [/\b(?:30|35|60)\+?\s+(?:free\s+|creative\s+|focused\s+|browser\s+)?tools?/i, 'stale tools count'],
   [/\b6\s+books?\s/i, 'stale books count (should be 5)'],
 ];
-const MARKET_PAGES = ['index.html', 'pages/about.html', 'pages/learn-hub.html', 'pages/press.html', 'pages/workshop.html', 'pages/downloads.html'];
+const MARKET_PAGES = ['index.html', 'pages/about.html', 'pages/faq.html', 'pages/learn-hub.html', 'pages/press.html', 'pages/workshop.html', 'pages/downloads.html'];
 for (const f of MARKET_PAGES) {
   const html = read(f);
   for (const [re, what] of FORBID) {

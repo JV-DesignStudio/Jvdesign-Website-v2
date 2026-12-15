@@ -262,7 +262,7 @@ function blockPanel(steps) {
 const FS_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
 
-/* ---- Universal demo shell — wraps every engine ---- */
+/* ---- Universal demo shell - wraps every engine ---- */
 function demoShell(rawHtml, kit, cfg, step) {
   var eng = engineKey(kit);
   var canvas = (rawHtml.match(/<canvas\b[^>]*><\/canvas>/i) || [])[0];

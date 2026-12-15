@@ -3303,8 +3303,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-workshop.html",
-      "legacyOverride": true,
-      "needs": "install"
+      "needs": "install",
+      "legacyOverride": true
     },
     {
       "id": "terraria-mod-ep1-setup",
@@ -3319,8 +3319,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-ep1-setup.html",
-      "legacyOverride": true,
-      "needs": "install"
+      "needs": "install",
+      "legacyOverride": true
     },
     {
       "id": "terraria-modding-cheatsheet",
@@ -6266,8 +6266,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-14T20:21:51.000Z",
-    "workshops": 269,
+    "generated": "2026-12-15T11:36:26.000Z",
+    "workshops": 248,
+    "workshopPages": 269,
     "games": 34,
     "tools": 54,
     "books": 5,

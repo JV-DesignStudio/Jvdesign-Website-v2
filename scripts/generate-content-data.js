@@ -1328,10 +1328,11 @@ function generatePaths() {
 
 /* ── STATS ───────────────────────────────────────────────── */
 
-// Count the public workshop pages (not the grouped catalogue cards). This is
-// the number shown to visitors and matches validate-workshops: every
-// workshops/*.html page that is not marked noindex. Canvas build-alongs are
-// noindex, so a page count and the catalogue count differ by design.
+// Count every public workshops/*.html page that is not marked noindex,
+// including the engine hub pages. This is NOT the workshop catalogue count:
+// the catalogue (content/workshops.json) excludes engine hubs, builder
+// shells, demos and canvas build-alongs. Keep this as a separate stat so
+// visitor-facing totals and page coverage tests never confuse the two.
 function publicWorkshopPageCount() {
   const dir = path.join(ROOT, 'workshops');
   return fs.readdirSync(dir)
@@ -1343,7 +1344,8 @@ function publicWorkshopPageCount() {
 function generateStats(workshops, games, tools, books) {
   const stats = {
     generated: buildTime(),
-    workshops: publicWorkshopPageCount(),
+    workshops: workshops.length,
+    workshopPages: publicWorkshopPageCount(),
     games: games.length,
     tools: tools.filter(t => !t.comingSoon).length,
     books: books.length,

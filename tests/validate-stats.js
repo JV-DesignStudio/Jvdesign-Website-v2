@@ -57,11 +57,12 @@ if (freshStats) {
   console.log('SKIP fresh-generation checks (generator unavailable in this environment)');
 }
 
-// 4. games-registry.js entry count must equal stats.games
+// 4. The live arcade line-up (games-registry.js + games-extras.js) must equal stats.games
 const registry = fs.readFileSync(path.join(ROOT, 'games-registry.js'), 'utf8');
-const lineupCount = (registry.match(/"id"\s*:/g) || []).length;
+const extras = fs.readFileSync(path.join(ROOT, 'games-extras.js'), 'utf8');
+const lineupCount = (registry.match(/"id"\s*:/g) || []).length + (extras.match(/"id"\s*:/g) || []).length;
 check(
-  `games-registry.js line-up count (${lineupCount}) matches stats.games (${stats.games})`,
+  `arcade line-up count (${lineupCount}) matches stats.games (${stats.games})`,
   lineupCount === stats.games
 );
 
@@ -73,7 +74,16 @@ const gameCountPages = [
   ['arcade.html',         /(twelve|thirteen|\d+) hand-picked/i],
   ['pages/about.html',    /stat-num[^>]*>(\d+)<[^>]*>[\s\S]*?Browser Games|pillar-sub[^>]*>(\d+) listed games/],
   ['pages/press.html',    /pressGameCount[^>]*>(\d+)</],
+  ['pages/press.html',    /pressWorkshopCount[^>]*>(\d+)</],
 ];
+check(
+  `pages/press.html static workshop count matches marketing.workshops.display (${marketing.workshops.display})`,
+  (() => {
+    const html = fs.readFileSync(path.join(ROOT, 'pages/press.html'), 'utf8');
+    const m = html.match(/pressWorkshopCount[^>]*>(\d+)<\/span>(\+?)/);
+    return !!m && (m[1] + m[2]) === marketing.workshops.display;
+  })()
+);
 // Known-bad stale numbers the task found (these must not appear as game counts):
 const staleGameClaims = ['28 total', '16 Play Labs', '8 Studio Picks', '25 games', '40 games'];
 for (const [f] of gameCountPages) {
