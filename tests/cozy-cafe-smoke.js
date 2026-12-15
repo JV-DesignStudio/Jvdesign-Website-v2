@@ -87,8 +87,10 @@ const SNAP = () => ({
       await page.close();
     }
     const html = fs.readFileSync(path.join(ROOT,'games','cozy-cafe-match-game.html'),'utf8');
-    ok('shift target 5 and shutters logic present', /SHIFT_TARGET\s*=\s*5/.test(html) && /showShiftResult/.test(html));
-    ok('no em dash in the touched game file', !/\u2014/.test(html));
+    const inline = fs.readFileSync(path.join(ROOT,'assets','js','inline','games-cozy-cafe-match-game-1.js'),'utf8');
+    const source = html + '\n' + inline;
+    ok('shift target 5 and shutters logic present', /SHIFT_TARGET\s*=\s*5/.test(source) && /showShiftResult/.test(source));
+    ok('no em dash in the touched game file', !/\u2014/.test(source));
   } finally {
     await browser.close();
     server.close();

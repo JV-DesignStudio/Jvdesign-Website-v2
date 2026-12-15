@@ -6,6 +6,259 @@
 
 const POSTS = [
     {
+        id: 725,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Complete the release registry and its missing blocks (WA-10)',
+        excerpt: 'Rebuild the gradual-release registry so the four missing tutorials appear, add the three missing release blocks, and write the family rules into the generated registry: tutorial ge',
+        image: '/assets/devlog/2026-12-14-workshops-make-a-trading-card-html.webp',
+        content: 'The trading card and both Terraria workshops now show the five learning moves, so learners can see, understand, build, fix and own the project. The registry now states the tutorial, canvas, builder and reference rules explicitly.'
+    },
+
+    {
+        id: 724,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Port Run/See/Tweak step pattern into Gatekeeper Part 1',
+        excerpt: 'Part 2 already gives every step a Goal, Do, Run it, You should see, One tweak, hint and Copy button ( ).',
+        image: '/assets/devlog/2026-12-14-workshops-godot-gatekeeper-3d-part1-html.webp',
+        content: 'The Part 1 Play the finished game button now opens the real 3D Godot game, and the game page back button returns to the workshop you came from. Page to'
+    },
+
+    {
+        id: 723,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Python workshops: explain-it-back and per-episode Debug It',
+        excerpt: 'The seven My First Python Game episode workshops explain each step and have a Stuck FAQ, but unlike Low-Poly Rally they never ask the learner to explain a step in their own words,',
+        image: '/assets/devlog/2026-12-14-workshops-python-catch-workshop-html.webp',
+        content: 'every Python game workshop now asks you to explain each new idea in your own words, and gives you a gentle Debug It challenge to find and fix a real bug before you move to installed Python. Added Lumo explain-it-back (six prompts per episode, saved on this device with model answers) and Echo Debug It (broken Pygame snippet, three hint levels, full answer) to all seven Python episodes. New and are shared by the seven pages.'
+    },
+
+    {
+        id: 722,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Rally crash replay and a fresh garage dev-log image',
+        excerpt: 'Add a slow-mo replay to the Tuning Bay so a learner can watch the last run of their silly setup and see what the car did.',
+        image: '/assets/devlog/2026-12-14-workshops-godot-rally-workshop-html.webp',
+        content: 'the Low-Poly Rally Tuning Bay now has a slow-mo replay, so you can watch your silly setup and see exactly what the car did, and the dev log picture now shows the gold Rally Garage. Replay records the last 90 frames, plays at quarter speed with a SLOW-MO overlay, restores live state and clears on reset. Builds on , , and in the same working tree, so review last as the combined final page.'
+    },
+
+    {
+        id: 721,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Ship a real playable Who Goes There? 3D starter project + web build',
+        excerpt: 'The Godot Lab gatekeeper-1/2 zips are a 61-line toy and the reference zips are loose scripts with no project.godot, so the 17-step workshop has no matching openable project.',
+        image: '/assets/devlog/2026-12-14-workshops-demos-godot-gatekeeper-3d-part2-index-html.webp',
+        content: 'Who Goes There? now has real LAN co-op. Host a game from the menu, friends join with the host IP, and everyone shares one checkpoint, economy and 10-day run. Page to'
+    },
+
+    {
+        id: 720,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Tabletop Studio: show first steps again when a child starts a fresh board',
+        excerpt: 'fails its first steps appear after starting check.',
+        image: '/assets/devlog/2026-12-14-tools-tabletop-studio-html.webp',
+        content: 'On the Tabletop Studio, starting a blank board now brings back the three first-steps hints, so a child always sees paint, add a piece, then roll. applyTemplate now resets firstSteps only for a blank start, so the guide reappears on Start blank but a named starter in an existing session does not push the board down or block touch painting. and are unchanged; the fix is in the deferred that the page loads.'
+    },
+
+    {
+        id: 719,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Tileset Builder: restore the full tool a stale redirect overwrote',
+        excerpt: 'was rebuilt as a full tool on 11 Dec ( / ), but a Dec 8 entry in redirects.json still marks it merged into World Builder.',
+        image: '/assets/devlog/2026-12-14-tools-tileset-builder-html.webp',
+        content: 'Tileset Builder is back as a full tool, so the Make an atlas link from World Builder opens the real sheet slicer again instead of bouncing back. Restored from HEAD (92KB app from and ) after an uncommitted redirect stub overwrote it. Removed the stale entry from redirects.json, the 301 from _redirects and the redirect entry from . generate-redirect-stubs --check still reports pre-existing drift for other files, but tileset-builder is no longer listed.'
+    },
+
+    {
+        id: 718,
+        date: '13 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Breakout: touch and keyboard paddle controls',
+        excerpt: 'Breakout only listens for mousemove, so the paddle does not move on tablets or for keyboard users.',
+        image: '/assets/devlog/2026-12-13-workshops-demos-js-breakout-workshop-html.webp',
+        content: 'you can now play Breakout with a mouse, a finger or the arrow keys, so it works on tablets and school Chromebooks too.'
+    },
+
+    {
+        id: 717,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot racing workshop: rebuild to the Low-Poly Rally page bar',
+        excerpt: 'The Zoom Zoom racing workshop ) is the top-down racing build in the Godot section but its page shell is cluttered and missing the Low-Poly Rall',
+        image: '/assets/devlog/2026-12-11-workshops-godot-racing-workshop-html.webp',
+        content: 'The Godot racing workshop now has a clear seven-step roadmap, a Stuck? Try this panel and a proper finish line, so you can follow it start to end and drive a car you built.'
+    },
+
+    {
+        id: 716,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Neutralise keep-card leads on the clean pages (WA-05b)',
+        excerpt: '126 workshop pages still say the project lives in the engine.',
+        image: '/assets/devlog/2026-12-11-workshops-add-your-own-stage-html.webp',
+        content: 'Workshop keep cards now ask you to record what you made and learned, instead of saying your work is stored in the engine. Cleaned 112 clean pages; 40 pages with unlanded work, reference status or active review are allowlisted for a follow-up. validate-workshops has one pre-existing failure on an excluded page.'
+    },
+
+    {
+        id: 715,
+        date: '11 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Replace 23 generic workshop outcomes (WA-05)',
+        excerpt: 'content/workshop-outcomes.json still gives 23 pages the fallback learn line \'This project lives in the engine...\'.',
+        image: '/assets/devlog/2026-12-11-workshops-blender-cheatsheet-html.webp',
+        content: '23 workshop pages now say what you will actually learn instead of the generic engine fallback, and the keep card no longer claims your work is saved in an engine when it is not. Follow-up WA-05b: 126 other keep cards still carry the old generic lead; the shared source is neutral now, so they clear on the next keep-card rollout. Note: nuclear-blueprint and make-your-first-board-game also carry pre-existing uncommitted changes; review those before landing.'
+    },
+
+    {
+        id: 714,
+        date: '10 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Traffic Dash: play-first web demo and build-it Godot workshop',
+        excerpt: 'Traffic Dash is loadable in the Godot Lab ) but its workshop link points at the Zoom Zoom racing lesson, so learners can play and edit the project',
+        image: '/assets/devlog/2026-12-10-workshops-traffic-dash-play-html.webp',
+        content: 'Traffic Dash now has a browser demo to play first and a Godot workshop that shows how the 45-second run is built, and the Lab workshop link is fixed. Page to The sitemap is left to the active sitemap lane; both pages are indexable and will be picked up by the next full build. A pre-existing low-poly-rally manifest drift remains outside this card.'
+    },
+
+    {
+        id: 713,
+        date: '7 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'BuildLab: fix dead exports and tour, add Level Designer/Godot handoff and Echo next steps, expand CI, split app into cacheable JS',
+        excerpt: 'BuildLab work from audit.',
+        image: '/assets/devlog/2026-12-07-tools-buildlab-html.webp',
+        content: 'BuildLab now guides your first build to the finish, points you to the right engine workshop, and loads its import/export tools only when you use them. First-build tips tick off and stay done, and the shared intro tour no longer covers the canvas. Page to Folding the CI lane into the main site workflow is blocked by an in-review card. Known load-dependent flakes (pre-existing, not this change): buildlab-mesh-cull and the buildlab-controls export-preview thumbnail.'
+    },
+
+    {
+        id: 712,
+        date: '7 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Code Snippet Generator: cover every workshop engine and deepen existing languages',
+        excerpt: 'The generator has 63 snippets across 12 languages, mostly Movement/Collision/Score/Saving, while workshops cover ~21 engines.',
+        image: '/assets/devlog/2026-12-07-tools-code-snippet-generator-html.webp',
+        content: 'The code generator now has starter code for every engine in the workshop, from Unreal to Minecraft.'
+    },
+
+    {
+        id: 711,
+        date: '7 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Game Planner: fix first-run tour and add starter onboarding',
+        excerpt: 'The Game Planner\'s Ember tour could not be advanced because the highlighted board painted over the Next/Skip buttons.',
+        image: '/assets/devlog/2026-12-07-tools-quest-board-html.webp',
+        content: 'The Game Planner now gives new makers a ready first plan, shows Today next steps with one-tap check-off, and finished workshops can add their next step to the plan. . Phase 1 (c1b11488) fixed the shared Ember tour layering, added starter templates with tool links, Today-first view, simpler copy, saved-on-device indicator, print and Help, and linked the arcade and workshop hub to template=first-game. Phase 2 (7fd34c73) added the shared GamePlannerBridge and the Add my next step to the Game Planner finish action. Phase 3 (d028d4e9) bumps the service worker cache to v71 so returning and offline visitors get the refreshed planner and tour. Pre-existing validate-workshops engine-surface config issue (minecraft/unity/unreal legacy flags) is unrelated to this card.'
+    },
+
+    {
+        id: 710,
+        date: '7 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Planner loop: game-over handoff, unblock arcade and workshop suites, CI coverage',
+        excerpt: 'Finish the Game Planner next-step loop outside workshops: add a planner handoff to the shared game-over Echo tip, fix the two pre-existing test failures (call-of-cards session labe',
+        image: '/assets/devlog/2026-12-07-games-echo-casebook-html.webp',
+        content: 'When you finish an arcade game, Echo now offers to add your next game idea to the Game Planner. . Also unblocks two pre-existing failing suites: call-of-cards session label now 5-10 min, and minecraft/unity/unreal engine hubs are marked legacy. Echo Casebook and Pip Bakery Rush now load the shared onboarding. CI runs the planner onboarding and workshop handoff tests.'
+    },
+
+    {
+        id: 709,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Pixel Studio: verify child usability and green stale device/atlas tests',
+        excerpt: 'First tool in the child-usability pass.',
+        image: '/assets/devlog/2026-12-14-tools-pixel-studio-html.webp',
+        content: 'skip. Internal test-quality change, no visible difference for learners. The full-storage test now awaits the async save and asserts the work is kept by the IndexedDB fallback; the atlas test now asserts the centre pivot matches every frame instead of the old bottom pivot. is unchanged. The child-polish, workflow, mobile, http and storage suites still pass.'
+    },
+
+    {
+        id: 708,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'GDD Builder: update studio IP count and service-worker version in upgrade test',
+        excerpt: 'fails 4 checks: it expects six studio vibes and six studio IPs, but GDD Builder uses the five canonical characters (Pip, Lumo, Echo, Ember, Stardust), so the vibe gallery, IP picke',
+        image: '/assets/devlog/2026-12-14-tools-gdd-builder-html.webp',
+        content: 'skip. Internal test-quality change; GDD Builder uses the five canonical characters and its export assets are still precached. Updated from six vibes/IPs to five and replaced the hard-coded jvds-v50 cache version with a versionless jvds-v check. is unchanged; the QR helper, Fredoka font and echo-badge precache assertions still pass.'
+    },
+
+    {
+        id: 707,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Finish the clean keep-card leads (WA-05b follow-up)',
+        excerpt: 'to are landed. Replace the old engine-storage lead on the clean Roblox pages, sync the three clean out-of-date keep cards, and leave the eight dirty pages allowlisted so their unco',
+        image: '/assets/devlog/2026-12-14-workshops-roblox-adventure-workshop-html.webp',
+        content: 'The last clean Roblox and Unreal keep cards now ask you to record what you made and learned, instead of saying your work is stored in the engine. Eight pages still carry the old lead because they have uncommitted work; they stay allowlisted in . validate-workshops has a pre-existing failure on a dirty page that is not part of this card.'
+    },
+
+    {
+        id: 706,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Create hub: refresh tool readiness data and green stale Create tests',
+        excerpt: 'After the / Create redesign the readiness data and limit tests lagged.',
+        image: '/assets/devlog/2026-12-14-workshops-3d-builder-html.webp',
+        content: 'Every card on the Create page now shows how big it is and whether it works offline, including Export Doctor and 3D Builder. now adds the combined and regeneration also picks up export-doctor, so all 35 hub cards get readiness. Refreshed four stale tests to the / IA: card-level limits, tileset accept string, open the paths panel before measuring, and the current offline wording. Adjacent drift not fixed here: does not list 5 sw-cached tools (error-guide, minecraft-skin-editor, quest-board, store-page-builder, tabletop-studio) and is stale (old copy and jvds-v65).'
+    },
+
+    {
+        id: 705,
+        date: '14 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Bring Part 2 to parity: Night Ledger, Shift Check, quick checks, journal, no-JS',
+        excerpt: 'Part 2 already has Run/See/Tweak steps but lacks the Part 1 practice loop.',
+        image: '/assets/devlog/2026-12-14-workshops-godot-gatekeeper-3d-part2-html.webp',
+        content: 'Part 2 now has Echo Night Ledger (break the economy then fix it), Lumo Shift Check (write end_day yourself), quick checks in the steps, a saving build journal and a no-JS fallback. Page to'
+    },
+
+    {
+        id: 704,
+        date: '14 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Arcade product proof: offline/PWA, XP/streak, Play to Create bridge',
+        excerpt: 'Prove the three Arcade product promises on the live code.',
+        image: '/assets/devlog/2026-12-14-pages-search-html.webp',
+        content: 'every game page now shows a Learn how link to the workshop or tool that teaches it, and the Arcade proves offline play, install and one shared XP profile.'
+    },
+
+    {
+        id: 703,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Arcade Game Maker: verify exported pathfinding and fix flaky path-worker test',
+        excerpt: 'Arcade Game Maker passes the full suite except , which intermittently reports exported game carries findBatch ok:false.',
+        image: '/assets/devlog/2026-12-14-tools-arcade-game-maker-html.webp',
+        content: 'skip. Internal test-quality change; exported games already carry map pathfinding, the check just raced the 1.18MB export runtime. The exported page sets __exportMode in head before the runtime defines ArcadePaths, so the test now waits for ArcadePaths.findBatch before reading it. A direct probe of the exported game returns an 11-step path, so no change to is needed.'
+    },
+
+    {
         id: 702,
         date: '11 December 2026',
         tag: 'update',

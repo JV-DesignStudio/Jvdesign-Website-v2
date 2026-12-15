@@ -1877,7 +1877,12 @@ if (typeof document !== 'undefined') {
       show();
     }
     window.addEventListener('error', function(e){ trigger(e && e.message || 'window error'); });
-    window.addEventListener('unhandledrejection', function(e){ trigger(e && e.reason || 'unhandled rejection'); });
+    window.addEventListener('unhandledrejection', function(e){
+      var r = e && e.reason;
+      var msg = (r && (r.message || String(r))) || '';
+      if(msg.indexOf('ServiceWorker') !== -1 || msg.indexOf('service worker') !== -1 || msg.indexOf('sw.js') !== -1) return;
+      trigger(r || 'unhandled rejection');
+    });
     // iframe load failure
     document.addEventListener('error', function(e){
       var t=e.target;

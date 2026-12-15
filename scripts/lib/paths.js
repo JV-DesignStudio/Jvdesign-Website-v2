@@ -26,6 +26,9 @@ const IGNORE_DIRS = new Set([
   'chars', 'chars-orig', 'models', 'covers',
   // Generated finished-build demos (A3101): pages to play, not workshops to list.
   'demos',
+  // Starter source projects (zips to download), not public site pages. Their
+  // engine builds (e.g. build/web/index.html) must not enter sitemap/search.
+  'workshop-starters',
   // Internal-only: never published, so never sitemap/search/validate as pages.
   'tmp', 'archive'
 ]);

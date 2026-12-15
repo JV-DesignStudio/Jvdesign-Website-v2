@@ -29,13 +29,8 @@ const Audio = (() => {
     sfxGain.gain.value = 0.5;
     sfxGain.connect(masterGain);
 
-    // Try to load galaxy.mp3 from the same folder. If it works, we use it
-    // instead of procedural music. If not, procedural is the fallback.
-    fileMusic = new window.Audio('galaxy.mp3');
-    fileMusic.loop = true;
-    fileMusic.volume = 0.5;
-    fileMusic.addEventListener('canplaythrough', () => { fileMusicReady = true; }, { once: true });
-    fileMusic.addEventListener('error', () => { fileMusic = null; });
+    // Procedural music is the default. File-based music can be added later
+    // by setting fileMusic to an Audio element before initAudio runs.
   }
 
   // ----- SOUND EFFECTS -----
