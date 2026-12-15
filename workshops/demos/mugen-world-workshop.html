@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finished build: mugen-world-workshop</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#0d1020;color:#f3ecdd;font-family:Inter,system-ui,sans-serif;
+display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;
+background:radial-gradient(900px 500px at 50% -10%,rgba(188,71,73,.25),transparent 60%),
+radial-gradient(900px 500px at 50% 120%,rgba(112,163,167,.22),transparent 60%),#0d1020}
+.wrap{width:min(100vw,640px);padding:10px}
+canvas{display:block;width:100%;height:auto;border-radius:16px;background:#111527;
+box-shadow:0 18px 50px rgba(0,0,0,.5);touch-action:none}
+.back{position:fixed;left:10px;bottom:10px;z-index:20;padding:9px 13px;border-radius:9px;
+background:rgba(0,0,0,.6);color:#fff;text-decoration:none;font-weight:800;font-size:.78rem}
+.back:hover{background:rgba(0,0,0,.85)}
+.pad{display:none;position:fixed;left:0;right:0;bottom:8px;z-index:15;padding:0 8px;justify-content:space-between;pointer-events:none}
+.pad-side{display:flex;gap:8px;pointer-events:auto}
+.pad-btn{width:52px;height:52px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);
+background:rgba(255,255,255,.1);color:#fff;font:800 .8rem Inter,system-ui,sans-serif;
+display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+.pad-btn:active,.pad-btn.on{background:#b8522a;border-color:#ff8a4c}
+@media(hover:none),(pointer:coarse){.pad{display:flex}.back{bottom:auto;top:8px}}
+</style></head><body>
+<div class="wrap"><canvas id="game" width="640" height="360"></canvas></div>
+<a class="back" href="/workshops/mugen-world-workshop.html">&larr; Workshop</a>
+<div class="pad"><div class="pad-side"><button class="pad-btn" data-key="ArrowLeft">&#9664;</button><button class="pad-btn" data-key="ArrowRight">&#9654;</button></div><div class="pad-side"><button class="pad-btn" data-key="KeyZ">Punch</button><button class="pad-btn" data-key="KeyX">Kick</button><button class="pad-btn" data-key="Space">Block</button></div></div>
+<script>
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+var W=640,H=360,floor=300;
+var p1={x:160,y:floor,w:40,h:60,hp:100,color:"#38bdf8",name:"Hero",facing:1,state:"idle",stateT:0,vx:0,vy:0,onGround:true,blocking:false,hitCool:0};
+var p2={x:440,y:floor,w:40,h:60,hp:100,color:"#f43f5e",name:"Rival",facing:-1,state:"idle",stateT:0,vx:0,vy:0,onGround:true,blocking:false,hitCool:0};
+var gameState="fight",roundTimer=99,timerCount=0,winner="",ko=0;
+var keys={};
+document.addEventListener("keydown",function(e){keys[e.code]=true;e.preventDefault()});
+document.addEventListener("keyup",function(e){keys[e.code]=false});
+function hitbox(f,range){return f.facing>0?{x:f.x+f.w,y:f.y-40,w:range,h:30}:{x:f.x-range,y:f.y-40,w:range,h:30}}
+function rectsHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function punch(attacker,defender){
+if(attacker.stateT>0)return;
+attacker.state="punch";attacker.stateT=18;
+var hb=hitbox(attacker,45);
+var db={x:defender.x,y:defender.y-defender.h,w:defender.w,h:defender.h};
+if(rectsHit(hb,db)&&defender.hitCool<=0){
+if(defender.blocking){defender.hitCool=10;defender.vx=attacker.facing*2}
+else{defender.hp-=8;defender.hitCool=15;defender.vx=attacker.facing*5}}}
+function kick(attacker,defender){
+if(attacker.stateT>0)return;
+attacker.state="kick";attacker.stateT=22;
+var hb=hitbox(attacker,55);
+var db={x:defender.x,y:defender.y-defender.h,w:defender.w,h:defender.h};
+if(rectsHit(hb,db)&&defender.hitCool<=0){
+if(defender.blocking){defender.hitCool=12;defender.vx=attacker.facing*3}
+else{defender.hp-=12;defender.hitCool=18;defender.vx=attacker.facing*7}}}
+// AI for player 2
+var aiTimer=0;
+function aiStep(){
+aiTimer++;
+var dx=p1.x-p2.x,dist=Math.abs(dx);
+p2.facing=dx<0?-1:1;
+p2.blocking=false;
+if(dist>120){p2.vx=p2.facing*2.5}
+else if(dist>60){
+if(aiTimer%80<15){kick(p2,p1)}
+else if(aiTimer%60<10){punch(p2,p1)}
+else p2.vx=p2.facing*1.5;
+}else{
+if(p1.state==="punch"||p1.state==="kick"){p2.blocking=true}
+else if(aiTimer%40<8){punch(p2,p1)}
+else if(aiTimer%70<10){kick(p2,p1)}
+}}
+document.addEventListener("keydown",function(e){if(e.code==="KeyR"&&gameState==="ko"){
+p1.hp=100;p2.hp=100;p1.x=160;p2.x=440;p1.state="idle";p2.state="idle";
+p1.stateT=0;p2.stateT=0;p1.vx=0;p2.vx=0;roundTimer=99;timerCount=0;ko=0;gameState="fight"}});
+(function loop(){
+if(gameState==="ko"){
+ko=Math.min(1,ko+0.03);
+ctx.fillStyle="rgba(0,0,0,"+(0.6*ko)+")";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#fff";ctx.font="bold 48px monospace";ctx.textAlign="center";
+ctx.fillText("K.O.!",W/2,140);
+ctx.font="bold 24px monospace";ctx.fillStyle="#fbbf24";
+ctx.fillText(winner+" WINS!",W/2,190);
+ctx.fillStyle="#94a3b8";ctx.font="14px monospace";ctx.fillText("Press R to fight again",W/2,240);
+requestAnimationFrame(loop);return}
+// PLAYER INPUT
+p1.blocking=false;
+if(p1.stateT<=0){
+if(keys.ArrowLeft){p1.vx=-3;p1.facing=-1}
+else if(keys.ArrowRight){p1.vx=3;p1.facing=1}
+else p1.vx*=0.7;
+if(keys.Space)p1.blocking=true;
+if(keys.KeyZ)punch(p1,p2);
+if(keys.KeyX)kick(p1,p2);
+}
+p1.facing=p2.x>p1.x?1:-1;
+// AI
+if(p2.stateT<=0)aiStep();
+// PHYSICS
+[p1,p2].forEach(function(f){
+f.x+=f.vx;f.vx*=0.85;
+f.x=Math.max(20,Math.min(W-20-f.w,f.x));
+if(f.stateT>0)f.stateT--;
+if(f.stateT<=0&&f.state!=="idle")f.state="idle";
+if(f.hitCool>0)f.hitCool--;
+f.hp=Math.max(0,f.hp);
+});
+// timer
+timerCount++;if(timerCount%60===0&&roundTimer>0)roundTimer--;
+// KO check
+if(p1.hp<=0){winner=p2.name;gameState="ko"}
+else if(p2.hp<=0){winner=p1.name;gameState="ko"}
+else if(roundTimer<=0){winner=p1.hp>=p2.hp?p1.name:p2.name;gameState="ko"}
+// DRAW
+// sky
+var skyGrad=ctx.createLinearGradient(0,0,0,floor);skyGrad.addColorStop(0,"#111527");skyGrad.addColorStop(1,"#1e293b");
+ctx.fillStyle=skyGrad;ctx.fillRect(0,0,W,floor);
+// floor
+ctx.fillStyle="#1a1510";ctx.fillRect(0,floor,W,H-floor);
+ctx.strokeStyle="#3d2f1a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,floor);ctx.lineTo(W,floor);ctx.stroke();
+// crowd silhouette
+ctx.fillStyle="rgba(255,255,255,0.03)";
+for(var ci=0;ci<20;ci++){var cx=ci*34+10,cy=floor-70+Math.sin(ci*1.3+Date.now()/800)*3;
+ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);ctx.fill();
+ctx.fillRect(cx-5,cy+8,10,16)}
+// draw fighters
+function drawFighter(f){
+var bx=f.x,by=f.y,isHit=f.hitCool>8;
+// body
+ctx.fillStyle=isHit?"#fff":f.color;
+ctx.fillRect(bx+8,by-f.h,24,35);
+// head
+ctx.beginPath();ctx.arc(bx+20,by-f.h-8,10,0,Math.PI*2);ctx.fill();
+// legs
+ctx.fillRect(bx+10,by-25,8,25);ctx.fillRect(bx+22,by-25,8,25);
+// arms
+if(f.state==="punch"){
+var armX=f.facing>0?bx+32:bx-20;
+ctx.fillStyle="#fbbf24";ctx.fillRect(armX,by-50,20,8);
+}else if(f.state==="kick"){
+var legX=f.facing>0?bx+30:bx-25;
+ctx.fillStyle="#fbbf24";ctx.fillRect(legX,by-20,25,8);
+}else if(f.blocking){
+ctx.fillStyle="rgba(56,189,248,0.3)";ctx.beginPath();ctx.arc(bx+20,by-30,25,0,Math.PI*2);ctx.fill();
+}else{
+ctx.fillRect(f.facing>0?bx+32:bx-8,by-48,8,20);
+ctx.fillRect(f.facing>0?bx:bx+32,by-48,8,20);
+}
+// name
+ctx.fillStyle="#fff";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(f.name,bx+20,by+16);
+}
+drawFighter(p1);drawFighter(p2);
+// HUD
+// P1 health
+ctx.fillStyle="#1e293b";ctx.fillRect(20,16,200,14);ctx.fillStyle=p1.hp>30?"#38bdf8":"#f43f5e";ctx.fillRect(20,16,200*(p1.hp/100),14);
+ctx.fillStyle="#fff";ctx.font="bold 11px monospace";ctx.textAlign="left";ctx.fillText(p1.name,22,12);
+// P2 health
+ctx.fillStyle="#1e293b";ctx.fillRect(W-220,16,200,14);ctx.fillStyle=p2.hp>30?"#f43f5e":"#facc15";ctx.fillRect(W-220,16,200*(p2.hp/100),14);
+ctx.fillStyle="#fff";ctx.font="bold 11px monospace";ctx.textAlign="right";ctx.fillText(p2.name,W-22,12);
+// timer
+ctx.fillStyle="#fbbf24";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText(roundTimer,W/2,32);
+// controls hint
+ctx.fillStyle="rgba(255,255,255,0.3)";ctx.font="11px monospace";ctx.textAlign="center";
+ctx.fillText("← → move   Z punch   X kick   SPACE block",W/2,H-10);
+requestAnimationFrame(loop)})();
+</script>
+<script>(function(){function fire(t,c){document.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true,cancelable:true}))}document.querySelectorAll(".pad-btn").forEach(function(b){var c=b.getAttribute("data-key");function down(e){e.preventDefault();b.classList.add("on");fire("keydown",c)}function up(e){e.preventDefault();b.classList.remove("on");fire("keyup",c)}b.addEventListener("touchstart",down,{passive:false});b.addEventListener("touchend",up,{passive:false});b.addEventListener("touchcancel",up,{passive:false});b.addEventListener("mousedown",down);b.addEventListener("mouseup",up);b.addEventListener("mouseleave",up)})})();</script>
+</body></html>

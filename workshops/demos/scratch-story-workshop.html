@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Finished build: scratch-story-workshop</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px;display:flex;align-items:flex-start;justify-content:center;background:radial-gradient(900px 480px at 50% -10%,rgba(255,119,0,.18),transparent 60%),radial-gradient(800px 420px at 50% 120%,rgba(96,165,250,.14),transparent 60%),#0f1220;color:#e8eaf2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.demo-shell{width:100%;max-width:560px}.demo-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin:0 0 10px}.demo-kicker{margin:0 0 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#ffb020}.demo-top h1{margin:0 0 4px;font-size:1.05rem;line-height:1.25}.demo-tip{margin:0;font-size:.8rem;line-height:1.45;color:rgba(232,234,242,.78)}.demo-code-btn{flex:0 0 auto;min-height:40px;padding:9px 13px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 .78rem Inter,system-ui,sans-serif;cursor:pointer}.demo-code-btn[aria-pressed="true"]{background:#b34d00;border-color:#b34d00}.demo-stage{border:1.5px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;background:#171226;box-shadow:0 14px 38px rgba(0,0,0,.45)}.demo-stage canvas{display:block;width:100%;height:auto;touch-action:none}.demo-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}.demo-key{min-width:64px;min-height:46px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;font:800 .85rem Inter,system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none}.demo-key:active,.demo-key.is-down{background:#b34d00;border-color:#b34d00}.demo-pad-note{flex-basis:100%;margin:2px 0 0;text-align:center;font-size:.74rem;color:rgba(232,234,242,.6)}.demo-code{margin:12px 0 0;border:1.5px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);padding:12px 14px}.demo-code[hidden]{display:none}.demo-code h2{margin:0 0 4px;font-size:.95rem}.demo-code p{margin:0 0 10px;font-size:.78rem;line-height:1.5;color:rgba(232,234,242,.7)}.demo-code a{color:#ffb020;font-weight:800}.demo-block{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}.demo-block summary{cursor:pointer;font-size:.82rem;font-weight:700}.demo-block pre{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#0a0d16;color:#ffd7a8;overflow:auto;font-size:.76rem;line-height:1.5}@media(max-width:430px){body{padding:10px}.demo-top{flex-direction:column}.demo-code-btn{width:100%}}</style></head><body><main class="demo-shell"><header class="demo-top"><div><p class="demo-kicker">Pip's finished build</p><h1>Your Story! Interactive Adventure</h1><p class="demo-tip">Click the choices to explore every path. Press R to restart from the beginning.</p></div><button type="button" class="demo-code-btn" id="demoCodeBtn" aria-pressed="false" aria-controls="demoCode">See the blocks</button></header><div class="demo-stage"><canvas id="game" width="480" height="360"></canvas><div class="demo-pad" role="group" aria-label="On-screen controls"><button type="button" class="demo-key" data-key="Digit1">1</button><button type="button" class="demo-key" data-key="Digit2">2</button><button type="button" class="demo-key" data-key="KeyR">Restart</button><p class="demo-pad-note">Press 1 or 2 to choose, R to restart.</p></div></div><section class="demo-code" id="demoCode" hidden><h2>What makes it work</h2><p>These are the Scratch blocks behind the story. Open <a href="/workshops/scratch-studio.html">Scratch Studio</a> to build your own version.</p><details class="demo-block"><summary>Step 1: Story Data</summary><pre><code>// Each scene has text and two choices
+set [scenes] to list of maps:
+  { text, choiceA, choiceB, nextA, nextB }</code></pre></details><details class="demo-block"><summary>Step 2: Show Scene</summary><pre><code>// Draw the backdrop and type the text
+set backdrop to scene.backdrop
+say scene.text with typewriter effect</code></pre></details><details class="demo-block"><summary>Step 3: Branching</summary><pre><code>// When player picks a choice
+if key [1] pressed then
+  go to scene.nextA
+if key [2] pressed then
+  go to scene.nextB</code></pre></details><details class="demo-block" open><summary>Step 4: Multiple Endings</summary><pre><code>// Scenes with no choices are endings
+if scene.nextA = "end" then
+  show ending screen
+  wait for R to restart</code></pre></details></section></main>
+<script>
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+var scenes=[
+{id:"start",bg:"#1a1040",chr:"🧙",text:"You find a glowing door in the forest.\nA wizard blocks the path.",a:"Talk to the wizard",b:"Sneak past",na:"wizard",nb:"sneak"},
+{id:"wizard",bg:"#0d2847",chr:"🧙",text:"The wizard smiles. 'Answer my riddle\nand the door is yours.'",a:"Accept the riddle",b:"Refuse and leave",na:"riddle",nb:"leave"},
+{id:"sneak",bg:"#1a3020",chr:"🌲",text:"You creep through the bushes.\nA fox appears and offers to guide you.",a:"Follow the fox",b:"Go alone",na:"fox",nb:"alone"},
+{id:"riddle",bg:"#2d1854",chr:"🧙",text:"'What has keys but no locks?'\nYou think carefully...",a:"A piano!",b:"A keyboard!",na:"win_riddle",nb:"win_riddle"},
+{id:"leave",bg:"#1a1a2e",chr:"🌙",text:"You walk away into the moonlight.\nThe forest is quiet. Maybe next time.",a:null,b:null,na:"end",nb:"end"},
+{id:"fox",bg:"#0d3828",chr:"🦊",text:"The fox leads you through a secret tunnel!\nYou emerge inside a treasure cave.",a:null,b:null,na:"end",nb:"end"},
+{id:"alone",bg:"#0a0a1a",chr:"🌲",text:"You wander deeper into the dark forest.\nYou find a hidden waterfall and a chest!",a:null,b:null,na:"end",nb:"end"},
+{id:"win_riddle",bg:"#2a1060",chr:"🧙",text:"'Correct!' The wizard opens the door.\nBeyond it, a kingdom of light awaits you!",a:null,b:null,na:"end",nb:"end"}
+];
+var current="start",typeIdx=0,typeTimer=0,typeDone=false,fadeIn=0;
+function getScene(id){for(var i=0;i<scenes.length;i++)if(scenes[i].id===id)return scenes[i];return scenes[0]}
+var key1=false,key2=false;
+document.addEventListener("keydown",function(e){
+if(e.code==="Digit1"||e.code==="Numpad1")key1=true;
+if(e.code==="Digit2"||e.code==="Numpad2")key2=true;
+if(e.code==="KeyR"){current="start";typeIdx=0;typeDone=false;fadeIn=0}
+e.preventDefault()});
+document.addEventListener("keyup",function(e){
+if(e.code==="Digit1"||e.code==="Numpad1")key1=false;
+if(e.code==="Digit2"||e.code==="Numpad2")key2=false});
+function wrapText(t,maxW){var words=t.split(" "),lines=[],line="";for(var i=0;i<words.length;i++){if(words[i]==="\n"||words[i].indexOf("\n")>=0){var parts=words[i].split("\n");for(var p=0;p<parts.length;p++){if(p>0){lines.push(line);line=""}if(parts[p])line+=((line?" ":"")+parts[p])}continue}var test=line+(line?" ":"")+words[i];if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i]}else line=test}if(line)lines.push(line);return lines}
+(function loop(){
+var s=getScene(current);
+var isEnd=s.na==="end";
+ctx.fillStyle=s.bg;ctx.fillRect(0,0,480,360);
+fadeIn=Math.min(1,fadeIn+0.03);
+ctx.globalAlpha=fadeIn;
+ctx.font="64px serif";ctx.textAlign="center";ctx.fillText(s.chr,240,100);
+ctx.font="bold 16px monospace";ctx.fillStyle="#fff";ctx.textAlign="center";
+var fullText=s.text.replace(/\\n/g,"\n");
+typeTimer++;if(typeTimer%2===0&&typeIdx<fullText.length)typeIdx++;
+var shown=fullText.substring(0,typeIdx);
+if(typeIdx>=fullText.length)typeDone=true;
+var lines=wrapText(shown,400);
+for(var i=0;i<lines.length;i++)ctx.fillText(lines[i],240,160+i*24);
+if(typeDone&&!isEnd){
+ctx.font="bold 14px monospace";
+ctx.fillStyle="#fbbf24";ctx.fillText("[1] "+s.a,240,280);
+ctx.fillStyle="#38bdf8";ctx.fillText("[2] "+s.b,240,310);
+if(key1){current=s.na;typeIdx=0;typeDone=false;fadeIn=0;key1=false}
+if(key2){current=s.nb;typeIdx=0;typeDone=false;fadeIn=0;key2=false}
+}
+if(typeDone&&isEnd){
+ctx.fillStyle="#22c55e";ctx.font="bold 20px monospace";ctx.fillText("~ THE END ~",240,290);
+ctx.fillStyle="#94a3b8";ctx.font="14px monospace";ctx.fillText("Press R to start over",240,320);
+}
+ctx.globalAlpha=1;
+requestAnimationFrame(loop)})();
+</script>
+<script>(function(){var codeBtn=document.getElementById("demoCodeBtn"),code=document.getElementById("demoCode");if(codeBtn&&code)codeBtn.addEventListener("click",function(){var open=!code.hidden;code.hidden=open;codeBtn.setAttribute("aria-pressed",open?"false":"true")});function key(t,c){try{document.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true,cancelable:true}))}catch(e){}}document.querySelectorAll(".demo-key").forEach(function(b){var pressed=false;function down(e){if(e&&e.preventDefault)e.preventDefault();if(pressed)return;pressed=true;b.classList.add("is-down");key("keydown",b.dataset.key)}function up(){if(!pressed)return;pressed=false;b.classList.remove("is-down");key("keyup",b.dataset.key)}b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up)})})();</script>
+</body></html>

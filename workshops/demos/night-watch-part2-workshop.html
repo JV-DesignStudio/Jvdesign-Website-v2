@@ -1,0 +1,141 @@
+<!DOCTYPE html><html><head>
+<title>Finished build: night-watch-part2-workshop</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><style>body{display:flex;flex-direction:column;align-items:center;background:#0a0a0a;margin:0;overflow:hidden}canvas{display:block;cursor:pointer}</style></head><body><canvas id="game" width="400" height="400"></canvas><script>
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+var W=400,H=400;
+var px=190,py=360,pw=12,speed=2;
+var night=1,maxNight=5,lives=3;
+var rooms=[
+{x:20,y:20,w:120,h:100,name:"Office",checked:false},
+{x:150,y:20,w:100,h:100,name:"Hall",checked:false},
+{x:280,y:20,w:100,h:100,name:"Kitchen",checked:false},
+{x:20,y:150,w:120,h:100,name:"Storage",checked:false},
+{x:150,y:150,w:100,h:100,name:"Lobby",checked:false},
+{x:280,y:150,w:100,h:100,name:"Break Rm",checked:false}
+];
+var enemies=[
+{x:60,y:60,speed:0.6,name:"Bonnie",color:"#7c3aed",alive:true},
+{x:320,y:60,speed:0.5,name:"Chica",color:"#facc15",alive:true},
+{x:320,y:200,speed:0.8,name:"Foxy",color:"#f43f5e",alive:true}
+];
+var hallLights=[{x:150,y:130,on:false},{x:280,y:130,on:false}];
+var walls=[{x:0,y:0,w:W,h:8},{x:0,y:0,w:8,h:H},{x:W-8,y:0,w:8,h:H},{x:0,y:H-8,w:W,h:8},
+{x:0,y:128,w:130,h:6},{x:148,y:128,w:4,h:6},{x:160,y:128,w:88,h:6},{x:258,y:128,w:4,h:6},{x:272,y:128,w:128,h:6},
+{x:0,y:258,w:130,h:6},{x:148,y:258,w:4,h:6},{x:160,y:258,w:88,h:6},{x:258,y:258,w:4,h:6},{x:272,y:258,w:128,h:6},
+{x:140,y:8,w:6,h:120},{x:260,y:8,w:6,h:120},{x:140,y:138,w:6,h:120},{x:260,y:138,w:6,h:120}];
+var gameState="menu",checkedCount=0,deathFlash=0,deathName="",eventText="",eventAlpha=0;
+var events=["Bonnie laughs...","Chica is in the vent...","Foxy is running!","Power flickering...","A door slams..."];
+var eventTimer=0,flashRange=100;
+var mx=200,my=200;
+var leftH=false,rightH=false,upH=false,downH=false,spaceH=false;
+document.addEventListener("keydown",function(e){
+if(e.code==="ArrowLeft"||e.code==="KeyA")leftH=true;
+if(e.code==="ArrowRight"||e.code==="KeyD")rightH=true;
+if(e.code==="ArrowUp"||e.code==="KeyW")upH=true;
+if(e.code==="ArrowDown"||e.code==="KeyS")downH=true;
+if(e.code==="Space")spaceH=true;
+if(e.code==="Enter"&&gameState==="menu"){gameState="play";resetNight()}
+if(e.code==="KeyR"&&(gameState==="dead"||gameState==="win")){gameState="menu";night=1;lives=3}
+e.preventDefault()});
+document.addEventListener("keyup",function(e){
+if(e.code==="ArrowLeft"||e.code==="KeyA")leftH=false;
+if(e.code==="ArrowRight"||e.code==="KeyD")rightH=false;
+if(e.code==="ArrowUp"||e.code==="KeyW")upH=false;
+if(e.code==="ArrowDown"||e.code==="KeyS")downH=false;
+if(e.code==="Space")spaceH=false});
+canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRect();mx=(e.clientX-r.left)*(W/r.width);my=(e.clientY-r.top)*(H/r.height)});
+function resetNight(){
+px=190;py=360;checkedCount=0;deathFlash=0;
+for(var i=0;i<rooms.length;i++)rooms[i].checked=false;
+for(var i=0;i<enemies.length;i++){enemies[i].alive=true;enemies[i].x=enemies[i].name==="Bonnie"?60:enemies[i].name==="Chica"?320:320;enemies[i].y=enemies[i].name==="Foxy"?200:60}
+for(var i=0;i<hallLights.length;i++)hallLights[i].on=false;
+}
+function rectCollide(ax,ay,aw,ah,bx,by,bw,bh){return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by}
+function tryMove(nx,ny){for(var i=0;i<walls.length;i++){var w=walls[i];if(rectCollide(nx,ny,pw,pw,w.x,w.y,w.w,w.h))return false}return true}
+(function loop(){
+if(gameState==="menu"){
+ctx.fillStyle="#0a0a0a";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#7c3aed";ctx.font="bold 32px monospace";ctx.textAlign="center";ctx.fillText("NIGHT WATCH",200,120);
+ctx.fillStyle="#fff";ctx.font="bold 18px monospace";ctx.fillText("Part 2",200,155);
+ctx.fillStyle="#94a3b8";ctx.font="14px monospace";
+ctx.fillText("Bonnie, Chica & Foxy are loose.",200,200);
+ctx.fillText("Check all 6 rooms. Don't get caught!",200,224);
+ctx.fillText("Toggle hall lights with SPACE.",200,248);
+ctx.fillStyle="#fbbf24";ctx.font="bold 16px monospace";ctx.fillText("Press ENTER to start",200,300);
+requestAnimationFrame(loop);return}
+if(gameState==="dead"){
+deathFlash=Math.min(1,deathFlash+0.04);
+ctx.fillStyle="rgba(20,0,0,"+(0.7*deathFlash)+")";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#f43f5e";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText(deathName+" GOT YOU!",200,170);
+ctx.fillStyle="#fff";ctx.font="16px monospace";ctx.fillText("Night "+night+" failed",200,210);
+ctx.fillText("Lives: "+lives,200,240);
+if(lives>0)ctx.fillText("Press ENTER to retry",200,280);
+else{ctx.fillStyle="#f43f5e";ctx.fillText("GAME OVER  -  Press R to restart",200,280)}
+if(spaceH||false){/* noop */}
+document.addEventListener("keydown",function handler(e){
+if(e.code==="Enter"&&gameState==="dead"&&lives>0){gameState="play";resetNight();document.removeEventListener("keydown",handler)}},{once:true});
+requestAnimationFrame(loop);return}
+if(gameState==="win"){
+ctx.fillStyle="#0a0a0a";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#22c55e";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("ALL 5 NIGHTS CLEAR!",200,170);
+ctx.fillStyle="#fff";ctx.font="16px monospace";ctx.fillText("You survived!",200,210);ctx.fillText("Press R to play again",200,250);
+requestAnimationFrame(loop);return}
+if(gameState==="nightClear"){
+ctx.fillStyle="#0a0a0a";ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#22c55e";ctx.font="bold 24px monospace";ctx.textAlign="center";ctx.fillText("NIGHT "+night+" CLEAR!",200,170);
+ctx.fillStyle="#94a3b8";ctx.font="14px monospace";ctx.fillText("Press ENTER for night "+(night+1),200,220);
+document.addEventListener("keydown",function handler(e){
+if(e.code==="Enter"&&gameState==="nightClear"){night++;if(night>maxNight){gameState="win"}else{gameState="play";resetNight()}document.removeEventListener("keydown",handler)}},{once:true});
+requestAnimationFrame(loop);return}
+// PLAY
+if(leftH&&tryMove(px-speed,py))px-=speed;
+if(rightH&&tryMove(px+speed,py))px+=speed;
+if(upH&&tryMove(px,py-speed))py-=speed;
+if(downH&&tryMove(px,py+speed))py+=speed;
+px=Math.max(8,Math.min(W-8-pw,px));py=Math.max(8,Math.min(H-8-pw,py));
+// toggle lights
+if(spaceH){spaceH=false;for(var i=0;i<hallLights.length;i++){var hl=hallLights[i];if(Math.abs(px-hl.x)<40&&Math.abs(py-hl.y)<40)hl.on=!hl.on}}
+// check rooms
+for(var ri=0;ri<rooms.length;ri++){var r=rooms[ri];if(!r.checked&&px+pw>r.x+15&&px<r.x+r.w-15&&py+pw>r.y+15&&py<r.y+r.h-15){r.checked=true;checkedCount++}}
+// enemy AI
+var spd=0.3+night*0.15;
+for(var ei=0;ei<enemies.length;ei++){var en=enemies[ei];if(!en.alive)continue;
+var dx=px-en.x,dy=py-en.y,dist=Math.sqrt(dx*dx+dy*dy);
+var inLight=false;for(var li=0;li<hallLights.length;li++){var hl=hallLights[li];if(hl.on&&Math.abs(en.x-hl.x)<50&&Math.abs(en.y-hl.y)<50)inLight=true}
+if(!inLight&&dist>0){en.x+=dx/dist*spd;en.y+=dy/dist*spd}
+if(dist<14){lives--;deathName=en.name;deathFlash=0;gameState="dead";break}}
+// events
+eventTimer++;if(eventTimer%240===0){eventText=events[Math.floor(Math.random()*events.length)];eventAlpha=1}
+if(eventAlpha>0)eventAlpha-=0.008;
+// win check
+if(checkedCount>=rooms.length&&gameState==="play")gameState="nightClear";
+// DRAW
+ctx.fillStyle="#0a0a0a";ctx.fillRect(0,0,W,H);
+// flashlight
+ctx.save();ctx.translate(px+pw/2,py+pw/2);
+var fa=Math.atan2(my-(py+pw/2),mx-(px+pw/2));ctx.rotate(fa);
+var grad=ctx.createRadialGradient(0,0,8,0,0,flashRange);
+grad.addColorStop(0,"rgba(255,241,186,0.35)");grad.addColorStop(1,"rgba(255,241,186,0)");
+ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,flashRange,-0.45,0.45);ctx.fill();ctx.restore();
+// hall lights
+for(var li=0;li<hallLights.length;li++){var hl=hallLights[li];if(hl.on){var lg=ctx.createRadialGradient(hl.x,hl.y,5,hl.x,hl.y,55);lg.addColorStop(0,"rgba(250,204,21,0.2)");lg.addColorStop(1,"rgba(250,204,21,0)");ctx.fillStyle=lg;ctx.fillRect(hl.x-55,hl.y-55,110,110)}}
+// rooms
+for(var ri=0;ri<rooms.length;ri++){var r=rooms[ri];ctx.fillStyle=r.checked?"rgba(34,197,94,0.1)":"rgba(30,41,59,0.25)";ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle=r.checked?"#22c55e":"#475569";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(r.name+(r.checked?" ✓":""),r.x+r.w/2,r.y+r.h/2)}
+// walls
+ctx.fillStyle="#1e293b";for(var wi=0;wi<walls.length;wi++){var wl=walls[wi];ctx.fillRect(wl.x,wl.y,wl.w,wl.h)}
+// enemies
+for(var ei=0;ei<enemies.length;ei++){var en=enemies[ei];if(!en.alive)continue;ctx.fillStyle=en.color;ctx.beginPath();ctx.arc(en.x+6,en.y+6,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(en.name[0],en.x+6,en.y+9)}
+// player
+ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(px+pw/2,py+pw/2,pw/2,0,Math.PI*2);ctx.fill();
+// HUD
+ctx.fillStyle="#94a3b8";ctx.font="bold 12px monospace";ctx.textAlign="left";ctx.fillText("Night "+night+"/"+maxNight+"  Rooms: "+checkedCount+"/"+rooms.length+"  Lives: "+lives,10,H-8);
+// event text
+if(eventAlpha>0){ctx.globalAlpha=eventAlpha;ctx.fillStyle="#f43f5e";ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.fillText(eventText,200,200);ctx.globalAlpha=1}
+requestAnimationFrame(loop)})();
+</script>
+<a class="demo-back" href="/workshops/night-watch-part2-workshop.html" aria-label="Back to the workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85">&larr; Workshop</a>
+<div class="demo-pad" role="group" aria-label="On-screen game controls" style="display:none;position:fixed;right:8px;bottom:8px;z-index:2147483646;flex-direction:column;gap:6px;align-items:center;user-select:none"><style>@media(hover:none),(pointer:coarse){.demo-pad{display:flex!important}}</style><div style="display:flex;gap:6px"><button type="button" class="demo-key" data-key="ArrowUp" style="width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem sans-serif;touch-action:none;cursor:pointer">&#9650;</button></div><div style="display:flex;gap:6px"><button type="button" class="demo-key" data-key="ArrowLeft" style="width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem sans-serif;touch-action:none;cursor:pointer">&#9664;</button><button type="button" class="demo-key" data-key="ArrowDown" style="width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem sans-serif;touch-action:none;cursor:pointer">&#9660;</button><button type="button" class="demo-key" data-key="ArrowRight" style="width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem sans-serif;touch-action:none;cursor:pointer">&#9654;</button></div><div style="display:flex;gap:6px"><button type="button" class="demo-key" data-key="Space" style="width:60px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 .7rem sans-serif;touch-action:none;cursor:pointer">Light</button><button type="button" class="demo-key" data-key="Enter" style="width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 .7rem sans-serif;touch-action:none;cursor:pointer">Go</button></div></div>
+<script>(function(){function fire(t,c){document.dispatchEvent(new KeyboardEvent(t,{code:c,key:c==="Space"?" ":c,bubbles:true,cancelable:true}))}document.querySelectorAll(".demo-key").forEach(function(b){var c=b.getAttribute("data-key");function down(e){e.preventDefault();b.style.background="#b34d00";fire("keydown",c)}function up(e){e.preventDefault();b.style.background="rgba(0,0,0,.62)";fire("keyup",c)}b.addEventListener("touchstart",down,{passive:false});b.addEventListener("touchend",up,{passive:false});b.addEventListener("touchcancel",up,{passive:false});b.addEventListener("mousedown",down);b.addEventListener("mouseup",up);b.addEventListener("mouseleave",up)})})();</script>
+</body></html>
