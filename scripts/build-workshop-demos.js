@@ -3,12 +3,12 @@
  * build-workshop-demos.js (A3101)
  *
  * Turns each canvas build-along's final step solution into a real, playable
- * demo page in workshops/demos/<id>.html. The canvas configs already carry a
- * templates[step](code) function that wraps the learner's code into a complete
- * page, so the finished build is the final step's solution plus that template.
+ * demo page in workshops/demos/<id>.html. Every demo gets the full shell:
+ * engine-coloured gradient, loading overlay, hint, fullscreen, touch pad,
+ * score pop, confetti, high-score badge, and a code-reveal panel.
  *
- * Engine workshops have no runnable code, so their demo target is chosen in
- * scripts/build-workshop-kits.js (a finished game in the same genre).
+ * A monitoring snippet is injected into each game script to automatically
+ * fire score pop, confetti and NEW BEST based on common variable patterns.
  *
  * Run: node scripts/build-workshop-demos.js [--check]
  */
@@ -23,6 +23,99 @@ const WORKSHOPS = path.join(ROOT, 'content', 'workshops.json');
 const INLINE = path.join(ROOT, 'assets', 'js', 'inline');
 const OUT = path.join(ROOT, 'workshops', 'demos');
 const CHECK = process.argv.includes('--check');
+
+const SHELL_CSS = fs.readFileSync(path.join(OUT, 'demo-shell.css'), 'utf8');
+const SHELL_JS = fs.readFileSync(path.join(OUT, 'demo-shell.js'), 'utf8');
+
+/* ---- Engine ID normalisation ---- */
+const ENGINE_MAP = {
+  'scratch': 'scratch', 'python': 'python', 'javascript': 'javascript',
+  'js': 'javascript', 'gdevelop': 'gdevelop', 'godot': 'godot',
+  'c++': 'cpp', 'cpp': 'cpp', 'java': 'java', 'defold': 'defold',
+  'gml/gamemaker': 'gml', 'gml': 'gml', 'gamemaker': 'gml',
+  'pico-8': 'pico8', 'pico8': 'pico8', 'roblox': 'roblox',
+  'unity': 'unity', 'unreal': 'unreal', 'mugen': 'mugen'
+};
+
+function engineKey(kit) {
+  if (kit.engine) {
+    const k = ENGINE_MAP[kit.engine.toLowerCase()];
+    if (k) return k;
+  }
+  if (/^scratch-|^my-first-scratch/.test(kit.id)) return 'scratch';
+  if (/^python-|^my-first-python/.test(kit.id)) return 'python';
+  if (/^js-|^my-first-browser/.test(kit.id)) return 'javascript';
+  if (/^gdevelop-|^my-first-gdevelop/.test(kit.id)) return 'gdevelop';
+  if (/^godot-|^my-first-godot/.test(kit.id)) return 'godot';
+  if (/^cpp-|^my-first-cpp/.test(kit.id)) return 'cpp';
+  if (/^java-/.test(kit.id)) return 'java';
+  if (/^defold-|^my-first-defold/.test(kit.id)) return 'defold';
+  if (/^gml-/.test(kit.id)) return 'gml';
+  if (/^pico8-|^my-first-pico8/.test(kit.id)) return 'pico8';
+  if (/^roblox-/.test(kit.id)) return 'roblox';
+  return '';
+}
+
+/* ---- Code-reveal button label per engine ---- */
+const CODE_LABEL = {
+  scratch: 'See the blocks', python: 'See the code', javascript: 'See the code',
+  gdevelop: 'See the events', godot: 'See the code', cpp: 'See the code',
+  java: 'See the code', defold: 'See the code', gml: 'See the code',
+  pico8: 'See the code', roblox: 'See the script'
+};
+
+/* ---- Code-reveal intro per engine ---- */
+const CODE_INTRO = {
+  scratch: 'These are the Scratch blocks behind the game. Open <a href="/workshops/scratch-studio.html">Scratch Studio</a> to build your own version, or drag the same blocks on scratch.mit.edu.',
+  python: 'This is the Python code behind the game. Follow the workshop to build it step by step.',
+  javascript: 'This is the JavaScript code behind the game. Follow the workshop to build it step by step.',
+  gdevelop: 'These are the GDevelop events behind the game. Follow the workshop to recreate them.',
+  godot: 'This is the GDScript behind the game. Follow the workshop to build it step by step.',
+  cpp: 'This is the C++ code behind the game. Follow the workshop to build it step by step.',
+  java: 'This is the Java code behind the game. Follow the workshop to build it step by step.',
+  defold: 'This is the Lua code behind the game. Follow the workshop to build it step by step.',
+  gml: 'This is the GML code behind the game. Follow the workshop to build it step by step.',
+  pico8: 'This is the PICO-8 code behind the game. Follow the workshop to build it step by step.',
+  roblox: 'This is the Luau script behind the game. Follow the workshop to build it step by step.'
+};
+
+/* ---- Hint text per game genre ---- */
+function hintText(kit, html) {
+  if (/\bkey1\b/.test(html)) return 'Press 1, 2 or 3 to answer!';
+  if (/\bspaceHeld\b/.test(html)) return 'Arrow keys to move, Space to jump!';
+  if (/\b(leftHeld|rightHeld)\b/.test(html) && /\b(upHeld|downHeld)\b/.test(html)) return 'Use the arrow keys to move!';
+  if (/\b(leftHeld|rightHeld)\b/.test(html)) return 'Use Left and Right arrow keys!';
+  if (/mousedown|click/.test(html) && /flap|bird/i.test(html)) return 'Click or press Space to flap!';
+  if (/mousedown|click/.test(html)) return 'Click to play!';
+  return 'Use the arrow keys to play!';
+}
+
+/* ---- Monitoring snippet ----
+   Injected into each game's last script tag (same scope as the game's let/var
+   variables). Polls common variable names on each animation frame and calls
+   the shell's _demoScorePop, _demoConfetti and _demoNewBest. */
+const MONITOR_SNIPPET =
+  ';(function(){' +
+    'var _ps=-1,_po=false;' +
+    'function _dm(){' +
+      'var s=(typeof score!=="undefined"?score:(typeof points!=="undefined"?points:-1));' +
+      'if(typeof s==="number"&&s>_ps&&_ps>=0&&window._demoScorePop)window._demoScorePop(s);' +
+      'if(typeof s==="number")_ps=s;' +
+      'var ov=' +
+        '(typeof gameState!=="undefined"&&gameState==="over")||' +
+        '(typeof dead!=="undefined"&&dead===true)||' +
+        '(typeof gameOver!=="undefined"&&gameOver===true);' +
+      'if(ov&&!_po){' +
+        '_po=true;' +
+        'if(window._demoConfetti)window._demoConfetti();' +
+        'var hi=(typeof highScore!=="undefined"?highScore:(typeof best!=="undefined"?best:-1));' +
+        'if(typeof hi==="number"&&hi>0&&hi===s&&window._demoNewBest)window._demoNewBest();' +
+      '}' +
+      'if(!ov&&_po){_po=false;_ps=-1;}' +
+      'requestAnimationFrame(_dm);' +
+    '}' +
+    'requestAnimationFrame(_dm);' +
+  '})()';
 
 function configFiles(id) {
   let names = [];
@@ -165,14 +258,21 @@ function blockPanel(steps) {
   }).join('');
 }
 
-/* The generated finished build is the whole point of the See it tab, so give it
-   a real shell instead of a bare canvas: title, what to try, touch controls for
-   phones and a panel that shows the Scratch blocks behind the game. */
-function scratchShell(html, kit, cfg, step) {
-  var canvas = (html.match(/<canvas\b[^>]*><\/canvas>/i) || [])[0];
-  var script = (html.match(/<script[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
-  if (!canvas || !script) return null;
-  var controls = demoControls(html);
+/* ---- Fullscreen icon SVG ---- */
+const FS_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+
+/* ---- Universal demo shell — wraps every engine ---- */
+function demoShell(rawHtml, kit, cfg, step) {
+  var eng = engineKey(kit);
+  var canvas = (rawHtml.match(/<canvas\b[^>]*><\/canvas>/i) || [])[0];
+  var scripts = [...rawHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).filter(Boolean);
+  if (!canvas || !scripts.length) return null;
+
+  // Inject monitoring snippet into the last script (same scope as game variables)
+  scripts[scripts.length - 1] += MONITOR_SNIPPET;
+
+  var controls = demoControls(rawHtml);
   var pad = controls.map(function (c) {
     return '<button type="button" class="demo-key" data-key="' + c.code + '">' + c.label + '</button>';
   }).join('');
@@ -183,82 +283,57 @@ function scratchShell(html, kit, cfg, step) {
     ? '<div class="demo-pad" role="group" aria-label="On-screen controls">' + pad +
       '<p class="demo-pad-note">' + padNote + '</p></div>'
     : '';
+
   var tip = escapeHtml(step.goal || 'Play the finished build before you make it.');
   var title = escapeHtml(kit.title || 'Finished build');
   var blocks = blockPanel(cfg.steps || []);
-  return '<!DOCTYPE html><html lang="en"><head>' +
+  var codeLabel = CODE_LABEL[eng] || 'See the code';
+  var codeIntro = CODE_INTRO[eng] || 'This is the code behind the game. Follow the workshop to build it step by step.';
+  var hint = hintText(kit, rawHtml);
+
+  var codeSection = blocks
+    ? '<section class="demo-code" id="demoCode" hidden>' +
+        '<h2>What makes it work</h2>' +
+        '<p>' + codeIntro + '</p>' +
+        blocks +
+      '</section>'
+    : '';
+
+  var codeBtnHtml = blocks
+    ? '<div class="demo-btn-row">' +
+        '<button type="button" class="demo-code-btn" id="demoCodeBtn" aria-pressed="false" aria-controls="demoCode">' + escapeHtml(codeLabel) + '</button>' +
+      '</div>'
+    : '';
+
+  return '<!DOCTYPE html><html lang="en" data-engine="' + eng + '"><head>' +
     '<meta charset="UTF-8">' +
     '<meta name="robots" content="noindex">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>Finished build: ' + escapeHtml(kit.id) + '</title>' +
-    '<style>' +
-    ':root{color-scheme:dark}' +
-    '*{box-sizing:border-box}' +
-    'body{margin:0;min-height:100vh;padding:14px;display:flex;align-items:flex-start;justify-content:center;' +
-    'background:radial-gradient(900px 480px at 50% -10%,rgba(255,119,0,.18),transparent 60%),' +
-    'radial-gradient(800px 420px at 50% 120%,rgba(96,165,250,.14),transparent 60%),#0f1220;' +
-    'color:#e8eaf2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}' +
-    '.demo-shell{width:100%;max-width:560px}' +
-    '.demo-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin:0 0 10px}' +
-    '.demo-kicker{margin:0 0 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#ffb020}' +
-    '.demo-top h1{margin:0 0 4px;font-size:1.05rem;line-height:1.25}' +
-    '.demo-tip{margin:0;font-size:.8rem;line-height:1.45;color:rgba(232,234,242,.78)}' +
-    '.demo-code-btn{flex:0 0 auto;min-height:40px;padding:9px 13px;border-radius:9px;border:1.5px solid rgba(255,255,255,.2);' +
-    'background:rgba(255,255,255,.06);color:#fff;font:700 .78rem Inter,system-ui,sans-serif;cursor:pointer}' +
-    '.demo-code-btn[aria-pressed="true"]{background:#b34d00;border-color:#b34d00}' +
-    '.demo-stage{border:1.5px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden;background:#171226;' +
-    'box-shadow:0 14px 38px rgba(0,0,0,.45)}' +
-    '.demo-stage canvas{display:block;width:100%;height:auto;touch-action:none}' +
-    '.demo-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}' +
-    '.demo-key{min-width:64px;min-height:46px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);' +
-    'background:rgba(255,255,255,.09);color:#fff;font:800 .85rem Inter,system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none}' +
-    '.demo-key:active,.demo-key.is-down{background:#b34d00;border-color:#b34d00}' +
-    '.demo-pad-note{flex-basis:100%;margin:2px 0 0;text-align:center;font-size:.74rem;color:rgba(232,234,242,.6)}' +
-    '.demo-code{margin:12px 0 0;border:1.5px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);padding:12px 14px}' +
-    '.demo-code[hidden]{display:none}' +
-    '.demo-code h2{margin:0 0 4px;font-size:.95rem}' +
-    '.demo-code p{margin:0 0 10px;font-size:.78rem;line-height:1.5;color:rgba(232,234,242,.7)}' +
-    '.demo-code a{color:#ffb020;font-weight:800}' +
-    '.demo-block{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}' +
-    '.demo-block summary{cursor:pointer;font-size:.82rem;font-weight:700}' +
-    '.demo-block pre{margin:8px 0 0;padding:10px 12px;border-radius:9px;background:#0a0d16;color:#ffd7a8;overflow:auto;font-size:.76rem;line-height:1.5}' +
-    '@media(max-width:430px){body{padding:10px}.demo-top{flex-direction:column}.demo-code-btn{width:100%}}' +
-    '</style></head><body>' +
+    '<style>' + SHELL_CSS.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim() + '</style>' +
+    '</head><body>' +
     '<main class="demo-shell">' +
       '<header class="demo-top"><div>' +
         '<p class="demo-kicker">Pip\'s finished build</p>' +
         '<h1>' + title + '</h1>' +
         '<p class="demo-tip">Try it: ' + tip + '</p>' +
       '</div>' +
-      '<button type="button" class="demo-code-btn" id="demoCodeBtn" aria-pressed="false" aria-controls="demoCode">See the blocks</button>' +
+      codeBtnHtml +
       '</header>' +
-      '<div class="demo-stage">' + canvas + padHtml + '</div>' +
-      '<section class="demo-code" id="demoCode" hidden>' +
-        '<h2>What makes it work</h2>' +
-        '<p>These are the Scratch blocks behind the game. Open <a href="/workshops/scratch-studio.html">Scratch Studio</a> to build your own version, or drag the same blocks on scratch.mit.edu.</p>' +
-        blocks +
-      '</section>' +
+      '<div class="demo-stage">' +
+        '<div class="demo-loading"><div class="demo-loading-spinner"></div><p class="demo-loading-text">Loading your game…</p></div>' +
+        '<div class="demo-hint"><span class="demo-hint-text">' + escapeHtml(hint) + '</span></div>' +
+        '<button type="button" class="demo-fs-corner" aria-label="Fullscreen" title="Fullscreen">' + FS_ICON + '</button>' +
+        '<div class="demo-score-pop"></div>' +
+        '<div class="demo-new-best">⭐ NEW BEST!</div>' +
+        '<canvas class="demo-confetti"></canvas>' +
+        canvas +
+        padHtml +
+      '</div>' +
+      codeSection +
     '</main>' +
-    '<script>' + script + '<\/script>' +
-    '<script>(function(){' +
-      'var stage=document.querySelector(".demo-stage");' +
-      'var codeBtn=document.getElementById("demoCodeBtn");' +
-      'var code=document.getElementById("demoCode");' +
-      'if(codeBtn&&code){codeBtn.addEventListener("click",function(){var open=!code.hidden;code.hidden=open;codeBtn.setAttribute("aria-pressed",open?"false":"true");});}' +
-      'function key(type,code){try{document.dispatchEvent(new KeyboardEvent(type,{code:code,bubbles:true}));}catch(e){}}' +
-      'document.querySelectorAll(".demo-key").forEach(function(btn){' +
-        'var pressed=false;' +
-        'function down(e){if(e&&e.preventDefault)e.preventDefault();if(pressed)return;pressed=true;btn.classList.add("is-down");key("keydown",btn.dataset.key);}' +
-        'function up(){if(!pressed)return;pressed=false;btn.classList.remove("is-down");key("keyup",btn.dataset.key);}' +
-        'btn.addEventListener("pointerdown",down);' +
-        'btn.addEventListener("pointerup",up);' +
-        'btn.addEventListener("pointerleave",up);' +
-        'btn.addEventListener("pointercancel",up);' +
-        'btn.addEventListener("keydown",function(e){if(e.code==="Enter"||e.code===" ")down(e);});' +
-        'btn.addEventListener("keyup",function(e){if(e.code==="Enter"||e.code===" ")up();});' +
-      '});' +
-      'if(stage){stage.addEventListener("pointerdown",function(){try{window.focus();}catch(e){}});}' +
-    '})();<\/script>' +
+    scripts.map(function (s) { return '<script>' + s + '<\/script>'; }).join('') +
+    '<script>' + SHELL_JS.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s{2,}/g, ' ').trim() + '<\/script>' +
     '</body></html>';
 }
 
@@ -284,48 +359,7 @@ function renderDemo(kit) {
   if (html && typeof html === 'object' && typeof html.html === 'string') html = html.html;
   if (typeof html !== 'string' || html.length < 200) return null;
   if (!/<canvas|<script|<iframe|<svg/i.test(html)) return null;
-  if (/^scratch-|^my-first-scratch-/.test(id)) {
-    const rich = scratchShell(html, kit, cfg, step);
-    if (rich) return rich;
-  }
-  return decorate(html, id);
-}
-
-const TOUCH_PAD_CSS = '.demo-pad{display:none}' +
-  '@media (hover:none),(pointer:coarse){' +
-  '.demo-pad{position:fixed;right:8px;bottom:8px;z-index:2147483646;display:flex;flex-direction:column;gap:6px;align-items:center;user-select:none}' +
-  '.demo-pad-row{display:flex;gap:6px}' +
-  '.demo-key{width:46px;height:46px;border-radius:10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(0,0,0,.62);color:#fff;font:700 1rem Inter,system-ui,sans-serif;touch-action:none;cursor:pointer}' +
-  '.demo-key:active,.demo-key.is-down{background:#b34d00;border-color:#b34d00}' +
-  '}';
-
-const TOUCH_PAD_HTML = '<div class="demo-pad" role="group" aria-label="On-screen game controls">' +
-  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="ArrowUp" aria-label="Up">&#9650;</button></div>' +
-  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="ArrowLeft" aria-label="Left">&#9664;</button><button type="button" class="demo-key" data-key="ArrowDown" aria-label="Down">&#9660;</button><button type="button" class="demo-key" data-key="ArrowRight" aria-label="Right">&#9654;</button></div>' +
-  '<div class="demo-pad-row"><button type="button" class="demo-key" data-key="Space" aria-label="Action">A</button><button type="button" class="demo-key" data-key="KeyR" aria-label="Restart">R</button></div>' +
-  '</div>' +
-  '<script>(function(){var p=document.querySelector(".demo-pad");if(!p)return;' +
-  'function fire(t,c){document.dispatchEvent(new KeyboardEvent(t,{code:c,key:c==="Space"?" ":c,bubbles:true,cancelable:true}));}' +
-  'p.querySelectorAll("[data-key]").forEach(function(b){var c=b.getAttribute("data-key");' +
-  'function down(e){e.preventDefault();b.classList.add("is-down");fire("keydown",c);}' +
-  'function up(e){e.preventDefault();b.classList.remove("is-down");fire("keyup",c);}' +
-  'b.addEventListener("touchstart",down,{passive:false});b.addEventListener("touchend",up,{passive:false});b.addEventListener("touchcancel",up,{passive:false});' +
-  'b.addEventListener("mousedown",down);b.addEventListener("mouseup",up);b.addEventListener("mouseleave",up);});})();<\/script>';
-
-function decorate(html, id) {
-  const isCpp = /^cpp-/.test(id);
-  const responsiveCss = /^(js|cpp)-/.test(id) ? '<style>canvas{max-width:100vw;height:auto}' + (isCpp ? TOUCH_PAD_CSS : '') + '</style>\n' : '';
-  const title = '<title>Finished build: ' + id + '</title>\n<meta name="robots" content="noindex">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + responsiveCss;
-  let doc;
-  if (/<head[^>]*>/i.test(html)) doc = html.replace(/<head[^>]*>/i, (m) => m + '\n' + title);
-  else doc = '<!DOCTYPE html><html><head><meta charset="UTF-8">\n' + title + '</head><body>' + html + '</body></html>';
-  // Give browser-native demos a small route back to the workshop. It is a fixed,
-  // low-opacity link so it never takes layout space from the game.
-  if (/^(js|cpp)-/.test(id) && /<\/body>/i.test(doc)) {
-    const back = '<a class="demo-back" href="/workshops/' + id + '.html" aria-label="Back to the workshop" style="position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:700 .8rem Inter,system-ui,sans-serif;text-decoration:none;opacity:.85;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.85" onfocus="this.style.opacity=1" onblur="this.style.opacity=.85">&larr; Workshop</a>';
-    doc = doc.replace(/<\/body>/i, back + (isCpp ? '\n' + TOUCH_PAD_HTML : '') + '\n</body>');
-  }
-  return doc;
+  return demoShell(html, kit, cfg, step);
 }
 
 function renderAll({ check = false } = {}) {
@@ -361,5 +395,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { renderDemo, renderAll, decorate };
-
+module.exports = { renderDemo, renderAll };
