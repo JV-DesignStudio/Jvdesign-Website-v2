@@ -40,7 +40,7 @@ function record(name, ok, detail){ results.push({ name, ok, detail }); console.l
   // inline `const liveConfig = {` / `const GameAudio = {`, and the module files
   // must exist and parse.
   console.log('\n\u25b8 single source of truth');
-  const html = fs.readFileSync(path.join(ROOT, 'tools', 'arcade-game-maker.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   record('HTML has no inline liveConfig', !/^const\s+liveConfig\s*=\s*\{/m.test(html), 'inline liveConfig reappeared');
   record('HTML has no inline GameAudio', !/^const\s+GameAudio\s*=\s*\{/m.test(html), 'inline GameAudio reappeared');
   record('HTML has no inline _GENRE_DESCS', !/^const\s+_GENRE_DESCS\s*=\s*\{/m.test(html), 'inline genre descs reappeared');

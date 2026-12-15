@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(root, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   check('HTML imports the Chiptune module', /src\/arcade-maker\/Chiptune\.js/.test(html));
   check('HTML has three chiptune presets', (html.match(/data-on="_chiptunePlay"/g) || []).length === 3);
   check('HTML has a tempo field', /id="chiptuneBpm"/.test(html));

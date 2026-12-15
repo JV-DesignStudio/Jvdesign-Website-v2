@@ -90,7 +90,7 @@ async function checkTool(browser, url, width) {
   const controlAbsent = await control.evaluate(() => !document.getElementById('jvds-share-btn'));
   await control.close();
 
-  const arcade = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8');
+  const arcade = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   const arcadeCta =
     arcade.includes('jvdesignstudio.co.uk/tools/arcade-game-maker.html') &&
     /make your own/i.test(arcade) &&

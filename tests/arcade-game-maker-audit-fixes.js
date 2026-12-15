@@ -26,7 +26,7 @@ let failures = 0;
 function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?' , '+detail:'')); if(!ok) failures++; }
 
 (async()=>{
-  const src = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   check('onUpdate runtime errors are surfaced', /onUpdate:[\s\S]{0,400}_setCodeStatus\('✗ ' \+ msg/.test(src));
   check('code reference is labelled as a simplified example', /simplified Phaser 3 example/.test(src) && !/Real Phaser 3 source powering/.test(src));
   check('timer snippet uses the scene argument', /timer:\s*'\/\/ Countdown timer, paste into onCreate\\nscene\./.test(src));

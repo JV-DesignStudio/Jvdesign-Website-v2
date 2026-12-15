@@ -63,7 +63,7 @@ function resolveFile(urlPath) {
     assert.match(source, /Share by link/, 'warning does not explain share-by-link');
     assert.match(source, /JVDSShareWarning/, 'no warning hook for tools with their own share flow');
     assert.match(source, /guardClipboard/, 'toolbar copy links are not guarded');
-    const maker = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8');
+    const maker = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(root, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
     assert.equal((maker.match(/JVDSShareWarning\.confirm/g) || []).length >= 2, true, 'Arcade Game Maker share and remix links are not guarded');
 
     browser = await puppeteer.launch({

@@ -98,7 +98,16 @@ function record(name, ok, detail){ results.push({name,ok,detail}); console.log((
   record('storage quota handler exists', hasQuota);
   const hasStreak = await page.evaluate(()=> typeof _getDailyStreak==='function' && typeof _showStreakHistory==='function');
   record('daily streak history exists', hasStreak);
-  const drVal = await page.evaluate(()=>{ try{ return document.documentElement.innerHTML.includes('const DR = 12'); }catch(e){return false} });
+  const drVal = await page.evaluate(async ()=>{
+    try {
+      const srcs = Array.from(document.scripts).filter(s => s.src && s.src.includes('arcade-game-maker-runtime'));
+      for (const s of srcs) {
+        const r = await fetch(s.src);
+        if (r.ok && (await r.text()).includes('const DR = 12')) return true;
+      }
+      return document.documentElement.innerHTML.includes('const DR = 12');
+    } catch(e) { return false; }
+  });
   record('joystick deadzone tuned to 12', drVal);
 
   // Test 3 genres boot (SHOOTER, PLATFORMER, SNAKE) , compile+boot must not throw

@@ -25,7 +25,7 @@ function check(name, ok, detail){ console.log((ok?'PASS ':'FAIL ')+name+(detail?
 (async()=>{
   const mod = await import(pathToFileURL(path.join(ROOT, 'src/arcade-maker/genres.js')).href);
   const { GENRE_LIST, GENRE_DESCS, GENRE_ICONS, GENRE_LABELS, GENRE_QUALITY, GENRE_HOOKS, GENRE_RECOMMENDED } = mod;
-  const src = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'tools/arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
 
   const TOTAL = (GENRE_LIST || []).length;
   check('GENRE_LIST is populated', Array.isArray(GENRE_LIST) && TOTAL >= 22, TOTAL + ' genres');

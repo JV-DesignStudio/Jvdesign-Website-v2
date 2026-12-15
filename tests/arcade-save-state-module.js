@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(root, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   check('HTML imports the SaveState module', /src\/arcade-maker\/SaveState\.js/.test(html));
   check('HTML imports the LevelData module', /src\/arcade-maker\/LevelData\.js/.test(html));
   check('HTML imports the UIController module', /src\/arcade-maker\/UIController\.js/.test(html));

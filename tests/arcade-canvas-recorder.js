@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(root, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   check('HTML imports the CanvasRecorder module', /src\/arcade-maker\/CanvasRecorder\.js/.test(html));
   check('HTML has GIF and spritesheet actions', /data-on="_recordGif"/.test(html) && /data-on="_exportSpritesheet"/.test(html));
 

@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'tools', 'arcade-game-maker.html'), 'utf8') + fs.readFileSync(path.join(root, 'assets/js/arcade-game-maker-runtime.js'), 'utf8');
   ['WorkerSandbox', 'AssetPipeline', 'SingleFileExporter'].forEach(name => {
     check('HTML imports ' + name, new RegExp('src/arcade-maker/' + name + '\\.js').test(html));
   });

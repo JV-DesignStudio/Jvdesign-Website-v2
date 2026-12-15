@@ -320,6 +320,7 @@ const MAKER_DEPS=[
   '/src/arcade-maker/templates.js',
   '/src/arcade-maker/balance.js',
   '/src/arcade-maker/bus.js',
+  '/assets/js/arcade-game-maker-runtime.js?v=1',
   // A2676: the rest of the maker shell, so a dropped connection still leaves a
   // usable editor rather than an unstyled page with unclickable controls.
   '/assets/js/theme-init.js',

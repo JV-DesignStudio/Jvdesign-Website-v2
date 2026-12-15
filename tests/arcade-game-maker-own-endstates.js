@@ -27,7 +27,7 @@ function check(name, ok, detail) { console.log((ok ? 'PASS ' : 'FAIL ') + name +
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function sceneSource() {
-  const lines = fs.readFileSync(path.join(ROOT, 'tools', 'arcade-game-maker.html'), 'utf8').split('\n');
+  const lines = (fs.readFileSync(path.join(ROOT, 'tools', 'arcade-game-maker.html'), 'utf8') + "\n" + fs.readFileSync(path.join(ROOT, 'assets/js/arcade-game-maker-runtime.js'), 'utf8')).split('\n');
   const starts = [];
   lines.forEach((l, i) => { const m = l.match(/^function (scene[A-Za-z0-9_]+)\(/); if (m) starts.push({ name: m[1], line: i }); });
   const out = {};
