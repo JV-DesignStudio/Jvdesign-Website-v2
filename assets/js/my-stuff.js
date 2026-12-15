@@ -152,20 +152,46 @@
     }catch(e){}
   };
 
+  function ensureAssetStore(){
+    return new Promise(function(resolve){
+      if(window.JVDS_AssetStore) return resolve(window.JVDS_AssetStore);
+      var existing=document.querySelector('script[src="/jvds-asset-store.js"]');
+      if(existing){
+        existing.addEventListener('load',function(){resolve(window.JVDS_AssetStore||null);},{once:true});
+        existing.addEventListener('error',function(){resolve(null);},{once:true});
+        return;
+      }
+      var s=document.createElement('script');
+      s.src='/jvds-asset-store.js';
+      s.onload=function(){resolve(window.JVDS_AssetStore||null);};
+      s.onerror=function(){resolve(null);};
+      document.head.appendChild(s);
+    });
+  }
+
   window.myStuffExportAll=function(){
     try{
-      var bundle={v:1,exported:new Date().toISOString(),items:{}};
+      var items={};
       TOOLS.forEach(function(t){
         var d=readItem(t);
-        if(d) bundle.items[t.key]=d;
+        if(d) items[t.key]=d;
       });
-      if(!Object.keys(bundle.items).length) return;
-      var blob=new Blob([JSON.stringify(bundle)],{type:'application/json'});
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download='my-stuff-bundle.json';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      function download(storeBundle){
+        var bundle={v:1,app:'jvds-my-stuff',exported:new Date().toISOString(),items:items};
+        if(storeBundle) bundle.store=storeBundle;
+        var hasStore=storeBundle && ((storeBundle.handoff && Object.keys(storeBundle.handoff).length) || (storeBundle.assets && storeBundle.assets.length));
+        if(!Object.keys(items).length && !hasStore) return;
+        var blob=new Blob([JSON.stringify(bundle)],{type:'application/json'});
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);
+        a.download='my-stuff-bundle.jvds';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      }
+      ensureAssetStore().then(function(store){
+        if(store && store.exportBundle) return store.exportBundle().then(function(sb){ download(sb); });
+        download(null);
+      }).catch(function(){ download(null); });
     }catch(e){}
   };
 
@@ -173,22 +199,32 @@
     if(!input||!input.files||!input.files[0]) return;
     var reader=new FileReader();
     reader.onload=function(){
-      try{
-        var bundle=JSON.parse(reader.result);
-        function writeItem(k,v){
-          if(v&&typeof v==='object'&&typeof v.__raw==='string') localStorage.setItem(k,v.__raw);
-          else localStorage.setItem(k,JSON.stringify(v));
-        }
-        if(bundle.v===1 && bundle.items){
-          Object.keys(bundle.items).forEach(function(k){ writeItem(k,bundle.items[k]); });
-        } else {
-          TOOLS.forEach(function(t){
-            if(bundle[t.key]!==undefined) writeItem(t.key,bundle[t.key]);
-          });
-        }
-        buildShelf();
-        if(window.showToast) showToast('Imported');
-      }catch(e){if(window.showToast) showToast('Import failed','error');}
+      (async function(){
+        try{
+          var bundle=JSON.parse(reader.result);
+          if(bundle && bundle.store){
+            var assetStore=await ensureAssetStore();
+            if(assetStore && assetStore.importBundle) await assetStore.importBundle(bundle.store);
+          }
+          function writeItem(k,v){
+            try{
+              if(v&&typeof v==='object'&&typeof v.__raw==='string') localStorage.setItem(k,v.__raw);
+              else localStorage.setItem(k,JSON.stringify(v));
+            }catch(e2){
+              if(window.JVDS_AssetStore && JVDS_AssetStore.notifyQuota) JVDS_AssetStore.notifyQuota(e2,'import');
+            }
+          }
+          if(bundle.v===1 && bundle.items){
+            Object.keys(bundle.items).forEach(function(k){ writeItem(k,bundle.items[k]); });
+          } else {
+            TOOLS.forEach(function(t){
+              if(bundle[t.key]!==undefined) writeItem(t.key,bundle[t.key]);
+            });
+          }
+          buildShelf();
+          if(window.showToast) showToast('Imported');
+        }catch(e){if(window.showToast) showToast('Import failed','error');}
+      })();
     };
     reader.readAsText(input.files[0]);
     input.value='';

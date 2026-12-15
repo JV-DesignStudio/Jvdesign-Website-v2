@@ -30,7 +30,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sIACHY6XNQ201cLywZIpNaQt9IkNV46BBBekIcWBW+Y=' 'sha256-DMmwGRefgjRRO+x98Cp0UU8t+cFQw5Jd1neBF1+zorU=' 'sha256-EUkvHGC8xl1/tP4QAifBNaTlwLv8bGhLg3CvESLLDQU=' 'sha256-Id/sDT9RYYKg1uPS7remrSxTctt4B3qpqMmuQyuN3nE=' 'sha256-uA4RjyjIgfjFAN6wy9Jw+C46R4OXhyF+QHU0mi3hsds=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sIACHY6XNQ201cLywZIpNaQt9IkNV46BBBekIcWBW+Y=' 'sha256-DMmwGRefgjRRO+x98Cp0UU8t+cFQw5Jd1neBF1+zorU=' 'sha256-EbMze3wF7O+1NTqDV1FOf44K34cL05xhQ0AMrkDRDHI=' 'sha256-Id/sDT9RYYKg1uPS7remrSxTctt4B3qpqMmuQyuN3nE=' 'sha256-uA4RjyjIgfjFAN6wy9Jw+C46R4OXhyF+QHU0mi3hsds=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -122,6 +122,8 @@
 .check-item>span:nth-child(2){flex:1;}
 .check-go{border:none;border-radius:6px;background:var(--teal-dk);color:#fff;font:700 .6rem 'Inter',sans-serif;padding:4px 9px;cursor:pointer;flex-shrink:0;}
 </style>
+<script src="/jvds-asset-store.js"></script>
+<script src="/jvds-asset-bus.js"></script>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">Story Editor</h1>
@@ -1847,13 +1849,15 @@ const fileBaseName = () => (storyName.replace(/[^\w]+/g,'_').replace(/^_+|_+$/g,
 function sendToGameMaker(){
   if(!nodes.length){showToast('Add some story nodes first!');return;}
   const startNode=nodes.find(n=>n.type==='start')||nodes[0];
-  localStorage.setItem('jvds_story_last',JSON.stringify({
+  const payload={
     title:storyName||'My Game',
     intro:startNode?startNode.text||'':'',
     chars,
     variables:vars,
     nodes:nodes.map(n=>({id:n.id,type:n.type,char:n.char,text:n.text,tag:n.tag||'',to:n.to,fx:n.fx||[],choices:n.choices||[]}))
-  }));
+  };
+  localStorage.setItem('jvds_story_last',JSON.stringify(payload));
+  try{ if(window.JVDSAssetBus) window.JVDSAssetBus.publishStory({name:payload.title,tool:'story-editor',data:payload}); }catch(e){}
   showToast('Sent to Game Maker - title and intro appear in your game');
 }
 
