@@ -1,0 +1,254 @@
+extends SceneTree
+## Headless smoke test for Stormcrest Royale.
+## Run: godot --headless --path workshop-starters/stormcrest-royale -s tests/smoke.gd
+
+var failures := 0
+var checks := 0
+
+
+func check(name: String, ok: bool, detail: String = "") -> void:
+	checks += 1
+	if ok:
+		print("PASS %s %s" % [name, detail])
+	else:
+		failures += 1
+		print("FAIL %s %s" % [name, detail])
+
+
+func _wait_physics(frames: int) -> void:
+	for i in frames:
+		await physics_frame
+
+
+func _find_clear_pair(game) -> Array:
+	var points: Array[Vector3] = game.world.get_spawn_points()
+	var space = game.get_world_3d().direct_space_state
+	for a in points:
+		for b in points:
+			var d := a.distance_to(b)
+			if d < 8.0 or d > 14.0:
+				continue
+			var query := PhysicsRayQueryParameters3D.create(a + Vector3(0, 1.5, 0), b + Vector3(0, 1.2, 0), 3)
+			var hit: Dictionary = space.intersect_ray(query)
+			if hit.is_empty():
+				return [a, b]
+	return [Vector3(0, 0.1, 10), Vector3(0, 0.1, 20)]
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var game_scene = load("res://scenes/game.tscn")
+	var game = game_scene.instantiate()
+	root.add_child(game)
+	await _wait_physics(4)
+	check("world built", game.world != null and game.world.nav_polygon_count > 0, "nav polygons=%d loot=%d spawns=%d" % [game.world.nav_polygon_count, game.loot_manager.total_spawned, game.world.get_spawn_points().size()])
+	check("spawn points exist", game.world.get_spawn_points().size() > 20, "spawns=%d" % game.world.get_spawn_points().size())
+	check("20 AI spawned", game.enemies.size() == 20, "enemies=%d" % game.enemies.size())
+	check("5 weapons defined", Weapons.DEFS.size() == 5)
+	check("5 rarities defined", Weapons.RARITIES.size() == 5)
+	check("briefing state", game.state == "briefing")
+	check("player starts with pistol", game.player.slots.size() == 1 and game.player.slots[0]["id"] == "pistol")
+	game.start_match()
+	await _wait_physics(30)
+	check("match starts", game.state == "playing")
+	check("player on ground", game.player.is_on_floor(), "y=%.2f" % game.player.global_position.y)
+	# Real key input movement
+	var start_pos: Vector3 = game.player.global_position
+	game.player.yaw = 0.0
+	game.player.rotation.y = 0.0
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_W
+	press.keycode = KEY_W
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _wait_physics(28)
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_W
+	release.keycode = KEY_W
+	release.pressed = false
+	Input.parse_input_event(release)
+	check("player moves with input", game.player.global_position.distance_to(start_pos) > 1.2, "moved %.2f" % game.player.global_position.distance_to(start_pos))
+	# Park every rival for deterministic tests, then wake only the one under test.
+	for i in game.enemies.size():
+		var parked = game.enemies[i]
+		parked.set_physics_process(false)
+		parked.perception_timer = 999.0
+		parked.loot_seek_cooldown = 999.0
+		parked.global_position = Vector3(-90.0 + i * 2.0, -40.0, 0.0)
+	# Shooting a rival
+	var pair: Array = _find_clear_pair(game)
+	var target_enemy = game.enemies[0]
+	game.player.global_position = pair[0] + Vector3(0, 0.1, 0)
+	var aim_dir: Vector3 = (pair[1] - pair[0])
+	aim_dir.y = 0.0
+	aim_dir = aim_dir.normalized()
+	game.player.yaw = atan2(-aim_dir.x, -aim_dir.z)
+	game.player.rotation.y = game.player.yaw
+	game.player.pitch = 0.0
+	game.player.velocity = Vector3.ZERO
+	target_enemy.global_position = pair[1] + Vector3(0, 0.05, 0)
+	await _wait_physics(2)
+	var hp_before: float = target_enemy.hp + target_enemy.shield_val
+	game.player._fire()
+	await _wait_physics(1)
+	var hp_after: float = target_enemy.hp + target_enemy.shield_val if is_instance_valid(target_enemy) else 0.0
+	check("weapon damages rival", hp_after < hp_before, "before=%.1f after=%.1f" % [hp_before, hp_after])
+	check("shots counted", game.player.shots_fired >= 1, "fired=%d hit=%d" % [game.player.shots_fired, game.player.shots_hit])
+	target_enemy.global_position = Vector3(-90.0, -40.0, 0.0)
+	# Reload
+	game.player.ammo_pool["light"] = 24
+	game.player.slots[game.player.current_slot]["mag"] = 0
+	game.player.start_reload()
+	await _wait_physics(95)
+	check("weapon reloads", int(game.player.slots[game.player.current_slot]["mag"]) > 0, "mag=%d" % int(game.player.slots[game.player.current_slot]["mag"]))
+	# Pickup
+	var loot_before: int = game.player.slots.size()
+	var drop = game.loot_manager.spawn_loot(game.player.global_position + Vector3(1, 0, 0), {"kind": "weapon", "weapon_id": "smg", "rarity": 2, "display_name": "Rare Zippy SMG"})
+	game.player.pickup_loot(drop)
+	check("weapon pickup adds slot", game.player.slots.size() == loot_before + 1 and game.player.slots[game.player.current_slot]["id"] == "smg", "slots=%d" % game.player.slots.size())
+	var ammo_drop = game.loot_manager.spawn_loot(game.player.global_position + Vector3(1, 0, 1), {"kind": "ammo", "weapon_id": "medium", "rarity": 0, "amount": 30, "display_name": "Medium Ammo"})
+	game.player.pickup_loot(ammo_drop)
+	check("ammo pickup adds reserve", int(game.player.ammo_pool["medium"]) >= 30, "medium=%d" % int(game.player.ammo_pool["medium"]))
+	# Healing, shield and shield absorption
+	game.player.health = 40.0
+	game.player.bandages = 2
+	game.player.medkits = 0
+	game.player.use_heal()
+	check("healing item restores health", game.player.health > 40.0 and game.player.bandages == 1, "hp=%.1f bandages=%d" % [game.player.health, game.player.bandages])
+	game.player.shield = 0.0
+	game.player.shield_items = 1
+	game.player.use_shield()
+	check("shield potion raises shield", game.player.shield == 50.0 and game.player.shield_items == 0, "shield=%.1f" % game.player.shield)
+	var hp_before_shield: float = game.player.health
+	game.player.take_damage(20.0, null, false)
+	check("shield absorbs damage first", is_equal_approx(game.player.shield, 30.0) and is_equal_approx(game.player.health, hp_before_shield), "shield=%.1f hp=%.1f" % [game.player.shield, game.player.health])
+	# AI navigation
+	var nav_enemy = game.enemies[1]
+	var nav_points: Array[Vector3] = game.world.get_spawn_points()
+	var nav_start: Vector3 = nav_points[0]
+	var nav_dest: Vector3 = nav_points[1]
+	for sp in nav_points:
+		var dd: float = sp.distance_to(nav_start)
+		if dd > 14.0 and dd < 26.0:
+			nav_dest = sp
+			break
+	nav_enemy.global_position = nav_start + Vector3(0, 0.1, 0)
+	nav_enemy.set_physics_process(true)
+	nav_enemy.state = "explore"
+	nav_enemy.target = null
+	nav_enemy.target_visible = false
+	nav_enemy.move_target = nav_dest
+	nav_enemy.move_retarget_timer = 999.0
+	nav_enemy.loot_seek_cooldown = 999.0
+	nav_enemy.perception_timer = 999.0
+	await _wait_physics(12)
+	var reachable: bool = nav_enemy.nav_agent.is_target_reachable()
+	var next_pt: Vector3 = nav_enemy.nav_agent.get_next_path_position()
+	await _wait_physics(140)
+	var nav_moved: float = nav_enemy.global_position.distance_to(nav_start + Vector3(0, 0.1, 0))
+	check("AI navigates with NavigationAgent3D", nav_moved > 2.5 and reachable and next_pt.distance_to(nav_start) > 0.2, "moved=%.2f reachable=%s next=%s" % [nav_moved, str(reachable), str(next_pt)])
+	# AI can fight the player
+	var pair2: Array = _find_clear_pair(game)
+	var fighter = game.enemies[2]
+	fighter.set_physics_process(true)
+	fighter.weapon = {"id": "ar", "rarity": 0}
+	var ar_def := Weapons.get_def("ar")
+	fighter.ammo_in_mag = int(ar_def["mag"])
+	fighter.stats = (fighter.stats as Dictionary).duplicate()
+	fighter.stats["accuracy"] = 1.0
+	fighter.stats["engage"] = 60.0
+	fighter.stats["view"] = 70.0
+	game.player.global_position = pair2[0] + Vector3(0, 0.1, 0)
+	game.player.velocity = Vector3.ZERO
+	game.player.health = 100.0
+	game.player.shield = 0.0
+	fighter.global_position = pair2[1] + Vector3(0, 0.05, 0)
+	fighter.target = game.player
+	fighter.target_visible = true
+	fighter.state = "combat"
+	fighter.reaction_timer = 0.0
+	fighter.fire_cooldown = 0.0
+	fighter.reload_timer = 0.0
+	fighter.perception_timer = 999.0
+	fighter.last_seen_pos = game.player.global_position
+	await _wait_physics(70)
+	check("AI shoots player", game.player.health < 100.0, "player hp=%.1f" % game.player.health)
+	fighter.set_physics_process(false)
+	fighter.global_position = Vector3(-90.0, -40.0, 0.0)
+	# AI fights other AI
+	var pair3: Array = _find_clear_pair(game)
+	var attacker = game.enemies[3]
+	var victim = game.enemies[4]
+	attacker.set_physics_process(true)
+	attacker.weapon = {"id": "ar", "rarity": 0}
+	attacker.ammo_in_mag = int(ar_def["mag"])
+	attacker.stats = (attacker.stats as Dictionary).duplicate()
+	attacker.stats["accuracy"] = 1.0
+	attacker.stats["engage"] = 60.0
+	attacker.stats["view"] = 70.0
+	attacker.global_position = pair3[0] + Vector3(0, 0.05, 0)
+	victim.global_position = pair3[1] + Vector3(0, 0.05, 0)
+	victim.hp = 100.0
+	victim.shield_val = 0.0
+	victim.set_physics_process(false)
+	attacker.target = victim
+	attacker.target_visible = true
+	attacker.state = "combat"
+	attacker.reaction_timer = 0.0
+	attacker.fire_cooldown = 0.0
+	attacker.reload_timer = 0.0
+	attacker.perception_timer = 999.0
+	attacker.last_seen_pos = victim.global_position
+	var victim_hp: float = victim.hp
+	await _wait_physics(70)
+	check("AI fights other AI", (not is_instance_valid(victim)) or victim.hp < victim_hp, "victim hp %.1f" % (victim.hp if is_instance_valid(victim) else 0.0))
+	attacker.set_physics_process(false)
+	attacker.global_position = Vector3(-90.0, -40.0, 0.0)
+	# Storm damage
+	game.player.health = 100.0
+	game.player.shield = 0.0
+	game.player.global_position = Vector3(40, 0.1, 40)
+	game.player.velocity = Vector3.ZERO
+	game.storm.active = true
+	game.storm.phase = "waiting"
+	game.storm.timer = 999.0
+	game.storm.dps = 20.0
+	game.storm.current_radius = 2.0
+	game.storm.current_center = Vector2.ZERO
+	game.storm.safe_center = Vector2.ZERO
+	game.storm.safe_radius = 2.0
+	await _wait_physics(30)
+	check("storm hurts player outside zone", game.player.health < 100.0, "hp=%.1f" % game.player.health)
+	var storm_victim = game.enemies[5]
+	storm_victim.set_physics_process(false)
+	storm_victim.hp = 100.0
+	storm_victim.shield_val = 0.0
+	storm_victim.global_position = Vector3(45, 0.05, 45)
+	var sv_hp: float = storm_victim.hp
+	await _wait_physics(30)
+	check("storm hurts AI outside zone", (not is_instance_valid(storm_victim)) or storm_victim.hp < sv_hp, "hp=%.1f" % (storm_victim.hp if is_instance_valid(storm_victim) else 0.0))
+	# Victory: eliminate every rival
+	game.storm.active = false
+	for e in game.enemies.duplicate():
+		if is_instance_valid(e):
+			e.take_damage(9999.0, game.player, true)
+	await _wait_physics(3)
+	check("victory triggers", game.state == "won", "state=%s alive=%d" % [game.state, game.get_alive_count()])
+	var stats: Dictionary = game.get_player_stats()
+	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 21)
+	# Reload scene and test defeat
+	game.queue_free()
+	await _wait_physics(4)
+	var game2 = game_scene.instantiate()
+	root.add_child(game2)
+	await _wait_physics(6)
+	game2.start_match()
+	await _wait_physics(4)
+	game2.player.take_damage(9999.0, null)
+	await _wait_physics(2)
+	check("defeat triggers", game2.state == "lost", "state=%s placement=%d" % [game2.state, game2.enemies.size() + 1])
+	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
+	quit(0 if failures == 0 else 1)

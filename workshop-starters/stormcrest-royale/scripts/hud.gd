@@ -1,0 +1,555 @@
+extends CanvasLayer
+## All in-game interface: HUD, briefing, pause, inventory, kill feed,
+## interaction prompt and the victory / defeat screen.
+
+const OverlayScript = preload("res://scripts/overlay.gd")
+const MinimapScript = preload("res://scripts/minimap.gd")
+
+class StatBar extends Control:
+	var value := 0.0
+	var fill_color := Color(0.3, 0.9, 0.45)
+
+	func _init(colour: Color, min_size: Vector2) -> void:
+		fill_color = colour
+		custom_minimum_size = min_size
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.13, 0.82))
+		var w := size.x * clampf(value, 0.0, 1.0)
+		if w > 0.0:
+			draw_rect(Rect2(Vector2.ZERO, Vector2(w, size.y)), fill_color)
+			draw_rect(Rect2(0, 0, w, size.y * 0.35), Color(1, 1, 1, 0.18))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.35), false, 1.5)
+
+var game
+var player
+var storm
+var world
+var overlay
+var minimap
+var _root: Control
+var _shield_bar
+var _health_bar
+var _storm_label: Label
+var _stage_label: Label
+var _alive_label: Label
+var _weapon_label: Label
+var _ammo_label: Label
+var _reload_label: Label
+var _slots_label: Label
+var _items_label: Label
+var _prompt_panel: PanelContainer
+var _prompt_label: Label
+var _message_label: Label
+var _message_timer := 0.0
+var _feed_label: Label
+var _feed: Array[Dictionary] = []
+var _inventory_panel: PanelContainer
+var _inventory_label: Label
+var _inventory_open := false
+var _briefing: Control
+var _pause: Control
+var _result: Control
+var _result_title: Label
+var _result_stats: Label
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_root = Control.new()
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	overlay = OverlayScript.new()
+	_root.add_child(overlay)
+	_build_hud()
+	_build_inventory()
+	_build_briefing()
+	_build_pause()
+	_build_result()
+
+
+func configure(game_ref) -> void:
+	game = game_ref
+	player = game.player
+	storm = game.storm
+	world = game.world
+	overlay.player = player
+	minimap.player = player
+	minimap.storm = storm
+	minimap.world = world
+	if player:
+		player.hit_marker.connect(_on_hit_marker)
+		player.damaged.connect(_on_damaged)
+		player.message.connect(show_message)
+
+
+func _stylebox(bg: Color, border: Color, radius: int = 14, margin: int = 12) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(float(margin))
+	return sb
+
+
+func _make_panel(bg: Color, border: Color, margin: int = 12) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _stylebox(bg, border, 14, margin))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return panel
+
+
+func _make_label(text: String, font_size: int, color: Color, outline: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if outline:
+		label.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12))
+		label.add_theme_constant_override("outline_size", 5)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _make_button(text: String, bg: Color, fg: Color = Color(0.1, 0.12, 0.2)) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(250, 48)
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_color_override("font_color", fg)
+	button.add_theme_color_override("font_hover_color", fg)
+	button.add_theme_color_override("font_pressed_color", fg)
+	button.add_theme_stylebox_override("normal", _stylebox(bg, bg.lightened(0.25), 12, 8))
+	button.add_theme_stylebox_override("hover", _stylebox(bg.lightened(0.18), Color(1, 1, 1, 0.85), 12, 8))
+	button.add_theme_stylebox_override("pressed", _stylebox(bg.darkened(0.16), bg, 12, 8))
+	button.add_theme_stylebox_override("focus", _stylebox(bg.lightened(0.1), Color(1, 1, 1, 0.9), 12, 8))
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	return button
+
+
+func _build_hud() -> void:
+	var accent := Color(0.55, 0.78, 0.98, 0.4)
+	# Top-left: health and shield
+	var stats_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.74), accent)
+	var stats_box := VBoxContainer.new()
+	stats_box.add_theme_constant_override("separation", 6)
+	stats_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for row in [["SHIELD", Color(0.3, 0.64, 1.0), Vector2(226, 15)], ["HEALTH", Color(0.32, 0.9, 0.45), Vector2(226, 20)]]:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 10)
+		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var title := _make_label(row[0], 12, Color(0.86, 0.92, 1.0))
+		title.custom_minimum_size = Vector2(64, 0)
+		hb.add_child(title)
+		var bar = StatBar.new(row[1], row[2])
+		hb.add_child(bar)
+		if row[0] == "SHIELD":
+			_shield_bar = bar
+		else:
+			_health_bar = bar
+		stats_box.add_child(hb)
+	stats_panel.add_child(stats_box)
+	_root.add_child(stats_panel)
+	stats_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	stats_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	stats_panel.grow_vertical = Control.GROW_DIRECTION_END
+	# Top-centre: storm timer
+	var storm_panel := _make_panel(Color(0.12, 0.08, 0.22, 0.78), Color(0.72, 0.45, 1.0, 0.55))
+	var storm_box := VBoxContainer.new()
+	storm_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	storm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_storm_label = _make_label("Storm shrinks in 1:25", 22, Color(1.0, 0.88, 0.5), true)
+	_storm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stage_label = _make_label("Zone 1 / 6", 13, Color(0.86, 0.82, 1.0))
+	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	storm_box.add_child(_storm_label)
+	storm_box.add_child(_stage_label)
+	storm_panel.add_child(storm_box)
+	storm_panel.custom_minimum_size = Vector2(260, 0)
+	_root.add_child(storm_panel)
+	storm_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 18)
+	storm_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	storm_panel.grow_vertical = Control.GROW_DIRECTION_END
+	# Top-right: minimap and alive count
+	var map_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.78), accent)
+	var map_box := VBoxContainer.new()
+	map_box.add_theme_constant_override("separation", 6)
+	map_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap = MinimapScript.new()
+	minimap.custom_minimum_size = Vector2(176, 176)
+	map_box.add_child(minimap)
+	_alive_label = _make_label("ALIVE 17   ELIMS 0", 15, Color(1, 1, 1))
+	_alive_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_box.add_child(_alive_label)
+	map_panel.add_child(map_box)
+	_root.add_child(map_panel)
+	map_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_panel.grow_vertical = Control.GROW_DIRECTION_END
+	# Bottom-right: weapon and ammo
+	var weapon_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.78), accent)
+	var weapon_box := VBoxContainer.new()
+	weapon_box.add_theme_constant_override("separation", 2)
+	weapon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapon_label = _make_label("Common Pepper Pistol", 17, Color(0.9, 0.92, 0.96))
+	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_ammo_label = _make_label("12 / 24", 34, Color(1, 1, 1), true)
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_reload_label = _make_label("R reload | Right click aim", 12, Color(0.78, 0.85, 0.95))
+	_reload_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_slots_label = _make_label("", 12, Color(0.82, 0.88, 0.96))
+	_slots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	weapon_box.add_child(_weapon_label)
+	weapon_box.add_child(_ammo_label)
+	weapon_box.add_child(_reload_label)
+	weapon_box.add_child(_slots_label)
+	weapon_panel.add_child(weapon_box)
+	weapon_panel.custom_minimum_size = Vector2(260, 0)
+	_root.add_child(weapon_panel)
+	weapon_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	weapon_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	weapon_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Bottom-left: healing items and key reminder
+	var items_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.72), accent)
+	var items_box := VBoxContainer.new()
+	items_box.add_theme_constant_override("separation", 3)
+	items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_items_label = _make_label("Bandages x1   Medkits x0   Shields x1", 15, Color(0.95, 0.95, 0.9))
+	var keys_hint := _make_label("H heal | G shield | Tab inventory | Esc pause", 12, Color(0.76, 0.84, 0.94))
+	items_box.add_child(_items_label)
+	items_box.add_child(keys_hint)
+	items_panel.add_child(items_box)
+	_root.add_child(items_panel)
+	items_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	items_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	items_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Interaction prompt
+	_prompt_panel = _make_panel(Color(0.07, 0.09, 0.17, 0.86), Color(1.0, 0.86, 0.4, 0.8), 10)
+	_prompt_label = _make_label("", 18, Color(1.0, 0.95, 0.75), true)
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_panel.add_child(_prompt_label)
+	_prompt_panel.custom_minimum_size = Vector2(380, 0)
+	_prompt_panel.visible = false
+	_root.add_child(_prompt_panel)
+	_prompt_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 96)
+	_prompt_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Message toast
+	_message_label = _make_label("", 24, Color(1, 1, 1), true)
+	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message_label.modulate.a = 0.0
+	_root.add_child(_message_label)
+	_message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 150)
+	_message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_message_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Kill feed
+	_feed_label = _make_label("", 14, Color(1.0, 0.95, 0.85), true)
+	_feed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_root.add_child(_feed_label)
+	_feed_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	_feed_label.position = Vector2(22, 148)
+
+
+func _build_inventory() -> void:
+	_inventory_panel = _make_panel(Color(0.07, 0.09, 0.17, 0.94), Color(0.6, 0.8, 1.0, 0.6), 20)
+	_inventory_label = _make_label("", 17, Color(0.94, 0.96, 1.0))
+	_inventory_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_inventory_panel.add_child(_inventory_label)
+	_inventory_panel.custom_minimum_size = Vector2(440, 300)
+	_inventory_panel.visible = false
+	_root.add_child(_inventory_panel)
+	_inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE, 0)
+	_inventory_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_inventory_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func _make_modal_layer() -> Array:
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.visible = false
+	_root.add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.05, 0.11, 0.72)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel := _make_panel(Color(0.09, 0.11, 0.21, 0.97), Color(1.0, 0.82, 0.35, 0.55), 26)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	return [layer, box]
+
+
+func _build_briefing() -> void:
+	var built := _make_modal_layer()
+	_briefing = built[0]
+	var box: VBoxContainer = built[1]
+	var title := _make_label("STORMCREST ROYALE", 42, Color(1.0, 0.86, 0.35), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var sub := _make_label("Drop onto Crestfall Island. Loot up. Outlast the storm.", 17, Color(0.85, 0.92, 1.0))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(sub)
+	var controls := _make_label(
+		"W A S D  move        Mouse  look        Left click  fire        Right click  aim\n" +
+		"Space  jump        Shift  sprint        Ctrl  crouch        R  reload        E  pick up\n" +
+		"1 - 5  weapons        H  heal        G  shield        Tab  inventory        Esc  pause",
+		16, Color(0.95, 0.96, 1.0))
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(controls)
+	var note := _make_label("Click Drop In to lock the mouse. Press Esc any time to pause\nand get your mouse pointer back.", 14, Color(0.78, 0.86, 0.98))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(note)
+	var button_box := HBoxContainer.new()
+	button_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var drop_button := _make_button("Drop In", Color(1.0, 0.82, 0.32))
+	drop_button.pressed.connect(_on_drop_in)
+	button_box.add_child(drop_button)
+	box.add_child(button_box)
+
+
+func _build_pause() -> void:
+	var built := _make_modal_layer()
+	_pause = built[0]
+	var box: VBoxContainer = built[1]
+	var title := _make_label("Paused", 38, Color(1.0, 0.86, 0.35), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var info := _make_label("The storm is waiting. Your mouse is free to move.\nResume to capture it again.", 15, Color(0.82, 0.9, 1.0))
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(info)
+	var buttons := VBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 10)
+	var resume := _make_button("Resume", Color(0.32, 0.88, 0.55))
+	resume.pressed.connect(_on_resume)
+	var restart := _make_button("Restart Match", Color(0.97, 0.75, 0.3))
+	restart.pressed.connect(_on_restart)
+	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
+	menu.pressed.connect(_on_menu)
+	buttons.add_child(resume)
+	buttons.add_child(restart)
+	buttons.add_child(menu)
+	box.add_child(buttons)
+	var keys := _make_label("WASD move | Mouse look | Left click fire | R reload | E pickup | 1-5 weapons", 12, Color(0.74, 0.82, 0.94))
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(keys)
+
+
+func _build_result() -> void:
+	var built := _make_modal_layer()
+	_result = built[0]
+	var box: VBoxContainer = built[1]
+	_result_title = _make_label("VICTORY ROYALE!", 42, Color(1.0, 0.86, 0.35), true)
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_result_title)
+	_result_stats = _make_label("", 18, Color(0.94, 0.96, 1.0))
+	_result_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_result_stats)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 14)
+	var again := _make_button("Play Again", Color(0.32, 0.88, 0.55))
+	again.pressed.connect(_on_restart)
+	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
+	menu.pressed.connect(_on_menu)
+	buttons.add_child(again)
+	buttons.add_child(menu)
+	box.add_child(buttons)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE and game != null:
+			if game.state == "playing" or game.state == "paused":
+				game.toggle_pause()
+
+
+func _on_drop_in() -> void:
+	Sound.play("click")
+	if game:
+		game.start_match()
+
+
+func _on_resume() -> void:
+	Sound.play("click")
+	if game:
+		game.resume_game()
+
+
+func _on_restart() -> void:
+	Sound.play("click")
+	if game:
+		game.restart_match()
+
+
+func _on_menu() -> void:
+	Sound.play("click")
+	if game:
+		game.go_to_menu()
+
+
+func _on_hit_marker() -> void:
+	overlay.hit_timer = 0.18
+
+
+func _on_damaged() -> void:
+	overlay.damage_flash = 1.0
+
+
+func show_message(text: String, color: Color = Color.WHITE) -> void:
+	_message_label.text = text
+	_message_label.add_theme_color_override("font_color", color)
+	_message_timer = 2.4
+	_message_label.modulate.a = 1.0
+
+
+func add_kill_feed(text: String) -> void:
+	_feed.append({"text": text, "timer": 5.0})
+	while _feed.size() > 4:
+		_feed.pop_front()
+
+
+func show_briefing() -> void:
+	_briefing.visible = true
+	_pause.visible = false
+	_result.visible = false
+	_inventory_open = false
+	_inventory_panel.visible = false
+	if _prompt_panel:
+		_prompt_panel.visible = false
+
+
+func hide_briefing() -> void:
+	_briefing.visible = false
+
+
+func show_pause() -> void:
+	_pause.visible = true
+	_inventory_open = false
+	_inventory_panel.visible = false
+
+
+func hide_pause() -> void:
+	_pause.visible = false
+
+
+func show_result(victory: bool, stats: Dictionary) -> void:
+	_briefing.visible = false
+	_pause.visible = false
+	_inventory_open = false
+	_inventory_panel.visible = false
+	_prompt_panel.visible = false
+	if victory:
+		_result_title.text = "VICTORY ROYALE!"
+		_result_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	else:
+		_result_title.text = "ELIMINATED"
+		_result_title.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+	var secs := int(stats.get("time", 0.0))
+	var time_text := "%d:%02d" % [secs / 60, secs % 60]
+	_result_stats.text = "Placement: #%d of %d\nEliminations: %d\nDamage dealt: %d\nSurvival time: %s\nAccuracy: %d%%\nLoot collected: %d" % [
+		int(stats.get("placement", 1)), int(stats.get("total_players", 21)),
+		int(stats.get("kills", 0)), int(stats.get("damage", 0.0)), time_text,
+		int(stats.get("accuracy", 0.0)), int(stats.get("loot", 0)),
+	]
+	_result.visible = true
+
+
+func toggle_inventory() -> void:
+	_inventory_open = not _inventory_open
+	_inventory_panel.visible = _inventory_open
+	if _inventory_open:
+		_update_inventory_text()
+
+
+func _update_inventory_text() -> void:
+	if player == null:
+		return
+	var lines: Array[String] = []
+	lines.append("RANGER BACKPACK")
+	lines.append("")
+	for i in 5:
+		if i < player.slots.size():
+			var w: Dictionary = player.slots[i]
+			var mark := ">" if i == player.current_slot else " "
+			lines.append("%s %d. %s   [%d / %d]" % [mark, i + 1, Weapons.display_name(str(w["id"]), int(w["rarity"])), int(w["mag"]), int(player.ammo_pool.get(str(Weapons.get_def(str(w["id"]))["ammo"]), 0))])
+		else:
+			lines.append("  %d. (empty slot)" % (i + 1))
+	lines.append("")
+	lines.append("Ammo: Light %d | Medium %d | Shells %d | Heavy %d" % [
+		int(player.ammo_pool.get("light", 0)), int(player.ammo_pool.get("medium", 0)),
+		int(player.ammo_pool.get("shells", 0)), int(player.ammo_pool.get("heavy", 0)),
+	])
+	lines.append("Healing: Bandages x%d | Medkits x%d | Shields x%d" % [player.bandages, player.medkits, player.shield_items])
+	lines.append("")
+	lines.append("Tab closes this bag")
+	_inventory_label.text = "\n".join(lines)
+
+
+func _process(delta: float) -> void:
+	if _message_timer > 0.0:
+		_message_timer -= delta
+	_message_label.modulate.a = clampf(_message_timer / 0.45, 0.0, 1.0)
+	if not _feed.is_empty():
+		var changed := false
+		for entry in _feed:
+			entry["timer"] = float(entry["timer"]) - delta
+		while not _feed.is_empty() and float(_feed[0]["timer"]) <= 0.0:
+			_feed.pop_front()
+			changed = true
+		var lines: Array[String] = []
+		for entry in _feed:
+			lines.append(str(entry["text"]))
+		_feed_label.text = "\n".join(lines)
+	if game == null or player == null or not is_instance_valid(player):
+		return
+	_shield_bar.value = player.shield / 100.0
+	_health_bar.value = player.health / 100.0
+	_shield_bar.queue_redraw()
+	_health_bar.queue_redraw()
+	if storm:
+		_storm_label.text = storm.get_status_text()
+		_stage_label.text = storm.get_stage_label()
+	var alive_count := 1
+	if game and game.has_method("get_alive_count"):
+		alive_count = game.get_alive_count()
+	_alive_label.text = "ALIVE  %d     ELIMS  %d" % [alive_count, player.kills]
+	_weapon_label.text = player.get_display_name()
+	_weapon_label.add_theme_color_override("font_color", player.get_weapon_color())
+	_ammo_label.text = player.get_mag_text()
+	if player.reloading:
+		_reload_label.text = "RELOADING  %d%%" % int(player.get_reload_progress() * 100.0)
+	else:
+		_reload_label.text = "R reload | Right click aim"
+	var slot_parts: Array[String] = []
+	for i in player.slots.size():
+		var sid := str(player.slots[i]["id"])
+		var prefix := ">" if i == player.current_slot else " "
+		slot_parts.append("%s%d %s" % [prefix, i + 1, Weapons.get_def(sid)["name"]])
+	_slots_label.text = "  ".join(slot_parts)
+	_items_label.text = "Bandages x%d   Medkits x%d   Shields x%d" % [player.bandages, player.medkits, player.shield_items]
+	var prompt := ""
+	if game and game.has_method("get_interaction_prompt"):
+		prompt = game.get_interaction_prompt()
+	if prompt != "":
+		_prompt_label.text = "[E]  " + prompt
+		_prompt_panel.visible = true
+	else:
+		_prompt_panel.visible = false
+	if _inventory_open:
+		_update_inventory_text()

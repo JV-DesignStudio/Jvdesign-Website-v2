@@ -1,0 +1,630 @@
+extends CharacterBody3D
+## AI rival ranger. Uses a small state machine (explore, loot, combat, retreat,
+## storm) with a NavigationAgent3D so it walks around buildings and across the island.
+
+signal died(enemy, killer)
+
+const PERSONALITIES := {
+	"aggressive": {
+		"color": Color(0.95, 0.34, 0.26), "accent": Color(1.0, 0.78, 0.25),
+		"accuracy": 0.34, "view": 58.0, "engage": 44.0, "preferred": 12.0,
+		"speed": 5.3, "loot_radius": 16.0, "heal_at": 0.32, "label": "Aggressive",
+	},
+	"defensive": {
+		"color": Color(0.26, 0.62, 0.88), "accent": Color(0.86, 0.95, 1.0),
+		"accuracy": 0.42, "view": 54.0, "engage": 34.0, "preferred": 24.0,
+		"speed": 4.5, "loot_radius": 15.0, "heal_at": 0.62, "label": "Defensive",
+	},
+	"explorer": {
+		"color": Color(0.35, 0.8, 0.45), "accent": Color(1.0, 0.9, 0.4),
+		"accuracy": 0.3, "view": 56.0, "engage": 30.0, "preferred": 17.0,
+		"speed": 5.7, "loot_radius": 26.0, "heal_at": 0.4, "label": "Explorer",
+	},
+	"scavenger": {
+		"color": Color(0.78, 0.45, 0.95), "accent": Color(0.95, 0.8, 0.3),
+		"accuracy": 0.29, "view": 50.0, "engage": 27.0, "preferred": 14.0,
+		"speed": 5.0, "loot_radius": 38.0, "heal_at": 0.48, "label": "Scavenger",
+	},
+}
+
+const ENEMY_DAMAGE_SCALE := 0.32
+const ENEMY_FIRE_RATE_SCALE := 0.55
+const GRAVITY_FALL := 24.0
+
+var game
+var rng := RandomNumberGenerator.new()
+var personality_id := "explorer"
+var stats: Dictionary = {}
+var display_name := "Rival"
+var alive := true
+var hp := 100.0
+var shield_val := 0.0
+var weapon := {"id": "pistol", "rarity": 0}
+var ammo_in_mag := 12
+var fire_cooldown := 0.0
+var reload_timer := 0.0
+var reaction_timer := 0.6
+var state := "explore"
+var target = null
+var target_visible := false
+var last_seen_pos := Vector3.ZERO
+var last_seen_time := 0.0
+var last_attacker = null
+var move_target := Vector3.ZERO
+var loot_target = null
+var loot_seek_cooldown := 0.0
+var loot_state_timer := 0.0
+var heal_items := 0
+var shield_items := 0
+var strafe_dir := 1.0
+var strafe_timer := 0.0
+var perception_timer := 0.0
+var repath_timer := 0.0
+var move_retarget_timer := 0.0
+var retreat_timer := 0.0
+var nav_agent: NavigationAgent3D
+var _visual: Node3D
+var _weapon_mesh: MeshInstance3D
+var _kills := 0
+var _idle_time := 0.0
+
+
+func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: String, seed_value: int) -> void:
+	game = game_ref
+	personality_id = personality if PERSONALITIES.has(personality) else "explorer"
+	stats = PERSONALITIES[personality_id]
+	display_name = name_text
+	position = spawn_pos
+	rng.seed = seed_value
+
+
+func _ready() -> void:
+	add_to_group("enemy")
+	collision_layer = 2
+	collision_mask = 3
+	floor_max_angle = deg_to_rad(52.0)
+	floor_snap_length = 0.35
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 1.8
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.position = Vector3(0, 0.9, 0)
+	add_child(shape)
+	_build_visual()
+	nav_agent = NavigationAgent3D.new()
+	nav_agent.radius = 0.5
+	nav_agent.height = 1.8
+	nav_agent.path_desired_distance = 1.0
+	nav_agent.target_desired_distance = 1.2
+	nav_agent.path_max_distance = 3.0
+	nav_agent.max_speed = float(stats["speed"])
+	nav_agent.avoidance_enabled = false
+	add_child(nav_agent)
+	# Starting kit
+	var weapon_roll := rng.randf()
+	if weapon_roll < 0.34:
+		weapon = {"id": "pistol", "rarity": rng.randi_range(0, 1)}
+	elif weapon_roll < 0.62:
+		weapon = {"id": "smg", "rarity": rng.randi_range(0, 2)}
+	elif weapon_roll < 0.84:
+		weapon = {"id": "ar", "rarity": rng.randi_range(0, 2)}
+	elif weapon_roll < 0.94:
+		weapon = {"id": "shotgun", "rarity": rng.randi_range(0, 1)}
+	else:
+		weapon = {"id": "sniper", "rarity": rng.randi_range(0, 1)}
+	var def := Weapons.get_def(str(weapon["id"]))
+	ammo_in_mag = int(def["mag"])
+	heal_items = rng.randi_range(0, 2)
+	shield_items = rng.randi_range(0, 1)
+	reaction_timer = rng.randf_range(0.5, 1.1)
+	state = "explore"
+	_pick_explore_target()
+	_update_weapon_visual()
+
+
+func _build_visual() -> void:
+	_visual = Node3D.new()
+	add_child(_visual)
+	var body_col: Color = stats["color"]
+	var accent: Color = stats["accent"]
+	var dark := body_col.darkened(0.35)
+	var skin := Color(1.0, 0.82, 0.68)
+	_part(Vector3(0.72, 0.72, 0.44), body_col, Vector3(0, 1.08, 0))
+	_part(Vector3(0.5, 0.46, 0.46), skin, Vector3(0, 1.72, 0))
+	_part(Vector3(0.56, 0.16, 0.5), accent, Vector3(0, 1.98, 0))
+	_part(Vector3(0.4, 0.1, 0.08), dark, Vector3(0, 1.76, -0.25))
+	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(-0.2, 0.42, 0))
+	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(0.2, 0.42, 0))
+	_part(Vector3(0.18, 0.58, 0.22), body_col.darkened(0.12), Vector3(-0.46, 1.12, 0))
+	_part(Vector3(0.18, 0.58, 0.22), body_col.darkened(0.12), Vector3(0.46, 1.12, 0))
+	_part(Vector3(0.5, 0.48, 0.24), accent.darkened(0.15), Vector3(0, 1.12, 0.33))
+	_weapon_mesh = _part(Vector3(0.14, 0.14, 0.62), accent, Vector3(0.48, 1.18, -0.36))
+	_part(Vector3(0.08, 0.1, 0.18), accent.lightened(0.2), Vector3(0.48, 1.18, -0.7))
+
+
+func _part(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.75
+	mi.material_override = mat
+	mi.position = pos
+	_visual.add_child(mi)
+	return mi
+
+
+func _update_weapon_visual() -> void:
+	if _weapon_mesh == null:
+		return
+	var def := Weapons.get_def(str(weapon["id"]))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = def["color"]
+	mat.roughness = 0.5
+	mat.metallic = 0.2
+	_weapon_mesh.material_override = mat
+	var length := 0.62
+	if str(weapon["id"]) == "sniper":
+		length = 1.0
+	elif str(weapon["id"]) == "pistol":
+		length = 0.34
+	_weapon_mesh.scale = Vector3(1.0, 1.0, length / 0.62)
+
+
+func _physics_process(delta: float) -> void:
+	if not alive:
+		return
+	if game == null or game.state != "playing":
+		return
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	loot_seek_cooldown = maxf(0.0, loot_seek_cooldown - delta)
+	reaction_timer = maxf(0.0, reaction_timer - delta)
+	strafe_timer -= delta
+	repath_timer -= delta
+	move_retarget_timer -= delta
+	perception_timer -= delta
+	last_seen_time += delta
+	if perception_timer <= 0.0:
+		perception_timer = 0.35 + rng.randf() * 0.2
+		_perceive()
+	if reload_timer > 0.0:
+		reload_timer -= delta
+		if reload_timer <= 0.0:
+			ammo_in_mag = int(Weapons.get_def(str(weapon["id"]))["mag"])
+	# Storm awareness overrides exploring and looting.
+	var storm = game.storm
+	if storm and storm.active and game.state == "playing":
+		var outside: bool = storm.is_outside(global_position)
+		var time_short: bool = storm.phase != "final" and storm.timer < 12.0
+		if outside or (time_short and not storm.is_in_safe_zone(global_position)):
+			if state != "storm":
+				state = "storm"
+				_pick_storm_target()
+		elif state == "storm" and storm.is_in_safe_zone(global_position):
+			state = "explore"
+			_pick_explore_target()
+	match state:
+		"storm":
+			if storm and storm.is_in_safe_zone(global_position):
+				state = "explore"
+				_pick_explore_target()
+			else:
+				if move_target == Vector3.ZERO:
+					_pick_storm_target()
+				_move_toward_target(delta, float(stats["speed"]))
+		"loot":
+			_update_loot_state(delta)
+		"combat":
+			_update_combat_state(delta)
+		"retreat":
+			_update_retreat_state(delta)
+		_:
+			_update_explore_state(delta)
+	# Gravity and movement
+	if not is_on_floor():
+		velocity.y -= GRAVITY_FALL * delta
+	else:
+		if velocity.y < 0.0:
+			velocity.y = 0.0
+	move_and_slide()
+	if game and game.world:
+		global_position = game.world.clamp_to_island(global_position)
+
+
+func _move_toward_target(delta: float, speed: float) -> void:
+	var direction := Vector3.ZERO
+	if nav_agent:
+		if nav_agent.target_position.distance_to(move_target) > 0.7:
+			nav_agent.target_position = move_target
+		var next := nav_agent.get_next_path_position()
+		direction = next - global_position
+		direction.y = 0.0
+		if direction.length() < 0.08:
+			direction = move_target - global_position
+			direction.y = 0.0
+	if direction.length() < 0.2:
+		direction = Vector3.ZERO
+	else:
+		direction = direction.normalized()
+	var move_speed := speed
+	if game and game.world and game.world.is_in_water(global_position):
+		move_speed *= 0.65
+	var target_velocity := direction * move_speed
+	velocity.x = move_toward(velocity.x, target_velocity.x, 32.0 * delta)
+	velocity.z = move_toward(velocity.z, target_velocity.z, 32.0 * delta)
+	if direction != Vector3.ZERO and (state == "explore" or state == "loot" or state == "storm"):
+		_face_direction(direction, delta)
+	elif direction != Vector3.ZERO and state == "retreat":
+		_face_direction(direction, delta)
+
+
+func _face_direction(dir: Vector3, delta: float) -> void:
+	var yaw := atan2(-dir.x, -dir.z)
+	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-12.0 * delta))
+
+
+func _perceive() -> void:
+	var space := get_world_3d().direct_space_state
+	var eye := global_position + Vector3(0, 1.55, 0)
+	var candidates: Array = []
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node != self and node.alive:
+			candidates.append(node)
+	for node in get_tree().get_nodes_in_group("player"):
+		if node.alive:
+			candidates.append(node)
+	var best = null
+	var best_score := -INF
+	var view_range: float = stats["view"]
+	for node in candidates:
+		if not is_instance_valid(node):
+			continue
+		var dist := global_position.distance_to(node.global_position)
+		if dist > view_range:
+			continue
+		var chest: Vector3 = node.global_position + Vector3(0, 1.15, 0)
+		var query := PhysicsRayQueryParameters3D.create(eye, chest, 3, [get_rid()])
+		query.collide_with_areas = false
+		var hit := space.intersect_ray(query)
+		if hit.is_empty() or hit["collider"] != node:
+			continue
+		var score := -dist
+		if node == target:
+			score += 10.0
+		if node == last_attacker:
+			score += 16.0
+		if personality_id == "aggressive" and node.is_in_group("player"):
+			score += view_range * 0.3
+		if personality_id == "explorer" and node.is_in_group("enemy"):
+			score += 4.0
+		if score > best_score:
+			best_score = score
+			best = node
+	if best != null:
+		var dist := global_position.distance_to(best.global_position)
+		var engage_range: float = stats["engage"]
+		var should_engage: bool = dist <= engage_range or best == last_attacker or (state == "combat" and best == target)
+		if should_engage and not _is_storm_escaping():
+			if best != target:
+				target = best
+				reaction_timer = rng.randf_range(0.45, 0.95)
+				strafe_timer = rng.randf_range(0.8, 2.0)
+			target_visible = true
+			last_seen_pos = best.global_position
+			last_seen_time = 0.0
+			if state != "combat" and state != "retreat":
+				state = "combat"
+				repath_timer = 0.0
+		elif target == best:
+			target_visible = true
+			last_seen_pos = best.global_position
+			last_seen_time = 0.0
+	else:
+		target_visible = false
+
+
+func _is_storm_escaping() -> bool:
+	var storm = game.storm
+	if storm == null or not storm.active:
+		return false
+	return storm.is_outside(global_position)
+
+
+func _update_explore_state(delta: float) -> void:
+	if target_visible and target != null and not _is_storm_escaping():
+		state = "combat"
+		return
+	if loot_seek_cooldown <= 0.0 and game.loot_manager:
+		var search_radius: float = stats["loot_radius"]
+		var loot = game.loot_manager.find_nearest(global_position, search_radius)
+		if loot != null and loot.global_position.distance_to(global_position) > 1.4:
+			loot_target = loot
+			move_target = loot.global_position
+			state = "loot"
+			return
+		elif loot != null:
+			_consume_loot(loot)
+			return
+	if move_target == Vector3.ZERO or global_position.distance_to(move_target) < 1.6 or move_retarget_timer <= 0.0:
+		_pick_explore_target()
+	_move_toward_target(delta, float(stats["speed"]))
+
+
+func _pick_explore_target() -> void:
+	move_retarget_timer = rng.randf_range(6.0, 12.0)
+	if game == null or game.world == null:
+		return
+	var storm = game.storm
+	var center := Vector2(global_position.x, global_position.z)
+	var radius := 28.0
+	if storm and storm.active:
+		center = storm.get_safe_center()
+		radius = maxf(storm.get_safe_radius() * 0.8, 6.0)
+	move_target = game.world.get_random_safe_point(center, radius)
+
+
+func _pick_storm_target() -> void:
+	var storm = game.storm
+	if storm == null or game.world == null:
+		move_target = Vector3.ZERO
+		return
+	var radius: float = maxf(storm.get_safe_radius() * 0.7, 2.0)
+	move_target = game.world.get_random_safe_point(storm.get_safe_center(), radius)
+
+
+func _update_loot_state(delta: float) -> void:
+	loot_state_timer -= delta
+	if loot_state_timer <= 0.0:
+		loot_seek_cooldown = 4.0
+		loot_target = null
+		state = "explore"
+		_pick_explore_target()
+		return
+	if target_visible and target != null and not _is_storm_escaping():
+		state = "combat"
+		return
+	if not is_instance_valid(loot_target) or loot_target.collected:
+		state = "explore"
+		return
+	move_target = loot_target.global_position
+	if global_position.distance_to(move_target) < 1.6:
+		_consume_loot(loot_target)
+		loot_target = null
+		state = "explore"
+		_pick_explore_target()
+		return
+	_move_toward_target(delta, float(stats["speed"]))
+
+
+func _consume_loot(loot) -> void:
+	if not is_instance_valid(loot) or loot.collected:
+		return
+	loot_seek_cooldown = 1.0
+	match loot.kind:
+		"weapon":
+			var new_score := Weapons.power_score(loot.weapon_id, loot.rarity)
+			var old_score := Weapons.power_score(str(weapon["id"]), int(weapon["rarity"]))
+			if new_score > old_score:
+				weapon = {"id": loot.weapon_id, "rarity": loot.rarity}
+				ammo_in_mag = int(Weapons.get_def(str(weapon["id"]))["mag"])
+				reload_timer = 0.0
+				_update_weapon_visual()
+		"ammo":
+			pass
+		"health", "bandage":
+			if hp < 55.0:
+				hp = minf(100.0, hp + float(loot.amount))
+			else:
+				heal_items = mini(4, heal_items + 1)
+		"shield":
+			if shield_val < 40.0:
+				shield_val = minf(100.0, shield_val + float(loot.amount))
+			else:
+				shield_items = mini(2, shield_items + 1)
+	loot.collected = true
+	game.loot_manager.remove_loot(loot)
+
+
+func _update_combat_state(delta: float) -> void:
+	if not _is_alive(target):
+		target = null
+		target_visible = false
+		state = "explore"
+		_pick_explore_target()
+		return
+	var to_target: Vector3 = target.global_position - global_position
+	to_target.y = 0.0
+	var dist: float = to_target.length()
+	var dir: Vector3 = to_target.normalized() if dist > 0.01 else Vector3.FORWARD
+	var hp_ratio := hp / 100.0
+	if hp_ratio <= float(stats["heal_at"]) and (heal_items > 0 or shield_items > 0) and dist > 7.0:
+		state = "retreat"
+		retreat_timer = 3.0
+		repath_timer = 0.0
+		return
+	# Look at the target when it is visible
+	if target_visible:
+		_face_direction(dir, delta)
+		var yaw := atan2(-dir.x, -dir.z)
+		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-14.0 * delta))
+	# Move to a good shooting spot
+	if repath_timer <= 0.0:
+		repath_timer = 0.4
+		var preferred: float = stats["preferred"]
+		if target_visible:
+			if dist > preferred + 4.0:
+				move_target = target.global_position
+			elif dist < preferred * 0.5:
+				var away: Vector3 = global_position - dir * (preferred * 0.8 + 4.0)
+				move_target = game.world.clamp_to_island(away)
+			else:
+				if strafe_timer <= 0.0:
+					strafe_timer = rng.randf_range(1.0, 2.4)
+					if rng.randf() < 0.55:
+						strafe_dir = -strafe_dir
+				var side: Vector3 = Vector3(-dir.z, 0.0, dir.x) * strafe_dir
+				var spot: Vector3 = global_position + side * 7.0 + dir * (dist - preferred) * 0.6
+				move_target = game.world.clamp_to_island(spot)
+		else:
+			move_target = last_seen_pos
+	_move_toward_target(delta, float(stats["speed"]) * 0.88)
+	# Shooting
+	if reload_timer > 0.0:
+		return
+	if ammo_in_mag <= 0:
+		_start_reload()
+		return
+	if not target_visible:
+		if last_seen_time > 4.5:
+			target = null
+			state = "explore"
+			_pick_explore_target()
+		return
+	if reaction_timer > 0.0 or fire_cooldown > 0.0:
+		return
+	var def := Weapons.get_def(str(weapon["id"]))
+	if dist > float(def["range"]) * 0.95:
+		return
+	_shoot_at(target)
+
+
+func _update_retreat_state(delta: float) -> void:
+	retreat_timer -= delta
+	if _is_alive(target):
+		var to_target: Vector3 = target.global_position - global_position
+		to_target.y = 0.0
+		var dir: Vector3 = to_target.normalized() if to_target.length() > 0.01 else Vector3.FORWARD
+		var away: Vector3 = global_position - dir * 9.0
+		move_target = game.world.clamp_to_island(away)
+		_face_direction(-dir, delta)
+	else:
+		repath_timer = 0.0
+	_move_toward_target(delta, float(stats["speed"]) * 1.05)
+	if retreat_timer <= 0.0:
+		if heal_items > 0:
+			heal_items -= 1
+			hp = minf(100.0, hp + 50.0)
+		elif shield_items > 0:
+			shield_items -= 1
+			shield_val = minf(100.0, shield_val + 50.0)
+		if target_visible and _is_alive(target) and not _is_storm_escaping():
+			state = "combat"
+			reaction_timer = rng.randf_range(0.3, 0.6)
+		else:
+			state = "explore"
+			_pick_explore_target()
+
+
+func _start_reload() -> void:
+	var def := Weapons.get_def(str(weapon["id"]))
+	reload_timer = float(def["reload"]) * 1.15
+	ammo_in_mag = 0
+
+
+func _shoot_at(tgt) -> void:
+	var def := Weapons.get_def(str(weapon["id"]))
+	var rar := Weapons.rarity(int(weapon["rarity"]))
+	ammo_in_mag = maxi(0, ammo_in_mag - 1)
+	fire_cooldown = 1.0 / (float(def["fire_rate"]) * ENEMY_FIRE_RATE_SCALE)
+	var eye := global_position + Vector3(0, 1.5, 0)
+	var target_pos: Vector3 = tgt.global_position + Vector3(0, 1.1, 0)
+	var dist := eye.distance_to(target_pos)
+	var base_dir := (target_pos - eye).normalized()
+	var chance: float = float(stats["accuracy"]) * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
+	var space := get_world_3d().direct_space_state
+	for p in int(def["pellets"]):
+		var dir := base_dir
+		if rng.randf() > chance:
+			var miss_yaw := rng.randf_range(-1.0, 1.0) * 0.16
+			var miss_pitch := rng.randf_range(-1.0, 1.0) * 0.1
+			dir = dir.rotated(Vector3.UP, miss_yaw).rotated(Vector3.RIGHT, miss_pitch).normalized()
+		elif int(def["pellets"]) > 1:
+			dir = dir.rotated(Vector3.UP, rng.randf_range(-1.0, 1.0) * 0.05).rotated(Vector3.RIGHT, rng.randf_range(-1.0, 1.0) * 0.05).normalized()
+		var end_point := eye + dir * float(def["range"])
+		var query := PhysicsRayQueryParameters3D.create(eye, end_point, 3, [get_rid()])
+		query.collide_with_areas = false
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			end_point = hit["position"]
+			var collider = hit["collider"]
+			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
+				var falloff := clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * 0.5, 0.5, 1.0)
+				var dmg := float(def["damage"]) * float(rar["mult"]) * ENEMY_DAMAGE_SCALE * falloff * rng.randf_range(0.85, 1.15)
+				collider.take_damage(dmg, self, false)
+		game.spawn_tracer(eye + dir * 0.6, end_point, true)
+	var listener = game.player
+	var volume := -12.0
+	if listener and is_instance_valid(listener):
+		var listener_dist: float = global_position.distance_to(listener.global_position)
+		volume = clampf(-4.0 - listener_dist * 0.3, -28.0, -4.0)
+	Sound.play_weapon(str(weapon["id"]), volume)
+	if ammo_in_mag <= 0:
+		_start_reload()
+
+
+func _is_alive(node) -> bool:
+	return node != null and is_instance_valid(node) and node.get("alive") == true
+
+
+func take_damage(amount: float, source = null, from_player: bool = false) -> void:
+	if not alive:
+		return
+	var remaining := amount
+	if shield_val > 0.0:
+		var absorbed := minf(shield_val, remaining)
+		shield_val -= absorbed
+		remaining -= absorbed
+	hp -= remaining
+	if source != null and is_instance_valid(source) and source != self:
+		last_attacker = source
+		if _is_alive(source) and not _is_storm_escaping():
+			if target != source:
+				target = source
+				reaction_timer = minf(reaction_timer, 0.18)
+				strafe_timer = rng.randf_range(0.6, 1.6)
+			target_visible = true
+			last_seen_pos = source.global_position
+			last_seen_time = 0.0
+			if state == "explore" or state == "loot" or state == "retreat":
+				state = "combat"
+				repath_timer = 0.0
+	if hp <= 0.0:
+		hp = 0.0
+		_die(source)
+		return
+	# A quick reaction to being shot from an unseen direction.
+	if source != null and from_player and not target_visible and state != "storm":
+		_perceive()
+
+
+func take_storm_damage(amount: float) -> void:
+	if not alive:
+		return
+	hp -= amount
+	if hp <= 0.0:
+		hp = 0.0
+		_die(null)
+
+
+func _die(source) -> void:
+	if not alive:
+		return
+	alive = false
+	remove_from_group("enemy")
+	if game:
+		if game.loot_manager:
+			game.loot_manager.spawn_drop(global_position, str(weapon["id"]), int(weapon["rarity"]), game.rng)
+		game.on_enemy_died(self, source)
+	died.emit(self, source)
+	queue_free()
+
+
+func get_health_ratio() -> float:
+	return clampf(hp / 100.0, 0.0, 1.0)
+
+
+func get_state_label() -> String:
+	return state
