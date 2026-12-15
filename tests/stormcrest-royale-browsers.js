@@ -90,6 +90,17 @@ function check(name, ok, detail = '') {
       await new Promise((r) => setTimeout(r, 700));
       const paused = await page.evaluate(() => ({ pointerReleased: document.pointerLockElement === null }));
       check(entry.name + ': Escape releases pointer lock / pauses', paused.pointerReleased, JSON.stringify(paused));
+      const filePage = await browser.newPage();
+      const fileUrl = 'file:///' + path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html').replace(/\\/g, '/');
+      await filePage.goto(fileUrl, { waitUntil: 'domcontentloaded' });
+      await new Promise((r) => setTimeout(r, 600));
+      const fileInfo = await filePage.evaluate(() => ({
+        notice: (document.getElementById('status-notice') || {}).textContent || '',
+        visible: (document.getElementById('status') || {}).style.visibility || '',
+        raw: document.body.innerText.includes('Failed to fetch')
+      }));
+      check(entry.name + ': file:// guard shows a clear web-address message', /opened from a web address/.test(fileInfo.notice) && fileInfo.visible === 'visible' && !fileInfo.raw, JSON.stringify(fileInfo));
+      await filePage.close();
       await browser.close();
     }
   } finally {

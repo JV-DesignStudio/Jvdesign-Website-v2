@@ -65,7 +65,8 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav'
+    'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
+    'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];
   const missing = required.filter((n) => !has(n));
   check('zip contains the complete Godot project', missing.length === 0, missing.join(', ') || names.length + ' files');

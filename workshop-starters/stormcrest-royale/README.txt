@@ -17,6 +17,7 @@ Mouse        look
 Left click   fire
 Right click  aim (mouse wheel changes zoom; sniper opens a scope)
 F3           FPS and render-scale overlay
+Pause menu   sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty
 R            reload
 E            pick up loot
 1 - 5        switch weapon slot
@@ -75,8 +76,8 @@ scenes/game.tscn           match root (builds the island, player, AI, loot, stor
 scenes/player.tscn         first-person ranger
 scenes/enemy.tscn          AI rival
 scenes/loot.tscn           one loot pickup
-scripts/settings.gd        sensitivity, aim sensitivity, volume, render scale, shadows, AI difficulty (autoload)
-scripts/sound.gd           small pooled sound effects (autoload)
+scripts/settings.gd        sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty (autoload)
+scripts/sound.gd           pooled effects, footsteps, heartbeat, storm ambience loop (autoload)
 scripts/weapons.gd         all five weapons and the five rarities
 scripts/world.gd           procedural island, buildings, props, loot points, navigation
 scripts/player.gd          movement, mouse look, shooting, reloading, inventory
@@ -86,7 +87,7 @@ scripts/loot_manager.gd    random loot spawning and drops
 scripts/storm.gd           shrinking storm, damage, safe-zone maths
 scripts/hud.gd             HUD, briefing, pause, inventory, victory / defeat
 scripts/minimap.gd         island map with safe zone and storm circle
-scripts/overlay.gd         crosshair, hit marker, damage flash, sniper scope
+scripts/overlay.gd         crosshair, hit marker, damage flash, sniper scope, damage direction arc
 scripts/game.gd            match flow, stats, victory / defeat
 assets/audio/*.wav         small synthesised sound effects
 tests/smoke.gd             headless smoke test

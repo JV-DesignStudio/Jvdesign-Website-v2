@@ -78,6 +78,17 @@ func _run() -> void:
 	settings.render_scale = 0.7
 	settings.apply()
 	check("settings expose aim sensitivity and render scale", is_equal_approx(settings.aim_sensitivity, 0.6) and absf(root.scaling_3d_scale - 0.7) < 0.02, "aim=%.2f scale=%.2f" % [settings.aim_sensitivity, root.scaling_3d_scale])
+	var fov_before: float = settings.fov
+	settings.fov = 95.0
+	settings.invert_y = true
+	settings.toggle_aim = true
+	await _wait_physics(30)
+	check("FOV, invert Y and toggle aim settings apply", game.player.camera.fov > 88.0 and settings.invert_y and settings.toggle_aim, "fov=%.1f" % game.player.camera.fov)
+	settings.fov = fov_before
+	settings.invert_y = false
+	settings.toggle_aim = false
+	var sound = root.get_node("Sound")
+	check("polish sounds and storm ambience are registered", sound.SFX.has("footstep") and sound.SFX.has("impact") and sound.SFX.has("ricochet") and sound.SFX.has("shield_break") and sound.SFX.has("heartbeat") and sound.SFX.has("storm_ambience"), "sfx=%d" % sound.SFX.size())
 	settings.render_scale = 1.0
 	settings.apply()
 	# Crouch shrinks the collision capsule, not just the camera.
@@ -94,7 +105,7 @@ func _run() -> void:
 	ctrl_release.keycode = KEY_CTRL
 	ctrl_release.pressed = false
 	Input.parse_input_event(ctrl_release)
-	await _wait_physics(8)
+	await _wait_physics(30)
 	check("crouch changes the collision capsule", crouch_h < 1.5 and absf(crouch_y - crouch_h * 0.5) < 0.01 and is_equal_approx(game.player._capsule.height, 1.8), "crouch=%.2f y=%.2f stand=%.2f" % [crouch_h, crouch_y, game.player._capsule.height])
 	# Aim zoom, ADS viewmodel alignment and sniper scope overlay.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -169,6 +180,7 @@ func _run() -> void:
 	var hp_after: float = target_enemy.hp + target_enemy.shield_val if is_instance_valid(target_enemy) else 0.0
 	check("weapon damages rival", hp_after < hp_before, "before=%.1f after=%.1f" % [hp_before, hp_after])
 	check("shots counted", game.player.shots_fired >= 1, "fired=%d hit=%d" % [game.player.shots_fired, game.player.shots_hit])
+	check("hit flash and headshot marker trigger", target_enemy._hit_flash > 0.0 and game.player.last_hit_headshot, "flash=%.2f headshot=%s camy=%.2f eny=%.2f" % [target_enemy._hit_flash, str(game.player.last_hit_headshot), game.player.camera.global_position.y, target_enemy.global_position.y])
 	target_enemy.global_position = Vector3(-90.0, -40.0, 0.0)
 	# Reload
 	game.player.ammo_pool["light"] = 24

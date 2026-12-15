@@ -31,8 +31,8 @@ the part that cannot be cached separately.
 | workshops/unity-3d-platformer.html | 175 | 46 | 132 | 9 | 1,648 | ok |
 | workshops/nuclear-blueprint.html | 173 | 48 | 135 | 8 | 541 | ok |
 | workshops/unreal-top-down-shooter.html | 171 | 37 | 133 | 9 | 2,590 | ok |
+| workshops/stormcrest-royale-workshop.html | 162 | 42 | 1 | 12 | 1,762 | ok |
 | workshops/roblox-adventure-workshop.html | 158 | 30 | 22 | 9 | 2,689 | ok |
-| workshops/stormcrest-royale-workshop.html | 156 | 40 | 1 | 12 | 1,719 | ok |
 | workshops/unreal-zombie-survivor.html | 154 | 45 | 115 | 11 | 687 | ok |
 | workshops/tinkercad-ep8-shapes.html | 153 | 30 | 20 | 10 | 2,076 | ok |
 | workshops/mugen-workshop.html | 148 | 31 | 24 | 10 | 1,962 | ok |

@@ -200,6 +200,7 @@
     <a href="#step-7">7 Storm</a>
     <a href="#step-8">8 Together</a>
     <a href="#step-9">9 Make it yours</a>
+    <a href="#advance">Advance</a>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
     <p class="br-progress-note">Your ticks are saved on this device only. Come back any time and carry on where you left off.</p>
@@ -1672,6 +1673,82 @@ func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
       <img src="../assets/workshop-stormcrest/menu.webp" alt="Stormcrest Royale main menu with Play, How to Play and Settings buttons over a drawn island scene" loading="lazy" decoding="async">
       <figcaption>The main menu uses the same Settings autoload that the pause menu uses.</figcaption>
     </figure>
+  </section>
+
+<section class="br-section" id="advance">
+    <h2>Advance: game feel, sound and settings</h2>
+    <p class="br-lede">Once the nine stages run, these smaller touches turn the project from a working prototype into a game that feels finished. They are also good examples of how to add a feature without breaking the core loop: change one system, test it, then play a match.</p>
+    <div class="br-walk-grid">
+      <article class="br-walk-card">
+        <h3>Hit feedback and headshots</h3>
+        <p>A shot now checks where the ray hit the rival. Above the shoulders counts as a headshot for 50% extra damage, and the hit marker turns gold. Shots that hit the world play an impact sound and sometimes a ricochet instead of silence. Rivals also flash bright for a moment when damaged, so you can tell a hit landed.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (headshots and wall impact sounds)
+var headshot: bool = collider.is_in_group("enemy") and hit["position"].y >= collider.global_position.y + 1.45
+var dmg := float(def["damage"]) * float(rar["mult"]) * falloff
+if headshot:
+    dmg *= 1.5
+    last_hit_headshot = true
+# after the pellet loop:
+if hit_world:
+    Sound.play("impact", -10.0, _rng.randf_range(0.9, 1.1))
+    if _rng.randf() < 0.3:
+        Sound.play("ricochet", -13.0, _rng.randf_range(0.9, 1.2))</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (hit flash)
+if _hit_flash > 0.0:
+    _hit_flash = maxf(0.0, _hit_flash - delta)
+    var glow := clampf(_hit_flash / 0.18, 0.0, 1.0)
+    for mat in _visual_mats:
+        mat.emission_enabled = glow > 0.0
+        mat.emission = Color(1.0, 0.94, 0.8)
+        mat.emission_energy_multiplier = glow * 2.4</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Audio polish</h3>
+        <p>New synthesised WAV sounds cover footsteps, wall impacts, ricochets, shield break, a low-health heartbeat, and a looping storm ambience. The ambience gets louder as the wall gets closer and plays through the same pooled Sound autoload as the guns. In the player script, a step timer plays footsteps only while moving on the floor.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/sound.gd (storm ambience loop)
+func set_storm_ambience(active: bool, intensity: float = 0.5) -> void:
+    if _ambience == null:
+        return
+    if active:
+        if not _ambience.playing:
+            _ambience.play()
+        _ambience.volume_db = lerpf(-30.0, -7.0, clampf(intensity, 0.0, 1.0))
+    elif _ambience.playing:
+        _ambience.stop()</code></pre></div>
+        <p>Footsteps use a short timer: 0.34 seconds while sprinting, 0.45 while walking and 0.58 while crouched. The low-health heartbeat repeats every 0.85 seconds below 35 health.</p>
+      </article>
+      <article class="br-walk-card">
+        <h3>More settings</h3>
+        <p>The settings autoload now also stores field of view, invert Y and toggle aim. They appear in both the main menu and the pause menu, and the player reads them live. FOV scales the normal view and the aim/scope zoom together, so a wider screen does not break the sniper scope.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (FOV, invert Y and toggle aim)
+var fov := 76.0
+var invert_y := false
+var toggle_aim := false</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (advanced settings in the controller)
+pitch -= motion.relative.y * sens * (-1.0 if Settings.invert_y else 1.0)
+var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+aiming = (aim_toggled if Settings.toggle_aim else right_held) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+var base_fov := Settings.fov</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Storm warning and damage direction</h3>
+        <p>When a rival hits you, the HUD flashes red and the overlay draws a red arc pointing toward the attacker for about a second. If you are outside the storm, a flashing warning appears under the timer so you never have to guess why health is draining. Both are drawn from values the player already owns, so they add no new accounts or network calls.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/overlay.gd (damage direction arc and headshot marker)
+var to_src: Vector3 = player.last_hit_from.global_position - player.global_position
+var rel: float = wrapf(atan2(-to_src.x, -to_src.z) - float(player.yaw), -PI, PI)
+var arc_angle := -PI * 0.5 - rel
+draw_arc(c, arc_r, arc_angle - 0.24, arc_angle + 0.24, 18, Color(1.0, 0.25, 0.22, arc_alpha * 0.9), 7.0, true)
+var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.38, 0.3, a)</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (storm warning and low FPS hint)
+if _fps_visible and _fps_label:
+    _fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
+if _low_fps_time > 4.0 and not _low_fps_noticed:
+    _low_fps_noticed = true
+    show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
+_storm_warning.visible = outside_now</code></pre></div>
+      </article>
+    </div>
+    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds and the storm warning. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
   </section>
 
 <section class="br-section ws-challenge" id="debug-challenges">

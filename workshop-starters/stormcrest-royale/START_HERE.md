@@ -26,7 +26,8 @@ Controls are listed on the briefing screen and in README.txt.
 
 The nine-stage workshop on JVDesignStudio walks you through building each
 system: the island, the player, your first weapon, AI rivals, the full island,
-loot, the storm, bringing it together, and making it your own.
+loot, the storm, bringing it together, and making it your own. An Advance
+section after the stages covers hit feedback, audio polish and extra settings.
 
 Each stage points at the exact file in this project, so you can compare your
 code with a working version at any time.

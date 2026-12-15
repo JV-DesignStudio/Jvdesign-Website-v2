@@ -90,10 +90,16 @@ The test parks the rivals, wakes one at a time, and checks:
 - settings (aim sensitivity, render scale), crouch capsule, zoom/scope,
   AI difficulty scales, avoidance and cover search
 - pause settings panel and F3 FPS overlay
+- headshot detection, enemy hit flash and gold headshot marker
+- footsteps, impact, ricochet, shield break, heartbeat and storm ambience
+- FOV, invert Y and toggle aim settings
+- storm warning label and damage direction arc
 
 The full-match test runs 20 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length
 inside the 10 minute storm window.
+
+Game feel additions: rivals flash on hit and the overlay marks headshots in gold. The player reads FOV, invert Y and toggle aim from the Settings autoload, and the pause/main menus expose them. New synthesised WAVs cover footsteps, wall impact, ricochet, shield break, low-health heartbeat and a looping storm ambience that gets louder near the wall. The workshop has an Advance section after the nine stages that walks through these additions with exact snippets.
 
 The browser build was tested in Chromium, Chrome and Edge (headless Puppeteer,
 software WebGL) with an HTTP server serving the exported folder: load, main

@@ -66,6 +66,7 @@ function check(name, ok, detail = '') {
           checks: document.querySelectorAll('input[data-step-check]').length,
           checkpoints: document.querySelectorAll('.br-checkpoint').length,
           explains: document.querySelectorAll('textarea[data-explain]').length,
+          advance: !!document.getElementById('advance'),
           canvases: [...document.querySelectorAll('.br-lab canvas')].map((c) => c.id),
           dbg: document.querySelectorAll('.dbg-card').length,
           finishHidden: !document.getElementById('finishBanner').classList.contains('show'),
@@ -85,6 +86,7 @@ function check(name, ok, detail = '') {
       check('next step uses shared kicker ' + where, /Up next in the series/.test(info.nextText));
       check('nine stages and nine checks ' + where, info.stages === 9 && info.checks === 9, info.stages + ' / ' + info.checks);
       check('nine checkpoint quizzes and explain-it-back boxes ' + where, info.checkpoints === 9 && info.explains === 9, info.checkpoints + ' / ' + info.explains);
+      check('advance section covers game feel, audio and settings ' + where, info.advance);
       check('four lab canvases ' + where, info.canvases.length === 4 && info.canvases.every(Boolean), info.canvases.join(','));
       check('five debugging challenges ' + where, info.dbg === 5, String(info.dbg));
       check('finish banner hidden before completion ' + where, info.finishHidden);
