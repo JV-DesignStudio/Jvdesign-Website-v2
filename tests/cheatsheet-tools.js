@@ -73,8 +73,20 @@ const PAGES = [
           await new Promise((r) => setTimeout(r, 40));
           copied = btn.textContent.trim();
         }
+        let printCalled = false;
+        const printBtn = document.querySelector('.cheat-print');
+        if (printBtn) {
+          const origPrint = window.print;
+          try { window.print = () => { printCalled = true; }; } catch (e) {}
+          printBtn.click();
+          try { window.print = origPrint; } catch (e) {}
+        }
         return {
           version: (document.querySelector('.cheat-version') || {}).textContent || '',
+          difficulty: (document.querySelector('.cheat-difficulty') || {}).textContent || '',
+          verified: (document.querySelector('.cheat-verified') || {}).textContent || '',
+          hasPrint: !!printBtn,
+          printCalled,
           hasSearch: !!search,
           before, after,
           copyCount: document.querySelectorAll('.cheat-copy').length,
@@ -91,6 +103,9 @@ const PAGES = [
       check(label + ': search box present and filters', res.hasSearch && res.after === 0 && res.before === res.cards, `before ${res.before} after ${res.after}`);
       check(label + ': copy button on code cards', res.copyCount >= 1 && res.copied === 'Copied', 'copy ' + res.copyCount + ' -> ' + res.copied);
       if (p.version) check(label + ': pinned version badge', res.version.indexOf(p.version) === 0 || res.version.indexOf(p.version) >= 0, res.version);
+      check(label + ': shows a difficulty label', /Beginner|Intermediate|Advanced/.test(res.difficulty), res.difficulty);
+      check(label + ': shows a last-checked date', /Last checked: \d+ \w+ \d{4}/.test(res.verified), res.verified);
+      check(label + ': Print button calls window.print', res.hasPrint && res.printCalled);
       check(label + ': no overflow at 1440', res.sw <= res.cw + 2, res.sw + '/' + res.cw);
       check(label + ': no runtime errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 

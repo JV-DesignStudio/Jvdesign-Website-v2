@@ -1,11 +1,30 @@
-/* cheatsheet-tools.js - A1593
+/* cheatsheet-tools.js - A1593, A3825
    Shared enhancements for the JVDS engine cheat sheets:
    - renders the pinned engine version from <meta name="engine-version">
+   - adds a difficulty label and last-checked date
    - adds a search box that filters the sheet cards
    - adds a Copy button to every code block
+   - adds a Print button for a clean printable sheet
    Loaded as an external script so the pages keep a strict CSP. */
 (function () {
   'use strict';
+
+  var SHEET_INFO = {
+    godot: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    gamemaker: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    gdevelop: { difficulty: 'Beginner', verified: '15 Dec 2026' },
+    pico8: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    defold: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    roblox: { difficulty: 'Beginner', verified: '15 Dec 2026' },
+    scratch: { difficulty: 'Beginner', verified: '15 Dec 2026' },
+    minecraft: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    javascript: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    python: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    java: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    cpp: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    unity: { difficulty: 'Intermediate', verified: '15 Dec 2026' },
+    unreal: { difficulty: 'Advanced', verified: '15 Dec 2026' }
+  };
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();
@@ -29,6 +48,24 @@
       else hero.insertBefore(badge, hero.firstChild);
     }
 
+    // 1b. Shared difficulty and last-checked labels
+    var slugMatch = (location.pathname || '').match(/([a-z0-9]+)-cheatsheet\.html/i);
+    var info = (slugMatch && SHEET_INFO[slugMatch[1].toLowerCase()]) || { difficulty: 'Beginner', verified: '15 Dec 2026' };
+    if (hero) {
+      var anchor = hero.querySelector('.cheat-version') || hero.querySelector('.cheat-tag');
+      var addBadge = function (cls, text) {
+        if (hero.querySelector('.' + cls)) return;
+        var el = document.createElement('span');
+        el.className = 'cheat-badge ' + cls;
+        el.textContent = text;
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+        else hero.insertBefore(el, hero.firstChild);
+        anchor = el;
+      };
+      addBadge('cheat-difficulty', info.difficulty);
+      addBadge('cheat-verified', 'Last checked: ' + info.verified);
+    }
+
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.sheet-card'));
 
     // 2. Search toolbar
@@ -43,10 +80,17 @@
     count.className = 'cheat-count';
     var note = document.createElement('span');
     note.className = 'cheat-note';
-    note.textContent = 'Use the Copy button on any card.';
+    note.textContent = 'Search, copy a card, or print the sheet.';
+    var printBtn = document.createElement('button');
+    printBtn.type = 'button';
+    printBtn.className = 'cheat-print no-print';
+    printBtn.textContent = 'Print';
+    printBtn.setAttribute('aria-label', 'Print this cheat sheet');
+    printBtn.addEventListener('click', function () { try { window.print(); } catch (e) {} });
     bar.appendChild(input);
     bar.appendChild(count);
     bar.appendChild(note);
+    bar.appendChild(printBtn);
     if (wrap && wrap.insertBefore) wrap.insertBefore(bar, grid);
 
     function apply() {
