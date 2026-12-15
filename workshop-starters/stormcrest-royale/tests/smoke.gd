@@ -41,13 +41,33 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var settings = root.get_node("Settings")
+	settings.champion_unlocked = false
+	check("seven characters with a locked champion", Settings.CHARACTERS.size() == 7 and not settings.is_character_unlocked(6))
+	settings.character_index = 6
+	check("locked champion falls back to ranger", settings.get_character()["name"] == "Ranger")
+	settings.character_index = 2
+	settings.crosshair_style = "chevron"
+	settings.crosshair_color_name = "cyan"
 	var game_scene = load("res://scenes/game.tscn")
 	var game = game_scene.instantiate()
 	root.add_child(game)
 	await _wait_physics(4)
 	check("world built", game.world != null and game.world.nav_polygon_count > 0, "nav polygons=%d loot=%d spawns=%d" % [game.world.nav_polygon_count, game.loot_manager.total_spawned, game.world.get_spawn_points().size()])
 	check("spawn points exist", game.world.get_spawn_points().size() > 20, "spawns=%d" % game.world.get_spawn_points().size())
-	check("20 AI spawned", game.enemies.size() == 20, "enemies=%d" % game.enemies.size())
+	check("world has 14 landmarks and radius helpers", game.world.get_pois().size() == 14 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
+	check("more loot for the bigger island", game.loot_manager.total_spawned >= 150, "loot=%d" % game.loot_manager.total_spawned)
+	check("30 AI spawned", game.enemies.size() == 30, "enemies=%d" % game.enemies.size())
+	check("character select applies to HUD and arms", game.hud._character_label.text == "BLAZE" and game.player._vm_arms.get_child_count() >= 4, "tag=%s" % game.hud._character_label.text)
+	check("crosshair style and colour settings load", settings.crosshair_style == "chevron" and settings.get_crosshair_color() == Settings.CROSSHAIR_COLORS["cyan"])
+	settings.reticle_palette = "red_green_safe"
+	settings.crosshair_color_name = "green"
+	check("colour-blind reticle palette maps green", settings.get_crosshair_color() == Settings.RETICLE_MAPS["red_green_safe"]["green"])
+	settings.reticle_palette = "default"
+	settings.crosshair_color_name = "cyan"
+	check("touch controls and input tuning settings exist", game.hud.touch_controls != null and game.player.has_method("apply_touch_look") and game.player.has_method("_poll_gamepad") and game.player.has_method("_apply_aim_assist") and settings.has_method("is_character_unlocked"))
+	check("accessibility settings exist", Settings.RETICLE_PALETTES.size() == 4 and settings.touch_sensitivity > 0.0 and settings.stick_deadzone > 0.0 and settings.crosshair_size > 0.0)
+	check("rivals have a character and hat", not game.enemies[0].character.is_empty() and game.enemies[0].character.has("hat"))
+	settings.character_index = 0
 	check("5 weapons defined", Weapons.DEFS.size() == 5)
 	check("5 rarities defined", Weapons.RARITIES.size() == 5)
 	check("briefing state", game.state == "briefing")
@@ -55,6 +75,61 @@ func _run() -> void:
 	game.start_match()
 	await _wait_physics(30)
 	check("match starts", game.state == "playing")
+	# Touch controls drive the same player actions.
+	var tc = game.hud.touch_controls
+	var touch_fire := InputEventScreenTouch.new()
+	touch_fire.index = 1
+	touch_fire.position = tc._build_buttons()[0]["pos"]
+	touch_fire.pressed = true
+	tc._input(touch_fire)
+	check("touch button turns on touch mode and fires", game.player.touch_mode and game.player.touch_fire)
+	var touch_fire_up := InputEventScreenTouch.new()
+	touch_fire_up.index = 1
+	touch_fire_up.position = touch_fire.position
+	touch_fire_up.pressed = false
+	tc._input(touch_fire_up)
+	check("touch fire release stops firing", not game.player.touch_fire)
+	var stick_pos: Vector2 = tc._stick_origin()
+	if stick_pos == Vector2.ZERO:
+		stick_pos = Vector2(110, tc.size.y - 108)
+	var stick_on := InputEventScreenTouch.new()
+	stick_on.index = 2
+	stick_on.position = stick_pos
+	stick_on.pressed = true
+	tc._input(stick_on)
+	var stick_drag := InputEventScreenDrag.new()
+	stick_drag.index = 2
+	stick_drag.position = stick_pos + Vector2(0, -40)
+	stick_drag.relative = Vector2(0, -40)
+	tc._input(stick_drag)
+	check("touch stick sets movement", game.player.touch_move.y < -0.1, "move=%s" % str(game.player.touch_move))
+	var stick_off := InputEventScreenTouch.new()
+	stick_off.index = 2
+	stick_off.position = stick_drag.position
+	stick_off.pressed = false
+	tc._input(stick_off)
+	var look_on := InputEventScreenTouch.new()
+	look_on.index = 3
+	look_on.position = Vector2(maxf(tc.size.x * 0.8, 900.0), tc.size.y * 0.5)
+	look_on.pressed = true
+	tc._input(look_on)
+	var look_drag := InputEventScreenDrag.new()
+	look_drag.index = 3
+	look_drag.position = look_on.position + Vector2(18, 0)
+	look_drag.relative = Vector2(18, 0)
+	var yaw_before_drag: float = game.player.yaw
+	tc._input(look_drag)
+	check("touch look drag turns the player", not is_equal_approx(game.player.yaw, yaw_before_drag))
+	var look_off := InputEventScreenTouch.new()
+	look_off.index = 3
+	look_off.position = look_drag.position
+	look_off.pressed = false
+	tc._input(look_off)
+	game.player.touch_mode = false
+	game.player.touch_move = Vector2.ZERO
+	game.player.touch_aim = false
+	game.player.touch_crouch = false
+	game.player.touch_fire = false
 	check("player on ground", game.player.is_on_floor(), "y=%.2f" % game.player.global_position.y)
 	# Real key input movement
 	var start_pos: Vector3 = game.player.global_position
@@ -87,7 +162,12 @@ func _run() -> void:
 	settings.fov = fov_before
 	settings.invert_y = false
 	settings.toggle_aim = false
+	var yaw_before_touch: float = game.player.yaw
+	game.player.apply_touch_look(Vector2(24.0, 0.0))
+	check("touch look turns the player", not is_equal_approx(game.player.yaw, yaw_before_touch), "yaw=%.3f" % game.player.yaw)
+	game.player.yaw = yaw_before_touch
 	var sound = root.get_node("Sound")
+	check("reload and wind hooks exist", sound.has_method("play_reload_stage") and sound.has_method("stop_wind_ambience"))
 	check("polish sounds and storm ambience are registered", sound.SFX.has("footstep") and sound.SFX.has("impact") and sound.SFX.has("ricochet") and sound.SFX.has("shield_break") and sound.SFX.has("heartbeat") and sound.SFX.has("storm_ambience"), "sfx=%d" % sound.SFX.size())
 	settings.render_scale = 1.0
 	settings.apply()
@@ -173,7 +253,9 @@ func _run() -> void:
 	game.player.pitch = 0.0
 	game.player.velocity = Vector3.ZERO
 	target_enemy.global_position = pair[1] + Vector3(0, 0.05, 0)
-	await _wait_physics(2)
+	await _wait_physics(3)
+	target_enemy.global_position = Vector3(pair[1].x, game.player.global_position.y, pair[1].z)
+	await _wait_physics(1)
 	var hp_before: float = target_enemy.hp + target_enemy.shield_val
 	game.player._fire()
 	await _wait_physics(1)
@@ -323,8 +405,9 @@ func _run() -> void:
 			e.take_damage(9999.0, game.player, true)
 	await _wait_physics(3)
 	check("victory triggers", game.state == "won", "state=%s alive=%d" % [game.state, game.get_alive_count()])
+	check("victory unlocks the champion character", settings.champion_unlocked)
 	var stats: Dictionary = game.get_player_stats()
-	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 21)
+	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 31)
 	# Reload scene and test defeat
 	game.queue_free()
 	await _wait_physics(4)

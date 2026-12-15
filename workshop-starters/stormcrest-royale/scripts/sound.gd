@@ -96,7 +96,7 @@ func play_elimination() -> void:
 
 
 func play_reload_stage(progress: float) -> void:
-	play("reload", -6.0 + progress * 4.0, 0.9 + progress * 0.3)
+	play("reload", -16.0 + progress * 6.0, 0.85 + progress * 0.35)
 
 
 func start_wind_ambience() -> void:

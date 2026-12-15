@@ -166,7 +166,7 @@ function check(name, ok, detail = '') {
         await page.evaluate(() => {
           document.getElementById('wpn-fire-btn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         });
-        await new Promise((r) => setTimeout(r, 420));
+        await page.waitForFunction(() => /Shots fired: [1-9]/.test(document.getElementById('wpn-live').textContent), { timeout: 5000 }).catch(() => {});
         await page.evaluate(() => {
           window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
         });
@@ -198,7 +198,7 @@ function check(name, ok, detail = '') {
           btn.scrollIntoView({ block: 'center' });
           btn.click();
         });
-        await new Promise((r) => setTimeout(r, 500));
+        await page.waitForFunction(() => /Keeps its distance/.test(document.getElementById('ai-desc').textContent), { timeout: 4000 }).catch(() => {});
         const ai = await page.evaluate(() => ({
           desc: document.getElementById('ai-desc').textContent,
           active: document.querySelector('.ai-persona.is-active')?.getAttribute('data-persona'),
@@ -219,7 +219,7 @@ function check(name, ok, detail = '') {
           document.getElementById('storm-play-btn').scrollIntoView({ block: 'center' });
           document.getElementById('storm-play-btn').click();
         });
-        await new Promise((r) => setTimeout(r, 350));
+        await page.waitForFunction(() => document.getElementById('storm-play-btn').textContent === 'Pause' && document.getElementById('storm-radius').textContent === '60 m', { timeout: 5000 }).catch(() => {});
         const storm = await page.evaluate(() => ({
           radius: document.getElementById('storm-radius').textContent,
           play: document.getElementById('storm-play-btn').textContent,

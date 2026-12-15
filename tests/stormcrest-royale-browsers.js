@@ -69,7 +69,7 @@ function check(name, ok, detail = '') {
       // Main menu Play button, then briefing Drop In button at 1280x720.
       await page.mouse.click(640, 405);
       await new Promise((r) => setTimeout(r, 1800));
-      await page.mouse.click(640, 487);
+      await page.mouse.click(640, 331);
       await new Promise((r) => setTimeout(r, 2200));
       const state = await page.evaluate(() => ({
         pointerLocked: document.pointerLockElement !== null,
@@ -101,6 +101,39 @@ function check(name, ok, detail = '') {
       }));
       check(entry.name + ': file:// guard shows a clear web-address message', /opened from a web address/.test(fileInfo.notice) && fileInfo.visible === 'visible' && !fileInfo.raw, JSON.stringify(fileInfo));
       await filePage.close();
+      await browser.close();
+    }
+    // Mobile touch emulation: landscape phone viewport with real touch events.
+    {
+      const browser = await puppeteer.launch({
+        headless: true,
+        args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']
+      });
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.setViewport({ width: 844, height: 390, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const resp = await page.goto(base + DEMO, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      check('Mobile emulation: demo returns 200', resp && resp.status() === 200, 'status ' + (resp && resp.status()));
+      await page.waitForFunction(() => {
+        const c = document.getElementById('canvas');
+        return c && c.width > 0 && c.height > 0;
+      }, { timeout: 60000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 11000));
+      await page.touchscreen.tap(422, 219);
+      await new Promise((r) => setTimeout(r, 1800));
+      await page.touchscreen.tap(422, 179);
+      await new Promise((r) => setTimeout(r, 2200));
+      await page.touchscreen.touchStart(620, 190);
+      await page.touchscreen.touchMove(680, 190);
+      await page.touchscreen.touchEnd();
+      await page.touchscreen.tap(793, 335);
+      await new Promise((r) => setTimeout(r, 900));
+      const mobile = await page.evaluate(() => ({
+        canvas: !!document.getElementById('canvas') && document.getElementById('canvas').width > 0,
+        rotateHint: !!document.getElementById('rotate-hint')
+      }));
+      check('Mobile emulation: canvas loads and touch taps run without crashes', mobile.canvas && mobile.rotateHint && errors.length === 0, JSON.stringify(mobile) + (errors.length ? ' ' + errors[0] : ''));
       await browser.close();
     }
   } finally {

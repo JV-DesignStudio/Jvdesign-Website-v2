@@ -1,6 +1,6 @@
 ﻿extends Node
 ## Settings autoload: remembers mouse, aim, audio, difficulty, render scale,
-## character choice and crosshair style.
+## character choice, crosshair style, touch/gamepad tuning and accessibility.
 
 const CONFIG_PATH := "user://stormcrest_settings.cfg"
 
@@ -11,6 +11,7 @@ const CHARACTERS := [
 	{"id": "phantom", "name": "Phantom", "color": Color(0.68, 0.38, 0.95), "accent": Color(0.92, 0.78, 1.0), "hat": "hood"},
 	{"id": "frost", "name": "Frost", "color": Color(0.42, 0.86, 0.92), "accent": Color(0.96, 1.0, 1.0), "hat": "beanie"},
 	{"id": "ember", "name": "Ember", "color": Color(1.0, 0.68, 0.22), "accent": Color(1.0, 0.96, 0.82), "hat": "bandana"},
+	{"id": "champion", "name": "Champion", "color": Color(0.98, 0.8, 0.22), "accent": Color(0.3, 0.9, 1.0), "hat": "crown", "locked": true},
 ]
 
 const CROSSHAIR_STYLES := ["classic", "dot", "cross", "circle", "chevron", "plus"]
@@ -24,24 +25,62 @@ const CROSSHAIR_COLORS := {
 	"orange": Color(1.0, 0.65, 0.22),
 	"purple": Color(0.72, 0.42, 1.0),
 }
+const RETICLE_PALETTES := ["default", "red_green_safe", "blue_yellow_safe", "high_contrast"]
+const RETICLE_PALETTE_NAMES := ["Default", "Red-green safe", "Blue-yellow safe", "High contrast"]
+const RETICLE_MAPS := {
+	"red_green_safe": {
+		"green": Color(0.34, 0.71, 0.91), "red": Color(0.9, 0.62, 0.0),
+		"pink": Color(0.8, 0.47, 0.65), "orange": Color(0.94, 0.89, 0.25),
+		"yellow": Color(0.94, 0.89, 0.25), "cyan": Color(0.34, 0.71, 0.91),
+		"purple": Color(0.0, 0.45, 0.7), "white": Color(1, 1, 1),
+	},
+	"blue_yellow_safe": {
+		"cyan": Color(0.9, 0.6, 0.0), "green": Color(0.94, 0.89, 0.25),
+		"red": Color(0.84, 0.37, 0.0), "pink": Color(0.8, 0.47, 0.65),
+		"orange": Color(0.94, 0.89, 0.25), "yellow": Color(0.94, 0.89, 0.25),
+		"purple": Color(0.0, 0.45, 0.7), "white": Color(1, 1, 1),
+	},
+	"high_contrast": {
+		"green": Color(0.0, 1.0, 0.25), "red": Color(1.0, 0.15, 0.15),
+		"cyan": Color(0.1, 0.95, 1.0), "yellow": Color(1.0, 1.0, 0.0),
+		"pink": Color(1.0, 0.25, 0.75), "orange": Color(1.0, 0.65, 0.0),
+		"purple": Color(0.8, 0.4, 1.0), "white": Color(1, 1, 1),
+	},
+}
 
 var sensitivity := 1.0
 var aim_sensitivity := 0.75
 var fov := 76.0
 var invert_y := false
 var toggle_aim := false
+var touch_sensitivity := 1.0
+var joy_sensitivity := 1.0
+var stick_deadzone := 0.22
+var aim_assist := true
 var master_volume := 0.8
 var quality := 1
 var render_scale := 1.0
 var shadows := true
+var screen_shake := true
+var reduced_motion := false
 var ai_difficulty := "normal"
 var character_index := 0
+var champion_unlocked := false
 var crosshair_style := "classic"
 var crosshair_color_name := "white"
+var crosshair_size := 1.0
+var reticle_palette := "default"
+var touch_tutorial_seen := false
 
 
 func _ready() -> void:
+	var first_run := not FileAccess.file_exists(CONFIG_PATH)
 	load_settings()
+	if first_run and (DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")):
+		render_scale = 0.7
+		quality = 0
+		shadows = false
+		save_settings()
 	apply()
 
 
@@ -54,18 +93,32 @@ func load_settings() -> void:
 	fov = float(config.get_value("controls", "fov", fov))
 	invert_y = bool(config.get_value("controls", "invert_y", invert_y))
 	toggle_aim = bool(config.get_value("controls", "toggle_aim", toggle_aim))
+	touch_sensitivity = clampf(float(config.get_value("controls", "touch_sensitivity", touch_sensitivity)), 0.3, 2.0)
+	joy_sensitivity = clampf(float(config.get_value("controls", "joy_sensitivity", joy_sensitivity)), 0.3, 2.0)
+	stick_deadzone = clampf(float(config.get_value("controls", "stick_deadzone", stick_deadzone)), 0.05, 0.5)
+	aim_assist = bool(config.get_value("controls", "aim_assist", aim_assist))
 	master_volume = float(config.get_value("audio", "master_volume", master_volume))
 	quality = int(config.get_value("video", "quality", quality))
 	render_scale = float(config.get_value("video", "render_scale", render_scale))
 	shadows = bool(config.get_value("video", "shadows", shadows))
+	screen_shake = bool(config.get_value("video", "screen_shake", screen_shake))
+	reduced_motion = bool(config.get_value("video", "reduced_motion", reduced_motion))
 	ai_difficulty = str(config.get_value("game", "ai_difficulty", ai_difficulty))
+	champion_unlocked = bool(config.get_value("game", "champion_unlocked", champion_unlocked))
 	character_index = clampi(int(config.get_value("game", "character_index", character_index)), 0, CHARACTERS.size() - 1)
+	if character_index == CHARACTERS.size() - 1 and not champion_unlocked:
+		character_index = 0
 	crosshair_style = str(config.get_value("hud", "crosshair_style", crosshair_style))
 	if crosshair_style not in CROSSHAIR_STYLES:
 		crosshair_style = "classic"
 	crosshair_color_name = str(config.get_value("hud", "crosshair_color", crosshair_color_name))
 	if crosshair_color_name not in CROSSHAIR_COLORS:
 		crosshair_color_name = "white"
+	crosshair_size = clampf(float(config.get_value("hud", "crosshair_size", crosshair_size)), 0.7, 1.6)
+	reticle_palette = str(config.get_value("hud", "reticle_palette", reticle_palette))
+	if reticle_palette not in RETICLE_PALETTES:
+		reticle_palette = "default"
+	touch_tutorial_seen = bool(config.get_value("hud", "touch_tutorial_seen", touch_tutorial_seen))
 
 
 func save_settings() -> void:
@@ -75,14 +128,24 @@ func save_settings() -> void:
 	config.set_value("controls", "fov", fov)
 	config.set_value("controls", "invert_y", invert_y)
 	config.set_value("controls", "toggle_aim", toggle_aim)
+	config.set_value("controls", "touch_sensitivity", touch_sensitivity)
+	config.set_value("controls", "joy_sensitivity", joy_sensitivity)
+	config.set_value("controls", "stick_deadzone", stick_deadzone)
+	config.set_value("controls", "aim_assist", aim_assist)
 	config.set_value("audio", "master_volume", master_volume)
 	config.set_value("video", "quality", quality)
 	config.set_value("video", "render_scale", render_scale)
 	config.set_value("video", "shadows", shadows)
+	config.set_value("video", "screen_shake", screen_shake)
+	config.set_value("video", "reduced_motion", reduced_motion)
 	config.set_value("game", "ai_difficulty", ai_difficulty)
 	config.set_value("game", "character_index", character_index)
+	config.set_value("game", "champion_unlocked", champion_unlocked)
 	config.set_value("hud", "crosshair_style", crosshair_style)
 	config.set_value("hud", "crosshair_color", crosshair_color_name)
+	config.set_value("hud", "crosshair_size", crosshair_size)
+	config.set_value("hud", "reticle_palette", reticle_palette)
+	config.set_value("hud", "touch_tutorial_seen", touch_tutorial_seen)
 	config.save(CONFIG_PATH)
 
 
@@ -96,12 +159,35 @@ func get_difficulty_scale() -> Dictionary:
 			return {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0}
 
 
+func is_character_unlocked(index: int) -> bool:
+	if index < 0 or index >= CHARACTERS.size():
+		return false
+	if index == CHARACTERS.size() - 1 and CHARACTERS[index].get("locked", false):
+		return champion_unlocked
+	return true
+
+
+func unlock_champion() -> bool:
+	if champion_unlocked:
+		return false
+	champion_unlocked = true
+	save_settings()
+	return true
+
+
 func get_character() -> Dictionary:
-	return CHARACTERS[clampi(character_index, 0, CHARACTERS.size() - 1)]
+	var idx := clampi(character_index, 0, CHARACTERS.size() - 1)
+	if not is_character_unlocked(idx):
+		idx = 0
+	return CHARACTERS[idx]
 
 
 func get_crosshair_color() -> Color:
-	return CROSSHAIR_COLORS.get(crosshair_color_name, Color.WHITE)
+	var base: Color = CROSSHAIR_COLORS.get(crosshair_color_name, Color.WHITE)
+	var mapping: Dictionary = RETICLE_MAPS.get(reticle_palette, {})
+	if mapping.has(crosshair_color_name):
+		return mapping[crosshair_color_name]
+	return base
 
 
 func apply() -> void:

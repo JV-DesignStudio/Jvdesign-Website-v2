@@ -3,6 +3,7 @@ extends CanvasLayer
 ## interaction prompt and the victory / defeat screen.
 
 const OverlayScript = preload("res://scripts/overlay.gd")
+const TouchControlsScript = preload("res://scripts/touch_controls.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 
 class StatBar extends Control:
@@ -28,6 +29,7 @@ var storm
 var world
 var overlay
 var minimap
+var touch_controls
 var _root: Control
 var _shield_bar
 var _health_bar
@@ -35,6 +37,7 @@ var _storm_label: Label
 var _stage_label: Label
 var _storm_warning: Label
 var _alive_label: Label
+var _character_label: Label
 var _weapon_label: Label
 var _ammo_label: Label
 var _reload_label: Label
@@ -75,6 +78,9 @@ func _ready() -> void:
 	_build_briefing()
 	_build_pause()
 	_build_result()
+	touch_controls = TouchControlsScript.new()
+	touch_controls.name = "TouchControls"
+	_root.add_child(touch_controls)
 
 
 func configure(game_ref) -> void:
@@ -86,6 +92,8 @@ func configure(game_ref) -> void:
 	minimap.player = player
 	minimap.storm = storm
 	minimap.world = world
+	if touch_controls:
+		touch_controls.configure(game)
 	if player:
 		player.hit_marker.connect(_on_hit_marker)
 		player.damaged.connect(_on_damaged)
@@ -145,6 +153,10 @@ func _build_hud() -> void:
 	var stats_box := VBoxContainer.new()
 	stats_box.add_theme_constant_override("separation", 6)
 	stats_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var character: Dictionary = Settings.get_character()
+	var character_color: Color = character["color"]
+	_character_label = _make_label(str(character["name"]).to_upper(), 14, character_color.lightened(0.25))
+	stats_box.add_child(_character_label)
 	for row in [["SHIELD", Color(0.3, 0.64, 1.0), Vector2(226, 15)], ["HEALTH", Color(0.32, 0.9, 0.45), Vector2(226, 20)]]:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
@@ -303,10 +315,16 @@ func _make_modal_layer() -> Array:
 	var panel := _make_panel(Color(0.09, 0.11, 0.21, 0.97), Color(1.0, 0.82, 0.35, 0.55), 26)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(760, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
+	scroll.add_child(box)
 	return [layer, box]
 
 
@@ -327,7 +345,7 @@ func _build_briefing() -> void:
 		16, Color(0.95, 0.96, 1.0))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(controls)
-	var note := _make_label("Click Drop In to lock the mouse. Press Esc any time to pause\nand get your mouse pointer back.", 14, Color(0.78, 0.86, 0.98))
+	var note := _make_label("Click Drop In to lock the mouse. Press Esc any time to pause\nand get your mouse pointer back. On a phone, tap Drop In and touch controls appear. A gamepad works too.", 14, Color(0.78, 0.86, 0.98))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(note)
 	var button_box := HBoxContainer.new()
@@ -369,6 +387,9 @@ func _build_pause() -> void:
 	box.add_child(_make_pause_slider("Field of view", 60.0, 110.0, 1.0, Settings.fov, "fov"))
 	box.add_child(_make_pause_slider("Master volume", 0.0, 1.0, 0.05, Settings.master_volume, "volume"))
 	box.add_child(_make_pause_slider("Render scale", 0.5, 1.0, 0.05, Settings.render_scale, "scale"))
+	box.add_child(_make_pause_slider("Touch look", 0.3, 2.0, 0.05, Settings.touch_sensitivity, "touch"))
+	box.add_child(_make_pause_slider("Stick dead zone", 0.05, 0.5, 0.01, Settings.stick_deadzone, "deadzone"))
+	box.add_child(_make_pause_slider("Crosshair size", 0.7, 1.6, 0.05, Settings.crosshair_size, "crosshair"))
 	var opt_row := HBoxContainer.new()
 	opt_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	opt_row.add_theme_constant_override("separation", 14)
@@ -398,7 +419,26 @@ func _build_pause() -> void:
 	diff_opt.item_selected.connect(_on_pause_difficulty)
 	diff_row.add_child(diff_opt)
 	box.add_child(diff_row)
-	var keys := _make_label("WASD move | Mouse look | Right click aim | Wheel zoom | R reload | E pickup", 12, Color(0.74, 0.82, 0.94))
+	var access_row := HBoxContainer.new()
+	access_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	access_row.add_theme_constant_override("separation", 14)
+	var assist_check := CheckButton.new()
+	assist_check.text = "Aim assist"
+	assist_check.button_pressed = Settings.aim_assist
+	assist_check.toggled.connect(_on_pause_aim_assist_toggled)
+	access_row.add_child(assist_check)
+	var shake_check := CheckButton.new()
+	shake_check.text = "Screen shake"
+	shake_check.button_pressed = Settings.screen_shake
+	shake_check.toggled.connect(_on_pause_screen_shake_toggled)
+	access_row.add_child(shake_check)
+	var motion_check := CheckButton.new()
+	motion_check.text = "Reduced motion"
+	motion_check.button_pressed = Settings.reduced_motion
+	motion_check.toggled.connect(_on_pause_reduced_motion_toggled)
+	access_row.add_child(motion_check)
+	box.add_child(access_row)
+	var keys := _make_label("WASD / left stick move | Mouse / right stick look | Trigger fire | Left trigger aim | R reload | E pickup", 12, Color(0.74, 0.82, 0.94))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys)
 
@@ -454,6 +494,12 @@ func _on_pause_slider(key: String, value: float) -> void:
 			Settings.render_scale = value
 		"fov":
 			Settings.fov = value
+		"touch":
+			Settings.touch_sensitivity = value
+		"deadzone":
+			Settings.stick_deadzone = value
+		"crosshair":
+			Settings.crosshair_size = value
 	_update_pause_label(key, value)
 	Settings.save_settings()
 	Settings.apply()
@@ -468,6 +514,21 @@ func _on_pause_invert_toggled(enabled: bool) -> void:
 
 func _on_pause_toggle_aim_toggled(enabled: bool) -> void:
 	Settings.toggle_aim = enabled
+	Settings.save_settings()
+
+
+func _on_pause_aim_assist_toggled(enabled: bool) -> void:
+	Settings.aim_assist = enabled
+	Settings.save_settings()
+
+
+func _on_pause_screen_shake_toggled(enabled: bool) -> void:
+	Settings.screen_shake = enabled
+	Settings.save_settings()
+
+
+func _on_pause_reduced_motion_toggled(enabled: bool) -> void:
+	Settings.reduced_motion = enabled
 	Settings.save_settings()
 
 
@@ -604,10 +665,12 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 	var secs := int(stats.get("time", 0.0))
 	var time_text := "%d:%02d" % [secs / 60, secs % 60]
 	_result_stats.text = "Placement: #%d of %d\nEliminations: %d\nDamage dealt: %d\nSurvival time: %s\nAccuracy: %d%%\nLoot collected: %d" % [
-		int(stats.get("placement", 1)), int(stats.get("total_players", 21)),
+		int(stats.get("placement", 1)), int(stats.get("total_players", 31)),
 		int(stats.get("kills", 0)), int(stats.get("damage", 0.0)), time_text,
 		int(stats.get("accuracy", 0.0)), int(stats.get("loot", 0)),
 	]
+	if bool(stats.get("champion_unlocked", false)):
+		_result_stats.text += "\nNew character unlocked: Champion"
 	_result.visible = true
 
 

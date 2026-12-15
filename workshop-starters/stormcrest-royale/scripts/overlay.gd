@@ -28,48 +28,51 @@ func _draw_crosshair(c: Vector2) -> void:
 	var colour: Color = Settings.get_crosshair_color()
 	var outline := Color(0, 0, 0, 0.55)
 	var spread: float = player.get_spread_for_hud()
-	var gap := 5.0 + spread * 5.0
-	var length := 9.0
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
+	var gap := (5.0 + spread * 5.0) * cs
+	var length := 9.0 * cs
 	if player.aiming:
 		colour = colour.lightened(0.15)
 		colour.a = 0.98
-		gap = 3.0 + spread * 4.0
+		gap = (3.0 + spread * 4.0) * cs
+	var thin := 2.0 * cs
+	var thick := 4.0 * cs
 	match style:
 		"dot":
-			draw_circle(c, 3.5, outline)
-			draw_circle(c, 2.5, colour)
+			draw_circle(c, 3.5 * cs, outline)
+			draw_circle(c, 2.5 * cs, colour)
 		"cross":
 			for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				draw_line(c + dir * 2.0, c + dir * (2.0 + length), outline, 4.0)
-				draw_line(c + dir * 2.0, c + dir * (2.0 + length), colour, 2.0)
+				draw_line(c + dir * 2.0 * cs, c + dir * (2.0 * cs + length), outline, thick)
+				draw_line(c + dir * 2.0 * cs, c + dir * (2.0 * cs + length), colour, thin)
 		"circle":
 			var r := gap + length * 0.5
-			draw_arc(c, r, 0.0, TAU, 32, outline, 4.0, true)
-			draw_arc(c, r, 0.0, TAU, 32, colour, 2.0, true)
-			draw_circle(c, 2.0, outline)
-			draw_circle(c, 1.2, colour)
+			draw_arc(c, r, 0.0, TAU, 32, outline, thick, true)
+			draw_arc(c, r, 0.0, TAU, 32, colour, thin, true)
+			draw_circle(c, 2.0 * cs, outline)
+			draw_circle(c, 1.2 * cs, colour)
 		"chevron":
-			var cw := 8.0 + spread * 3.0
-			var ch := 6.0 + spread * 2.0
-			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), outline, 4.0)
-			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), outline, 4.0)
-			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), colour, 2.0)
-			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), colour, 2.0)
-			draw_circle(c, 1.5, colour)
+			var cw := (8.0 + spread * 3.0) * cs
+			var ch := (6.0 + spread * 2.0) * cs
+			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), outline, thick)
+			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), outline, thick)
+			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), colour, thin)
+			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), colour, thin)
+			draw_circle(c, 1.5 * cs, colour)
 		"plus":
-			var arm := 6.0
-			var thick := 2.5
-			draw_rect(Rect2(c.x - thick * 0.5, c.y - arm, thick, arm * 2.0), outline)
-			draw_rect(Rect2(c.x - arm, c.y - thick * 0.5, arm * 2.0, thick), outline)
-			draw_rect(Rect2(c.x - (thick - 1.0) * 0.5, c.y - arm + 0.5, thick - 1.0, arm * 2.0 - 1.0), colour)
-			draw_rect(Rect2(c.x - arm + 0.5, c.y - (thick - 1.0) * 0.5, arm * 2.0 - 1.0, thick - 1.0), colour)
+			var arm := 6.0 * cs
+			var thick_size := 2.5 * cs
+			draw_rect(Rect2(c.x - thick_size * 0.5, c.y - arm, thick_size, arm * 2.0), outline)
+			draw_rect(Rect2(c.x - arm, c.y - thick_size * 0.5, arm * 2.0, thick_size), outline)
+			draw_rect(Rect2(c.x - (thick_size - 1.0) * 0.5, c.y - arm + 0.5, thick_size - 1.0, arm * 2.0 - 1.0), colour)
+			draw_rect(Rect2(c.x - arm + 0.5, c.y - (thick_size - 1.0) * 0.5, arm * 2.0 - 1.0, thick_size - 1.0), colour)
 		_:
 			# Classic: 4 lines + center dot
 			for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				draw_line(c + dir * gap, c + dir * (gap + length), outline, 4.0)
-				draw_line(c + dir * gap, c + dir * (gap + length), colour, 2.0)
-			draw_circle(c, 2.4, outline)
-			draw_circle(c, 1.4, colour)
+				draw_line(c + dir * gap, c + dir * (gap + length), outline, thick)
+				draw_line(c + dir * gap, c + dir * (gap + length), colour, thin)
+			draw_circle(c, 2.4 * cs, outline)
+			draw_circle(c, 1.4 * cs, colour)
 
 
 # --- Per-weapon aim reticles ---
@@ -93,44 +96,49 @@ func _draw_aim_reticle(c: Vector2) -> void:
 
 
 func _draw_red_dot(c: Vector2, colour: Color) -> void:
-	var r := minf(size.x, size.y) * 0.06
-	draw_arc(c, r, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.3), 2.0, true)
-	draw_circle(c, 3.5, colour)
-	draw_circle(c, 2.0, colour.lightened(0.3))
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
+	var r := minf(size.x, size.y) * 0.06 * cs
+	draw_arc(c, r, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.3), 2.0 * cs, true)
+	draw_circle(c, 3.5 * cs, colour)
+	draw_circle(c, 2.0 * cs, colour.lightened(0.3))
 
 
 func _draw_holo(c: Vector2, colour: Color) -> void:
-	var r := minf(size.x, size.y) * 0.055
-	draw_arc(c, r, 0.0, TAU, 32, Color(colour.r, colour.g, colour.b, 0.65), 2.0, true)
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
+	var r := minf(size.x, size.y) * 0.055 * cs
+	draw_arc(c, r, 0.0, TAU, 32, Color(colour.r, colour.g, colour.b, 0.65), 2.0 * cs, true)
 	# Tick marks at cardinal points
 	for i in 4:
 		var angle := TAU * float(i) / 4.0
-		var from := c + Vector2(cos(angle), sin(angle)) * (r - 4.0)
-		var to := c + Vector2(cos(angle), sin(angle)) * (r + 4.0)
-		draw_line(from, to, colour, 1.5)
-	draw_circle(c, 2.0, colour)
+		var from := c + Vector2(cos(angle), sin(angle)) * (r - 4.0 * cs)
+		var to := c + Vector2(cos(angle), sin(angle)) * (r + 4.0 * cs)
+		draw_line(from, to, colour, 1.5 * cs)
+	draw_circle(c, 2.0 * cs, colour)
 
 
 func _draw_shotgun_reticle(c: Vector2, colour: Color) -> void:
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
 	var spread: float = player.get_spread_for_hud()
-	var r := 14.0 + spread * 8.0
-	draw_arc(c, r, 0.0, TAU, 24, Color(colour.r, colour.g, colour.b, 0.6), 2.5, true)
-	draw_circle(c, 2.5, colour)
+	var r := (14.0 + spread * 8.0) * cs
+	draw_arc(c, r, 0.0, TAU, 24, Color(colour.r, colour.g, colour.b, 0.6), 2.5 * cs, true)
+	draw_circle(c, 2.5 * cs, colour)
 	# Inner cross
 	for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		draw_line(c + dir * 4.0, c + dir * 8.0, colour, 1.5)
+		draw_line(c + dir * 4.0 * cs, c + dir * 8.0 * cs, colour, 1.5 * cs)
 
 
 func _draw_iron_sights(c: Vector2, colour: Color) -> void:
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
 	var col := Color(colour.r, colour.g, colour.b, 0.85)
-	draw_line(c + Vector2(-10, 0), c + Vector2(-4, 0), col, 2.0)
-	draw_line(c + Vector2(4, 0), c + Vector2(10, 0), col, 2.0)
-	draw_line(c + Vector2(0, 4), c + Vector2(0, 8), col, 2.0)
-	draw_circle(c, 1.5, col)
+	draw_line(c + Vector2(-10.0 * cs, 0), c + Vector2(-4.0 * cs, 0), col, 2.0 * cs)
+	draw_line(c + Vector2(4.0 * cs, 0), c + Vector2(10.0 * cs, 0), col, 2.0 * cs)
+	draw_line(c + Vector2(0, 4.0 * cs), c + Vector2(0, 8.0 * cs), col, 2.0 * cs)
+	draw_circle(c, 1.5 * cs, col)
 
 
 func _draw_scope(c: Vector2) -> void:
 	var max_dim := maxf(size.x, size.y)
+	var cs: float = clampf(Settings.crosshair_size, 0.7, 1.6)
 	var zoom: int = clampi(int(player.get("zoom_level")), 0, 2)
 	var inner: float = minf(size.x, size.y) * float([0.42, 0.38, 0.34][zoom])
 	var thickness := max_dim * 2.0
@@ -138,10 +146,10 @@ func _draw_scope(c: Vector2) -> void:
 	draw_arc(c, inner, 0.0, TAU, 96, Color(0.05, 0.05, 0.07, 1.0), 6.0, true)
 	draw_arc(c, inner - 5.0, 0.0, TAU, 96, Color(0.7, 0.82, 1.0, 0.45), 1.5, true)
 	var dark := Color(0.02, 0.02, 0.03, 0.95)
-	draw_line(c - Vector2(inner, 0), c - Vector2(inner * 0.18, 0), dark, 2.2)
-	draw_line(c + Vector2(inner, 0), c + Vector2(inner * 0.18, 0), dark, 2.2)
-	draw_line(c - Vector2(0, inner), c - Vector2(0, inner * 0.18), dark, 2.2)
-	draw_line(c + Vector2(0, inner), c + Vector2(0, inner * 0.18), dark, 2.2)
+	draw_line(c - Vector2(inner, 0), c - Vector2(inner * 0.18, 0), dark, 2.2 * cs)
+	draw_line(c + Vector2(inner, 0), c + Vector2(inner * 0.18, 0), dark, 2.2 * cs)
+	draw_line(c - Vector2(0, inner), c - Vector2(0, inner * 0.18), dark, 2.2 * cs)
+	draw_line(c + Vector2(0, inner), c + Vector2(0, inner * 0.18), dark, 2.2 * cs)
 	# Range marks
 	for i in range(-4, 5):
 		if i == 0:
@@ -152,7 +160,7 @@ func _draw_scope(c: Vector2) -> void:
 	# Zoom level indicator
 	var zoom_text := "%dx" % [zoom + 2]
 	draw_string(ThemeDB.fallback_font, Vector2(c.x + inner * 0.32, c.y + inner * 0.32), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.82, 1.0, 0.6))
-	draw_circle(c, 2.0, Color(0.95, 0.25, 0.25, 0.95))
+	draw_circle(c, 2.0 * cs, Settings.get_crosshair_color())
 
 
 func _draw() -> void:
@@ -185,7 +193,7 @@ func _draw() -> void:
 		if hit_headshot:
 			draw_string(ThemeDB.fallback_font, c + Vector2(-16, -24), "HEADSHOT", HORIZONTAL_ALIGNMENT_CENTER, 60, 12, Color(1.0, 0.86, 0.25, a))
 	# Heal shimmer
-	if player.get("_heal_flash") != null and float(player._heal_flash) > 0.0:
+	if not Settings.reduced_motion and player.get("_heal_flash") != null and float(player._heal_flash) > 0.0:
 		var heal_a := clampf(float(player._heal_flash), 0.0, 0.6) * 0.4
 		var thickness := minf(size.x, size.y) * 0.06
 		var col := Color(0.3, 0.95, 0.5, heal_a)
@@ -194,7 +202,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, thickness, size.y), col)
 		draw_rect(Rect2(size.x - thickness, 0, thickness, size.y), col)
 	# Shield shimmer
-	if player.get("_shield_flash") != null and float(player._shield_flash) > 0.0:
+	if not Settings.reduced_motion and player.get("_shield_flash") != null and float(player._shield_flash) > 0.0:
 		var shield_a := clampf(float(player._shield_flash), 0.0, 0.6) * 0.4
 		var thickness := minf(size.x, size.y) * 0.06
 		var col := Color(0.3, 0.6, 1.0, shield_a)
@@ -205,7 +213,8 @@ func _draw() -> void:
 	# Low health vignette + damage flash
 	var low := 0.0
 	if player.alive and player.health < 35.0:
-		low = (0.35 + 0.15 * sin(_pulse * 6.0)) * (1.0 - player.health / 35.0)
+		var pulse := 0.0 if Settings.reduced_motion else 0.15 * sin(_pulse * 6.0)
+		low = (0.35 + pulse) * (1.0 - player.health / 35.0)
 	if low > 0.0 or damage_flash > 0.0:
 		var red_alpha := maxf(low * 0.45, clampf(damage_flash, 0.0, 1.0) * 0.35)
 		var thickness := minf(size.x, size.y) * 0.09

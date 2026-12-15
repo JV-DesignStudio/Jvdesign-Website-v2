@@ -22,12 +22,19 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var map_size := minf(size.x, size.y)
 	var center := size * 0.5
-	_map_scale = (map_size * 0.5 - 4.0) / 100.0
+	var island_radius := 140.0
+	var play_radius := 135.0
+	if world and world.has_method("get_island_radius"):
+		island_radius = world.get_island_radius()
+	if world and world.has_method("get_play_radius"):
+		play_radius = world.get_play_radius()
+	var map_radius := island_radius + 5.0
+	_map_scale = (map_size * 0.5 - 4.0) / map_radius
 	# Ocean and island
 	draw_circle(center, map_size * 0.5 - 1.0, Color(0.09, 0.24, 0.4, 0.92))
-	draw_circle(center, 96.0 * _map_scale, Color(0.16, 0.42, 0.5, 1.0))
-	draw_circle(center, 92.0 * _map_scale, Color(0.32, 0.62, 0.36, 1.0))
-	draw_arc(center, 92.0 * _map_scale, 0.0, TAU, 40, Color(0.9, 0.84, 0.6, 0.9), 2.5, true)
+	draw_circle(center, island_radius * _map_scale, Color(0.16, 0.42, 0.5, 1.0))
+	draw_circle(center, play_radius * _map_scale, Color(0.32, 0.62, 0.36, 1.0))
+	draw_arc(center, play_radius * _map_scale, 0.0, TAU, 40, Color(0.9, 0.84, 0.6, 0.9), 2.5, true)
 	if world:
 		for poi in world.get_pois():
 			var p2: Vector2 = poi["pos2"]
@@ -51,7 +58,11 @@ func _draw() -> void:
 		var tip := player_pos + forward * 8.0
 		var left := player_pos - forward * 5.0 - right * 4.5
 		var right_pt := player_pos - forward * 5.0 + right * 4.5
+		var character: Dictionary = Settings.get_character()
+		var base_color: Color = character["color"]
+		var accent_color: Color = character["accent"]
+		var arrow_color: Color = base_color.lightened(0.2)
 		draw_polygon(PackedVector2Array([tip, left, right_pt]), PackedColorArray([
-			Color(1, 0.92, 0.35), Color(1, 0.92, 0.35), Color(1, 0.92, 0.35)
+			arrow_color, arrow_color, arrow_color
 		]))
-		draw_polyline(PackedVector2Array([tip, left, right_pt, tip]), Color(0.12, 0.14, 0.2), 1.6, true)
+		draw_polyline(PackedVector2Array([tip, left, right_pt, tip]), accent_color, 1.8, true)

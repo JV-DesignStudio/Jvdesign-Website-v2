@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## First-person ranger controller: movement, mouse look, weapons, health,
-## shields, healing and loot pickup.
+## First-person ranger controller: movement, keyboard/mouse, touch and gamepad
+## input, weapons, health, shields, healing and loot pickup.
 
 signal message(text: String, color: Color)
 signal hit_marker
@@ -62,6 +62,7 @@ var _bob_time := 0.0
 var _recoil_kick := 0.0
 var _sway := Vector2.ZERO
 var _vm_model: Node3D
+var _vm_arms: Node3D
 var _muzzle_flash: MeshInstance3D
 var _flash_timer := 0.0
 var _reload_sound_timer := 0.0
@@ -78,6 +79,22 @@ var _heartbeat_timer := 0.0
 var _screen_shake := 0.0
 var _heal_flash := 0.0
 var _shield_flash := 0.0
+var touch_mode := false
+var touch_move := Vector2.ZERO
+var touch_aim := false
+var touch_fire := false
+var touch_fire_just := false
+var touch_crouch := false
+var _joy_move := Vector2.ZERO
+var _joy_fire := false
+var _joy_aim := false
+var _joy_fire_was_down := false
+var _joy_jump_was_down := false
+var _joy_reload_was_down := false
+var _joy_interact_was_down := false
+var _joy_swap_was_down := false
+var _joy_heal_was_down := false
+var _joy_shield_was_down := false
 
 
 func _ready() -> void:
@@ -105,6 +122,7 @@ func _ready() -> void:
 	viewmodel = Node3D.new()
 	viewmodel.position = Vector3(0.3, -0.27, -0.55)
 	camera.add_child(viewmodel)
+	_build_character_arms()
 	_muzzle_flash = MeshInstance3D.new()
 	var flash_mesh := BoxMesh.new()
 	flash_mesh.size = Vector3(0.16, 0.16, 0.16)
@@ -192,6 +210,97 @@ func _input(event: InputEvent) -> void:
 				jump_requested = true
 
 
+func _apply_aim_assist(delta: float) -> void:
+	if game == null or not is_instance_valid(game):
+		return
+	var eye: Vector3 = global_position + Vector3(0, head.position.y, 0)
+	var forward := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
+	var best = null
+	var best_angle := 0.16
+	for e in game.enemies:
+		if e == null or not is_instance_valid(e) or not e.alive:
+			continue
+		var to: Vector3 = e.global_position + Vector3(0, 1.15, 0) - eye
+		var dist := to.length()
+		if dist < 1.0 or dist > 65.0:
+			continue
+		var ang := forward.angle_to(to.normalized())
+		if ang < best_angle:
+			best_angle = ang
+			best = e
+	if best == null:
+		return
+	var to2: Vector3 = best.global_position + Vector3(0, 1.15, 0) - eye
+	var want_yaw := atan2(-to2.x, -to2.z)
+	var want_pitch := atan2(to2.y, Vector2(to2.x, to2.z).length())
+	var t := clampf(delta * 4.5, 0.0, 1.0)
+	yaw = lerp_angle(yaw, want_yaw, t)
+	pitch = lerpf(pitch, want_pitch, t)
+
+
+func apply_look_input(relative: Vector2, scale_factor: float = 1.0) -> void:
+	if not alive or not input_enabled:
+		return
+	var sens := Settings.sensitivity * MOUSE_SENS * scale_factor
+	if aiming:
+		sens *= Settings.aim_sensitivity
+	yaw -= relative.x * sens
+	pitch -= relative.y * sens * (-1.0 if Settings.invert_y else 1.0)
+	pitch = clampf(pitch, -1.45, 1.45)
+
+
+func apply_touch_look(relative: Vector2) -> void:
+	apply_look_input(relative * 1.6 * Settings.touch_sensitivity, 1.0)
+	_sway = (_sway + relative * 0.0006).limit_length(0.06)
+
+
+func _poll_gamepad(delta: float) -> void:
+	var pads := Input.get_connected_joypads()
+	if pads.is_empty():
+		_joy_move = Vector2.ZERO
+		_joy_fire = false
+		_joy_aim = false
+		_joy_fire_was_down = false
+		return
+	var pad: int = pads[0]
+	var deadzone: float = Settings.stick_deadzone
+	var move := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+	_joy_move = move if move.length() > deadzone else Vector2.ZERO
+	var look := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+	if look.length() > deadzone * 0.8:
+		apply_look_input(look * delta * 850.0 * Settings.joy_sensitivity, 1.0)
+	var fire_down: bool = Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT) > 0.35 or Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER)
+	_joy_aim = Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT) > 0.25 or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER)
+	if fire_down and not _joy_fire_was_down:
+		_fire_just_pressed = true
+	_joy_fire = fire_down
+	_joy_fire_was_down = fire_down
+	var jump_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_A)
+	if jump_down and not _joy_jump_was_down:
+		jump_requested = true
+	_joy_jump_was_down = jump_down
+	var reload_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_X)
+	if reload_down and not _joy_reload_was_down:
+		start_reload()
+	_joy_reload_was_down = reload_down
+	var interact_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_Y)
+	if interact_down and not _joy_interact_was_down and game:
+		game.interact()
+	_joy_interact_was_down = interact_down
+	var swap_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_B)
+	if swap_down and not _joy_swap_was_down and not slots.is_empty():
+		switch_weapon((current_slot + 1) % slots.size())
+	_joy_swap_was_down = swap_down
+	var heal_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_UP)
+	if heal_down and not _joy_heal_was_down:
+		use_heal()
+	_joy_heal_was_down = heal_down
+	var shield_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_DOWN)
+	if shield_down and not _joy_shield_was_down:
+		use_shield()
+	_joy_shield_was_down = shield_down
+
+
 func _physics_process(delta: float) -> void:
 	if not alive:
 		velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
@@ -219,9 +328,19 @@ func _physics_process(delta: float) -> void:
 	spread_bloom = maxf(0.0, spread_bloom - delta * 0.06)
 	if reloading:
 		reload_timer -= delta
+		_reload_sound_timer -= delta
+		if _reload_sound_timer <= 0.0 and reload_timer > 0.0:
+			_reload_sound_timer = 0.28
+			Sound.play_reload_stage(get_reload_progress())
 		if reload_timer <= 0.0:
 			_finish_reload()
 	var can_control: bool = game != null and game.state == "playing" and input_enabled
+	if can_control:
+		_poll_gamepad(delta)
+	else:
+		_joy_move = Vector2.ZERO
+		_joy_fire = false
+		_joy_aim = false
 	var input_vec := Vector2.ZERO
 	if can_control:
 		if Input.is_physical_key_pressed(KEY_W):
@@ -232,10 +351,17 @@ func _physics_process(delta: float) -> void:
 			input_vec.x -= 1.0
 		if Input.is_physical_key_pressed(KEY_D):
 			input_vec.x += 1.0
-		crouching = Input.is_physical_key_pressed(KEY_CTRL)
+		if input_vec == Vector2.ZERO and _joy_move.length() > 0.08:
+			input_vec = _joy_move.limit_length(1.0)
+		if input_vec == Vector2.ZERO and touch_move.length() > 0.08:
+			input_vec = touch_move.limit_length(1.0)
+		crouching = Input.is_physical_key_pressed(KEY_CTRL) or touch_crouch
 		var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-		aiming = (aim_toggled if Settings.toggle_aim else right_held) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		sprinting = Input.is_physical_key_pressed(KEY_SHIFT) and input_vec.y < -0.1 and not crouching and not aiming and not reloading
+		var look_held: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or touch_mode
+		aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held
+		var sprint_key: bool = Input.is_physical_key_pressed(KEY_SHIFT) and input_vec.y < -0.1
+		var sprint_alt: bool = (touch_mode and touch_move.length() > 0.92 and touch_move.y < -0.35) or (_joy_move.length() > 0.92 and _joy_move.y < -0.35)
+		sprinting = (sprint_key or sprint_alt) and not crouching and not aiming and not reloading
 	else:
 		crouching = false
 		aiming = false
@@ -297,8 +423,10 @@ func _physics_process(delta: float) -> void:
 	_heal_flash = maxf(0.0, _heal_flash - delta * 2.5)
 	_shield_flash = maxf(0.0, _shield_flash - delta * 2.5)
 	var shake_offset := Vector2.ZERO
-	if _screen_shake > 0.0:
+	if _screen_shake > 0.0 and Settings.screen_shake and not Settings.reduced_motion:
 		shake_offset = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * _screen_shake * 0.03
+	if Settings.aim_assist and (touch_mode or _joy_move.length() > 0.1 or _joy_aim or _joy_fire) and (aiming or touch_fire or _joy_fire):
+		_apply_aim_assist(delta)
 	rotation.y = yaw
 	camera.rotation.x = clampf(pitch + recoil_pitch + shake_offset.y, -1.5, 1.5)
 	camera.rotation.y = recoil_yaw + shake_offset.x
@@ -316,10 +444,15 @@ func _physics_process(delta: float) -> void:
 	if can_control and not reloading and switch_timer <= 0.0 and fire_cooldown <= 0.0:
 		var weapon := slots[current_slot]
 		var def := Weapons.get_def(str(weapon["id"]))
-		var wants_fire: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) if def["auto"] else _fire_just_pressed
-		if wants_fire and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var wants_fire: bool
+		if def["auto"]:
+			wants_fire = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or touch_fire or _joy_fire
+		else:
+			wants_fire = _fire_just_pressed or touch_fire_just
+		if wants_fire and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or touch_mode or _joy_fire):
 			_fire()
 	_fire_just_pressed = false
+	touch_fire_just = false
 
 
 func _process(delta: float) -> void:
@@ -368,6 +501,22 @@ func _set_crouch_collision(active: bool) -> void:
 	_crouch_active = active
 	_capsule.height = CROUCH_HEIGHT if active else 1.8
 	_collision_shape.position.y = _capsule.height * 0.5
+
+
+func _build_character_arms() -> void:
+	if _vm_arms and is_instance_valid(_vm_arms):
+		_vm_arms.queue_free()
+	_vm_arms = Node3D.new()
+	viewmodel.add_child(_vm_arms)
+	var ch: Dictionary = Settings.get_character()
+	var sleeve: Color = ch["color"]
+	var accent: Color = ch["accent"]
+	# Right arm and glove gripping the weapon
+	_vm_box(Vector3(0.09, 0.09, 0.34), sleeve, Vector3(0.22, -0.24, 0.18), _vm_arms)
+	_vm_box(Vector3(0.075, 0.075, 0.12), accent, Vector3(0.2, -0.2, -0.01), _vm_arms)
+	# Left arm reaching across to the foregrip
+	_vm_box(Vector3(0.085, 0.085, 0.34), sleeve, Vector3(-0.16, -0.27, 0.12), _vm_arms)
+	_vm_box(Vector3(0.07, 0.07, 0.11), accent, Vector3(-0.09, -0.18, -0.22), _vm_arms)
 
 
 func _rebuild_viewmodel() -> void:
@@ -422,7 +571,7 @@ func _rebuild_viewmodel() -> void:
 	gem.material_override = gem_mat
 
 
-func _vm_box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
+func _vm_box(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var mi := MeshInstance3D.new()
@@ -433,7 +582,8 @@ func _vm_box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
 	mat.metallic = 0.25
 	mi.material_override = mat
 	mi.position = pos
-	_vm_model.add_child(mi)
+	var target: Node3D = parent if parent != null else _vm_model
+	target.add_child(mi)
 	return mi
 
 
@@ -532,7 +682,8 @@ func start_reload() -> void:
 	reloading = true
 	reload_timer = float(def["reload"])
 	reload_total = reload_timer
-	Sound.play("reload", -4.0)
+	_reload_sound_timer = 0.26
+	Sound.play("reload", -5.0)
 
 
 func _finish_reload() -> void:
@@ -660,7 +811,8 @@ func take_damage(amount: float, source = null, _from_weapon: bool = true) -> voi
 		last_hit_from = source
 		last_hit_time = 1.1
 	damaged.emit()
-	_screen_shake = clampf(amount * 0.02, 0.1, 0.5)
+	if Settings.screen_shake and not Settings.reduced_motion:
+		_screen_shake = clampf(amount * 0.02, 0.1, 0.5)
 	Sound.play("hurt", -5.0)
 	if health <= 0.0:
 		health = 0.0

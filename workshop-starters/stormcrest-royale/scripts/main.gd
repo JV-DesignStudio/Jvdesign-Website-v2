@@ -2,6 +2,7 @@ extends Control
 ## Main menu for Stormcrest Royale: title, Play, How to Play and Settings.
 
 const GAME_SCENE := "res://scenes/game.tscn"
+const CharacterPreviewScript = preload("res://scripts/character_preview.gd")
 const TITLE_COLOR := Color(1.0, 0.84, 0.34)
 const PANEL_BG := Color(0.07, 0.1, 0.2, 0.95)
 const PANEL_BORDER := Color(1.0, 0.82, 0.35, 0.55)
@@ -13,6 +14,10 @@ var _aim_label: Label
 var _vol_label: Label
 var _scale_label: Label
 var _fov_label: Label
+var _char_preview_label: Label
+var _char_buttons: Array[Button] = []
+var _style_buttons: Array[Button] = []
+var _color_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -178,6 +183,10 @@ func _build_menu() -> void:
 	box.add_child(subtitle)
 	var tagline := _make_label("Drop in. Loot up. Outlast the storm.", 19, Color(0.96, 0.98, 1.0), true)
 	box.add_child(tagline)
+	var menu_preview := CharacterPreviewScript.new()
+	add_child(menu_preview)
+	menu_preview.position = Vector2(32, 28)
+	menu_preview.size = Vector2(120, 120)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 18)
 	box.add_child(gap)
@@ -214,10 +223,16 @@ func _make_modal() -> Array:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _stylebox(PANEL_BG, PANEL_BORDER, 18, 24))
 	center.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(720, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 12)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
+	scroll.add_child(box)
 	return [layer, box]
 
 
@@ -237,6 +252,8 @@ func _build_how_to_play() -> void:
 	var tips := _make_label(
 		"Loot has five rarities: Common, Uncommon, Rare, Epic and Legendary.\n" +
 		"Shield absorbs damage before health. The purple storm hurts anyone outside it.\n" +
+		"Phone: left stick moves, drag the right side to look, buttons fire and aim.\n" +
+		"Gamepad: left stick moves, right stick looks, triggers fire and aim, A jumps, X reloads, Y picks up.\n" +
 		"Be the last ranger standing to win the match.",
 		15, Color(0.82, 0.9, 1.0))
 	box.add_child(tips)
@@ -417,20 +434,33 @@ func _build_settings() -> void:
 	box.add_child(diff_row)
 	# Character select
 	box.add_child(_make_label("Character", 22, TITLE_COLOR, false))
+	_char_preview_label = _make_label("", 14, Color(1.0, 0.94, 0.7))
+	box.add_child(_char_preview_label)
+	_char_buttons.clear()
 	var char_row := HBoxContainer.new()
 	char_row.add_theme_constant_override("separation", 8)
 	for i in Settings.CHARACTERS.size():
 		var ch: Dictionary = Settings.CHARACTERS[i]
+		var unlocked_btn: bool = Settings.is_character_unlocked(i)
 		var btn := Button.new()
-		btn.text = str(ch["name"])
-		btn.custom_minimum_size = Vector2(72, 36)
-		btn.add_theme_font_size_override("font_size", 14)
+		btn.text = str(ch["name"]) if unlocked_btn else str(ch["name"]) + " (locked)"
+		btn.disabled = not unlocked_btn
+		btn.custom_minimum_size = Vector2(86, 36)
+		btn.add_theme_font_size_override("font_size", 13)
 		var idx := i
 		btn.pressed.connect(func(): _on_character_selected(idx))
 		char_row.add_child(btn)
-	box.add_child(char_row)
+		_char_buttons.append(btn)
+	var char_line := HBoxContainer.new()
+	char_line.alignment = BoxContainer.ALIGNMENT_CENTER
+	char_line.add_theme_constant_override("separation", 14)
+	var char_preview := CharacterPreviewScript.new()
+	char_line.add_child(char_preview)
+	char_line.add_child(char_row)
+	box.add_child(char_line)
 	# Crosshair style
 	box.add_child(_make_label("Crosshair", 22, TITLE_COLOR, false))
+	_style_buttons.clear()
 	var xhair_row := HBoxContainer.new()
 	xhair_row.add_theme_constant_override("separation", 8)
 	for style in Settings.CROSSHAIR_STYLES:
@@ -441,8 +471,10 @@ func _build_settings() -> void:
 		var s := str(style)
 		btn.pressed.connect(func(): _on_crosshair_style_selected(s))
 		xhair_row.add_child(btn)
+		_style_buttons.append(btn)
 	box.add_child(xhair_row)
 	# Crosshair color
+	_color_buttons.clear()
 	var color_row := HBoxContainer.new()
 	color_row.add_theme_constant_override("separation", 6)
 	for cname in Settings.CROSSHAIR_COLORS.keys():
@@ -455,7 +487,49 @@ func _build_settings() -> void:
 		var cn := str(cname)
 		btn.pressed.connect(func(): _on_crosshair_color_selected(cn))
 		color_row.add_child(btn)
+		_color_buttons.append(btn)
 	box.add_child(color_row)
+	# Touch, controller and accessibility
+	box.add_child(_make_label("Touch, controller and accessibility", 22, TITLE_COLOR, false))
+	_add_slider_row(box, "Touch look sensitivity", 0.3, 2.0, 0.05, Settings.touch_sensitivity, "touch_sensitivity", "%.2f")
+	_add_slider_row(box, "Gamepad look sensitivity", 0.3, 2.0, 0.05, Settings.joy_sensitivity, "joy_sensitivity", "%.2f")
+	_add_slider_row(box, "Stick dead zone", 0.05, 0.5, 0.01, Settings.stick_deadzone, "stick_deadzone", "%.2f")
+	_add_slider_row(box, "Crosshair size", 0.7, 1.6, 0.05, Settings.crosshair_size, "crosshair_size", "%.2f")
+	var palette_row := HBoxContainer.new()
+	palette_row.add_theme_constant_override("separation", 12)
+	var palette_name := Label.new()
+	palette_name.text = "Reticle palette"
+	palette_name.custom_minimum_size = Vector2(190, 0)
+	palette_name.add_theme_font_size_override("font_size", 17)
+	palette_row.add_child(palette_name)
+	var palette_opt := OptionButton.new()
+	for pname in Settings.RETICLE_PALETTE_NAMES:
+		palette_opt.add_item(pname)
+	palette_opt.selected = maxi(0, Settings.RETICLE_PALETTES.find(Settings.reticle_palette))
+	palette_opt.custom_minimum_size = Vector2(200, 36)
+	palette_opt.item_selected.connect(_on_palette_selected)
+	palette_row.add_child(palette_opt)
+	box.add_child(palette_row)
+	var access_row := HBoxContainer.new()
+	access_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	access_row.add_theme_constant_override("separation", 14)
+	var assist_check := CheckButton.new()
+	assist_check.text = "Aim assist"
+	assist_check.button_pressed = Settings.aim_assist
+	assist_check.toggled.connect(_on_aim_assist_toggled)
+	access_row.add_child(assist_check)
+	var shake_check := CheckButton.new()
+	shake_check.text = "Screen shake"
+	shake_check.button_pressed = Settings.screen_shake
+	shake_check.toggled.connect(_on_screen_shake_toggled)
+	access_row.add_child(shake_check)
+	var motion_check := CheckButton.new()
+	motion_check.text = "Reduced motion"
+	motion_check.button_pressed = Settings.reduced_motion
+	motion_check.toggled.connect(_on_reduced_motion_toggled)
+	access_row.add_child(motion_check)
+	box.add_child(access_row)
+	_refresh_choice_buttons()
 	var hint := Label.new()
 	hint.text = "Lower quality helps slower school laptops stay smooth."
 	hint.add_theme_font_size_override("font_size", 14)
@@ -464,6 +538,85 @@ func _build_settings() -> void:
 	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
 	back.pressed.connect(func(): _settings_layer.visible = false)
 	box.add_child(back)
+
+
+func _add_slider_row(box: VBoxContainer, text: String, minv: float, maxv: float, step: float, value: float, key: String, fmt: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_label := Label.new()
+	name_label.text = text
+	name_label.custom_minimum_size = Vector2(190, 0)
+	name_label.add_theme_font_size_override("font_size", 17)
+	row.add_child(name_label)
+	var slider := HSlider.new()
+	slider.min_value = minv
+	slider.max_value = maxv
+	slider.step = step
+	slider.value = value
+	slider.custom_minimum_size = Vector2(220, 28)
+	row.add_child(slider)
+	var val_label := Label.new()
+	val_label.text = fmt % value
+	val_label.add_theme_font_size_override("font_size", 16)
+	row.add_child(val_label)
+	slider.value_changed.connect(func(v: float):
+		val_label.text = fmt % v
+		_on_extra_slider(key, v)
+	)
+	box.add_child(row)
+
+
+func _on_extra_slider(key: String, value: float) -> void:
+	match key:
+		"touch_sensitivity":
+			Settings.touch_sensitivity = value
+		"joy_sensitivity":
+			Settings.joy_sensitivity = value
+		"stick_deadzone":
+			Settings.stick_deadzone = value
+		"crosshair_size":
+			Settings.crosshair_size = value
+	Settings.save_settings()
+
+
+func _on_palette_selected(index: int) -> void:
+	Settings.reticle_palette = Settings.RETICLE_PALETTES[clampi(index, 0, Settings.RETICLE_PALETTES.size() - 1)]
+	Settings.save_settings()
+	_refresh_choice_buttons()
+
+
+func _on_aim_assist_toggled(enabled: bool) -> void:
+	Settings.aim_assist = enabled
+	Settings.save_settings()
+
+
+func _on_screen_shake_toggled(enabled: bool) -> void:
+	Settings.screen_shake = enabled
+	Settings.save_settings()
+
+
+func _on_reduced_motion_toggled(enabled: bool) -> void:
+	Settings.reduced_motion = enabled
+	Settings.save_settings()
+
+
+func _refresh_choice_buttons() -> void:
+	for i in _char_buttons.size():
+		var unlocked: bool = Settings.is_character_unlocked(i)
+		var selected: bool = unlocked and i == Settings.character_index
+		_char_buttons[i].modulate = Color(1.0, 0.94, 0.6) if selected else (Color(0.72, 0.75, 0.84, 0.82) if unlocked else Color(0.45, 0.47, 0.52, 0.55))
+	for i in _style_buttons.size():
+		var style: String = Settings.CROSSHAIR_STYLES[i]
+		_style_buttons[i].modulate = Color(1.0, 0.94, 0.6) if style == Settings.crosshair_style else Color(0.72, 0.75, 0.84, 0.82)
+	var color_names: Array = Settings.CROSSHAIR_COLORS.keys()
+	for i in _color_buttons.size():
+		var cname: String = str(color_names[i])
+		_color_buttons[i].modulate = Color(1, 1, 1, 1) if cname == Settings.crosshair_color_name else Color(0.68, 0.68, 0.68, 0.5)
+	if _char_preview_label:
+		var ch: Dictionary = Settings.get_character()
+		_char_preview_label.text = "Playing as %s  (%s hat)" % [str(ch["name"]), str(ch["hat"])]
+		var col: Color = ch["color"]
+		_char_preview_label.add_theme_color_override("font_color", col.lightened(0.25))
 
 
 func _on_play() -> void:
@@ -551,21 +704,26 @@ func _on_quality_selected(index: int) -> void:
 
 
 func _on_character_selected(index: int) -> void:
+	if not Settings.is_character_unlocked(index):
+		return
 	Sound.play("click")
 	Settings.character_index = index
 	Settings.save_settings()
+	_refresh_choice_buttons()
 
 
 func _on_crosshair_style_selected(style: String) -> void:
 	Sound.play("click")
 	Settings.crosshair_style = style
 	Settings.save_settings()
+	_refresh_choice_buttons()
 
 
 func _on_crosshair_color_selected(color_name: String) -> void:
 	Sound.play("click")
 	Settings.crosshair_color_name = color_name
 	Settings.save_settings()
+	_refresh_choice_buttons()
 
 
 func _unhandled_input(event: InputEvent) -> void:

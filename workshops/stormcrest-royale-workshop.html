@@ -115,7 +115,7 @@
     <p class="br-eyebrow">Godot 4.7 + browser export &middot; ages 11+ &middot; 9 stages &middot; 8 to 12 hours</p>
     <h1>Build Your Own <span>Battle Royale FPS</span></h1>
     <p class="br-subtitle">Create a colourful 3D survival shooter in Godot, build AI enemies, collect weapons and survive the storm.</p>
-    <p class="br-lede">Stormcrest Royale is a complete low-poly Battle Royale you can play in a browser right now. In this workshop you build your own version from an empty Godot project: a first-person ranger, five weapons, 20 AI rivals, an island of landmarks, randomised loot, a shrinking storm and a real browser export. Every stage ends with something you can play.</p>
+    <p class="br-lede">Stormcrest Royale is a complete low-poly Battle Royale you can play in a browser right now. In this workshop you build your own version from an empty Godot project: a first-person ranger, five weapons, character select, custom crosshairs, touch and gamepad controls, accessibility settings, 30 AI rivals, 160 loot spawns, an island of 14 landmarks, randomised loot, a shrinking storm and a real browser export. Every stage ends with something you can play.</p>
     <div class="br-pills">
       <span class="br-pill hot">9 guided stages</span>
       <span class="br-pill">4 live browser labs</span>
@@ -140,7 +140,7 @@
     <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
     <dl class="ws-outcome-list">
       <div class="ws-outcome-item"><dt>Your project</dt><dd>Stormcrest Royale: a low-poly 3D Battle Royale FPS in Godot 4</dd></div>
-      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player, five weapons, character select, custom crosshairs, per-weapon scopes, impact effects, 31 AI rivals on a big island with 14 landmarks, shrinking storm and browser export.</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player, five weapons, character select with an unlockable Champion, custom crosshairs, per-weapon scopes, impact effects, touch and gamepad controls, aim assist, accessibility options, 160 loot spawns, 31 AI rivals on a big island with 14 landmarks, shrinking storm and browser export.</dd></div>
       <div class="ws-outcome-item"><dt>Finish with</dt><dd>your own playable browser Battle Royale with a working Godot project and export you can keep and share</dd></div>
       <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding your own weapon, landmark, character, crosshair style, visual effects or storm twist</dd></div>
     </dl>
@@ -446,8 +446,8 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/world.gd (the first part of the island builder)
-const ISLAND_RADIUS := 96.0
-const PLAY_RADIUS := 91.0
+const ISLAND_RADIUS := 140.0
+const PLAY_RADIUS := 135.0
 
 func build(seed_value: int = 0) -&gt; void:
     _build_environment()
@@ -469,7 +469,7 @@ func _build_ground() -&gt; void:
     mi.mesh = mesh
     mi.material_override = mat
     add_child(mi)
-    _add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200), 0.0)</code></pre></div>
+    _add_collider(Vector3(0, -1.0, 0), Vector3(300, 2.0, 300), 0.0)</code></pre></div>
         <details class="br-lines"><summary>Line by line (Lumo)</summary>
           <ul>
             <li><code>config/features=PackedStringArray("4.7", "GL Compatibility")</code> tells Godot this project is meant for desktop and browser GPUs. The Compatibility renderer is the one that exports to WebGL 2.</li>
@@ -483,7 +483,7 @@ func _build_ground() -&gt; void:
         <details class="br-debug"><summary>Debug it &middot; Echo: why do you fall through the island?</summary>
           <p><b>Symptom:</b> You can see the island, but the player drops straight through it into the water.</p>
           <details><summary>Clue</summary><p>Look at the scene tree: does the ground have a <span class="br-inline">StaticBody3D</span> with a <span class="br-inline">CollisionShape3D</span>? A <span class="br-inline">MeshInstance3D</span> is only the picture.</p></details>
-          <details><summary>Show answer</summary><p>Add a ground collider. In the project this is the line <span class="br-inline">_add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200))</span> inside <span class="br-inline">_build_ground()</span>. Check the box is below the visual floor so its top face is at y = 0.</p></details>
+          <details><summary>Show answer</summary><p>Add a ground collider. In the project this is the line <span class="br-inline">_add_collider(Vector3(0, -1.0, 0), Vector3(300, 2.0, 300))</span> inside <span class="br-inline">_build_ground()</span>. Check the box is below the visual floor so its top face is at y = 0.</p></details>
         </details>
         <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Change the island's colour palette (the <span class="br-inline">colours</span> list in <span class="br-inline">_build_ground</span>), or add a giant landmark in the middle: a 6 metre tower of stacked boxes, a ring of cones, anything with a strong silhouette. Try making an island with red grass or purple sand.</div>
                 <div class="br-checkpoint" data-checkpoint="1" data-answer="collider">
@@ -973,7 +973,7 @@ func _move_toward_target(delta: float, speed: float) -&gt; void:
             <li><code>take_damage()</code> removes shield first, then health. When health reaches zero, <code>_die()</code> drops loot and calls <code>game.on_enemy_died()</code>.</li>
           </ul>
         </details>
-        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add 20 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
+        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add 30 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
         <details class="br-debug"><summary>Debug it &middot; Echo: why does the rival stand still?</summary>
           <p><b>Symptom:</b> The rival spawns and looks around but never moves, even though the path exists.</p>
           <details><summary>Clue</summary><p>What value are you giving <span class="br-inline">nav_agent.target_position</span>? If it is set to the rival's own position, the path has zero length and the rival has nowhere to go.</p></details>
@@ -1003,12 +1003,12 @@ func _move_toward_target(delta: float, speed: float) -&gt; void:
         <div class="br-stage-heading">
           <p class="br-stage-kicker">STEP 5 &middot; 90 to 120 minutes</p>
           <h2 class="br-stage-title">Build the Island</h2>
-          <p class="br-stage-goal">A recognisable Battle Royale island with ten landmarks, buildings you can enter, collision for everything and a working navigation mesh.</p>
+          <p class="br-stage-goal">A recognisable Battle Royale island with fourteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.</p>
         </div>
         <label class="br-stage-check"><input type="checkbox" data-step-check="5"> Stage done</label>
       </header>
       <div class="br-stage-body">
-        <div class="br-callout see"><strong>See it &middot; Pip</strong>In the browser demo, look at the minimap. Ten coloured dots mark the landmarks: Sunny Side town, Bolt Works industrial complex, Cluck Farm, Pinewood forest, Lake Lumo, Crest Mountain, Old Watch ruins, Mossy Hollow settlement and two hidden loot spots, Sky Dock and Hidden Grove. Walk into a house through the door and look at the roof and windows.</div>
+        <div class="br-callout see"><strong>See it &middot; Pip</strong>In the browser demo, look at the minimap. Fourteen coloured dots mark the landmarks: Sunny Side town, Bolt Works industrial complex, Cluck Farm, Pinewood forest, Lake Lumo, Crest Mountain, Old Watch ruins, Mossy Hollow settlement, the hidden loot spots Sky Dock and Hidden Grove, plus Driftwood Bay beach, Signal Station outpost, Crystal Cavern and Storm Spire tower. Walk into a house through the door and look at the roof and windows.</div>
         <div class="br-callout learn"><strong>Understand it &middot; Lumo</strong>You do not need Blender to make a low-poly island. A box is a wall, a crate or a roof slab. A cylinder with a pointy top is a pine tree, a silo or a hill. A prism is a pitched roof. The trick is to build small helper functions (<span class="br-inline">_box</span>, <span class="br-inline">_cylinder</span>, <span class="br-inline">_house</span>) once, then call them many times with different sizes and colours. Everything is placed with code, so the whole island lives in one readable file.</div>
         <h3>What you're building</h3>
         <p><span class="br-inline">scripts/world.gd</span> becomes the island generator. It defines ten points of interest in <span class="br-inline">POI_DEFS</span>, lays down roads, builds houses, warehouses, a barn, ruins, huts and two hidden loot areas, scatters trees with a MultiMeshInstance3D, and bakes a NavigationMesh from the colliders so the AI can walk around.</p>
@@ -1107,7 +1107,7 @@ func _build_navigation() -> void:
           <details><summary>Clue</summary><p>Compare the door width (2.4 metres), the wall thickness and the NavigationMesh <span class="br-inline">agent_radius</span>. Also check whether the wall pieces on either side of the door have colliders.</p></details>
           <details><summary>Show answer</summary><p>Make the door gap wider than two agent radii, or reduce <span class="br-inline">agent_radius</span> to 0.4. Check the door opening is clear at floor height and the navmesh was baked after the building colliders were added. In this project the door is 2.4 m wide and the agent radius is 0.5 m, so the gap is 1.4 m wider than the agent needs.</p></details>
         </details>
-        <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Add an eleventh landmark in <span class="br-inline">POI_DEFS</span>, such as a skate park, a lighthouse or a crashed spaceship, and write a builder function for it in the same style as <span class="br-inline">_build_ruins()</span>. Move one existing landmark to a new position and see how the minimap and the storm routes change.</div>
+        <div class="br-own-box"><strong>Own it &middot; Stardust:</strong> Add a fifteenth landmark in <span class="br-inline">POI_DEFS</span>, such as a skate park, a lighthouse or a crashed spaceship, and write a builder function for it in the same style as <span class="br-inline">_build_ruins()</span>. Move one existing landmark to a new position and see how the minimap and the storm routes change.</div>
                 <div class="br-checkpoint" data-checkpoint="5" data-answer="path">
           <h4 class="br-checkpoint-title">Checkpoint 5 &middot; quiz and explain it back</h4>
           <p class="br-quiz-q">Why does the island need a baked NavigationMesh?</p>
@@ -1295,7 +1295,7 @@ Minimap (Control)
         </div>
         <div class="br-callout build"><strong>Build it &middot; Ember</strong>
           1. Create <span class="br-inline">scripts/storm.gd</span> with the <span class="br-inline">STAGES</span> table. Each row is a zone: wait time, shrink time, safe-zone radius and damage per second.<br>
-          2. Start with <span class="br-inline">current_radius = 100.0</span> and <span class="br-inline">current_center = Vector2.ZERO</span>. Pick the first safe zone inside that circle.<br>
+          2. Start with <span class="br-inline">current_radius = 145.0</span> and <span class="br-inline">current_center = Vector2.ZERO</span>. Pick the first safe zone inside that circle.<br>
           3. Tick the timer each physics frame. During "waiting" count down; during "shrinking" move <span class="br-inline">current_center</span> and <span class="br-inline">current_radius</span> toward the target; after the final zone stay at the small circle.<br>
           4. Apply <span class="br-inline">dps * delta</span> damage to every node in the player and enemy groups whose distance from <span class="br-inline">current_center</span> is greater than <span class="br-inline">current_radius</span>.<br>
           5. Scale the open cylinder to the storm radius each frame so the wall always matches the maths.<br>
@@ -1303,12 +1303,12 @@ Minimap (Control)
         </div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/storm.gd (the six zones)
 const STAGES := [
-    {"wait": 110.0, "shrink": 45.0, "radius": 72.0, "dps": 1.0},
-    {"wait": 90.0, "shrink": 40.0, "radius": 52.0, "dps": 2.0},
-    {"wait": 75.0, "shrink": 35.0, "radius": 36.0, "dps": 4.0},
-    {"wait": 60.0, "shrink": 30.0, "radius": 22.0, "dps": 7.0},
-    {"wait": 45.0, "shrink": 25.0, "radius": 11.0, "dps": 12.0},
-    {"wait": 35.0, "shrink": 20.0, "radius": 4.0, "dps": 22.0},
+    {"wait": 90.0, "shrink": 40.0, "radius": 100.0, "dps": 1.0},
+    {"wait": 80.0, "shrink": 38.0, "radius": 72.0, "dps": 2.0},
+    {"wait": 65.0, "shrink": 32.0, "radius": 48.0, "dps": 4.0},
+    {"wait": 52.0, "shrink": 28.0, "radius": 30.0, "dps": 7.0},
+    {"wait": 40.0, "shrink": 24.0, "radius": 14.0, "dps": 12.0},
+    {"wait": 30.0, "shrink": 18.0, "radius": 4.0, "dps": 22.0},
 ]
 
 func _choose_next_safe_zone() -> void:
@@ -1318,8 +1318,8 @@ func _choose_next_safe_zone() -> void:
     var angle := rng.randf_range(0.0, TAU)
     var dist := rng.randf_range(0.0, max_offset) * 0.85
     safe_center = current_center + Vector2(cos(angle), sin(angle)) * dist
-    if safe_center.length() + target_radius &gt; 90.0:
-        safe_center = safe_center.normalized() * maxf(90.0 - target_radius, 0.0)
+    if safe_center.length() + target_radius &gt; 130.0:
+        safe_center = safe_center.normalized() * maxf(130.0 - target_radius, 0.0)
 
 func is_outside(pos: Vector3) -> bool:
     return Vector2(pos.x, pos.z).distance_to(current_center) &gt; current_radius</code></pre></div>
@@ -1390,7 +1390,7 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
       </header>
       <div class="br-stage-body">
         <div class="br-callout see"><strong>See it &middot; Pip</strong>Play the browser demo from the main menu. Click Play, read the control briefing, click Drop In, and watch the HUD: health and shield bars, storm timer, minimap, alive count, eliminations, weapon and ammo, healing items and a bottom prompt. Press Esc to pause and get your mouse back. Win or lose and you get a statistics screen with Play Again and Main Menu.</div>
-        <div class="br-callout learn"><strong>Understand it &middot; Lumo</strong>When a project has lots of separate systems, one script needs to be the conductor. <span class="br-inline">game.gd</span> owns the match state (<span class="br-inline">briefing</span>, <span class="br-inline">playing</span>, <span class="br-inline">paused</span>, <span class="br-inline">won</span>, <span class="br-inline">lost</span>). It builds the world, spawns the 20 rivals, connects the player's <span class="br-inline">died</span> signal, listens for rival eliminations, and decides when the match ends. Keeping the state in one place stops five different scripts from each trying to show the victory screen.</div>
+        <div class="br-callout learn"><strong>Understand it &middot; Lumo</strong>When a project has lots of separate systems, one script needs to be the conductor. <span class="br-inline">game.gd</span> owns the match state (<span class="br-inline">briefing</span>, <span class="br-inline">playing</span>, <span class="br-inline">paused</span>, <span class="br-inline">won</span>, <span class="br-inline">lost</span>). It builds the world, spawns the 30 rivals, connects the player's <span class="br-inline">died</span> signal, listens for rival eliminations, and decides when the match ends. Keeping the state in one place stops five different scripts from each trying to show the victory screen.</div>
         <h3>What you're building</h3>
         <p><span class="br-inline">scripts/game.gd</span> as the match manager, <span class="br-inline">scripts/hud.gd</span> with the full interface and menus, <span class="br-inline">scripts/main.gd</span> for the main menu and settings, plus the browser-friendly pointer lock, pause menu, victory and defeat screens and statistics.</p>
         <div class="br-two-col">
@@ -1412,7 +1412,7 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
 ├─ Loot (Node3D) loot_manager
 ├─ Storm (Node3D) storm.gd
 ├─ Player (CharacterBody3D)
-├─ Rivals (Node3D) 20 enemies
+├─ Rivals (Node3D) 30 enemies
 └─ HUD (CanvasLayer) [hud.gd]
    ├─ Overlay + Minimap
    ├─ Shell panels + prompt
@@ -1424,12 +1424,14 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
         </div>
         <div class="br-callout build"><strong>Build it &middot; Ember</strong>
           1. Create <span class="br-inline">scenes/main.tscn</span> and <span class="br-inline">scripts/main.gd</span> with the title, Play, How to Play and Settings. Wire Play to <span class="br-inline">get_tree().change_scene_to_file("res://scenes/game.tscn")</span>.<br>
-          2. In <span class="br-inline">game.gd</span>, build the match in <span class="br-inline">_ready()</span>: island, loot, storm, player, 20 rivals, HUD. Show the briefing and wait for the learner to click Drop In.<br>
+          2. In <span class="br-inline">game.gd</span>, build the match in <span class="br-inline">_ready()</span>: island, loot, storm, player, 30 rivals, HUD. Show the briefing and wait for the learner to click Drop In.<br>
           3. Add <span class="br-inline">start_match()</span>, <span class="br-inline">toggle_pause()</span>, <span class="br-inline">resume_game()</span>, <span class="br-inline">restart_match()</span> and <span class="br-inline">go_to_menu()</span>. Use <span class="br-inline">get_tree().paused = true</span> for pause and set <span class="br-inline">process_mode = Node.PROCESS_MODE_ALWAYS</span> on the HUD so its buttons still work.<br>
           4. Connect <span class="br-inline">player.died</span> and handle <span class="br-inline">on_enemy_died()</span>. When the last rival falls, show the victory screen with placement, eliminations, damage, survival time, accuracy and loot collected.<br>
           5. Add the browser pointer rules: capture the mouse on Drop In and Resume, release it on pause and on the result screen. If the browser releases pointer lock unexpectedly, pause the match.<br>
-          6. Put the settings in an autoload (<span class="br-inline">Settings</span>) so sensitivity, volume, shadows and render quality work in both scenes. Export to Web and test the exported game, not just F5.
+          6. Put the settings in an autoload (<span class="br-inline">Settings</span>) so sensitivity, volume, shadows and render quality work in both scenes. Export to Web and test the exported game, not just F5.<br>
+          7. Add <span class="br-inline">scripts/touch_controls.gd</span> to the HUD so phones get a left stick, look drag and on-screen buttons, and poll a gamepad in <span class="br-inline">player.gd</span>. Skip mouse capture when <span class="br-inline">touch_mode</span> is on.
         </div>
+        <div class="br-test"><strong>Phone and controller test:</strong> open the browser demo on a phone or narrow window, tap Drop In, check the touch stick and look drag work, the II button opens pause/settings, and the first-run hint appears. Plug in a controller and test left stick, right stick, fire, aim, jump, reload, pickup and swap. On a small screen open Settings and scroll to the accessibility options.</div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (match states and elimination)
 func start_match() -&gt; void:
     if state != "briefing":
@@ -1479,7 +1481,7 @@ func on_player_died(source) -&gt; void:
 if state == "playing":
     if _lock_grace &gt; 0.0:
         lock_grace -= delta
-    elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+    elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode:
         toggle_pause()
 
 # Headless smoke test (run from the project folder):
@@ -1534,16 +1536,18 @@ if state == "playing":
         <h3>Creative challenges: pick at least three</h3>
         <ul>
           <li><b>New weapon:</b> add a sixth entry to <span class="br-inline">Weapons.DEFS</span>, a viewmodel in <span class="br-inline">_rebuild_viewmodel()</span> and a sound in <span class="br-inline">sound.gd</span>.</li>
-          <li><b>Secret location:</b> add an eleventh landmark in <span class="br-inline">POI_DEFS</span> with its own builder and hidden loot.</li>
+          <li><b>Secret location:</b> add a fifteenth landmark in <span class="br-inline">POI_DEFS</span> with its own builder and hidden loot.</li>
           <li><b>New rival personality:</b> add a "Sniper" or "Medic" to <span class="br-inline">PERSONALITIES</span> and the cycle in <span class="br-inline">game.gd</span>.</li>
           <li><b>Storm twist:</b> change the number of zones, the final radius or the damage in <span class="br-inline">STAGES</span>.</li>
           <li><b>Loot table:</b> use the Loot Designer to make weapons rarer and shields more common, then paste the weights into <span class="br-inline">loot_manager.gd</span>.</li>
           <li><b>Visual style:</b> change the island colours, fog density and building palettes for a winter, sunset or neon island.</li>
-          <li><b>Character select:</b> add a seventh character to <span class="br-inline">Settings.CHARACTERS</span> with a unique name, colour and hat style, then pick them from the settings screen.</li>
+          <li><b>Character select:</b> add an eighth character to <span class="br-inline">Settings.CHARACTERS</span> with a unique name, colour and hat style, then pick them from the settings screen. The seventh, Champion, unlocks after a win.</li>
           <li><b>Custom crosshair:</b> open <span class="br-inline">Settings</span> and try every crosshair style (classic, dot, cross, circle, chevron, plus) with every colour. Add a seventh style in <span class="br-inline">overlay.gd</span>.</li>
           <li><b>Scope reticle:</b> each weapon now has its own aim reticle. Change the red-dot or holo size in <span class="br-inline">overlay.gd</span>, or design a reticle for a new weapon.</li>
           <li><b>Impact effects:</b> tweak the spark count, smoke speed or screen-shake strength in <span class="br-inline">game.gd</span> and <span class="br-inline">player.gd</span>. Try doubling the elimination burst particle count.</li>
           <li><b>Sound design:</b> change the weapon pitch ranges in <span class="br-inline">sound.gd</span>, or swap in your own WAV files for a totally different feel.</li>
+          <li><b>Own touch button:</b> add a new button entry in <span class="br-inline">_build_buttons()</span> in <span class="br-inline">touch_controls.gd</span>, handle its action in <span class="br-inline">_press_button()</span> and connect it to a player action such as opening the backpack.</li>
+          <li><b>Accessibility pass:</b> add another reticle palette or a larger hit marker in <span class="br-inline">overlay.gd</span>, then test it with Screen shake off and Reduced motion on.</li>
         </ul>
         <div class="br-code-wrap"><pre class="br-code"><code># Example: a burst rifle added to scripts/weapons.gd
 "burst_rifle": {
@@ -1594,7 +1598,7 @@ if state == "playing":
 
   <section class="br-section" id="inside-the-code">
     <h2>Inside the finished code: HUD, minimap, settings and sound</h2>
-    <p class="br-lede">The stages build the main systems step by step. These four short walkthroughs show how the remaining interface and support scripts fit together. The finished project includes 14 landmarks across a bigger island, six playable characters, six crosshair styles with eight colour choices, per-weapon scope reticles, impact sparks, muzzle smoke, screen shake, heal and shield shimmers, wind ambience and 31 AI rivals. Every snippet below comes from the finished project, and the screenshots are taken from the browser build.</p>
+    <p class="br-lede">The stages build the main systems step by step. These four short walkthroughs show how the remaining interface and support scripts fit together. The finished project includes 14 landmarks across a bigger island, 160 loot spawns, seven characters (Champion unlocks with a win), six crosshair styles with eight colour choices and colour-blind palettes, crosshair size, per-weapon scope reticles, impact sparks, muzzle smoke, screen shake and reduced-motion options, heal and shield shimmers, wind ambience, touch controls with a first-run hint, gamepad support with aim assist and 31 AI rivals. Every snippet below comes from the finished project, and the screenshots are taken from the browser build.</p>
     <figure class="br-shot">
       <img src="../assets/workshop-stormcrest/gameplay.webp" alt="Stormcrest Royale gameplay showing the health and shield bars, storm timer, minimap, weapon panel and interaction hints" loading="lazy" decoding="async">
       <figcaption>The real HUD in play: health and shield on the left, storm timer at the top, minimap and alive count on the right, weapon and ammo at the bottom right, and the backpack prompts at the bottom left.</figcaption>
@@ -1622,9 +1626,9 @@ class StatBar extends Control:
       </article>
       <article class="br-walk-card">
         <h3>Minimap drawing (scripts/minimap.gd)</h3>
-        <p>The minimap is a Control that redraws itself every frame. A single <span class="br-inline">_map_scale</span> converts metres to pixels: 100 metres maps to half the widget width. Island circles are drawn first, then landmark dots from <span class="br-inline">world.get_pois()</span>, then the white safe-zone arc and purple storm arc, and finally the player arrow from <span class="br-inline">player.yaw</span>.</p>
+        <p>The minimap is a Control that redraws itself every frame. A single <span class="br-inline">_map_scale</span> converts metres to pixels: the 145 metre map radius (the 140 metre island plus the initial storm wall) maps to half the widget width. Island circles are drawn first, then landmark dots from <span class="br-inline">world.get_pois()</span>, then the white safe-zone arc and purple storm arc, and finally the player arrow from <span class="br-inline">player.yaw</span>.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/minimap.gd (drawing the rings and arrow)
-_map_scale = (map_size * 0.5 - 4.0) / 100.0
+_map_scale = (map_size * 0.5 - 4.0) / map_radius
 if storm:
     var safe_c: Vector2 = center + storm.get_safe_center() * _map_scale
     var safe_r: float = storm.get_safe_radius() * _map_scale
@@ -1639,7 +1643,7 @@ if storm:
       </article>
       <article class="br-walk-card">
         <h3>Settings autoload (scripts/settings.gd)</h3>
-        <p><span class="br-inline">Settings</span> is an autoload, so both the main menu and the in-game pause menu read and write the same values. It stores mouse sensitivity, aim sensitivity, master volume, render scale, shadows and AI difficulty in <span class="br-inline">user://stormcrest_settings.cfg</span>. <span class="br-inline">apply()</span> pushes the volume to the Master bus and the render scale to <span class="br-inline">Viewport.scaling_3d_scale</span>.</p>
+        <p><span class="br-inline">Settings</span> is an autoload, so both the main menu and the in-game pause menu read and write the same values. It stores mouse sensitivity, aim sensitivity, master volume, render scale, shadows, AI difficulty, the chosen character and the crosshair style and colour in <span class="br-inline">user://stormcrest_settings.cfg</span>. The character colours the first-person arms, HUD name tag and minimap arrow. <span class="br-inline">apply()</span> pushes the volume to the Master bus and the render scale to <span class="br-inline">Viewport.scaling_3d_scale</span>.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (saving and applying)
 func apply() -> void:
     var master_index := AudioServer.get_bus_index("Master")
@@ -1658,7 +1662,7 @@ func apply() -> void:
       </article>
       <article class="br-walk-card">
         <h3>Sound pool (scripts/sound.gd)</h3>
-        <p>Fourteen tiny synthesised WAV files are preloaded in a dictionary. Instead of creating a new player for every shot, <span class="br-inline">Sound</span> keeps ten <span class="br-inline">AudioStreamPlayer</span> nodes and cycles through them, so overlapping gunfire never cuts itself off. <span class="br-inline">play_weapon()</span> maps the weapon id to its sound and adds a small random pitch variation.</p>
+        <p>Fourteen tiny synthesised WAV files are preloaded in a dictionary. Instead of creating a new player for every shot, <span class="br-inline">Sound</span> keeps fourteen <span class="br-inline">AudioStreamPlayer</span> nodes and cycles through them, so overlapping gunfire never cuts itself off. <span class="br-inline">play_weapon()</span> maps the weapon id to its sound and adds a small random pitch variation.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/sound.gd (pooled effects)
 func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
     if not SFX.has(sound_name):
@@ -1724,7 +1728,7 @@ func set_storm_ambience(active: bool, intensity: float = 0.5) -> void:
       </article>
       <article class="br-walk-card">
         <h3>More settings</h3>
-        <p>The settings autoload now also stores field of view, invert Y and toggle aim. They appear in both the main menu and the pause menu, and the player reads them live. FOV scales the normal view and the aim/scope zoom together, so a wider screen does not break the sniper scope.</p>
+        <p>The settings autoload also stores field of view, invert Y, toggle aim, the chosen character and the crosshair style and colour. They appear in both the main menu and the pause menu, and the player reads them live. The menu highlights the chosen character and crosshair and shows a Playing as preview; the character colours the first-person arms, HUD name tag and minimap arrow. FOV scales the normal view and the aim/scope zoom together, so a wider screen does not break the sniper scope.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (FOV, invert Y and toggle aim)
 var fov := 76.0
 var invert_y := false
@@ -1732,7 +1736,7 @@ var toggle_aim := false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (advanced settings in the controller)
 pitch -= motion.relative.y * sens * (-1.0 if Settings.invert_y else 1.0)
 var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-aiming = (aim_toggled if Settings.toggle_aim else right_held) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held
 var base_fov := Settings.fov</code></pre></div>
       </article>
       <article class="br-walk-card">
@@ -1752,8 +1756,59 @@ if _low_fps_time > 4.0 and not _low_fps_noticed:
     show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 _storm_warning.visible = outside_now</code></pre></div>
       </article>
+      <article class="br-walk-card">
+        <h3>Touch controls on phones</h3>
+        <p>Phones and tablets have no mouse or keyboard, so <span class="br-inline">scripts/touch_controls.gd</span> draws a left joystick, a right-side look pad and on-screen buttons. The first screen touch turns on touch mode: it writes movement into <span class="br-inline">touch_move</span>, sends drags to <span class="br-inline">apply_touch_look()</span>, and fires, aims, reloads, swaps, heals, shields, jumps and crouches through the same player methods as the keyboard. A small II button at the bottom centre opens the pause menu and settings. A first-run hint explains the stick, look drag and buttons. Touch look sensitivity, joystick dead zone and aim assist live in Settings, and the touch joystick respects the dead zone. On the web, mouse capture is skipped while touch mode is on so the game does not pause itself.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/touch_controls.gd (screen touches drive the same player)
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        var touch := event as InputEventScreenTouch
+        if not active:
+            active = true
+            if player:
+                player.touch_mode = true</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Gamepad support</h3>
+        <p>Plug in a controller and the same player script polls it every physics frame. Left stick moves, right stick looks, triggers fire and aim, A jumps, X reloads, Y picks up loot, B swaps weapon, D-pad up heals and D-pad down drinks a shield. Edge checks stop a held button from repeating an action. Gamepad look sensitivity, stick dead zone and aim assist are settings too.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (gamepad polling)
+func _poll_gamepad(delta: float) -> void:
+    var pads := Input.get_connected_joypads()
+    if pads.is_empty():
+        _joy_move = Vector2.ZERO</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>A bigger island with 30 rivals and 160 loot spawns</h3>
+        <p>The island now spans 140 metres with 14 landmarks, 30 rivals, 160 loot spawns and extra open-world loot spots between the landmarks. The storm timings were compressed so action starts sooner. Rivals choose a landmark inside the safe zone about 60% of the time in <span class="br-inline">_pick_explore_target()</span>, so they spread through the new places instead of only orbiting the centre. Storm timings were stretched to match the larger map.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (rivals head for landmarks)
+func _pick_explore_target() -> void:
+    move_retarget_timer = rng.randf_range(6.0, 12.0)
+    if game == null or game.world == null:
+        return</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Character and crosshair polish</h3>
+        <p>The settings menu shows a live character preview with their hat, highlights the chosen character and crosshair, dims the other choices and shows a Playing as label. Rivals also pick characters and hats from the same list. The chosen character colours the first-person arms, HUD name tag and minimap arrow, and winning a match unlocks the Champion character.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (selected choice highlight)
+func _refresh_choice_buttons() -> void:
+    for i in _char_buttons.size():
+        var unlocked: bool = Settings.is_character_unlocked(i)
+    var selected: bool = unlocked and i == Settings.character_index</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Accessibility and controller tuning</h3>
+        <p>Settings now stores touch and gamepad look sensitivity, stick dead zone, aim assist, screen shake, reduced motion, crosshair size and a reticle colour-blind palette. Aim assist gently nudges the view toward a rival near the centre while aiming or firing on touch or gamepad. Reduced motion turns off screen shake and the heal/shield edge flashes and keeps the low-health vignette steady. The menu and pause panels scroll on small screens, and touch devices get a lower default render scale on first run.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (aim assist)
+func _apply_aim_assist(delta: float) -> void:
+    if game == null or not is_instance_valid(game):
+        return</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (accessibility settings)
+var screen_shake := true
+var reduced_motion := false
+var crosshair_size := 1.0</code></pre></div>
+      </article>
     </div>
-    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds and the storm warning. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
+    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 14 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock and gamepad hooks. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
   </section>
 
 <section class="br-section ws-challenge" id="debug-challenges">

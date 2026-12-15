@@ -20,7 +20,10 @@ code, or export your own version.
 3. Press F5. The main menu appears.
 4. Click Play, then click Drop In. Press Esc to pause and free your mouse.
 
-Controls are listed on the briefing screen and in README.txt.
+Controls are listed on the briefing screen and in README.txt. On a phone or
+tablet, touch controls appear after the first tap with a short first-run hint.
+A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
+screen shake, reduced motion, crosshair size and colour-blind palettes.
 
 ## 3. Follow the workshop
 

@@ -613,6 +613,28 @@ func _build_scatter() -> void:
 		if _near_any_poi_building(Vector2(p.x, p.z), 2.0):
 			continue
 		_add_tree_pos(p, rng.randf_range(0.9, 1.5))
+	# Open-world loot spots away from the landmarks
+	var added := 0
+	for i in 320:
+		if added >= 110:
+			break
+		var la := rng.randf_range(0, TAU)
+		var ld := sqrt(rng.randf_range(0.08, 1.0)) * 122.0
+		var lp := Vector2(cos(la) * ld, sin(la) * ld)
+		if lp.distance_to(LAKE_CENTER) < LAKE_RADIUS + 3.0 or _near_any_poi_building(lp, 2.0):
+			continue
+		if lp.distance_to(Vector2(0, -70)) < 24.0:
+			continue
+		var too_close := false
+		for existing in loot_points:
+			var ep: Vector3 = existing["pos"]
+			if Vector2(ep.x, ep.z).distance_to(lp) < 4.0:
+				too_close = true
+				break
+		if too_close:
+			continue
+		_loot_point(Vector3(lp.x, 0.2, lp.y), false, 0)
+		added += 1
 	# Rocks with collision
 	for i in 42:
 		var angle := rng.randf_range(0, TAU)
@@ -728,9 +750,9 @@ func _build_labels() -> void:
 
 func _build_spawn_points() -> void:
 	spawn_points.clear()
-	for i in 160:
+	for i in 260:
 		var angle := rng.randf_range(0, TAU)
-		var dist := sqrt(rng.randf_range(0.02, 1.0)) * 82.0
+		var dist := sqrt(rng.randf_range(0.02, 1.0)) * 128.0
 		var p2 := Vector2(cos(angle) * dist, sin(angle) * dist)
 		if p2.distance_to(LAKE_CENTER) < LAKE_RADIUS + 3.0:
 			continue
@@ -1058,12 +1080,20 @@ func is_in_water(pos: Vector3) -> bool:
 
 func clamp_to_island(pos: Vector3) -> Vector3:
 	var p2 := Vector2(pos.x, pos.z)
-	var limit := minf(PLAY_RADIUS, 90.0)
+	var limit := PLAY_RADIUS
 	if p2.length() > limit:
 		p2 = p2.normalized() * limit
 		pos.x = p2.x
 		pos.z = p2.y
 	return pos
+
+
+func get_island_radius() -> float:
+	return ISLAND_RADIUS
+
+
+func get_play_radius() -> float:
+	return PLAY_RADIUS
 
 
 func get_pois() -> Array[Dictionary]:

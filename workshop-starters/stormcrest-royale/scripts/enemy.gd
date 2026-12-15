@@ -40,6 +40,7 @@ var game
 var rng := RandomNumberGenerator.new()
 var personality_id := "explorer"
 var stats: Dictionary = {}
+var character: Dictionary = {}
 var display_name := "Rival"
 var alive := true
 var hp := 100.0
@@ -110,6 +111,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.9, 0)
 	add_child(shape)
+	character = Settings.CHARACTERS[rng.randi_range(0, Settings.CHARACTERS.size() - 1)]
 	_build_visual()
 	nav_agent = NavigationAgent3D.new()
 	nav_agent.radius = 0.5
@@ -152,11 +154,37 @@ func _build_visual() -> void:
 	add_child(_visual)
 	var body_col: Color = stats["color"]
 	var accent: Color = stats["accent"]
+	if not character.is_empty():
+		body_col = character["color"]
+		accent = character["accent"]
 	var dark := body_col.darkened(0.35)
 	var skin := Color(1.0, 0.82, 0.68)
 	_part(Vector3(0.72, 0.72, 0.44), body_col, Vector3(0, 1.08, 0))
 	_part(Vector3(0.5, 0.46, 0.46), skin, Vector3(0, 1.72, 0))
-	_part(Vector3(0.56, 0.16, 0.5), accent, Vector3(0, 1.98, 0))
+	var hat := str(character.get("hat", "cap"))
+	match hat:
+		"beret":
+			_part(Vector3(0.64, 0.16, 0.56), accent, Vector3(-0.06, 2.0, 0))
+			_part(Vector3(0.1, 0.12, 0.1), accent.darkened(0.2), Vector3(0, 2.1, 0))
+		"cap":
+			_part(Vector3(0.58, 0.18, 0.54), accent, Vector3(0, 2.0, -0.02))
+			_part(Vector3(0.46, 0.06, 0.28), accent.darkened(0.15), Vector3(0, 1.94, -0.34))
+		"helmet":
+			_part(Vector3(0.66, 0.34, 0.58), body_col.lightened(0.18), Vector3(0, 2.0, 0))
+		"hood":
+			_part(Vector3(0.68, 0.46, 0.5), body_col.darkened(0.2), Vector3(0, 1.96, 0.06))
+		"beanie":
+			_part(Vector3(0.58, 0.24, 0.54), accent, Vector3(0, 2.04, 0))
+			_part(Vector3(0.16, 0.12, 0.16), accent.lightened(0.2), Vector3(0, 2.2, 0))
+		"bandana":
+			_part(Vector3(0.58, 0.14, 0.54), accent, Vector3(0, 1.97, 0))
+			_part(Vector3(0.12, 0.3, 0.08), accent.darkened(0.1), Vector3(0.28, 1.78, 0.24))
+		"crown":
+			_part(Vector3(0.58, 0.14, 0.5), accent, Vector3(0, 2.04, 0))
+			for ci in 3:
+				_part(Vector3(0.1, 0.16, 0.1), accent.lightened(0.15), Vector3(-0.2 + ci * 0.2, 2.16, 0))
+		_:
+			_part(Vector3(0.56, 0.16, 0.5), accent, Vector3(0, 1.98, 0))
 	_part(Vector3(0.4, 0.1, 0.08), dark, Vector3(0, 1.76, -0.25))
 	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(-0.2, 0.42, 0))
 	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(0.2, 0.42, 0))
@@ -400,10 +428,29 @@ func _pick_explore_target() -> void:
 		return
 	var storm = game.storm
 	var center := Vector2(global_position.x, global_position.z)
-	var radius := 28.0
+	var radius := 34.0
 	if storm and storm.active:
 		center = storm.get_safe_center()
 		radius = maxf(storm.get_safe_radius() * 0.8, 6.0)
+	# Most of the time head for a landmark, so rivals use the whole island.
+	var pois: Array = game.world.get_pois()
+	if not pois.is_empty() and rng.randf() < 0.6:
+		var options: Array = []
+		for poi in pois:
+			var p2: Vector2 = poi["pos2"]
+			if p2.length() > game.world.get_play_radius() - 4.0:
+				continue
+			if storm and storm.active and p2.distance_to(center) > radius + 2.0:
+				continue
+			options.append(poi)
+		if not options.is_empty():
+			var poi: Dictionary = options[rng.randi_range(0, options.size() - 1)]
+			var p2: Vector2 = poi["pos2"]
+			var spread := minf(float(poi.get("r", 10.0)) * 0.55, 8.0)
+			var target2 := p2 + Vector2(rng.randf_range(-spread, spread), rng.randf_range(-spread, spread))
+			target2 = target2.limit_length(game.world.get_play_radius() - 3.0)
+			move_target = Vector3(target2.x, 0.1, target2.y)
+			return
 	move_target = game.world.get_random_safe_point(center, radius)
 
 

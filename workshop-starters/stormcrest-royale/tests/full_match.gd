@@ -112,6 +112,6 @@ func _run() -> void:
 	check("match finishes inside the storm window", duration >= 30.0 and duration <= 650.0, "time=%.1fs" % duration)
 	check("full match leaves one ranger", sim.get_alive_count() == 1, "alive=%d" % sim.get_alive_count())
 	var stats: Dictionary = sim.get_player_stats()
-	check("end-to-end victory stats are populated", stats["placement"] == 1 and stats["total_players"] == 21, str(stats))
+	check("end-to-end victory stats are populated", stats["placement"] == 1 and stats["total_players"] == 31, str(stats))
 	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
 	quit(0 if failures == 0 else 1)

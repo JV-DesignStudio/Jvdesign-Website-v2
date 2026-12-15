@@ -2,7 +2,7 @@ STORMCREST ROYALE - Low-Poly Battle Royale FPS (Godot 4)
 =======================================================
 
 A complete, original low-poly Battle Royale FPS that runs in the browser.
-You drop onto Crestfall Island with 20 AI rivals, loot weapons, ammo, shields
+You drop onto Crestfall Island with 30 AI rivals, loot weapons, ammo, shields
 and healing, avoid the shrinking storm and try to be the last ranger standing.
 
 This project is the finished game and the coding workshop project for
@@ -32,6 +32,26 @@ Esc          pause (also frees the mouse in the browser)
 The browser demo shows a control briefing before you drop in. Click Drop In
 to lock the mouse, and press Esc to pause and get the pointer back.
 
+Phone and tablet
+----------------
+On a touch screen the game shows on-screen controls after the first touch.
+The left stick moves, drag the right side of the screen to look, and the
+buttons fire, aim, jump, reload, swap weapon, heal, shield and crouch. The
+II button at the bottom centre opens the pause menu and settings.
+
+Gamepad
+-------
+Plug in a controller: left stick moves, right stick looks, right trigger fires,
+left trigger aims, A jumps, X reloads, Y picks up loot, B swaps weapon, D-pad
+up heals and D-pad down drinks a shield. Settings has touch look sensitivity,
+gamepad look sensitivity, stick dead zone and aim assist.
+
+Accessibility
+-------------
+Settings has screen shake, reduced motion, crosshair size and reticle colour
+palettes (default, red-green safe, blue-yellow safe, high contrast). Winning a
+match unlocks the Champion character.
+
 Weapons
 -------
 Pepper Pistol     common sidearm, light ammo
@@ -45,14 +65,16 @@ Legendary. Rarity raises damage and changes the glow colour.
 
 Loot
 ----
-Weapons, ammo, medkits, bandages and shield potions spawn around the island.
-Landmarks: Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
-(forest), Lake Lumo, Crest Mountain, Old Watch (ruins), Mossy Hollow, plus two
-hidden loot spots (Sky Dock and Hidden Grove).
+Weapons, ammo, medkits, bandages and shield potions spawn around the island:
+160 loot spawns, including extra open-world spots between landmarks.
+Landmarks (14): Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
+(forest), Lake Lumo, Crest Mountain, Old Watch (ruins), Mossy Hollow, the two
+hidden loot spots (Sky Dock and Hidden Grove), Driftwood Bay beach, Signal
+Station outpost, Crystal Cavern and Storm Spire tower.
 
 AI rivals
 ---------
-20 rivals use NavigationAgent3D with avoidance enabled and a small state
+30 rivals use NavigationAgent3D with avoidance enabled and a small state
 machine: explore, loot, combat, retreat, cover and storm. They find cover
 points behind buildings and crates, and the pause / main-menu AI difficulty
 setting scales accuracy, damage, fire rate and speed. Each one has a personality:

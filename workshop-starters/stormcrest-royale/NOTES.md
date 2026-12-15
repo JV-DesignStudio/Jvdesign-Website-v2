@@ -9,9 +9,9 @@ These notes are for mentors and for learners who want to go deeper.
 - Export preset `variant/thread_support=false`, so the game runs single-threaded
   and does not require COOP/COEP headers on the web server.
 - All geometry is procedural (PrimitiveMesh and one SurfaceTool ground mesh).
-  The PCK is around 217 KB and the exported WASM is the standard Godot 4.7
+  The PCK is around 280 KB and the exported WASM is the standard Godot 4.7
   runtime (about 40 MB uncompressed, much smaller with gzip/brotli).
-- Audio is 13 tiny synthesised WAV files. Browsers only allow audio after a
+- Audio is 19 tiny synthesised WAV files. Browsers only allow audio after a
   click, and the main menu Play button provides that first interaction.
 - Pointer lock: the game requests `MOUSE_MODE_CAPTURED` from the Drop In button
   click. On the web, if the browser drops pointer lock, `game.gd` notices and
@@ -46,6 +46,29 @@ ray from the candidate eye to the threat to find real cover behind buildings or
 crates; rivals use it when reloading or hurt. AI difficulty (Easy, Normal,
 Hard) scales accuracy, damage, fire rate and speed and can be changed live from
 the pause menu.
+
+## Phones and gamepads
+
+- `scripts/touch_controls.gd` is a Control on top of the HUD. The first
+  `InputEventScreenTouch` turns on `player.touch_mode`. The left side is a
+  virtual stick, the right side is a look pad, and circular buttons fire, aim,
+  jump, reload, swap weapon, heal, shield and crouch.
+- Touch mode skips mouse capture, and `game.gd` does not auto-pause for a
+  missing pointer lock while touch mode is active. This is what lets the web
+  build work on a phone without a mouse.
+- `player.gd` polls the first connected gamepad every physics frame: left
+  stick moves, right stick looks, triggers fire and aim, A jumps, X reloads,
+  Y picks up, B swaps weapon, and the D-pad heals or shields.
+- Settings stores touch/gamepad look sensitivity, stick dead zone, aim assist,
+  screen shake, reduced motion, crosshair size and reticle palettes. Mobile
+  first-run defaults use a 0.7 render scale and shadows off.
+- Rivals pick a character from `Settings.CHARACTERS` for their colours and hat.
+  Winning unlocks the seventh character, Champion, saved in the settings file.
+- On touch or gamepad, aim assist nudges yaw and pitch toward a rival near the
+  centre of the screen while aiming or firing.
+- Loot now has 160 spawns across the 140 metre island, with extra open-world
+  loot spots between the 14 landmarks. Rivals pick a landmark inside the safe
+  zone about 60% of the time so they use the whole island.
 
 ## Game state and signals
 
@@ -94,8 +117,11 @@ The test parks the rivals, wakes one at a time, and checks:
 - footsteps, impact, ricochet, shield break, heartbeat and storm ambience
 - FOV, invert Y and toggle aim settings
 - storm warning label and damage direction arc
+- 14 landmarks, 160 loot spawns, character select on HUD/arms, touch look,
+  gamepad polling, aim assist, reduced-motion/screen-shake toggles, crosshair
+  size/palette settings, champion unlock and the reload/wind sound hooks
 
-The full-match test runs 20 rivals against an auto-aim test ranger, checks a
+The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length
 inside the 10 minute storm window.
 

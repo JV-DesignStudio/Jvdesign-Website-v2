@@ -11,7 +11,7 @@ var loot_nodes: Array[Node3D] = []
 var total_spawned := 0
 
 
-func spawn_all(world, seed_rng: RandomNumberGenerator, target_count: int = 96) -> void:
+func spawn_all(world, seed_rng: RandomNumberGenerator, target_count: int = 160) -> void:
 	var points: Array = world.get_loot_points().duplicate()
 	_shuffle(points, seed_rng)
 	var chosen: Array[Dictionary] = []

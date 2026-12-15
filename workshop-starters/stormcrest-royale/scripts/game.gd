@@ -1,5 +1,5 @@
 extends Node3D
-## Runs one Battle Royale match: builds the island, spawns the player, 20 AI
+## Runs one Battle Royale match: builds the island, spawns the player, 30 AI
 ## rivals, loot and the storm, then watches for victory or defeat.
 
 const WORLD_SCRIPT = preload("res://scripts/world.gd")
@@ -29,7 +29,7 @@ var enemies: Array = []
 var rng := RandomNumberGenerator.new()
 var state := "loading"
 var match_time := 0.0
-var total_players := 21
+var total_players := AI_COUNT + 1
 var current_loot_prompt := ""
 var _interact_loot = null
 var _tracers: Array[Dictionary] = []
@@ -99,7 +99,7 @@ func _build_match() -> void:
 	loot_manager = LOOT_MANAGER_SCRIPT.new()
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
-	loot_manager.spawn_all(world, rng, 96)
+	loot_manager.spawn_all(world, rng, 160)
 	storm = STORM_SCRIPT.new()
 	storm.name = "Storm"
 	storm.configure(self, rng)
@@ -190,7 +190,8 @@ func start_match() -> void:
 	match_time = 0.0
 	Sound.start_wind_ambience()
 	hud.hide_briefing()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not player.touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.set_input_enabled(true)
 	storm.start()
 	Sound.play("click")
@@ -213,19 +214,22 @@ func resume_game() -> void:
 	get_tree().paused = false
 	state = "playing"
 	_lock_grace = 0.6
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not player.touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.set_input_enabled(true)
 	hud.hide_pause()
 
 
 func restart_match() -> void:
 	get_tree().paused = false
+	Sound.stop_wind_ambience()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func go_to_menu() -> void:
 	get_tree().paused = false
+	Sound.stop_wind_ambience()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
@@ -242,7 +246,7 @@ func _process(delta: float) -> void:
 		match_time += delta
 		if _lock_grace > 0.0:
 			_lock_grace -= delta
-		elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode:
 			toggle_pause()
 			return
 		_update_interaction_prompt()
@@ -426,6 +430,8 @@ func on_enemy_died(enemy, source) -> void:
 		return
 	var ename := str(enemy.display_name)
 	var col: Color = enemy.stats["color"]
+	if enemy.get("character") != null and not enemy.character.is_empty():
+		col = enemy.character["color"]
 	var pos: Vector3 = enemy.global_position + Vector3(0, 1.0, 0)
 	enemies.erase(enemy)
 	spawn_elimination_burst(pos, col)
@@ -451,6 +457,7 @@ func on_player_died(source) -> void:
 	state = "lost"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_input_enabled(false)
+	Sound.stop_wind_ambience()
 	Sound.play("lose")
 	var placement := enemies.size() + 1
 	hud.show_result(false, _match_stats(false, placement))
@@ -462,8 +469,12 @@ func _end_match(victory: bool, source_text: String) -> void:
 	state = "won" if victory else "lost"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_input_enabled(false)
+	Sound.stop_wind_ambience()
 	Sound.play("win" if victory else "lose")
-	hud.show_result(victory, _match_stats(victory, 1))
+	var stats := _match_stats(victory, 1)
+	if victory:
+		stats["champion_unlocked"] = Settings.unlock_champion()
+	hud.show_result(victory, stats)
 
 
 func _match_stats(victory: bool, placement: int) -> Dictionary:
