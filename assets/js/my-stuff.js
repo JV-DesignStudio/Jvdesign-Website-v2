@@ -22,7 +22,7 @@
      label:function(d){var n=Array.isArray(d)?d.length:0;return n+' card'+(n===1?'':'s')+' in library';}},
     {key:'jvds_icon_gen', tool:'Icon Generator', icon:'⭐', href:'../tools/icon-generator.html', type:'icon',
      label:function(d){return 'Icon design';}},
-    {key:'jvds_gdd', tool:'GDD Builder', icon:'📋', href:'../tools/gdd-builder.html', type:'doc',
+    {key:'jvds_gdd', tool:'Game Design Studio', icon:'📋', href:'../tools/gdd-builder.html', type:'doc',
      label:function(d){return (d&&d.gameTitle)?('“'+d.gameTitle+'”'):'Game design doc';}},
     {key:'jvds_story_editor_autosave_v1', tool:'Story Editor', icon:'📖', href:'../tools/story-editor.html', type:'story',
      label:function(d){var n=d&&Array.isArray(d.nodes)?d.nodes.length:0;return (d&&d.storyName?d.storyName+' · ':'')+n+' node'+(n===1?'':'s');}},

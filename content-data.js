@@ -17,7 +17,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-animation-workshop.webp",
-      "url": "/workshops/blender-animation-workshop.html"
+      "url": "/workshops/blender-animation-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-workshop",
@@ -33,7 +34,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#e8833a",
       "cover": "/assets/workshop-covers/blender-workshop.webp",
-      "url": "/workshops/blender-workshop.html"
+      "url": "/workshops/blender-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-cube-workshop",
@@ -49,7 +51,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-cube-workshop.webp",
-      "url": "/workshops/blender-cube-workshop.html"
+      "url": "/workshops/blender-cube-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-lighting-workshop",
@@ -65,7 +68,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-lighting-workshop.webp",
-      "url": "/workshops/blender-lighting-workshop.html"
+      "url": "/workshops/blender-lighting-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-materials-workshop",
@@ -81,7 +85,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-materials-workshop.webp",
-      "url": "/workshops/blender-materials-workshop.html"
+      "url": "/workshops/blender-materials-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-world-workshop",
@@ -97,7 +102,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff70b8",
       "cover": "/og/blender-world-workshop.png",
-      "url": "/workshops/blender-world-workshop.html"
+      "url": "/workshops/blender-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-scene-workshop",
@@ -113,7 +119,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-scene-workshop.webp",
-      "url": "/workshops/blender-scene-workshop.html"
+      "url": "/workshops/blender-scene-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-cheatsheet",
@@ -127,7 +134,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#ff70b8",
       "cover": "/og/blender-cheatsheet.webp",
-      "url": "/workshops/blender-cheatsheet.html"
+      "url": "/workshops/blender-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "blender-character-workshop",
@@ -143,7 +151,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-character-workshop.webp",
-      "url": "/workshops/blender-character-workshop.html"
+      "url": "/workshops/blender-character-workshop.html",
+      "needs": "install"
     },
     {
       "id": "blender-rigging-workshop",
@@ -159,7 +168,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/blender-rigging-workshop.webp",
-      "url": "/workshops/blender-rigging-workshop.html"
+      "url": "/workshops/blender-rigging-workshop.html",
+      "needs": "install"
     },
     {
       "id": "cpp-platformer-part2-workshop",
@@ -1780,7 +1790,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d4b850",
       "cover": "/og/minecraft-custom-block-mod.webp",
-      "url": "/workshops/minecraft-custom-block-mod.html"
+      "url": "/workshops/minecraft-custom-block-mod.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-custom-mob-mod",
@@ -1794,7 +1805,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#10b981",
       "cover": "/og/minecraft-custom-mob-mod.webp",
-      "url": "/workshops/minecraft-custom-mob-mod.html"
+      "url": "/workshops/minecraft-custom-mob-mod.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-first-item-mod",
@@ -1808,7 +1820,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#7db84a",
       "cover": "/og/minecraft-first-item-mod.webp",
-      "url": "/workshops/minecraft-first-item-mod.html"
+      "url": "/workshops/minecraft-first-item-mod.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-lucky-mod",
@@ -1822,7 +1835,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#c026d3",
       "cover": "/og/minecraft-lucky-mod.webp",
-      "url": "/workshops/minecraft-lucky-mod.html"
+      "url": "/workshops/minecraft-lucky-mod.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-custom-food-mod",
@@ -1836,7 +1850,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ef641e",
       "cover": "/og/minecraft-custom-food-mod.webp",
-      "url": "/workshops/minecraft-custom-food-mod.html"
+      "url": "/workshops/minecraft-custom-food-mod.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep8-design-share",
@@ -1850,7 +1865,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep8-design-share.html"
+      "url": "/workshops/minecraft-world-ep8-design-share.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep7-debug",
@@ -1864,7 +1880,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep7-debug.html"
+      "url": "/workshops/minecraft-world-ep7-debug.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep4-functions",
@@ -1878,7 +1895,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep4-functions.html"
+      "url": "/workshops/minecraft-world-ep4-functions.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep5-loot",
@@ -1892,7 +1910,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep5-loot.html"
+      "url": "/workshops/minecraft-world-ep5-loot.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep3-namespace",
@@ -1906,7 +1925,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep3-namespace.html"
+      "url": "/workshops/minecraft-world-ep3-namespace.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep6-tags-advancements",
@@ -1920,7 +1940,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep6-tags-advancements.html"
+      "url": "/workshops/minecraft-world-ep6-tags-advancements.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep1-setup",
@@ -1934,7 +1955,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep1-setup.html"
+      "url": "/workshops/minecraft-world-ep1-setup.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-ep2-first-recipe",
@@ -1948,7 +1970,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-ep2-first-recipe.html"
+      "url": "/workshops/minecraft-world-ep2-first-recipe.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-mod-starter-files",
@@ -1962,7 +1985,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#7db84a",
       "cover": "/og/minecraft-mod-starter-files.webp",
-      "url": "/workshops/minecraft-mod-starter-files.html"
+      "url": "/workshops/minecraft-mod-starter-files.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-setup-check",
@@ -1976,7 +2000,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#62b847",
       "cover": "/assets/workshop-covers/minecraft-setup-check.webp",
-      "url": "/workshops/minecraft-setup-check.html"
+      "url": "/workshops/minecraft-setup-check.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-world-workshop",
@@ -1990,7 +2015,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
-      "url": "/workshops/minecraft-world-workshop.html"
+      "url": "/workshops/minecraft-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "minecraft-custom-tool-mod",
@@ -2004,7 +2030,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#6366f1",
       "cover": "/og/minecraft-custom-tool-mod.webp",
-      "url": "/workshops/minecraft-custom-tool-mod.html"
+      "url": "/workshops/minecraft-custom-tool-mod.html",
+      "needs": "install"
     },
     {
       "id": "mugen-basics-workshop",
@@ -2018,7 +2045,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/mugen-basics-workshop.webp",
-      "url": "/workshops/mugen-basics-workshop.html"
+      "url": "/workshops/mugen-basics-workshop.html",
+      "needs": "install"
     },
     {
       "id": "mugen-game-setup-workshop",
@@ -2032,7 +2060,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/mugen-game-setup-workshop.webp",
-      "url": "/workshops/mugen-game-setup-workshop.html"
+      "url": "/workshops/mugen-game-setup-workshop.html",
+      "needs": "install"
     },
     {
       "id": "mugen-cheatsheet",
@@ -2046,7 +2075,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#e8312b",
       "cover": "/og/mugen-cheatsheet.webp",
-      "url": "/workshops/mugen-cheatsheet.html"
+      "url": "/workshops/mugen-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "mugen-ai-workshop",
@@ -2060,7 +2090,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/MuguenAiCover.webp",
-      "url": "/workshops/mugen-ai-workshop.html"
+      "url": "/workshops/mugen-ai-workshop.html",
+      "needs": "install"
     },
     {
       "id": "mugen-workshop",
@@ -2074,7 +2105,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/MuguenCover.webp",
-      "url": "/workshops/mugen-workshop.html"
+      "url": "/workshops/mugen-workshop.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-workshop",
@@ -2088,7 +2120,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-workshop.html"
+      "url": "/workshops/mugen-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep9-ai",
@@ -2102,7 +2135,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep9-ai.html"
+      "url": "/workshops/mugen-world-ep9-ai.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep4-animations",
@@ -2118,7 +2152,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep4-animations.html"
+      "url": "/workshops/mugen-world-ep4-animations.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep10-game",
@@ -2132,7 +2167,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep10-game.html"
+      "url": "/workshops/mugen-world-ep10-game.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep5-commands",
@@ -2146,7 +2182,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep5-commands.html"
+      "url": "/workshops/mugen-world-ep5-commands.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep1-setup",
@@ -2160,7 +2197,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep1-setup.html"
+      "url": "/workshops/mugen-world-ep1-setup.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep7-hitboxes",
@@ -2174,7 +2212,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep7-hitboxes.html"
+      "url": "/workshops/mugen-world-ep7-hitboxes.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep8-stage",
@@ -2188,7 +2227,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep8-stage.html"
+      "url": "/workshops/mugen-world-ep8-stage.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep3-sprites-palette",
@@ -2202,7 +2242,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep3-sprites-palette.html"
+      "url": "/workshops/mugen-world-ep3-sprites-palette.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep6-states",
@@ -2216,7 +2257,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep6-states.html"
+      "url": "/workshops/mugen-world-ep6-states.html",
+      "needs": "install"
     },
     {
       "id": "mugen-world-ep2-fighter-files",
@@ -2230,7 +2272,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d32f2f",
       "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep2-fighter-files.html"
+      "url": "/workshops/mugen-world-ep2-fighter-files.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-cheatsheet",
@@ -2244,7 +2287,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#4ade80",
       "cover": "/og/openrct2-cheatsheet.webp",
-      "url": "/workshops/openrct2-cheatsheet.html"
+      "url": "/workshops/openrct2-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep6-swim-rescue",
@@ -2258,7 +2302,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep6-swim-rescue.html"
+      "url": "/workshops/openrct2-world-ep6-swim-rescue.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep8-design-share",
@@ -2272,7 +2317,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep8-design-share.html"
+      "url": "/workshops/openrct2-world-ep8-design-share.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep3-events",
@@ -2286,7 +2332,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep3-events.html"
+      "url": "/workshops/openrct2-world-ep3-events.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep1-setup",
@@ -2300,7 +2347,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep1-setup.html"
+      "url": "/workshops/openrct2-world-ep1-setup.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep4-read-the-park",
@@ -2314,7 +2362,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep4-read-the-park.html"
+      "url": "/workshops/openrct2-world-ep4-read-the-park.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep7-test-debug",
@@ -2328,7 +2377,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep7-test-debug.html"
+      "url": "/workshops/openrct2-world-ep7-test-debug.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep5-guests",
@@ -2342,7 +2392,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep5-guests.html"
+      "url": "/workshops/openrct2-world-ep5-guests.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-ep2-first-plugin",
@@ -2356,7 +2407,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep2-first-plugin.html"
+      "url": "/workshops/openrct2-world-ep2-first-plugin.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-modding-builder",
@@ -2370,7 +2422,8 @@ window.JVDS_CONTENT = {
       "steps": 12,
       "themeColor": "#BC4749",
       "cover": "/ModdingRCT.webp",
-      "url": "/workshops/openrct2-modding-builder.html"
+      "url": "/workshops/openrct2-modding-builder.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-swim-rescue",
@@ -2384,7 +2437,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/saving-guests.webp",
-      "url": "/workshops/openrct2-swim-rescue.html"
+      "url": "/workshops/openrct2-swim-rescue.html",
+      "needs": "install"
     },
     {
       "id": "openrct2-world-workshop",
@@ -2398,7 +2452,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#d94f3d",
       "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-workshop.html"
+      "url": "/workshops/openrct2-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "pico8-dungeon-workshop",
@@ -3037,7 +3092,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-modding-cheatsheet.html"
+      "url": "/workshops/stardew-modding-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-workshop",
@@ -3051,7 +3107,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-workshop.html"
+      "url": "/workshops/stardew-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep1-setup",
@@ -3065,7 +3122,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep1-setup.html"
+      "url": "/workshops/stardew-world-ep1-setup.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep10-troubleshoot",
@@ -3079,7 +3137,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep10-troubleshoot.html"
+      "url": "/workshops/stardew-world-ep10-troubleshoot.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep11-play-share",
@@ -3093,7 +3152,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep11-play-share.html"
+      "url": "/workshops/stardew-world-ep11-play-share.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep12-design",
@@ -3107,7 +3167,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep12-design.html"
+      "url": "/workshops/stardew-world-ep12-design.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep2-mods-folder",
@@ -3121,7 +3182,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep2-mods-folder.html"
+      "url": "/workshops/stardew-world-ep2-mods-folder.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep3-first-tile",
@@ -3135,7 +3197,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep3-first-tile.html"
+      "url": "/workshops/stardew-world-ep3-first-tile.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep4-layers",
@@ -3149,7 +3212,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep4-layers.html"
+      "url": "/workshops/stardew-world-ep4-layers.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep5-tile-properties",
@@ -3163,7 +3227,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep5-tile-properties.html"
+      "url": "/workshops/stardew-world-ep5-tile-properties.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep6-build-and-decorate",
@@ -3177,7 +3242,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep6-build-and-decorate.html"
+      "url": "/workshops/stardew-world-ep6-build-and-decorate.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep7-warps",
@@ -3191,7 +3257,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep7-warps.html"
+      "url": "/workshops/stardew-world-ep7-warps.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep8-new-area",
@@ -3205,7 +3272,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep8-new-area.html"
+      "url": "/workshops/stardew-world-ep8-new-area.html",
+      "needs": "install"
     },
     {
       "id": "stardew-world-ep9-package-mod",
@@ -3219,7 +3287,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-world-ep9-package-mod.html"
+      "url": "/workshops/stardew-world-ep9-package-mod.html",
+      "needs": "install"
     },
     {
       "id": "terraria-mod-workshop",
@@ -3234,7 +3303,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-workshop.html",
-      "legacyOverride": true
+      "legacyOverride": true,
+      "needs": "install"
     },
     {
       "id": "terraria-mod-ep1-setup",
@@ -3249,7 +3319,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-ep1-setup.html",
-      "legacyOverride": true
+      "legacyOverride": true,
+      "needs": "install"
     },
     {
       "id": "terraria-modding-cheatsheet",
@@ -3263,7 +3334,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-modding-cheatsheet.html"
+      "url": "/workshops/terraria-modding-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-workshop",
@@ -3277,7 +3349,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-workshop.html"
+      "url": "/workshops/terraria-world-workshop.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep1-setup",
@@ -3291,7 +3364,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep1-setup.html"
+      "url": "/workshops/terraria-world-ep1-setup.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep10-fix-it",
@@ -3305,7 +3379,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep10-fix-it.html"
+      "url": "/workshops/terraria-world-ep10-fix-it.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep11-play-share",
@@ -3319,7 +3394,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep11-play-share.html"
+      "url": "/workshops/terraria-world-ep11-play-share.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep12-design",
@@ -3333,7 +3409,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep12-design.html"
+      "url": "/workshops/terraria-world-ep12-design.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep2-world-file",
@@ -3347,7 +3424,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep2-world-file.html"
+      "url": "/workshops/terraria-world-ep2-world-file.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep3-first-change",
@@ -3361,7 +3439,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep3-first-change.html"
+      "url": "/workshops/terraria-world-ep3-first-change.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep4-layers",
@@ -3375,7 +3454,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep4-layers.html"
+      "url": "/workshops/terraria-world-ep4-layers.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep5-biomes",
@@ -3389,7 +3469,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep5-biomes.html"
+      "url": "/workshops/terraria-world-ep5-biomes.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep6-build-decorate",
@@ -3403,7 +3484,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep6-build-decorate.html"
+      "url": "/workshops/terraria-world-ep6-build-decorate.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep7-tunnels",
@@ -3417,7 +3499,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep7-tunnels.html"
+      "url": "/workshops/terraria-world-ep7-tunnels.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep8-new-area",
@@ -3431,7 +3514,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep8-new-area.html"
+      "url": "/workshops/terraria-world-ep8-new-area.html",
+      "needs": "install"
     },
     {
       "id": "terraria-world-ep9-package-share",
@@ -3445,7 +3529,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-world-ep9-package-share.html"
+      "url": "/workshops/terraria-world-ep9-package-share.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep7-keychain",
@@ -3459,7 +3544,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep7-keychain.webp",
-      "url": "/workshops/tinkercad-ep7-keychain.html"
+      "url": "/workshops/tinkercad-ep7-keychain.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep1-spinner",
@@ -3475,7 +3561,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep1-spinner.webp",
-      "url": "/workshops/tinkercad-ep1-spinner.html"
+      "url": "/workshops/tinkercad-ep1-spinner.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-cheatsheet",
@@ -3491,7 +3578,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-cheatsheet.webp",
-      "url": "/workshops/tinkercad-cheatsheet.html"
+      "url": "/workshops/tinkercad-cheatsheet.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep8-shapes",
@@ -3505,7 +3593,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep8-shapes.webp",
-      "url": "/workshops/tinkercad-ep8-shapes.html"
+      "url": "/workshops/tinkercad-ep8-shapes.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep3-blocks",
@@ -3519,7 +3608,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep3-blocks.webp",
-      "url": "/workshops/tinkercad-ep3-blocks.html"
+      "url": "/workshops/tinkercad-ep3-blocks.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep6-marblerun",
@@ -3535,7 +3625,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep6-marblerun.webp",
-      "url": "/workshops/tinkercad-ep6-marblerun.html"
+      "url": "/workshops/tinkercad-ep6-marblerun.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep4-pattern",
@@ -3551,7 +3642,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep4-pattern.webp",
-      "url": "/workshops/tinkercad-ep4-pattern.html"
+      "url": "/workshops/tinkercad-ep4-pattern.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep5-phonestand",
@@ -3567,7 +3659,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep5-phonestand.webp",
-      "url": "/workshops/tinkercad-ep5-phonestand.html"
+      "url": "/workshops/tinkercad-ep5-phonestand.html",
+      "needs": "install"
     },
     {
       "id": "tinkercad-ep2-popit",
@@ -3581,7 +3674,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep2-popit.webp",
-      "url": "/workshops/tinkercad-ep2-popit.html"
+      "url": "/workshops/tinkercad-ep2-popit.html",
+      "needs": "install"
     },
     {
       "id": "unity-breakout-workshop",
@@ -3595,7 +3689,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unity-breakout-workshop.webp",
-      "url": "/workshops/unity-breakout-workshop.html"
+      "url": "/workshops/unity-breakout-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unity-pong-workshop",
@@ -3609,7 +3704,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unity-pong-workshop.webp",
-      "url": "/workshops/unity-pong-workshop.html"
+      "url": "/workshops/unity-pong-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unity-action-rpg-workshop",
@@ -3625,7 +3721,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unity-action-rpg-workshop.webp",
-      "url": "/workshops/unity-action-rpg-workshop.html"
+      "url": "/workshops/unity-action-rpg-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unity-ui-workshop",
@@ -3639,7 +3736,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unity-ui-workshop.webp",
-      "url": "/workshops/unity-ui-workshop.html"
+      "url": "/workshops/unity-ui-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unity-2d-platformer",
@@ -3657,7 +3755,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/UnityPlatformerImage.webp",
-      "url": "/workshops/unity-2d-platformer.html"
+      "url": "/workshops/unity-2d-platformer.html",
+      "needs": "install"
     },
     {
       "id": "unity-3d-platformer",
@@ -3674,7 +3773,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/unity-3d-platformer.webp",
-      "url": "/workshops/unity-3d-platformer.html"
+      "url": "/workshops/unity-3d-platformer.html",
+      "needs": "install"
     },
     {
       "id": "unity-multiplayer-workshop",
@@ -3688,7 +3788,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unity-multiplayer-workshop.webp",
-      "url": "/workshops/unity-multiplayer-workshop.html"
+      "url": "/workshops/unity-multiplayer-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unity-studio",
@@ -3706,7 +3807,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#5bc0f8",
       "cover": "/og/my-first-unity-game.webp",
-      "url": "/workshops/unity-studio.html"
+      "url": "/workshops/unity-studio.html",
+      "needs": "install"
     },
     {
       "id": "unity-top-down-shooter",
@@ -3722,7 +3824,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/UnityTopDownCoverImage.webp",
-      "url": "/workshops/unity-top-down-shooter.html"
+      "url": "/workshops/unity-top-down-shooter.html",
+      "needs": "install"
     },
     {
       "id": "unreal-advanced-workshop",
@@ -3736,7 +3839,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unreal-advanced-workshop.webp",
-      "url": "/workshops/unreal-advanced-workshop.html"
+      "url": "/workshops/unreal-advanced-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unreal-fighter-workshop",
@@ -3750,7 +3854,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/UnrealFighter.webp",
-      "url": "/workshops/unreal-fighter-workshop.html"
+      "url": "/workshops/unreal-fighter-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unreal-zombie-survivor",
@@ -3764,7 +3869,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/og/unreal-zombie-survivor.webp",
-      "url": "/workshops/unreal-zombie-survivor.html"
+      "url": "/workshops/unreal-zombie-survivor.html",
+      "needs": "install"
     },
     {
       "id": "unreal-2d-platformer",
@@ -3781,7 +3887,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/og/unreal-2d-platformer.webp",
-      "url": "/workshops/unreal-2d-platformer.html"
+      "url": "/workshops/unreal-2d-platformer.html",
+      "needs": "install"
     },
     {
       "id": "unreal-clicker-builder",
@@ -3795,7 +3902,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/UnrealClicker.webp",
-      "url": "/workshops/unreal-clicker-builder.html"
+      "url": "/workshops/unreal-clicker-builder.html",
+      "needs": "install"
     },
     {
       "id": "unreal-blueprint-shooter",
@@ -3811,7 +3919,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/og/unreal-blueprint-shooter.webp",
-      "url": "/workshops/unreal-blueprint-shooter.html"
+      "url": "/workshops/unreal-blueprint-shooter.html",
+      "needs": "install"
     },
     {
       "id": "unreal-basics-workshop",
@@ -3825,7 +3934,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unreal-basics-workshop.webp",
-      "url": "/workshops/unreal-basics-workshop.html"
+      "url": "/workshops/unreal-basics-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unreal-multiplayer-workshop",
@@ -3839,7 +3949,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/unreal-multiplayer-workshop.webp",
-      "url": "/workshops/unreal-multiplayer-workshop.html"
+      "url": "/workshops/unreal-multiplayer-workshop.html",
+      "needs": "install"
     },
     {
       "id": "unreal-top-down-shooter",
@@ -3855,7 +3966,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/og/unreal-top-down-shooter.webp",
-      "url": "/workshops/unreal-top-down-shooter.html"
+      "url": "/workshops/unreal-top-down-shooter.html",
+      "needs": "install"
     },
     {
       "id": "unreal-studio",
@@ -3869,7 +3981,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#6b2800",
       "cover": "/og/my-first-unreal-game.webp",
-      "url": "/workshops/unreal-studio.html"
+      "url": "/workshops/unreal-studio.html",
+      "needs": "install"
     }
   ],
   "games": [
@@ -4460,7 +4573,10 @@ window.JVDS_CONTENT = {
       "category": "Build Worlds",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/gdd-builder.html"
+      "url": "/tools/gdd-builder.html",
+      "aliases": [
+        "Idea Spinner"
+      ]
     },
     {
       "id": "gdevelop-cheatsheet",
@@ -4565,8 +4681,7 @@ window.JVDS_CONTENT = {
       "aliases": [
         "map generator",
         "tileset builder",
-        "Map Generator",
-        "Tileset Builder"
+        "Map Generator"
       ]
     },
     {
@@ -4796,7 +4911,11 @@ window.JVDS_CONTENT = {
       "category": "Make Art",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/tileset-builder.html"
+      "url": "/tools/tileset-builder.html",
+      "aliases": [
+        "tile set maker",
+        "autotile"
+      ]
     },
     {
       "id": "trading-card-designer",
@@ -4868,7 +4987,6 @@ window.JVDS_CONTENT = {
         "Castle",
         "Pirate Ship",
         "Steampunk Airship",
-        "Race Car",
         "Submarine",
         "Space Station",
         "Fairy Tale Cottage",
@@ -6148,7 +6266,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-14T20:01:43.000Z",
+    "generated": "2026-12-14T20:21:51.000Z",
     "workshops": 269,
     "games": 34,
     "tools": 54,

@@ -40,9 +40,7 @@ const GROUPED = {
   'race-car-builder': 'workshops/3d-builder.html',
   'submarine-builder': 'workshops/3d-builder.html',
   'pirate-cannon-builder': 'workshops/3d-builder.html',
-  'phone-stand-builder': 'workshops/3d-builder.html',
-  // Tileset Builder is merged into World Builder; the card says so.
-  'tileset-builder': 'tools/level-designer.html'
+  'phone-stand-builder': 'workshops/3d-builder.html'
 };
 
 // Deliberately not on the Create hub.

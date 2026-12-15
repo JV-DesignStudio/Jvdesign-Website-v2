@@ -2,7 +2,7 @@
 // tests/create-continue-working.js (A3177)
 // The Create hub has one Continue working panel. It hides on a first visit, and
 // the resume card, My Stuff and Stardust strip all live inside it. The duplicate
-// Quick References grid is gone, and experimental entries carry a Beta badge.
+// Quick References grid is gone, and experimental extras carry a visible Beta badge.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -51,7 +51,9 @@ const server = http.createServer((req, res) => {
           oldGrid: /Cheatsheets, starters and quick references/.test(document.body.textContent),
           beta: (() => {
             const pills = [...document.querySelectorAll('a.reference-pill[data-status="experimental"]')];
-            return { count: pills.length, ok: pills.every((a) => /Beta/i.test(String(getComputedStyle(a, '::after').content || ''))) };
+            const badges = [...document.querySelectorAll('.beta-badge')];
+            const pillsOk = pills.every((a) => /Beta/i.test(String(getComputedStyle(a, '::after').content || '')));
+            return { count: pills.length + badges.length, ok: pillsOk && badges.length > 0 && badges.every((b) => /Beta/i.test(b.textContent)) };
           })(),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
         };
@@ -100,7 +102,7 @@ const server = http.createServer((req, res) => {
           metas: cards.map(c => (c.querySelector('.my-stuff-card-meta') || {}).textContent || '')
         };
       });
-      const want = ['Palette Studio', 'Bitmap Font Maker', 'Trading Card Designer', 'Game Planner', 'GDD Builder', 'Story Editor', 'World Builder', 'Particle Designer', 'Launch Studio', 'Minecraft Skin Editor'];
+      const want = ['Palette Studio', 'Bitmap Font Maker', 'Trading Card Designer', 'Game Planner', 'Game Design Studio', 'Story Editor', 'World Builder', 'Particle Designer', 'Launch Studio', 'Minecraft Skin Editor'];
       check(vp.name + ': shelf lists the extra makers', want.every(n => shelf.names.includes(n)), shelf.names.join(', '));
       const meta = shelf.metas.join(' | ');
       check(vp.name + ': shelf labels use the stored data', /Moon Quest/.test(meta) && /16×8/.test(meta) && /1 quest/.test(meta) && /1 saved palette/.test(meta), meta);
