@@ -415,6 +415,47 @@ func _build_settings() -> void:
 	diff_opt.item_selected.connect(_on_difficulty_selected)
 	diff_row.add_child(diff_opt)
 	box.add_child(diff_row)
+	# Character select
+	box.add_child(_make_label("Character", 22, TITLE_COLOR, false))
+	var char_row := HBoxContainer.new()
+	char_row.add_theme_constant_override("separation", 8)
+	for i in Settings.CHARACTERS.size():
+		var ch: Dictionary = Settings.CHARACTERS[i]
+		var btn := Button.new()
+		btn.text = str(ch["name"])
+		btn.custom_minimum_size = Vector2(72, 36)
+		btn.add_theme_font_size_override("font_size", 14)
+		var idx := i
+		btn.pressed.connect(func(): _on_character_selected(idx))
+		char_row.add_child(btn)
+	box.add_child(char_row)
+	# Crosshair style
+	box.add_child(_make_label("Crosshair", 22, TITLE_COLOR, false))
+	var xhair_row := HBoxContainer.new()
+	xhair_row.add_theme_constant_override("separation", 8)
+	for style in Settings.CROSSHAIR_STYLES:
+		var btn := Button.new()
+		btn.text = str(style).capitalize()
+		btn.custom_minimum_size = Vector2(68, 32)
+		btn.add_theme_font_size_override("font_size", 13)
+		var s := str(style)
+		btn.pressed.connect(func(): _on_crosshair_style_selected(s))
+		xhair_row.add_child(btn)
+	box.add_child(xhair_row)
+	# Crosshair color
+	var color_row := HBoxContainer.new()
+	color_row.add_theme_constant_override("separation", 6)
+	for cname in Settings.CROSSHAIR_COLORS.keys():
+		var col: Color = Settings.CROSSHAIR_COLORS[cname]
+		var btn := Button.new()
+		btn.text = str(cname).capitalize()
+		btn.custom_minimum_size = Vector2(56, 28)
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_color_override("font_color", col)
+		var cn := str(cname)
+		btn.pressed.connect(func(): _on_crosshair_color_selected(cn))
+		color_row.add_child(btn)
+	box.add_child(color_row)
 	var hint := Label.new()
 	hint.text = "Lower quality helps slower school laptops stay smooth."
 	hint.add_theme_font_size_override("font_size", 14)
@@ -507,6 +548,24 @@ func _on_quality_selected(index: int) -> void:
 		_scale_label.text = "%d%%" % int(round(Settings.render_scale * 100.0))
 	Settings.save_settings()
 	Settings.apply()
+
+
+func _on_character_selected(index: int) -> void:
+	Sound.play("click")
+	Settings.character_index = index
+	Settings.save_settings()
+
+
+func _on_crosshair_style_selected(style: String) -> void:
+	Sound.play("click")
+	Settings.crosshair_style = style
+	Settings.save_settings()
+
+
+func _on_crosshair_color_selected(color_name: String) -> void:
+	Sound.play("click")
+	Settings.crosshair_color_name = color_name
+	Settings.save_settings()
 
 
 func _unhandled_input(event: InputEvent) -> void:

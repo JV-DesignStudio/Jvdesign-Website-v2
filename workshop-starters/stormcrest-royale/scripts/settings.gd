@@ -1,7 +1,29 @@
 ﻿extends Node
-## Settings autoload: remembers mouse, aim, audio, difficulty and render scale.
+## Settings autoload: remembers mouse, aim, audio, difficulty, render scale,
+## character choice and crosshair style.
 
 const CONFIG_PATH := "user://stormcrest_settings.cfg"
+
+const CHARACTERS := [
+	{"id": "ranger", "name": "Ranger", "color": Color(0.26, 0.72, 0.52), "accent": Color(1.0, 0.92, 0.42), "hat": "beret"},
+	{"id": "scout", "name": "Scout", "color": Color(0.35, 0.65, 0.95), "accent": Color(0.95, 0.98, 1.0), "hat": "cap"},
+	{"id": "blaze", "name": "Blaze", "color": Color(0.95, 0.42, 0.28), "accent": Color(1.0, 0.82, 0.3), "hat": "helmet"},
+	{"id": "phantom", "name": "Phantom", "color": Color(0.68, 0.38, 0.95), "accent": Color(0.92, 0.78, 1.0), "hat": "hood"},
+	{"id": "frost", "name": "Frost", "color": Color(0.42, 0.86, 0.92), "accent": Color(0.96, 1.0, 1.0), "hat": "beanie"},
+	{"id": "ember", "name": "Ember", "color": Color(1.0, 0.68, 0.22), "accent": Color(1.0, 0.96, 0.82), "hat": "bandana"},
+]
+
+const CROSSHAIR_STYLES := ["classic", "dot", "cross", "circle", "chevron", "plus"]
+const CROSSHAIR_COLORS := {
+	"white": Color(1.0, 1.0, 1.0),
+	"green": Color(0.25, 1.0, 0.42),
+	"cyan": Color(0.3, 0.95, 1.0),
+	"yellow": Color(1.0, 0.92, 0.3),
+	"pink": Color(1.0, 0.45, 0.72),
+	"red": Color(1.0, 0.3, 0.3),
+	"orange": Color(1.0, 0.65, 0.22),
+	"purple": Color(0.72, 0.42, 1.0),
+}
 
 var sensitivity := 1.0
 var aim_sensitivity := 0.75
@@ -13,6 +35,9 @@ var quality := 1
 var render_scale := 1.0
 var shadows := true
 var ai_difficulty := "normal"
+var character_index := 0
+var crosshair_style := "classic"
+var crosshair_color_name := "white"
 
 
 func _ready() -> void:
@@ -34,6 +59,13 @@ func load_settings() -> void:
 	render_scale = float(config.get_value("video", "render_scale", render_scale))
 	shadows = bool(config.get_value("video", "shadows", shadows))
 	ai_difficulty = str(config.get_value("game", "ai_difficulty", ai_difficulty))
+	character_index = clampi(int(config.get_value("game", "character_index", character_index)), 0, CHARACTERS.size() - 1)
+	crosshair_style = str(config.get_value("hud", "crosshair_style", crosshair_style))
+	if crosshair_style not in CROSSHAIR_STYLES:
+		crosshair_style = "classic"
+	crosshair_color_name = str(config.get_value("hud", "crosshair_color", crosshair_color_name))
+	if crosshair_color_name not in CROSSHAIR_COLORS:
+		crosshair_color_name = "white"
 
 
 func save_settings() -> void:
@@ -48,6 +80,9 @@ func save_settings() -> void:
 	config.set_value("video", "render_scale", render_scale)
 	config.set_value("video", "shadows", shadows)
 	config.set_value("game", "ai_difficulty", ai_difficulty)
+	config.set_value("game", "character_index", character_index)
+	config.set_value("hud", "crosshair_style", crosshair_style)
+	config.set_value("hud", "crosshair_color", crosshair_color_name)
 	config.save(CONFIG_PATH)
 
 
@@ -59,6 +94,14 @@ func get_difficulty_scale() -> Dictionary:
 			return {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08}
 		_:
 			return {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0}
+
+
+func get_character() -> Dictionary:
+	return CHARACTERS[clampi(character_index, 0, CHARACTERS.size() - 1)]
+
+
+func get_crosshair_color() -> Color:
+	return CROSSHAIR_COLORS.get(crosshair_color_name, Color.WHITE)
 
 
 func apply() -> void:

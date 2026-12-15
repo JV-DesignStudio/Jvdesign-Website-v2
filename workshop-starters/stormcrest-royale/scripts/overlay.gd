@@ -1,5 +1,6 @@
 extends Control
-## Draws the crosshair, hit marker and damage flash over the 3D view.
+## Draws the crosshair, hit marker, scope reticles, heal/shield shimmer
+## and damage flash over the 3D view.
 
 var player
 var hit_timer := 0.0
@@ -20,20 +21,112 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+# --- Crosshair styles ---
+
 func _draw_crosshair(c: Vector2) -> void:
+	var style: String = Settings.crosshair_style
+	var colour: Color = Settings.get_crosshair_color()
+	var outline := Color(0, 0, 0, 0.55)
 	var spread: float = player.get_spread_for_hud()
 	var gap := 5.0 + spread * 5.0
 	var length := 9.0
-	var colour := Color(1, 1, 1, 0.94)
-	var outline := Color(0, 0, 0, 0.55)
 	if player.aiming:
-		colour = Color(1.0, 0.92, 0.55, 0.98)
+		colour = colour.lightened(0.15)
+		colour.a = 0.98
 		gap = 3.0 + spread * 4.0
+	match style:
+		"dot":
+			draw_circle(c, 3.5, outline)
+			draw_circle(c, 2.5, colour)
+		"cross":
+			for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				draw_line(c + dir * 2.0, c + dir * (2.0 + length), outline, 4.0)
+				draw_line(c + dir * 2.0, c + dir * (2.0 + length), colour, 2.0)
+		"circle":
+			var r := gap + length * 0.5
+			draw_arc(c, r, 0.0, TAU, 32, outline, 4.0, true)
+			draw_arc(c, r, 0.0, TAU, 32, colour, 2.0, true)
+			draw_circle(c, 2.0, outline)
+			draw_circle(c, 1.2, colour)
+		"chevron":
+			var cw := 8.0 + spread * 3.0
+			var ch := 6.0 + spread * 2.0
+			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), outline, 4.0)
+			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), outline, 4.0)
+			draw_line(c + Vector2(-cw, ch), c + Vector2(0, 0), colour, 2.0)
+			draw_line(c + Vector2(cw, ch), c + Vector2(0, 0), colour, 2.0)
+			draw_circle(c, 1.5, colour)
+		"plus":
+			var arm := 6.0
+			var thick := 2.5
+			draw_rect(Rect2(c.x - thick * 0.5, c.y - arm, thick, arm * 2.0), outline)
+			draw_rect(Rect2(c.x - arm, c.y - thick * 0.5, arm * 2.0, thick), outline)
+			draw_rect(Rect2(c.x - (thick - 1.0) * 0.5, c.y - arm + 0.5, thick - 1.0, arm * 2.0 - 1.0), colour)
+			draw_rect(Rect2(c.x - arm + 0.5, c.y - (thick - 1.0) * 0.5, arm * 2.0 - 1.0, thick - 1.0), colour)
+		_:
+			# Classic: 4 lines + center dot
+			for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				draw_line(c + dir * gap, c + dir * (gap + length), outline, 4.0)
+				draw_line(c + dir * gap, c + dir * (gap + length), colour, 2.0)
+			draw_circle(c, 2.4, outline)
+			draw_circle(c, 1.4, colour)
+
+
+# --- Per-weapon aim reticles ---
+
+func _draw_aim_reticle(c: Vector2) -> void:
+	if player == null or not player.alive or player.slots.is_empty():
+		return
+	var weapon_id := str(player.slots[player.current_slot]["id"])
+	var colour: Color = Settings.get_crosshair_color()
+	match weapon_id:
+		"sniper":
+			_draw_scope(c)
+		"ar":
+			_draw_red_dot(c, colour)
+		"smg":
+			_draw_holo(c, colour)
+		"shotgun":
+			_draw_shotgun_reticle(c, colour)
+		_:
+			_draw_iron_sights(c, colour)
+
+
+func _draw_red_dot(c: Vector2, colour: Color) -> void:
+	var r := minf(size.x, size.y) * 0.06
+	draw_arc(c, r, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.3), 2.0, true)
+	draw_circle(c, 3.5, colour)
+	draw_circle(c, 2.0, colour.lightened(0.3))
+
+
+func _draw_holo(c: Vector2, colour: Color) -> void:
+	var r := minf(size.x, size.y) * 0.055
+	draw_arc(c, r, 0.0, TAU, 32, Color(colour.r, colour.g, colour.b, 0.65), 2.0, true)
+	# Tick marks at cardinal points
+	for i in 4:
+		var angle := TAU * float(i) / 4.0
+		var from := c + Vector2(cos(angle), sin(angle)) * (r - 4.0)
+		var to := c + Vector2(cos(angle), sin(angle)) * (r + 4.0)
+		draw_line(from, to, colour, 1.5)
+	draw_circle(c, 2.0, colour)
+
+
+func _draw_shotgun_reticle(c: Vector2, colour: Color) -> void:
+	var spread: float = player.get_spread_for_hud()
+	var r := 14.0 + spread * 8.0
+	draw_arc(c, r, 0.0, TAU, 24, Color(colour.r, colour.g, colour.b, 0.6), 2.5, true)
+	draw_circle(c, 2.5, colour)
+	# Inner cross
 	for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		draw_line(c + dir * gap, c + dir * (gap + length), outline, 4.0)
-		draw_line(c + dir * gap, c + dir * (gap + length), colour, 2.0)
-	draw_circle(c, 2.4, outline)
-	draw_circle(c, 1.4, colour)
+		draw_line(c + dir * 4.0, c + dir * 8.0, colour, 1.5)
+
+
+func _draw_iron_sights(c: Vector2, colour: Color) -> void:
+	var col := Color(colour.r, colour.g, colour.b, 0.85)
+	draw_line(c + Vector2(-10, 0), c + Vector2(-4, 0), col, 2.0)
+	draw_line(c + Vector2(4, 0), c + Vector2(10, 0), col, 2.0)
+	draw_line(c + Vector2(0, 4), c + Vector2(0, 8), col, 2.0)
+	draw_circle(c, 1.5, col)
 
 
 func _draw_scope(c: Vector2) -> void:
@@ -49,22 +142,31 @@ func _draw_scope(c: Vector2) -> void:
 	draw_line(c + Vector2(inner, 0), c + Vector2(inner * 0.18, 0), dark, 2.2)
 	draw_line(c - Vector2(0, inner), c - Vector2(0, inner * 0.18), dark, 2.2)
 	draw_line(c + Vector2(0, inner), c + Vector2(0, inner * 0.18), dark, 2.2)
+	# Range marks
 	for i in range(-4, 5):
 		if i == 0:
 			continue
 		var y: float = c.y + float(i) * inner * 0.07
 		draw_line(Vector2(c.x - inner * 0.28, y), Vector2(c.x - inner * 0.24, y), dark, 1.6)
 		draw_line(Vector2(c.x + inner * 0.24, y), Vector2(c.x + inner * 0.28, y), dark, 1.6)
+	# Zoom level indicator
+	var zoom_text := "%dx" % [zoom + 2]
+	draw_string(ThemeDB.fallback_font, Vector2(c.x + inner * 0.32, c.y + inner * 0.32), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.82, 1.0, 0.6))
 	draw_circle(c, 2.0, Color(0.95, 0.25, 0.25, 0.95))
+
 
 func _draw() -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var c := size * 0.5
+	# Crosshair or scope
 	if player.has_method("is_using_scope") and player.is_using_scope():
 		_draw_scope(c)
+	elif player.aiming:
+		_draw_aim_reticle(c)
 	else:
 		_draw_crosshair(c)
+	# Directional damage indicator
 	if player.get("last_hit_time") != null and float(player.last_hit_time) > 0.0 and player.last_hit_from != null and is_instance_valid(player.last_hit_from):
 		var to_src: Vector3 = player.last_hit_from.global_position - player.global_position
 		var rel: float = wrapf(atan2(-to_src.x, -to_src.z) - float(player.yaw), -PI, PI)
@@ -72,6 +174,7 @@ func _draw() -> void:
 		var arc_alpha: float = clampf(float(player.last_hit_time) / 1.1, 0.0, 1.0)
 		var arc_r := minf(size.x, size.y) * 0.22
 		draw_arc(c, arc_r, arc_angle - 0.24, arc_angle + 0.24, 18, Color(1.0, 0.25, 0.22, arc_alpha * 0.9), 7.0, true)
+	# Hit marker
 	if hit_timer > 0.0:
 		var a := clampf(hit_timer / (0.24 if hit_headshot else 0.18), 0.0, 1.0)
 		var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.38, 0.3, a)
@@ -79,6 +182,27 @@ func _draw() -> void:
 		var width := 3.2 if hit_headshot else 2.6
 		for dir in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			draw_line(c + dir * 7.0, c + dir * reach, hc, width)
+		if hit_headshot:
+			draw_string(ThemeDB.fallback_font, c + Vector2(-16, -24), "HEADSHOT", HORIZONTAL_ALIGNMENT_CENTER, 60, 12, Color(1.0, 0.86, 0.25, a))
+	# Heal shimmer
+	if player.get("_heal_flash") != null and float(player._heal_flash) > 0.0:
+		var heal_a := clampf(float(player._heal_flash), 0.0, 0.6) * 0.4
+		var thickness := minf(size.x, size.y) * 0.06
+		var col := Color(0.3, 0.95, 0.5, heal_a)
+		draw_rect(Rect2(0, 0, size.x, thickness), col)
+		draw_rect(Rect2(0, size.y - thickness, size.x, thickness), col)
+		draw_rect(Rect2(0, 0, thickness, size.y), col)
+		draw_rect(Rect2(size.x - thickness, 0, thickness, size.y), col)
+	# Shield shimmer
+	if player.get("_shield_flash") != null and float(player._shield_flash) > 0.0:
+		var shield_a := clampf(float(player._shield_flash), 0.0, 0.6) * 0.4
+		var thickness := minf(size.x, size.y) * 0.06
+		var col := Color(0.3, 0.6, 1.0, shield_a)
+		draw_rect(Rect2(0, 0, size.x, thickness), col)
+		draw_rect(Rect2(0, size.y - thickness, size.x, thickness), col)
+		draw_rect(Rect2(0, 0, thickness, size.y), col)
+		draw_rect(Rect2(size.x - thickness, 0, thickness, size.y), col)
+	# Low health vignette + damage flash
 	var low := 0.0
 	if player.alive and player.health < 35.0:
 		low = (0.35 + 0.15 * sin(_pulse * 6.0)) * (1.0 - player.health / 35.0)

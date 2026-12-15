@@ -75,6 +75,9 @@ var last_hit_headshot := false
 var aim_toggled := false
 var _step_timer := 0.0
 var _heartbeat_timer := 0.0
+var _screen_shake := 0.0
+var _heal_flash := 0.0
+var _shield_flash := 0.0
 
 
 func _ready() -> void:
@@ -290,9 +293,15 @@ func _physics_process(delta: float) -> void:
 	camera.position.x = lerpf(camera.position.x, cos(_bob_time * 0.5) * bob_amount * 0.6, 0.3)
 	recoil_pitch = lerpf(recoil_pitch, 0.0, 1.0 - exp(-7.0 * delta))
 	recoil_yaw = lerpf(recoil_yaw, 0.0, 1.0 - exp(-7.0 * delta))
+	_screen_shake = maxf(0.0, _screen_shake - delta * 2.0)
+	_heal_flash = maxf(0.0, _heal_flash - delta * 2.5)
+	_shield_flash = maxf(0.0, _shield_flash - delta * 2.5)
+	var shake_offset := Vector2.ZERO
+	if _screen_shake > 0.0:
+		shake_offset = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * _screen_shake * 0.03
 	rotation.y = yaw
-	camera.rotation.x = clampf(pitch + recoil_pitch, -1.5, 1.5)
-	camera.rotation.y = recoil_yaw
+	camera.rotation.x = clampf(pitch + recoil_pitch + shake_offset.y, -1.5, 1.5)
+	camera.rotation.y = recoil_yaw + shake_offset.x
 	var base_fov := Settings.fov
 	var target_fov := base_fov
 	if aiming:
@@ -482,6 +491,7 @@ func _fire() -> void:
 					damage_dealt += dmg
 			if not hit_character:
 				hit_world = true
+				game.spawn_impact_sparks(hit["position"], hit["normal"])
 		game.spawn_tracer(_muzzle_world_pos(), end_point)
 	if hit_world:
 		Sound.play("impact", -10.0, _rng.randf_range(0.9, 1.1))
@@ -503,6 +513,7 @@ func _fire() -> void:
 		_muzzle_flash.visible = true
 		_muzzle_flash.rotation.z = _rng.randf_range(0, TAU)
 	Sound.play_weapon(str(weapon["id"]), -2.0)
+	game.spawn_muzzle_smoke(_muzzle_world_pos())
 	if int(weapon["mag"]) <= 0:
 		start_reload()
 
@@ -614,6 +625,8 @@ func use_heal() -> void:
 		Sound.play("pickup", -3.0)
 	else:
 		message.emit("No healing items left", Color(1.0, 0.7, 0.5))
+		return
+	_heal_flash = 0.6
 
 
 func use_shield() -> void:
@@ -627,6 +640,7 @@ func use_shield() -> void:
 		shield = minf(100.0, shield + 50.0)
 		message.emit("+50 shield", Color(0.5, 0.8, 1.0))
 		Sound.play("pickup", -3.0)
+		_shield_flash = 0.6
 	else:
 		message.emit("No shield potions left", Color(0.8, 0.8, 0.9))
 
@@ -646,6 +660,7 @@ func take_damage(amount: float, source = null, _from_weapon: bool = true) -> voi
 		last_hit_from = source
 		last_hit_time = 1.1
 	damaged.emit()
+	_screen_shake = clampf(amount * 0.02, 0.1, 0.5)
 	Sound.play("hurt", -5.0)
 	if health <= 0.0:
 		health = 0.0

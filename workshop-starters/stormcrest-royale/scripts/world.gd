@@ -2,8 +2,8 @@ extends Node3D
 ## Builds Crestfall Island from code: terrain, water, landmarks, buildings,
 ## props, loot points, spawn points and the navigation mesh for the AI.
 
-const ISLAND_RADIUS := 96.0
-const PLAY_RADIUS := 91.0
+const ISLAND_RADIUS := 140.0
+const PLAY_RADIUS := 135.0
 const WATER_Y := -0.42
 
 const POI_DEFS := [
@@ -17,6 +17,10 @@ const POI_DEFS := [
 	{"name": "Mossy Hollow", "type": "settlement", "pos": Vector2(-66, -2), "r": 12.0, "color": Color(0.72, 0.86, 0.45)},
 	{"name": "Sky Dock", "type": "hidden", "pos": Vector2(48, -62), "r": 9.0, "color": Color(1.0, 0.76, 0.2)},
 	{"name": "Hidden Grove", "type": "hidden", "pos": Vector2(-20, 74), "r": 8.0, "color": Color(1.0, 0.76, 0.2)},
+	{"name": "Driftwood Bay", "type": "beach", "pos": Vector2(90, -40), "r": 16.0, "color": Color(0.92, 0.82, 0.58)},
+	{"name": "Signal Station", "type": "outpost", "pos": Vector2(-88, 48), "r": 12.0, "color": Color(0.95, 0.56, 0.24)},
+	{"name": "Crystal Cavern", "type": "cave", "pos": Vector2(78, 68), "r": 14.0, "color": Color(0.52, 0.82, 0.95)},
+	{"name": "Storm Spire", "type": "tower", "pos": Vector2(-52, -82), "r": 10.0, "color": Color(0.68, 0.32, 1.0)},
 ]
 
 const LAKE_CENTER := Vector2(0, 58)
@@ -81,6 +85,10 @@ func build(seed_value: int = 0) -> void:
 	_build_settlement()
 	_build_sky_dock()
 	_build_hidden_grove()
+	_build_driftwood_bay()
+	_build_signal_station()
+	_build_crystal_cavern()
+	_build_storm_spire()
 	_build_hills()
 	_build_scatter()
 	_build_tree_multimeshes()
@@ -127,7 +135,7 @@ func refresh_quality() -> void:
 func _build_ground() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := [0.0, 16.0, 34.0, 54.0, 72.0, 83.0, 91.0, 96.0]
+	var rings := [0.0, 22.0, 46.0, 72.0, 98.0, 118.0, 132.0, 140.0]
 	var segments := 56
 	var outline: Array[float] = []
 	for s in segments:
@@ -171,7 +179,7 @@ func _build_ground() -> void:
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
-	_add_collider(Vector3(0, -1.0, 0), Vector3(200, 2.0, 200), 0.0)
+	_add_collider(Vector3(0, -1.0, 0), Vector3(300, 2.0, 300), 0.0)
 
 
 func _tri(st: SurfaceTool, c: Color, a: Vector3, b: Vector3, cpos: Vector3) -> void:
@@ -183,7 +191,7 @@ func _tri(st: SurfaceTool, c: Color, a: Vector3, b: Vector3, cpos: Vector3) -> v
 
 func _build_water() -> void:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(340, 340)
+	plane.size = Vector2(460, 460)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.16, 0.58, 0.82, 0.82)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -206,6 +214,10 @@ func _build_roads() -> void:
 		[Vector2(-10, -8), Vector2(36, 30)],
 		[Vector2(-10, -8), Vector2(0, 40)],
 		[Vector2(0, 40), Vector2(64, 0)],
+		[Vector2(64, 0), Vector2(90, -40)],
+		[Vector2(-42, 36), Vector2(-88, 48)],
+		[Vector2(36, 30), Vector2(78, 68)],
+		[Vector2(-38, -28), Vector2(-52, -82)],
 	]
 	for link in links:
 		var a: Vector2 = link[0]
@@ -470,6 +482,106 @@ func _build_hidden_grove() -> void:
 	_loot_point(c + Vector3(0.4, 0.2, 3.0), true, 1)
 
 
+func _build_driftwood_bay() -> void:
+	var c := Vector3(90, 0, -40)
+	var wood := Color(0.62, 0.45, 0.28)
+	var sand := Color(0.94, 0.88, 0.68)
+	# Shipwreck hull pieces
+	_box(c + Vector3(-6, 1.6, 0), Vector3(14.0, 3.2, 4.8), wood, true, 0.25)
+	_box(c + Vector3(-6, 3.4, -1.2), Vector3(10.0, 1.2, 3.6), wood.darkened(0.15), true, 0.25)
+	_box(c + Vector3(5, 0.5, 2), Vector3(5.0, 1.0, 3.0), wood.lightened(0.1), true, -0.3)
+	# Scattered planks
+	for i in 6:
+		_box(c + Vector3(rng.randf_range(-12, 8), 0.12, rng.randf_range(-8, 10)), Vector3(rng.randf_range(2.5, 4.0), 0.14, 0.6), wood.lightened(rng.randf_range(-0.1, 0.1)), false, rng.randf_range(0, PI))
+	# Treasure crates
+	for i in 5:
+		_add_crate(c + Vector3(rng.randf_range(-8, 8), 0, rng.randf_range(-6, 8)), rng.randf_range(1.0, 1.4))
+	# Sand dunes
+	for i in 3:
+		var dp := c + Vector3(rng.randf_range(-14, 14), 0, rng.randf_range(8, 16))
+		_cylinder(dp + Vector3(0, 0.6, 0), rng.randf_range(4.0, 7.0), 1.2, sand, false, 1.0, 0.0, 8)
+	_loot_point(c + Vector3(0, 0.2, 4.0), true, 1)
+	_loot_point(c + Vector3(-8, 0.2, 2.0), true, 1)
+	_loot_point(c + Vector3(6, 0.2, -4.0), false, 0)
+	_loot_point(c + Vector3(-3, 0.2, -6.0), false, 0)
+
+
+func _build_signal_station() -> void:
+	var c := Vector3(-88, 0, 48)
+	var metal := Color(0.72, 0.68, 0.62)
+	var orange := Color(0.95, 0.56, 0.24)
+	# Main tower
+	_box(c + Vector3(0, 5.0, 0), Vector3(4.0, 10.0, 4.0), metal, true)
+	_box(c + Vector3(0, 10.4, 0), Vector3(5.6, 0.8, 5.6), metal.darkened(0.1), true)
+	# Antenna
+	_cylinder(c + Vector3(0, 13.5, 0), 0.2, 5.0, orange, false, 0.08, 0.0, 6)
+	_box(c + Vector3(0, 12.0, 0), Vector3(3.0, 0.2, 0.2), orange, false)
+	_box(c + Vector3(0, 13.0, 0), Vector3(2.0, 0.2, 0.2), orange, false)
+	# Equipment shed
+	_house(c + Vector3(8, 0, 3), 6.0, 5.0, Color(0.88, 0.84, 0.76), orange, 0, 1, 2.6)
+	# Generator boxes
+	for i in 3:
+		_box(c + Vector3(-6 + i * 3, 0.7, 6), Vector3(2.0, 1.4, 1.6), Color(0.4, 0.5, 0.42), true)
+	_add_crate(c + Vector3(3, 0, -4), 1.2)
+	_add_crate(c + Vector3(-4, 0, -3), 1.1)
+	_loot_point(c + Vector3(0, 0.2, 4.0), true, 1)
+	_loot_point(c + Vector3(7, 0.2, 0), false, 0)
+	_loot_point(c + Vector3(-5, 0.2, 5), false, 0)
+
+
+func _build_crystal_cavern() -> void:
+	var c := Vector3(78, 0, 68)
+	var rock := Color(0.46, 0.5, 0.56)
+	var crystal := Color(0.52, 0.82, 0.95)
+	# Rock formation — hollow ring of boulders
+	for i in 8:
+		var angle := TAU * float(i) / 8.0 + 0.2
+		var dist := rng.randf_range(8.0, 12.0)
+		var h := rng.randf_range(3.0, 6.0)
+		_box(c + Vector3(cos(angle) * dist, h * 0.5, sin(angle) * dist), Vector3(rng.randf_range(3.0, 5.0), h, rng.randf_range(3.0, 5.0)), rock, true, rng.randf_range(0, PI * 0.3))
+	# Crystal spires inside
+	for i in 5:
+		var angle := TAU * float(i) / 5.0
+		var dist := rng.randf_range(2.0, 5.0)
+		var h := rng.randf_range(2.5, 5.0)
+		_cylinder(c + Vector3(cos(angle) * dist, h * 0.5, sin(angle) * dist), 0.5, h, crystal.lightened(rng.randf_range(-0.1, 0.1)), false, 0.05, 0.0, 5, true)
+	# Central treasure
+	_add_crate(c + Vector3(0, 0, 0), 1.5)
+	_add_crate(c + Vector3(1.5, 0, 1.2), 1.1)
+	_loot_point(c + Vector3(-1, 0.2, 1), true, 1)
+	_loot_point(c + Vector3(2, 0.2, -1.5), true, 1)
+	_loot_point(c + Vector3(-3, 0.2, -2), true, 1)
+	_loot_point(c + Vector3(5, 0.2, 4), false, 0)
+	# Trees around the outside
+	for i in 12:
+		var angle := rng.randf_range(0, TAU)
+		var dist := rng.randf_range(14.0, 20.0)
+		_add_tree_pos(c + Vector3(cos(angle) * dist, 0, sin(angle) * dist), rng.randf_range(0.9, 1.4))
+	_build_tree_multimeshes()
+
+
+func _build_storm_spire() -> void:
+	var c := Vector3(-52, 0, -82)
+	var dark_stone := Color(0.36, 0.32, 0.42)
+	var purple := Color(0.68, 0.32, 1.0)
+	# Ruined spire tower
+	_cylinder(c + Vector3(0, 8.0, 0), 3.8, 16.0, dark_stone, true, 1.4, 0.0, 7)
+	_cylinder(c + Vector3(0, 17.0, 0), 2.0, 3.0, purple, false, 0.1, 0.0, 6, true)
+	# Broken ring wall
+	for i in 5:
+		var angle := TAU * float(i) / 5.0 + 0.5
+		var dist := 8.0
+		var h := rng.randf_range(2.0, 4.5)
+		_box(c + Vector3(cos(angle) * dist, h * 0.5, sin(angle) * dist), Vector3(3.0, h, 1.2), dark_stone.lightened(0.08), true, angle)
+	# Fallen columns
+	_box(c + Vector3(5, 0.5, -3), Vector3(6.0, 0.9, 1.0), dark_stone, true, 0.6)
+	_box(c + Vector3(-6, 0.5, 2), Vector3(5.0, 0.9, 1.0), dark_stone, true, -0.4)
+	_add_crate(c + Vector3(1, 0, 3), 1.3)
+	_loot_point(c + Vector3(0, 0.2, 5), true, 1)
+	_loot_point(c + Vector3(-4, 0.2, -2), true, 1)
+	_loot_point(c + Vector3(3, 0.2, -5), false, 0)
+
+
 func _build_hills() -> void:
 	var hills := [
 		[Vector3(-58, 0, 52), 10.0, 5.0],
@@ -488,9 +600,9 @@ func _build_hills() -> void:
 
 func _build_scatter() -> void:
 	# Scattered trees outside landmarks
-	for i in 120:
+	for i in 220:
 		var angle := rng.randf_range(0, TAU)
-		var dist := sqrt(rng.randf_range(0.05, 1.0)) * 86.0
+		var dist := sqrt(rng.randf_range(0.05, 1.0)) * 128.0
 		var p := Vector3(cos(angle) * dist, 0, sin(angle) * dist)
 		if _dist_to_poi(Vector2(p.x, p.z)) < 6.0:
 			continue
@@ -502,9 +614,9 @@ func _build_scatter() -> void:
 			continue
 		_add_tree_pos(p, rng.randf_range(0.9, 1.5))
 	# Rocks with collision
-	for i in 26:
+	for i in 42:
 		var angle := rng.randf_range(0, TAU)
-		var dist := rng.randf_range(12.0, 84.0)
+		var dist := rng.randf_range(12.0, 125.0)
 		var p := Vector3(cos(angle) * dist, 0.45, sin(angle) * dist)
 		if _dist_to_poi(Vector2(p.x, p.z)) < 7.0 or Vector2(p.x, p.z).distance_to(LAKE_CENTER) < LAKE_RADIUS + 2.0:
 			continue

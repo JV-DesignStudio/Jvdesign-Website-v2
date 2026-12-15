@@ -26,12 +26,15 @@ const SFX := {
 
 var _players: Array[AudioStreamPlayer] = []
 var _ambience: AudioStreamPlayer
+var _wind: AudioStreamPlayer
 var _next := 0
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for i in 10:
+	_rng.randomize()
+	for i in 14:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Master"
 		add_child(player)
@@ -45,6 +48,17 @@ func _ready() -> void:
 	_ambience.bus = "Master"
 	_ambience.volume_db = -60.0
 	add_child(_ambience)
+	# Wind ambience (reuses storm at low volume + high pitch for open-world feel)
+	_wind = AudioStreamPlayer.new()
+	var wind_loop: AudioStreamWAV = SFX["storm_ambience"].duplicate()
+	wind_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wind_loop.loop_begin = 0
+	wind_loop.loop_end = int(wind_loop.get_length() * float(wind_loop.mix_rate))
+	_wind.stream = wind_loop
+	_wind.bus = "Master"
+	_wind.volume_db = -24.0
+	_wind.pitch_scale = 1.5
+	add_child(_wind)
 
 
 func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
@@ -73,7 +87,26 @@ func play_weapon(weapon_id: String, volume_db := 0.0) -> void:
 			key = "pistol"
 		"ar":
 			key = "rifle"
-	play(key, volume_db, randf_range(0.94, 1.06))
+	play(key, volume_db, _rng.randf_range(0.92, 1.08))
+
+
+func play_elimination() -> void:
+	play("hit", -1.0, 1.4)
+	play("pickup", -4.0, 0.7)
+
+
+func play_reload_stage(progress: float) -> void:
+	play("reload", -6.0 + progress * 4.0, 0.9 + progress * 0.3)
+
+
+func start_wind_ambience() -> void:
+	if _wind and not _wind.playing:
+		_wind.play()
+
+
+func stop_wind_ambience() -> void:
+	if _wind and _wind.playing:
+		_wind.stop()
 
 
 func set_storm_ambience(active: bool, intensity: float = 0.5) -> void:

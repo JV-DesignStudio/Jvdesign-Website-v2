@@ -11,7 +11,7 @@ const ENEMY_SCENE = preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
 
-const AI_COUNT := 20
+const AI_COUNT := 30
 const ENEMY_NAMES := [
 	"Blaze", "Moss", "Tango", "Nova", "Pebble", "Ziggy", "Fizz", "Mango",
 	"Cobalt", "Sprout", "Bolt", "Juno", "Pickle", "Dash", "Clover", "Rivet",
@@ -38,6 +38,12 @@ var _burst_mesh: BoxMesh
 var _burst_mats: Dictionary = {}
 var _tracer_mat_player: StandardMaterial3D
 var _tracer_mat_enemy: StandardMaterial3D
+var _impact_sparks: Array[Dictionary] = []
+var _impact_mesh: BoxMesh
+var _impact_mat: StandardMaterial3D
+var _smoke_puffs: Array[Dictionary] = []
+var _smoke_mesh: SphereMesh
+var _smoke_mat: StandardMaterial3D
 var _lock_grace := 0.6
 var _visual_root: Node3D
 
@@ -49,6 +55,23 @@ func _ready() -> void:
 	_burst_mesh.size = Vector3(0.2, 0.2, 0.2)
 	_tracer_mat_player = _make_tracer_material(Color(1.0, 0.9, 0.45))
 	_tracer_mat_enemy = _make_tracer_material(Color(1.0, 0.55, 0.28))
+	_impact_mesh = BoxMesh.new()
+	_impact_mesh.size = Vector3(0.08, 0.08, 0.08)
+	_impact_mat = StandardMaterial3D.new()
+	_impact_mat.albedo_color = Color(1.0, 0.85, 0.5)
+	_impact_mat.emission_enabled = true
+	_impact_mat.emission = Color(1.0, 0.7, 0.3)
+	_impact_mat.emission_energy_multiplier = 2.5
+	_impact_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_smoke_mesh = SphereMesh.new()
+	_smoke_mesh.radius = 0.15
+	_smoke_mesh.height = 0.3
+	_smoke_mesh.radial_segments = 6
+	_smoke_mesh.rings = 3
+	_smoke_mat = StandardMaterial3D.new()
+	_smoke_mat.albedo_color = Color(0.7, 0.7, 0.7, 0.6)
+	_smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_smoke_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_build_match()
 
 
@@ -132,7 +155,7 @@ func _build_match() -> void:
 
 func _pick_enemy_spawn(spawn_list: Array[Vector3], used: Array[Vector3], player_pos: Vector3) -> Vector3:
 	if spawn_list.is_empty():
-		return Vector3(rng.randf_range(-60, 60), 0.1, rng.randf_range(-60, 60))
+		return Vector3(rng.randf_range(-100, 100), 0.1, rng.randf_range(-100, 100))
 	for attempt in 40:
 		var candidate: Vector3 = spawn_list[rng.randi_range(0, spawn_list.size() - 1)]
 		if candidate.distance_to(player_pos) < 18.0:
@@ -165,6 +188,7 @@ func start_match() -> void:
 	state = "playing"
 	_lock_grace = 0.6
 	match_time = 0.0
+	Sound.start_wind_ambience()
 	hud.hide_briefing()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.set_input_enabled(true)
@@ -297,15 +321,39 @@ func spawn_elimination_burst(pos: Vector3, color: Color) -> void:
 		mat.emission = color
 		mat.emission_energy_multiplier = 1.2
 		_burst_mats[color] = mat
-	for i in 8:
+	for i in 16:
 		var mi := MeshInstance3D.new()
 		mi.mesh = _burst_mesh
 		mi.material_override = mat
 		mi.position = pos
 		add_child(mi)
-		var angle := TAU * float(i) / 8.0
-		var vel := Vector3(cos(angle) * rng.randf_range(2.5, 5.0), rng.randf_range(3.0, 6.5), sin(angle) * rng.randf_range(2.5, 5.0))
-		_bursts.append({"node": mi, "vel": vel, "life": 0.7})
+		var angle := TAU * float(i) / 16.0 + rng.randf_range(-0.2, 0.2)
+		var vel := Vector3(cos(angle) * rng.randf_range(3.0, 7.0), rng.randf_range(4.0, 9.0), sin(angle) * rng.randf_range(3.0, 7.0))
+		_bursts.append({"node": mi, "vel": vel, "life": 1.0})
+	Sound.play("ricochet", -6.0, rng.randf_range(0.7, 1.0))
+
+
+func spawn_impact_sparks(pos: Vector3, normal: Vector3) -> void:
+	for i in 5:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _impact_mesh
+		mi.material_override = _impact_mat
+		mi.position = pos
+		add_child(mi)
+		var scatter := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.5, 2.0), rng.randf_range(-1, 1)).normalized()
+		var vel := (normal + scatter).normalized() * rng.randf_range(3.0, 7.0)
+		_impact_sparks.append({"node": mi, "vel": vel, "life": 0.35})
+	Sound.play("impact", -10.0, rng.randf_range(0.85, 1.15))
+
+
+func spawn_muzzle_smoke(pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = _smoke_mesh
+	mi.material_override = _smoke_mat.duplicate()
+	mi.position = pos
+	add_child(mi)
+	var vel := Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0.4, 1.0), rng.randf_range(-0.3, 0.3))
+	_smoke_puffs.append({"node": mi, "vel": vel, "life": 0.5, "max_life": 0.5})
 
 
 func _update_effects(delta: float) -> void:
@@ -331,10 +379,46 @@ func _update_effects(delta: float) -> void:
 		node.position += vel * delta
 		node.rotation.x += delta * 4.0
 		node.rotation.z += delta * 3.0
-		node.scale = Vector3.ONE * maxf(life / 0.7, 0.05)
+		node.scale = Vector3.ONE * maxf(life / 1.0, 0.05)
 		if life <= 0.0:
 			node.queue_free()
 			_bursts.remove_at(i)
+	# Impact sparks
+	for i in range(_impact_sparks.size() - 1, -1, -1):
+		var entry: Dictionary = _impact_sparks[i]
+		var node = entry["node"]
+		if not is_instance_valid(node):
+			_impact_sparks.remove_at(i)
+			continue
+		var life: float = float(entry["life"]) - delta
+		entry["life"] = life
+		var vel: Vector3 = entry["vel"]
+		vel.y -= 14.0 * delta
+		entry["vel"] = vel
+		node.position += vel * delta
+		node.scale = Vector3.ONE * maxf(life / 0.35, 0.02)
+		if life <= 0.0:
+			node.queue_free()
+			_impact_sparks.remove_at(i)
+	# Smoke puffs
+	for i in range(_smoke_puffs.size() - 1, -1, -1):
+		var entry: Dictionary = _smoke_puffs[i]
+		var node = entry["node"]
+		if not is_instance_valid(node):
+			_smoke_puffs.remove_at(i)
+			continue
+		var life: float = float(entry["life"]) - delta
+		entry["life"] = life
+		var vel: Vector3 = entry["vel"]
+		node.position += vel * delta
+		var t := 1.0 - life / float(entry["max_life"])
+		node.scale = Vector3.ONE * (1.0 + t * 2.0)
+		var mat = node.material_override
+		if mat:
+			mat.albedo_color.a = clampf(life / float(entry["max_life"]) * 0.6, 0.0, 0.6)
+		if life <= 0.0:
+			node.queue_free()
+			_smoke_puffs.remove_at(i)
 
 
 func on_enemy_died(enemy, source) -> void:
@@ -354,6 +438,7 @@ func on_enemy_died(enemy, source) -> void:
 			killer_text = str(source.display_name)
 	if killer_text == "You":
 		hud.add_kill_feed("You eliminated %s" % ename)
+		Sound.play_elimination()
 	else:
 		hud.add_kill_feed("%s eliminated %s" % [killer_text, ename])
 	if state == "playing" and enemies.is_empty():
