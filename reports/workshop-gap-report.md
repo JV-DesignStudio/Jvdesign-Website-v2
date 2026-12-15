@@ -13,11 +13,11 @@
 
 | Stage | Workshops |
 |---|---:|
-| Beginner | 272 |
-| Builder | 9 |
+| Beginner | 237 |
+| Builder | 7 |
 | Creator | 5 |
 
-Major subjects are engines with at least 5 workshops. 15 of 21 major engines have no Builder workshop. 16 of 21 have no Creator workshop.
+Major subjects are engines with at least 5 workshops. 16 of 21 major engines have no Builder workshop. 16 of 21 have no Creator workshop.
 
 ## By engine
 
@@ -25,25 +25,25 @@ Major subjects are engines with at least 5 workshops. 15 of 21 major engines hav
 
 | Engine | Workshops | Beginner | Builder | Creator | Gap |
 |---|---:|---:|---:|---:|---|
-| Blender | 11 | 10 | 0 | 1 | missing Builder |
-| C++ | 10 | 10 | 0 | 0 | missing Builder, Creator |
-| Defold | 7 | 7 | 0 | 0 | missing Builder, Creator |
-| GDevelop | 7 | 7 | 0 | 0 | missing Builder, Creator |
-| General | 52 | 50 | 1 | 1 | complete |
-| GML/GameMaker | 6 | 6 | 0 | 0 | missing Builder, Creator |
-| Godot | 19 | 14 | 4 | 1 | complete |
-| Java | 8 | 7 | 1 | 0 | missing Creator |
+| Blender | 10 | 9 | 0 | 1 | missing Builder |
+| C++ | 9 | 9 | 0 | 0 | missing Builder, Creator |
+| Defold | 6 | 6 | 0 | 0 | missing Builder, Creator |
+| GDevelop | 6 | 6 | 0 | 0 | missing Builder, Creator |
+| General | 46 | 44 | 1 | 1 | complete |
+| GML/GameMaker | 5 | 5 | 0 | 0 | missing Builder, Creator |
+| Godot | 13 | 9 | 3 | 1 | complete |
+| Java | 7 | 6 | 1 | 0 | missing Creator |
 | JavaScript | 7 | 6 | 1 | 0 | missing Creator |
-| Minecraft | 18 | 18 | 0 | 0 | missing Builder, Creator |
-| MUGEN | 17 | 17 | 0 | 0 | missing Builder, Creator |
-| OpenRCT2 | 13 | 13 | 0 | 0 | missing Builder, Creator |
+| Minecraft | 17 | 17 | 0 | 0 | missing Builder, Creator |
+| MUGEN | 16 | 16 | 0 | 0 | missing Builder, Creator |
+| OpenRCT2 | 12 | 12 | 0 | 0 | missing Builder, Creator |
 | PICO-8 | 7 | 7 | 0 | 0 | missing Builder, Creator |
-| Python | 11 | 10 | 1 | 0 | missing Creator |
-| Roblox | 26 | 24 | 1 | 1 | complete |
-| Scratch | 8 | 8 | 0 | 0 | missing Builder, Creator |
-| Stardew Valley | 15 | 15 | 0 | 0 | missing Builder, Creator |
-| Terraria | 15 | 15 | 0 | 0 | missing Builder, Creator |
-| TinkerCAD | 10 | 10 | 0 | 0 | missing Builder, Creator |
+| Python | 9 | 8 | 1 | 0 | missing Creator |
+| Roblox | 14 | 13 | 0 | 1 | missing Builder |
+| Scratch | 7 | 7 | 0 | 0 | missing Builder, Creator |
+| Stardew Valley | 14 | 14 | 0 | 0 | missing Builder, Creator |
+| Terraria | 16 | 16 | 0 | 0 | missing Builder, Creator |
+| TinkerCAD | 9 | 9 | 0 | 0 | missing Builder, Creator |
 | Unity | 9 | 9 | 0 | 0 | missing Builder, Creator |
 | Unreal | 10 | 9 | 0 | 1 | missing Builder |
 
@@ -53,21 +53,20 @@ Major subjects are engines with at least 5 workshops. 15 of 21 major engines hav
 
 | Tag | Workshops | Beginner | Builder | Creator | Gap |
 |---|---:|---:|---:|---:|---|
-| 2d | 4 | 4 | 0 | 0 | missing Builder, Creator |
-| 3d | 22 | 20 | 1 | 1 | complete |
+| 3d | 18 | 17 | 0 | 1 | missing Builder |
 | animation | 3 | 3 | 0 | 0 | missing Builder, Creator |
-| horror | 4 | 4 | 0 | 0 | missing Builder, Creator |
+| horror | 3 | 3 | 0 | 0 | missing Builder, Creator |
 | narrative | 1 | 1 | 0 | 0 | missing Builder, Creator |
-| obby | 7 | 7 | 0 | 0 | missing Builder, Creator |
-| platformer | 37 | 35 | 1 | 1 | complete |
-| puzzle | 6 | 6 | 0 | 0 | missing Builder, Creator |
-| racing | 6 | 4 | 2 | 0 | missing Creator |
+| obby | 3 | 3 | 0 | 0 | missing Builder, Creator |
+| platformer | 35 | 33 | 1 | 1 | complete |
+| puzzle | 5 | 5 | 0 | 0 | missing Builder, Creator |
+| racing | 5 | 4 | 1 | 0 | missing Creator |
 | rpg | 9 | 8 | 1 | 0 | missing Creator |
-| series | 13 | 13 | 0 | 0 | missing Builder, Creator |
-| shooter | 9 | 9 | 0 | 0 | missing Builder, Creator |
-| simulator | 2 | 2 | 0 | 0 | missing Builder, Creator |
-| tycoon | 4 | 4 | 0 | 0 | missing Builder, Creator |
-| Untagged | 159 | 152 | 4 | 3 | complete |
+| series | 6 | 6 | 0 | 0 | missing Builder, Creator |
+| shooter | 10 | 9 | 1 | 0 | missing Creator |
+| simulator | 1 | 1 | 0 | 0 | missing Builder, Creator |
+| tycoon | 2 | 2 | 0 | 0 | missing Builder, Creator |
+| Untagged | 148 | 142 | 3 | 3 | complete |
 
 ## Read this next
 

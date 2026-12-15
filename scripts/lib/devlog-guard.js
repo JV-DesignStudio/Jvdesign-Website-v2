@@ -51,7 +51,7 @@ const SOFT_BODY_MARKERS = [
 // Board language (ticket ids, audit refs, file paths) must never reach a title.
 const TITLE_MARKERS = [
   ['ticket id', /\bA\d{3,}\b/],
-  ['audit ref', /AUD-\d|\[AUD|^AUD/i],
+  ['audit ref', /\[AUD|\bAUD-[A-Z0-9]/i],
   ['file path in title', /\.(html|js|css|json)\b|validate:|\btests\//i],
   ['evidence in title', /Evidence:/i],
 ];

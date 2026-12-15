@@ -1372,6 +1372,28 @@ window.JVDS_CONTENT = {
       }
     },
     {
+      "id": "stormcrest-royale-workshop",
+      "title": "Build Your Own Battle Royale FPS: Godot 4 Browser Workshop",
+      "desc": "Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player, five weapons, AI rivals, loot, shrinking storm and browser export.",
+      "engine": "Godot",
+      "difficulty": "intermediate",
+      "ageRange": "11+",
+      "type": "workshop",
+      "tags": [
+        "shooter",
+        "3d"
+      ],
+      "steps": 9,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Stormcrest Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
       "id": "godot_templates",
       "title": "Free Godot 4 Starter Templates: Ready-Made Project Files",
       "desc": "Download free Godot 4 starter templates to jump-start your game. Ready-made scenes and scripts you can open and edit, no install to start.",
@@ -6266,9 +6288,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-15T14:19:03.000Z",
-    "workshops": 248,
-    "workshopPages": 269,
+    "generated": "2026-12-15T18:55:36.000Z",
+    "workshops": 249,
+    "workshopPages": 270,
     "games": 34,
     "tools": 54,
     "books": 5,
@@ -6279,7 +6301,7 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 46,
       "GML/GameMaker": 5,
-      "Godot": 12,
+      "Godot": 13,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,

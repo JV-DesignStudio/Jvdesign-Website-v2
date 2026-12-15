@@ -88,6 +88,11 @@ const OVERRIDES = {
   'godot-rally-workshop': {
     finish: 'a playable A-to-B rally sprint with a best time and three working cameras, ready to grow into the full eight-stage build',
     extend: 'adding a co-driver, a night stage or a replay camera of your own'
+  },
+  'stormcrest-royale-workshop': {
+    project: 'Stormcrest Royale: a low-poly 3D Battle Royale FPS in Godot 4',
+    finish: 'your own playable browser Battle Royale with a working Godot project and export you can keep and share',
+    extend: 'adding your own weapon, landmark, AI personality or storm twist'
   }
 };
 

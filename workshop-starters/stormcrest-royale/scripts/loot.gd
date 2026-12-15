@@ -1,0 +1,161 @@
+extends Node3D
+## One loot pickup on the island: a weapon, ammo, health, bandage or shield.
+## Rarity changes the colour, the glow beam and the item's stats.
+
+var kind := "weapon"
+var weapon_id := "pistol"
+var rarity := 0
+var amount := 0
+var display_name := "Loot"
+var collected := false
+var _pivot: Node3D
+var _phase := 0.0
+var _base_y := 0.0
+var _time := 0.0
+
+
+func configure(data: Dictionary) -> void:
+	kind = data.get("kind", "weapon")
+	weapon_id = data.get("weapon_id", "pistol")
+	rarity = int(data.get("rarity", 0))
+	amount = int(data.get("amount", 0))
+	display_name = data.get("display_name", "Loot")
+
+
+func _ready() -> void:
+	_phase = randf() * TAU
+	_base_y = 0.0
+	var rarity_info := Weapons.rarity(rarity)
+	var rcol: Color = rarity_info["color"]
+	_pivot = Node3D.new()
+	add_child(_pivot)
+	# Glow ring on the ground
+	var ring := CylinderMesh.new()
+	ring.top_radius = 0.52
+	ring.bottom_radius = 0.52
+	ring.height = 0.04
+	ring.radial_segments = 12
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = rcol
+	ring_mat.emission_enabled = true
+	ring_mat.emission = rcol
+	ring_mat.emission_energy_multiplier = 1.6
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring_mi := MeshInstance3D.new()
+	ring_mi.mesh = ring
+	ring_mi.material_override = ring_mat
+	ring_mi.position = Vector3(0, 0.06, 0)
+	add_child(ring_mi)
+	# Tall rarity beam so loot is easy to spot across a town
+	var beam := CylinderMesh.new()
+	beam.top_radius = 0.16
+	beam.bottom_radius = 0.34
+	beam.height = 5.0
+	beam.radial_segments = 8
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(rcol.r, rcol.g, rcol.b, 0.28)
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat.emission_enabled = true
+	beam_mat.emission = rcol
+	beam_mat.emission_energy_multiplier = 1.2
+	beam_mat.no_depth_test = false
+	var beam_mi := MeshInstance3D.new()
+	beam_mi.mesh = beam
+	beam_mi.material_override = beam_mat
+	beam_mi.position = Vector3(0, 2.55, 0)
+	add_child(beam_mi)
+	match kind:
+		"weapon":
+			_build_weapon_model()
+		"ammo":
+			_build_box(Vector3(0.42, 0.32, 0.32), Color(0.95, 0.78, 0.36), Vector3(0, 0.72, 0))
+			_build_box(Vector3(0.46, 0.08, 0.36), Color(0.32, 0.28, 0.24), Vector3(0, 0.9, 0))
+		"health":
+			_build_box(Vector3(0.46, 0.36, 0.3), Color(0.96, 0.96, 0.96), Vector3(0, 0.75, 0))
+			_build_box(Vector3(0.24, 0.09, 0.32), Color(0.9, 0.24, 0.24), Vector3(0, 0.75, 0))
+			_build_box(Vector3(0.09, 0.24, 0.32), Color(0.9, 0.24, 0.24), Vector3(0, 0.75, 0))
+		"bandage":
+			_build_cylinder(0.22, 0.3, Color(0.95, 0.86, 0.72), Vector3(0, 0.7, 0))
+			var stripe := _build_box(Vector3(0.46, 0.1, 0.24), Color(0.9, 0.3, 0.3), Vector3(0, 0.7, 0))
+			stripe.rotation_degrees.z = 45.0
+		"shield":
+			_build_cylinder(0.2, 0.52, Color(0.25, 0.62, 0.98), Vector3(0, 0.78, 0))
+			_build_cylinder(0.24, 0.12, Color(0.85, 0.94, 1.0), Vector3(0, 1.02, 0))
+		_:
+			_build_box(Vector3(0.4, 0.4, 0.4), rcol, Vector3(0, 0.75, 0))
+
+
+func _build_weapon_model() -> void:
+	var def := Weapons.get_def(weapon_id)
+	var rcol: Color = Weapons.rarity(rarity)["color"]
+	var body_col: Color = def["color"]
+	_build_box(Vector3(0.86, 0.14, 0.18), body_col, Vector3(0, 0.78, 0))
+	_build_box(Vector3(0.36, 0.1, 0.12), (def["body"] as Color), Vector3(0.05, 0.67, 0))
+	_build_box(Vector3(0.22, 0.22, 0.16), (def["body"] as Color), Vector3(-0.24, 0.66, 0))
+	var gem := _build_box(Vector3(0.12, 0.12, 0.2), rcol, Vector3(0.18, 0.78, 0))
+	gem.material_override = _glow_material(rcol)
+
+
+func _glow_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 1.5
+	return mat
+
+
+func _build_box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.6
+	mat.metallic = 0.15
+	mi.material_override = mat
+	mi.position = pos
+	_pivot.add_child(mi)
+	return mi
+
+
+func _build_cylinder(radius: float, height: float, color: Color, pos: Vector3) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = 10
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.5
+	mat.metallic = 0.2
+	mi.material_override = mat
+	mi.position = pos
+	_pivot.add_child(mi)
+	return mi
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _pivot:
+		_pivot.rotation.y += delta * 1.7
+		_pivot.position.y = sin(_time * 2.2 + _phase) * 0.1
+
+
+func get_pickup_text() -> String:
+	if kind == "weapon":
+		return "Pick up %s" % Weapons.display_name(weapon_id, rarity)
+	if kind == "ammo":
+		return "Pick up %d %s" % [amount, Weapons.AMMO_NAMES.get(weapon_id, "Ammo")]
+	if kind == "health":
+		return "Pick up Medkit (+%d health)" % amount
+	if kind == "bandage":
+		return "Pick up Bandage (+%d health)" % amount
+	if kind == "shield":
+		return "Pick up Shield Potion (+%d shield)" % amount
+	return "Pick up %s" % display_name

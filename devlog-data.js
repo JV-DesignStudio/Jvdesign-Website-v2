@@ -6,6 +6,39 @@
 
 const POSTS = [
     {
+        id: 728,
+        date: '11 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Catalogue: refresh Tileset Builder card + search keywords',
+        excerpt: 'The Create hub now describes the Tileset Builder properly, with autotile, Tiled and Godot exports, collision and projects.',
+        image: '/assets/devlog/2026-12-11-pages-dev-tools-html.webp',
+        content: 'The Create hub now describes the Tileset Builder properly, with autotile, Tiled and Godot exports, collision and projects.'
+    },
+
+    {
+        id: 727,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Create hub: sync tool partials, reconcile counts, fix animate step',
+        excerpt: 'The Create page now shows honest tool counts and sends learners to Pixel Studio to animate a character.',
+        image: '/assets/devlog/2026-12-14-pages-dev-tools-html.webp',
+        content: 'The Create page now shows honest tool counts and sends learners to Pixel Studio to animate a character.'
+    },
+
+    {
+        id: 726,
+        date: '15 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Create hub: reconcile stats, restore Tileset Builder card and fix naming',
+        excerpt: 'The Create page now counts its tools honestly (22 studio tools, 14 quick references, 14 merged tools), gives Tileset Builder its own card next to World Builder, uses the full Studi',
+        image: '/assets/devlog/2026-12-15-pages-dev-tools-html.webp',
+        content: 'The Create page now counts its tools honestly (22 studio tools, 14 quick references, 14 merged tools), gives Tileset Builder its own card next to World Builder, uses the full Studi'
+    },
+
+    {
         id: 725,
         date: '14 December 2026',
         tag: 'update',
