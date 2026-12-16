@@ -340,7 +340,7 @@ func _build_briefing() -> void:
 	box.add_child(sub)
 	var controls := _make_label(
 		"W A S D  move        Mouse  look        Left click  fire        Right click  aim + wheel zoom\n" +
-		"Space  jump        Shift  sprint        Ctrl  crouch        R  reload        E  pick up\n" +
+		"Space  jump        Shift  sprint        Ctrl  crouch / slide        R  reload        E  pick up\n" +
 		"1 - 5  weapons        H  heal        G  shield        Tab  inventory        F3  FPS        Esc  pause + settings",
 		16, Color(0.95, 0.96, 1.0))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -438,7 +438,7 @@ func _build_pause() -> void:
 	motion_check.toggled.connect(_on_pause_reduced_motion_toggled)
 	access_row.add_child(motion_check)
 	box.add_child(access_row)
-	var keys := _make_label("WASD / left stick move | Mouse / right stick look | Trigger fire | Left trigger aim | R reload | E pickup", 12, Color(0.74, 0.82, 0.94))
+	var keys := _make_label("WASD / left stick move | Mouse / right stick look | Trigger fire | Left trigger aim | R reload | E pickup | Ctrl / D-pad left slide", 12, Color(0.74, 0.82, 0.94))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys)
 

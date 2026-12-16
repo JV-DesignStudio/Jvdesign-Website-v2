@@ -188,7 +188,8 @@ func _press_button(action: String) -> void:
 		SHIELD:
 			player.use_shield()
 		CROUCH:
-			player.touch_crouch = not player.touch_crouch
+			if not player.try_slide():
+				player.touch_crouch = not player.touch_crouch
 		PAUSE:
 			if game:
 				game.toggle_pause()
@@ -243,5 +244,5 @@ func _draw() -> void:
 		draw_rect(Rect2(hx, 56.0, hw, 74.0), Color(0.05, 0.08, 0.16, 0.78 * alpha))
 		draw_rect(Rect2(hx, 56.0, hw, 74.0), Color(0.86, 0.92, 1.0, 0.45 * alpha), false, 2.0)
 		draw_string(font, Vector2(hx + 18.0, 80.0), "Left stick: move    Right side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
-		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
+		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch/slide", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
 		draw_string(font, Vector2(hx + 18.0, 121.0), "II opens pause and settings", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.88, 0.5, alpha))

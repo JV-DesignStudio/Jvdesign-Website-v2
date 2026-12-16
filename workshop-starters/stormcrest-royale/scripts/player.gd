@@ -22,6 +22,10 @@ const AIM_FOVS := [58.0, 50.0, 42.0]
 const SCOPE_FOVS := [34.0, 22.0, 14.0]
 const MOUSE_SENS := 0.0022
 const MAX_SLOTS := 5
+const SLIDE_TIME := 0.62
+const SLIDE_SPEED := 12.6
+const SLIDE_COOLDOWN := 0.9
+const SLIDE_MIN_SPEED := 5.6
 
 var game
 var camera: Camera3D
@@ -95,6 +99,19 @@ var _joy_interact_was_down := false
 var _joy_swap_was_down := false
 var _joy_heal_was_down := false
 var _joy_shield_was_down := false
+var _joy_slide_was_down := false
+var sliding := false
+var slide_timer := 0.0
+var slide_cooldown := 0.0
+var slide_dir := Vector3.FORWARD
+var _crouch_key_was_down := false
+var _slide_sound_timer := 0.0
+var _slide_dust_timer := 0.0
+var _camera_roll := 0.0
+var _land_dip := 0.0
+var _was_on_floor := true
+var _fall_speed := 0.0
+var _idle_time := 0.0
 
 
 func _ready() -> void:
@@ -299,6 +316,30 @@ func _poll_gamepad(delta: float) -> void:
 	if shield_down and not _joy_shield_was_down:
 		use_shield()
 	_joy_shield_was_down = shield_down
+	var slide_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_DPAD_LEFT)
+	if slide_down and not _joy_slide_was_down:
+		try_slide()
+	_joy_slide_was_down = slide_down
+
+
+func try_slide() -> bool:
+	if not alive or not input_enabled or game == null or game.state != "playing":
+		return false
+	if slide_timer > 0.0 or slide_cooldown > 0.0 or not is_on_floor():
+		return false
+	var horizontal := Vector2(velocity.x, velocity.z)
+	if horizontal.length() < SLIDE_MIN_SPEED:
+		return false
+	slide_dir = Vector3(horizontal.x, 0.0, horizontal.y).normalized()
+	slide_timer = SLIDE_TIME
+	slide_cooldown = SLIDE_TIME + SLIDE_COOLDOWN
+	sliding = true
+	_slide_sound_timer = 0.0
+	_slide_dust_timer = 0.0
+	Sound.play("footstep", -7.0, 0.62)
+	if game and game.has_method("spawn_muzzle_smoke"):
+		game.spawn_muzzle_smoke(global_position + Vector3(0, 0.15, 0))
+	return true
 
 
 func _physics_process(delta: float) -> void:
@@ -325,7 +366,13 @@ func _physics_process(delta: float) -> void:
 	_flash_timer = maxf(0.0, _flash_timer - delta)
 	if _muzzle_flash:
 		_muzzle_flash.visible = _flash_timer > 0.0
-	spread_bloom = maxf(0.0, spread_bloom - delta * 0.06)
+	var bloom_decay: float = maxf(0.12, float(_current_def()["spread"]) * 6.0)
+	spread_bloom = maxf(0.0, spread_bloom - delta * bloom_decay)
+	slide_cooldown = maxf(0.0, slide_cooldown - delta)
+	if slide_timer > 0.0:
+		slide_timer = maxf(0.0, slide_timer - delta)
+		if slide_timer <= 0.0:
+			sliding = false
 	if reloading:
 		reload_timer -= delta
 		_reload_sound_timer -= delta
@@ -355,13 +402,19 @@ func _physics_process(delta: float) -> void:
 			input_vec = _joy_move.limit_length(1.0)
 		if input_vec == Vector2.ZERO and touch_move.length() > 0.08:
 			input_vec = touch_move.limit_length(1.0)
-		crouching = Input.is_physical_key_pressed(KEY_CTRL) or touch_crouch
+		var crouch_down: bool = Input.is_physical_key_pressed(KEY_CTRL) or touch_crouch
+		if crouch_down and not _crouch_key_was_down and slide_timer <= 0.0:
+			try_slide()
+		_crouch_key_was_down = crouch_down
+		if slide_timer > 0.0:
+			sliding = true
+		crouching = crouch_down or sliding
 		var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 		var look_held: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or touch_mode
-		aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held
+		aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held and not sliding
 		var sprint_key: bool = Input.is_physical_key_pressed(KEY_SHIFT) and input_vec.y < -0.1
 		var sprint_alt: bool = (touch_mode and touch_move.length() > 0.92 and touch_move.y < -0.35) or (_joy_move.length() > 0.92 and _joy_move.y < -0.35)
-		sprinting = (sprint_key or sprint_alt) and not crouching and not aiming and not reloading
+		sprinting = (sprint_key or sprint_alt) and not crouching and not aiming and not reloading and not sliding
 	else:
 		crouching = false
 		aiming = false
@@ -372,7 +425,11 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 1.0:
 		direction = direction.normalized()
 	var speed := WALK_SPEED
-	if crouching:
+	if sliding:
+		var slide_progress := clampf(1.0 - slide_timer / SLIDE_TIME, 0.0, 1.0)
+		speed = lerpf(SLIDE_SPEED, WALK_SPEED * 0.72, slide_progress)
+		direction = slide_dir
+	elif crouching:
 		speed = CROUCH_SPEED
 	elif aiming:
 		speed = AIM_SPEED
@@ -382,6 +439,8 @@ func _physics_process(delta: float) -> void:
 		speed *= 0.62
 	var target_velocity := direction * speed
 	var accel := 44.0 if is_on_floor() else 12.0
+	if sliding:
+		accel = 22.0
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta)
 	if not is_on_floor():
@@ -390,10 +449,24 @@ func _physics_process(delta: float) -> void:
 		if velocity.y < 0.0:
 			velocity.y = 0.0
 		if jump_requested:
+			if sliding:
+				slide_timer = 0.0
+				sliding = false
+				slide_cooldown = 0.35
+				velocity.x = slide_dir.x * SPRINT_SPEED
+				velocity.z = slide_dir.z * SPRINT_SPEED
 			velocity.y = JUMP_VELOCITY
 			Sound.play("click", -12.0, 1.5)
 	jump_requested = false
+	var falling_speed := -velocity.y if velocity.y < 0.0 else 0.0
 	move_and_slide()
+	var grounded_now := is_on_floor()
+	if not _was_on_floor and grounded_now:
+		_land_dip = clampf(maxf(_fall_speed, falling_speed) * 0.014, 0.04, 0.16)
+		if maxf(_fall_speed, falling_speed) > 4.5:
+			Sound.play("footstep", -10.0, 0.72)
+	_fall_speed = falling_speed if not grounded_now else 0.0
+	_was_on_floor = grounded_now
 	if game and game.world:
 		global_position = game.world.clamp_to_island(global_position)
 	# Crouch changes the collision capsule, not just the camera height.
@@ -402,21 +475,36 @@ func _physics_process(delta: float) -> void:
 		crouching = true
 	# Camera feel
 	var target_eye := CROUCH_EYE if crouching else EYE_HEIGHT
+	if sliding:
+		target_eye = CROUCH_EYE - 0.06
 	head.position.y = lerpf(head.position.y, target_eye, 1.0 - exp(-12.0 * delta))
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var moving := horizontal_speed > 0.5 and is_on_floor()
-	if moving:
+	if sliding:
+		_slide_sound_timer -= delta
+		if _slide_sound_timer <= 0.0:
+			_slide_sound_timer = 0.16
+			Sound.play("footstep", -15.0, 0.55)
+		_slide_dust_timer -= delta
+		if _slide_dust_timer <= 0.0:
+			_slide_dust_timer = 0.13
+			if game and game.has_method("spawn_muzzle_smoke"):
+				game.spawn_muzzle_smoke(global_position + Vector3(0, 0.12, 0))
+	if moving and not sliding:
 		_step_timer -= delta
 		if _step_timer <= 0.0:
 			_step_timer = 0.34 if sprinting else (0.58 if crouching else 0.45)
 			Sound.play("footstep", -18.0 if crouching else -14.0, _rng.randf_range(0.85, 1.1))
 	else:
 		_step_timer = 0.0
-	if moving:
+	if moving and not sliding:
 		_bob_time += delta * (12.0 if sprinting else 8.5)
-	var bob_amount := 0.032 if moving else 0.0
-	camera.position.y = lerpf(camera.position.y, sin(_bob_time) * bob_amount, 0.3)
+	var bob_amount := 0.032 if moving and not sliding else 0.0
+	_land_dip = maxf(0.0, _land_dip - delta * 0.6)
+	camera.position.y = lerpf(camera.position.y, sin(_bob_time) * bob_amount - _land_dip * 0.55, 1.0 - exp(-18.0 * delta))
 	camera.position.x = lerpf(camera.position.x, cos(_bob_time * 0.5) * bob_amount * 0.6, 0.3)
+	var target_roll := -0.13 if sliding else 0.0
+	_camera_roll = lerpf(_camera_roll, target_roll, 1.0 - exp(-10.0 * delta))
 	recoil_pitch = lerpf(recoil_pitch, 0.0, 1.0 - exp(-7.0 * delta))
 	recoil_yaw = lerpf(recoil_yaw, 0.0, 1.0 - exp(-7.0 * delta))
 	_screen_shake = maxf(0.0, _screen_shake - delta * 2.0)
@@ -428,15 +516,20 @@ func _physics_process(delta: float) -> void:
 	if Settings.aim_assist and (touch_mode or _joy_move.length() > 0.1 or _joy_aim or _joy_fire) and (aiming or touch_fire or _joy_fire):
 		_apply_aim_assist(delta)
 	rotation.y = yaw
-	camera.rotation.x = clampf(pitch + recoil_pitch + shake_offset.y, -1.5, 1.5)
+	camera.rotation.x = clampf(pitch + recoil_pitch + shake_offset.y - _land_dip * 0.35, -1.5, 1.5)
 	camera.rotation.y = recoil_yaw + shake_offset.x
+	camera.rotation.z = _camera_roll
 	var base_fov := Settings.fov
 	var target_fov := base_fov
-	if aiming:
+	if sliding:
+		target_fov = base_fov + 6.0 * clampf(slide_timer / SLIDE_TIME, 0.0, 1.0)
+	elif aiming:
 		var zoom_scale: float = float(AIM_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
 		if is_using_scope():
 			zoom_scale = float(SCOPE_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
 		target_fov = base_fov * zoom_scale
+	elif sprinting and moving:
+		target_fov = base_fov + 2.5
 	else:
 		target_fov = base_fov - float(zoom_level) * 5.0
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-10.0 * delta))
@@ -458,22 +551,33 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if viewmodel == null:
 		return
+	_idle_time += delta
 	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-8.0 * delta))
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.5 and is_on_floor()
-	var bob_y := sin(_bob_time) * 0.012 if moving else 0.0
+	var bob_y := sin(_bob_time) * 0.012 if moving else sin(_idle_time * 1.6) * 0.004
 	var bob_x := cos(_bob_time * 0.5) * 0.008 if moving else 0.0
 	var reload_dip := 0.0
+	var reload_tilt := 0.0
 	if reloading and reload_total > 0.0:
 		var t := clampf(1.0 - reload_timer / reload_total, 0.0, 1.0)
 		reload_dip = sin(t * PI) * 0.22
+		reload_tilt = sin(t * PI) * 0.42
 	var switch_dip := (switch_timer / 0.32) * 0.22 if switch_timer > 0.0 else 0.0
 	var ads_t := 1.0 if aiming and not is_using_scope() else 0.0
+	var sprint_t := 1.0 if sprinting and moving and not aiming else 0.0
+	var slide_t := clampf(slide_timer / SLIDE_TIME, 0.0, 1.0)
 	var base_pos := Vector3(0.3, -0.27, -0.55).lerp(Vector3(0.0, -0.16, -0.42), ads_t)
-	var target_pos := base_pos + Vector3(bob_x - _sway.x * (1.0 - ads_t * 0.5), bob_y - _sway.y - reload_dip - switch_dip, _recoil_kick)
+	var target_pos := base_pos + Vector3(bob_x - _sway.x * (1.0 - ads_t * 0.5), bob_y - _sway.y - reload_dip - switch_dip - _land_dip * 0.4, _recoil_kick)
+	target_pos += Vector3(0.06, -0.08, 0.06) * sprint_t
+	target_pos += Vector3(-0.05, 0.02, 0.03) * slide_t
 	viewmodel.visible = not is_using_scope()
 	viewmodel.position = viewmodel.position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
-	viewmodel.rotation.x = lerp_angle(viewmodel.rotation.x, _recoil_kick * 1.8 - reload_dip * 1.4, 1.0 - exp(-16.0 * delta))
-	viewmodel.rotation.z = lerp_angle(viewmodel.rotation.z, -_sway.x * 2.5, 1.0 - exp(-12.0 * delta))
+	var target_rx := _recoil_kick * 1.8 - reload_dip * 1.4 + sin(_bob_time) * 0.014 + sprint_t * 0.24 + slide_t * 0.12
+	var target_rz := -_sway.x * 2.5 + reload_tilt + slide_t * 0.42 - sprint_t * 0.16 + sin(_idle_time * 1.4) * 0.006
+	var target_ry := _sway.x * 1.2 - slide_t * 0.16
+	viewmodel.rotation.x = lerp_angle(viewmodel.rotation.x, target_rx, 1.0 - exp(-16.0 * delta))
+	viewmodel.rotation.z = lerp_angle(viewmodel.rotation.z, target_rz, 1.0 - exp(-12.0 * delta))
+	viewmodel.rotation.y = lerp_angle(viewmodel.rotation.y, target_ry, 1.0 - exp(-12.0 * delta))
 
 
 func change_zoom(step: int) -> void:
@@ -607,17 +711,16 @@ func _fire() -> void:
 	weapon["mag"] = int(weapon["mag"]) - 1
 	shots_fired += 1
 	var rar := Weapons.rarity(int(weapon["rarity"]))
-	var spread: float = float(def["spread"]) + spread_bloom
-	if aiming:
-		spread *= 0.45
+	var spread: float = _current_spread_radians()
 	var did_hit := false
 	var hit_world := false
 	last_hit_headshot = false
-	var camera_basis := camera.global_transform.basis
+	var aim_basis := camera.global_transform.basis.orthonormalized()
 	var origin := camera.global_position
 	for i in int(def["pellets"]):
-		var dir := (-camera_basis.z).rotated(camera_basis.y, _rng.randf_range(-1.0, 1.0) * spread)
-		dir = dir.rotated(camera_basis.x, _rng.randf_range(-1.0, 1.0) * spread).normalized()
+		var scatter_angle := _rng.randf() * TAU
+		var scatter_radius := sqrt(_rng.randf()) * spread
+		var dir := (-aim_basis.z + aim_basis.x * cos(scatter_angle) * scatter_radius + aim_basis.y * sin(scatter_angle) * scatter_radius).normalized()
 		var end_point := origin + dir * float(def["range"])
 		var query := PhysicsRayQueryParameters3D.create(origin, end_point, 3, [get_rid()])
 		query.collide_with_areas = false
@@ -629,12 +732,17 @@ func _fire() -> void:
 			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
 				hit_character = true
 				var dist := origin.distance_to(end_point)
-				var falloff := clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * 0.5, 0.5, 1.0)
-				var headshot: bool = collider.is_in_group("enemy") and hit["position"].y >= collider.global_position.y + 1.45
-				var dmg := float(def["damage"]) * float(rar["mult"]) * falloff
+				var falloff: float = clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)
+				var hit_offset: Vector3 = hit["position"] - collider.global_position
+				var headshot: bool = collider.is_in_group("enemy") and hit_offset.y >= 1.5
+				var legshot: bool = collider.is_in_group("enemy") and hit_offset.y < 0.72
+				var zone_mult := 1.0
 				if headshot:
-					dmg *= 1.5
+					zone_mult = 1.75
 					last_hit_headshot = true
+				elif legshot:
+					zone_mult = 0.8
+				var dmg := float(def["damage"]) * float(rar["mult"]) * falloff * zone_mult
 				collider.take_damage(dmg, self, true)
 				did_hit = true
 				if collider.is_in_group("enemy"):
@@ -657,7 +765,10 @@ func _fire() -> void:
 	recoil_pitch += recoil * 0.65 * _rng.randf_range(0.8, 1.2)
 	recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.45
 	_recoil_kick = minf(_recoil_kick + (0.06 if aiming else 0.1), 0.16)
-	spread_bloom = minf(spread_bloom + spread * 1.2, spread * 3.0)
+	var base_spread: float = float(def["spread"])
+	var bloom_mult: float = float(def.get("bloom", 1.0))
+	var bloom_gain: float = base_spread * (0.55 if aiming else 0.85) * bloom_mult
+	spread_bloom = minf(spread_bloom + bloom_gain, base_spread * 1.3 * bloom_mult)
 	_flash_timer = 0.05
 	if _muzzle_flash:
 		_muzzle_flash.visible = true
@@ -878,11 +989,25 @@ func get_current_weapon_id() -> String:
 	return str(slots[current_slot]["id"])
 
 
-func get_spread_for_hud() -> float:
+func _current_spread_radians() -> float:
 	if slots.is_empty():
 		return 0.0
 	var def := _current_def()
-	var base: float = float(def["spread"]) + spread_bloom
+	var spread: float = float(def["spread"]) + spread_bloom
 	if aiming:
-		base *= 0.45
-	return clampf(base * 42.0, 0.0, 2.4)
+		spread *= 0.35
+	elif sliding:
+		spread *= 0.7
+	elif crouching:
+		spread *= 0.8
+	elif sprinting:
+		spread *= 1.5
+	elif Vector2(velocity.x, velocity.z).length() > 0.8:
+		spread *= 1.18
+	if not is_on_floor():
+		spread *= 1.6
+	return spread
+
+
+func get_spread_for_hud() -> float:
+	return clampf(_current_spread_radians() * 42.0, 0.0, 2.4)

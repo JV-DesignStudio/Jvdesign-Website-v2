@@ -245,7 +245,7 @@ func _build_how_to_play() -> void:
 		"W A S D  move          Mouse  look          Left click  fire\n" +
 		"Right click  aim + mouse wheel zoom          R  reload          E  pick up loot\n" +
 		"1 - 5  switch weapon          H  heal          G  shield potion          F3  FPS\n" +
-		"Space  jump          Shift  sprint          Ctrl  crouch\n" +
+		"Space  jump          Shift  sprint          Ctrl  crouch / slide\n" +
 		"Tab  inventory          Esc  pause, free your mouse and open settings",
 		17, Color(0.94, 0.96, 1.0))
 	box.add_child(info)
