@@ -1,5 +1,6 @@
 extends Control
-## TODO Stage 8: build the main menu with Play, How to Play and Settings.
+## TODO Stage 8: build the main menu with Play, How to Play and Settings,
+## a character preview, selected-choice highlights and accessibility settings.
 ## Play should change_scene_to_file("res://scenes/game.tscn").
 
 func _ready() -> void:

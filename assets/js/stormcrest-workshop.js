@@ -738,15 +738,15 @@
     if (!els.start) return;
     var S = 1.4;
     var GAME_STAGES = [
-      { wait: 110, shrink: 45, radius: 72, dps: 1 },
-      { wait: 90, shrink: 40, radius: 52, dps: 2 },
-      { wait: 75, shrink: 35, radius: 36, dps: 4 },
-      { wait: 60, shrink: 30, radius: 22, dps: 7 },
-      { wait: 45, shrink: 25, radius: 11, dps: 12 },
-      { wait: 35, shrink: 20, radius: 4, dps: 22 }
+      { wait: 90, shrink: 40, radius: 100, dps: 1 },
+      { wait: 80, shrink: 38, radius: 72, dps: 2 },
+      { wait: 65, shrink: 32, radius: 48, dps: 4 },
+      { wait: 52, shrink: 28, radius: 30, dps: 7 },
+      { wait: 40, shrink: 24, radius: 14, dps: 12 },
+      { wait: 30, shrink: 18, radius: 4, dps: 22 }
     ];
     var zones = GAME_STAGES.length;
-    var sim = { running: false, idx: 0, phase: 'wait', timer: 110, radius: 100, centerR: 100, ranger: { x: 440, y: 200, hp: 100 }, last: 0, fromR: 100, toR: 72 };
+    var sim = { running: false, idx: 0, phase: 'wait', timer: 90, radius: 100, centerR: 100, ranger: { x: 440, y: 200, hp: 100 }, last: 0, fromR: 100, toR: 100 };
 
     function params() {
       return {

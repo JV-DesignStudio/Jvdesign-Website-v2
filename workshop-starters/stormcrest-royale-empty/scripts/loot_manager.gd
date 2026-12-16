@@ -1,10 +1,10 @@
 extends Node3D
-## TODO Stage 6: spawn 96 loot items using rarity weights, hidden weights,
+## TODO Stage 6: spawn 160 loot items using rarity weights, hidden weights,
 ## weapon weights and ammo amounts.
 var loot_nodes: Array[Node3D] = []
 var total_spawned := 0
 
-func spawn_all(_world, _seed_rng: RandomNumberGenerator, _target_count: int = 96) -> void:
+func spawn_all(_world, _seed_rng: RandomNumberGenerator, _target_count: int = 160) -> void:
 	pass
 
 func spawn_loot(_pos: Vector3, data: Dictionary) -> Node3D:

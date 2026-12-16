@@ -1,7 +1,8 @@
 class_name Weapons
 extends RefCounted
 ## TODO Stage 3: add RARITIES (five rarities with colour and multiplier)
-## and DEFS for pistol, smg, ar, shotgun and sniper.
+## and DEFS for pistol, smg, ar, shotgun and sniper, including spread, bloom,
+## recoil, falloff and pellets.
 const RARITIES := []
 const DEFS := {}
 const AMMO_NAMES := {}

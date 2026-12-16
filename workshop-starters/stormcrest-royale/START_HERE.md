@@ -20,7 +20,8 @@ code, or export your own version.
 3. Press F5. The main menu appears.
 4. Click Play, then click Drop In. Press Esc to pause and free your mouse.
 
-Controls are listed on the briefing screen and in README.txt. On a phone or
+Controls are listed on the briefing screen and in README.txt. Sprint and tap
+Ctrl to slide, and watch how shots tighten when you aim or crouch. On a phone or
 tablet, touch controls appear after the first tap with a short first-run hint.
 A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
 screen shake, reduced motion, crosshair size and colour-blind palettes.
@@ -74,7 +75,17 @@ godot --headless --fixed-fps 60 --path . -s tests/full_match.gd
 You can also play the game with F5 and try the debug challenges on the workshop
 page.
 
-## 6. Export your version to the browser
+## 6. Quick balance playtest
+
+Play three full matches on desktop and two on a phone or tablet. Note match length,
+when the first pickup and first elimination happened, how much loot you found,
+whether the storm forced movement, how the slide and touch controls felt, and the
+FPS at the end. A good target is 3 to 6 minutes per match, a first pickup inside
+30 seconds and a first fight inside a minute. If matches are much shorter or
+longer, tune STAGES in scripts/storm.gd, weapon falloff/bloom in scripts/weapons.gd
+or the loot target in scripts/game.gd.
+
+## 7. Export your version to the browser
 
 1. Open Editor > Manage Export Templates and install the Web templates once.
 2. Run `.\build_web.ps1` in a terminal from this folder (or use

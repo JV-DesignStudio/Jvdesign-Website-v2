@@ -65,6 +65,7 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd',
     'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];
@@ -132,6 +133,10 @@ function check(name, ok, detail = '') {
   } catch (e) {
     check('stage checkpoint zips are up to date with source', false, String(e.stdout || e.message).trim().slice(0, 120));
   }
+  const cp8 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-8.zip')));
+  const cp9 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-9.zip')));
+  const cpHas = (z, n) => Object.keys(z.files).includes('StormcrestRoyale/' + n);
+  check('checkpoints include touch controls and character preview', cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd'));
   const emptyZipFile = path.join(ROOT, 'battle-royale-empty-starter.zip');
   if (fs.existsSync(emptyZipFile)) {
     const emptyZip = await JSZip.loadAsync(fs.readFileSync(emptyZipFile));
@@ -142,11 +147,14 @@ function check(name, ok, detail = '') {
     const emptyWorld = await read('scripts/world.gd');
     check('empty starter carries TODOs for the main systems', /TODO Stage 8/.test(emptyMain) && /TODO Stage 2/.test(emptyPlayer) && /TODO Stage 4/.test(emptyEnemy) && /TODO Stage 5/.test(emptyWorld));
     check('empty starter opens as a Godot project', (await read('project.godot')).includes('config/name="Stormcrest Royale"') && (await read('scenes/main.tscn')).includes('main.gd'));
+    const emptyTouch = await read('scripts/touch_controls.gd');
+    const emptyPreview = await read('scripts/character_preview.gd');
+    check('empty starter carries new script stubs and TODOs', /TODO Stage 8/.test(emptyTouch) && /TODO Stage 8/.test(emptyPreview) && /hitboxes/.test(emptyEnemy) && /slide/.test(emptyPlayer));
   } else {
     check('empty starter zip exists', false);
   }
   const labFiles = Object.keys(labZip.files).filter((n) => !labZip.files[n].dir);
-  check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');
+  check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');
 
   if (failures) {
     console.log('\n' + failures + ' FAILED for Stormcrest Royale delivery');

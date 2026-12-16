@@ -1,5 +1,6 @@
 extends Control
-## TODO Stage 8: crosshair, hit marker, damage flash and sniper scope overlay.
+## TODO Stage 8: crosshair styles/size/colour palettes, hit marker, damage flash,
+## reduced-motion support and sniper scope overlay.
 var player
 var hit_timer := 0.0
 var damage_flash := 0.0

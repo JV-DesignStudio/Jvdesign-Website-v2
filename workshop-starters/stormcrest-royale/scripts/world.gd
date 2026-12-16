@@ -91,6 +91,8 @@ func build(seed_value: int = 0) -> void:
 	_build_storm_spire()
 	_build_hills()
 	_build_scatter()
+	_build_ground_cover()
+	_build_details()
 	_build_tree_multimeshes()
 	_build_labels()
 	_build_spawn_points()
@@ -219,6 +221,7 @@ func _build_roads() -> void:
 		[Vector2(36, 30), Vector2(78, 68)],
 		[Vector2(-38, -28), Vector2(-52, -82)],
 	]
+	_road_links = links
 	for link in links:
 		var a: Vector2 = link[0]
 		var b: Vector2 = link[1]
@@ -226,7 +229,12 @@ func _build_roads() -> void:
 		var diff := b - a
 		var length := diff.length()
 		var yaw := atan2(diff.x, diff.y)
-		_box(Vector3(mid.x, 0.03, mid.y), Vector3(3.4, 0.05, length), road_color, false, yaw)
+		var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+		_box(Vector3(mid.x, 0.022, mid.y), Vector3(4.7, 0.03, length + 0.4), Color(0.7, 0.63, 0.49), false, yaw)
+		_box(Vector3(mid.x, 0.036, mid.y), Vector3(3.4, 0.05, length), road_color, false, yaw)
+		var mid_v := Vector3(mid.x, 0.058, mid.y)
+		_box(mid_v + right * 0.72, Vector3(0.32, 0.012, length), Color(0.74, 0.66, 0.5), false, yaw)
+		_box(mid_v - right * 0.72, Vector3(0.32, 0.012, length), Color(0.74, 0.66, 0.5), false, yaw)
 	for i in 5:
 		var angle := TAU * float(i) / 5.0 + 0.3
 		var p := Vector3(cos(angle) * 9.0, 0.035, sin(angle) * 9.0)
@@ -344,7 +352,6 @@ func _build_forest() -> void:
 		var p := c + Vector3(rng.randf_range(-14, 14), 0, rng.randf_range(-14, 14))
 		if not _near_any_poi_building(Vector2(p.x, p.z), 2.5):
 			_loot_point(p, false, 0)
-	_build_tree_multimeshes()
 
 
 func _build_lake() -> void:
@@ -388,7 +395,6 @@ func _build_lake() -> void:
 		var p := lake_position + Vector3(cos(angle) * dist, 0, sin(angle) * dist)
 		if absf(p.x) < 70 and absf(p.z) < 86:
 			_add_tree_pos(p, rng.randf_range(0.8, 1.3))
-	_build_tree_multimeshes()
 
 
 func _build_mountain() -> void:
@@ -475,7 +481,6 @@ func _build_hidden_grove() -> void:
 		var angle := TAU * float(i) / 8.0
 		_cylinder(c + Vector3(cos(angle) * 5.2, 0.5, sin(angle) * 5.2), 0.55, 1.0, Color(0.6, 0.62, 0.64), true, 0.4, 0.0, 6)
 	_add_tree_pos(c + Vector3(0, 0, 0), 1.9)
-	_build_tree_multimeshes()
 	_add_crate(c + Vector3(0, 0, 0.5), 1.5)
 	_loot_point(c + Vector3(-2.4, 0.2, 1.8), true, 1)
 	_loot_point(c + Vector3(2.4, 0.2, -1.6), true, 1)
@@ -557,7 +562,6 @@ func _build_crystal_cavern() -> void:
 		var angle := rng.randf_range(0, TAU)
 		var dist := rng.randf_range(14.0, 20.0)
 		_add_tree_pos(c + Vector3(cos(angle) * dist, 0, sin(angle) * dist), rng.randf_range(0.9, 1.4))
-	_build_tree_multimeshes()
 
 
 func _build_storm_spire() -> void:
@@ -650,7 +654,180 @@ func _build_scatter() -> void:
 		_add_crate(spot, 1.1)
 		_add_crate(spot + Vector3(1.5, 0, 0.4), 0.9)
 		_loot_point(spot + Vector3(0.4, 0.2, 1.8), false, 0)
-	_build_tree_multimeshes()
+
+
+func _build_ground_cover() -> void:
+	# Bushes and flowers use two MultiMeshes so the extra detail stays cheap.
+	var bushes: Array[Vector3] = []
+	var bush_scales: Array[float] = []
+	for i in 260:
+		var angle := rng.randf_range(0, TAU)
+		var dist := sqrt(rng.randf_range(0.03, 1.0)) * 126.0
+		var p2 := Vector2(cos(angle) * dist, sin(angle) * dist)
+		if p2.distance_to(LAKE_CENTER) < LAKE_RADIUS + 2.5 or p2.distance_to(Vector2(0, -70)) < 25.0:
+			continue
+		if _near_any_poi_building(p2, 1.4):
+			continue
+		bushes.append(Vector3(p2.x, 0, p2.y))
+		bush_scales.append(rng.randf_range(0.8, 1.65))
+	if not bushes.is_empty():
+		var bush_mesh := SphereMesh.new()
+		bush_mesh.radius = 0.62
+		bush_mesh.height = 0.8
+		bush_mesh.radial_segments = 6
+		bush_mesh.rings = 3
+		var bush_mm := MultiMesh.new()
+		bush_mm.transform_format = MultiMesh.TRANSFORM_3D
+		bush_mm.mesh = bush_mesh
+		bush_mm.instance_count = bushes.size()
+		var bush_mmi := MultiMeshInstance3D.new()
+		bush_mmi.multimesh = bush_mm
+		bush_mmi.material_override = _material(Color(0.22, 0.58, 0.34), false)
+		for i in bushes.size():
+			var p := bushes[i]
+			var sc: float = bush_scales[i]
+			var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3(sc, sc * 0.8, sc))
+			bush_mm.set_instance_transform(i, Transform3D(basis, Vector3(p.x, 0.25 * sc, p.z)))
+		_veg.add_child(bush_mmi)
+		# Flower clusters beside every other bush.
+		var flower_count := mini(bushes.size() * 2, 360)
+		if flower_count > 0:
+			var flower_mesh := SphereMesh.new()
+			flower_mesh.radius = 0.11
+			flower_mesh.height = 0.22
+			flower_mesh.radial_segments = 5
+			flower_mesh.rings = 2
+			var flower_mm := MultiMesh.new()
+			flower_mm.transform_format = MultiMesh.TRANSFORM_3D
+			flower_mm.use_colors = true
+			flower_mm.mesh = flower_mesh
+			flower_mm.instance_count = flower_count
+			var flower_mmi := MultiMeshInstance3D.new()
+			flower_mmi.multimesh = flower_mm
+			var flower_mat := StandardMaterial3D.new()
+			flower_mat.vertex_color_use_as_albedo = true
+			flower_mat.roughness = 0.8
+			flower_mmi.material_override = flower_mat
+			var palette := [Color(0.98, 0.86, 0.28), Color(1.0, 0.55, 0.7), Color(0.96, 0.96, 1.0), Color(1.0, 0.68, 0.3), Color(0.78, 0.58, 0.98)]
+			for i in flower_count:
+				var base: Vector3 = bushes[i % bushes.size()]
+				var off := Vector2(rng.randf_range(-0.9, 0.9), rng.randf_range(-0.9, 0.9))
+				var col: Color = palette[(i + int(base.x * 3.0)) % palette.size()]
+				flower_mm.set_instance_color(i, col)
+				flower_mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.75, 1.3)), Vector3(base.x + off.x, 0.17, base.z + off.y)))
+			_veg.add_child(flower_mmi)
+
+
+func _build_details() -> void:
+	# Low-poly clouds.
+	var cloud_mm := MultiMesh.new()
+	cloud_mm.transform_format = MultiMesh.TRANSFORM_3D
+	var cloud_mesh := SphereMesh.new()
+	cloud_mesh.radius = 5.0
+	cloud_mesh.height = 3.0
+	cloud_mesh.radial_segments = 8
+	cloud_mesh.rings = 4
+	cloud_mm.mesh = cloud_mesh
+	cloud_mm.instance_count = 42
+	var cloud_mmi := MultiMeshInstance3D.new()
+	cloud_mmi.multimesh = cloud_mm
+	cloud_mmi.material_override = _material(Color(0.97, 0.98, 1.0), false)
+	for i in 42:
+		var angle := rng.randf_range(0, TAU)
+		var dist := rng.randf_range(25.0, 170.0)
+		var pos := Vector3(cos(angle) * dist, rng.randf_range(38.0, 58.0), sin(angle) * dist)
+		var scale := Vector3(rng.randf_range(1.2, 2.8), rng.randf_range(0.45, 0.8), rng.randf_range(0.9, 2.2))
+		cloud_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(scale), pos))
+	add_child(cloud_mmi)
+	# Lamps along the roads.
+	var lamp_index := 0
+	for link in _road_links:
+		var a: Vector2 = link[0]
+		var b: Vector2 = link[1]
+		var diff := b - a
+		var dir := diff.normalized()
+		var normal := Vector2(-dir.y, dir.x)
+		for t in [0.32, 0.68]:
+			var p2: Vector2 = a.lerp(b, t)
+			var side := 2.9 if lamp_index % 2 == 0 else -2.9
+			var lp := p2 + normal * side
+			lamp_index += 1
+			if lp.distance_to(LAKE_CENTER) < LAKE_RADIUS + 1.5 or _near_any_poi_building(lp, 1.3):
+				continue
+			var base := Vector3(lp.x, 0.0, lp.y)
+			_box(base + Vector3(0, 1.9, 0), Vector3(0.15, 3.8, 0.15), Color(0.22, 0.25, 0.32), false)
+			_box(base + Vector3(0, 3.82, 0), Vector3(0.58, 0.1, 0.58), Color(0.22, 0.25, 0.32), false)
+			_box(base + Vector3(0, 4.02, 0), Vector3(0.36, 0.38, 0.36), Color(1.0, 0.84, 0.46), false, 0.0, true)
+	# Benches by the lake and town.
+	_bench(lake_position + Vector3(-13.5, 0, 10.5), 0.45)
+	_bench(lake_position + Vector3(13.5, 0, 10.5), -0.45)
+	_bench(Vector3(-38 + 13.0, 0, -28 + 14.0), -0.4)
+	_bench(Vector3(-38 - 13.0, 0, -28 + 14.0), 0.4)
+	# Barrels around the industrial yard.
+	for i in 9:
+		var bp := Vector3(-42, 0, 36) + Vector3(rng.randf_range(-22, 22), 0, rng.randf_range(-20, 20))
+		var bp2 := Vector2(bp.x, bp.z)
+		if _near_any_poi_building(bp2, 1.5) or bp2.distance_to(Vector2(-42, 36)) > 25.0:
+			continue
+		_barrel(bp)
+	# Animated windmill near the farm.
+	_build_windmill(Vector3(44, 0, -16))
+	# Banners on the town hall tower.
+	_box(Vector3(-38, 4.3, -25.32), Vector3(0.8, 2.0, 0.12), Color(0.9, 0.3, 0.28), false)
+	_box(Vector3(-38, 4.3, -25.38), Vector3(0.38, 1.2, 0.08), Color(1.0, 0.86, 0.36), false, 0.0, true)
+
+
+func _bench(pos: Vector3, yaw: float) -> void:
+	var wood := Color(0.56, 0.38, 0.24)
+	var metal := Color(0.24, 0.27, 0.33)
+	var basis := Basis(Vector3.UP, yaw)
+	_box(pos + Vector3(0, 0.62, 0), Vector3(1.9, 0.12, 0.55), wood, true, yaw)
+	_box(pos + basis * Vector3(0, 1.0, 0.24), Vector3(1.9, 0.52, 0.12), wood.lightened(0.08), false, yaw)
+	for sx in [-0.78, 0.78]:
+		_box(pos + basis * Vector3(sx, 0.31, 0), Vector3(0.12, 0.62, 0.5), metal, false, yaw)
+
+
+func _barrel(pos: Vector3) -> void:
+	var col := Color(0.55, 0.36, 0.22)
+	_cylinder(pos + Vector3(0, 0.48, 0), 0.38, 0.96, col, true, 0.38, 0.0, 10)
+	_cylinder(pos + Vector3(0, 0.12, 0), 0.41, 0.12, Color(0.3, 0.32, 0.36), false, 0.41, 0.0, 10)
+	_cylinder(pos + Vector3(0, 0.82, 0), 0.41, 0.12, Color(0.3, 0.32, 0.36), false, 0.41, 0.0, 10)
+
+
+func _build_windmill(pos: Vector3) -> void:
+	var tower_col := Color(0.9, 0.86, 0.76)
+	var roof_col := Color(0.84, 0.36, 0.3)
+	_cylinder(pos + Vector3(0, 4.0, 0), 1.6, 8.0, tower_col, true, 1.0, 0.0, 8)
+	_prism(pos + Vector3(0, 8.7, 0), Vector3(2.5, 1.4, 2.5), roof_col)
+	_windmill_rotor = Node3D.new()
+	_windmill_rotor.position = pos + Vector3(0, 7.0, -2.05)
+	add_child(_windmill_rotor)
+	for i in 4:
+		var blade := Node3D.new()
+		blade.rotation.z = float(i) * PI * 0.5
+		_windmill_rotor.add_child(blade)
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.52, 3.6, 0.12)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = _material(Color(0.95, 0.9, 0.78), false)
+		mi.position = Vector3(0, 1.9, 0)
+		blade.add_child(mi)
+	var hub := MeshInstance3D.new()
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.34
+	hub_mesh.bottom_radius = 0.34
+	hub_mesh.height = 0.5
+	hub_mesh.radial_segments = 10
+	hub.mesh = hub_mesh
+	hub.material_override = _material(Color(0.28, 0.3, 0.36), false)
+	hub.rotation.x = PI * 0.5
+	_windmill_rotor.add_child(hub)
+
+
+func _process(delta: float) -> void:
+	if _windmill_rotor and is_instance_valid(_windmill_rotor):
+		_windmill_rotor.rotation.z += delta * 0.9
 
 
 func _add_tree_pos(p: Vector3, scale_factor: float) -> void:
@@ -660,6 +837,8 @@ func _add_tree_pos(p: Vector3, scale_factor: float) -> void:
 
 var _tree_scales: Array[float] = []
 var _trees_built := false
+var _road_links: Array = []
+var _windmill_rotor: Node3D
 
 
 func _build_tree_multimeshes() -> void:
@@ -927,6 +1106,14 @@ func _house(center: Vector3, w: float, d: float, wall_col: Color, roof_col: Colo
 	# A crate inside
 	if rng.randf() < 0.7:
 		_add_crate(center + Vector3(rng.randf_range(-w * 0.25, w * 0.25), 0, rng.randf_range(-d * 0.25, d * 0.25)), 0.9)
+	# A lived-in rug and table inside the house
+	var wood := Color(0.58, 0.4, 0.26)
+	_box(center + Vector3(0, 0.055, 0), Vector3(w * 0.38, 0.035, d * 0.32), Color(0.62, 0.28, 0.3), false)
+	_box(center + Vector3(0, 0.74, 0), Vector3(1.8, 0.1, 0.9), wood, false)
+	for tx in [-0.75, 0.75]:
+		for tz in [-0.32, 0.32]:
+			_box(center + Vector3(tx, 0.37, tz), Vector3(0.12, 0.72, 0.12), wood.darkened(0.15), false)
+	_box(center + Vector3(0, 0.44, 0.98), Vector3(1.7, 0.1, 0.42), wood.lightened(0.08), false)
 
 
 func _warehouse(center: Vector3, w: float, d: float, wall_col: Color, trim_col: Color, door_side: int = 0) -> void:

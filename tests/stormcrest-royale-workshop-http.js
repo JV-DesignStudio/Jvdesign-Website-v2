@@ -228,7 +228,7 @@ function check(name, ok, detail = '') {
           zone: document.getElementById('storm-zone').textContent
         }));
         check('storm lab updates radius and plays', storm.radius === '60 m' && storm.play === 'Pause' && storm.total.length > 2, JSON.stringify(storm));
-        check('storm lab matches the game six-zone schedule', storm.zone === '1 / 6' && storm.total === '10:10', JSON.stringify(storm));
+        check('storm lab matches the game six-zone schedule', storm.zone === '1 / 6' && storm.total === '8:57', JSON.stringify(storm));
 
         // Loot lab: raise legendary weight.
         await page.evaluate(() => {

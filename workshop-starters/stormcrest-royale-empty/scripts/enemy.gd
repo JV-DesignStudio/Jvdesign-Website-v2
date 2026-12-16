@@ -1,6 +1,7 @@
 extends CharacterBody3D
-## TODO Stage 4: 20 AI rivals with four personalities, a NavigationAgent3D,
+## TODO Stage 4: 30 AI rivals with four personalities, a NavigationAgent3D,
 ## line-of-sight perception, combat, cover, avoidance, retreat and storm states.
+## Add body/head hitboxes, character hats and animated limbs when you polish it.
 signal died(enemy, killer)
 var game
 var alive := true

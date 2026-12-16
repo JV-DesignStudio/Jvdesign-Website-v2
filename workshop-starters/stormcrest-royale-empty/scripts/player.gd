@@ -1,6 +1,7 @@
 extends CharacterBody3D
-## TODO Stage 2: first-person movement with WASD, sprint, jump, crouch and mouse look.
-## TODO Stage 3: viewmodel, _fire() raycasts, reload, weapon slots and pickups.
+## TODO Stage 2: first-person movement with WASD, sprint, slide, jump, crouch and mouse look.
+## TODO Stage 3: viewmodel, accurate _fire() raycasts with spread/falloff/hit zones, reload, weapon slots and pickups.
+## TODO Stage 8: touch and gamepad input, aim assist and sliding state.
 ## TODO Stage 6: healing, shields and loot interaction.
 signal message(text: String, color: Color)
 signal hit_marker
@@ -23,6 +24,8 @@ var medkits := 0
 var shield_items := 0
 var camera: Camera3D
 var input_enabled := true
+var sliding := false
+var touch_mode := false
 
 func set_input_enabled(enabled: bool) -> void:
 	input_enabled = enabled
@@ -47,3 +50,9 @@ func take_damage(_amount: float, _source = null, _from_weapon := true) -> void:
 
 func take_storm_damage(_amount: float) -> void:
 	pass
+
+func try_slide() -> bool:
+	return false
+
+func _current_spread_radians() -> float:
+	return 0.0

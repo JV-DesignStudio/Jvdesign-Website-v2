@@ -55,6 +55,7 @@ func _run() -> void:
 	check("world built", game.world != null and game.world.nav_polygon_count > 0, "nav polygons=%d loot=%d spawns=%d" % [game.world.nav_polygon_count, game.loot_manager.total_spawned, game.world.get_spawn_points().size()])
 	check("spawn points exist", game.world.get_spawn_points().size() > 20, "spawns=%d" % game.world.get_spawn_points().size())
 	check("world has 14 landmarks and radius helpers", game.world.get_pois().size() == 14 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
+	check("map detail adds lamps and an animated windmill", game.world._road_links.size() >= 10 and game.world._windmill_rotor != null and game.world._veg.get_child_count() >= 3, "links=%d veg=%d" % [game.world._road_links.size(), game.world._veg.get_child_count()])
 	check("more loot for the bigger island", game.loot_manager.total_spawned >= 150, "loot=%d" % game.loot_manager.total_spawned)
 	check("30 AI spawned", game.enemies.size() == 30, "enemies=%d" % game.enemies.size())
 	check("character select applies to HUD and arms", game.hud._character_label.text == "BLAZE" and game.player._vm_arms.get_child_count() >= 4, "tag=%s" % game.hud._character_label.text)
@@ -67,6 +68,18 @@ func _run() -> void:
 	check("touch controls and input tuning settings exist", game.hud.touch_controls != null and game.player.has_method("apply_touch_look") and game.player.has_method("_poll_gamepad") and game.player.has_method("_apply_aim_assist") and settings.has_method("is_character_unlocked"))
 	check("accessibility settings exist", Settings.RETICLE_PALETTES.size() == 4 and settings.touch_sensitivity > 0.0 and settings.stick_deadzone > 0.0 and settings.crosshair_size > 0.0)
 	check("rivals have a character and hat", not game.enemies[0].character.is_empty() and game.enemies[0].character.has("hat"))
+	var rival_shapes := 0
+	for child in game.enemies[0].get_children():
+		if child is CollisionShape3D:
+			rival_shapes += 1
+	check("rival hitboxes include body and head", rival_shapes >= 2, "shapes=%d" % rival_shapes)
+	check("rivals have animated limbs and weapon", game.enemies[0]._leg_l != null and game.enemies[0]._arm_r != null and game.enemies[0]._weapon_root != null)
+	var balanced_weapons := true
+	for wid in Weapons.WEAPON_IDS:
+		var wdef := Weapons.get_def(wid)
+		if not wdef.has("falloff") or not wdef.has("bloom") or float(wdef["falloff"]) <= 0.0:
+			balanced_weapons = false
+	check("weapons define falloff and bloom balance", balanced_weapons)
 	settings.character_index = 0
 	check("5 weapons defined", Weapons.DEFS.size() == 5)
 	check("5 rarities defined", Weapons.RARITIES.size() == 5)
@@ -147,6 +160,17 @@ func _run() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	check("player moves with input", game.player.global_position.distance_to(start_pos) > 1.2, "moved %.2f" % game.player.global_position.distance_to(start_pos))
+	# Slide from sprint speed lowers the capsule, shakes the camera and moves forward.
+	game.player.velocity = Vector3(0, 0, -8.0)
+	var slide_started: bool = game.player.try_slide()
+	await _wait_physics(8)
+	check("slide starts from sprint speed", slide_started and game.player.sliding and game.player._capsule.height < 1.5, "sliding=%s h=%.2f" % [str(game.player.sliding), game.player._capsule.height])
+	check("slide moves forward and tilts the camera", game.player.velocity.length() > 4.0 and absf(game.player._camera_roll) > 0.01, "speed=%.2f roll=%.3f" % [game.player.velocity.length(), game.player._camera_roll])
+	game.player.slide_timer = 0.0
+	game.player.sliding = false
+	game.player.slide_cooldown = 0.0
+	game.player.velocity = Vector3.ZERO
+	await _wait_physics(6)
 	# New control and AI features
 	var sens_before: float = settings.aim_sensitivity
 	settings.aim_sensitivity = 0.6
@@ -263,6 +287,56 @@ func _run() -> void:
 	check("weapon damages rival", hp_after < hp_before, "before=%.1f after=%.1f" % [hp_before, hp_after])
 	check("shots counted", game.player.shots_fired >= 1, "fired=%d hit=%d" % [game.player.shots_fired, game.player.shots_hit])
 	check("hit flash and headshot marker trigger", target_enemy._hit_flash > 0.0 and game.player.last_hit_headshot, "flash=%.2f headshot=%s camy=%.2f eny=%.2f" % [target_enemy._hit_flash, str(game.player.last_hit_headshot), game.player.camera.global_position.y, target_enemy.global_position.y])
+	# Every weapon's circular cone should hit a target straight ahead.
+	game.player.velocity = Vector3.ZERO
+	game.player.pitch = 0.0
+	game.player.recoil_pitch = 0.0
+	game.player.recoil_yaw = 0.0
+	game.player.aiming = false
+	game.player.spread_bloom = 0.0
+	game.player.camera.rotation.x = 0.0
+	game.player.camera.rotation.y = 0.0
+	game.player.camera.rotation.z = 0.0
+	target_enemy.hp = 500.0
+	target_enemy.shield_val = 0.0
+	target_enemy.global_position = Vector3(pair[1].x, game.player.global_position.y, pair[1].z)
+	var aim_to: Vector3 = target_enemy.global_position - game.player.global_position
+	aim_to.y = 0.0
+	game.player.yaw = atan2(-aim_to.x, -aim_to.z)
+	game.player.rotation.y = game.player.yaw
+	await _wait_physics(1)
+	var all_hit := true
+	var hit_report: Array[String] = []
+	for wid in Weapons.WEAPON_IDS:
+		var wdef := Weapons.get_def(wid)
+		game.player.slots.clear()
+		game.player.slots.append({"id": wid, "rarity": 0, "mag": int(wdef["mag"])})
+		game.player.current_slot = 0
+		game.player.reloading = false
+		game.player.switch_timer = 0.0
+		game.player.fire_cooldown = 0.0
+		game.player.spread_bloom = 0.0
+		game.player.pitch = 0.0
+		game.player.recoil_pitch = 0.0
+		game.player.recoil_yaw = 0.0
+		game.player.camera.rotation.x = 0.0
+		game.player.camera.rotation.y = 0.0
+		game.player.camera.rotation.z = 0.0
+		var before_w: float = target_enemy.hp
+		game.player._fire()
+		await _wait_physics(1)
+		var dealt: float = before_w - target_enemy.hp
+		if dealt <= 0.0:
+			all_hit = false
+		hit_report.append("%s=%.1f" % [wid, dealt])
+	check("every weapon hits straight ahead", all_hit, " ".join(hit_report))
+	game.player.slots.clear()
+	game.player.slots.append({"id": "pistol", "rarity": 0, "mag": 12})
+	game.player.current_slot = 0
+	game.player.reloading = false
+	game.player.switch_timer = 0.0
+	target_enemy.hp = 100.0
+	target_enemy.shield_val = 0.0
 	target_enemy.global_position = Vector3(-90.0, -40.0, 0.0)
 	# Reload
 	game.player.ammo_pool["light"] = 24

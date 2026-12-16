@@ -1,7 +1,7 @@
 extends Node3D
 ## TODO Stage 8: match manager. Build the world, loot, storm, player,
-## 20 rivals and HUD. Handle briefing, playing, paused, won and lost states.
-const AI_COUNT := 20
+## 30 rivals and HUD. Handle briefing, playing, paused, won and lost states.
+const AI_COUNT := 30
 var world
 var player
 var loot_manager
@@ -10,7 +10,7 @@ var hud
 var enemies: Array = []
 var state := "loading"
 var match_time := 0.0
-var total_players := 21
+var total_players := 31
 
 func _ready() -> void:
 	state = "blank"

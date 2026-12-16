@@ -47,6 +47,40 @@ crates; rivals use it when reloading or hurt. AI difficulty (Easy, Normal,
 Hard) scales accuracy, damage, fire rate and speed and can be changed live from
 the pause menu.
 
+## Shooting and damage
+
+- `player.gd` fires a circular cone from the camera forward vector: each pellet
+  picks a random angle and a radius of `sqrt(rand) * spread`, so the spread is
+  a clean disc rather than a rotated square. Spread includes bloom, stance,
+  movement and air penalties; aiming reduces it to 35%.
+- Each weapon defines `falloff` (how much damage is lost at maximum range) and
+  `bloom` (how fast spread grows while firing). Damage = base x rarity x falloff
+  x hit-zone multiplier. Headshots are 1.75x, body shots 1.0x and leg shots
+  0.8x. Rivals have a 0.5 m capsule plus a 0.32 m head SphereShape3D so
+  shoulders, heads and hats register reliably.
+- Bloom decays each physics frame, so short bursts stay accurate while long
+  automatic fire opens up the reticle.
+
+## Movement and animation
+
+- `try_slide()` starts a 0.62 s slide from sprint speed. While sliding the
+  collision capsule uses the crouch height, movement follows `slide_dir` with
+  friction, the camera rolls and dips, FOV kicks wider, the viewmodel sweeps
+  back and dust puffs spawn. Jumping ends the slide and carries momentum into
+  the jump. Ctrl while standing still still crouches.
+- The viewmodel now animates sprint lowering, reload tilt, idle breathing,
+  landing dip, slide sweep and recoil. Rivals have animated leg/arm pivots, an
+  aim pose, weapon recoil and muzzle smoke. Loot spins and bobs.
+
+## Map detail
+
+- Roads gained gravel shoulders and wheel ruts; lamp posts line the routes.
+- Bushes, flowers and clouds are MultiMeshes with low-poly spheres, keeping the
+  extra detail to a few draw calls. Houses gained rugs and tables, the lake and
+  town have benches, the industrial yard has barrels and the farm has a turning
+  windmill. Tree MultiMeshes are built once after every tree position exists, so
+  the scattered trees are rendered too.
+
 ## Phones and gamepads
 
 - `scripts/touch_controls.gd` is a Control on top of the HUD. The first
@@ -120,10 +154,16 @@ The test parks the rivals, wakes one at a time, and checks:
 - 14 landmarks, 160 loot spawns, character select on HUD/arms, touch look,
   gamepad polling, aim assist, reduced-motion/screen-shake toggles, crosshair
   size/palette settings, champion unlock and the reload/wind sound hooks
+- slide movement and camera roll, weapon falloff/bloom balance, rival head
+  hitbox and animated limbs, map lamps and the turning windmill
 
 The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length
-inside the 10 minute storm window.
+inside the 10 minute storm window. Three automated balance sweeps finished in
+67.7 s, 107.3 s and 386.4 s (average about 3 minutes), with 12 to 14 player kills
+and 39% to 44% accuracy. The wide spread comes from rivals fighting each other
+and sometimes hiding until the late storm, so the manual playtest checklist in
+START_HERE.md is still the real balance gate.
 
 Game feel additions: rivals flash on hit and the overlay marks headshots in gold. The player reads FOV, invert Y and toggle aim from the Settings autoload, and the pause/main menus expose them. New synthesised WAVs cover footsteps, wall impact, ricochet, shield break, low-health heartbeat and a looping storm ambience that gets louder near the wall. The workshop has an Advance section after the nine stages that walks through these additions with exact snippets.
 
@@ -147,12 +187,12 @@ Storm timings (seconds), safe-zone radius and damage per second:
 
 | Zone | Wait | Shrink | Radius | DPS |
 | --- | --- | --- | --- | --- |
-| 1 | 110 | 45 | 72 | 1 |
-| 2 | 90 | 40 | 52 | 2 |
-| 3 | 75 | 35 | 36 | 4 |
-| 4 | 60 | 30 | 22 | 7 |
-| 5 | 45 | 25 | 11 | 12 |
-| 6 | 35 | 20 | 4 | 22 |
+| 1 | 90 | 40 | 100 | 1 |
+| 2 | 80 | 38 | 72 | 2 |
+| 3 | 65 | 32 | 48 | 4 |
+| 4 | 52 | 28 | 30 | 7 |
+| 5 | 40 | 24 | 14 | 12 |
+| 6 | 30 | 18 | 4 | 22 |
 
-Total storm time is about 10 minutes, and the final zone forces a finish.
+Total storm time is 8:57, and the final zone forces a finish.
 The AI storm states move rivals into the next safe zone before the wall closes.

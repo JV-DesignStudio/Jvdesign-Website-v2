@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## TODO Stage 8: health and shield bars, storm timer, minimap, alive count,
 ## kill feed, briefing, pause menu with settings, backpack and result screen.
+## Stage 8 also adds the character name tag, scrolling menus and touch controls.
 var game
 var player
 var storm

@@ -71,6 +71,16 @@ var retreat_timer := 0.0
 var nav_agent: NavigationAgent3D
 var _visual: Node3D
 var _weapon_mesh: MeshInstance3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _weapon_root: Node3D
+var _weapon_base_pos := Vector3(0.46, 1.2, -0.36)
+var _walk_phase := 0.0
+var _walk_blend := 0.0
+var _aim_blend := 0.0
+var _fire_kick := 0.0
 var _kills := 0
 var _idle_time := 0.0
 var _hit_flash := 0.0
@@ -105,12 +115,18 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(52.0)
 	floor_snap_length = 0.35
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.42
+	capsule.radius = 0.5
 	capsule.height = 1.8
 	var shape := CollisionShape3D.new()
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.9, 0)
 	add_child(shape)
+	var head_shape := SphereShape3D.new()
+	head_shape.radius = 0.32
+	var head_collider := CollisionShape3D.new()
+	head_collider.shape = head_shape
+	head_collider.position = Vector3(0, 1.72, 0)
+	add_child(head_collider)
 	character = Settings.CHARACTERS[rng.randi_range(0, Settings.CHARACTERS.size() - 1)]
 	_build_visual()
 	nav_agent = NavigationAgent3D.new()
@@ -159,8 +175,7 @@ func _build_visual() -> void:
 		accent = character["accent"]
 	var dark := body_col.darkened(0.35)
 	var skin := Color(1.0, 0.82, 0.68)
-	_part(Vector3(0.72, 0.72, 0.44), body_col, Vector3(0, 1.08, 0))
-	_part(Vector3(0.5, 0.46, 0.46), skin, Vector3(0, 1.72, 0))
+	_part(Vector3(0.72, 0.68, 0.44), body_col, Vector3(0, 1.12, 0))
 	var hat := str(character.get("hat", "cap"))
 	match hat:
 		"beret":
@@ -186,16 +201,37 @@ func _build_visual() -> void:
 		_:
 			_part(Vector3(0.56, 0.16, 0.5), accent, Vector3(0, 1.98, 0))
 	_part(Vector3(0.4, 0.1, 0.08), dark, Vector3(0, 1.76, -0.25))
-	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(-0.2, 0.42, 0))
-	_part(Vector3(0.22, 0.56, 0.26), dark, Vector3(0.2, 0.42, 0))
-	_part(Vector3(0.18, 0.58, 0.22), body_col.darkened(0.12), Vector3(-0.46, 1.12, 0))
-	_part(Vector3(0.18, 0.58, 0.22), body_col.darkened(0.12), Vector3(0.46, 1.12, 0))
 	_part(Vector3(0.5, 0.48, 0.24), accent.darkened(0.15), Vector3(0, 1.12, 0.33))
-	_weapon_mesh = _part(Vector3(0.14, 0.14, 0.62), accent, Vector3(0.48, 1.18, -0.36))
-	_part(Vector3(0.08, 0.1, 0.18), accent.lightened(0.2), Vector3(0.48, 1.18, -0.7))
+	# Head and face
+	_part(Vector3(0.5, 0.46, 0.46), skin, Vector3(0, 1.72, 0))
+	_leg_l = Node3D.new()
+	_leg_l.position = Vector3(-0.2, 0.78, 0)
+	_visual.add_child(_leg_l)
+	_part(Vector3(0.22, 0.58, 0.26), dark, Vector3(0, -0.29, 0), _leg_l)
+	_part(Vector3(0.25, 0.16, 0.34), dark.darkened(0.2), Vector3(0, -0.68, -0.05), _leg_l)
+	_leg_r = Node3D.new()
+	_leg_r.position = Vector3(0.2, 0.78, 0)
+	_visual.add_child(_leg_r)
+	_part(Vector3(0.22, 0.58, 0.26), dark, Vector3(0, -0.29, 0), _leg_r)
+	_part(Vector3(0.25, 0.16, 0.34), dark.darkened(0.2), Vector3(0, -0.68, -0.05), _leg_r)
+	_arm_l = Node3D.new()
+	_arm_l.position = Vector3(-0.46, 1.42, 0)
+	_visual.add_child(_arm_l)
+	_part(Vector3(0.18, 0.5, 0.22), body_col.darkened(0.12), Vector3(0, -0.24, 0), _arm_l)
+	_part(Vector3(0.17, 0.16, 0.18), skin, Vector3(0, -0.52, -0.02), _arm_l)
+	_arm_r = Node3D.new()
+	_arm_r.position = Vector3(0.46, 1.42, 0)
+	_visual.add_child(_arm_r)
+	_part(Vector3(0.18, 0.5, 0.22), body_col.darkened(0.12), Vector3(0, -0.24, 0), _arm_r)
+	_part(Vector3(0.17, 0.16, 0.18), skin, Vector3(0, -0.52, -0.02), _arm_r)
+	_weapon_root = Node3D.new()
+	_weapon_root.position = _weapon_base_pos
+	_visual.add_child(_weapon_root)
+	_weapon_mesh = _part(Vector3(0.14, 0.14, 0.62), accent, Vector3.ZERO, _weapon_root)
+	_part(Vector3(0.08, 0.1, 0.18), accent.lightened(0.2), Vector3(0, 0, -0.36), _weapon_root)
 
 
-func _part(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
+func _part(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var mi := MeshInstance3D.new()
@@ -205,7 +241,8 @@ func _part(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
 	mat.roughness = 0.75
 	mi.material_override = mat
 	mi.position = pos
-	_visual.add_child(mi)
+	var target: Node3D = parent if parent != null else _visual
+	target.add_child(mi)
 	_visual_mats.append(mat)
 	return mi
 
@@ -297,6 +334,38 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if game and game.world:
 		global_position = game.world.clamp_to_island(global_position)
+	_animate(delta)
+
+
+func _animate(delta: float) -> void:
+	var horizontal := Vector2(velocity.x, velocity.z).length()
+	var moving := horizontal > 0.35 and is_on_floor()
+	var target_blend := clampf(horizontal / 4.5, 0.0, 1.0) if moving else 0.0
+	_walk_blend = lerpf(_walk_blend, target_blend, 1.0 - exp(-10.0 * delta))
+	if moving:
+		_walk_phase += delta * (4.5 + horizontal * 1.5)
+	_aim_blend = move_toward(_aim_blend, 1.0 if state == "combat" or state == "retreat" else 0.0, delta * 5.0)
+	_fire_kick = maxf(0.0, _fire_kick - delta * 4.5)
+	var swing := sin(_walk_phase) * 0.58 * _walk_blend
+	if _leg_l and _leg_r:
+		_leg_l.rotation.x = swing
+		_leg_r.rotation.x = -swing
+	if _arm_l and _arm_r:
+		var arm_walk := sin(_walk_phase + PI) * 0.42 * _walk_blend * (1.0 - _aim_blend * 0.7)
+		_arm_l.rotation.x = arm_walk + _aim_blend * 1.12
+		_arm_l.rotation.z = -0.06 - _aim_blend * 0.28
+		_arm_r.rotation.x = -arm_walk + _aim_blend * 1.28 + _fire_kick * 0.22
+		_arm_r.rotation.z = 0.06 + _aim_blend * 0.2
+	if _weapon_root:
+		var bob := sin(_walk_phase * 2.0) * 0.025 * _walk_blend
+		var target_pos := _weapon_base_pos + Vector3(-0.16 * _aim_blend, 0.12 * _aim_blend + bob, 0.05 * _aim_blend + _fire_kick * 0.16)
+		_weapon_root.position = _weapon_root.position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
+		var target_rx := -0.08 * _aim_blend + _fire_kick * 0.28
+		var target_rz := -0.1 * _aim_blend
+		_weapon_root.rotation.x = lerp_angle(_weapon_root.rotation.x, target_rx, 1.0 - exp(-18.0 * delta))
+		_weapon_root.rotation.z = lerp_angle(_weapon_root.rotation.z, target_rz, 1.0 - exp(-18.0 * delta))
+	if _visual:
+		_visual.position.y = sin(_walk_phase * 2.0) * 0.028 * _walk_blend
 
 
 func _move_toward_target(delta: float, speed: float) -> void:
@@ -633,6 +702,9 @@ func _shoot_at(tgt) -> void:
 	var target_pos: Vector3 = tgt.global_position + Vector3(0, 1.1, 0)
 	var dist := eye.distance_to(target_pos)
 	var base_dir := (target_pos - eye).normalized()
+	_fire_kick = 1.0
+	if game and game.has_method("spawn_muzzle_smoke"):
+		game.spawn_muzzle_smoke(eye + base_dir * 0.9)
 	var chance: float = float(stats["accuracy"]) * accuracy_scale * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
 	var space := get_world_3d().direct_space_state
 	for p in int(def["pellets"]):

@@ -25,7 +25,7 @@ H            use best healing item
 G            drink a shield potion
 Tab          open / close the ranger backpack
 Shift        sprint
-Ctrl         crouch (collision capsule shrinks)
+Ctrl         crouch (collision capsule shrinks) or slide while sprinting
 Space        jump
 Esc          pause (also frees the mouse in the browser)
 
@@ -52,6 +52,20 @@ Settings has screen shake, reduced motion, crosshair size and reticle colour
 palettes (default, red-green safe, blue-yellow safe, high contrast). Winning a
 match unlocks the Champion character.
 
+Movement
+--------
+Sprint with Shift (or push the stick full forward). Tap Ctrl while sprinting to
+slide: the capsule shrinks, the camera rolls, the FOV widens and you keep your
+momentum. Jumping during a slide carries that momentum into the jump.
+
+Shooting
+--------
+Shots fire in a circular cone from the centre of the camera. Headshots deal
+75% extra damage, body hits 100% and leg hits 80%. Every weapon has its own
+spread, bloom recovery, recoil and distance falloff: aim to tighten spread,
+crouch or slide for extra accuracy, and pause between bursts to let bloom
+recover.
+
 Weapons
 -------
 Pepper Pistol     common sidearm, light ammo
@@ -59,6 +73,10 @@ Zippy SMG         fast fire rate, light ammo
 Ranger AR         balanced automatic rifle, medium ammo
 Boomstick         eight-pellet shotgun, shells
 Starlight Sniper  high damage, slow fire, heavy ammo
+
+Each weapon has its own range falloff (sniper keeps most damage at distance,
+shotgun loses the most) and a circular spread cone so shots land where the
+crosshair points.
 
 Every weapon drops in five rarities: Common, Uncommon, Rare, Epic and
 Legendary. Rarity raises damage and changes the glow colour.
@@ -70,12 +88,16 @@ Weapons, ammo, medkits, bandages and shield potions spawn around the island:
 Landmarks (14): Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
 (forest), Lake Lumo, Crest Mountain, Old Watch (ruins), Mossy Hollow, the two
 hidden loot spots (Sky Dock and Hidden Grove), Driftwood Bay beach, Signal
-Station outpost, Crystal Cavern and Storm Spire tower.
+Station outpost, Crystal Cavern and Storm Spire tower. The map also has road
+shoulders and wheel ruts, glowing lamp posts, benches, barrels, clouds, bush
+and flower patches, furnished house interiors and a turning windmill.
 
 AI rivals
 ---------
 30 rivals use NavigationAgent3D with avoidance enabled and a small state
-machine: explore, loot, combat, retreat, cover and storm. They find cover
+machine: explore, loot, combat, retreat, cover and storm. Each has a body
+capsule plus a head hitbox, and animated legs, arms, aim pose, weapon recoil
+and muzzle smoke. They find cover
 points behind buildings and crates, and the pause / main-menu AI difficulty
 setting scales accuracy, damage, fire rate and speed. Each one has a personality:
   Aggressive  pushes fights and prefers close range
