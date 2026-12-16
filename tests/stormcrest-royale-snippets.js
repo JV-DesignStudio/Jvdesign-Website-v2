@@ -7,7 +7,13 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PAGE = path.join(ROOT, 'workshops', 'stormcrest-royale-workshop.html');
+const WS = path.join(ROOT, 'workshops');
+const PAGES = [
+  'stormcrest-royale-workshop.html',
+  ...Array.from({ length: 9 }, (_, i) => `stormcrest-royale-stage-${i + 1}.html`),
+  'stormcrest-royale-labs.html',
+  'stormcrest-royale-advance.html'
+];
 const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
 const normalize = (line) => line.replace(/[ \t]+/g, ' ').trim();
 
@@ -19,10 +25,16 @@ function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
 }
 
-const html = fs.readFileSync(PAGE, 'utf8');
-const blocks = [...html.matchAll(/<div class="br-code-wrap"><pre class="br-code"><code>([\s\S]*?)<\/code><\/pre><\/div>/g)]
+const html = PAGES.map((f) => fs.readFileSync(path.join(WS, f), 'utf8')).join('\n');
+const blockRe = /<div class="br-code-wrap"><pre class="br-code"><code>([\s\S]*?)<\/code><\/pre><\/div>/g;
+const blocks = [...html.matchAll(blockRe)]
   .map((m) => m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
 check('workshop has code snippet blocks', blocks.length >= 20, String(blocks.length));
+for (let n = 1; n <= 9; n++) {
+  const stageHtml = fs.readFileSync(path.join(WS, `stormcrest-royale-stage-${n}.html`), 'utf8');
+  const count = (stageHtml.match(blockRe) || []).length;
+  check('stage ' + n + ' has at least one code snippet', count >= 1, String(count));
+}
 
 const cache = new Map();
 function sourceFor(rel) {

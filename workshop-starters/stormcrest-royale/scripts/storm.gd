@@ -32,6 +32,18 @@ var _warned := false
 var _time := 0.0
 
 
+func _speed() -> float:
+	return clampf(Settings.storm_speed, 0.25, 4.0)
+
+
+func _wait(i: int) -> float:
+	return float(STAGES[i]["wait"]) * _speed()
+
+
+func _shrink(i: int) -> float:
+	return float(STAGES[i]["shrink"]) * _speed()
+
+
 func configure(game_ref, seed_rng: RandomNumberGenerator) -> void:
 	game = game_ref
 	rng = seed_rng
@@ -43,7 +55,7 @@ func configure(game_ref, seed_rng: RandomNumberGenerator) -> void:
 	safe_center = Vector2.ZERO
 	safe_radius = STAGES[0]["radius"]
 	_choose_next_safe_zone()
-	timer = STAGES[0]["wait"]
+	timer = _wait(0)
 
 
 func _ready() -> void:
@@ -78,7 +90,7 @@ func _build_wall() -> void:
 func start() -> void:
 	active = true
 	phase = "waiting"
-	timer = STAGES[0]["wait"]
+	timer = _wait(0)
 	_warned = false
 	_choose_next_safe_zone()
 
@@ -110,7 +122,7 @@ func _tick(delta: float) -> void:
 				Sound.play("storm")
 			if timer <= 0.0:
 				phase = "shrinking"
-				shrink_duration = STAGES[stage_index]["shrink"]
+				shrink_duration = _shrink(stage_index)
 				timer = shrink_duration
 				shrink_from_center = current_center
 				shrink_from_radius = current_radius
@@ -132,7 +144,7 @@ func _tick(delta: float) -> void:
 					dps = STAGES[STAGES.size() - 1]["dps"]
 				else:
 					phase = "waiting"
-					timer = STAGES[stage_index]["wait"]
+					timer = _wait(stage_index)
 					_choose_next_safe_zone()
 			_apply_storm_damage(delta)
 		"final":

@@ -24,7 +24,7 @@
     if (!state.quizzes || typeof state.quizzes !== 'object') state.quizzes = {};
     if (!state.explain || typeof state.explain !== 'object') state.explain = {};
     var checks = Array.prototype.slice.call(document.querySelectorAll('input[data-step-check]'));
-    var total = checks.length || 9;
+    var total = Number(document.body && document.body.getAttribute('data-workshop-total')) || 9;
 
     function quizSolved(n) {
       var cp = document.querySelector('.br-checkpoint[data-checkpoint="' + n + '"]');
@@ -61,22 +61,43 @@
       });
     }
 
+    function validSteps() {
+      var seen = {};
+      return (state.steps || []).map(Number).filter(function (n) {
+        if (!isFinite(n) || n < 1 || n > total || seen[n]) return false;
+        seen[n] = true;
+        return true;
+      });
+    }
+
     function apply() {
-      var done = 0;
+      var doneSteps = validSteps();
+      var done = doneSteps.length;
       checks.forEach(function (cb) {
         var n = Number(cb.getAttribute('data-step-check'));
-        var isDone = state.steps.indexOf(n) !== -1;
+        var isDone = doneSteps.indexOf(n) !== -1;
         cb.checked = isDone;
         var card = byId('step-' + n);
         if (card) card.classList.toggle('is-done', isDone);
-        var chip = document.querySelector('.br-jump a[href="#step-' + n + '"]');
-        if (chip) chip.classList.toggle('is-done', isDone);
-        if (isDone) done++;
       });
-      var fill = byId('brProgressFill');
-      if (fill) fill.style.width = Math.round((done / total) * 100) + '%';
-      var count = byId('brProgressCount');
-      if (count) count.textContent = done + ' / ' + total + ' stages done';
+      for (var sn = 1; sn <= total; sn++) {
+        var stageDone = doneSteps.indexOf(sn) !== -1;
+        document.querySelectorAll('[data-stage-link="' + sn + '"]').forEach(function (link) {
+          link.classList.toggle('is-done', stageDone);
+        });
+        var chip = document.querySelector('.br-jump a[href="#step-' + sn + '"]');
+        if (chip) chip.classList.toggle('is-done', stageDone);
+      }
+      var pctDone = Math.round((done / total) * 100);
+      document.querySelectorAll('#brProgressFill, [data-progress-fill]').forEach(function (fill) {
+        fill.style.width = pctDone + '%';
+      });
+      document.querySelectorAll('#brProgressCount, [data-progress-count]').forEach(function (count) {
+        count.textContent = done + ' / ' + total + ' stages done';
+      });
+      document.querySelectorAll('.br-progress-track').forEach(function (track) {
+        track.setAttribute('aria-valuenow', String(done));
+      });
       var banner = byId('finishBanner');
       if (banner) banner.classList.toggle('show', done === total);
     }

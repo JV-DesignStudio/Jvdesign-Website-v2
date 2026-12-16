@@ -58,7 +58,9 @@ Then look at:
   list. `_house` and `_warehouse` build the buildings.
 - `scripts/enemy.gd` - the AI state machine and the four personalities.
 - `scripts/loot_manager.gd` - random loot and rarity weights.
-- `scripts/game.gd` - starts the match, tracks eliminations and decides victory.
+- `scripts/game.gd` - starts the match, assigns fair spawns, tracks eliminations and decides victory.
+- `scripts/training.gd` and `scripts/target.gd` - the Target Range training area.
+- `scripts/classroom_lobby.gd` - the shared-seed classroom lobby relay client.
 
 ## 5. Test your changes
 
@@ -78,7 +80,11 @@ godot --headless --fixed-fps 60 --path . -s tests/full_match.gd
 ```
 
 You can also play the game with F5 and try the debug challenges on the workshop
-page.
+page. For the Target Range and Bot Lobby, run:
+
+```
+godot --headless --path . -s tests/modes.gd
+```
 
 ## 6. Quick balance playtest
 

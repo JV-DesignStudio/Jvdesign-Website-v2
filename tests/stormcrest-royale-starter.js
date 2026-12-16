@@ -11,6 +11,12 @@ const JSZip = require(path.join(__dirname, '..', 'assets', 'vendor', 'jszip', 'j
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = 'workshops/stormcrest-royale-workshop.html';
+const PAGES = [
+  PAGE,
+  ...Array.from({ length: 9 }, (_, i) => `workshops/stormcrest-royale-stage-${i + 1}.html`),
+  'workshops/stormcrest-royale-labs.html',
+  'workshops/stormcrest-royale-advance.html'
+];
 const ZIP = path.join(ROOT, 'battle-royale-starter.zip');
 const DEMO = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale');
 const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
@@ -23,13 +29,13 @@ function check(name, ok, detail = '') {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(ROOT, PAGE), 'utf8');
+  const html = PAGES.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   const zipLinks = [...html.matchAll(/<a[^>]*href="\.\.\/battle-royale-starter\.zip"[^>]*>/g)].map((m) => m[0]);
   check('page links the starter zip with download', zipLinks.length >= 2 && zipLinks.every((l) => /\bdownload\b/.test(l)), 'links ' + zipLinks.length);
   check('page links the browser demo', /href="demos\/stormcrest-royale\/index\.html"/.test(html));
   check('page links the empty TODO starter zip', /href="\.\.\/battle-royale-empty-starter\.zip"[^>]*download/.test(html));
   const checkpointLinks = [...html.matchAll(/href="\.\.\/battle-royale-checkpoint-(\d)\.zip"[^>]*download/g)].map((m) => m[1]);
-  check('page links all nine stage checkpoint zips', checkpointLinks.length === 9 && new Set(checkpointLinks).size === 9, checkpointLinks.join(','));
+  check('pages link all nine stage checkpoint zips', checkpointLinks.length >= 9 && new Set(checkpointLinks).size === 9, checkpointLinks.join(','));
   check('page links the Godot Lab project', /godot-lab\/index\.html\?project=stormcrest-royale/.test(html));
   check('page has nine stages', (html.match(/class="step-card br-stage"/g) || []).length === 9);
   check('page has four lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas'].every((id) => html.includes('id="' + id + '"')));
@@ -65,7 +71,7 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scenes/training.tscn',
     'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];

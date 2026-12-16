@@ -69,6 +69,9 @@ var shadows := true
 var screen_shake := true
 var reduced_motion := false
 var ai_difficulty := "normal"
+var match_bot_count := 30
+var storm_speed := 1.0
+var match_seed := 0
 var character_index := 0
 var champion_unlocked := false
 var crosshair_style := "classic"
@@ -112,6 +115,9 @@ func load_settings() -> void:
 	screen_shake = bool(config.get_value("video", "screen_shake", screen_shake))
 	reduced_motion = bool(config.get_value("video", "reduced_motion", reduced_motion))
 	ai_difficulty = str(config.get_value("game", "ai_difficulty", ai_difficulty))
+	match_bot_count = clampi(int(config.get_value("game", "match_bot_count", match_bot_count)), 1, 30)
+	storm_speed = clampf(float(config.get_value("game", "storm_speed", storm_speed)), 0.25, 4.0)
+	match_seed = maxi(0, int(config.get_value("game", "match_seed", match_seed)))
 	champion_unlocked = bool(config.get_value("game", "champion_unlocked", champion_unlocked))
 	character_index = clampi(int(config.get_value("game", "character_index", character_index)), 0, CHARACTERS.size() - 1)
 	if character_index == CHARACTERS.size() - 1 and not champion_unlocked:
@@ -152,6 +158,9 @@ func save_settings() -> void:
 	config.set_value("video", "screen_shake", screen_shake)
 	config.set_value("video", "reduced_motion", reduced_motion)
 	config.set_value("game", "ai_difficulty", ai_difficulty)
+	config.set_value("game", "match_bot_count", match_bot_count)
+	config.set_value("game", "storm_speed", storm_speed)
+	config.set_value("game", "match_seed", match_seed)
 	config.set_value("game", "character_index", character_index)
 	config.set_value("game", "champion_unlocked", champion_unlocked)
 	config.set_value("hud", "crosshair_style", crosshair_style)

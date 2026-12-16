@@ -2,6 +2,7 @@ extends Control
 ## Main menu for Stormcrest Royale: title, Play, How to Play and Settings.
 
 const GAME_SCENE := "res://scenes/game.tscn"
+const TRAINING_SCENE := "res://scenes/training.tscn"
 const CharacterPreviewScript = preload("res://scripts/character_preview.gd")
 const TITLE_COLOR := Color(1.0, 0.84, 0.34)
 const PANEL_BG := Color(0.07, 0.1, 0.2, 0.95)
@@ -32,6 +33,13 @@ var _lobby_standings: Label
 var _lobby_share_label: Label
 var _lobby_start_button: Button
 var _lobby_join_button: Button
+var _bot_lobby_layer: Control
+var _bot_count_slider: HSlider
+var _bot_count_label: Label
+var _storm_speed_slider: HSlider
+var _storm_speed_label: Label
+var _bot_seed_input: LineEdit
+var _bot_diff_option: OptionButton
 var _char_buttons: Array[Button] = []
 var _style_buttons: Array[Button] = []
 var _color_buttons: Array[Button] = []
@@ -45,6 +53,7 @@ func _ready() -> void:
 	_build_how_to_play()
 	_build_settings()
 	_build_lobby()
+	_build_bot_lobby()
 	if Lobby:
 		Lobby.lobby_updated.connect(_refresh_lobby)
 		Lobby.match_started.connect(_on_lobby_match_started)
@@ -255,6 +264,18 @@ func _build_menu() -> void:
 	lobby_button.position = Vector2(32, 226)
 	lobby_button.pressed.connect(_on_lobby_button)
 	add_child(lobby_button)
+	var range_button := _make_button("Target Range", Color(0.42, 0.82, 0.92))
+	range_button.custom_minimum_size = Vector2(210, 44)
+	range_button.add_theme_font_size_override("font_size", 16)
+	range_button.position = Vector2(32, 282)
+	range_button.pressed.connect(_on_target_range)
+	add_child(range_button)
+	var bot_lobby_button := _make_button("Bot Lobby", Color(0.93, 0.78, 0.44))
+	bot_lobby_button.custom_minimum_size = Vector2(210, 44)
+	bot_lobby_button.add_theme_font_size_override("font_size", 16)
+	bot_lobby_button.position = Vector2(32, 338)
+	bot_lobby_button.pressed.connect(_on_bot_lobby_button)
+	add_child(bot_lobby_button)
 	var profile_label := Label.new()
 	profile_label.text = Profile.get_menu_summary()
 	profile_label.add_theme_font_size_override("font_size", 13)
@@ -801,6 +822,106 @@ func _build_lobby() -> void:
 	_refresh_lobby()
 
 
+func _build_bot_lobby() -> void:
+	var built := _make_modal()
+	_bot_lobby_layer = built[0]
+	var box: VBoxContainer = built[1]
+	box.add_child(_make_label("Bot Lobby", 32, TITLE_COLOR, true))
+	var note := _make_label("Set up a local match with bots. Pick how many rivals, the storm speed, a seed and difficulty. The same seed gives the same island, loot and spawns.", 14, Color(0.88, 0.94, 1.0))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(660, 0)
+	box.add_child(note)
+	var bots_row := HBoxContainer.new()
+	bots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bots_row.add_theme_constant_override("separation", 12)
+	var bots_name := Label.new()
+	bots_name.text = "Rivals (bots)"
+	bots_name.custom_minimum_size = Vector2(190, 0)
+	bots_name.add_theme_font_size_override("font_size", 17)
+	bots_row.add_child(bots_name)
+	_bot_count_slider = HSlider.new()
+	_bot_count_slider.min_value = 1
+	_bot_count_slider.max_value = 30
+	_bot_count_slider.step = 1
+	_bot_count_slider.value = Settings.match_bot_count
+	_bot_count_slider.custom_minimum_size = Vector2(220, 28)
+	bots_row.add_child(_bot_count_slider)
+	_bot_count_label = Label.new()
+	_bot_count_label.text = "%d rivals" % Settings.match_bot_count
+	_bot_count_label.custom_minimum_size = Vector2(90, 0)
+	_bot_count_label.add_theme_font_size_override("font_size", 16)
+	bots_row.add_child(_bot_count_label)
+	_bot_count_slider.value_changed.connect(_on_bot_count_changed)
+	box.add_child(bots_row)
+	var diff_row := HBoxContainer.new()
+	diff_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	diff_row.add_theme_constant_override("separation", 12)
+	var diff_name := Label.new()
+	diff_name.text = "AI difficulty"
+	diff_name.custom_minimum_size = Vector2(190, 0)
+	diff_name.add_theme_font_size_override("font_size", 17)
+	diff_row.add_child(diff_name)
+	_bot_diff_option = OptionButton.new()
+	_bot_diff_option.add_item("Easy")
+	_bot_diff_option.add_item("Normal")
+	_bot_diff_option.add_item("Hard")
+	_bot_diff_option.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
+	_bot_diff_option.custom_minimum_size = Vector2(220, 36)
+	_bot_diff_option.item_selected.connect(_on_bot_difficulty_selected)
+	diff_row.add_child(_bot_diff_option)
+	box.add_child(diff_row)
+	var storm_row := HBoxContainer.new()
+	storm_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	storm_row.add_theme_constant_override("separation", 12)
+	var storm_name := Label.new()
+	storm_name.text = "Storm speed"
+	storm_name.custom_minimum_size = Vector2(190, 0)
+	storm_name.add_theme_font_size_override("font_size", 17)
+	storm_row.add_child(storm_name)
+	_storm_speed_slider = HSlider.new()
+	_storm_speed_slider.min_value = 0.5
+	_storm_speed_slider.max_value = 2.0
+	_storm_speed_slider.step = 0.25
+	_storm_speed_slider.value = Settings.storm_speed
+	_storm_speed_slider.custom_minimum_size = Vector2(220, 28)
+	storm_row.add_child(_storm_speed_slider)
+	_storm_speed_label = Label.new()
+	_storm_speed_label.text = "%.2fx" % Settings.storm_speed
+	_storm_speed_label.custom_minimum_size = Vector2(90, 0)
+	_storm_speed_label.add_theme_font_size_override("font_size", 16)
+	storm_row.add_child(_storm_speed_label)
+	_storm_speed_slider.value_changed.connect(_on_storm_speed_changed)
+	box.add_child(storm_row)
+	var seed_row := HBoxContainer.new()
+	seed_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	seed_row.add_theme_constant_override("separation", 12)
+	var seed_name := Label.new()
+	seed_name.text = "Match seed"
+	seed_name.custom_minimum_size = Vector2(190, 0)
+	seed_name.add_theme_font_size_override("font_size", 17)
+	seed_row.add_child(seed_name)
+	_bot_seed_input = LineEdit.new()
+	_bot_seed_input.placeholder_text = "0 = random"
+	_bot_seed_input.max_length = 9
+	_bot_seed_input.custom_minimum_size = Vector2(220, 36)
+	seed_row.add_child(_bot_seed_input)
+	box.add_child(seed_row)
+	var button_row := HBoxContainer.new()
+	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	button_row.add_theme_constant_override("separation", 12)
+	var start_btn := _make_button("Start Match", Color(0.34, 0.9, 0.55))
+	start_btn.custom_minimum_size = Vector2(200, 48)
+	start_btn.add_theme_font_size_override("font_size", 18)
+	start_btn.pressed.connect(_on_bot_lobby_start)
+	button_row.add_child(start_btn)
+	var back := _make_button("Back", Color(0.55, 0.72, 0.98))
+	back.custom_minimum_size = Vector2(160, 48)
+	back.add_theme_font_size_override("font_size", 18)
+	back.pressed.connect(_on_bot_lobby_back)
+	button_row.add_child(back)
+	box.add_child(button_row)
+
+
 func _maybe_enter_lobby() -> void:
 	if Lobby == null:
 		return
@@ -1004,6 +1125,71 @@ func _on_lobby_button() -> void:
 		_lobby_join_button.call_deferred("grab_focus")
 
 
+func _on_bot_lobby_button() -> void:
+	Sound.play("click")
+	if _how_layer:
+		_how_layer.visible = false
+	if _settings_layer:
+		_settings_layer.visible = false
+	if _lobby_layer:
+		_lobby_layer.visible = false
+	_bot_lobby_layer.visible = true
+	_bot_count_slider.value = Settings.match_bot_count
+	_storm_speed_slider.value = Settings.storm_speed
+	_bot_diff_option.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
+	_bot_seed_input.text = "" if Settings.match_seed <= 0 else str(Settings.match_seed)
+	_on_bot_count_changed(_bot_count_slider.value)
+	_on_storm_speed_changed(_storm_speed_slider.value)
+
+
+func _on_bot_lobby_back() -> void:
+	Sound.play("click")
+	if _bot_lobby_layer:
+		_bot_lobby_layer.visible = false
+	_focus_main()
+
+
+func _on_bot_count_changed(value: float) -> void:
+	Settings.match_bot_count = clampi(int(round(value)), 1, 30)
+	if _bot_count_label:
+		_bot_count_label.text = "%d rivals" % Settings.match_bot_count
+
+
+func _on_storm_speed_changed(value: float) -> void:
+	Settings.storm_speed = clampf(value, 0.25, 4.0)
+	if _storm_speed_label:
+		_storm_speed_label.text = "%.2fx" % Settings.storm_speed
+
+
+func _on_bot_difficulty_selected(index: int) -> void:
+	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
+	Settings.save_settings()
+
+
+func _on_bot_lobby_start() -> void:
+	Sound.play("click")
+	var raw := _bot_seed_input.text.strip_edges()
+	var parsed_seed := 0
+	if raw != "" and raw.is_valid_int():
+		parsed_seed = maxi(0, int(raw))
+	Settings.match_seed = parsed_seed
+	Settings.save_settings()
+	if Lobby:
+		Lobby.in_match = false
+	Profile.practice_next = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _on_target_range() -> void:
+	Sound.play("click")
+	if Lobby:
+		Lobby.in_match = false
+	Profile.practice_next = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(TRAINING_SCENE)
+
+
 func _on_practice() -> void:
 	Sound.play("click")
 	if Lobby:
@@ -1026,6 +1212,8 @@ func _on_how() -> void:
 	Sound.play("click")
 	_how_layer.visible = true
 	_settings_layer.visible = false
+	if _lobby_layer: _lobby_layer.visible = false
+	if _bot_lobby_layer: _bot_lobby_layer.visible = false
 	if _how_back:
 		_how_back.call_deferred("grab_focus")
 
@@ -1034,6 +1222,8 @@ func _on_settings() -> void:
 	Sound.play("click")
 	_settings_layer.visible = true
 	_how_layer.visible = false
+	if _lobby_layer: _lobby_layer.visible = false
+	if _bot_lobby_layer: _bot_lobby_layer.visible = false
 	if _settings_back:
 		_settings_back.call_deferred("grab_focus")
 

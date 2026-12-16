@@ -636,6 +636,13 @@ func _process(delta: float) -> void:
 	var target_pos := base_pos + Vector3(bob_x - _sway.x * (1.0 - ads_t * 0.5), bob_y - _sway.y - reload_dip - switch_dip - _land_dip * 0.4, _recoil_kick)
 	target_pos += Vector3(0.06, -0.08, 0.06) * sprint_t
 	target_pos += Vector3(-0.05, 0.02, 0.03) * slide_t
+	var base_fov_now := maxf(1.0, Settings.fov)
+	var fov_now := clampf(camera.fov, 1.0, 179.0)
+	var fov_scale: float = tan(deg_to_rad(fov_now * 0.5)) / tan(deg_to_rad(base_fov_now * 0.5))
+	fov_scale = clampf(fov_scale, 0.16, 1.35)
+	target_pos.x *= fov_scale
+	target_pos.y *= fov_scale
+	viewmodel.scale = Vector3.ONE * fov_scale
 	viewmodel.visible = not is_using_scope()
 	viewmodel.position = viewmodel.position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
 	var target_rx := _recoil_kick * 1.8 - reload_dip * 1.4 + sin(_bob_time) * 0.014 + sprint_t * 0.24 + slide_t * 0.12

@@ -221,16 +221,27 @@ The test parks the rivals, wakes one at a time, and checks:
   unlock methods, coach label and the five-rival warm-up range
 - searchable crates, automatic doors, vault hook and AI gunshot investigation
 - weapon mastery/skins and classroom lobby hooks
+- Target Range scene, distance targets, unlimited loadout and stats reset
+- Bot Lobby settings (bot count, storm speed, seed), deterministic seed repeat
+- fair spawn spacing and storm speed scaling
 
-The full-match test runs 30 rivals against an auto-aim test ranger, checks a
-navigate path through a warehouse door, and reports the simulated match length
-inside the 10 minute storm window. Three automated balance sweeps finished in
+The full-match test runs 10 rivals against an auto-aim test ranger, checks a
+navigate path through a real town house door, and reports the simulated match
+length inside the storm window. A separate modes test checks the Target Range,
+Bot Lobby settings, storm speed scaling, fair spawn spacing and seeded repeat
+spawns. Three automated balance sweeps finished in
 67.7 s, 107.3 s and 386.4 s (average about 3 minutes), with 12 to 14 player kills
 and 39% to 44% accuracy. The wide spread comes from rivals fighting each other
 and sometimes hiding until the late storm, so the manual playtest checklist in
 START_HERE.md is still the real balance gate.
 
 Game feel additions: rivals flash on hit and the overlay marks headshots in gold. The player reads FOV, invert Y and toggle aim from the Settings autoload, and the pause/main menus expose them. New synthesised WAVs cover footsteps, wall impact, ricochet, shield break, low-health heartbeat and a looping storm ambience that gets louder near the wall. The workshop has an Advance section after the nine stages that walks through these additions with exact snippets.
+
+Fixed scopes and ADS: the player viewmodel compensates for the camera FOV
+using a tangent ratio on x/y offsets and scale, so scopes zoom the world without
+making the weapon grow. Sniper scopes still hide the viewmodel and draw the
+scope reticle. The Target Range and Bot Lobby are extra main-menu scenes and
+settings, not replacements for the Warm-up Range or Classroom Lobby.
 
 The browser build was tested in Chromium, Chrome and Edge (headless Puppeteer,
 software WebGL) with an HTTP server serving the exported folder: load, main

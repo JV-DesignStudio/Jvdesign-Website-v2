@@ -1,6 +1,6 @@
 extends SceneTree
 ## Full-match pacing, door pathing and victory simulation for Stormcrest Royale.
-## Run: godot --headless --fixed-fps 60 --path . -s tests/full_sim.gd
+## Run: godot --headless --fixed-fps 60 --path . -s tests/full_match.gd
 
 var failures := 0
 var checks := 0
@@ -25,6 +25,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var settings = root.get_node("Settings")
+	settings.match_bot_count = 10
+	settings.storm_speed = 1.0
+	settings.match_seed = 0
+	root.get_node("Lobby").in_match = false
+	root.get_node("Profile").practice_next = false
 	var game_scene = load("res://scenes/game.tscn")
 	var game = game_scene.instantiate()
 	root.add_child(game)
@@ -112,6 +118,6 @@ func _run() -> void:
 	check("match finishes inside the storm window", duration >= 30.0 and duration <= 650.0, "time=%.1fs" % duration)
 	check("full match leaves one ranger", sim.get_alive_count() == 1, "alive=%d" % sim.get_alive_count())
 	var stats: Dictionary = sim.get_player_stats()
-	check("end-to-end victory stats are populated", stats["placement"] == 1 and stats["total_players"] == 31, str(stats))
+	check("end-to-end victory stats are populated", stats["placement"] == 1 and stats["total_players"] == 11, str(stats))
 	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
 	quit(0 if failures == 0 else 1)

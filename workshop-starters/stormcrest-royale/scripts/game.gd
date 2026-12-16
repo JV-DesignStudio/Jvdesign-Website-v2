@@ -57,10 +57,13 @@ var _supply_visual: MeshInstance3D
 func _ready() -> void:
 	if Lobby != null and Lobby.in_match:
 		_world_seed = int(Lobby.match_seed)
+	elif Settings.match_seed > 0:
+		_world_seed = int(Settings.match_seed)
 	if _world_seed != 0:
 		rng.seed = _world_seed
 	else:
 		rng.randomize()
+		_world_seed = int(rng.seed)
 	practice_mode = Profile.practice_next
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -124,14 +127,11 @@ func _build_match() -> void:
 	add_child(player)
 	player.died.connect(on_player_died)
 	var spawn_list: Array[Vector3] = world.get_spawn_points()
+	var spawn_count := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
+	var assignments: Array[Vector3] = _assign_spawns(spawn_list, spawn_count + 1, rng)
 	var player_spawn: Vector3 = Vector3(0, 0.1, 22)
-	if not spawn_list.is_empty():
-		var candidates: Array[Vector3] = []
-		for p in spawn_list:
-			if p.distance_to(Vector3(0, 0, 12)) < 34.0:
-				candidates.append(p)
-		if not candidates.is_empty():
-			player_spawn = candidates[rng.randi_range(0, candidates.size() - 1)]
+	if not assignments.is_empty():
+		player_spawn = assignments[0]
 	player.position = player_spawn + Vector3(0, 0.15, 0)
 	var to_center := (Vector3(0, 0, 0) - player_spawn)
 	if to_center.length() > 0.1:
@@ -146,10 +146,11 @@ func _build_match() -> void:
 	var names := ENEMY_NAMES.duplicate()
 	_shuffle(names, rng)
 	var used_spawns: Array[Vector3] = []
-	var spawn_count := 5 if practice_mode else AI_COUNT
 	for i in spawn_count:
 		var personality: String = PERSONALITY_CYCLE[i % PERSONALITY_CYCLE.size()]
 		var spawn_pos := _pick_enemy_spawn(spawn_list, used_spawns, player_spawn)
+		if i + 1 < assignments.size():
+			spawn_pos = assignments[i + 1] + Vector3(0, 0.1, 0)
 		if practice_mode:
 			var ang := TAU * float(i) / float(maxi(spawn_count, 1)) + 0.4
 			var warm_pos: Vector3 = player_spawn + Vector3(cos(ang), 0.0, sin(ang)) * 14.0
@@ -160,7 +161,7 @@ func _build_match() -> void:
 		enemy.configure(self, personality, spawn_pos, enemy_name, rng.randi())
 		enemy_parent.add_child(enemy)
 		enemies.append(enemy)
-	total_players = spawn_count + 1
+		total_players = spawn_count + 1
 	# HUD
 	hud = HUD_SCRIPT.new()
 	hud.name = "HUD"
@@ -170,6 +171,26 @@ func _build_match() -> void:
 	state = "briefing"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_input_enabled(false)
+
+
+func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumberGenerator) -> Array[Vector3]:
+	var points: Array[Vector3] = spawn_list.duplicate()
+	_shuffle(points, random)
+	for min_dist in [26.0, 20.0, 14.0, 9.0, 0.0]:
+		var chosen: Array[Vector3] = []
+		for p in points:
+			var ok := true
+			for c in chosen:
+				if Vector2(p.x - c.x, p.z - c.z).length() < min_dist:
+					ok = false
+					break
+			if ok:
+				chosen.append(p)
+				if chosen.size() >= count:
+					return chosen
+		if chosen.size() >= count:
+			return chosen
+	return points.slice(0, mini(count, points.size()))
 
 
 func _pick_enemy_spawn(spawn_list: Array[Vector3], used: Array[Vector3], player_pos: Vector3) -> Vector3:
@@ -600,6 +621,7 @@ func _match_stats(victory: bool, placement: int) -> Dictionary:
 		accuracy = float(player.shots_hit) / float(player.shots_fired) * 100.0
 	return {
 		"practice": practice_mode,
+		"seed": _world_seed,
 		"victory": victory,
 		"placement": placement,
 		"total_players": total_players,

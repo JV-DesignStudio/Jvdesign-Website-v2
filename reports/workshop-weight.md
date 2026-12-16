@@ -18,7 +18,7 @@ the part that cannot be cached separately.
 
 ## Baseline
 
-- Pages checked: 380
+- Pages checked: 392
 - Over budget: 0
 - Heaviest raw: pages/workshop.html at 542,286 bytes (530 KB)
 - Heaviest gzip: workshops/nuclear-blueprint.html at 48 KB
@@ -31,10 +31,9 @@ the part that cannot be cached separately.
 | workshops/unity-3d-platformer.html | 175 | 46 | 132 | 9 | 1,648 | ok |
 | workshops/nuclear-blueprint.html | 173 | 48 | 135 | 8 | 541 | ok |
 | workshops/unreal-top-down-shooter.html | 171 | 37 | 133 | 9 | 2,590 | ok |
-| workshops/stormcrest-royale-workshop.html | 162 | 42 | 1 | 12 | 1,762 | ok |
 | workshops/roblox-adventure-workshop.html | 158 | 30 | 22 | 9 | 2,689 | ok |
-| workshops/unreal-zombie-survivor.html | 154 | 45 | 115 | 11 | 687 | ok |
 | workshops/tinkercad-ep8-shapes.html | 153 | 30 | 20 | 10 | 2,076 | ok |
+| workshops/unreal-zombie-survivor.html | 152 | 45 | 115 | 10 | 671 | ok |
 | workshops/mugen-workshop.html | 148 | 31 | 24 | 10 | 1,962 | ok |
 | workshops/roblox-smoothie-shop-workshop.html | 147 | 26 | 1 | 9 | 2,680 | ok |
 | workshops/openrct2-modding-builder.html | 141 | 30 | 55 | 8 | 2,005 | ok |
@@ -65,12 +64,12 @@ the part that cannot be cached separately.
 | workshops/roblox-obby-workshop.html | 118 | 25 | 22 | 9 | 1,729 | ok |
 | workshops/fnaf-blueprint.html | 117 | 34 | 84 | 8 | 450 | ok |
 | workshops/openrct2-swim-rescue.html | 115 | 28 | 75 | 9 | 1,474 | ok |
-| workshops/castle-siege-blueprint.html | 114 | 32 | 85 | 9 | 428 | ok |
+| workshops/castle-siege-blueprint.html | 113 | 32 | 85 | 8 | 418 | ok |
 | workshops/unreal-clicker-builder.html | 113 | 32 | 77 | 8 | 625 | ok |
 | workshops/tinkercad-ep7-keychain.html | 110 | 25 | 20 | 10 | 1,318 | ok |
-| workshops/diablo-blueprint.html | 109 | 31 | 81 | 9 | 407 | ok |
-| workshops/roblox-creator-journey.html | 109 | 29 | 64 | 10 | 832 | ok |
 | workshops/unity-top-down-shooter.html | 108 | 25 | 68 | 9 | 1,296 | ok |
+| workshops/diablo-blueprint.html | 108 | 31 | 81 | 8 | 397 | ok |
+| workshops/roblox-creator-journey.html | 107 | 29 | 64 | 9 | 816 | ok |
 | workshops/minecraft-custom-mob-mod.html | 106 | 20 | 2 | 9 | 1,750 | ok |
 | workshops/minecraft-lucky-mod.html | 99 | 19 | 2 | 9 | 1,543 | ok |
 | workshops/race-builder.html | 97 | 26 | 59 | 8 | 870 | ok |
@@ -79,22 +78,22 @@ the part that cannot be cached separately.
 | workshops/cpp-tower-defence-builder.html | 89 | 25 | 61 | 8 | 888 | ok |
 | workshops/minecraft-first-item-mod.html | 88 | 19 | 2 | 9 | 1,430 | ok |
 | workshops/fairy-survivors-guide.html | 88 | 24 | 51 | 8 | 650 | ok |
-| workshops/unreal-2d-platformer.html | 85 | 25 | 53 | 10 | 528 | ok |
+| workshops/unreal-2d-platformer.html | 84 | 25 | 53 | 9 | 512 | ok |
 | workshops/add-your-own-stage.html | 82 | 21 | 12 | 10 | 1,086 | ok |
 | workshops/minecraft-custom-tool-mod.html | 82 | 17 | 2 | 9 | 1,362 | ok |
 | workshops/cyber-security.html | 82 | 18 | 2 | 9 | 1,271 | ok |
 | workshops/minecraft-custom-block-mod.html | 81 | 17 | 2 | 9 | 1,309 | ok |
 | workshops/engine-general.html | 80 | 15 | 7 | 49 | 783 | ok |
 | workshops/python-game-builder.html | 78 | 21 | 44 | 9 | 638 | ok |
-| workshops/space_invaders_tutorial.html | 76 | 17 | 2 | 11 | 1,015 | ok |
 | workshops/java-rpg-part2-workshop.html | 76 | 19 | 2 | 8 | 827 | ok |
 | workshops/gml_shooter_trainer_project.html | 76 | 20 | 42 | 8 | 579 | ok |
+| workshops/space_invaders_tutorial.html | 75 | 17 | 2 | 10 | 1,005 | ok |
 | workshops/java-rpg-part3-workshop.html | 75 | 19 | 2 | 7 | 813 | ok |
 | workshops/roblox-sim-lockdown-2-workshop.html | 74 | 17 | 1 | 9 | 1,262 | ok |
 | workshops/minecraft-custom-food-mod.html | 72 | 15 | 2 | 9 | 1,144 | ok |
 | workshops/roblox-sim-lockdown-3-workshop.html | 71 | 16 | 1 | 9 | 1,170 | ok |
 | workshops/unity-pong-workshop.html | 70 | 17 | 2 | 10 | 931 | ok |
-| workshops/sci-fi-runner-builder.html | 69 | 19 | 34 | 9 | 653 | ok |
+| workshops/sci-fi-runner-builder.html | 68 | 19 | 34 | 8 | 643 | ok |
 | workshops/nuclear-throne-guide.html | 68 | 19 | 33 | 8 | 477 | ok |
 | workshops/unity-multiplayer-workshop.html | 68 | 17 | 2 | 10 | 885 | ok |
 | workshops/unity-action-rpg-workshop.html | 67 | 17 | 2 | 10 | 867 | ok |
@@ -102,11 +101,14 @@ the part that cannot be cached separately.
 | workshops/unity-breakout-workshop.html | 67 | 16 | 2 | 10 | 870 | ok |
 | workshops/roblox-sim-lockdown-1-workshop.html | 66 | 15 | 1 | 9 | 1,062 | ok |
 | workshops/java-space-workshop.html | 65 | 16 | 2 | 7 | 820 | ok |
+| workshops/stormcrest-royale-advance.html | 65 | 19 | 1 | 12 | 661 | ok |
 | workshops/godot-gatekeeper-3d-part2.html | 64 | 16 | 1 | 13 | 542 | ok |
 | workshops/java-breakout-workshop.html | 64 | 15 | 2 | 7 | 813 | ok |
 | workshops/start-here.html | 62 | 15 | 17 | 11 | 497 | ok |
-| workshops/build-a-game-15-min.html | 58 | 17 | 15 | 9 | 694 | ok |
+| workshops/godot-autoclicker-workshop.html | 60 | 14 | 1 | 9 | 816 | ok |
+| workshops/godot-tutorial-workshop.html | 59 | 14 | 1 | 9 | 765 | ok |
 | workshops/unreal-basics-workshop.html | 58 | 14 | 2 | 10 | 823 | ok |
+| workshops/build-a-game-15-min.html | 58 | 16 | 15 | 8 | 689 | ok |
 | workshops/stardew-world-ep1-setup.html | 57 | 13 | 2 | 10 | 815 | ok |
 | workshops/unreal-multiplayer-workshop.html | 57 | 14 | 2 | 10 | 792 | ok |
 | workshops/stardew-world-ep10-troubleshoot.html | 57 | 13 | 2 | 10 | 805 | ok |
@@ -170,6 +172,7 @@ the part that cannot be cached separately.
 | workshops/godot-racing-workshop-2.html | 44 | 11 | 2 | 8 | 482 | ok |
 | workshops/openrct2-world-ep4-read-the-park.html | 44 | 10 | 1 | 10 | 627 | ok |
 | workshops/engine-python.html | 44 | 10 | 3 | 18 | 430 | ok |
+| workshops/stormcrest-royale-workshop.html | 43 | 12 | 1 | 9 | 486 | ok |
 | workshops/openrct2-world-ep1-setup.html | 43 | 10 | 1 | 10 | 601 | ok |
 | workshops/engine-blender.html | 42 | 9 | 3 | 18 | 413 | ok |
 | workshops/mugen-world-ep1-setup.html | 42 | 10 | 1 | 11 | 595 | ok |
@@ -238,7 +241,6 @@ the part that cannot be cached separately.
 | workshops/defold-shooter-workshop.html | 37 | 10 | 2 | 9 | 464 | ok |
 | workshops/engine-gdevelop.html | 37 | 9 | 2 | 15 | 344 | ok |
 | workshops/js-breakout-workshop.html | 37 | 9 | 2 | 9 | 443 | ok |
-| workshops/godot-autoclicker-workshop.html | 37 | 10 | 1 | 9 | 453 | ok |
 | workshops/scratch-quiz-workshop.html | 37 | 9 | 2 | 9 | 439 | ok |
 | workshops/scratch-maze-workshop.html | 37 | 9 | 2 | 9 | 439 | ok |
 | workshops/gml-pong-workshop.html | 36 | 10 | 2 | 9 | 432 | ok |
@@ -253,8 +255,11 @@ the part that cannot be cached separately.
 | workshops/cpp-pong-workshop.html | 35 | 9 | 2 | 8 | 421 | ok |
 | workshops/godot-gdscript-essentials.html | 34 | 9 | 2 | 8 | 417 | ok |
 | workshops/js-snake-workshop.html | 34 | 9 | 2 | 9 | 414 | ok |
+| workshops/stormcrest-royale-stage-4.html | 34 | 10 | 1 | 8 | 380 | ok |
+| workshops/stormcrest-royale-stage-3.html | 34 | 10 | 1 | 8 | 374 | ok |
 | workshops/my-first-python-game.html | 34 | 9 | 2 | 7 | 467 | ok |
 | workshops/my-first-gamemaker-game.html | 33 | 9 | 2 | 7 | 432 | ok |
+| workshops/stormcrest-royale-stage-8.html | 33 | 10 | 1 | 8 | 398 | ok |
 | workshops/my-first-3d-prints-fidget-toy.html | 33 | 9 | 2 | 7 | 457 | ok |
 | workshops/minecraft-setup-check.html | 33 | 9 | 1 | 9 | 408 | ok |
 | workshops/stardew-world-workshop.html | 33 | 8 | 1 | 8 | 344 | ok |
@@ -264,19 +269,26 @@ the part that cannot be cached separately.
 | workshops/python-studio.html | 32 | 9 | 1 | 9 | 351 | ok |
 | workshops/my-first-cpp-game.html | 32 | 9 | 2 | 7 | 449 | ok |
 | workshops/my-first-minecraft-mod.html | 32 | 9 | 2 | 7 | 430 | ok |
-| workshops/make-a-trading-card.html | 32 | 9 | 4 | 10 | 362 | ok |
+| workshops/stormcrest-royale-stage-5.html | 32 | 10 | 1 | 8 | 368 | ok |
+| workshops/stormcrest-royale-labs.html | 32 | 9 | 1 | 8 | 417 | ok |
+| workshops/stormcrest-royale-stage-7.html | 31 | 9 | 1 | 8 | 365 | ok |
 | workshops/my-first-gdevelop-game.html | 31 | 8 | 2 | 7 | 431 | ok |
+| workshops/stormcrest-royale-stage-6.html | 31 | 9 | 1 | 8 | 366 | ok |
 | workshops/terraria-mod-ep1-setup.html | 31 | 8 | 1 | 9 | 391 | ok |
+| workshops/make-a-trading-card.html | 31 | 9 | 4 | 9 | 352 | ok |
 | workshops/my-first-3d-model.html | 31 | 8 | 2 | 7 | 420 | ok |
 | workshops/my-first-java-game.html | 31 | 8 | 2 | 7 | 421 | ok |
 | workshops/scratch-studio.html | 31 | 9 | 1 | 9 | 331 | ok |
 | workshops/my-first-pico8-game.html | 30 | 9 | 2 | 7 | 397 | ok |
+| workshops/stormcrest-royale-stage-1.html | 30 | 9 | 1 | 8 | 369 | ok |
+| workshops/stormcrest-royale-stage-2.html | 30 | 9 | 1 | 8 | 363 | ok |
 | workshops/pico8-studio.html | 29 | 8 | 1 | 8 | 302 | ok |
 | workshops/my-first-series.html | 29 | 7 | 2 | 7 | 341 | ok |
 | workshops/blender-world-workshop.html | 29 | 9 | 1 | 10 | 386 | ok |
 | workshops/my-first-fighting-game.html | 29 | 8 | 2 | 7 | 395 | ok |
 | workshops/terraria-mod-workshop.html | 29 | 8 | 1 | 10 | 340 | ok |
 | workshops/java-pong-workshop.html | 29 | 8 | 2 | 8 | 349 | ok |
+| workshops/stormcrest-royale-stage-9.html | 29 | 9 | 1 | 8 | 361 | ok |
 | workshops/unity-studio.html | 29 | 8 | 1 | 8 | 304 | ok |
 | workshops/js-platformer-builder.html | 28 | 8 | 1 | 9 | 359 | ok |
 | workshops/unreal-studio.html | 28 | 8 | 1 | 8 | 288 | ok |

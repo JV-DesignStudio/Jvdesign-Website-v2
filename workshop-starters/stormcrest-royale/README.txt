@@ -67,9 +67,19 @@ screens show medals and XP gained. A supply drop lands after 45 seconds with
 legendary weapons and supplies. Banners, hats and two reticle palettes unlock
 with levels, wins and completed daily contracts. The Warm-up Range button on
 the main menu starts a five-rival, no-storm practice match, and first-time
-coach marks explain move, look, shoot and loot. Weapon mastery points from
+coach marks explain move, look, shoot and loot. The Target Range button opens a
+separate practice range with static targets at 10 m, 25 m and 50 m, a moving
+target, all five weapons, unlimited ammo and live damage, DPS, accuracy and
+headshot stats (press T to reset). Weapon mastery points from
 damage unlock five skins per gun (Gilded, Crimson Edge, Arctic Camo and
 Stormforged); choose them in Settings > Cosmetics.
+
+Match setup and training
+------------------------
+The Target Range opens a training scene with distance targets and live stats.
+The Bot Lobby sets rival count (1-30), AI difficulty, storm speed and a match
+seed; the same seed gives the same island, loot and spawns. Spawns are spread
+across the island rather than clustered or biased near the centre.
 
 Classroom lobby
 ---------------
