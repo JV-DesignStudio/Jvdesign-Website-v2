@@ -1510,6 +1510,27 @@ window.JVDS_CONTENT = {
       }
     },
     {
+      "id": "godot-tutorial-workshop",
+      "title": "Star Collector: Your First Godot Game",
+      "desc": "Build Star Collector, a simple 2D pickup game, in Godot. Learn scenes, nodes, input, movement, rotation, trails and collectibles. Free beginner workshop, ages 8+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "2d"
+      ],
+      "steps": 7,
+      "themeColor": "#3b82f6",
+      "cover": "og/learn.webp",
+      "url": "/workshops/godot-tutorial-workshop.html",
+      "needs": "browser",
+      "alternative": {
+        "title": "Star Collector browser demo",
+        "url": "/workshops/demos/godot_tutorial.html"
+      }
+    },
+    {
       "id": "traffic-dash-workshop",
       "title": "Traffic Dash: Build a Timed Godot Traffic Game",
       "desc": "Build Traffic Dash in Godot 4. Steer between three lanes, dodge traffic, score for every car you pass and bank a 45-second finish bonus. Free beginner workshop, ages 10+.",
@@ -6288,9 +6309,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-15T18:55:36.000Z",
-    "workshops": 249,
-    "workshopPages": 270,
+    "generated": "2026-12-16T10:05:23.000Z",
+    "workshops": 250,
+    "workshopPages": 271,
     "games": 34,
     "tools": 54,
     "books": 5,
@@ -6301,7 +6322,7 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 46,
       "GML/GameMaker": 5,
-      "Godot": 13,
+      "Godot": 14,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,
