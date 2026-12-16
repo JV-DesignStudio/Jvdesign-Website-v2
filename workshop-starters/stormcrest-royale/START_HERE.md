@@ -20,8 +20,10 @@ code, or export your own version.
 3. Press F5. The main menu appears.
 4. Click Play, then click Drop In. Press Esc to pause and free your mouse.
 
-Controls are listed on the briefing screen and in README.txt. Sprint and tap
-Ctrl to slide, and watch how shots tighten when you aim or crouch. On a phone or
+Controls are listed on the briefing screen and in README.txt. Press M for the
+full island map. Sprint and tap Ctrl to slide, and watch how shots tighten when
+you aim or crouch. Finishing matches earns XP, medals and daily contracts on a
+local profile saved only on this device. On a phone or
 tablet, touch controls appear after the first tap with a short first-run hint.
 A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
 screen shake, reduced motion, crosshair size and colour-blind palettes.

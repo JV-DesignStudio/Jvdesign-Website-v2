@@ -115,7 +115,7 @@
     <p class="br-eyebrow">Godot 4.7 + browser export &middot; ages 11+ &middot; 9 stages &middot; 8 to 12 hours</p>
     <h1>Build Your Own <span>Battle Royale FPS</span></h1>
     <p class="br-subtitle">Create a colourful 3D survival shooter in Godot, build AI enemies, collect weapons and survive the storm.</p>
-    <p class="br-lede">Stormcrest Royale is a complete low-poly Battle Royale you can play in a browser right now. In this workshop you build your own version from an empty Godot project: a first-person ranger with crouch and slide, five accurate weapons with falloff and hit zones, character select, custom crosshairs, touch and gamepad controls, accessibility settings, 30 AI rivals, 160 loot spawns, a detailed animated island of 14 landmarks, randomised loot, a shrinking storm and a real browser export. Every stage ends with something you can play.</p>
+    <p class="br-lede">Stormcrest Royale is a complete low-poly Battle Royale you can play in a browser right now. In this workshop you build your own version from an empty Godot project: a first-person ranger with crouch and slide, five accurate weapons with falloff and hit zones, character select, custom crosshairs, touch and gamepad controls, accessibility settings, a full map, compass, supply drop, local profile with daily contracts and medals, 30 AI rivals, 160 loot spawns, a detailed animated island of 14 landmarks, randomised loot, a shrinking storm and a real browser export. Every stage ends with something you can play.</p>
     <div class="br-pills">
       <span class="br-pill hot">9 guided stages</span>
       <span class="br-pill">4 live browser labs</span>
@@ -140,7 +140,7 @@
     <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
     <dl class="ws-outcome-list">
       <div class="ws-outcome-item"><dt>Your project</dt><dd>Stormcrest Royale: a low-poly 3D Battle Royale FPS in Godot 4</dd></div>
-      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player with crouch and slide, five accurate weapons with range falloff and head/body/leg hit zones, character select with an unlockable Champion, custom crosshairs, per-weapon scopes, impact effects, touch and gamepad controls, aim assist, accessibility options, 160 loot spawns, 31 AI rivals with animated limbs on a detailed animated island with 14 landmarks, shrinking storm and browser export.</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player with crouch and slide, five accurate weapons with range falloff and head/body/leg hit zones, character select with an unlockable Champion, custom crosshairs, per-weapon scopes, impact effects, touch and gamepad controls, aim assist, accessibility options, a full map, compass, supply drop, local profile with XP, daily contracts and medals, 160 loot spawns, 31 AI rivals with animated limbs on a detailed animated island with 14 landmarks, shrinking storm and browser export.</dd></div>
       <div class="ws-outcome-item"><dt>Finish with</dt><dd>your own playable browser Battle Royale with a working Godot project and export you can keep and share</dd></div>
       <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding your own weapon, landmark, character, crosshair style, visual effects or storm twist</dd></div>
     </dl>
@@ -1430,7 +1430,8 @@ draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.78, 0.42, 1.0, 0.95), 2.6, true)</c
           4. Connect <span class="br-inline">player.died</span> and handle <span class="br-inline">on_enemy_died()</span>. When the last rival falls, show the victory screen with placement, eliminations, damage, survival time, accuracy and loot collected.<br>
           5. Add the browser pointer rules: capture the mouse on Drop In and Resume, release it on pause and on the result screen. If the browser releases pointer lock unexpectedly, pause the match.<br>
           6. Put the settings in an autoload (<span class="br-inline">Settings</span>) so sensitivity, volume, shadows and render quality work in both scenes. Export to Web and test the exported game, not just F5.<br>
-          7. Add <span class="br-inline">scripts/touch_controls.gd</span> to the HUD so phones get a left stick, look drag and on-screen buttons, and poll a gamepad in <span class="br-inline">player.gd</span>. Skip mouse capture when <span class="br-inline">touch_mode</span> is on.
+          7. Add <span class="br-inline">scripts/touch_controls.gd</span> to the HUD so phones get a left stick, look drag and on-screen buttons, and poll a gamepad in <span class="br-inline">player.gd</span>. Skip mouse capture when <span class="br-inline">touch_mode</span> is on.<br>
+          8. Add the full map (<span class="br-inline">map_overlay.gd</span>), compass strip (<span class="br-inline">compass.gd</span>), supply drop, result medals and the local <span class="br-inline">Profile</span> autoload for XP, lifetime stats and daily contracts.
         </div>
         <div class="br-test"><strong>Phone and controller test:</strong> open the browser demo on a phone or narrow window, tap Drop In, check the touch stick and look drag work, the II button opens pause/settings, and the first-run hint appears. Plug in a controller and test left stick, right stick, fire, aim, jump, reload, pickup and swap. On a small screen open Settings and scroll to the accessibility options.</div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (match states and elimination)
@@ -1476,7 +1477,7 @@ func on_player_died(source) -&gt; void:
     player.set_input_enabled(false)
     Sound.play("lose")
     var placement := enemies.size() + 1
-    hud.show_result(false, _match_stats(false, placement))</code></pre></div>
+    var stats := _match_stats(false, placement)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (web pointer handling and the smoke test command)
 # In _process, after start_match has captured the mouse:
 if state == "playing":
@@ -1786,7 +1787,7 @@ func _poll_gamepad(delta: float) -> void:
       </article>
       <article class="br-walk-card">
         <h3>A bigger island with 30 rivals and 160 loot spawns</h3>
-        <p>The island now spans 140 metres with 14 landmarks, 30 rivals, 160 loot spawns and extra open-world loot spots between the landmarks. The storm timings were compressed so action starts sooner. Rivals choose a landmark inside the safe zone about 60% of the time in <span class="br-inline">_pick_explore_target()</span>, so they spread through the new places instead of only orbiting the centre. Storm timings were stretched to match the larger map.</p>
+        <p>The island now spans 140 metres with 14 landmarks, 30 rivals, 160 loot spawns and extra open-world loot spots between the landmarks. The storm timings were compressed so action starts sooner. Rivals choose a landmark inside the safe zone about 60% of the time in <span class="br-inline">_pick_explore_target()</span>. Warehouses have overhead catwalks and rails, the barn has a loft, Signal Station has a radar dish, Driftwood Bay has a broken mast and Storm Spire has spiral steps. Town hall banners sway, clouds drift, the ocean and lake shimmer and the farm windmill turns.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (rivals head for landmarks)
 func _pick_explore_target() -> void:
     move_retarget_timer = rng.randf_range(6.0, 12.0)
@@ -1847,8 +1848,30 @@ var screen_shake := true
 var reduced_motion := false
 var crosshair_size := 1.0</code></pre></div>
       </article>
+      <article class="br-walk-card">
+        <h3>Map, compass and supply drop</h3>
+        <p>Press M, the touch MAP button or the gamepad Back button for a full-screen island map with roads, landmark labels, storm rings and the player arrow. A compass strip at the top centre shows cardinal points and nearby landmark bearings. At 45 seconds a glowing supply drop lands inside the safe zone with two legendary weapons, a shield potion and a medkit, and appears on the minimap and map until looted.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/map_overlay.gd (full-screen map)
+func toggle() -> void:
+    set_open(not open)</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/compass.gd (top-centre compass)
+func configure(game_ref) -> void:
+    game = game_ref
+    player = game.player
+    world = game.world</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Local profile, daily contracts and medals</h3>
+        <p>The Profile autoload saves levels, XP, lifetime matches, wins, kills, best placement, streaks and daily contracts in user://stormcrest_profile.cfg on this device only. Each result screen shows medals (Headhunter, Sharpshooter, Loot Goblin, Ice Skater, Close Call, Speed Runner and more), XP gained, level ups and completed daily contracts. The main menu shows your level, stats and today's three contracts so there is a reason to come back without an account.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/profile.gd (local profile and daily contracts)
+func record_event(stat: String, amount: float = 1.0) -> Array[String]:
+    ensure_daily()</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (supply drop event)
+func _spawn_supply_drop() -> void:
+    _supply_dropped = true</code></pre></div>
+      </article>
     </div>
-    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 14 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock, gamepad hooks, slide movement, weapon falloff, rival hitboxes, rival animation and map details. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
+    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 14 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock, gamepad hooks, slide movement, weapon falloff, rival hitboxes, rival animation, map details, map overlay, compass, supply drop, reload magazine animation and local profile progress. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
   </section>
 
 <section class="br-section ws-challenge" id="debug-challenges">

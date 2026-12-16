@@ -205,6 +205,7 @@ func _build_water() -> void:
 	water.material_override = mat
 	water.position = Vector3(0, WATER_Y, 0)
 	add_child(water)
+	_ocean = water
 
 
 func _build_roads() -> void:
@@ -371,6 +372,7 @@ func _build_lake() -> void:
 	water.material_override = mat
 	water.position = lake_position + Vector3(0, 0.04, 0)
 	add_child(water)
+	_lake_water = water
 	# Little island in the middle
 	_cylinder(lake_position + Vector3(0, 0.1, 0), 4.6, 0.3, Color(0.86, 0.82, 0.56), false, 4.4, 0.0, 10)
 	_cylinder(lake_position + Vector3(0, 0.22, 0), 3.4, 0.25, Color(0.45, 0.76, 0.4), false, 3.2, 0.0, 10)
@@ -495,6 +497,9 @@ func _build_driftwood_bay() -> void:
 	_box(c + Vector3(-6, 1.6, 0), Vector3(14.0, 3.2, 4.8), wood, true, 0.25)
 	_box(c + Vector3(-6, 3.4, -1.2), Vector3(10.0, 1.2, 3.6), wood.darkened(0.15), true, 0.25)
 	_box(c + Vector3(5, 0.5, 2), Vector3(5.0, 1.0, 3.0), wood.lightened(0.1), true, -0.3)
+	# Broken mast and torn sail
+	_cylinder(c + Vector3(-10, 3.2, -2), 0.28, 4.8, wood.darkened(0.15), true, 0.18, 0.0, 6)
+	_box(c + Vector3(-10, 4.6, -2.4), Vector3(0.1, 2.4, 2.2), Color(0.9, 0.86, 0.74), false, 0.2)
 	# Scattered planks
 	for i in 6:
 		_box(c + Vector3(rng.randf_range(-12, 8), 0.12, rng.randf_range(-8, 10)), Vector3(rng.randf_range(2.5, 4.0), 0.14, 0.6), wood.lightened(rng.randf_range(-0.1, 0.1)), false, rng.randf_range(0, PI))
@@ -522,6 +527,10 @@ func _build_signal_station() -> void:
 	_cylinder(c + Vector3(0, 13.5, 0), 0.2, 5.0, orange, false, 0.08, 0.0, 6)
 	_box(c + Vector3(0, 12.0, 0), Vector3(3.0, 0.2, 0.2), orange, false)
 	_box(c + Vector3(0, 13.0, 0), Vector3(2.0, 0.2, 0.2), orange, false)
+	# Radar dish
+	var dish := _cylinder(c + Vector3(2.6, 11.8, 0.0), 1.4, 0.35, orange, false, 0.2, 0.0, 12, true)
+	dish.rotation.z = 0.7
+	dish.rotation.y = 0.5
 	# Equipment shed
 	_house(c + Vector3(8, 0, 3), 6.0, 5.0, Color(0.88, 0.84, 0.76), orange, 0, 1, 2.6)
 	# Generator boxes
@@ -571,6 +580,10 @@ func _build_storm_spire() -> void:
 	# Ruined spire tower
 	_cylinder(c + Vector3(0, 8.0, 0), 3.8, 16.0, dark_stone, true, 1.4, 0.0, 7)
 	_cylinder(c + Vector3(0, 17.0, 0), 2.0, 3.0, purple, false, 0.1, 0.0, 6, true)
+	# Spiral stone steps around the spire
+	for i in 8:
+		var ang := float(i) * 0.6
+		_box(c + Vector3(cos(ang) * 5.0, 1.2 + i * 0.9, sin(ang) * 5.0), Vector3(2.0, 0.22, 0.8), dark_stone.lightened(0.12), false, -ang)
 	# Broken ring wall
 	for i in 5:
 		var angle := TAU * float(i) / 5.0 + 0.5
@@ -739,6 +752,7 @@ func _build_details() -> void:
 		var scale := Vector3(rng.randf_range(1.2, 2.8), rng.randf_range(0.45, 0.8), rng.randf_range(0.9, 2.2))
 		cloud_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(scale), pos))
 	add_child(cloud_mmi)
+	_cloud_mmi = cloud_mmi
 	# Lamps along the roads.
 	var lamp_index := 0
 	for link in _road_links:
@@ -772,9 +786,9 @@ func _build_details() -> void:
 		_barrel(bp)
 	# Animated windmill near the farm.
 	_build_windmill(Vector3(44, 0, -16))
-	# Banners on the town hall tower.
-	_box(Vector3(-38, 4.3, -25.32), Vector3(0.8, 2.0, 0.12), Color(0.9, 0.3, 0.28), false)
-	_box(Vector3(-38, 4.3, -25.38), Vector3(0.38, 1.2, 0.08), Color(1.0, 0.86, 0.36), false, 0.0, true)
+	# Waving banners on the town hall tower.
+	_add_banner(Vector3(-38, 5.3, -25.32), 0.8, 2.0, Color(0.9, 0.3, 0.28), 0.0, false)
+	_add_banner(Vector3(-38, 5.3, -25.38), 0.38, 1.2, Color(1.0, 0.86, 0.36), 1.4, true)
 
 
 func _bench(pos: Vector3, yaw: float) -> void:
@@ -825,9 +839,34 @@ func _build_windmill(pos: Vector3) -> void:
 	_windmill_rotor.add_child(hub)
 
 
+func _add_banner(pos: Vector3, width: float, height: float, color: Color, phase: float, emissive: bool = false) -> void:
+	var pivot := Node3D.new()
+	pivot.position = pos
+	add_child(pivot)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(width, height, 0.08)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _material(color, emissive)
+	mi.position = Vector3(0, -height * 0.5, 0)
+	pivot.add_child(mi)
+	_banners.append({"node": pivot, "phase": phase})
+
+
 func _process(delta: float) -> void:
+	_anim_time += delta
 	if _windmill_rotor and is_instance_valid(_windmill_rotor):
 		_windmill_rotor.rotation.z += delta * 0.9
+	if _cloud_mmi and is_instance_valid(_cloud_mmi):
+		_cloud_mmi.rotation.y += delta * 0.006
+	if _ocean:
+		_ocean.position.y = WATER_Y + sin(_anim_time * 0.9) * 0.025
+	if _lake_water:
+		_lake_water.position.y = lake_position.y + 0.04 + sin(_anim_time * 1.3) * 0.02
+	for entry in _banners:
+		var node = entry["node"]
+		if is_instance_valid(node):
+			node.rotation.z = sin(_anim_time * 1.8 + float(entry["phase"])) * 0.12
 
 
 func _add_tree_pos(p: Vector3, scale_factor: float) -> void:
@@ -839,6 +878,11 @@ var _tree_scales: Array[float] = []
 var _trees_built := false
 var _road_links: Array = []
 var _windmill_rotor: Node3D
+var _ocean: MeshInstance3D
+var _lake_water: MeshInstance3D
+var _cloud_mmi: MultiMeshInstance3D
+var _banners: Array[Dictionary] = []
+var _anim_time := 0.0
 
 
 func _build_tree_multimeshes() -> void:
@@ -1170,6 +1214,13 @@ func _warehouse(center: Vector3, w: float, d: float, wall_col: Color, trim_col: 
 		var lx := center.x + rng.randf_range(-w * 0.36, w * 0.36)
 		var lz := center.z + rng.randf_range(-d * 0.32, d * 0.32)
 		_loot_point(Vector3(lx, 0.2, lz), false, 0)
+	# Overhead catwalk with yellow safety rails
+	var walk_y := wall_h - 0.5
+	_box(center + Vector3(0, walk_y, -d * 0.32), Vector3(w * 0.84, 0.14, 1.3), Color(0.5, 0.52, 0.56), false)
+	for i in 5:
+		var rail_x := center.x - w * 0.4 + i * (w * 0.2)
+		_box(Vector3(rail_x, walk_y + 0.55, -d * 0.32 - 0.6), Vector3(0.08, 1.0, 0.08), Color(0.78, 0.56, 0.24), false)
+	_box(center + Vector3(0, walk_y + 1.0, -d * 0.32 - 0.6), Vector3(w * 0.84, 0.08, 0.08), Color(0.78, 0.56, 0.24), false)
 
 
 func _barn(center: Vector3, w: float, d: float) -> void:
@@ -1204,6 +1255,11 @@ func _barn(center: Vector3, w: float, d: float) -> void:
 	_add_crate(center + Vector3(2.8, 0, -2.2), 1.0)
 	for i in 4:
 		_loot_point(center + Vector3(rng.randf_range(-w * 0.3, w * 0.3), 0.2, rng.randf_range(-d * 0.3, d * 0.3)), false, 0)
+	# Loft platform with hay bales
+	_box(center + Vector3(0, 3.3, d * 0.28), Vector3(w * 0.62, 0.16, d * 0.3), Color(0.62, 0.46, 0.28), false)
+	_box(center + Vector3(0, 3.85, d * 0.38), Vector3(w * 0.52, 0.14, 0.14), Color(0.78, 0.62, 0.36), false)
+	for i in 3:
+		_box(center + Vector3(-w * 0.22 + i * w * 0.22, 3.75, d * 0.26), Vector3(1.3, 0.8, 1.0), Color(0.95, 0.8, 0.35), false, rng.randf_range(-0.2, 0.2))
 
 
 func _loot_point(pos: Vector3, hidden: bool, tier: int) -> void:

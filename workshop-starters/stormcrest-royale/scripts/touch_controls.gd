@@ -12,6 +12,7 @@ const HEAL := "heal"
 const SHIELD := "shield"
 const CROUCH := "crouch"
 const PAUSE := "pause"
+const MAP := "map"
 
 var game
 var player
@@ -92,6 +93,7 @@ func _build_buttons() -> Array[Dictionary]:
 		{"action": SHIELD, "pos": Vector2(w - 140.0 * s, h - 230.0 * s), "r": 27.0 * s, "label": "G", "color": Color(0.38, 0.66, 1.0, 0.62)},
 		{"action": CROUCH, "pos": Vector2(w - 234.0 * s, h - 190.0 * s), "r": 24.0 * s, "label": "CROUCH", "color": Color(0.72, 0.78, 0.88, 0.55)},
 		{"action": PAUSE, "pos": Vector2(w * 0.5, h - 40.0 * s), "r": 23.0 * s, "label": "II", "color": Color(0.26, 0.3, 0.42, 0.66)},
+		{"action": MAP, "pos": Vector2(w * 0.5 - 58.0 * s, h - 40.0 * s), "r": 21.0 * s, "label": "MAP", "color": Color(0.3, 0.52, 0.62, 0.62)},
 	]
 
 
@@ -193,6 +195,9 @@ func _press_button(action: String) -> void:
 		PAUSE:
 			if game:
 				game.toggle_pause()
+		MAP:
+			if game and game.hud:
+				game.hud.toggle_map()
 
 
 func _release_button(action: String) -> void:

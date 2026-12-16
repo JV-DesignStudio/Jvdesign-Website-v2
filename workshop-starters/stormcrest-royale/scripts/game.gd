@@ -46,6 +46,9 @@ var _smoke_mesh: SphereMesh
 var _smoke_mat: StandardMaterial3D
 var _lock_grace := 0.6
 var _visual_root: Node3D
+var _supply_dropped := false
+var supply_pos := Vector3.ZERO
+var _supply_visual: MeshInstance3D
 
 
 func _ready() -> void:
@@ -244,6 +247,8 @@ func _process(delta: float) -> void:
 		Sound.set_storm_ambience(false, 0.0)
 	if state == "playing":
 		match_time += delta
+		if match_time >= 45.0 and not _supply_dropped:
+			_spawn_supply_drop()
 		if _lock_grace > 0.0:
 			_lock_grace -= delta
 		elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode:
@@ -264,6 +269,11 @@ func _update_interaction_prompt() -> void:
 	if loot != null:
 		_interact_loot = loot
 		current_loot_prompt = loot.get_pickup_text()
+		if loot.kind == "weapon" and not player.slots.is_empty():
+			var current: Dictionary = player.slots[player.current_slot]
+			var old_score: float = Weapons.power_score(str(current["id"]), int(current["rarity"]))
+			var new_score: float = Weapons.power_score(str(loot.weapon_id), int(loot.rarity))
+			current_loot_prompt += "   [BETTER]" if new_score > old_score else "   [LOWER]"
 
 
 func get_interaction_prompt() -> String:
@@ -460,7 +470,9 @@ func on_player_died(source) -> void:
 	Sound.stop_wind_ambience()
 	Sound.play("lose")
 	var placement := enemies.size() + 1
-	hud.show_result(false, _match_stats(false, placement))
+	var stats := _match_stats(false, placement)
+	stats["profile"] = Profile.finish_match(stats)
+	hud.show_result(false, stats)
 
 
 func _end_match(victory: bool, source_text: String) -> void:
@@ -474,7 +486,54 @@ func _end_match(victory: bool, source_text: String) -> void:
 	var stats := _match_stats(victory, 1)
 	if victory:
 		stats["champion_unlocked"] = Settings.unlock_champion()
+	stats["profile"] = Profile.finish_match(stats)
 	hud.show_result(victory, stats)
+
+
+func _spawn_supply_drop() -> void:
+	_supply_dropped = true
+	if storm == null or world == null or loot_manager == null:
+		return
+	var center: Vector2 = storm.get_safe_center()
+	var radius: float = maxf(float(storm.get_safe_radius()) * 0.55, 6.0)
+	supply_pos = world.get_random_safe_point(center, radius)
+	_supply_visual = MeshInstance3D.new()
+	var crate := BoxMesh.new()
+	crate.size = Vector3(1.7, 1.5, 1.7)
+	_supply_visual.mesh = crate
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.62, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.55, 0.15)
+	mat.emission_energy_multiplier = 1.4
+	_supply_visual.material_override = mat
+	_supply_visual.position = supply_pos + Vector3(0, 0.8, 0)
+	add_child(_supply_visual)
+	var beam := MeshInstance3D.new()
+	var beam_mesh := CylinderMesh.new()
+	beam_mesh.top_radius = 0.3
+	beam_mesh.bottom_radius = 1.4
+	beam_mesh.height = 22.0
+	beam_mesh.radial_segments = 10
+	beam.mesh = beam_mesh
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(1.0, 0.72, 0.2, 0.22)
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat.emission_enabled = true
+	beam_mat.emission = Color(1.0, 0.62, 0.18)
+	beam_mat.emission_energy_multiplier = 1.2
+	beam.material_override = beam_mat
+	beam.position = supply_pos + Vector3(0, 11.0, 0)
+	add_child(beam)
+	loot_manager.spawn_loot(supply_pos + Vector3(1.8, 0.1, 0.2), {"kind": "weapon", "weapon_id": "ar", "rarity": 4, "display_name": "Legendary Ranger AR"})
+	loot_manager.spawn_loot(supply_pos + Vector3(-1.8, 0.1, -0.4), {"kind": "weapon", "weapon_id": "sniper", "rarity": 4, "display_name": "Legendary Starlight Sniper"})
+	loot_manager.spawn_loot(supply_pos + Vector3(0.0, 0.1, 1.9), {"kind": "shield", "weapon_id": "", "rarity": 4, "amount": 50, "display_name": "Shield Potion"})
+	loot_manager.spawn_loot(supply_pos + Vector3(0.4, 0.1, -1.9), {"kind": "health", "weapon_id": "", "rarity": 4, "amount": 60, "display_name": "Medkit"})
+	if hud:
+		hud.add_kill_feed("Supply drop landed - check the map")
+	Sound.play("storm_alert", -8.0, 1.2)
 
 
 func _match_stats(victory: bool, placement: int) -> Dictionary:
@@ -487,6 +546,11 @@ func _match_stats(victory: bool, placement: int) -> Dictionary:
 		"total_players": total_players,
 		"kills": player.kills if player else 0,
 		"damage": player.damage_dealt if player else 0.0,
+		"headshots": player.headshots if player else 0,
+		"slides": player.slides_used if player else 0,
+		"shields_used": player.shields_used if player else 0,
+		"shots_fired": player.shots_fired if player else 0,
+		"min_health": player.min_health if player else 100.0,
 		"time": match_time,
 		"accuracy": accuracy,
 		"loot": player.loot_collected if player else 0,

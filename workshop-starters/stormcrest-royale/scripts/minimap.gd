@@ -42,6 +42,10 @@ func _draw() -> void:
 			var col: Color = poi["color"]
 			draw_circle(map_pos, 4.2, Color(0.05, 0.08, 0.14, 0.8))
 			draw_circle(map_pos, 3.0, col)
+	if player and player.game and player.game.supply_pos != Vector3.ZERO:
+		var spos := center + Vector2(player.game.supply_pos.x, player.game.supply_pos.z) * _map_scale
+		draw_circle(spos, 5.5, Color(1.0, 0.72, 0.2, 0.3))
+		draw_circle(spos, 3.5, Color(1.0, 0.72, 0.2, 0.95))
 	if storm:
 		var safe_c: Vector2 = center + storm.get_safe_center() * _map_scale
 		var safe_r: float = storm.get_safe_radius() * _map_scale

@@ -81,6 +81,7 @@ var _walk_phase := 0.0
 var _walk_blend := 0.0
 var _aim_blend := 0.0
 var _fire_kick := 0.0
+var _flinch := 0.0
 var _kills := 0
 var _idle_time := 0.0
 var _hit_flash := 0.0
@@ -364,8 +365,12 @@ func _animate(delta: float) -> void:
 		var target_rz := -0.1 * _aim_blend
 		_weapon_root.rotation.x = lerp_angle(_weapon_root.rotation.x, target_rx, 1.0 - exp(-18.0 * delta))
 		_weapon_root.rotation.z = lerp_angle(_weapon_root.rotation.z, target_rz, 1.0 - exp(-18.0 * delta))
+	_flinch = maxf(0.0, _flinch - delta * 2.6)
 	if _visual:
 		_visual.position.y = sin(_walk_phase * 2.0) * 0.028 * _walk_blend
+		var flinch_t := _flinch / 0.25
+		_visual.rotation.x = -0.22 * flinch_t
+		_visual.rotation.z = sin(_flinch * 42.0) * 0.06 * flinch_t
 
 
 func _move_toward_target(delta: float, speed: float) -> void:
@@ -753,6 +758,7 @@ func take_damage(amount: float, source = null, from_player: bool = false) -> voi
 			Sound.play("shield_break", -9.0)
 	hp -= remaining
 	_hit_flash = 0.18
+	_flinch = 0.25
 	if source != null and is_instance_valid(source) and source != self:
 		last_attacker = source
 		if _is_alive(source) and not _is_storm_escaping():
@@ -794,7 +800,17 @@ func _die(source) -> void:
 			game.loot_manager.spawn_drop(global_position, str(weapon["id"]), int(weapon["rarity"]), game.rng)
 		game.on_enemy_died(self, source)
 	died.emit(self, source)
-	queue_free()
+	for child in get_children():
+		if child is CollisionShape3D:
+			child.set_deferred("disabled", true)
+	if _visual:
+		var fall := create_tween()
+		fall.set_parallel(true)
+		fall.tween_property(_visual, "rotation:x", (PI * 0.5) * (1.0 if rng.randf() < 0.5 else -1.0), 0.45)
+		fall.tween_property(_visual, "position:y", -0.35, 0.45)
+		fall.chain().tween_callback(queue_free)
+	else:
+		queue_free()
 
 
 func get_health_ratio() -> float:

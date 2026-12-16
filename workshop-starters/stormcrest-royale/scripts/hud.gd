@@ -4,6 +4,8 @@ extends CanvasLayer
 
 const OverlayScript = preload("res://scripts/overlay.gd")
 const TouchControlsScript = preload("res://scripts/touch_controls.gd")
+const MapOverlayScript = preload("res://scripts/map_overlay.gd")
+const CompassScript = preload("res://scripts/compass.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 
 class StatBar extends Control:
@@ -30,6 +32,8 @@ var world
 var overlay
 var minimap
 var touch_controls
+var map_overlay
+var compass
 var _root: Control
 var _shield_bar
 var _health_bar
@@ -78,9 +82,20 @@ func _ready() -> void:
 	_build_briefing()
 	_build_pause()
 	_build_result()
+	compass = CompassScript.new()
+	compass.name = "Compass"
+	_root.add_child(compass)
+	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	compass.offset_left = -260.0
+	compass.offset_right = 260.0
+	compass.offset_top = 108.0
+	compass.offset_bottom = 170.0
 	touch_controls = TouchControlsScript.new()
 	touch_controls.name = "TouchControls"
 	_root.add_child(touch_controls)
+	map_overlay = MapOverlayScript.new()
+	map_overlay.name = "MapOverlay"
+	_root.add_child(map_overlay)
 
 
 func configure(game_ref) -> void:
@@ -94,6 +109,10 @@ func configure(game_ref) -> void:
 	minimap.world = world
 	if touch_controls:
 		touch_controls.configure(game)
+	if compass:
+		compass.configure(game)
+	if map_overlay:
+		map_overlay.configure(game)
 	if player:
 		player.hit_marker.connect(_on_hit_marker)
 		player.damaged.connect(_on_damaged)
@@ -569,15 +588,37 @@ func _build_result() -> void:
 	box.add_child(buttons)
 
 
+func toggle_map() -> void:
+	if game == null or map_overlay == null:
+		return
+	if game.state != "playing":
+		return
+	map_overlay.toggle()
+	Sound.play("click", -14.0, 1.1)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE and game != null:
-			if game.state == "playing" or game.state == "paused":
-				game.toggle_pause()
-		elif key.pressed and not key.echo and key.physical_keycode == KEY_F3:
-			_fps_visible = not _fps_visible
-			_fps_label.visible = _fps_visible
+		if key.pressed and not key.echo:
+			if key.physical_keycode == KEY_M and game != null and game.state == "playing":
+				toggle_map()
+				get_viewport().set_input_as_handled()
+				return
+			if key.physical_keycode == KEY_ESCAPE and map_overlay != null and map_overlay.open:
+				map_overlay.close()
+				get_viewport().set_input_as_handled()
+				return
+			if key.physical_keycode == KEY_ESCAPE and game != null:
+				if game.state == "playing" or game.state == "paused":
+					game.toggle_pause()
+			elif key.physical_keycode == KEY_F3:
+				_fps_visible = not _fps_visible
+				_fps_label.visible = _fps_visible
+	elif event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		if jb.pressed and jb.button_index == JOY_BUTTON_BACK and game != null and game.state == "playing":
+			toggle_map()
 
 
 func _on_drop_in() -> void:
@@ -627,6 +668,8 @@ func add_kill_feed(text: String) -> void:
 
 
 func show_briefing() -> void:
+	if map_overlay:
+		map_overlay.close()
 	_briefing.visible = true
 	_pause.visible = false
 	_result.visible = false
@@ -641,6 +684,8 @@ func hide_briefing() -> void:
 
 
 func show_pause() -> void:
+	if map_overlay:
+		map_overlay.close()
 	_pause.visible = true
 	_inventory_open = false
 	_inventory_panel.visible = false
@@ -651,6 +696,8 @@ func hide_pause() -> void:
 
 
 func show_result(victory: bool, stats: Dictionary) -> void:
+	if map_overlay:
+		map_overlay.close()
 	_briefing.visible = false
 	_pause.visible = false
 	_inventory_open = false
@@ -671,7 +718,27 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 	]
 	if bool(stats.get("champion_unlocked", false)):
 		_result_stats.text += "\nNew character unlocked: Champion"
+	var prof: Dictionary = stats.get("profile", {})
+	var extra_lines: Array[String] = []
+	var medals: Array = prof.get("medals", [])
+	if not medals.is_empty():
+		extra_lines.append("Medals: " + _join_text(medals))
+	var completed: Array = prof.get("challenges_completed", [])
+	if not completed.is_empty():
+		extra_lines.append("Daily contracts: " + _join_text(completed))
+	if not prof.is_empty():
+		var level_up := "  (LEVEL UP!)" if bool(prof.get("level_up", false)) else ""
+		extra_lines.append("+%d XP  |  Level %d %s%s" % [int(prof.get("xp_gained", 0)), int(prof.get("level", 1)), str(prof.get("title", "Rookie")), level_up])
+	if not extra_lines.is_empty():
+		_result_stats.text += "\n" + "\n".join(extra_lines)
 	_result.visible = true
+
+
+func _join_text(items: Array) -> String:
+	var parts: Array[String] = []
+	for item in items:
+		parts.append(str(item))
+	return ", ".join(PackedStringArray(parts))
 
 
 func toggle_inventory() -> void:
@@ -733,6 +800,8 @@ func _process(delta: float) -> void:
 		_feed_label.text = "\n".join(lines)
 	if game == null or player == null or not is_instance_valid(player):
 		return
+	if compass:
+		compass.visible = game.state == "playing"
 	_shield_bar.value = player.shield / 100.0
 	_health_bar.value = player.health / 100.0
 	_shield_bar.queue_redraw()
@@ -748,13 +817,20 @@ func _process(delta: float) -> void:
 	if game and game.has_method("get_alive_count"):
 		alive_count = game.get_alive_count()
 	_alive_label.text = "ALIVE  %d     ELIMS  %d" % [alive_count, player.kills]
-	_weapon_label.text = player.get_display_name()
+	var weapon_def := Weapons.get_def(player.get_current_weapon_id())
+	var mode_text := "AUTO" if bool(weapon_def["auto"]) else "SEMI"
+	_weapon_label.text = "%s  [%s]" % [player.get_display_name(), mode_text]
 	_weapon_label.add_theme_color_override("font_color", player.get_weapon_color())
 	_ammo_label.text = player.get_mag_text()
+	var mag_now := 0
+	if not player.slots.is_empty():
+		mag_now = int(player.slots[player.current_slot]["mag"])
+	var low_ammo := mag_now <= maxi(1, int(weapon_def["mag"]) / 4)
+	_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.3) if low_ammo else Color(1, 1, 1))
 	if player.reloading:
-		_reload_label.text = "RELOADING  %d%%" % int(player.get_reload_progress() * 100.0)
+		_reload_label.text = "RELOADING  %d%%  |  magazine out" % int(player.get_reload_progress() * 100.0)
 	else:
-		_reload_label.text = "R reload | Right click aim | Wheel zoom"
+		_reload_label.text = "R reload | Right click aim | Wheel zoom | M map"
 	var slot_parts: Array[String] = []
 	for i in player.slots.size():
 		var sid := str(player.slots[i]["id"])

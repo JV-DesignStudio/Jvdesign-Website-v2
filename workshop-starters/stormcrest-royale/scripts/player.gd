@@ -59,6 +59,10 @@ var damage_dealt := 0.0
 var shots_fired := 0
 var shots_hit := 0
 var loot_collected := 0
+var headshots := 0
+var slides_used := 0
+var shields_used := 0
+var min_health := 100.0
 var input_enabled := true
 var jump_requested := false
 var _fire_just_pressed := false
@@ -67,6 +71,8 @@ var _recoil_kick := 0.0
 var _sway := Vector2.ZERO
 var _vm_model: Node3D
 var _vm_arms: Node3D
+var _vm_mag: MeshInstance3D
+var _vm_mag_base := Vector3.ZERO
 var _muzzle_flash: MeshInstance3D
 var _flash_timer := 0.0
 var _reload_sound_timer := 0.0
@@ -336,6 +342,8 @@ func try_slide() -> bool:
 	sliding = true
 	_slide_sound_timer = 0.0
 	_slide_dust_timer = 0.0
+	slides_used += 1
+	Profile.record_event("slides", 1.0)
 	Sound.play("footstep", -7.0, 0.62)
 	if game and game.has_method("spawn_muzzle_smoke"):
 		game.spawn_muzzle_smoke(global_position + Vector3(0, 0.15, 0))
@@ -578,6 +586,18 @@ func _process(delta: float) -> void:
 	viewmodel.rotation.x = lerp_angle(viewmodel.rotation.x, target_rx, 1.0 - exp(-16.0 * delta))
 	viewmodel.rotation.z = lerp_angle(viewmodel.rotation.z, target_rz, 1.0 - exp(-12.0 * delta))
 	viewmodel.rotation.y = lerp_angle(viewmodel.rotation.y, target_ry, 1.0 - exp(-12.0 * delta))
+	if _vm_mag and is_instance_valid(_vm_mag):
+		var drop := 0.0
+		if reloading and reload_total > 0.0:
+			var mag_t := clampf(1.0 - reload_timer / reload_total, 0.0, 1.0)
+			if mag_t < 0.32:
+				drop = mag_t / 0.32
+			elif mag_t > 0.72:
+				drop = (1.0 - mag_t) / 0.28
+			else:
+				drop = 1.0
+		_vm_mag.position = _vm_mag_base + Vector3(0.0, -0.26 * drop, 0.04 * drop)
+		_vm_mag.rotation.x = -0.45 * drop
 
 
 func change_zoom(step: int) -> void:
@@ -636,20 +656,21 @@ func _rebuild_viewmodel() -> void:
 	var dark: Color = def["body"]
 	var rcol: Color = Weapons.rarity(int(weapon["rarity"]))["color"]
 	var weapon_id := str(weapon["id"])
+	_vm_mag = null
 	match weapon_id:
 		"pistol":
 			_vm_box(Vector3(0.1, 0.11, 0.36), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.08, 0.06, 0.2), accent, Vector3(0, 0.07, -0.08))
-			_vm_box(Vector3(0.08, 0.17, 0.09), dark.darkened(0.2), Vector3(0, -0.12, 0.09))
+			_vm_mag = _vm_box(Vector3(0.08, 0.17, 0.09), dark.darkened(0.2), Vector3(0, -0.12, 0.09))
 		"smg":
 			_vm_box(Vector3(0.11, 0.13, 0.5), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.28), accent, Vector3(0, 0.02, -0.3))
-			_vm_box(Vector3(0.07, 0.22, 0.09), dark.darkened(0.2), Vector3(0, -0.14, 0.06))
+			_vm_mag = _vm_box(Vector3(0.07, 0.22, 0.09), dark.darkened(0.2), Vector3(0, -0.14, 0.06))
 			_vm_box(Vector3(0.09, 0.08, 0.16), accent.darkened(0.2), Vector3(0, 0.11, 0.04))
 		"ar":
 			_vm_box(Vector3(0.12, 0.14, 0.68), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.4), accent, Vector3(0, 0.02, -0.46))
-			_vm_box(Vector3(0.08, 0.24, 0.1), dark.darkened(0.2), Vector3(0, -0.15, 0.02))
+			_vm_mag = _vm_box(Vector3(0.08, 0.24, 0.1), dark.darkened(0.2), Vector3(0, -0.15, 0.02))
 			_vm_box(Vector3(0.11, 0.12, 0.22), dark.lightened(0.08), Vector3(0, 0.0, 0.4))
 			_vm_box(Vector3(0.08, 0.04, 0.16), accent, Vector3(0, 0.1, -0.08))
 		"shotgun":
@@ -662,9 +683,11 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.05, 0.05, 0.62), accent, Vector3(0, 0.02, -0.62))
 			_vm_box(Vector3(0.09, 0.16, 0.3), dark.lightened(0.06), Vector3(0, -0.01, 0.5))
 			_vm_box(Vector3(0.07, 0.07, 0.3), accent, Vector3(0, 0.13, -0.06))
-			_vm_box(Vector3(0.08, 0.16, 0.08), dark.darkened(0.2), Vector3(0, -0.12, 0.08))
+			_vm_mag = _vm_box(Vector3(0.08, 0.16, 0.08), dark.darkened(0.2), Vector3(0, -0.12, 0.08))
 		_:
 			_vm_box(Vector3(0.1, 0.12, 0.5), dark, Vector3(0, 0, 0))
+	if _vm_mag:
+		_vm_mag_base = _vm_mag.position
 	# Rarity gem on top of the weapon
 	var gem := _vm_box(Vector3(0.06, 0.06, 0.06), rcol, Vector3(0.08, 0.08, 0.06))
 	var gem_mat := StandardMaterial3D.new()
@@ -747,6 +770,7 @@ func _fire() -> void:
 				did_hit = true
 				if collider.is_in_group("enemy"):
 					damage_dealt += dmg
+					Profile.record_event("damage", dmg)
 			if not hit_character:
 				hit_world = true
 				game.spawn_impact_sparks(hit["position"], hit["normal"])
@@ -759,6 +783,9 @@ func _fire() -> void:
 		shots_hit += 1
 		hit_marker.emit()
 		Sound.play("hit", -2.0)
+	if last_hit_headshot:
+		headshots += 1
+		Profile.record_event("headshots", 1.0)
 	# Recoil and feedback
 	var recoil: float = def["recoil"]
 	pitch = clampf(pitch + recoil * 0.35, -1.45, 1.45)
@@ -829,6 +856,7 @@ func _muzzle_world_pos() -> Vector3:
 func pickup_loot(loot) -> void:
 	var kind: String = loot.kind
 	loot_collected += 1
+	Profile.record_event("loot", 1.0)
 	Sound.play("pickup", -3.0)
 	match kind:
 		"weapon":
@@ -900,6 +928,8 @@ func use_shield() -> void:
 	if shield_items > 0:
 		shield_items -= 1
 		shield = minf(100.0, shield + 50.0)
+		shields_used += 1
+		Profile.record_event("shields", 1.0)
 		message.emit("+50 shield", Color(0.5, 0.8, 1.0))
 		Sound.play("pickup", -3.0)
 		_shield_flash = 0.6
@@ -918,6 +948,7 @@ func take_damage(amount: float, source = null, _from_weapon: bool = true) -> voi
 		if shield <= 0.0:
 			Sound.play("shield_break", -5.0)
 	health -= remaining
+	min_health = minf(min_health, maxf(health, 0.0))
 	if source != null and is_instance_valid(source):
 		last_hit_from = source
 		last_hit_time = 1.1

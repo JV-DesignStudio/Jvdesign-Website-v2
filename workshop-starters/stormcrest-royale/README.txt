@@ -24,6 +24,7 @@ E            pick up loot
 H            use best healing item
 G            drink a shield potion
 Tab          open / close the ranger backpack
+M            open / close the full island map
 Shift        sprint
 Ctrl         crouch (collision capsule shrinks) or slide while sprinting
 Space        jump
@@ -50,7 +51,17 @@ Accessibility
 -------------
 Settings has screen shake, reduced motion, crosshair size and reticle colour
 palettes (default, red-green safe, blue-yellow safe, high contrast). Winning a
-match unlocks the Champion character.
+match unlocks the Champion character. A local profile saves XP, levels, lifetime
+stats, daily contracts and medals on this device. Press M for the full map.
+
+Progression and daily contracts
+--------------------------------
+Every match awards XP based on placement, eliminations, damage, loot, slides and
+headshots. Levels and titles (Rookie to Island Legend), wins, streaks and best
+finish are saved locally. Each day offers three contracts such as 3 eliminations,
+5 slides, 12 pickups or a match win; completing one awards bonus XP. Result
+screens show medals and XP gained. A supply drop lands after 45 seconds with
+legendary weapons and supplies.
 
 Movement
 --------

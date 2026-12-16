@@ -20,7 +20,7 @@ This is the build-it-yourself starting point. It opens in Godot 4.7 and shows a 
 | 5 Island build | `scripts/world.gd` |
 | 6 Loot | `scripts/loot.gd`, `scripts/loot_manager.gd`, `scripts/player.gd` |
 | 7 Storm | `scripts/storm.gd`, `scripts/minimap.gd`, `scripts/enemy.gd` |
-| 8 Together | `scripts/game.gd`, `scripts/hud.gd`, `scripts/overlay.gd`, `scripts/main.gd`, `scripts/settings.gd`, `scripts/sound.gd`, `scripts/touch_controls.gd`, `scripts/character_preview.gd` |
+| 8 Together | `scripts/game.gd`, `scripts/hud.gd`, `scripts/overlay.gd`, `scripts/main.gd`, `scripts/settings.gd`, `scripts/sound.gd`, `scripts/touch_controls.gd`, `scripts/character_preview.gd`, `scripts/profile.gd`, `scripts/map_overlay.gd`, `scripts/compass.gd` |
 | 9 Make it yours | all files, your own changes |
 
 The audio assets, scenes, export preset and build script are already included so you can focus on the code.

@@ -206,6 +206,20 @@ func _build_menu() -> void:
 	box.add_child(note)
 	var credit := _make_label("A free workshop game from JVDesignStudio", 13, Color(0.82, 0.9, 1.0), true)
 	box.add_child(credit)
+	var profile_label := Label.new()
+	profile_label.text = Profile.get_menu_summary()
+	profile_label.add_theme_font_size_override("font_size", 13)
+	profile_label.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0))
+	profile_label.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12))
+	profile_label.add_theme_constant_override("outline_size", 7)
+	profile_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	profile_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(profile_label)
+	profile_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	profile_label.offset_left = -390.0
+	profile_label.offset_right = -24.0
+	profile_label.offset_top = 20.0
+	profile_label.offset_bottom = 210.0
 
 
 func _make_modal() -> Array:

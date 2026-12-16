@@ -81,6 +81,21 @@ the pause menu.
   windmill. Tree MultiMeshes are built once after every tree position exists, so
   the scattered trees are rendered too.
 
+## Profile, map and supply drop
+
+- `scripts/profile.gd` is an autoload saving XP, levels, lifetime stats, win
+  streaks and three deterministic daily contracts in
+  `user://stormcrest_profile.cfg`. Everything stays on this device. `record_event`
+  updates daily contract progress; `finish_match` adds match XP, records medals
+  and returns the result screen summary.
+- `scripts/map_overlay.gd` draws a full-screen map (M, touch MAP or gamepad Back)
+  with roads, landmark labels, storm rings, supply marker and player arrow.
+  `scripts/compass.gd` draws a top-centre bearing strip with cardinal points
+  and nearby landmark markers.
+- After 45 seconds `game.gd` calls `_spawn_supply_drop()` inside the safe zone:
+  a glowing crate and beam spawn two legendary weapons, a shield potion and a
+  medkit, plus a kill-feed note. It shows on the minimap and full map.
+
 ## Phones and gamepads
 
 - `scripts/touch_controls.gd` is a Control on top of the HUD. The first
@@ -156,6 +171,9 @@ The test parks the rivals, wakes one at a time, and checks:
   size/palette settings, champion unlock and the reload/wind sound hooks
 - slide movement and camera roll, weapon falloff/bloom balance, rival head
   hitbox and animated limbs, map lamps and the turning windmill
+- map overlay and compass toggles, supply drop spawn, reload magazine model,
+  animated banners/clouds/water, local profile XP and daily contracts, result
+  medals and XP text
 
 The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length

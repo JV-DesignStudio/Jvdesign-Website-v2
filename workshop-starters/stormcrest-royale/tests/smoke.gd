@@ -56,6 +56,9 @@ func _run() -> void:
 	check("spawn points exist", game.world.get_spawn_points().size() > 20, "spawns=%d" % game.world.get_spawn_points().size())
 	check("world has 14 landmarks and radius helpers", game.world.get_pois().size() == 14 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
 	check("map detail adds lamps and an animated windmill", game.world._road_links.size() >= 10 and game.world._windmill_rotor != null and game.world._veg.get_child_count() >= 3, "links=%d veg=%d" % [game.world._road_links.size(), game.world._veg.get_child_count()])
+	check("building details and animated map props exist", game.world._cloud_mmi != null and game.world._banners.size() >= 2 and game.world._ocean != null, "banners=%d" % game.world._banners.size())
+	var profile = root.get_node("Profile")
+	check("local profile has level, XP and daily contracts", profile.get_daily_challenges().size() == 3 and profile.get_level() >= 1 and profile.get_menu_summary().contains("DAILY CONTRACTS"))
 	check("more loot for the bigger island", game.loot_manager.total_spawned >= 150, "loot=%d" % game.loot_manager.total_spawned)
 	check("30 AI spawned", game.enemies.size() == 30, "enemies=%d" % game.enemies.size())
 	check("character select applies to HUD and arms", game.hud._character_label.text == "BLAZE" and game.player._vm_arms.get_child_count() >= 4, "tag=%s" % game.hud._character_label.text)
@@ -88,6 +91,14 @@ func _run() -> void:
 	game.start_match()
 	await _wait_physics(30)
 	check("match starts", game.state == "playing")
+	check("map overlay and compass are wired", game.hud.map_overlay != null and game.hud.compass != null)
+	game.hud.toggle_map()
+	check("map opens while playing", game.hud.map_overlay.open)
+	game.hud.toggle_map()
+	check("map closes again", not game.hud.map_overlay.open)
+	game._spawn_supply_drop()
+	check("supply drop spawns a glowing crate and loot", game._supply_dropped and game._supply_visual != null and game.supply_pos != Vector3.ZERO)
+	check("weapon magazine model exists for reload animation", game.player._vm_mag != null)
 	# Touch controls drive the same player actions.
 	var tc = game.hud.touch_controls
 	var touch_fire := InputEventScreenTouch.new()
@@ -482,6 +493,7 @@ func _run() -> void:
 	check("victory unlocks the champion character", settings.champion_unlocked)
 	var stats: Dictionary = game.get_player_stats()
 	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 31)
+	check("victory updates profile and result shows medals and XP", game.hud._result_stats.text.contains("Medals:") and game.hud._result_stats.text.contains("XP") and profile.total_matches >= 1, game.hud._result_stats.text.replace("\n", " | "))
 	# Reload scene and test defeat
 	game.queue_free()
 	await _wait_physics(4)
