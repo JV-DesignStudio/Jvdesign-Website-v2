@@ -57,6 +57,7 @@ func _run() -> void:
 	check("world has 14 landmarks and radius helpers", game.world.get_pois().size() == 14 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
 	check("map detail adds lamps and an animated windmill", game.world._road_links.size() >= 10 and game.world._windmill_rotor != null and game.world._veg.get_child_count() >= 3, "links=%d veg=%d" % [game.world._road_links.size(), game.world._veg.get_child_count()])
 	check("building details and animated map props exist", game.world._cloud_mmi != null and game.world._banners.size() >= 2 and game.world._ocean != null, "banners=%d" % game.world._banners.size())
+	check("openable doors and searchable crates exist on the island", game.world._doors.size() >= 6 and game.world._loot_crates.size() >= 6 and game.world._doors[0].has_method("is_open"), "doors=%d crates=%d" % [game.world._doors.size(), game.world._loot_crates.size()])
 	var profile = root.get_node("Profile")
 	check("local profile has level, XP and daily contracts", profile.get_daily_challenges().size() == 3 and profile.get_level() >= 1 and profile.get_menu_summary().contains("DAILY CONTRACTS"))
 	check("unlockable banners, hats and palettes are wired", profile.get_banners().size() == 4 and settings.HAT_OPTIONS.size() >= 3 and settings.is_palette_unlocked("default") and settings.has_method("is_hat_unlocked"))
@@ -94,6 +95,15 @@ func _run() -> void:
 	check("match starts", game.state == "playing")
 	check("map overlay and compass are wired", game.hud.map_overlay != null and game.hud.compass != null)
 	check("weapon identity icon and small backpack limits are wired", game.hud._weapon_icon != null and game.player.MAX_SLOTS == 3 and game.hud._coach_label != null)
+	check("vault ability and improved AI methods exist", game.player.has_method("try_vault") and game.player.has_method("try_slide") and game.has_method("alert_enemies_to_gunshot"))
+	var alert_probe = game.enemies[1]
+	alert_probe.state = "explore"
+	alert_probe.on_gunshot(alert_probe.global_position + Vector3(8, 0, 0))
+	check("AI investigates gunshots and supports burst fire", alert_probe.state == "investigate" and alert_probe.investigate_timer > 0.0 and alert_probe.get("_burst_pause") != null and alert_probe.has_method("_update_investigate_state"), "state=%s" % alert_probe.state)
+	var crate = game.world._loot_crates[0]
+	var loot_before_crate: int = game.loot_manager.loot_nodes.size()
+	var crate_opened: bool = crate.open(game)
+	check("searchable crate opens and reveals loot", crate_opened and crate.opened and game.loot_manager.loot_nodes.size() > loot_before_crate, "loot=%d" % game.loot_manager.loot_nodes.size())
 	game.hud.toggle_map()
 	check("map opens while playing", game.hud.map_overlay.open)
 	game.hud.toggle_map()
@@ -295,7 +305,7 @@ func _run() -> void:
 	game.player.velocity = Vector3.ZERO
 	target_enemy.global_position = pair[1] + Vector3(0, 0.05, 0)
 	await _wait_physics(3)
-	target_enemy.global_position = Vector3(pair[1].x, game.player.global_position.y, pair[1].z)
+	target_enemy.global_position = Vector3(pair[1].x, game.player.global_position.y - 0.15, pair[1].z)
 	await _wait_physics(1)
 	var hp_before: float = target_enemy.hp + target_enemy.shield_val
 	game.player._fire()

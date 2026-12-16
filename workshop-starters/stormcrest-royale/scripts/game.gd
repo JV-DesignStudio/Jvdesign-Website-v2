@@ -32,6 +32,7 @@ var match_time := 0.0
 var total_players := AI_COUNT + 1
 var current_loot_prompt := ""
 var _interact_loot = null
+var _interact_crate = null
 var _tracers: Array[Dictionary] = []
 var _bursts: Array[Dictionary] = []
 var _burst_mesh: BoxMesh
@@ -276,10 +277,18 @@ func _process(delta: float) -> void:
 	else:
 		current_loot_prompt = ""
 		_interact_loot = null
+		_interact_crate = null
+
+
+func alert_enemies_to_gunshot(origin: Vector3) -> void:
+	for e in enemies:
+		if is_instance_valid(e) and e.alive and e.has_method("on_gunshot"):
+			e.on_gunshot(origin)
 
 
 func _update_interaction_prompt() -> void:
 	_interact_loot = null
+	_interact_crate = null
 	current_loot_prompt = ""
 	if player == null or not is_instance_valid(player) or not player.alive:
 		return
@@ -292,6 +301,19 @@ func _update_interaction_prompt() -> void:
 			var old_score: float = Weapons.power_score(str(current["id"]), int(current["rarity"]))
 			var new_score: float = Weapons.power_score(str(loot.weapon_id), int(loot.rarity))
 			current_loot_prompt += "   [BETTER]" if new_score > old_score else "   [LOWER]"
+	if loot == null:
+		var best_crate = null
+		var best_crate_dist := 3.4
+		for crate in get_tree().get_nodes_in_group("loot_crate"):
+			if crate.opened:
+				continue
+			var cd: float = crate.global_position.distance_to(player.global_position)
+			if cd < best_crate_dist:
+				best_crate_dist = cd
+				best_crate = crate
+		if best_crate != null:
+			_interact_crate = best_crate
+			current_loot_prompt = "Search crate"
 
 
 func get_interaction_prompt() -> String:
@@ -300,6 +322,12 @@ func get_interaction_prompt() -> String:
 
 func interact() -> void:
 	if state != "playing" or player == null or not player.alive:
+		return
+	if _interact_crate != null and is_instance_valid(_interact_crate) and not _interact_crate.opened:
+		if _interact_crate.global_position.distance_to(player.global_position) <= 4.2:
+			_interact_crate.open(self)
+		_interact_crate = null
+		current_loot_prompt = ""
 		return
 	if _interact_loot != null and is_instance_valid(_interact_loot) and not _interact_loot.collected:
 		if _interact_loot.global_position.distance_to(player.global_position) <= 4.2:

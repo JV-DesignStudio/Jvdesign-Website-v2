@@ -82,6 +82,13 @@ var _walk_blend := 0.0
 var _aim_blend := 0.0
 var _fire_kick := 0.0
 var _flinch := 0.0
+var _burst_remaining := 0
+var _burst_pause := 0.0
+var _stuck_timer := 0.0
+var _last_pos := Vector3.ZERO
+var _last_poi := ""
+var investigate_pos := Vector3.ZERO
+var investigate_timer := 0.0
 var _kills := 0
 var _idle_time := 0.0
 var _hit_flash := 0.0
@@ -282,6 +289,8 @@ func _physics_process(delta: float) -> void:
 	if game == null or game.state != "playing":
 		return
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	_burst_pause = maxf(0.0, _burst_pause - delta)
+	investigate_timer = maxf(0.0, investigate_timer - delta)
 	loot_seek_cooldown = maxf(0.0, loot_seek_cooldown - delta)
 	reaction_timer = maxf(0.0, reaction_timer - delta)
 	strafe_timer -= delta
@@ -324,6 +333,8 @@ func _physics_process(delta: float) -> void:
 			_update_combat_state(delta)
 		"retreat":
 			_update_retreat_state(delta)
+		"investigate":
+			_update_investigate_state(delta)
 		_:
 			_update_explore_state(delta)
 	# Gravity and movement
@@ -335,6 +346,21 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if game and game.world:
 		global_position = game.world.clamp_to_island(global_position)
+	if state == "explore" or state == "investigate" or state == "loot":
+		if is_on_floor() and global_position.distance_to(_last_pos) < 0.05:
+			_stuck_timer += delta
+			if _stuck_timer > 1.2:
+				_stuck_timer = 0.0
+				if state == "loot":
+					loot_seek_cooldown = 4.0
+					loot_target = null
+				if state == "investigate":
+					investigate_timer = 0.0
+				state = "explore"
+				_pick_explore_target()
+		else:
+			_stuck_timer = 0.0
+	_last_pos = global_position
 	_animate(delta)
 
 
@@ -517,15 +543,49 @@ func _pick_explore_target() -> void:
 			if storm and storm.active and p2.distance_to(center) > radius + 2.0:
 				continue
 			options.append(poi)
+		if options.size() > 1 and _last_poi != "":
+			var fresh: Array = []
+			for opt in options:
+				if str(opt.get("name", "")) != _last_poi:
+					fresh.append(opt)
+			if not fresh.is_empty():
+				options = fresh
 		if not options.is_empty():
 			var poi: Dictionary = options[rng.randi_range(0, options.size() - 1)]
 			var p2: Vector2 = poi["pos2"]
+			_last_poi = str(poi.get("name", ""))
 			var spread := minf(float(poi.get("r", 10.0)) * 0.55, 8.0)
 			var target2 := p2 + Vector2(rng.randf_range(-spread, spread), rng.randf_range(-spread, spread))
 			target2 = target2.limit_length(game.world.get_play_radius() - 3.0)
 			move_target = Vector3(target2.x, 0.1, target2.y)
 			return
 	move_target = game.world.get_random_safe_point(center, radius)
+
+
+func on_gunshot(origin: Vector3) -> void:
+	if not alive or state == "combat" or state == "retreat" or state == "storm":
+		return
+	if global_position.distance_to(origin) > 58.0:
+		return
+	investigate_pos = origin
+	investigate_timer = 8.0
+	state = "investigate"
+	move_target = origin
+	move_retarget_timer = 2.0
+
+
+func _update_investigate_state(delta: float) -> void:
+	if target_visible and target != null and not _is_storm_escaping():
+		state = "combat"
+		return
+	if investigate_timer <= 0.0:
+		state = "explore"
+		_pick_explore_target()
+		return
+	move_target = investigate_pos
+	if global_position.distance_to(investigate_pos) < 2.6:
+		investigate_timer = minf(investigate_timer, 1.4)
+	_move_toward_target(delta, float(stats["speed"]) * 1.08)
 
 
 func _pick_storm_target() -> void:
@@ -654,6 +714,11 @@ func _update_combat_state(delta: float) -> void:
 	if reaction_timer > 0.0 or fire_cooldown > 0.0:
 		return
 	var def := Weapons.get_def(str(weapon["id"]))
+	if bool(def["auto"]):
+		if _burst_pause > 0.0:
+			return
+		if _burst_remaining <= 0:
+			_burst_remaining = rng.randi_range(3, 6)
 	if dist > float(def["range"]) * 0.95:
 		return
 	_shoot_at(target)
@@ -705,6 +770,11 @@ func _shoot_at(tgt) -> void:
 	fire_cooldown = 1.0 / (float(def["fire_rate"]) * fire_rate_scale)
 	var eye := global_position + Vector3(0, 1.5, 0)
 	var target_pos: Vector3 = tgt.global_position + Vector3(0, 1.1, 0)
+	var target_vel: Vector3 = Vector3.ZERO
+	if tgt.get("velocity") != null:
+		target_vel = tgt.velocity
+	var first_dist := eye.distance_to(target_pos)
+	target_pos += target_vel * clampf(first_dist / 90.0, 0.0, 0.4) * 0.5
 	var dist := eye.distance_to(target_pos)
 	var base_dir := (target_pos - eye).normalized()
 	_fire_kick = 1.0
@@ -738,6 +808,10 @@ func _shoot_at(tgt) -> void:
 		var listener_dist: float = global_position.distance_to(listener.global_position)
 		volume = clampf(-4.0 - listener_dist * 0.3, -28.0, -4.0)
 	Sound.play_weapon(str(weapon["id"]), volume)
+	if bool(def["auto"]):
+		_burst_remaining -= 1
+		if _burst_remaining <= 0:
+			_burst_pause = rng.randf_range(0.35, 0.7)
 	if ammo_in_mag <= 0:
 		_start_reload()
 

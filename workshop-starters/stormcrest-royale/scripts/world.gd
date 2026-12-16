@@ -5,6 +5,8 @@ extends Node3D
 const ISLAND_RADIUS := 140.0
 const PLAY_RADIUS := 135.0
 const WATER_Y := -0.42
+const DOOR_SCRIPT = preload("res://scripts/door.gd")
+const CRATE_SCRIPT = preload("res://scripts/loot_crate.gd")
 
 const POI_DEFS := [
 	{"name": "Sunny Side", "type": "town", "pos": Vector2(-38, -28), "r": 19.0, "color": Color(1.0, 0.62, 0.32)},
@@ -789,6 +791,7 @@ func _build_details() -> void:
 	# Waving banners on the town hall tower.
 	_add_banner(Vector3(-38, 5.3, -25.32), 0.8, 2.0, Color(0.9, 0.3, 0.28), 0.0, false)
 	_add_banner(Vector3(-38, 5.3, -25.38), 0.38, 1.2, Color(1.0, 0.86, 0.36), 1.4, true)
+	_build_loot_crates()
 
 
 func _bench(pos: Vector3, yaw: float) -> void:
@@ -839,6 +842,41 @@ func _build_windmill(pos: Vector3) -> void:
 	_windmill_rotor.add_child(hub)
 
 
+func _add_door(hinge_pos: Vector3, width: float, height: float, color: Color, yaw: float = 0.0) -> void:
+	var door = DOOR_SCRIPT.new()
+	door.configure(width, height, color, yaw)
+	door.position = hinge_pos
+	add_child(door)
+	_doors.append(door)
+
+
+func _build_loot_crates() -> void:
+	var offsets := [Vector3(4.2, 0, 3.6), Vector3(-4.2, 0, 3.6), Vector3(4.2, 0, -3.6), Vector3(-4.2, 0, -3.6)]
+	for e in POI_DEFS:
+		var base := Vector2(e["pos"].x, e["pos"].y)
+		for off in offsets:
+			var p2: Vector2 = base + Vector2(off.x, off.z)
+			if _near_any_poi_building(p2, 1.8) or p2.distance_to(LAKE_CENTER) < LAKE_RADIUS + 2.0 or p2.distance_to(Vector2(0, -70)) < 22.0:
+				continue
+			var crate = CRATE_SCRIPT.new()
+			crate.position = Vector3(p2.x, 0.0, p2.y)
+			add_child(crate)
+			_loot_crates.append(crate)
+			break
+	if _loot_crates.size() < 12:
+		var extras := [Vector3(-10, 0, -8), Vector3(12, 0, 14), Vector3(-24, 0, 22), Vector3(22, 0, -12), Vector3(0, 0, 42), Vector3(44, 0, 20), Vector3(-46, 0, 22), Vector3(60, 0, -22)]
+		for spot in extras:
+			if _loot_crates.size() >= 12:
+				break
+			var sp2 := Vector2(spot.x, spot.z)
+			if _near_any_poi_building(sp2, 1.8) or sp2.distance_to(LAKE_CENTER) < LAKE_RADIUS + 2.0 or sp2.distance_to(Vector2(0, -70)) < 22.0:
+				continue
+			var crate = CRATE_SCRIPT.new()
+			crate.position = spot
+			add_child(crate)
+			_loot_crates.append(crate)
+
+
 func _add_banner(pos: Vector3, width: float, height: float, color: Color, phase: float, emissive: bool = false) -> void:
 	var pivot := Node3D.new()
 	pivot.position = pos
@@ -882,6 +920,8 @@ var _ocean: MeshInstance3D
 var _lake_water: MeshInstance3D
 var _cloud_mmi: MultiMeshInstance3D
 var _banners: Array[Dictionary] = []
+var _doors: Array[Node3D] = []
+var _loot_crates: Array[Node3D] = []
 var _anim_time := 0.0
 
 
@@ -1119,6 +1159,7 @@ func _house(center: Vector3, w: float, d: float, wall_col: Color, roof_col: Colo
 					_box(Vector3(center.x - w * 0.5 + seg * 0.5, wall_h * 0.5, z), Vector3(seg, wall_h, t), wall_col, true)
 					_box(Vector3(center.x + w * 0.5 - seg * 0.5, wall_h * 0.5, z), Vector3(seg, wall_h, t), wall_col, true)
 				_box(Vector3(center.x, wall_h - (wall_h - door_h) * 0.5, z), Vector3(door_w, wall_h - door_h, t), wall_col, true)
+				_add_door(Vector3(center.x - door_w * 0.5, 0.02, z + sign_z * 0.04), door_w - 0.15, door_h - 0.12, wall_col.darkened(0.22), 0.0)
 				_box(Vector3(center.x - door_w * 0.5 - 0.12, door_h * 0.5, z + sign_z * 0.02), Vector3(0.24, door_h, t + 0.14), roof_col, false)
 				_box(Vector3(center.x + door_w * 0.5 + 0.12, door_h * 0.5, z + sign_z * 0.02), Vector3(0.24, door_h, t + 0.14), roof_col, false)
 			else:
@@ -1132,6 +1173,7 @@ func _house(center: Vector3, w: float, d: float, wall_col: Color, roof_col: Colo
 					_box(Vector3(x, wall_h * 0.5, center.z - d * 0.5 + segz * 0.5), Vector3(t, wall_h, segz), wall_col, true)
 					_box(Vector3(x, wall_h * 0.5, center.z + d * 0.5 - segz * 0.5), Vector3(t, wall_h, segz), wall_col, true)
 				_box(Vector3(x, wall_h - (wall_h - door_h) * 0.5, center.z), Vector3(t, wall_h - door_h, door_w), wall_col, true)
+				_add_door(Vector3(x + sign_x * 0.04, 0.02, center.z - door_w * 0.5), door_w - 0.15, door_h - 0.12, wall_col.darkened(0.22), -PI * 0.5)
 			else:
 				_box(Vector3(x, wall_h * 0.5, center.z), Vector3(t, wall_h, d), wall_col, true)
 				_box(Vector3(x + sign_x * (t * 0.5 + 0.04), 1.9, center.z), Vector3(0.08, 1.0, 1.3), Color(1.0, 0.9, 0.55), false, 0.0, true)
@@ -1178,6 +1220,7 @@ func _warehouse(center: Vector3, w: float, d: float, wall_col: Color, trim_col: 
 				_box(Vector3(center.x - w * 0.5 + seg * 0.5, wall_h * 0.5, z), Vector3(seg, wall_h, t), wall_col, true)
 				_box(Vector3(center.x + w * 0.5 - seg * 0.5, wall_h * 0.5, z), Vector3(seg, wall_h, t), wall_col, true)
 				_box(Vector3(center.x, wall_h - (wall_h - door_h) * 0.5, z), Vector3(door_w, wall_h - door_h, t), wall_col, true)
+				_add_door(Vector3(center.x - door_w * 0.5, 0.02, z + sign_z * 0.04), door_w - 0.15, door_h - 0.12, wall_col.darkened(0.22), 0.0)
 				_box(Vector3(center.x, wall_h - 0.2, z + sign_z * 0.12), Vector3(door_w + 0.8, 0.5, 0.3), trim_col, false)
 			else:
 				_box(Vector3(center.x, wall_h * 0.5, z), Vector3(w, wall_h, t), wall_col, true)
@@ -1189,6 +1232,7 @@ func _warehouse(center: Vector3, w: float, d: float, wall_col: Color, trim_col: 
 					_box(Vector3(x, wall_h * 0.5, center.z - d * 0.5 + segz * 0.5), Vector3(t, wall_h, segz), wall_col, true)
 					_box(Vector3(x, wall_h * 0.5, center.z + d * 0.5 - segz * 0.5), Vector3(t, wall_h, segz), wall_col, true)
 				_box(Vector3(x, wall_h - (wall_h - door_h) * 0.5, center.z), Vector3(t, wall_h - door_h, door_w), wall_col, true)
+				_add_door(Vector3(x + sign_x * 0.04, 0.02, center.z - door_w * 0.5), door_w - 0.15, door_h - 0.12, wall_col.darkened(0.22), -PI * 0.5)
 			else:
 				_box(Vector3(x, wall_h * 0.5, center.z), Vector3(t, wall_h, d), wall_col, true)
 	# Corrugated ribs
@@ -1241,6 +1285,7 @@ func _barn(center: Vector3, w: float, d: float) -> void:
 				_box(Vector3(center.x, wall_h - (wall_h - 3.0) * 0.5, z), Vector3(door_w, wall_h - 3.0, t), red, true)
 				_box(Vector3(center.x - door_w * 0.5 - 0.15, 1.5, z + 0.05), Vector3(0.3, 3.0, t + 0.14), cream, false)
 				_box(Vector3(center.x + door_w * 0.5 + 0.15, 1.5, z + 0.05), Vector3(0.3, 3.0, t + 0.14), cream, false)
+				_add_door(Vector3(center.x - door_w * 0.5, 0.02, z + 0.04), door_w - 0.2, 2.85, red.darkened(0.22), 0.0)
 			else:
 				_box(Vector3(center.x, wall_h * 0.5, z), Vector3(w, wall_h, t), red, true)
 		else:

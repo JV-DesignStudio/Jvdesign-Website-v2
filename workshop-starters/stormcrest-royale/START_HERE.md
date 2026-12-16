@@ -21,8 +21,9 @@ code, or export your own version.
 4. Click Play, then click Drop In. Press Esc to pause and free your mouse.
 
 Controls are listed on the briefing screen and in README.txt. Press M for the
-full island map. Sprint and tap Ctrl to slide, and watch how shots tighten when
-you aim or crouch. Finishing matches earns XP, medals and daily contracts on a
+full island map. Sprint and tap Ctrl to slide, jump near low crates to vault, walk through
+automatic doors and press E at crates to search them, and watch how shots
+tighten when you aim or crouch. Finishing matches earns XP, medals and daily contracts on a
 local profile saved only on this device. Try the Warm-up Range on the main menu
 for a five-rival match with no storm, and use the main Settings panel to equip
 unlocked banners, hats and reticle palettes. On a phone or

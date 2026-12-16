@@ -96,6 +96,21 @@ the pause menu.
   a glowing crate and beam spawn two legendary weapons, a shield potion and a
   medkit, plus a kill-feed note. It shows on the minimap and full map.
 
+## Vaulting, doors, crates and smarter AI
+
+- `player.try_vault()` casts a waist ray forward, measures the obstacle top
+  with a downward ray and finds a landing spot beyond it. Jumping while moving
+  forward starts a short scripted arc over crates, benches and low walls.
+- `scripts/door.gd` adds automatic swinging doors to houses, warehouses and the
+  barn. Doors collide on layer 2 (not baked into the navmesh) and swing open
+  when an Area3D sees the player or a rival approach.
+- `scripts/loot_crate.gd` adds 12 searchable crates around the landmarks. E
+  opens the lid and spawns an extra loot roll beside the crate.
+- Rivals now hear gunshots (`alert_enemies_to_gunshot` in `game.gd` and
+  `on_gunshot` in `enemy.gd`), investigate the noise, avoid repeating the same
+  landmark, lead moving targets, fire automatic weapons in bursts and retarget
+  if they get stuck.
+
 ## Weapon identity, inventory and cosmetics
 
 - `weapon_icon.gd` draws a distinct 2D silhouette for each gun in the HUD. The
@@ -190,6 +205,7 @@ The test parks the rivals, wakes one at a time, and checks:
   medals and XP text
 - weapon identity icon, 3-slot backpack limits, automatic ammo pickup, cosmetic
   unlock methods, coach label and the five-rival warm-up range
+- searchable crates, automatic doors, vault hook and AI gunshot investigation
 
 The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length

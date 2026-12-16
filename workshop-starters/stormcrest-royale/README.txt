@@ -22,13 +22,15 @@ R            reload
 E            pick up loot
 1 - 3        switch weapon slot
 Ammo         picked up automatically when you walk near it
+E on crate   search a loot crate
+Doors        swing open automatically when you approach
 H            use best healing item
 G            drink a shield potion
 Tab          open / close the ranger backpack
 M            open / close the full island map
 Shift        sprint
 Ctrl         crouch (collision capsule shrinks) or slide while sprinting
-Space        jump
+Space        jump / vault low obstacles
 Esc          pause (also frees the mouse in the browser)
 
 The browser demo shows a control briefing before you drop in. Click Drop In
@@ -72,7 +74,10 @@ Weapons and backpack
 Each weapon has its own low-poly first-person model, pickup model and HUD
 silhouette. The backpack holds three weapons, three bandages, two medkits and
 two shield potions; current slots, consumables and ammo counts are always shown
-on the HUD. Ammo is collected automatically when you walk near it.
+on the HUD. Ammo is collected automatically when you walk near it. Jump while
+moving at a low crate or bench to vault over it, walk through automatic doors,
+and press E at a searchable crate for extra loot. Rivals investigate gunshots,
+lead moving targets, fire in bursts and recover from stuck paths.
 
 Movement
 --------

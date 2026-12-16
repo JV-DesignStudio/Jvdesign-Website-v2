@@ -118,6 +118,12 @@ var _land_dip := 0.0
 var _was_on_floor := true
 var _fall_speed := 0.0
 var _idle_time := 0.0
+var _vault_active := false
+var _vault_elapsed := 0.0
+var _vault_duration := 0.34
+var _vault_start := Vector3.ZERO
+var _vault_target := Vector3.ZERO
+var _vault_apex := 0.75
 
 
 func _ready() -> void:
@@ -328,6 +334,45 @@ func _poll_gamepad(delta: float) -> void:
 	_joy_slide_was_down = slide_down
 
 
+func try_vault() -> bool:
+	if _vault_active or not alive or not input_enabled or game == null or game.state != "playing" or not is_on_floor():
+		return false
+	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var origin: Vector3 = global_position + Vector3(0, 0.55, 0)
+	var space := get_world_3d().direct_space_state
+	var probe := PhysicsRayQueryParameters3D.create(origin, origin + forward * 1.35, 1, [get_rid()])
+	var hit := space.intersect_ray(probe)
+	if hit.is_empty() or float(hit["normal"].y) > 0.35:
+		return false
+	var dir: Vector3 = hit["position"] - origin
+	dir.y = 0.0
+	if dir.length() < 0.05:
+		return false
+	dir = dir.normalized()
+	var top_probe := PhysicsRayQueryParameters3D.create(hit["position"] + dir * 0.45 + Vector3(0, 1.8, 0), hit["position"] + dir * 0.45 + Vector3(0, -1.2, 0), 1, [get_rid()])
+	var top_hit := space.intersect_ray(top_probe)
+	if top_hit.is_empty():
+		return false
+	var rise: float = float(top_hit["position"].y) - global_position.y
+	if rise < 0.25 or rise > 1.35:
+		return false
+	var land_probe := PhysicsRayQueryParameters3D.create(top_hit["position"] + dir * 1.15 + Vector3(0, 1.4, 0), top_hit["position"] + dir * 1.15 + Vector3(0, -2.4, 0), 1, [get_rid()])
+	var land_hit := space.intersect_ray(land_probe)
+	if land_hit.is_empty():
+		return false
+	var target: Vector3 = land_hit["position"] + Vector3(0, 0.06, 0)
+	if target.y - global_position.y > 1.4:
+		return false
+	_vault_start = global_position
+	_vault_target = target
+	_vault_apex = clampf(rise * 0.6 + 0.35, 0.5, 1.1)
+	_vault_elapsed = 0.0
+	_vault_duration = clampf(global_position.distance_to(target) / 7.5, 0.28, 0.5)
+	_vault_active = true
+	Sound.play("footstep", -12.0, 1.1)
+	return true
+
+
 func try_slide() -> bool:
 	if not alive or not input_enabled or game == null or game.state != "playing":
 		return false
@@ -357,6 +402,15 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= GRAVITY_FALL * delta
 		move_and_slide()
+		return
+	if _vault_active:
+		_vault_elapsed += delta
+		var vt := clampf(_vault_elapsed / _vault_duration, 0.0, 1.0)
+		global_position = _vault_start.lerp(_vault_target, vt) + Vector3(0, sin(vt * PI) * _vault_apex, 0)
+		velocity = Vector3.ZERO
+		if vt >= 1.0:
+			_vault_active = false
+			global_position = _vault_target
 		return
 	if health < 35.0:
 		_heartbeat_timer -= delta
@@ -457,6 +511,9 @@ func _physics_process(delta: float) -> void:
 		if velocity.y < 0.0:
 			velocity.y = 0.0
 		if jump_requested:
+			if not sliding and input_vec.y < -0.25 and try_vault():
+				jump_requested = false
+				return
 			if sliding:
 				slide_timer = 0.0
 				sliding = false
@@ -821,6 +878,7 @@ func _fire() -> void:
 		_muzzle_flash.rotation.z = _rng.randf_range(0, TAU)
 	Sound.play_weapon(str(weapon["id"]), -2.0)
 	game.spawn_muzzle_smoke(_muzzle_world_pos())
+	game.alert_enemies_to_gunshot(global_position)
 	if int(weapon["mag"]) <= 0:
 		start_reload()
 

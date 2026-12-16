@@ -62,6 +62,10 @@ func spawn_drop(pos: Vector3, weapon_id: String, rarity: int, rng: RandomNumberG
 		})
 
 
+func roll_loot(rng: RandomNumberGenerator, tier: int = 0) -> Dictionary:
+	return _roll_item(rng, tier)
+
+
 func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
 	var kind_roll := rng.randf()
 	var weapon_roll := rng.randf() * 100.0
