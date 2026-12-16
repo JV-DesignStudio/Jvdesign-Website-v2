@@ -6,6 +6,7 @@ const OverlayScript = preload("res://scripts/overlay.gd")
 const TouchControlsScript = preload("res://scripts/touch_controls.gd")
 const MapOverlayScript = preload("res://scripts/map_overlay.gd")
 const CompassScript = preload("res://scripts/compass.gd")
+const WeaponIconScript = preload("res://scripts/weapon_icon.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 
 class StatBar extends Control:
@@ -35,6 +36,14 @@ var touch_controls
 var map_overlay
 var compass
 var _root: Control
+var _weapon_icon
+var _coach_label: Label
+var _coach_step := 0
+var _coach_timer := 0.0
+var _coach_start := Vector3.ZERO
+var _drop_button: Button
+var _resume_button: Button
+var _again_button: Button
 var _shield_bar
 var _health_bar
 var _storm_label: Label
@@ -93,6 +102,13 @@ func _ready() -> void:
 	touch_controls = TouchControlsScript.new()
 	touch_controls.name = "TouchControls"
 	_root.add_child(touch_controls)
+	_coach_label = _make_label("", 18, Color(1.0, 0.96, 0.75), true)
+	_coach_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_coach_label.visible = false
+	_root.add_child(_coach_label)
+	_coach_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 184)
+	_coach_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_coach_label.grow_vertical = Control.GROW_DIRECTION_END
 	map_overlay = MapOverlayScript.new()
 	map_overlay.name = "MapOverlay"
 	_root.add_child(map_overlay)
@@ -237,6 +253,10 @@ func _build_hud() -> void:
 	var weapon_box := VBoxContainer.new()
 	weapon_box.add_theme_constant_override("separation", 2)
 	weapon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapon_icon = WeaponIconScript.new()
+	_weapon_icon.custom_minimum_size = Vector2(154, 38)
+	_weapon_icon.size_flags_horizontal = Control.SIZE_SHRINK_END
+	weapon_box.add_child(_weapon_icon)
 	_weapon_label = _make_label("Common Pepper Pistol", 17, Color(0.9, 0.92, 0.96))
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ammo_label = _make_label("12 / 24", 34, Color(1, 1, 1), true)
@@ -369,9 +389,9 @@ func _build_briefing() -> void:
 	box.add_child(note)
 	var button_box := HBoxContainer.new()
 	button_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	var drop_button := _make_button("Drop In", Color(1.0, 0.82, 0.32))
-	drop_button.pressed.connect(_on_drop_in)
-	button_box.add_child(drop_button)
+	_drop_button = _make_button("Drop In", Color(1.0, 0.82, 0.32))
+	_drop_button.pressed.connect(_on_drop_in)
+	button_box.add_child(_drop_button)
 	box.add_child(button_box)
 
 
@@ -388,13 +408,13 @@ func _build_pause() -> void:
 	var buttons := VBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 10)
-	var resume := _make_button("Resume", Color(0.32, 0.88, 0.55))
-	resume.pressed.connect(_on_resume)
+	_resume_button = _make_button("Resume", Color(0.32, 0.88, 0.55))
+	_resume_button.pressed.connect(_on_resume)
 	var restart := _make_button("Restart Match", Color(0.97, 0.75, 0.3))
 	restart.pressed.connect(_on_restart)
 	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
 	menu.pressed.connect(_on_menu)
-	buttons.add_child(resume)
+	buttons.add_child(_resume_button)
 	buttons.add_child(restart)
 	buttons.add_child(menu)
 	box.add_child(buttons)
@@ -579,11 +599,11 @@ func _build_result() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 14)
-	var again := _make_button("Play Again", Color(0.32, 0.88, 0.55))
-	again.pressed.connect(_on_restart)
+	_again_button = _make_button("Play Again", Color(0.32, 0.88, 0.55))
+	_again_button.pressed.connect(_on_restart)
 	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
 	menu.pressed.connect(_on_menu)
-	buttons.add_child(again)
+	buttons.add_child(_again_button)
 	buttons.add_child(menu)
 	box.add_child(buttons)
 
@@ -671,6 +691,8 @@ func show_briefing() -> void:
 	if map_overlay:
 		map_overlay.close()
 	_briefing.visible = true
+	if _drop_button:
+		_drop_button.call_deferred("grab_focus")
 	_pause.visible = false
 	_result.visible = false
 	_inventory_open = false
@@ -681,18 +703,26 @@ func show_briefing() -> void:
 
 func hide_briefing() -> void:
 	_briefing.visible = false
+	if player:
+		_coach_start = player.global_position
+	_coach_step = 0
+	_coach_timer = 0.0
+	get_viewport().gui_release_focus()
 
 
 func show_pause() -> void:
 	if map_overlay:
 		map_overlay.close()
 	_pause.visible = true
+	if _resume_button:
+		_resume_button.call_deferred("grab_focus")
 	_inventory_open = false
 	_inventory_panel.visible = false
 
 
 func hide_pause() -> void:
 	_pause.visible = false
+	get_viewport().gui_release_focus()
 
 
 func show_result(victory: bool, stats: Dictionary) -> void:
@@ -732,6 +762,8 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 	if not extra_lines.is_empty():
 		_result_stats.text += "\n" + "\n".join(extra_lines)
 	_result.visible = true
+	if _again_button:
+		_again_button.call_deferred("grab_focus")
 
 
 func _join_text(items: Array) -> String:
@@ -752,9 +784,9 @@ func _update_inventory_text() -> void:
 	if player == null:
 		return
 	var lines: Array[String] = []
-	lines.append("RANGER BACKPACK")
+	lines.append("RANGER BACKPACK (3 weapons)")
 	lines.append("")
-	for i in 5:
+	for i in 3:
 		if i < player.slots.size():
 			var w: Dictionary = player.slots[i]
 			var mark := ">" if i == player.current_slot else " "
@@ -772,6 +804,37 @@ func _update_inventory_text() -> void:
 	_inventory_label.text = "\n".join(lines)
 
 
+func _process_coach(delta: float) -> void:
+	if game == null or player == null or not is_instance_valid(player):
+		return
+	if Settings.coach_seen or game.state != "playing" or not player.alive:
+		_coach_label.visible = false
+		return
+	_coach_timer += delta
+	var text := ""
+	match _coach_step:
+		0:
+			text = "MOVE: WASD / left stick    LOOK: mouse / right stick"
+			if player.global_position.distance_to(_coach_start) > 1.4 or _coach_timer > 8.0:
+				_coach_step = 1
+				_coach_timer = 0.0
+		1:
+			text = "AIM with the crosshair, FIRE with left click / trigger, RELOAD with R"
+			if player.shots_fired > 0 or _coach_timer > 8.0:
+				_coach_step = 2
+				_coach_timer = 0.0
+		2:
+			text = "LOOT: press E (ammo is automatic)   |   M: map   |   Tab: backpack"
+			if player.loot_collected > 0 or _coach_timer > 9.0:
+				_coach_step = 3
+				Settings.coach_seen = true
+				Settings.save_settings()
+		_:
+			text = ""
+	_coach_label.text = text
+	_coach_label.visible = text != ""
+
+
 func _process(delta: float) -> void:
 	if _message_timer > 0.0:
 		_message_timer -= delta
@@ -784,7 +847,16 @@ func _process(delta: float) -> void:
 			_low_fps_time += delta
 			if _low_fps_time > 4.0 and not _low_fps_noticed:
 				_low_fps_noticed = true
-				show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
+				if DisplayServer.get_name() != "headless" and Settings.render_scale > 0.62:
+					Settings.render_scale = maxf(0.6, Settings.render_scale - 0.15)
+					Settings.quality = 0
+					Settings.save_settings()
+					Settings.apply()
+					if game.world and game.world.has_method("refresh_quality"):
+						game.world.refresh_quality()
+					show_message("Auto-lowered Render scale to %d%% to stay smooth (Esc to change)" % int(round(Settings.render_scale * 100.0)), Color(1.0, 0.82, 0.4))
+				else:
+					show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 		else:
 			_low_fps_time = maxf(0.0, _low_fps_time - delta)
 	if not _feed.is_empty():
@@ -802,6 +874,7 @@ func _process(delta: float) -> void:
 		return
 	if compass:
 		compass.visible = game.state == "playing"
+	_process_coach(delta)
 	_shield_bar.value = player.shield / 100.0
 	_health_bar.value = player.health / 100.0
 	_shield_bar.queue_redraw()
@@ -821,6 +894,8 @@ func _process(delta: float) -> void:
 	var mode_text := "AUTO" if bool(weapon_def["auto"]) else "SEMI"
 	_weapon_label.text = "%s  [%s]" % [player.get_display_name(), mode_text]
 	_weapon_label.add_theme_color_override("font_color", player.get_weapon_color())
+	if _weapon_icon:
+		_weapon_icon.set_weapon(player.get_current_weapon_id(), player.get_weapon_color())
 	_ammo_label.text = player.get_mag_text()
 	var mag_now := 0
 	if not player.slots.is_empty():
@@ -837,7 +912,7 @@ func _process(delta: float) -> void:
 		var prefix := ">" if i == player.current_slot else " "
 		slot_parts.append("%s%d %s" % [prefix, i + 1, Weapons.get_def(sid)["name"]])
 	_slots_label.text = "  ".join(slot_parts)
-	_items_label.text = "Bandages x%d   Medkits x%d   Shields x%d" % [player.bandages, player.medkits, player.shield_items]
+	_items_label.text = "Bandages x%d   Medkits x%d   Shields x%d\nAmmo  L:%d  M:%d  S:%d  H:%d" % [player.bandages, player.medkits, player.shield_items, int(player.ammo_pool.get("light", 0)), int(player.ammo_pool.get("medium", 0)), int(player.ammo_pool.get("shells", 0)), int(player.ammo_pool.get("heavy", 0))]
 	var prompt := ""
 	if game and game.has_method("get_interaction_prompt"):
 		prompt = game.get_interaction_prompt()

@@ -15,6 +15,11 @@ var _vol_label: Label
 var _scale_label: Label
 var _fov_label: Label
 var _char_preview_label: Label
+var _play_button: Button
+var _how_button: Button
+var _settings_button: Button
+var _how_back: Button
+var _settings_back: Button
 var _char_buttons: Array[Button] = []
 var _style_buttons: Array[Button] = []
 var _color_buttons: Array[Button] = []
@@ -27,6 +32,12 @@ func _ready() -> void:
 	_build_menu()
 	_build_how_to_play()
 	_build_settings()
+	call_deferred("_focus_main")
+
+
+func _focus_main() -> void:
+	if _play_button and is_instance_valid(_play_button):
+		_play_button.grab_focus()
 
 
 func _draw() -> void:
@@ -190,15 +201,15 @@ func _build_menu() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 18)
 	box.add_child(gap)
-	var play := _make_button("Play", Color(0.34, 0.9, 0.55))
-	play.pressed.connect(_on_play)
-	box.add_child(play)
-	var how := _make_button("How to Play", Color(0.55, 0.75, 1.0))
-	how.pressed.connect(_on_how)
-	box.add_child(how)
-	var settings := _make_button("Settings", Color(1.0, 0.82, 0.35))
-	settings.pressed.connect(_on_settings)
-	box.add_child(settings)
+	_play_button = _make_button("Play", Color(0.34, 0.9, 0.55))
+	_play_button.pressed.connect(_on_play)
+	box.add_child(_play_button)
+	_how_button = _make_button("How to Play", Color(0.55, 0.75, 1.0))
+	_how_button.pressed.connect(_on_how)
+	box.add_child(_how_button)
+	_settings_button = _make_button("Settings", Color(1.0, 0.82, 0.35))
+	_settings_button.pressed.connect(_on_settings)
+	box.add_child(_settings_button)
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap2)
@@ -206,6 +217,21 @@ func _build_menu() -> void:
 	box.add_child(note)
 	var credit := _make_label("A free workshop game from JVDesignStudio", 13, Color(0.82, 0.9, 1.0), true)
 	box.add_child(credit)
+	var banner_bar := ColorRect.new()
+	banner_bar.color = Profile.get_banner_color()
+	banner_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(banner_bar)
+	banner_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	banner_bar.offset_left = -404.0
+	banner_bar.offset_right = -396.0
+	banner_bar.offset_top = 20.0
+	banner_bar.offset_bottom = 210.0
+	var practice_button := _make_button("Warm-up Range", Color(0.55, 0.72, 0.98))
+	practice_button.custom_minimum_size = Vector2(210, 44)
+	practice_button.add_theme_font_size_override("font_size", 16)
+	practice_button.position = Vector2(32, 170)
+	practice_button.pressed.connect(_on_practice)
+	add_child(practice_button)
 	var profile_label := Label.new()
 	profile_label.text = Profile.get_menu_summary()
 	profile_label.add_theme_font_size_override("font_size", 13)
@@ -271,9 +297,9 @@ func _build_how_to_play() -> void:
 		"Be the last ranger standing to win the match.",
 		15, Color(0.82, 0.9, 1.0))
 	box.add_child(tips)
-	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
-	back.pressed.connect(func(): _how_layer.visible = false)
-	box.add_child(back)
+	_how_back = _make_button("Back", Color(0.34, 0.9, 0.55))
+	_how_back.pressed.connect(_on_how_back)
+	box.add_child(_how_back)
 
 
 func _build_settings() -> void:
@@ -520,6 +546,8 @@ func _build_settings() -> void:
 	for pname in Settings.RETICLE_PALETTE_NAMES:
 		palette_opt.add_item(pname)
 	palette_opt.selected = maxi(0, Settings.RETICLE_PALETTES.find(Settings.reticle_palette))
+	for pi in Settings.RETICLE_PALETTES.size():
+		palette_opt.set_item_disabled(pi, not Settings.is_palette_unlocked(Settings.RETICLE_PALETTES[pi]))
 	palette_opt.custom_minimum_size = Vector2(200, 36)
 	palette_opt.item_selected.connect(_on_palette_selected)
 	palette_row.add_child(palette_opt)
@@ -549,9 +577,81 @@ func _build_settings() -> void:
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0))
 	box.add_child(hint)
-	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
-	back.pressed.connect(func(): _settings_layer.visible = false)
-	box.add_child(back)
+	_settings_back = _make_button("Back", Color(0.34, 0.9, 0.55))
+	_settings_back.pressed.connect(_on_settings_back)
+	box.add_child(_settings_back)
+	# Banner and hat cosmetics
+	box.add_child(_make_label("Banner and hat", 22, TITLE_COLOR, false))
+	_add_banner_row(box)
+	_add_hat_row(box)
+
+
+func _add_banner_row(box: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_label := Label.new()
+	name_label.text = "Banner"
+	name_label.custom_minimum_size = Vector2(190, 0)
+	name_label.add_theme_font_size_override("font_size", 17)
+	row.add_child(name_label)
+	var opt := OptionButton.new()
+	opt.custom_minimum_size = Vector2(260, 36)
+	var banners: Array[Dictionary] = Profile.get_banners()
+	for i in banners.size():
+		opt.add_item(str(banners[i]["name"]))
+		if not bool(banners[i]["unlocked"]):
+			opt.set_item_disabled(i, true)
+		if str(banners[i]["id"]) == Profile.banner_id:
+			opt.selected = i
+	opt.item_selected.connect(_on_banner_selected)
+	row.add_child(opt)
+	box.add_child(row)
+
+
+func _add_hat_row(box: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_label := Label.new()
+	name_label.text = "Hat"
+	name_label.custom_minimum_size = Vector2(190, 0)
+	name_label.add_theme_font_size_override("font_size", 17)
+	row.add_child(name_label)
+	var opt := OptionButton.new()
+	opt.custom_minimum_size = Vector2(260, 36)
+	for i in Settings.HAT_OPTIONS.size():
+		var entry: Dictionary = Settings.HAT_OPTIONS[i]
+		opt.add_item(str(entry["name"]))
+		if not Settings.is_hat_unlocked(str(entry["id"])):
+			opt.set_item_disabled(i, true)
+		if str(entry["id"]) == Settings.hat_override:
+			opt.selected = i
+	opt.item_selected.connect(_on_hat_selected)
+	row.add_child(opt)
+	box.add_child(row)
+
+
+func _on_how_back() -> void:
+	_how_layer.visible = false
+	_focus_main()
+
+
+func _on_settings_back() -> void:
+	_settings_layer.visible = false
+	_focus_main()
+
+
+func _on_banner_selected(index: int) -> void:
+	if index >= 0 and index < Profile.BANNER_IDS.size():
+		Profile.set_banner(Profile.BANNER_IDS[index])
+
+
+func _on_hat_selected(index: int) -> void:
+	if index >= 0 and index < Settings.HAT_OPTIONS.size():
+		var entry: Dictionary = Settings.HAT_OPTIONS[index]
+		if Settings.is_hat_unlocked(str(entry["id"])):
+			Settings.hat_override = str(entry["id"])
+			Settings.save_settings()
+			_refresh_choice_buttons()
 
 
 func _add_slider_row(box: VBoxContainer, text: String, minv: float, maxv: float, step: float, value: float, key: String, fmt: String) -> void:
@@ -594,7 +694,10 @@ func _on_extra_slider(key: String, value: float) -> void:
 
 
 func _on_palette_selected(index: int) -> void:
-	Settings.reticle_palette = Settings.RETICLE_PALETTES[clampi(index, 0, Settings.RETICLE_PALETTES.size() - 1)]
+	var palette: String = Settings.RETICLE_PALETTES[clampi(index, 0, Settings.RETICLE_PALETTES.size() - 1)]
+	if not Settings.is_palette_unlocked(palette):
+		return
+	Settings.reticle_palette = palette
 	Settings.save_settings()
 	_refresh_choice_buttons()
 
@@ -633,8 +736,16 @@ func _refresh_choice_buttons() -> void:
 		_char_preview_label.add_theme_color_override("font_color", col.lightened(0.25))
 
 
+func _on_practice() -> void:
+	Sound.play("click")
+	Profile.practice_next = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
 func _on_play() -> void:
 	Sound.play("click")
+	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -643,12 +754,16 @@ func _on_how() -> void:
 	Sound.play("click")
 	_how_layer.visible = true
 	_settings_layer.visible = false
+	if _how_back:
+		_how_back.call_deferred("grab_focus")
 
 
 func _on_settings() -> void:
 	Sound.play("click")
 	_settings_layer.visible = true
 	_how_layer.visible = false
+	if _settings_back:
+		_settings_back.call_deferred("grab_focus")
 
 
 func _on_sensitivity_changed(value: float) -> void:

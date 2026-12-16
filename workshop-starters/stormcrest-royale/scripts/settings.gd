@@ -14,6 +14,11 @@ const CHARACTERS := [
 	{"id": "champion", "name": "Champion", "color": Color(0.98, 0.8, 0.22), "accent": Color(0.3, 0.9, 1.0), "hat": "crown", "locked": true},
 ]
 
+const HAT_OPTIONS := [
+	{"id": "auto", "name": "Character hat"},
+	{"id": "tophat", "name": "Top Hat (level 3)", "level": 3},
+	{"id": "explorer", "name": "Explorer Cap (2 daily contracts)", "daily": 2},
+]
 const CROSSHAIR_STYLES := ["classic", "dot", "cross", "circle", "chevron", "plus"]
 const CROSSHAIR_COLORS := {
 	"white": Color(1.0, 1.0, 1.0),
@@ -70,6 +75,8 @@ var crosshair_style := "classic"
 var crosshair_color_name := "white"
 var crosshair_size := 1.0
 var reticle_palette := "default"
+var hat_override := "auto"
+var coach_seen := false
 var touch_tutorial_seen := false
 
 
@@ -118,6 +125,9 @@ func load_settings() -> void:
 	reticle_palette = str(config.get_value("hud", "reticle_palette", reticle_palette))
 	if reticle_palette not in RETICLE_PALETTES:
 		reticle_palette = "default"
+	var saved_hat := str(config.get_value("game", "hat_override", hat_override))
+	hat_override = saved_hat if HAT_OPTIONS.any(func(o): return str(o["id"]) == saved_hat) else "auto"
+	coach_seen = bool(config.get_value("hud", "coach_seen", coach_seen))
 	touch_tutorial_seen = bool(config.get_value("hud", "touch_tutorial_seen", touch_tutorial_seen))
 
 
@@ -145,6 +155,8 @@ func save_settings() -> void:
 	config.set_value("hud", "crosshair_color", crosshair_color_name)
 	config.set_value("hud", "crosshair_size", crosshair_size)
 	config.set_value("hud", "reticle_palette", reticle_palette)
+	config.set_value("game", "hat_override", hat_override)
+	config.set_value("hud", "coach_seen", coach_seen)
 	config.set_value("hud", "touch_tutorial_seen", touch_tutorial_seen)
 	config.save(CONFIG_PATH)
 
@@ -175,18 +187,57 @@ func unlock_champion() -> bool:
 	return true
 
 
+func _profile_node():
+	return get_node_or_null("/root/Profile")
+
+
+func is_hat_unlocked(id: String) -> bool:
+	if id == "auto":
+		return true
+	var prof = _profile_node()
+	for option in HAT_OPTIONS:
+		if str(option["id"]) != id:
+			continue
+		if prof == null:
+			return false
+		if option.has("level"):
+			return int(prof.get_level()) >= int(option["level"])
+		if option.has("daily"):
+			return int(prof.daily_completed_total) >= int(option["daily"])
+		return true
+	return false
+
+
+func is_palette_unlocked(id: String) -> bool:
+	if id == "default" or id == "red_green_safe":
+		return true
+	var prof = _profile_node()
+	if prof == null:
+		return false
+	if id == "blue_yellow_safe":
+		return int(prof.get_level()) >= 2
+	if id == "high_contrast":
+		return int(prof.daily_completed_total) >= 3
+	return false
+
+
 func get_character() -> Dictionary:
 	var idx := clampi(character_index, 0, CHARACTERS.size() - 1)
 	if not is_character_unlocked(idx):
 		idx = 0
-	return CHARACTERS[idx]
+	var ch: Dictionary = CHARACTERS[idx]
+	if hat_override != "auto" and is_hat_unlocked(hat_override):
+		ch = ch.duplicate()
+		ch["hat"] = hat_override
+	return ch
 
 
 func get_crosshair_color() -> Color:
 	var base: Color = CROSSHAIR_COLORS.get(crosshair_color_name, Color.WHITE)
-	var mapping: Dictionary = RETICLE_MAPS.get(reticle_palette, {})
-	if mapping.has(crosshair_color_name):
-		return mapping[crosshair_color_name]
+	if is_palette_unlocked(reticle_palette):
+		var mapping: Dictionary = RETICLE_MAPS.get(reticle_palette, {})
+		if mapping.has(crosshair_color_name):
+			return mapping[crosshair_color_name]
 	return base
 
 

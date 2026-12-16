@@ -23,7 +23,9 @@ code, or export your own version.
 Controls are listed on the briefing screen and in README.txt. Press M for the
 full island map. Sprint and tap Ctrl to slide, and watch how shots tighten when
 you aim or crouch. Finishing matches earns XP, medals and daily contracts on a
-local profile saved only on this device. On a phone or
+local profile saved only on this device. Try the Warm-up Range on the main menu
+for a five-rival match with no storm, and use the main Settings panel to equip
+unlocked banners, hats and reticle palettes. On a phone or
 tablet, touch controls appear after the first tap with a short first-run hint.
 A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
 screen shake, reduced motion, crosshair size and colour-blind palettes.

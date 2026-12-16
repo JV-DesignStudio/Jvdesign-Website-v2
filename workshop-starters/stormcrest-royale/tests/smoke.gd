@@ -59,6 +59,7 @@ func _run() -> void:
 	check("building details and animated map props exist", game.world._cloud_mmi != null and game.world._banners.size() >= 2 and game.world._ocean != null, "banners=%d" % game.world._banners.size())
 	var profile = root.get_node("Profile")
 	check("local profile has level, XP and daily contracts", profile.get_daily_challenges().size() == 3 and profile.get_level() >= 1 and profile.get_menu_summary().contains("DAILY CONTRACTS"))
+	check("unlockable banners, hats and palettes are wired", profile.get_banners().size() == 4 and settings.HAT_OPTIONS.size() >= 3 and settings.is_palette_unlocked("default") and settings.has_method("is_hat_unlocked"))
 	check("more loot for the bigger island", game.loot_manager.total_spawned >= 150, "loot=%d" % game.loot_manager.total_spawned)
 	check("30 AI spawned", game.enemies.size() == 30, "enemies=%d" % game.enemies.size())
 	check("character select applies to HUD and arms", game.hud._character_label.text == "BLAZE" and game.player._vm_arms.get_child_count() >= 4, "tag=%s" % game.hud._character_label.text)
@@ -92,6 +93,7 @@ func _run() -> void:
 	await _wait_physics(30)
 	check("match starts", game.state == "playing")
 	check("map overlay and compass are wired", game.hud.map_overlay != null and game.hud.compass != null)
+	check("weapon identity icon and small backpack limits are wired", game.hud._weapon_icon != null and game.player.MAX_SLOTS == 3 and game.hud._coach_label != null)
 	game.hud.toggle_map()
 	check("map opens while playing", game.hud.map_overlay.open)
 	game.hud.toggle_map()
@@ -99,6 +101,10 @@ func _run() -> void:
 	game._spawn_supply_drop()
 	check("supply drop spawns a glowing crate and loot", game._supply_dropped and game._supply_visual != null and game.supply_pos != Vector3.ZERO)
 	check("weapon magazine model exists for reload animation", game.player._vm_mag != null)
+	var ammo_before_auto: int = int(game.player.ammo_pool["light"])
+	var auto_drop = game.loot_manager.spawn_loot(game.player.global_position + Vector3(1.0, 0.2, 0.0), {"kind": "ammo", "weapon_id": "light", "rarity": 0, "amount": 12, "display_name": "Light Ammo"})
+	await _wait_physics(4)
+	check("ammo auto-picks up near the player", int(game.player.ammo_pool["light"]) >= ammo_before_auto + 12 and (not is_instance_valid(auto_drop) or auto_drop.collected), "ammo=%d" % int(game.player.ammo_pool["light"]))
 	# Touch controls drive the same player actions.
 	var tc = game.hud.touch_controls
 	var touch_fire := InputEventScreenTouch.new()
@@ -493,6 +499,7 @@ func _run() -> void:
 	check("victory unlocks the champion character", settings.champion_unlocked)
 	var stats: Dictionary = game.get_player_stats()
 	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 31)
+	check("match stats include practice mode flag", game.get_player_stats().has("practice"))
 	check("victory updates profile and result shows medals and XP", game.hud._result_stats.text.contains("Medals:") and game.hud._result_stats.text.contains("XP") and profile.total_matches >= 1, game.hud._result_stats.text.replace("\n", " | "))
 	# Reload scene and test defeat
 	game.queue_free()
@@ -505,5 +512,15 @@ func _run() -> void:
 	game2.player.take_damage(9999.0, null)
 	await _wait_physics(2)
 	check("defeat triggers", game2.state == "lost", "state=%s placement=%d" % [game2.state, game2.enemies.size() + 1])
+	game2.queue_free()
+	await _wait_physics(4)
+	# Warm-up range: five nearby rivals, no storm, and practice matches do not change the profile.
+	profile.practice_next = true
+	var game3 = game_scene.instantiate()
+	root.add_child(game3)
+	await _wait_physics(6)
+	game3.start_match()
+	await _wait_physics(3)
+	check("warm-up range starts five rivals with no storm", game3.practice_mode and game3.enemies.size() == 5 and game3.total_players == 6 and not game3.storm.active and game3.state == "playing", "enemies=%d players=%d storm=%s" % [game3.enemies.size(), game3.total_players, str(game3.storm.active)])
 	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
 	quit(0 if failures == 0 else 1)

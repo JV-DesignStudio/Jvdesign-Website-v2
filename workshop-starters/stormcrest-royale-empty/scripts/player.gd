@@ -23,6 +23,8 @@ var bandages := 0
 var medkits := 0
 var shield_items := 0
 var camera: Camera3D
+const MAX_SLOTS := 3
+
 var input_enabled := true
 var sliding := false
 var touch_mode := false

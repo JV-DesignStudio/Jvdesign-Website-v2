@@ -5,6 +5,13 @@ extends Node
 const PATH := "user://stormcrest_profile.cfg"
 const XP_PER_LEVEL := 300
 const DAILY_COUNT := 3
+const BANNER_IDS := ["default", "gold", "storm", "champion"]
+const BANNERS := {
+	"default": {"name": "Crest Green", "color": Color(0.26, 0.72, 0.52)},
+	"gold": {"name": "Gold Ranger", "color": Color(1.0, 0.82, 0.3), "level": 3},
+	"storm": {"name": "Storm Violet", "color": Color(0.72, 0.42, 1.0), "level": 5},
+	"champion": {"name": "Champion Blue", "color": Color(0.3, 0.8, 1.0), "champion": true},
+}
 
 const CHALLENGES := {
 	"kills3": {"title": "Sharp Shooter", "desc": "Eliminate 3 rivals", "stat": "kills", "target": 3.0, "xp": 150},
@@ -33,6 +40,9 @@ var daily_date := ""
 var daily_ids: Array[String] = []
 var daily_progress: Dictionary = {}
 var daily_done: Dictionary = {}
+var daily_completed_total := 0
+var banner_id := "default"
+var practice_next := false
 
 
 func _ready() -> void:
@@ -83,6 +93,9 @@ func load_profile() -> void:
 	win_streak = int(config.get_value("stats", "win_streak", 0))
 	best_win_streak = int(config.get_value("stats", "best_win_streak", 0))
 	xp = int(config.get_value("progress", "xp", 0))
+	var saved_banner := str(config.get_value("cosmetics", "banner", "default"))
+	banner_id = saved_banner if BANNERS.has(saved_banner) else "default"
+	daily_completed_total = int(config.get_value("cosmetics", "daily_completed", 0))
 	daily_date = str(config.get_value("daily", "date", ""))
 	daily_ids.clear()
 	var saved_ids: Array = config.get_value("daily", "ids", [])
@@ -117,6 +130,8 @@ func save_profile() -> void:
 	config.set_value("daily", "ids", daily_ids)
 	config.set_value("daily", "progress", daily_progress)
 	config.set_value("daily", "done", daily_done)
+	config.set_value("cosmetics", "banner", banner_id)
+	config.set_value("cosmetics", "daily_completed", daily_completed_total)
 	config.save(PATH)
 
 
@@ -180,6 +195,7 @@ func record_event(stat: String, amount: float = 1.0) -> Array[String]:
 		daily_progress[id] = minf(target, float(daily_progress.get(id, 0.0)) + amount)
 		if float(daily_progress[id]) >= target:
 			daily_done[id] = true
+			daily_completed_total += 1
 			xp += int(def["xp"])
 			completed.append(str(def["title"]))
 	if not completed.is_empty():
@@ -246,6 +262,7 @@ func finish_match(stats: Dictionary) -> Dictionary:
 		"title": get_title(),
 		"medals": get_medals(stats),
 		"challenges_completed": completed,
+		"banner": get_banner_name(),
 	}
 
 
@@ -273,10 +290,48 @@ func get_medals(stats: Dictionary) -> Array[String]:
 	return medals
 
 
+func is_banner_unlocked(id: String) -> bool:
+	if not BANNERS.has(id):
+		return false
+	var def: Dictionary = BANNERS[id]
+	if def.has("level"):
+		return get_level() >= int(def["level"])
+	if bool(def.get("champion", false)):
+		return wins > 0
+	return true
+
+
+func get_banners() -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	for id in BANNER_IDS:
+		var def: Dictionary = BANNERS[id]
+		list.append({"id": id, "name": str(def["name"]), "color": def["color"], "unlocked": is_banner_unlocked(id)})
+	return list
+
+
+func set_banner(id: String) -> bool:
+	if not is_banner_unlocked(id):
+		return false
+	banner_id = id
+	save_profile()
+	return true
+
+
+func get_banner_color() -> Color:
+	var def: Dictionary = BANNERS.get(banner_id, BANNERS["default"])
+	return def["color"]
+
+
+func get_banner_name() -> String:
+	var def: Dictionary = BANNERS.get(banner_id, BANNERS["default"])
+	return str(def["name"])
+
+
 func get_menu_summary() -> String:
 	ensure_daily()
 	var lines: Array[String] = []
 	lines.append("LEVEL %d  %s" % [get_level(), get_title()])
+	lines.append("BANNER  %s" % get_banner_name())
 	lines.append("XP %d / %d" % [get_level_into(), XP_PER_LEVEL])
 	lines.append("Wins %d  |  Matches %d" % [wins, total_matches])
 	lines.append("Best streak %d  |  Best finish #%d" % [best_win_streak, best_placement if best_placement > 0 else 31])

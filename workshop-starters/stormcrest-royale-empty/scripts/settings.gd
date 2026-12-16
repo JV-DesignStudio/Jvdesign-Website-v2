@@ -24,6 +24,8 @@ var crosshair_style := "classic"
 var crosshair_color_name := "white"
 var crosshair_size := 1.0
 var reticle_palette := "default"
+var hat_override := "auto"
+var coach_seen := false
 
 func apply() -> void:
 	pass

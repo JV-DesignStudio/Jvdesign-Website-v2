@@ -19,8 +19,8 @@ const STAGES = [
   { n: 5, title: 'Build the Island', files: ['scripts/world.gd'] },
   { n: 6, title: 'Loot and Backpack', files: ['scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/player.gd'] },
   { n: 7, title: 'The Storm Is Coming', files: ['scripts/storm.gd', 'scripts/minimap.gd', 'scripts/enemy.gd'] },
-  { n: 8, title: 'Bring Everything Together', files: ['scripts/game.gd', 'scripts/hud.gd', 'scripts/overlay.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd'] },
-  { n: 9, title: 'Make It Yours', files: ['scripts/weapons.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/loot_manager.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd'] }
+  { n: 8, title: 'Bring Everything Together', files: ['scripts/game.gd', 'scripts/hud.gd', 'scripts/overlay.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd', 'scripts/weapon_icon.gd'] },
+  { n: 9, title: 'Make It Yours', files: ['scripts/weapons.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/loot_manager.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd', 'scripts/weapon_icon.gd'] }
 ];
 function zipPath(stage) { return path.join(ROOT, 'battle-royale-checkpoint-' + stage.n + '.zip'); }
 async function buildStage(stage) {

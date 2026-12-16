@@ -46,6 +46,7 @@ var _smoke_mesh: SphereMesh
 var _smoke_mat: StandardMaterial3D
 var _lock_grace := 0.6
 var _visual_root: Node3D
+var practice_mode := false
 var _supply_dropped := false
 var supply_pos := Vector3.ZERO
 var _supply_visual: MeshInstance3D
@@ -53,6 +54,8 @@ var _supply_visual: MeshInstance3D
 
 func _ready() -> void:
 	rng.randomize()
+	practice_mode = Profile.practice_next
+	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_burst_mesh = BoxMesh.new()
 	_burst_mesh.size = Vector3(0.2, 0.2, 0.2)
@@ -102,7 +105,7 @@ func _build_match() -> void:
 	loot_manager = LOOT_MANAGER_SCRIPT.new()
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
-	loot_manager.spawn_all(world, rng, 160)
+	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160)
 	storm = STORM_SCRIPT.new()
 	storm.name = "Storm"
 	storm.configure(self, rng)
@@ -136,15 +139,21 @@ func _build_match() -> void:
 	var names := ENEMY_NAMES.duplicate()
 	_shuffle(names, rng)
 	var used_spawns: Array[Vector3] = []
-	for i in AI_COUNT:
+	var spawn_count := 5 if practice_mode else AI_COUNT
+	for i in spawn_count:
 		var personality: String = PERSONALITY_CYCLE[i % PERSONALITY_CYCLE.size()]
 		var spawn_pos := _pick_enemy_spawn(spawn_list, used_spawns, player_spawn)
+		if practice_mode:
+			var ang := TAU * float(i) / float(maxi(spawn_count, 1)) + 0.4
+			var warm_pos: Vector3 = player_spawn + Vector3(cos(ang), 0.0, sin(ang)) * 14.0
+			warm_pos = world.clamp_to_island(warm_pos)
+			spawn_pos = Vector3(warm_pos.x, 0.1, warm_pos.z)
 		var enemy = ENEMY_SCENE.instantiate()
 		var enemy_name: String = names[i % names.size()]
 		enemy.configure(self, personality, spawn_pos, enemy_name, rng.randi())
 		enemy_parent.add_child(enemy)
 		enemies.append(enemy)
-	total_players = AI_COUNT + 1
+	total_players = spawn_count + 1
 	# HUD
 	hud = HUD_SCRIPT.new()
 	hud.name = "HUD"
@@ -196,7 +205,11 @@ func start_match() -> void:
 	if not player.touch_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.set_input_enabled(true)
-	storm.start()
+	if practice_mode:
+		storm.active = false
+		hud.add_kill_feed("Warm-up range: 5 rivals, no storm")
+	else:
+		storm.start()
 	Sound.play("click")
 
 
@@ -247,8 +260,13 @@ func _process(delta: float) -> void:
 		Sound.set_storm_ambience(false, 0.0)
 	if state == "playing":
 		match_time += delta
-		if match_time >= 45.0 and not _supply_dropped:
+		if match_time >= 45.0 and not _supply_dropped and not practice_mode:
 			_spawn_supply_drop()
+		if player and is_instance_valid(player) and player.alive and loot_manager:
+			for loot in loot_manager.loot_nodes.duplicate():
+				if is_instance_valid(loot) and not loot.collected and loot.kind == "ammo":
+					if loot.global_position.distance_to(player.global_position) < 2.5:
+						player.pickup_loot(loot)
 		if _lock_grace > 0.0:
 			_lock_grace -= delta
 		elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode:
@@ -471,7 +489,8 @@ func on_player_died(source) -> void:
 	Sound.play("lose")
 	var placement := enemies.size() + 1
 	var stats := _match_stats(false, placement)
-	stats["profile"] = Profile.finish_match(stats)
+	if not practice_mode:
+		stats["profile"] = Profile.finish_match(stats)
 	hud.show_result(false, stats)
 
 
@@ -486,7 +505,8 @@ func _end_match(victory: bool, source_text: String) -> void:
 	var stats := _match_stats(victory, 1)
 	if victory:
 		stats["champion_unlocked"] = Settings.unlock_champion()
-	stats["profile"] = Profile.finish_match(stats)
+	if not practice_mode:
+		stats["profile"] = Profile.finish_match(stats)
 	hud.show_result(victory, stats)
 
 
@@ -541,6 +561,7 @@ func _match_stats(victory: bool, placement: int) -> Dictionary:
 	if player and player.shots_fired > 0:
 		accuracy = float(player.shots_hit) / float(player.shots_fired) * 100.0
 	return {
+		"practice": practice_mode,
 		"victory": victory,
 		"placement": placement,
 		"total_players": total_players,

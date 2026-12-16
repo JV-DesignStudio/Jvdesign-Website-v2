@@ -90,12 +90,48 @@ func _ready() -> void:
 func _build_weapon_model() -> void:
 	var def := Weapons.get_def(weapon_id)
 	var rcol: Color = Weapons.rarity(rarity)["color"]
-	var body_col: Color = def["color"]
-	_build_box(Vector3(0.86, 0.14, 0.18), body_col, Vector3(0, 0.78, 0))
-	_build_box(Vector3(0.36, 0.1, 0.12), (def["body"] as Color), Vector3(0.05, 0.67, 0))
-	_build_box(Vector3(0.22, 0.22, 0.16), (def["body"] as Color), Vector3(-0.24, 0.66, 0))
-	var gem := _build_box(Vector3(0.12, 0.12, 0.2), rcol, Vector3(0.18, 0.78, 0))
-	gem.material_override = _glow_material(rcol)
+	var accent: Color = def["color"]
+	var body: Color = def["body"]
+	match weapon_id:
+		"pistol":
+			_build_box(Vector3(0.5, 0.14, 0.16), body, Vector3(0, 0.78, 0))
+			_build_box(Vector3(0.2, 0.26, 0.13), body.darkened(0.1), Vector3(-0.17, 0.64, 0))
+			_build_box(Vector3(0.24, 0.07, 0.12), accent, Vector3(0.14, 0.88, 0))
+			_build_box(Vector3(0.09, 0.09, 0.09), rcol, Vector3(0.14, 0.94, 0))
+		"smg":
+			_build_box(Vector3(0.68, 0.16, 0.17), body, Vector3(0.04, 0.78, 0))
+			_build_box(Vector3(0.2, 0.14, 0.15), body.lightened(0.08), Vector3(-0.36, 0.78, 0))
+			_build_box(Vector3(0.13, 0.32, 0.13), body.darkened(0.14), Vector3(0.1, 0.55, 0))
+			_build_box(Vector3(0.33, 0.08, 0.14), accent, Vector3(0.32, 0.81, 0))
+			_build_box(Vector3(0.12, 0.04, 0.07), body.lightened(0.15), Vector3(0.08, 0.9, 0))
+			_build_box(Vector3(0.1, 0.1, 0.1), rcol, Vector3(-0.12, 0.9, 0))
+		"ar":
+			_build_box(Vector3(0.86, 0.16, 0.17), body, Vector3(0.06, 0.78, 0))
+			_build_box(Vector3(0.26, 0.14, 0.15), body.lightened(0.08), Vector3(-0.46, 0.78, 0))
+			_build_box(Vector3(0.36, 0.1, 0.14), accent, Vector3(0.45, 0.82, 0))
+			_build_box(Vector3(0.13, 0.34, 0.13), body.darkened(0.14), Vector3(0.12, 0.55, 0))
+			_build_box(Vector3(0.28, 0.04, 0.09), body.lightened(0.18), Vector3(0.14, 0.9, 0))
+			_build_box(Vector3(0.11, 0.11, 0.11), rcol, Vector3(-0.08, 0.92, 0))
+		"shotgun":
+			_build_box(Vector3(0.94, 0.09, 0.09), body, Vector3(0.16, 0.83, -0.055))
+			_build_box(Vector3(0.94, 0.09, 0.09), body.lightened(0.06), Vector3(0.16, 0.73, 0.055))
+			_build_box(Vector3(0.22, 0.2, 0.22), body.darkened(0.12), Vector3(0.05, 0.77, 0))
+			_build_box(Vector3(0.34, 0.16, 0.17), accent, Vector3(0.46, 0.72, 0))
+			_build_box(Vector3(0.24, 0.14, 0.17), body.darkened(0.2), Vector3(-0.45, 0.74, 0))
+			_build_box(Vector3(0.11, 0.11, 0.11), rcol, Vector3(0.07, 0.92, 0))
+		"sniper":
+			_build_box(Vector3(1.08, 0.1, 0.11), body, Vector3(0.08, 0.76, 0))
+			_build_box(Vector3(0.52, 0.06, 0.07), accent, Vector3(0.6, 0.76, 0))
+			_build_box(Vector3(0.28, 0.13, 0.15), body.lightened(0.08), Vector3(-0.5, 0.75, 0))
+			_build_box(Vector3(0.38, 0.09, 0.14), body.darkened(0.15), Vector3(0.08, 0.86, 0))
+			_build_box(Vector3(0.1, 0.18, 0.1), body.darkened(0.2), Vector3(0.28, 0.67, 0))
+			_build_box(Vector3(0.1, 0.18, 0.1), body.darkened(0.2), Vector3(0.52, 0.67, 0))
+			_build_box(Vector3(0.12, 0.12, 0.12), rcol, Vector3(-0.1, 0.9, 0))
+		_:
+			_build_box(Vector3(0.7, 0.14, 0.16), body, Vector3(0, 0.78, 0))
+			_build_box(Vector3(0.12, 0.12, 0.2), rcol, Vector3(0.18, 0.8, 0))
+	var glow := _build_box(Vector3(0.1, 0.06, 0.1), rcol, Vector3(0.18, 0.9, 0))
+	glow.material_override = _glow_material(rcol)
 
 
 func _glow_material(color: Color) -> StandardMaterial3D:

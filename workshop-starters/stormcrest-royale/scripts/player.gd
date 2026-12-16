@@ -21,7 +21,7 @@ const BASE_FOV := 76.0
 const AIM_FOVS := [58.0, 50.0, 42.0]
 const SCOPE_FOVS := [34.0, 22.0, 14.0]
 const MOUSE_SENS := 0.0022
-const MAX_SLOTS := 5
+const MAX_SLOTS := 3
 const SLIDE_TIME := 0.62
 const SLIDE_SPEED := 12.6
 const SLIDE_COOLDOWN := 0.9
@@ -659,31 +659,50 @@ func _rebuild_viewmodel() -> void:
 	_vm_mag = null
 	match weapon_id:
 		"pistol":
-			_vm_box(Vector3(0.1, 0.11, 0.36), dark, Vector3(0, 0, 0))
-			_vm_box(Vector3(0.08, 0.06, 0.2), accent, Vector3(0, 0.07, -0.08))
-			_vm_mag = _vm_box(Vector3(0.08, 0.17, 0.09), dark.darkened(0.2), Vector3(0, -0.12, 0.09))
+			_vm_box(Vector3(0.1, 0.09, 0.38), dark, Vector3(0, 0, 0))
+			_vm_box(Vector3(0.08, 0.055, 0.34), accent, Vector3(0, 0.065, -0.02))
+			_vm_box(Vector3(0.03, 0.05, 0.04), dark.lightened(0.25), Vector3(0, 0.11, -0.17))
+			_vm_box(Vector3(0.06, 0.07, 0.12), dark.lightened(0.1), Vector3(0, 0.02, -0.22))
+			_vm_mag = _vm_box(Vector3(0.08, 0.19, 0.09), dark.darkened(0.25), Vector3(0, -0.13, 0.09))
 		"smg":
 			_vm_box(Vector3(0.11, 0.13, 0.5), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.28), accent, Vector3(0, 0.02, -0.3))
-			_vm_mag = _vm_box(Vector3(0.07, 0.22, 0.09), dark.darkened(0.2), Vector3(0, -0.14, 0.06))
+			_vm_box(Vector3(0.045, 0.045, 0.34), dark.darkened(0.15), Vector3(0, 0.085, -0.28))
+			_vm_box(Vector3(0.035, 0.12, 0.05), dark.lightened(0.25), Vector3(0, 0.14, -0.12))
+			_vm_box(Vector3(0.06, 0.09, 0.2), dark.lightened(0.05), Vector3(0, -0.01, 0.36))
+			_vm_box(Vector3(0.04, 0.12, 0.06), dark.darkened(0.2), Vector3(0.05, -0.08, 0.3))
+			_vm_mag = _vm_box(Vector3(0.07, 0.26, 0.09), dark.darkened(0.25), Vector3(0, -0.16, 0.06))
 			_vm_box(Vector3(0.09, 0.08, 0.16), accent.darkened(0.2), Vector3(0, 0.11, 0.04))
 		"ar":
 			_vm_box(Vector3(0.12, 0.14, 0.68), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.4), accent, Vector3(0, 0.02, -0.46))
-			_vm_mag = _vm_box(Vector3(0.08, 0.24, 0.1), dark.darkened(0.2), Vector3(0, -0.15, 0.02))
-			_vm_box(Vector3(0.11, 0.12, 0.22), dark.lightened(0.08), Vector3(0, 0.0, 0.4))
-			_vm_box(Vector3(0.08, 0.04, 0.16), accent, Vector3(0, 0.1, -0.08))
+			_vm_box(Vector3(0.05, 0.05, 0.96), dark.darkened(0.2), Vector3(0, 0.01, -0.28))
+			_vm_box(Vector3(0.035, 0.09, 0.05), dark.lightened(0.25), Vector3(0, 0.12, -0.58))
+			_vm_box(Vector3(0.09, 0.045, 0.46), dark.lightened(0.15), Vector3(0, 0.1, 0.02))
+			_vm_box(Vector3(0.075, 0.1, 0.1), accent.lightened(0.1), Vector3(0, 0.15, -0.12))
+			_vm_box(Vector3(0.1, 0.16, 0.34), dark.lightened(0.06), Vector3(0, -0.01, 0.46))
+			_vm_box(Vector3(0.12, 0.1, 0.06), dark.darkened(0.2), Vector3(0, -0.05, 0.64))
+			_vm_mag = _vm_box(Vector3(0.08, 0.27, 0.11), dark.darkened(0.25), Vector3(0, -0.17, 0.03))
 		"shotgun":
-			_vm_box(Vector3(0.13, 0.13, 0.72), dark, Vector3(0, 0, 0))
-			_vm_box(Vector3(0.08, 0.08, 0.5), accent, Vector3(0, 0.03, -0.5))
-			_vm_box(Vector3(0.11, 0.2, 0.26), dark.lightened(0.05), Vector3(0, -0.03, 0.45))
+			_vm_box(Vector3(0.075, 0.075, 0.88), dark, Vector3(-0.035, 0.03, -0.26))
+			_vm_box(Vector3(0.075, 0.075, 0.88), dark.lightened(0.1), Vector3(0.035, -0.03, -0.26))
+			_vm_box(Vector3(0.11, 0.15, 0.42), accent, Vector3(0, -0.055, -0.34))
+			_vm_box(Vector3(0.12, 0.14, 0.34), dark.lightened(0.06), Vector3(0, 0.0, 0.46))
+			_vm_box(Vector3(0.13, 0.04, 0.16), accent.lightened(0.12), Vector3(0, 0.1, 0.62))
+			_vm_box(Vector3(0.11, 0.06, 0.34), dark.darkened(0.15), Vector3(0, -0.03, 0.2))
+			_vm_box(Vector3(0.1, 0.2, 0.09), dark.lightened(0.05), Vector3(0, -0.04, 0.58))
 			_vm_box(Vector3(0.09, 0.15, 0.09), accent.darkened(0.2), Vector3(0, -0.13, 0.02))
 		"sniper":
-			_vm_box(Vector3(0.1, 0.12, 0.86), dark, Vector3(0, 0, 0))
-			_vm_box(Vector3(0.05, 0.05, 0.62), accent, Vector3(0, 0.02, -0.62))
-			_vm_box(Vector3(0.09, 0.16, 0.3), dark.lightened(0.06), Vector3(0, -0.01, 0.5))
-			_vm_box(Vector3(0.07, 0.07, 0.3), accent, Vector3(0, 0.13, -0.06))
-			_vm_mag = _vm_box(Vector3(0.08, 0.16, 0.08), dark.darkened(0.2), Vector3(0, -0.12, 0.08))
+			_vm_box(Vector3(0.105, 0.12, 0.9), dark, Vector3(0, 0, 0))
+			_vm_box(Vector3(0.045, 0.045, 1.02), accent, Vector3(0, 0.02, -0.62))
+			_vm_box(Vector3(0.04, 0.04, 1.2), dark.darkened(0.25), Vector3(0, 0.005, -0.45))
+			_vm_box(Vector3(0.095, 0.1, 0.48), accent, Vector3(0, 0.145, -0.12))
+			_vm_box(Vector3(0.07, 0.07, 0.7), dark.lightened(0.05), Vector3(0, 0.145, -0.32))
+			_vm_box(Vector3(0.085, 0.085, 0.06), Color(0.35, 0.62, 0.95), Vector3(0, 0.145, -0.67))
+			_vm_box(Vector3(0.1, 0.11, 0.44), dark.lightened(0.04), Vector3(0, -0.01, 0.68))
+			_vm_box(Vector3(0.12, 0.1, 0.1), dark.darkened(0.15), Vector3(0, -0.07, 0.9))
+			_vm_box(Vector3(0.04, 0.24, 0.06), dark.darkened(0.15), Vector3(0.08, 0.19, -0.5))
+			_vm_mag = _vm_box(Vector3(0.08, 0.18, 0.09), dark.darkened(0.25), Vector3(0, -0.13, 0.1))
 		_:
 			_vm_box(Vector3(0.1, 0.12, 0.5), dark, Vector3(0, 0, 0))
 	if _vm_mag:
@@ -881,13 +900,13 @@ func pickup_loot(loot) -> void:
 			ammo_pool[ammo_type] = mini(999, int(ammo_pool.get(ammo_type, 0)) + int(loot.amount))
 			message.emit("+%d %s" % [int(loot.amount), Weapons.AMMO_NAMES.get(ammo_type, "Ammo")], Color(0.95, 0.86, 0.5))
 		"health":
-			medkits = mini(3, medkits + 1)
+			medkits = mini(2, medkits + 1)
 			message.emit("Picked up a Medkit (press H)", Color(0.55, 0.95, 0.65))
 		"bandage":
-			bandages = mini(5, bandages + 1)
+			bandages = mini(3, bandages + 1)
 			message.emit("Picked up a Bandage (press H)", Color(0.95, 0.9, 0.75))
 		"shield":
-			shield_items = mini(3, shield_items + 1)
+			shield_items = mini(2, shield_items + 1)
 			message.emit("Picked up a Shield Potion (press G)", Color(0.55, 0.8, 1.0))
 	game.loot_manager.remove_loot(loot)
 

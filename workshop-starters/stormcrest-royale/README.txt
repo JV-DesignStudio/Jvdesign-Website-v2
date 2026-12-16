@@ -20,7 +20,8 @@ F3           FPS and render-scale overlay
 Pause menu   sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty
 R            reload
 E            pick up loot
-1 - 5        switch weapon slot
+1 - 3        switch weapon slot
+Ammo         picked up automatically when you walk near it
 H            use best healing item
 G            drink a shield potion
 Tab          open / close the ranger backpack
@@ -61,7 +62,17 @@ headshots. Levels and titles (Rookie to Island Legend), wins, streaks and best
 finish are saved locally. Each day offers three contracts such as 3 eliminations,
 5 slides, 12 pickups or a match win; completing one awards bonus XP. Result
 screens show medals and XP gained. A supply drop lands after 45 seconds with
-legendary weapons and supplies.
+legendary weapons and supplies. Banners, hats and two reticle palettes unlock
+with levels, wins and completed daily contracts. The Warm-up Range button on
+the main menu starts a five-rival, no-storm practice match, and first-time
+coach marks explain move, look, shoot and loot.
+
+Weapons and backpack
+--------------------
+Each weapon has its own low-poly first-person model, pickup model and HUD
+silhouette. The backpack holds three weapons, three bandages, two medkits and
+two shield potions; current slots, consumables and ammo counts are always shown
+on the HUD. Ammo is collected automatically when you walk near it.
 
 Movement
 --------

@@ -96,6 +96,20 @@ the pause menu.
   a glowing crate and beam spawn two legendary weapons, a shield potion and a
   medkit, plus a kill-feed note. It shows on the minimap and full map.
 
+## Weapon identity, inventory and cosmetics
+
+- `weapon_icon.gd` draws a distinct 2D silhouette for each gun in the HUD. The
+  viewmodels in `player.gd` and the ground pickup models in `loot.gd` use
+  different barrels, stocks, scopes, magazines and colours per weapon.
+- Ammo loot within 2.5 m is auto-collected by `game._process()`. The backpack is
+  capped at 3 weapon slots, 3 bandages, 2 medkits and 2 shield potions, and the
+  HUD now shows slots, consumables and all four ammo pools at all times.
+- `Profile` stores unlockable banners (levels and wins); `Settings` gates hats
+  and reticle palettes on level and daily-contract progress. The main menu shows
+  the equipped banner colour and the Warm-up Range button (five nearby rivals,
+  no storm, no profile changes). First-run coach marks step through move, look,
+  shoot and loot, and low FPS automatically lowers render scale.
+
 ## Phones and gamepads
 
 - `scripts/touch_controls.gd` is a Control on top of the HUD. The first
@@ -174,6 +188,8 @@ The test parks the rivals, wakes one at a time, and checks:
 - map overlay and compass toggles, supply drop spawn, reload magazine model,
   animated banners/clouds/water, local profile XP and daily contracts, result
   medals and XP text
+- weapon identity icon, 3-slot backpack limits, automatic ammo pickup, cosmetic
+  unlock methods, coach label and the five-rival warm-up range
 
 The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length
