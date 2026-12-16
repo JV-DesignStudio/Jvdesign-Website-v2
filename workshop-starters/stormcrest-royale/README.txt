@@ -67,7 +67,20 @@ screens show medals and XP gained. A supply drop lands after 45 seconds with
 legendary weapons and supplies. Banners, hats and two reticle palettes unlock
 with levels, wins and completed daily contracts. The Warm-up Range button on
 the main menu starts a five-rival, no-storm practice match, and first-time
-coach marks explain move, look, shoot and loot.
+coach marks explain move, look, shoot and loot. Weapon mastery points from
+damage unlock five skins per gun (Gilded, Crimson Edge, Arctic Camo and
+Stormforged); choose them in Settings > Cosmetics.
+
+Classroom lobby
+---------------
+On the teacher computer run `npm run relay:stormcrest` from the
+Jvdesign-Website-v2 folder and give students the printed LAN address. Open
+Classroom Lobby, create a room and share the room code or link with
+`?room=CODE`. Students on the same network join, the host starts the match, and
+everyone plays the same seeded island, loot and storm. Results appear on the
+class leaderboard in the lobby. Names and results stay in the relay memory
+only; there are no accounts. This is a shared-seed class competition, not
+live shared player avatars.
 
 Weapons and backpack
 --------------------

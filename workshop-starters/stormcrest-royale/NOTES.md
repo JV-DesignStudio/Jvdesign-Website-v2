@@ -96,6 +96,20 @@ the pause menu.
   a glowing crate and beam spawn two legendary weapons, a shield potion and a
   medkit, plus a kill-feed note. It shows on the minimap and full map.
 
+## Weapon mastery and classroom lobby
+
+- Each weapon stores mastery points in `Profile.weapon_points` from damage
+  dealt. `Weapons.SKINS` unlocks Standard, Gilded (300), Crimson Edge (800),
+  Arctic Camo (1500) and Stormforged (2500). `Settings.weapon_skins` remembers
+  the choice; `Settings.get_weapon_visuals()` recolours the viewmodel and HUD
+  silhouette.
+- `scripts/classroom_lobby.gd` (autoload `Lobby`) connects with a
+  `WebSocketPeer` to the teacher relay, handles room state/start/standings and
+  seeds the match from the host's shared seed (`game._world_seed`).
+  `scripts/stormcrest-lobby-relay.cjs` serves the site and WebSocket on port
+  8789 with in-memory rooms. This is a shared-seed competition, not real-time
+  avatar multiplayer.
+
 ## Vaulting, doors, crates and smarter AI
 
 - `player.try_vault()` casts a waist ray forward, measures the obstacle top
@@ -206,6 +220,7 @@ The test parks the rivals, wakes one at a time, and checks:
 - weapon identity icon, 3-slot backpack limits, automatic ammo pickup, cosmetic
   unlock methods, coach label and the five-rival warm-up range
 - searchable crates, automatic doors, vault hook and AI gunshot investigation
+- weapon mastery/skins and classroom lobby hooks
 
 The full-match test runs 30 rivals against an auto-aim test ranger, checks a
 navigate path through a warehouse door, and reports the simulated match length

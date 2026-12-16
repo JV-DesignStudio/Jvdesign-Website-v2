@@ -108,6 +108,14 @@ const AMMO_NAMES := {
 }
 
 const WEAPON_IDS := ["pistol", "smg", "ar", "shotgun", "sniper"]
+const SKIN_IDS := ["standard", "gilded", "crimson", "arctic", "storm"]
+const SKINS := {
+	"standard": {"name": "Standard", "points": 0, "accent": null, "body": null},
+	"gilded": {"name": "Gilded", "points": 300, "accent": Color(1.0, 0.82, 0.3), "body": Color(0.34, 0.27, 0.16)},
+	"crimson": {"name": "Crimson Edge", "points": 800, "accent": Color(1.0, 0.3, 0.28), "body": Color(0.32, 0.14, 0.15)},
+	"arctic": {"name": "Arctic Camo", "points": 1500, "accent": Color(0.8, 0.95, 1.0), "body": Color(0.28, 0.38, 0.48)},
+	"storm": {"name": "Stormforged", "points": 2500, "accent": Color(0.72, 0.42, 1.0), "body": Color(0.22, 0.16, 0.34)},
+}
 
 
 static func get_def(weapon_id: String) -> Dictionary:
@@ -124,6 +132,11 @@ static func rarity_index_for_color(index: int) -> int:
 
 static func display_name(weapon_id: String, rarity_index: int) -> String:
 	return "%s %s" % [rarity(rarity_index)["name"], get_def(weapon_id)["name"]]
+
+
+static func skin_required_points(skin_id: String) -> int:
+	var skin: Dictionary = SKINS.get(skin_id, SKINS["standard"])
+	return int(skin["points"])
 
 
 static func power_score(weapon_id: String, rarity_index: int) -> float:

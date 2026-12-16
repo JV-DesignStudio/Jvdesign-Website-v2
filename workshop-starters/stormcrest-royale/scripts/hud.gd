@@ -756,9 +756,14 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 	var completed: Array = prof.get("challenges_completed", [])
 	if not completed.is_empty():
 		extra_lines.append("Daily contracts: " + _join_text(completed))
+	var new_skins: Array = prof.get("weapon_skins_unlocked", [])
+	if not new_skins.is_empty():
+		extra_lines.append("Weapon skins unlocked: " + _join_text(new_skins))
 	if not prof.is_empty():
 		var level_up := "  (LEVEL UP!)" if bool(prof.get("level_up", false)) else ""
 		extra_lines.append("+%d XP  |  Level %d %s%s" % [int(prof.get("xp_gained", 0)), int(prof.get("level", 1)), str(prof.get("title", "Rookie")), level_up])
+	if Lobby != null and Lobby.connected:
+		extra_lines.append("Classroom room %s  ?  return to Main Menu for standings" % Lobby.room_code)
 	if not extra_lines.is_empty():
 		_result_stats.text += "\n" + "\n".join(extra_lines)
 	_result.visible = true

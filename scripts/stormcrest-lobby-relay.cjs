@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/*
+ * Local classroom relay for Stormcrest Royale.
+ *
+ * Serves the static site and a WebSocket lobby on one origin so learners on the
+ * same network can join a room by code. No accounts, no database: player names,
+ * ready state and match results live in memory only and disappear with the room.
+ *
+ *   npm run relay:stormcrest
+ *   Open http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/
+ *
+ * Environment:
+ *   STORMCREST_RELAY_PORT  default 8789
+ *   STORMCREST_RELAY_HOST  default 0.0.0.0
+ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+
+const ROOT = path.resolve(__dirname, '..');
+const MAX_ROOM_CLIENTS = 32;
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+  '.ico': 'image/x-icon', '.wasm': 'application/wasm', '.pck': 'application/octet-stream',
+  '.zip': 'application/zip', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8',
+  '.wav': 'audio/wav', '.mp3': 'audio/mpeg'
+};
+
+function lanAddresses() {
+  const out = [];
+  const nets = os.networkInterfaces();
+  Object.keys(nets).forEach((name) => {
+    (nets[name] || []).forEach((net) => {
+      if (net.family === 'IPv4' && !net.internal) out.push(net.address);
+    });
+  });
+  return out;
+}
+
+function cleanName(value, fallback) {
+  const text = String(value == null ? '' : value).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+  return text || fallback;
+}
+
+function startRelay(opts) {
+  opts = opts || {};
+  const root = path.resolve(opts.root || ROOT);
+  const port = opts.port == null ? Number(process.env.STORMCREST_RELAY_PORT || 8789) : opts.port;
+  const host = opts.host || process.env.STORMCREST_RELAY_HOST || '0.0.0.0';
+  const quiet = !!opts.quiet;
+  const rooms = new Map();
+
+  function roomFor(code) {
+    if (!rooms.has(code)) {
+      rooms.set(code, {
+        code, clients: new Map(), nextId: 1, hostId: null, status: 'lobby', seed: 0
+      });
+    }
+    return rooms.get(code);
+  }
+
+  function listStandings(room) {
+    return [...room.clients.values()]
+      .filter((p) => p.result)
+      .map((p) => ({
+        id: p.id, name: p.name, placement: p.result.placement,
+        kills: p.result.kills, damage: p.result.damage,
+        time: p.result.time, accuracy: p.result.accuracy, victory: p.result.victory
+      }))
+      .sort((a, b) => a.placement - b.placement || b.kills - a.kills);
+  }
+
+  function stateFor(room, viewer) {
+    return {
+      type: 'state', room: room.code, you: viewer ? viewer.id : -1,
+      hostId: room.hostId, status: room.status,
+      players: [...room.clients.values()].map((p) => ({
+        id: p.id, name: p.name, character: p.character, hasResult: !!p.result
+      })),
+      standings: listStandings(room)
+    };
+  }
+
+  function send(ws, obj) {
+    try { ws.send(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function broadcast(room, obj) {
+    for (const ws of room.clients.keys()) send(ws, obj);
+  }
+
+  function broadcastState(room) {
+    for (const [ws, viewer] of room.clients.entries()) send(ws, stateFor(room, viewer));
+  }
+
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url || '/', 'http://localhost');
+    if (url.pathname === '/relay-health' || url.pathname === '/stormcrest-relay-health') {
+      let clients = 0;
+      rooms.forEach((room) => { clients += room.clients.size; });
+      const body = JSON.stringify({ ok: true, rooms: rooms.size, clients });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' }); res.end('Method not allowed'); return;
+    }
+    let rel;
+    try { rel = decodeURIComponent(url.pathname); } catch (e) { res.writeHead(400); res.end('Bad path'); return; }
+    let file = path.normalize(path.join(root, rel));
+    if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found'); return;
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    if (req.method === 'HEAD') { res.end(); return; }
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  });
+
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 32 * 1024 });
+
+  server.on('upgrade', (req, socket, head) => {
+    let url;
+    try { url = new URL(req.url || '/', 'http://localhost'); } catch (e) { socket.destroy(); return; }
+    if (url.pathname !== '/stormcrest-lobby') { socket.destroy(); return; }
+    const code = (url.searchParams.get('room') || '').toUpperCase();
+    if (!/^[A-Z0-9_-]{2,12}$/.test(code)) {
+      wss.handleUpgrade(req, socket, head, (ws) => { send(ws, { type: 'error', message: 'Invalid room code' }); setTimeout(() => ws.close(), 100); });
+      return;
+    }
+    const room = roomFor(code);
+    if (room.clients.size >= MAX_ROOM_CLIENTS) {
+      wss.handleUpgrade(req, socket, head, (ws) => { send(ws, { type: 'error', message: 'Room is full' }); setTimeout(() => ws.close(), 100); });
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', result: null };
+      if (room.hostId == null) room.hostId = player.id;
+      room.clients.set(ws, player);
+      ws.room = room;
+      ws.player = player;
+      if (!quiet) console.log('[stormcrest ' + code + '] connected (' + room.clients.size + ')');
+      send(ws, { type: 'welcome', id: player.id, room: room.code, hostId: room.hostId });
+      broadcastState(room);
+
+      ws.on('message', (raw) => {
+        let msg;
+        try { msg = JSON.parse(String(raw)); } catch (e) { return; }
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'join') {
+          player.name = cleanName(msg.name, 'Ranger ' + player.id);
+          player.character = cleanName(msg.character, 'Ranger');
+          broadcastState(room);
+        } else if (msg.type === 'start') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can start' }); return; }
+          const seed = Number.isFinite(Number(msg.seed)) ? Math.abs(Math.trunc(Number(msg.seed))) : 12345;
+          room.status = 'playing';
+          room.seed = seed;
+          for (const p of room.clients.values()) p.result = null;
+          broadcast(room, { type: 'start', seed, room: room.code });
+          broadcastState(room);
+        } else if (msg.type === 'result') {
+          player.result = {
+            placement: Math.max(1, Number(msg.placement) || 1),
+            kills: Math.max(0, Number(msg.kills) || 0),
+            damage: Math.max(0, Number(msg.damage) || 0),
+            time: Math.max(0, Number(msg.time) || 0),
+            accuracy: Math.max(0, Number(msg.accuracy) || 0),
+            victory: !!msg.victory
+          };
+          broadcast(room, { type: 'standings', standings: listStandings(room) });
+          broadcastState(room);
+        } else if (msg.type === 'reset') {
+          if (player.id !== room.hostId) return;
+          room.status = 'lobby';
+          for (const p of room.clients.values()) p.result = null;
+          broadcastState(room);
+        } else if (msg.type === 'ping') {
+          send(ws, { type: 'pong' });
+        }
+      });
+
+      ws.on('close', () => {
+        room.clients.delete(ws);
+        if (!quiet) console.log('[stormcrest ' + code + '] disconnected (' + room.clients.size + ')');
+        if (room.clients.size === 0) {
+          rooms.delete(code);
+          return;
+        }
+        if (room.hostId === player.id) {
+          room.hostId = room.clients.values().next().value.id;
+        }
+        broadcastState(room);
+      });
+      ws.on('error', () => { try { ws.close(); } catch (e) {} });
+    });
+  });
+
+  server.on('listening', () => {
+    if (quiet) return;
+    const actualPort = server.address() && server.address().port ? server.address().port : port;
+    console.log('\nStormcrest Royale classroom relay');
+    console.log('  Local:   http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/');
+    lanAddresses().forEach((ip) => {
+      console.log('  Network: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/');
+    });
+    console.log('  Health:  http://localhost:' + actualPort + '/relay-health');
+    console.log('  Press Ctrl+C to stop.\n');
+  });
+
+  server.listen(port, host);
+  server.relayRooms = rooms;
+  return server;
+}
+
+if (require.main === module) startRelay({});
+module.exports = { startRelay };

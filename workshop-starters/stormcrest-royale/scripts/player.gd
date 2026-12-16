@@ -60,6 +60,7 @@ var shots_fired := 0
 var shots_hit := 0
 var loot_collected := 0
 var headshots := 0
+var weapon_damage: Dictionary = {}
 var slides_used := 0
 var shields_used := 0
 var min_health := 100.0
@@ -709,8 +710,9 @@ func _rebuild_viewmodel() -> void:
 		return
 	var weapon := slots[current_slot]
 	var def := Weapons.get_def(str(weapon["id"]))
-	var accent: Color = def["color"]
-	var dark: Color = def["body"]
+	var visuals: Dictionary = Settings.get_weapon_visuals(str(weapon["id"]))
+	var accent: Color = visuals["accent"]
+	var dark: Color = visuals["body"]
 	var rcol: Color = Weapons.rarity(int(weapon["rarity"]))["color"]
 	var weapon_id := str(weapon["id"])
 	_vm_mag = null
@@ -813,6 +815,8 @@ func _fire() -> void:
 	var spread: float = _current_spread_radians()
 	var did_hit := false
 	var hit_world := false
+	var shot_damage := 0.0
+	var current_wid := str(weapon["id"])
 	last_hit_headshot = false
 	var aim_basis := camera.global_transform.basis.orthonormalized()
 	var origin := camera.global_position
@@ -846,6 +850,7 @@ func _fire() -> void:
 				did_hit = true
 				if collider.is_in_group("enemy"):
 					damage_dealt += dmg
+					shot_damage += dmg
 					Profile.record_event("damage", dmg)
 			if not hit_character:
 				hit_world = true
@@ -859,6 +864,8 @@ func _fire() -> void:
 		shots_hit += 1
 		hit_marker.emit()
 		Sound.play("hit", -2.0)
+	if shot_damage > 0.0:
+		weapon_damage[current_wid] = float(weapon_damage.get(current_wid, 0.0)) + shot_damage
 	if last_hit_headshot:
 		headshots += 1
 		Profile.record_event("headshots", 1.0)

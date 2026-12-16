@@ -65,7 +65,7 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd',
     'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];
@@ -76,7 +76,7 @@ function check(name, ok, detail = '') {
   const project = await zip.file('StormcrestRoyale/project.godot').async('string');
   check('project uses Compatibility renderer', /rendering_method="gl_compatibility"/.test(project));
   check('project names Stormcrest Royale and main scene', /config\/name="Stormcrest Royale"/.test(project) && /run\/main_scene="res:\/\/scenes\/main\.tscn"/.test(project));
-  check('project registers Settings, Sound and Profile autoloads', /Settings="\*res:\/\/scripts\/settings\.gd"/.test(project) && /Sound="\*res:\/\/scripts\/sound\.gd"/.test(project) && /Profile="\*res:\/\/scripts\/profile\.gd"/.test(project));
+  check('project registers Profile, Settings, Sound and Lobby autoloads', /Settings="\*res:\/\/scripts\/settings\.gd"/.test(project) && /Sound="\*res:\/\/scripts\/sound\.gd"/.test(project) && /Profile="\*res:\/\/scripts\/profile\.gd"/.test(project) && /Lobby="\*res:\/\/scripts\/classroom_lobby\.gd"/.test(project));
   const preset = await zip.file('StormcrestRoyale/export_presets.cfg').async('string');
   check('Web preset disables threads', /platform="Web"/.test(preset) && /variant\/thread_support=false/.test(preset));
   const smoke = await zip.file('StormcrestRoyale/tests/smoke.gd').async('string');
@@ -136,7 +136,7 @@ function check(name, ok, detail = '') {
   const cp8 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-8.zip')));
   const cp9 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-9.zip')));
   const cpHas = (z, n) => Object.keys(z.files).includes('StormcrestRoyale/' + n);
-  check('checkpoints include touch controls, character preview and profile', cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp8, 'scripts/profile.gd') && cpHas(cp8, 'scripts/map_overlay.gd') && cpHas(cp8, 'scripts/compass.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/profile.gd') && cpHas(cp8, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/door.gd') && cpHas(cp9, 'scripts/loot_crate.gd'));
+  check('checkpoints include touch controls, character preview and profile', cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp8, 'scripts/profile.gd') && cpHas(cp8, 'scripts/map_overlay.gd') && cpHas(cp8, 'scripts/compass.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/profile.gd') && cpHas(cp8, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/door.gd') && cpHas(cp9, 'scripts/loot_crate.gd') && cpHas(cp8, 'scripts/classroom_lobby.gd') && cpHas(cp9, 'scripts/classroom_lobby.gd'));
   const emptyZipFile = path.join(ROOT, 'battle-royale-empty-starter.zip');
   if (fs.existsSync(emptyZipFile)) {
     const emptyZip = await JSZip.loadAsync(fs.readFileSync(emptyZipFile));
@@ -155,12 +155,13 @@ function check(name, ok, detail = '') {
     const emptyWeaponIcon = await read('scripts/weapon_icon.gd');
     const emptyDoor = await read('scripts/door.gd');
     const emptyCrate = await read('scripts/loot_crate.gd');
-    check('empty starter carries new script stubs and TODOs', /TODO Stage 8/.test(emptyTouch) && /TODO Stage 8/.test(emptyPreview) && /TODO Stage 8/.test(emptyProfile) && /TODO Stage 8/.test(emptyMap) && /TODO Stage 8/.test(emptyCompass) && /TODO Stage 8/.test(emptyWeaponIcon) && /TODO Stage 5/.test(emptyDoor) && /TODO Stage 5/.test(emptyCrate) && /hitboxes/.test(emptyEnemy) && /slide/.test(emptyPlayer));
+    const emptyLobby = await read('scripts/classroom_lobby.gd');
+    check('empty starter carries new script stubs and TODOs', /TODO Stage 8/.test(emptyTouch) && /TODO Stage 8/.test(emptyPreview) && /TODO Stage 8/.test(emptyProfile) && /TODO Stage 8/.test(emptyMap) && /TODO Stage 8/.test(emptyCompass) && /TODO Stage 8/.test(emptyWeaponIcon) && /TODO Stage 5/.test(emptyDoor) && /TODO Stage 5/.test(emptyCrate) && /TODO Stage 8/.test(emptyLobby) && /hitboxes/.test(emptyEnemy) && /slide/.test(emptyPlayer));
   } else {
     check('empty starter zip exists', false);
   }
   const labFiles = Object.keys(labZip.files).filter((n) => !labZip.files[n].dir);
-  check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');
+  check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');
 
   if (failures) {
     console.log('\n' + failures + ' FAILED for Stormcrest Royale delivery');

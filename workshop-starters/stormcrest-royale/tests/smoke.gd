@@ -61,6 +61,9 @@ func _run() -> void:
 	var profile = root.get_node("Profile")
 	check("local profile has level, XP and daily contracts", profile.get_daily_challenges().size() == 3 and profile.get_level() >= 1 and profile.get_menu_summary().contains("DAILY CONTRACTS"))
 	check("unlockable banners, hats and palettes are wired", profile.get_banners().size() == 4 and settings.HAT_OPTIONS.size() >= 3 and settings.is_palette_unlocked("default") and settings.has_method("is_hat_unlocked"))
+	var lobby = root.get_node("Lobby")
+	check("classroom lobby autoload is wired", lobby != null and lobby.has_method("create_room") and lobby.has_method("connect_room") and lobby.has_method("start_lobby_match") and lobby.has_method("report_result") and lobby.players_text().length() > 0)
+	check("weapon mastery and unlockable skins are wired", Weapons.SKINS.size() == 5 and Weapons.skin_required_points("gilded") == 300 and profile.has_method("get_weapon_points") and settings.has_method("get_weapon_visuals") and settings.get_weapon_visuals("pistol").has("accent"))
 	check("more loot for the bigger island", game.loot_manager.total_spawned >= 150, "loot=%d" % game.loot_manager.total_spawned)
 	check("30 AI spawned", game.enemies.size() == 30, "enemies=%d" % game.enemies.size())
 	check("character select applies to HUD and arms", game.hud._character_label.text == "BLAZE" and game.player._vm_arms.get_child_count() >= 4, "tag=%s" % game.hud._character_label.text)
@@ -500,6 +503,8 @@ func _run() -> void:
 	await _wait_physics(30)
 	check("storm hurts AI outside zone", (not is_instance_valid(storm_victim)) or storm_victim.hp < sv_hp, "hp=%.1f" % (storm_victim.hp if is_instance_valid(storm_victim) else 0.0))
 	# Victory: eliminate every rival
+	var pistol_points_before: int = profile.get_weapon_points("pistol")
+	var weapon_damage_seen: bool = not game.player.weapon_damage.is_empty()
 	game.storm.active = false
 	for e in game.enemies.duplicate():
 		if is_instance_valid(e):
@@ -511,6 +516,7 @@ func _run() -> void:
 	check("victory stats", stats["placement"] == 1 and stats["total_players"] == 31)
 	check("match stats include practice mode flag", game.get_player_stats().has("practice"))
 	check("victory updates profile and result shows medals and XP", game.hud._result_stats.text.contains("Medals:") and game.hud._result_stats.text.contains("XP") and profile.total_matches >= 1, game.hud._result_stats.text.replace("\n", " | "))
+	check("weapon use earns mastery points", weapon_damage_seen and profile.get_weapon_points("pistol") > pistol_points_before, "pistol=%d" % profile.get_weapon_points("pistol"))
 	# Reload scene and test defeat
 	game.queue_free()
 	await _wait_physics(4)

@@ -14,9 +14,8 @@ func _ready() -> void:
 func set_weapon(id: String, weapon_color: Color) -> void:
 	weapon_id = id
 	_rarity_color = weapon_color
-	var def := Weapons.get_def(id)
-	var c: Color = def["color"]
-	accent = c
+	var visuals: Dictionary = Settings.get_weapon_visuals(id)
+	accent = visuals["accent"]
 	queue_redraw()
 
 

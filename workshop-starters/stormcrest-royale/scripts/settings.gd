@@ -76,6 +76,7 @@ var crosshair_color_name := "white"
 var crosshair_size := 1.0
 var reticle_palette := "default"
 var hat_override := "auto"
+var weapon_skins: Dictionary = {}
 var coach_seen := false
 var touch_tutorial_seen := false
 
@@ -127,6 +128,8 @@ func load_settings() -> void:
 		reticle_palette = "default"
 	var saved_hat := str(config.get_value("game", "hat_override", hat_override))
 	hat_override = saved_hat if HAT_OPTIONS.any(func(o): return str(o["id"]) == saved_hat) else "auto"
+	var saved_skins = config.get_value("cosmetics", "weapon_skins", {})
+	weapon_skins = saved_skins if typeof(saved_skins) == TYPE_DICTIONARY else {}
 	coach_seen = bool(config.get_value("hud", "coach_seen", coach_seen))
 	touch_tutorial_seen = bool(config.get_value("hud", "touch_tutorial_seen", touch_tutorial_seen))
 
@@ -156,6 +159,7 @@ func save_settings() -> void:
 	config.set_value("hud", "crosshair_size", crosshair_size)
 	config.set_value("hud", "reticle_palette", reticle_palette)
 	config.set_value("game", "hat_override", hat_override)
+	config.set_value("cosmetics", "weapon_skins", weapon_skins)
 	config.set_value("hud", "coach_seen", coach_seen)
 	config.set_value("hud", "touch_tutorial_seen", touch_tutorial_seen)
 	config.save(CONFIG_PATH)
@@ -206,6 +210,41 @@ func is_hat_unlocked(id: String) -> bool:
 			return int(prof.daily_completed_total) >= int(option["daily"])
 		return true
 	return false
+
+
+func get_weapon_skin(weapon_id: String) -> String:
+	var skin_id := str(weapon_skins.get(weapon_id, "standard"))
+	if not Weapons.SKIN_IDS.has(skin_id):
+		return "standard"
+	var prof = _profile_node()
+	if prof != null and not bool(prof.is_weapon_skin_unlocked(weapon_id, skin_id)):
+		return "standard"
+	return skin_id
+
+
+func set_weapon_skin(weapon_id: String, skin_id: String) -> bool:
+	if not Weapons.SKIN_IDS.has(skin_id):
+		return false
+	var prof = _profile_node()
+	if prof != null and not bool(prof.is_weapon_skin_unlocked(weapon_id, skin_id)):
+		return false
+	weapon_skins[weapon_id] = skin_id
+	save_settings()
+	return true
+
+
+func get_weapon_visuals(weapon_id: String) -> Dictionary:
+	var def := Weapons.get_def(weapon_id)
+	var accent: Color = def["color"]
+	var body: Color = def["body"]
+	var skin_id := get_weapon_skin(weapon_id)
+	if skin_id != "standard":
+		var skin: Dictionary = Weapons.SKINS[skin_id]
+		if skin.get("accent") != null:
+			accent = skin["accent"]
+		if skin.get("body") != null:
+			body = skin["body"]
+	return {"accent": accent, "body": body, "skin": skin_id}
 
 
 func is_palette_unlocked(id: String) -> bool:

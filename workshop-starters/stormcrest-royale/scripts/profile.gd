@@ -27,6 +27,7 @@ const CHALLENGES := {
 var total_matches := 0
 var wins := 0
 var top10_finishes := 0
+var weapon_points: Dictionary = {}
 var best_placement := 0
 var total_kills := 0
 var total_damage := 0.0
@@ -92,6 +93,10 @@ func load_profile() -> void:
 	total_headshots = int(config.get_value("stats", "headshots", 0))
 	win_streak = int(config.get_value("stats", "win_streak", 0))
 	best_win_streak = int(config.get_value("stats", "best_win_streak", 0))
+	var saved_weapon_points = config.get_value("weapons", "points", {})
+	weapon_points = saved_weapon_points if typeof(saved_weapon_points) == TYPE_DICTIONARY else {}
+	for wid in Weapons.WEAPON_IDS:
+		weapon_points[wid] = int(weapon_points.get(wid, 0))
 	xp = int(config.get_value("progress", "xp", 0))
 	var saved_banner := str(config.get_value("cosmetics", "banner", "default"))
 	banner_id = saved_banner if BANNERS.has(saved_banner) else "default"
@@ -125,6 +130,7 @@ func save_profile() -> void:
 	config.set_value("stats", "headshots", total_headshots)
 	config.set_value("stats", "win_streak", win_streak)
 	config.set_value("stats", "best_win_streak", best_win_streak)
+	config.set_value("weapons", "points", weapon_points)
 	config.set_value("progress", "xp", xp)
 	config.set_value("daily", "date", daily_date)
 	config.set_value("daily", "ids", daily_ids)
@@ -133,6 +139,37 @@ func save_profile() -> void:
 	config.set_value("cosmetics", "banner", banner_id)
 	config.set_value("cosmetics", "daily_completed", daily_completed_total)
 	config.save(PATH)
+
+
+func get_weapon_points(weapon_id: String) -> int:
+	return int(weapon_points.get(weapon_id, 0))
+
+
+func get_weapon_level(weapon_id: String) -> int:
+	var pts := get_weapon_points(weapon_id)
+	var level := 1
+	for skin_id in Weapons.SKIN_IDS:
+		if skin_id == "standard":
+			continue
+		if pts >= Weapons.skin_required_points(skin_id):
+			level += 1
+	return level
+
+
+func is_weapon_skin_unlocked(weapon_id: String, skin_id: String) -> bool:
+	if skin_id == "standard":
+		return true
+	return get_weapon_points(weapon_id) >= Weapons.skin_required_points(skin_id)
+
+
+func get_weapon_next_skin(weapon_id: String) -> Dictionary:
+	var pts := get_weapon_points(weapon_id)
+	for skin_id in Weapons.SKIN_IDS:
+		var req := Weapons.skin_required_points(skin_id)
+		if pts < req:
+			var skin: Dictionary = Weapons.SKINS[skin_id]
+			return {"id": skin_id, "name": str(skin["name"]), "points": req, "remaining": req - pts}
+	return {}
 
 
 func get_level() -> int:
@@ -231,6 +268,18 @@ func finish_match(stats: Dictionary) -> Dictionary:
 	total_loot += loot
 	total_slides += slides
 	total_headshots += headshots
+	# Weapon mastery points and newly unlocked skins.
+	var new_skins: Array[String] = []
+	var weapon_use: Dictionary = stats.get("weapon_use", {})
+	for wid in weapon_use.keys():
+		var weapon_id := str(wid)
+		var before_points := get_weapon_points(weapon_id)
+		var gained_pts := maxi(1, int(float(weapon_use[wid]) / 4.0))
+		weapon_points[weapon_id] = before_points + gained_pts
+		for skin_id in Weapons.SKIN_IDS:
+			var req := Weapons.skin_required_points(skin_id)
+			if before_points < req and int(weapon_points[weapon_id]) >= req:
+				new_skins.append("%s: %s" % [str(Weapons.SKINS[skin_id]["name"]), str(Weapons.get_def(weapon_id)["name"])])
 	# Base match XP.
 	var xp_gain := 40 + kills * 25 + int(damage * 0.05) + loot * 2 + slides * 3 + headshots * 15
 	if victory:
@@ -263,6 +312,7 @@ func finish_match(stats: Dictionary) -> Dictionary:
 		"medals": get_medals(stats),
 		"challenges_completed": completed,
 		"banner": get_banner_name(),
+		"weapon_skins_unlocked": new_skins,
 	}
 
 

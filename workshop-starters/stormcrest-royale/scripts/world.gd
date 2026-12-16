@@ -792,6 +792,53 @@ func _build_details() -> void:
 	_add_banner(Vector3(-38, 5.3, -25.32), 0.8, 2.0, Color(0.9, 0.3, 0.28), 0.0, false)
 	_add_banner(Vector3(-38, 5.3, -25.38), 0.38, 1.2, Color(1.0, 0.86, 0.36), 1.4, true)
 	_build_loot_crates()
+	# Extra town and coast set pieces.
+	if not _near_any_poi_building(Vector2(-54, -12), 2.0):
+		_add_fountain(Vector3(-54, 0, -12))
+	if not _near_any_poi_building(Vector2(104, -46), 2.0):
+		_add_lighthouse(Vector3(104, 0, -46))
+	if not _near_any_poi_building(Vector2(50, 50), 2.0):
+		_add_camp(Vector3(50, 0, 50))
+
+
+func _add_fountain(pos: Vector3) -> void:
+	var stone := Color(0.82, 0.8, 0.74)
+	var water_col := Color(0.28, 0.68, 0.95)
+	_cylinder(pos + Vector3(0, 0.25, 0), 2.4, 0.5, stone, true, 2.1, 0.0, 12)
+	_cylinder(pos + Vector3(0, 0.42, 0), 2.0, 0.16, water_col, false, 2.0, 0.0, 12)
+	_cylinder(pos + Vector3(0, 1.0, 0), 0.45, 1.6, stone.lightened(0.12), true, 0.3, 0.0, 8)
+	_cylinder(pos + Vector3(0, 1.86, 0), 0.85, 0.24, stone.lightened(0.2), false, 0.7, 0.0, 10)
+	_cylinder(pos + Vector3(0, 1.93, 0), 0.62, 0.08, water_col, false, 0.62, 0.0, 10)
+
+
+func _add_lighthouse(pos: Vector3) -> void:
+	var white := Color(0.94, 0.94, 0.9)
+	var red := Color(0.9, 0.3, 0.26)
+	var base := Color(0.62, 0.62, 0.6)
+	_cylinder(pos + Vector3(0, 0.35, 0), 3.4, 0.7, base, true, 3.1, 0.0, 10)
+	_cylinder(pos + Vector3(0, 5.0, 0), 2.0, 9.0, white, true, 1.6, 0.0, 10)
+	for band_y in [2.2, 5.2, 8.0]:
+		_cylinder(pos + Vector3(0, float(band_y), 0), 2.03, 0.8, red, false, 1.9, 0.0, 10)
+	_cylinder(pos + Vector3(0, 10.0, 0), 2.0, 0.35, base.darkened(0.15), true, 1.9, 0.0, 10)
+	_cylinder(pos + Vector3(0, 11.0, 0), 1.05, 1.7, Color(1.0, 0.88, 0.46), false, 0.95, 0.0, 8, true)
+	_cylinder(pos + Vector3(0, 12.05, 0), 1.35, 0.55, red.darkened(0.15), false, 0.1, 0.0, 8)
+
+
+func _add_camp(pos: Vector3) -> void:
+	var canvas := Color(0.9, 0.84, 0.66)
+	var wood := Color(0.52, 0.36, 0.22)
+	for i in 2:
+		var ang := float(i) * PI + 0.5
+		var cp := pos + Vector3(cos(ang) * 2.6, 0, sin(ang) * 2.6)
+		_prism(cp + Vector3(0, 1.1, 0), Vector3(3.2, 2.2, 3.8), canvas.darkened(float(i) * 0.08), ang + 0.4)
+		_box(cp + Vector3(0, 0.25, 0), Vector3(3.4, 0.12, 3.8), canvas, false, ang + 0.4)
+	for i in 7:
+		var a := TAU * float(i) / 7.0
+		_cylinder(pos + Vector3(cos(a) * 0.9, 0.12, sin(a) * 0.9), 0.25, 0.24, Color(0.54, 0.54, 0.55), false, 0.2, 0.0, 6)
+	_cylinder(pos + Vector3(0, 0.35, 0), 0.55, 0.5, Color(1.0, 0.55, 0.22), false, 0.35, 0.0, 6, true)
+	for i in 3:
+		var a2 := float(i) * 2.1
+		_box(pos + Vector3(cos(a2) * 2.8, 0.3, sin(a2) * 2.8), Vector3(1.8, 0.5, 0.5), wood, true, a2)
 
 
 func _bench(pos: Vector3, yaw: float) -> void:

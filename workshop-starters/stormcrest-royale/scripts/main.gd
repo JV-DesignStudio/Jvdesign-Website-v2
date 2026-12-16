@@ -20,6 +20,18 @@ var _how_button: Button
 var _settings_button: Button
 var _how_back: Button
 var _settings_back: Button
+var _skin_weapon_opt: OptionButton
+var _skin_choice_opt: OptionButton
+var _skin_progress_label: Label
+var _lobby_layer: Control
+var _lobby_code_input: LineEdit
+var _lobby_name_input: LineEdit
+var _lobby_status: Label
+var _lobby_players: Label
+var _lobby_standings: Label
+var _lobby_share_label: Label
+var _lobby_start_button: Button
+var _lobby_join_button: Button
 var _char_buttons: Array[Button] = []
 var _style_buttons: Array[Button] = []
 var _color_buttons: Array[Button] = []
@@ -32,7 +44,12 @@ func _ready() -> void:
 	_build_menu()
 	_build_how_to_play()
 	_build_settings()
+	_build_lobby()
+	if Lobby:
+		Lobby.lobby_updated.connect(_refresh_lobby)
+		Lobby.match_started.connect(_on_lobby_match_started)
 	call_deferred("_focus_main")
+	call_deferred("_maybe_enter_lobby")
 
 
 func _focus_main() -> void:
@@ -232,6 +249,12 @@ func _build_menu() -> void:
 	practice_button.position = Vector2(32, 170)
 	practice_button.pressed.connect(_on_practice)
 	add_child(practice_button)
+	var lobby_button := _make_button("Classroom Lobby", Color(0.96, 0.7, 0.32))
+	lobby_button.custom_minimum_size = Vector2(210, 44)
+	lobby_button.add_theme_font_size_override("font_size", 16)
+	lobby_button.position = Vector2(32, 226)
+	lobby_button.pressed.connect(_on_lobby_button)
+	add_child(lobby_button)
 	var profile_label := Label.new()
 	profile_label.text = Profile.get_menu_summary()
 	profile_label.add_theme_font_size_override("font_size", 13)
@@ -307,6 +330,7 @@ func _build_settings() -> void:
 	_settings_layer = built[0]
 	var box: VBoxContainer = built[1]
 	box.add_child(_make_label("Settings", 32, TITLE_COLOR, true))
+	box.add_child(_make_label("Controls", 22, TITLE_COLOR, false))
 	# Sensitivity
 	var sens_row := HBoxContainer.new()
 	sens_row.add_theme_constant_override("separation", 12)
@@ -348,6 +372,7 @@ func _build_settings() -> void:
 	aim_row.add_child(_aim_label)
 	aim_slider.value_changed.connect(_on_aim_sensitivity_changed)
 	box.add_child(aim_row)
+	box.add_child(_make_label("Video and audio", 22, TITLE_COLOR, false))
 	# Volume
 	var vol_row := HBoxContainer.new()
 	vol_row.add_theme_constant_override("separation", 12)
@@ -577,13 +602,46 @@ func _build_settings() -> void:
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0))
 	box.add_child(hint)
+	# Cosmetics
+	box.add_child(_make_label("Cosmetics", 22, TITLE_COLOR, false))
+	box.add_child(_make_label("Banner and hat", 18, TITLE_COLOR, false))
+	_add_banner_row(box)
+	_add_hat_row(box)
+	box.add_child(_make_label("Weapon skins", 18, TITLE_COLOR, false))
+	var skin_weapon_row := HBoxContainer.new()
+	skin_weapon_row.add_theme_constant_override("separation", 12)
+	var weapon_label := Label.new()
+	weapon_label.text = "Weapon"
+	weapon_label.custom_minimum_size = Vector2(190, 0)
+	weapon_label.add_theme_font_size_override("font_size", 17)
+	skin_weapon_row.add_child(weapon_label)
+	_skin_weapon_opt = OptionButton.new()
+	for wid in Weapons.WEAPON_IDS:
+		_skin_weapon_opt.add_item(str(Weapons.get_def(wid)["name"]))
+	_skin_weapon_opt.custom_minimum_size = Vector2(260, 36)
+	_skin_weapon_opt.item_selected.connect(_on_skin_weapon_selected)
+	skin_weapon_row.add_child(_skin_weapon_opt)
+	box.add_child(skin_weapon_row)
+	var skin_row := HBoxContainer.new()
+	skin_row.add_theme_constant_override("separation", 12)
+	var skin_label := Label.new()
+	skin_label.text = "Skin"
+	skin_label.custom_minimum_size = Vector2(190, 0)
+	skin_label.add_theme_font_size_override("font_size", 17)
+	skin_row.add_child(skin_label)
+	_skin_choice_opt = OptionButton.new()
+	_skin_choice_opt.custom_minimum_size = Vector2(260, 36)
+	_skin_choice_opt.item_selected.connect(_on_skin_selected)
+	skin_row.add_child(_skin_choice_opt)
+	box.add_child(skin_row)
+	_skin_progress_label = Label.new()
+	_skin_progress_label.add_theme_font_size_override("font_size", 13)
+	_skin_progress_label.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	box.add_child(_skin_progress_label)
+	_refresh_skin_options()
 	_settings_back = _make_button("Back", Color(0.34, 0.9, 0.55))
 	_settings_back.pressed.connect(_on_settings_back)
 	box.add_child(_settings_back)
-	# Banner and hat cosmetics
-	box.add_child(_make_label("Banner and hat", 22, TITLE_COLOR, false))
-	_add_banner_row(box)
-	_add_hat_row(box)
 
 
 func _add_banner_row(box: VBoxContainer) -> void:
@@ -628,6 +686,202 @@ func _add_hat_row(box: VBoxContainer) -> void:
 	opt.item_selected.connect(_on_hat_selected)
 	row.add_child(opt)
 	box.add_child(row)
+
+
+func _refresh_skin_options() -> void:
+	if _skin_weapon_opt == null or _skin_choice_opt == null:
+		return
+	var wid: String = Weapons.WEAPON_IDS[clampi(_skin_weapon_opt.selected, 0, Weapons.WEAPON_IDS.size() - 1)]
+	var selected_skin: String = Settings.get_weapon_skin(wid)
+	_skin_choice_opt.clear()
+	var chosen_idx := 0
+	for si in Weapons.SKIN_IDS.size():
+		var skin_id: String = Weapons.SKIN_IDS[si]
+		var skin: Dictionary = Weapons.SKINS[skin_id]
+		var req: int = Weapons.skin_required_points(skin_id)
+		var unlocked: bool = Profile.is_weapon_skin_unlocked(wid, skin_id)
+		var label := str(skin["name"]) if unlocked else "%s (%d pts)" % [str(skin["name"]), req]
+		_skin_choice_opt.add_item(label)
+		if not unlocked:
+			_skin_choice_opt.set_item_disabled(si, true)
+		if skin_id == selected_skin:
+			chosen_idx = si
+	_skin_choice_opt.selected = chosen_idx
+	if _skin_progress_label:
+		var pts: int = Profile.get_weapon_points(wid)
+		var level: int = Profile.get_weapon_level(wid)
+		var next_skin: Dictionary = Profile.get_weapon_next_skin(wid)
+		if next_skin.is_empty():
+			_skin_progress_label.text = "%s level %d ? %d mastery points ? all skins unlocked" % [str(Weapons.get_def(wid)["name"]), level, pts]
+		else:
+			_skin_progress_label.text = "%s level %d ? %d pts ? next: %s (%d more)" % [str(Weapons.get_def(wid)["name"]), level, pts, str(next_skin["name"]), int(next_skin["remaining"])]
+
+
+func _on_skin_weapon_selected(_index: int) -> void:
+	Sound.play("click")
+	_refresh_skin_options()
+
+
+func _on_skin_selected(index: int) -> void:
+	if _skin_weapon_opt == null:
+		return
+	var wid: String = Weapons.WEAPON_IDS[clampi(_skin_weapon_opt.selected, 0, Weapons.WEAPON_IDS.size() - 1)]
+	var skin_id: String = Weapons.SKIN_IDS[clampi(index, 0, Weapons.SKIN_IDS.size() - 1)]
+	if Settings.set_weapon_skin(wid, skin_id):
+		Sound.play("click")
+	_refresh_skin_options()
+
+
+func _build_lobby() -> void:
+	var built := _make_modal()
+	_lobby_layer = built[0]
+	var box: VBoxContainer = built[1]
+	box.add_child(_make_label("Classroom Lobby", 32, TITLE_COLOR, true))
+	var note := _make_label("Play a shared seeded match with your class. One host starts the round; everyone gets the same island, loot and storm, and results appear on the class leaderboard. Names and results live in the classroom relay memory only.", 14, Color(0.88, 0.94, 1.0))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(680, 0)
+	box.add_child(note)
+	var fields_row := HBoxContainer.new()
+	fields_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	fields_row.add_theme_constant_override("separation", 12)
+	var code_label := Label.new()
+	code_label.text = "Room code"
+	code_label.add_theme_font_size_override("font_size", 15)
+	fields_row.add_child(code_label)
+	_lobby_code_input = LineEdit.new()
+	_lobby_code_input.placeholder_text = "CODE"
+	_lobby_code_input.max_length = 12
+	_lobby_code_input.custom_minimum_size = Vector2(150, 36)
+	fields_row.add_child(_lobby_code_input)
+	var name_label := Label.new()
+	name_label.text = "Your name"
+	name_label.add_theme_font_size_override("font_size", 15)
+	fields_row.add_child(name_label)
+	_lobby_name_input = LineEdit.new()
+	_lobby_name_input.placeholder_text = "Ranger"
+	_lobby_name_input.max_length = 20
+	_lobby_name_input.custom_minimum_size = Vector2(190, 36)
+	fields_row.add_child(_lobby_name_input)
+	box.add_child(fields_row)
+	var button_row := HBoxContainer.new()
+	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	button_row.add_theme_constant_override("separation", 10)
+	var create_btn := _make_button("Create Room", Color(0.32, 0.88, 0.55))
+	create_btn.custom_minimum_size = Vector2(170, 44)
+	create_btn.add_theme_font_size_override("font_size", 15)
+	create_btn.pressed.connect(_on_lobby_create)
+	button_row.add_child(create_btn)
+	_lobby_join_button = _make_button("Join Room", Color(0.55, 0.75, 1.0))
+	_lobby_join_button.custom_minimum_size = Vector2(170, 44)
+	_lobby_join_button.add_theme_font_size_override("font_size", 15)
+	_lobby_join_button.pressed.connect(_on_lobby_join)
+	button_row.add_child(_lobby_join_button)
+	var leave_btn := _make_button("Leave", Color(0.86, 0.46, 0.4))
+	leave_btn.custom_minimum_size = Vector2(130, 44)
+	leave_btn.add_theme_font_size_override("font_size", 15)
+	leave_btn.pressed.connect(_on_lobby_leave)
+	button_row.add_child(leave_btn)
+	box.add_child(button_row)
+	_lobby_status = _make_label("Not connected", 15, Color(1.0, 0.9, 0.62))
+	box.add_child(_lobby_status)
+	_lobby_share_label = _make_label("", 12, Color(0.78, 0.88, 1.0))
+	box.add_child(_lobby_share_label)
+	_lobby_players = _make_label("", 14, Color(0.9, 0.95, 1.0))
+	_lobby_players.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.add_child(_lobby_players)
+	_lobby_standings = _make_label("", 14, Color(1.0, 0.9, 0.65))
+	_lobby_standings.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.add_child(_lobby_standings)
+	_lobby_start_button = _make_button("Start Match (host)", Color(1.0, 0.82, 0.32))
+	_lobby_start_button.pressed.connect(_on_lobby_start)
+	box.add_child(_lobby_start_button)
+	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
+	back.pressed.connect(_on_lobby_back)
+	box.add_child(back)
+	_refresh_lobby()
+
+
+func _maybe_enter_lobby() -> void:
+	if Lobby == null:
+		return
+	if Lobby.pending_room != "":
+		_lobby_layer.visible = true
+		_lobby_code_input.text = Lobby.pending_room
+		_lobby_name_input.text = Lobby.default_name()
+		Lobby.pending_room = ""
+		_on_lobby_join()
+	elif Lobby.connected or Lobby.connecting:
+		_lobby_layer.visible = true
+		if _lobby_name_input.text == "":
+			_lobby_name_input.text = Lobby.default_name()
+		_refresh_lobby()
+
+
+func _on_lobby_create() -> void:
+	Sound.play("click")
+	if _lobby_name_input.text.strip_edges() == "":
+		_lobby_name_input.text = Lobby.default_name()
+	Lobby.create_room(_lobby_name_input.text)
+	_lobby_code_input.text = Lobby.room_code
+	_refresh_lobby()
+
+
+func _on_lobby_join() -> void:
+	Sound.play("click")
+	var code := _lobby_code_input.text.strip_edges().to_upper()
+	if code == "":
+		_lobby_status.text = "Enter a room code first"
+		return
+	if _lobby_name_input.text.strip_edges() == "":
+		_lobby_name_input.text = Lobby.default_name()
+	Lobby.connect_room(code, _lobby_name_input.text)
+	_refresh_lobby()
+
+
+func _on_lobby_leave() -> void:
+	Sound.play("click")
+	Lobby.leave_room()
+	_refresh_lobby()
+
+
+func _on_lobby_start() -> void:
+	Sound.play("click")
+	if not Lobby.start_lobby_match():
+		_lobby_status.text = "Only the host can start the match"
+
+
+func _on_lobby_back() -> void:
+	_lobby_layer.visible = false
+	_focus_main()
+
+
+func _on_lobby_match_started() -> void:
+	if _lobby_layer:
+		_lobby_layer.visible = false
+	Profile.practice_next = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _refresh_lobby() -> void:
+	if _lobby_layer == null or Lobby == null:
+		return
+	_lobby_status.text = Lobby.status_text
+	_lobby_players.text = Lobby.players_text()
+	_lobby_standings.text = Lobby.standings_text()
+	if Lobby.room_code != "":
+		_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
+	else:
+		_lobby_share_label.text = ""
+	if _lobby_start_button:
+		_lobby_start_button.visible = Lobby.connected
+		_lobby_start_button.disabled = not (Lobby.connected and Lobby.is_host)
+		if Lobby.connected and not Lobby.is_host:
+			_lobby_start_button.text = "Waiting for the host..."
+		else:
+			_lobby_start_button.text = "Start Match (host)"
+	if _lobby_code_input:
+		_lobby_code_input.editable = not Lobby.connected and not Lobby.connecting
 
 
 func _on_how_back() -> void:
@@ -736,8 +990,24 @@ func _refresh_choice_buttons() -> void:
 		_char_preview_label.add_theme_color_override("font_color", col.lightened(0.25))
 
 
+func _on_lobby_button() -> void:
+	Sound.play("click")
+	if _lobby_layer == null:
+		return
+	_lobby_layer.visible = true
+	if Lobby.room_code != "" and _lobby_code_input.text == "":
+		_lobby_code_input.text = Lobby.room_code
+	if _lobby_name_input.text == "":
+		_lobby_name_input.text = Lobby.default_name()
+	_refresh_lobby()
+	if _lobby_join_button:
+		_lobby_join_button.call_deferred("grab_focus")
+
+
 func _on_practice() -> void:
 	Sound.play("click")
+	if Lobby:
+		Lobby.in_match = false
 	Profile.practice_next = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
@@ -745,6 +1015,8 @@ func _on_practice() -> void:
 
 func _on_play() -> void:
 	Sound.play("click")
+	if Lobby:
+		Lobby.in_match = false
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
@@ -861,5 +1133,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
 			if _how_layer and _how_layer.visible:
 				_how_layer.visible = false
+				_focus_main()
 			elif _settings_layer and _settings_layer.visible:
 				_settings_layer.visible = false
+				_focus_main()
+			elif _lobby_layer and _lobby_layer.visible:
+				_lobby_layer.visible = false
+				_focus_main()

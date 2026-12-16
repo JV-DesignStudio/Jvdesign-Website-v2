@@ -48,13 +48,19 @@ var _smoke_mat: StandardMaterial3D
 var _lock_grace := 0.6
 var _visual_root: Node3D
 var practice_mode := false
+var _world_seed := 0
 var _supply_dropped := false
 var supply_pos := Vector3.ZERO
 var _supply_visual: MeshInstance3D
 
 
 func _ready() -> void:
-	rng.randomize()
+	if Lobby != null and Lobby.in_match:
+		_world_seed = int(Lobby.match_seed)
+	if _world_seed != 0:
+		rng.seed = _world_seed
+	else:
+		rng.randomize()
 	practice_mode = Profile.practice_next
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -100,7 +106,7 @@ func _build_match() -> void:
 	world = WORLD_SCRIPT.new()
 	world.name = "Island"
 	_visual_root.add_child(world)
-	world.build(0)
+	world.build(_world_seed)
 	if world.has_method("refresh_quality"):
 		world.refresh_quality()
 	loot_manager = LOOT_MANAGER_SCRIPT.new()
@@ -519,6 +525,8 @@ func on_player_died(source) -> void:
 	var stats := _match_stats(false, placement)
 	if not practice_mode:
 		stats["profile"] = Profile.finish_match(stats)
+	if Lobby != null and Lobby.in_match:
+		Lobby.report_result(stats)
 	hud.show_result(false, stats)
 
 
@@ -535,6 +543,8 @@ func _end_match(victory: bool, source_text: String) -> void:
 		stats["champion_unlocked"] = Settings.unlock_champion()
 	if not practice_mode:
 		stats["profile"] = Profile.finish_match(stats)
+	if Lobby != null and Lobby.in_match:
+		Lobby.report_result(stats)
 	hud.show_result(victory, stats)
 
 
@@ -600,6 +610,7 @@ func _match_stats(victory: bool, placement: int) -> Dictionary:
 		"shields_used": player.shields_used if player else 0,
 		"shots_fired": player.shots_fired if player else 0,
 		"min_health": player.min_health if player else 100.0,
+		"weapon_use": player.weapon_damage.duplicate() if player else {},
 		"time": match_time,
 		"accuracy": accuracy,
 		"loot": player.loot_collected if player else 0,

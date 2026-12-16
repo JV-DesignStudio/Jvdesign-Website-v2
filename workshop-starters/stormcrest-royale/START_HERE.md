@@ -90,7 +90,22 @@ FPS at the end. A good target is 3 to 6 minutes per match, a first pickup inside
 longer, tune STAGES in scripts/storm.gd, weapon falloff/bloom in scripts/weapons.gd
 or the loot target in scripts/game.gd.
 
-## 7. Export your version to the browser
+## 7. Classroom lobby
+
+On the teacher machine run:
+
+```
+npm run relay:stormcrest
+```
+
+Open the printed `http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/`
+address on each classroom device. Choose Classroom Lobby, create a room as the
+teacher and share the room code (or the link ending `?room=CODE`). Students
+join, the teacher presses Start Match, and everyone gets the same seeded
+island and loot while results fill the class leaderboard. It needs the relay
+running on the local network. No accounts or history are stored.
+
+## 8. Export your version to the browser
 
 1. Open Editor > Manage Export Templates and install the Web templates once.
 2. Run `.\build_web.ps1` in a terminal from this folder (or use
