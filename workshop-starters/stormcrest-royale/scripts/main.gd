@@ -3,6 +3,14 @@ extends Control
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const TRAINING_SCENE := "res://scenes/training.tscn"
+const BOT_PRESETS := [
+	{"id": "standard", "name": "Standard (30 rivals)", "bots": 30, "storm": 1.0, "difficulty": "normal"},
+	{"id": "quick", "name": "Quick Match (10 rivals)", "bots": 10, "storm": 1.0, "difficulty": "normal"},
+	{"id": "duel", "name": "Duel (1 rival)", "bots": 1, "storm": 1.0, "difficulty": "normal"},
+	{"id": "lightning", "name": "Lightning Storm (20, 2x, hard)", "bots": 20, "storm": 2.0, "difficulty": "hard"},
+	{"id": "marathon", "name": "Long Storm (20, 0.5x, easy)", "bots": 20, "storm": 0.5, "difficulty": "easy"},
+	{"id": "custom", "name": "Custom", "bots": -1, "storm": -1.0, "difficulty": ""},
+]
 const CharacterPreviewScript = preload("res://scripts/character_preview.gd")
 const TITLE_COLOR := Color(1.0, 0.84, 0.34)
 const PANEL_BG := Color(0.07, 0.1, 0.2, 0.95)
@@ -40,6 +48,8 @@ var _storm_speed_slider: HSlider
 var _storm_speed_label: Label
 var _bot_seed_input: LineEdit
 var _bot_diff_option: OptionButton
+var _bot_preset_option: OptionButton
+var _bot_preset_updating := false
 var _char_buttons: Array[Button] = []
 var _style_buttons: Array[Button] = []
 var _color_buttons: Array[Button] = []
@@ -758,7 +768,7 @@ func _build_lobby() -> void:
 	_lobby_layer = built[0]
 	var box: VBoxContainer = built[1]
 	box.add_child(_make_label("Classroom Lobby", 32, TITLE_COLOR, true))
-	var note := _make_label("Play a shared seeded match with your class. One host starts the round; everyone gets the same island, loot and storm, and results appear on the class leaderboard. Names and results live in the classroom relay memory only.", 14, Color(0.88, 0.94, 1.0))
+	var note := _make_label("Play a shared seeded match with your class. One host starts the round; everyone gets the same island, loot and storm, you see classmates' rangers move live, and results appear on the class leaderboard. Names and results live in the classroom relay memory only.", 14, Color(0.88, 0.94, 1.0))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(680, 0)
 	box.add_child(note)
@@ -831,6 +841,21 @@ func _build_bot_lobby() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(660, 0)
 	box.add_child(note)
+	var preset_row := HBoxContainer.new()
+	preset_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	preset_row.add_theme_constant_override("separation", 12)
+	var preset_name := Label.new()
+	preset_name.text = "Preset"
+	preset_name.custom_minimum_size = Vector2(190, 0)
+	preset_name.add_theme_font_size_override("font_size", 17)
+	preset_row.add_child(preset_name)
+	_bot_preset_option = OptionButton.new()
+	for preset in BOT_PRESETS:
+		_bot_preset_option.add_item(str(preset["name"]))
+	_bot_preset_option.custom_minimum_size = Vector2(260, 36)
+	_bot_preset_option.item_selected.connect(_on_bot_preset_selected)
+	preset_row.add_child(_bot_preset_option)
+	box.add_child(preset_row)
 	var bots_row := HBoxContainer.new()
 	bots_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bots_row.add_theme_constant_override("separation", 12)
@@ -1134,12 +1159,19 @@ func _on_bot_lobby_button() -> void:
 	if _lobby_layer:
 		_lobby_layer.visible = false
 	_bot_lobby_layer.visible = true
+	_bot_preset_updating = true
 	_bot_count_slider.value = Settings.match_bot_count
 	_storm_speed_slider.value = Settings.storm_speed
 	_bot_diff_option.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
 	_bot_seed_input.text = "" if Settings.match_seed <= 0 else str(Settings.match_seed)
 	_on_bot_count_changed(_bot_count_slider.value)
 	_on_storm_speed_changed(_storm_speed_slider.value)
+	var preset_idx := 0
+	for i in BOT_PRESETS.size():
+		if str(BOT_PRESETS[i]["id"]) == Settings.lobby_preset:
+			preset_idx = i
+	_bot_preset_option.selected = preset_idx
+	_bot_preset_updating = false
 
 
 func _on_bot_lobby_back() -> void:
@@ -1149,20 +1181,65 @@ func _on_bot_lobby_back() -> void:
 	_focus_main()
 
 
+func _mark_custom_preset() -> void:
+	if _bot_preset_updating or _bot_preset_option == null:
+		return
+	Settings.lobby_preset = "custom"
+	_bot_preset_option.selected = BOT_PRESETS.size() - 1
+
+
+func apply_bot_preset(id: String) -> void:
+	var preset: Dictionary = {}
+	for entry in BOT_PRESETS:
+		if str(entry["id"]) == id:
+			preset = entry
+			break
+	if preset.is_empty() or int(preset.get("bots", -1)) < 0:
+		return
+	_bot_preset_updating = true
+	Settings.lobby_preset = id
+	Settings.match_bot_count = int(preset["bots"])
+	Settings.storm_speed = float(preset["storm"])
+	Settings.ai_difficulty = str(preset["difficulty"])
+	if _bot_count_slider:
+		_bot_count_slider.value = Settings.match_bot_count
+	if _storm_speed_slider:
+		_storm_speed_slider.value = Settings.storm_speed
+	if _bot_diff_option:
+		_bot_diff_option.selected = maxi(0, ["easy", "normal", "hard"].find(Settings.ai_difficulty))
+	_on_bot_count_changed(Settings.match_bot_count)
+	_on_storm_speed_changed(Settings.storm_speed)
+	if _bot_preset_option:
+		for i in BOT_PRESETS.size():
+			if str(BOT_PRESETS[i]["id"]) == id:
+				_bot_preset_option.selected = i
+	_bot_preset_updating = false
+	Settings.save_settings()
+
+
+func _on_bot_preset_selected(index: int) -> void:
+	if index < 0 or index >= BOT_PRESETS.size():
+		return
+	apply_bot_preset(str(BOT_PRESETS[index]["id"]))
+
+
 func _on_bot_count_changed(value: float) -> void:
 	Settings.match_bot_count = clampi(int(round(value)), 1, 30)
 	if _bot_count_label:
 		_bot_count_label.text = "%d rivals" % Settings.match_bot_count
+	_mark_custom_preset()
 
 
 func _on_storm_speed_changed(value: float) -> void:
 	Settings.storm_speed = clampf(value, 0.25, 4.0)
 	if _storm_speed_label:
 		_storm_speed_label.text = "%.2fx" % Settings.storm_speed
+	_mark_custom_preset()
 
 
 func _on_bot_difficulty_selected(index: int) -> void:
 	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
+	_mark_custom_preset()
 	Settings.save_settings()
 
 

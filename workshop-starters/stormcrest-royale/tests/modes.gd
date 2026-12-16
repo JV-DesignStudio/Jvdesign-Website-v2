@@ -30,6 +30,10 @@ func _run() -> void:
 	var profile = root.get_node("Profile")
 	profile.practice_next = false
 	lobby.in_match = false
+	var original := {
+		"bots": settings.match_bot_count, "storm": settings.storm_speed, "seed": settings.match_seed,
+		"preset": settings.lobby_preset, "best": settings.training_best_score, "difficulty": settings.ai_difficulty
+	}
 	settings.match_bot_count = 4
 	settings.storm_speed = 2.0
 	settings.match_seed = 4242
@@ -39,6 +43,10 @@ func _run() -> void:
 	root.add_child(main)
 	await _wait_physics(4)
 	check("main menu exposes Target Range and Bot Lobby", main.has_method("_on_target_range") and main.has_method("_on_bot_lobby_button") and main._bot_lobby_layer != null, "lobby_layer=%s" % str(main._bot_lobby_layer != null))
+	main.apply_bot_preset("quick")
+	check("Bot Lobby presets apply", settings.match_bot_count == 10 and is_equal_approx(settings.storm_speed, 1.0) and settings.lobby_preset == "quick", "bots=%d preset=%s" % [settings.match_bot_count, settings.lobby_preset])
+	settings.match_bot_count = 4
+	settings.storm_speed = 2.0
 	main.queue_free()
 	await _wait_physics(3)
 
@@ -56,6 +64,11 @@ func _run() -> void:
 	training.player.shots_hit = 5
 	training.reset_stats()
 	check("training reset clears player and target stats", training.player.shots_fired == 0 and training.player.shots_hit == 0 and is_equal_approx(target.total_damage, 0.0) and target.hp == target.max_hp)
+	training.start_drill()
+	training.player.damage_dealt = 140.0
+	training.player.headshots = 2
+	training.finish_drill()
+	check("training drill scores and saves best", settings.training_best_score >= 190 and not training._drill_active, "best=%d" % settings.training_best_score)
 	training.queue_free()
 	await _wait_physics(3)
 
@@ -83,10 +96,20 @@ func _run() -> void:
 	await _wait_physics(5)
 	var spawn_b: Vector3 = game2.player.global_position
 	check("same seed repeats player spawn", Vector2(spawn_a.x - spawn_b.x, spawn_a.z - spawn_b.z).length() < 0.5, "a=%s b=%s" % [str(spawn_a), str(spawn_b)])
+	lobby.remote_players[99] = {"name": "Friend", "x": 1.0, "y": 0.1, "z": 2.0, "yaw": 0.3, "health": 75, "last": Time.get_ticks_msec()}
+	game2._update_remote_avatars(0.016)
+	check("live co-op remote avatar appears", game2.remote_avatars.has(99) and game2.remote_avatars[99].display_name == "Friend", "avatars=%d" % game2.remote_avatars.size())
+	lobby.remote_players.erase(99)
+	game2._update_remote_avatars(0.016)
+	check("live co-op remote avatar clears after leave", not game2.remote_avatars.has(99))
 	game2.queue_free()
-	settings.match_bot_count = 30
-	settings.storm_speed = 1.0
-	settings.match_seed = 0
+	settings.match_bot_count = int(original["bots"])
+	settings.storm_speed = float(original["storm"])
+	settings.match_seed = int(original["seed"])
+	settings.lobby_preset = str(original["preset"])
+	settings.training_best_score = int(original["best"])
+	settings.ai_difficulty = str(original["difficulty"])
+	settings.save_settings()
 	await _wait_physics(2)
 	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
 	quit(0 if failures == 0 else 1)

@@ -70,16 +70,26 @@ the main menu starts a five-rival, no-storm practice match, and first-time
 coach marks explain move, look, shoot and loot. The Target Range button opens a
 separate practice range with static targets at 10 m, 25 m and 50 m, a moving
 target, all five weapons, unlimited ammo and live damage, DPS, accuracy and
-headshot stats (press T to reset). Weapon mastery points from
+headshot stats (press T to reset, B starts a 30 second drill with a saved best
+score). Weapon mastery points from
 damage unlock five skins per gun (Gilded, Crimson Edge, Arctic Camo and
 Stormforged); choose them in Settings > Cosmetics.
 
 Match setup and training
 ------------------------
 The Target Range opens a training scene with distance targets and live stats.
-The Bot Lobby sets rival count (1-30), AI difficulty, storm speed and a match
-seed; the same seed gives the same island, loot and spawns. Spawns are spread
+The Bot Lobby sets presets or custom rival count (1-30), AI difficulty, storm
+speed and a match seed; the same seed gives the same island, loot and spawns.
+The result screen shows the seed and rival count. Spawns are spread
 across the island rather than clustered or biased near the centre.
+
+Workshop labs and media
+-----------------------
+The workshop hub links six live browser labs: Weapon Tuning, AI Behaviour,
+Storm Simulator, Loot Designer, Weapon Mastery and Skin Picker, and Classroom
+Lobby Simulator. They mirror the values in this project and are a quick way to
+test numbers before editing scripts. The hub and stage pages also show
+screenshots of the menu, map, lobby, weapon skins and gameplay from this build.
 
 Classroom lobby
 ---------------
@@ -89,8 +99,9 @@ Classroom Lobby, create a room and share the room code or link with
 `?room=CODE`. Students on the same network join, the host starts the match, and
 everyone plays the same seeded island, loot and storm. Results appear on the
 class leaderboard in the lobby. Names and results stay in the relay memory
-only; there are no accounts. This is a shared-seed class competition, not
-live shared player avatars.
+only; there are no accounts. During the match, classmates' rangers sync over the relay and appear as named
+remote ranger avatars with live positions and health; each device still runs
+its own seeded bots and results share the leaderboard.
 
 Weapons and backpack
 --------------------

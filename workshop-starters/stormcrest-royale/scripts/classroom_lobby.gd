@@ -20,6 +20,7 @@ var host_id := -1
 var is_host := false
 var players: Array[Dictionary] = []
 var standings: Array[Dictionary] = []
+var remote_players: Dictionary = {}
 var status_text := "Not connected"
 var match_seed := 0
 var in_match := false
@@ -115,6 +116,7 @@ func leave_room(emit_update: bool = true) -> void:
 	is_host = false
 	players.clear()
 	standings.clear()
+	remote_players.clear()
 	in_match = false
 	status_text = "Not connected"
 	if emit_update:
@@ -129,6 +131,7 @@ func _send(obj: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	if socket == null:
 		return
+	prune_remote_players()
 	socket.poll()
 	var st := socket.get_ready_state()
 	if st == WebSocketPeer.STATE_OPEN:
@@ -180,16 +183,39 @@ func _handle_message(text: String) -> void:
 		"start":
 			match_seed = int(data.get("seed", randi()))
 			in_match = true
+			remote_players.clear()
 			_result_sent = false
 			status_text = "Match starting in room %s..." % room_code
 			lobby_updated.emit()
 			match_started.emit()
+		"sync":
+			var rid := int(data.get("id", -1))
+			if rid > 0 and rid != client_id:
+				var state: Dictionary = data.duplicate()
+				state["last"] = Time.get_ticks_msec()
+				remote_players[rid] = state
 		"error":
 			status_text = str(data.get("message", "Lobby error"))
 			lobby_updated.emit()
 		"room_closed":
 			status_text = "Room closed"
 			lobby_updated.emit()
+
+
+func send_sync(state: Dictionary) -> void:
+	if not connected or not in_match:
+		return
+	var msg: Dictionary = state.duplicate()
+	msg["type"] = "sync"
+	_send(msg)
+
+
+func prune_remote_players() -> void:
+	var now := Time.get_ticks_msec()
+	for id in remote_players.keys():
+		var entry: Dictionary = remote_players[id]
+		if now - int(entry.get("last", 0)) > 3000:
+			remote_players.erase(id)
 
 
 func start_lobby_match() -> bool:

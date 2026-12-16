@@ -7,6 +7,7 @@ const LOOT_MANAGER_SCRIPT = preload("res://scripts/loot_manager.gd")
 const STORM_SCRIPT = preload("res://scripts/storm.gd")
 const HUD_SCRIPT = preload("res://scripts/hud.gd")
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
+const REMOTE_RANGER_SCRIPT = preload("res://scripts/remote_ranger.gd")
 const ENEMY_SCENE = preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
@@ -52,6 +53,8 @@ var _world_seed := 0
 var _supply_dropped := false
 var supply_pos := Vector3.ZERO
 var _supply_visual: MeshInstance3D
+var remote_avatars: Dictionary = {}
+var _lobby_sync_timer := 0.0
 
 
 func _ready() -> void:
@@ -288,6 +291,12 @@ func _process(delta: float) -> void:
 		Sound.set_storm_ambience(false, 0.0)
 	if state == "playing":
 		match_time += delta
+		if Lobby != null and Lobby.connected and Lobby.in_match:
+			_lobby_sync_timer -= delta
+			if _lobby_sync_timer <= 0.0:
+				_lobby_sync_timer = 0.1
+				_send_lobby_sync()
+			_update_remote_avatars(delta)
 		if match_time >= 45.0 and not _supply_dropped and not practice_mode:
 			_spawn_supply_drop()
 		if player and is_instance_valid(player) and player.alive and loot_manager:
@@ -305,6 +314,48 @@ func _process(delta: float) -> void:
 		current_loot_prompt = ""
 		_interact_loot = null
 		_interact_crate = null
+
+
+func _send_lobby_sync() -> void:
+	if Lobby == null or not Lobby.connected or not Lobby.in_match or player == null or not is_instance_valid(player):
+		return
+	Lobby.send_sync({
+		"x": player.global_position.x,
+		"y": player.global_position.y,
+		"z": player.global_position.z,
+		"yaw": player.yaw,
+		"health": int(round(player.health)),
+		"weapon": player.get_current_weapon_id(),
+	})
+
+
+func _update_remote_avatars(_delta: float) -> void:
+	if Lobby == null:
+		return
+	var seen: Dictionary = {}
+	for id in Lobby.remote_players.keys():
+		var numeric_id := int(id)
+		if numeric_id <= 0 or numeric_id == Lobby.client_id:
+			continue
+		seen[numeric_id] = true
+		var data: Dictionary = Lobby.remote_players[id]
+		if not remote_avatars.has(numeric_id):
+			var avatar = REMOTE_RANGER_SCRIPT.new()
+			var characters: Array = Settings.CHARACTERS
+			var entry: Dictionary = characters[absi(hash(str(data.get("name", "Ranger")))) % characters.size()]
+			avatar.setup(str(data.get("name", "Ranger")), entry["color"])
+			avatar.position = Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.1)), float(data.get("z", 0.0)))
+			add_child(avatar)
+			remote_avatars[numeric_id] = avatar
+		var node = remote_avatars[numeric_id]
+		if is_instance_valid(node):
+			node.apply_state(Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.1)), float(data.get("z", 0.0))), float(data.get("yaw", 0.0)), float(data.get("health", 100.0)))
+	for id in remote_avatars.keys():
+		if not seen.has(id):
+			var node = remote_avatars[id]
+			if is_instance_valid(node):
+				node.queue_free()
+			remote_avatars.erase(id)
 
 
 func alert_enemies_to_gunshot(origin: Vector3) -> void:

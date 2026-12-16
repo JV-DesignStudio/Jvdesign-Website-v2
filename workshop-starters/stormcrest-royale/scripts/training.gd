@@ -18,6 +18,11 @@ var _lock_grace := 0.5
 var _stats_label: Label
 var _weapon_label: Label
 var _target_label: Label
+var _drill_label: Label
+var _drill_active := false
+var _drill_time_left := 0.0
+var _drill_duration := 30.0
+var _drill_score := 0
 var _start_layer: Control
 var _pause_layer: Control
 var _message_label: Label
@@ -181,12 +186,15 @@ func _build_hud() -> void:
 	var title := _label("TARGET RANGE", 28, Color(1.0, 0.88, 0.42), true)
 	root.add_child(title)
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 18)
-	var tips := _label("1-5 weapons  |  Left click fire  |  Right click aim  |  Wheel zoom  |  R reload  |  T reset stats  |  Esc pause", 13, Color(0.86, 0.92, 1.0), true)
+	var tips := _label("1-5 weapons  |  Left click fire  |  Right click aim  |  Wheel zoom  |  R reload  |  B 30s drill  |  T reset  |  Esc pause", 13, Color(0.86, 0.92, 1.0), true)
 	root.add_child(tips)
 	tips.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 52)
 	_stats_label = _label("", 18, Color(1.0, 0.95, 0.8), true)
 	root.add_child(_stats_label)
 	_stats_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 96)
+	_drill_label = _label("", 18, Color(1.0, 0.9, 0.45), true)
+	root.add_child(_drill_label)
+	_drill_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 128)
 	_weapon_label = _label("", 20, Color(0.9, 0.95, 1.0), true)
 	root.add_child(_weapon_label)
 	_weapon_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 22)
@@ -343,6 +351,11 @@ func go_to_menu() -> void:
 func reset_stats() -> void:
 	if player == null:
 		return
+	_drill_active = false
+	_drill_time_left = 0.0
+	_drill_score = 0
+	if _drill_label:
+		_drill_label.text = ""
 	player.shots_fired = 0
 	player.shots_hit = 0
 	player.damage_dealt = 0.0
@@ -380,6 +393,29 @@ func _unhandled_input(event: InputEvent) -> void:
 					go_to_menu()
 			elif key.physical_keycode == KEY_T and state == "playing":
 				reset_stats()
+			elif key.physical_keycode == KEY_B and state == "playing":
+				start_drill()
+
+
+func start_drill() -> void:
+	reset_stats()
+	_drill_active = true
+	_drill_time_left = _drill_duration
+	_drill_score = 0
+	_show_message("30 second drill started!", Color(1.0, 0.9, 0.5))
+
+
+func finish_drill() -> void:
+	_drill_active = false
+	_drill_time_left = 0.0
+	_drill_score = int(player.damage_dealt) + int(player.headshots) * 25
+	var best := _drill_score > Settings.training_best_score
+	if best:
+		Settings.training_best_score = _drill_score
+		Settings.save_settings()
+		_show_message("New best drill score: %d" % _drill_score, Color(0.55, 1.0, 0.7))
+	else:
+		_show_message("Drill complete: %d" % _drill_score, Color(1.0, 0.9, 0.5))
 
 
 func _process(delta: float) -> void:
@@ -390,6 +426,10 @@ func _process(delta: float) -> void:
 		return
 	if state == "playing":
 		_active_time += delta
+		if _drill_active:
+			_drill_time_left -= delta
+			if _drill_time_left <= 0.0:
+				finish_drill()
 		if not player.touch_mode:
 			if _lock_grace > 0.0:
 				_lock_grace -= delta
@@ -409,6 +449,13 @@ func _update_stats() -> void:
 	_stats_label.text = "Damage: %d     DPS: %d     Accuracy: %d%%     Headshots: %d     Shots: %d" % [int(player.damage_dealt), int(dps), int(round(acc)), int(player.headshots), shots]
 	if _weapon_label:
 		_weapon_label.text = "%s    %s" % [player.get_display_name(), player.get_mag_text()]
+	if _drill_active:
+		_drill_score = int(player.damage_dealt) + int(player.headshots) * 25
+	if _drill_label:
+		if _drill_active:
+			_drill_label.text = "DRILL  %04.1fs   Score: %d   Best: %d" % [maxf(_drill_time_left, 0.0), _drill_score, Settings.training_best_score]
+		else:
+			_drill_label.text = "Best drill score: %d   (press B for a 30s drill)" % Settings.training_best_score
 	if _target_label:
 		var alive_targets := 0
 		for target in targets:

@@ -41,6 +41,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var settings = root.get_node("Settings")
+	settings.match_bot_count = 30
+	settings.storm_speed = 1.0
+	settings.match_seed = 0
+	settings.lobby_preset = "standard"
+	root.get_node("Lobby").in_match = false
+	root.get_node("Profile").practice_next = false
 	settings.champion_unlocked = false
 	check("seven characters with a locked champion", Settings.CHARACTERS.size() == 7 and not settings.is_character_unlocked(6))
 	settings.character_index = 6

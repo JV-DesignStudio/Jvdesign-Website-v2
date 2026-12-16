@@ -64,7 +64,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('status 200 ' + where, resp && resp.status() === 200);
       check('title mentions Stormcrest Advance ' + where, /Stormcrest Royale/.test(info.title) && /Advance/.test(info.title), info.title);
       check('page has advance, inside-code and debug sections ' + where, info.advance && info.inside && info.debug);
-      check('new cards are present ' + where, ['Fixed scopes and ADS viewmodel', 'Target Range training area', 'Bot Lobby settings', 'Fair spawns'].every((t) => info.headers.includes(t)), info.headers.join(' | '));
+      check('new cards are present ' + where, ['Fixed scopes and ADS viewmodel', 'Target Range training area', 'Bot Lobby settings', 'Fair spawns', 'Training drills, lobby presets and live co-op rangers'].every((t) => info.headers.includes(t)), info.headers.join(' | '));
       check('new cards carry verified code snippets ' + where, info.snippets >= 12 && /viewmodel\.scale = Vector3\.ONE \* fov_scale/.test(info.cardText) && /_assign_spawns/.test(info.cardText) && /func _on_target_range/.test(info.cardText) && /match_bot_count/.test(info.cardText), 'snippets ' + info.snippets);
       check('debug challenges remain ' + where, info.dbg === 5, String(info.dbg));
       check('shared progress script loads ' + where, info.script);

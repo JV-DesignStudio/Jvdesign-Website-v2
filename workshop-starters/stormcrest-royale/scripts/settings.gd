@@ -72,6 +72,8 @@ var ai_difficulty := "normal"
 var match_bot_count := 30
 var storm_speed := 1.0
 var match_seed := 0
+var training_best_score := 0
+var lobby_preset := "standard"
 var character_index := 0
 var champion_unlocked := false
 var crosshair_style := "classic"
@@ -118,6 +120,8 @@ func load_settings() -> void:
 	match_bot_count = clampi(int(config.get_value("game", "match_bot_count", match_bot_count)), 1, 30)
 	storm_speed = clampf(float(config.get_value("game", "storm_speed", storm_speed)), 0.25, 4.0)
 	match_seed = maxi(0, int(config.get_value("game", "match_seed", match_seed)))
+	training_best_score = maxi(0, int(config.get_value("game", "training_best_score", training_best_score)))
+	lobby_preset = str(config.get_value("game", "lobby_preset", lobby_preset))
 	champion_unlocked = bool(config.get_value("game", "champion_unlocked", champion_unlocked))
 	character_index = clampi(int(config.get_value("game", "character_index", character_index)), 0, CHARACTERS.size() - 1)
 	if character_index == CHARACTERS.size() - 1 and not champion_unlocked:
@@ -161,6 +165,8 @@ func save_settings() -> void:
 	config.set_value("game", "match_bot_count", match_bot_count)
 	config.set_value("game", "storm_speed", storm_speed)
 	config.set_value("game", "match_seed", match_seed)
+	config.set_value("game", "training_best_score", training_best_score)
+	config.set_value("game", "lobby_preset", lobby_preset)
 	config.set_value("game", "character_index", character_index)
 	config.set_value("game", "champion_unlocked", champion_unlocked)
 	config.set_value("hud", "crosshair_style", crosshair_style)

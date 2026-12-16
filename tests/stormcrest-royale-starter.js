@@ -38,7 +38,10 @@ function check(name, ok, detail = '') {
   check('pages link all nine stage checkpoint zips', checkpointLinks.length >= 9 && new Set(checkpointLinks).size === 9, checkpointLinks.join(','));
   check('page links the Godot Lab project', /godot-lab\/index\.html\?project=stormcrest-royale/.test(html));
   check('page has nine stages', (html.match(/class="step-card br-stage"/g) || []).length === 9);
-  check('page has four lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas'].every((id) => html.includes('id="' + id + '"')));
+  check('pages have six lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas', 'mastery-canvas', 'lobby-canvas'].every((id) => html.includes('id="' + id + '"')));
+  check('labs page adds weapon mastery and classroom lobby labs', html.includes('id="lab-mastery"') && html.includes('id="lab-lobby"') && html.includes('Weapon Mastery and Skin Picker') && html.includes('Classroom Lobby Simulator'));
+  check('advance page expands AI investigation and vault, door, crate examples', /func on_gunshot\(origin: Vector3\)/.test(html) && /alert_enemies_to_gunshot/.test(html) && /func try_vault\(\)/.test(html) && /func _on_body_entered\(body\)/.test(html) && /func open\(game_ref\)/.test(html));
+  check('refreshed workshop screenshots exist', ['menu.webp', 'gameplay.webp', 'map.webp', 'lobby.webp', 'skins.webp'].every((f) => fs.existsSync(path.join(ROOT, 'assets', 'workshop-stormcrest', f)) && fs.statSync(path.join(ROOT, 'assets', 'workshop-stormcrest', f)).size > 5000));
   check('page has five debugging cards', (html.match(/class="dbg-card"/g) || []).length === 5);
   check('page has outcome, stuck and next blocks', html.includes('WS-OUTCOME:START') && html.includes('WS-STUCK:START') && html.includes('WS-NEXT:START') && html.includes('finishBanner'));
   check('page loads the workshop script', /assets\/js\/stormcrest-workshop\.js/.test(html));
@@ -71,7 +74,7 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scenes/training.tscn',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/remote_ranger.gd', 'scenes/training.tscn',
     'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];

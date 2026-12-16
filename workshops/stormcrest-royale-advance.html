@@ -139,9 +139,9 @@
     <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
     <dl class="ws-outcome-list">
       <div class="ws-outcome-item"><dt>Your project</dt><dd>Stormcrest Royale: a low-poly 3D Battle Royale FPS in Godot 4</dd></div>
-      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player with crouch and slide, five accurate weapons with range falloff and head/body/leg hit zones, character select with an unlockable Champion, custom crosshairs, per-weapon scopes, impact effects, touch and gamepad controls, aim assist, accessibility options, a full map, compass, supply drop, local profile with XP, daily contracts, medals, unlockable hats/banners/palettes and weapon skins that level up as you use each gun, distinct weapon models and HUD silhouettes, auto ammo pickup, a three-weapon backpack, warm-up range, classroom lobby relay, vaulting, automatic doors, searchable crates, 160 loot spawns, 31 smarter AI rivals with animated limbs on a detailed animated island with 14 landmarks, shrinking storm and browser export.</dd></div>
-      <div class="ws-outcome-item"><dt>Finish with</dt><dd>your own playable browser Battle Royale with a working Godot project and export you can keep and share</dd></div>
-      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding your own weapon, landmark, character, crosshair style, visual effects or storm twist</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS for ages 11+. An intermediate nine-stage workshop: a first-person ranger with crouch, slide and vaulting, five weapons with range falloff and head, body and leg hit zones, five unlockable weapon mastery skins, smarter AI rivals that investigate gunshots and fight each other, automatic doors, searchable crates, 160 loot spawns, a Warm-up Range and Target Range, an accessibility settings overhaul, full map, compass, supply drop, local profile with daily contracts, medals and cosmetics, a classroom lobby relay, a detailed animated 14-landmark island with map set pieces, a shrinking storm and browser export.</dd></div>
+      <div class="ws-outcome-item"><dt>Finish with</dt><dd>your own playable browser Battle Royale with a working Godot project, a verified browser export and unlocked weapon skins you can keep and share</dd></div>
+      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding your own weapon and skin tier, landmark, AI behaviour, lobby rule, crosshair style, visual effects or storm twist</dd></div>
     </dl>
   </div>
 </section>
@@ -399,6 +399,10 @@ var crosshair_size := 1.0</code></pre></div>
       <article class="br-walk-card">
         <h3>Map, compass and supply drop</h3>
         <p>Press M, the touch MAP button or the gamepad Back button for a full-screen island map with roads, landmark labels, storm rings and the player arrow. A compass strip at the top centre shows cardinal points and nearby landmark bearings. At 45 seconds a glowing supply drop lands inside the safe zone with two legendary weapons, a shield potion and a medkit, and appears on the minimap and map until looted.</p>
+        <figure class="br-shot small">
+          <img src="../assets/workshop-stormcrest/map.webp" alt="Full-screen Crestfall Island map with 14 labelled landmarks, roads, safe zone and storm rings" loading="lazy" decoding="async">
+          <figcaption>Press M for the full-screen map with landmarks, roads and storm rings.</figcaption>
+        </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/map_overlay.gd (full-screen map)
 func toggle() -> void:
     set_open(not open)</code></pre></div>
@@ -442,7 +446,35 @@ func _process_coach(delta: float) -> void:</code></pre></div>
         <h3>Smarter rivals</h3>
         <p>Rivals now investigate nearby gunshots, prefer fresh landmarks, lead moving targets, fire automatic weapons in controlled bursts, and recover when their path gets stuck. Their perception, cover search, storm awareness and personality stats still come from the same enemy.gd state machine.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (AI investigates gunshots)
-func on_gunshot(origin: Vector3) -> void:</code></pre></div>
+func on_gunshot(origin: Vector3) -> void:
+    if not alive or state == "combat" or state == "retreat" or state == "storm":
+        return
+    if global_position.distance_to(origin) &gt; 58.0:
+        return
+    investigate_pos = origin
+    investigate_timer = 8.0
+    state = "investigate"
+    move_target = origin
+    move_retarget_timer = 2.0
+
+
+func _update_investigate_state(delta: float) -> void:
+    if target_visible and target != null and not _is_storm_escaping():
+        state = "combat"
+        return
+    if investigate_timer &lt;= 0.0:
+        state = "explore"
+        _pick_explore_target()
+        return
+    move_target = investigate_pos
+    if global_position.distance_to(investigate_pos) &lt; 2.6:
+        investigate_timer = minf(investigate_timer, 1.4)
+    _move_toward_target(delta, float(stats["speed"]) * 1.08)</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (gunshot alerts nearby rivals)
+func alert_enemies_to_gunshot(origin: Vector3) -> void:
+    for e in enemies:
+        if is_instance_valid(e) and e.alive and e.has_method("on_gunshot"):
+            e.on_gunshot(origin)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (burst fire pause)
 _burst_pause = rng.randf_range(0.35, 0.7)</code></pre></div>
       </article>
@@ -450,27 +482,94 @@ _burst_pause = rng.randf_range(0.35, 0.7)</code></pre></div>
         <h3>Vaulting, automatic doors and searchable crates</h3>
         <p>Jump while moving toward a low obstacle to vault over crates, benches and low walls. House, warehouse and barn doors swing open automatically as a player or rival approaches. Loot crates are placed around the landmarks and can be searched with E to reveal an extra rarity boost item.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (vault low obstacles)
-func try_vault() -> bool:</code></pre></div>
+func try_vault() -> bool:
+    if _vault_active or not alive or not input_enabled or game == null or game.state != "playing" or not is_on_floor():
+        return false
+    var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
+    var origin: Vector3 = global_position + Vector3(0, 0.55, 0)
+    var space := get_world_3d().direct_space_state
+    var probe := PhysicsRayQueryParameters3D.create(origin, origin + forward * 1.35, 1, [get_rid()])
+    var hit := space.intersect_ray(probe)
+    if hit.is_empty() or float(hit["normal"].y) &gt; 0.35:
+        return false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/door.gd (automatic swinging door)
-func _on_body_entered(body) -> void:</code></pre></div>
+func _on_body_entered(body) -> void:
+    if body.is_in_group("player") or body.is_in_group("enemy"):
+        _inside += 1
+        _set_open(true)
+
+
+func _on_body_exited(body) -> void:
+    if body.is_in_group("player") or body.is_in_group("enemy"):
+        _inside = maxi(0, _inside - 1)
+        if _inside == 0:
+            _close_delay = 0.45
+
+
+func _set_open(value: bool) -> void:
+    _open = value
+    _target_angle = 1.25 if value else 0.0
+    _close_delay = 0.0</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/loot_crate.gd (searchable crate)
-func open(game_ref) -> bool:</code></pre></div>
+func open(game_ref) -> bool:
+    if opened:
+        return false
+    opened = true
+    _lid_target = -1.9
+    if game_ref and game_ref.loot_manager:
+        var data: Dictionary = game_ref.loot_manager.roll_loot(game_ref.rng, 1)
+        var away := Vector3(1.2, 0.1, 0.0)</code></pre></div>
       </article>
       <article class="br-walk-card">
         <h3>Weapon mastery and skins</h3>
         <p>Dealing damage with a weapon earns mastery points for that gun. Each weapon levels through five skins: Standard, Gilded (300 points), Crimson Edge (800), Arctic Camo (1500) and Stormforged (2500). The Settings panel has a weapon picker, unlocked skin chooser and live progress line; the chosen skin recolours the first-person model and HUD silhouette.</p>
+        <figure class="br-shot small">
+          <img src="../assets/workshop-stormcrest/skins.webp" alt="Settings Cosmetics panel showing weapon skin picker and Pepper Pistol mastery progress" loading="lazy" decoding="async">
+          <figcaption>Settings &gt; Cosmetics: pick a weapon, choose an unlocked skin and watch the mastery progress line.</figcaption>
+        </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/weapons.gd (unlockable weapon skins)
-const SKINS := {</code></pre></div>
+const SKIN_IDS := ["standard", "gilded", "crimson", "arctic", "storm"]
+const SKINS := {
+    "standard": {"name": "Standard", "points": 0, "accent": null, "body": null},
+    "gilded": {"name": "Gilded", "points": 300, "accent": Color(1.0, 0.82, 0.3), "body": Color(0.34, 0.27, 0.16)},
+    "crimson": {"name": "Crimson Edge", "points": 800, "accent": Color(1.0, 0.3, 0.28), "body": Color(0.32, 0.14, 0.15)},
+    "arctic": {"name": "Arctic Camo", "points": 1500, "accent": Color(0.8, 0.95, 1.0), "body": Color(0.28, 0.38, 0.48)},
+    "storm": {"name": "Stormforged", "points": 2500, "accent": Color(0.72, 0.42, 1.0), "body": Color(0.22, 0.16, 0.34)},
+}</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/profile.gd (weapon mastery level)
-func get_weapon_level(weapon_id: String) -> int:</code></pre></div>
+func get_weapon_level(weapon_id: String) -> int:
+    var pts := get_weapon_points(weapon_id)
+    var level := 1
+    for skin_id in Weapons.SKIN_IDS:
+        if skin_id == "standard":
+            continue
+        if pts &gt;= Weapons.skin_required_points(skin_id):
+            level += 1
+    return level</code></pre></div>
       </article>
       <article class="br-walk-card">
         <h3>Classroom lobby relay</h3>
         <p>Run <span class="br-inline">npm run relay:stormcrest</span> on the teacher machine, open the printed LAN address, choose Classroom Lobby, create a room and share the code or <span class="br-inline">?room=CODE</span> link. Students on the same network join, the host starts the match, and everyone gets the same seeded island, loot and storm while results sync to a class leaderboard. Names and results stay in relay memory only. This is a seeded-lobby competition, not live shared player avatars.</p>
+        <figure class="br-shot small">
+          <img src="../assets/workshop-stormcrest/lobby.webp" alt="Classroom Lobby panel with room code, name field and create, join and leave buttons" loading="lazy" decoding="async">
+          <figcaption>The Classroom Lobby screen before a seeded class match.</figcaption>
+        </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (join a room)
-func connect_room(code: String, display_name: String) -> void:</code></pre></div>
+func connect_room(code: String, display_name: String) -> void:
+    leave_room(false)
+    room_code = code.strip_edges().to_upper()
+    if room_code == "":
+        return
+    player_name = display_name.strip_edges()
+    if player_name == "":
+        player_name = default_name()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (host starts shared seed)
-func start_lobby_match() -> bool:</code></pre></div>
+func start_lobby_match() -> bool:
+    if not connected or not is_host:
+        return false
+    var seed_value := int(hash("%s-%d-%d" % [room_code, Time.get_unix_time_from_system(), randi()]) &amp; 0x7fffffff)
+    _send({"type": "start", "seed": seed_value})
+    return true</code></pre></div>
       </article>
     </div>
       <article class="br-walk-card">
@@ -557,7 +656,37 @@ func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumber
                 if chosen.size() >= count:
                     return chosen</code></pre></div>
       </article>
-    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 14 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock, gamepad hooks, slide movement, weapon falloff, rival hitboxes, rival animation, map details, map overlay, compass, supply drop, reload magazine animation, local profile progress, weapon identity, auto ammo pickup, backpack limits, cosmetics, coach marks, the warm-up range, doors, searchable crates, vault hooks, AI gunshot investigation, weapon skins and classroom lobby hooks. <code>tests/stormcrest-lobby-relay.js</code> tests two WebSocket clients, host start, shared seed and standings. The <code>tests/modes.gd</code> test checks the Target Range, Bot Lobby settings, storm speed, fair spawn spacing and seed repeat. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
+      <article class="br-walk-card">
+        <h3>Training drills, lobby presets and live co-op rangers</h3>
+        <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the relay and the game draws classmates as named remote ranger avatars with live positions, yaw and health.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/training.gd (timed drill)
+func start_drill() -> void:
+    reset_stats()
+    _drill_active = true
+    _drill_time_left = _drill_duration
+    _drill_score = 0</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (lobby presets)
+const BOT_PRESETS := [
+    {"id": "standard", "name": "Standard (30 rivals)", "bots": 30, "storm": 1.0, "difficulty": "normal"},</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (live ranger sync)
+func send_sync(state: Dictionary) -> void:
+    if not connected or not in_match:
+        return
+    var msg: Dictionary = state.duplicate()
+    msg["type"] = "sync"
+    _send(msg)</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/remote_ranger.gd (remote avatar)
+func setup(name_text: String, color: Color) -> void:
+    display_name = name_text
+    _accent = color
+    _build_body()</code></pre></div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (sync and draw remote avatars)
+func _update_remote_avatars(_delta: float) -> void:
+    if Lobby == null:
+        return
+    var seen: Dictionary = {}</code></pre></div>
+      </article>
+    <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 14 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock, gamepad hooks, slide movement, weapon falloff, rival hitboxes, rival animation, map details, map overlay, compass, supply drop, reload magazine animation, local profile progress, weapon identity, auto ammo pickup, backpack limits, cosmetics, coach marks, the warm-up range, doors, searchable crates, vault hooks, AI gunshot investigation, weapon skins and classroom lobby hooks. <code>tests/stormcrest-lobby-relay.js</code> tests two WebSocket clients, host start, shared seed and standings. The <code>tests/modes.gd</code> test checks the Target Range, timed drill best score, Bot Lobby presets, storm speed, fair spawn spacing, seed repeat and remote avatars. The relay test also checks live ranger sync between two clients. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
   </section>
 <section class="br-section ws-challenge" id="debug-challenges">
   <h2>Echo's debugging challenges</h2>

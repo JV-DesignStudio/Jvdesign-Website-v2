@@ -91,6 +91,7 @@ the part that cannot be cached separately.
 | workshops/java-rpg-part3-workshop.html | 75 | 19 | 2 | 7 | 813 | ok |
 | workshops/roblox-sim-lockdown-2-workshop.html | 74 | 17 | 1 | 9 | 1,262 | ok |
 | workshops/minecraft-custom-food-mod.html | 72 | 15 | 2 | 9 | 1,144 | ok |
+| workshops/stormcrest-royale-advance.html | 72 | 21 | 1 | 15 | 691 | ok |
 | workshops/roblox-sim-lockdown-3-workshop.html | 71 | 16 | 1 | 9 | 1,170 | ok |
 | workshops/unity-pong-workshop.html | 70 | 17 | 2 | 10 | 931 | ok |
 | workshops/sci-fi-runner-builder.html | 68 | 19 | 34 | 8 | 643 | ok |
@@ -101,12 +102,12 @@ the part that cannot be cached separately.
 | workshops/unity-breakout-workshop.html | 67 | 16 | 2 | 10 | 870 | ok |
 | workshops/roblox-sim-lockdown-1-workshop.html | 66 | 15 | 1 | 9 | 1,062 | ok |
 | workshops/java-space-workshop.html | 65 | 16 | 2 | 7 | 820 | ok |
-| workshops/stormcrest-royale-advance.html | 65 | 19 | 1 | 12 | 661 | ok |
 | workshops/godot-gatekeeper-3d-part2.html | 64 | 16 | 1 | 13 | 542 | ok |
 | workshops/java-breakout-workshop.html | 64 | 15 | 2 | 7 | 813 | ok |
 | workshops/start-here.html | 62 | 15 | 17 | 11 | 497 | ok |
 | workshops/godot-autoclicker-workshop.html | 60 | 14 | 1 | 9 | 816 | ok |
 | workshops/godot-tutorial-workshop.html | 59 | 14 | 1 | 9 | 765 | ok |
+| workshops/godot-gdscript-essentials.html | 59 | 14 | 1 | 9 | 816 | ok |
 | workshops/unreal-basics-workshop.html | 58 | 14 | 2 | 10 | 823 | ok |
 | workshops/build-a-game-15-min.html | 58 | 16 | 15 | 8 | 689 | ok |
 | workshops/stardew-world-ep1-setup.html | 57 | 13 | 2 | 10 | 815 | ok |
@@ -164,6 +165,7 @@ the part that cannot be cached separately.
 | workshops/openrct2-world-ep3-events.html | 45 | 11 | 1 | 10 | 646 | ok |
 | workshops/openrct2-world-ep8-design-share.html | 45 | 10 | 1 | 10 | 655 | ok |
 | workshops/openrct2-world-ep6-swim-rescue.html | 45 | 10 | 1 | 10 | 646 | ok |
+| workshops/stormcrest-royale-workshop.html | 45 | 12 | 1 | 13 | 499 | ok |
 | workshops/openrct2-world-ep7-test-debug.html | 45 | 10 | 1 | 10 | 644 | ok |
 | workshops/mugen-world-ep2-fighter-files.html | 44 | 10 | 1 | 11 | 635 | ok |
 | workshops/engine-java.html | 44 | 11 | 2 | 16 | 415 | ok |
@@ -172,7 +174,6 @@ the part that cannot be cached separately.
 | workshops/godot-racing-workshop-2.html | 44 | 11 | 2 | 8 | 482 | ok |
 | workshops/openrct2-world-ep4-read-the-park.html | 44 | 10 | 1 | 10 | 627 | ok |
 | workshops/engine-python.html | 44 | 10 | 3 | 18 | 430 | ok |
-| workshops/stormcrest-royale-workshop.html | 43 | 12 | 1 | 9 | 486 | ok |
 | workshops/openrct2-world-ep1-setup.html | 43 | 10 | 1 | 10 | 601 | ok |
 | workshops/engine-blender.html | 42 | 9 | 3 | 18 | 413 | ok |
 | workshops/mugen-world-ep1-setup.html | 42 | 10 | 1 | 11 | 595 | ok |
@@ -203,6 +204,7 @@ the part that cannot be cached separately.
 | workshops/engine-pico-8.html | 40 | 10 | 2 | 16 | 394 | ok |
 | workshops/python-platformer-workshop.html | 39 | 10 | 2 | 10 | 484 | ok |
 | workshops/scratch-catch-workshop.html | 39 | 10 | 4 | 9 | 462 | ok |
+| workshops/stormcrest-royale-labs.html | 39 | 11 | 1 | 8 | 523 | ok |
 | workshops/python-maze-workshop.html | 39 | 10 | 2 | 10 | 483 | ok |
 | workshops/python-breakout-part2-workshop.html | 39 | 10 | 2 | 10 | 479 | ok |
 | workshops/python-dodge-workshop.html | 39 | 10 | 2 | 10 | 484 | ok |
@@ -253,7 +255,6 @@ the part that cannot be cached separately.
 | workshops/js-flappy-workshop.html | 35 | 9 | 2 | 9 | 424 | ok |
 | workshops/js-memory-workshop.html | 35 | 9 | 2 | 9 | 425 | ok |
 | workshops/cpp-pong-workshop.html | 35 | 9 | 2 | 8 | 421 | ok |
-| workshops/godot-gdscript-essentials.html | 34 | 9 | 2 | 8 | 417 | ok |
 | workshops/js-snake-workshop.html | 34 | 9 | 2 | 9 | 414 | ok |
 | workshops/stormcrest-royale-stage-4.html | 34 | 10 | 1 | 8 | 380 | ok |
 | workshops/stormcrest-royale-stage-3.html | 34 | 10 | 1 | 8 | 374 | ok |
@@ -270,7 +271,6 @@ the part that cannot be cached separately.
 | workshops/my-first-cpp-game.html | 32 | 9 | 2 | 7 | 449 | ok |
 | workshops/my-first-minecraft-mod.html | 32 | 9 | 2 | 7 | 430 | ok |
 | workshops/stormcrest-royale-stage-5.html | 32 | 10 | 1 | 8 | 368 | ok |
-| workshops/stormcrest-royale-labs.html | 32 | 9 | 1 | 8 | 417 | ok |
 | workshops/stormcrest-royale-stage-7.html | 31 | 9 | 1 | 8 | 365 | ok |
 | workshops/my-first-gdevelop-game.html | 31 | 8 | 2 | 7 | 431 | ok |
 | workshops/stormcrest-royale-stage-6.html | 31 | 9 | 1 | 8 | 366 | ok |

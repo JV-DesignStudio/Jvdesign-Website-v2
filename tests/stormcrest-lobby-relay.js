@@ -59,6 +59,13 @@ function waitFor(client, predicate, label) {
     const guestStart = await waitFor(guest, (m) => m.type === 'start', 'guest start');
     check('host start reaches every player with the same seed', hostStart.seed === 424242 && guestStart.seed === 424242, hostStart.seed + '/' + guestStart.seed);
 
+    host.ws.send(JSON.stringify({ type: 'sync', x: 12.5, y: 0.1, z: -4.25, yaw: 0.75, health: 82, weapon: 'ar' }));
+    const hostSync = await waitFor(guest, (m) => m.type === 'sync' && m.id === 1, 'host sync');
+    check('host live ranger sync reaches guest', hostSync.name === 'Teacher' && Math.abs(hostSync.x - 12.5) < 0.01 && hostSync.weapon === 'ar', JSON.stringify(hostSync));
+    guest.ws.send(JSON.stringify({ type: 'sync', x: -3, y: 0.1, z: 8, yaw: -0.2, health: 55, weapon: 'sniper' }));
+    const guestSync = await waitFor(host, (m) => m.type === 'sync' && m.id === 2, 'guest sync');
+    check('guest live ranger sync reaches host', guestSync.name === 'Student' && Math.abs(guestSync.z - 8) < 0.01 && guestSync.health === 55, JSON.stringify(guestSync));
+
     guest.ws.send(JSON.stringify({ type: 'result', placement: 2, kills: 7, damage: 900, time: 180, accuracy: 44, victory: false }));
     const standings = await waitFor(host, (m) => m.type === 'standings' && m.standings && m.standings.length === 1, 'standings');
     check('match result appears in shared standings', standings.standings[0].name === 'Student' && standings.standings[0].kills === 7, JSON.stringify(standings.standings[0]));

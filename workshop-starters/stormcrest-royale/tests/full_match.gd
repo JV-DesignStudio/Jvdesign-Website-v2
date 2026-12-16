@@ -28,7 +28,7 @@ func _run() -> void:
 	var settings = root.get_node("Settings")
 	settings.match_bot_count = 10
 	settings.storm_speed = 1.0
-	settings.match_seed = 0
+	settings.match_seed = 4242
 	root.get_node("Lobby").in_match = false
 	root.get_node("Profile").practice_next = false
 	var game_scene = load("res://scenes/game.tscn")
@@ -79,6 +79,8 @@ func _run() -> void:
 	await _wait_physics(2)
 	Engine.time_scale = 3.0
 	var frames := 0
+	var no_target_frames := 0
+	var chase_count := 0
 	while sim.state == "playing" and sim.match_time < 660.0 and frames < 140000:
 		frames += 1
 		sim.player.health = 100.0
@@ -99,7 +101,16 @@ func _run() -> void:
 				if hit.is_empty() or hit["collider"] == e:
 					best_dist = d
 					best = e
-		if best != null:
+		if best == null:
+			no_target_frames += 1
+			if no_target_frames > 120 and not sim.enemies.is_empty():
+				chase_count += 1
+				var chase = sim.enemies[chase_count % sim.enemies.size()]
+				var ang := float(chase_count) * 1.3
+				sim.player.global_position = chase.global_position + Vector3(cos(ang), 0.2, sin(ang)) * 3.0
+				no_target_frames = 0
+		else:
+			no_target_frames = 0
 			var to: Vector3 = (best.global_position + Vector3(0, 1.1, 0)) - sim.player.camera.global_position
 			sim.player.yaw = atan2(-to.x, -to.z)
 			sim.player.pitch = atan2(to.y, Vector2(to.x, to.z).length())

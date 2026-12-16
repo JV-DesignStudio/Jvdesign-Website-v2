@@ -764,6 +764,8 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 		extra_lines.append("+%d XP  |  Level %d %s%s" % [int(prof.get("xp_gained", 0)), int(prof.get("level", 1)), str(prof.get("title", "Rookie")), level_up])
 	if Lobby != null and Lobby.connected:
 		extra_lines.append("Classroom room %s  ?  return to Main Menu for standings" % Lobby.room_code)
+	if int(stats.get("seed", 0)) != 0:
+		extra_lines.append("Seed: %d   Rivals: %d" % [int(stats.get("seed", 0)), maxi(0, int(stats.get("total_players", 1)) - 1)])
 	if not extra_lines.is_empty():
 		_result_stats.text += "\n" + "\n".join(extra_lines)
 	_result.visible = true

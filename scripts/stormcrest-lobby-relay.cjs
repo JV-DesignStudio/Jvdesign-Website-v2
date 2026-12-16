@@ -143,7 +143,7 @@ function startRelay(opts) {
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', result: null };
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', result: null, sync: null };
       if (room.hostId == null) room.hostId = player.id;
       room.clients.set(ws, player);
       ws.room = room;
@@ -165,9 +165,24 @@ function startRelay(opts) {
           const seed = Number.isFinite(Number(msg.seed)) ? Math.abs(Math.trunc(Number(msg.seed))) : 12345;
           room.status = 'playing';
           room.seed = seed;
-          for (const p of room.clients.values()) p.result = null;
+          for (const p of room.clients.values()) { p.result = null; p.sync = null; }
           broadcast(room, { type: 'start', seed, room: room.code });
           broadcastState(room);
+        } else if (msg.type === 'sync') {
+          if (room.status !== 'playing') return;
+          const px = Number(msg.x), py = Number(msg.y), pz = Number(msg.z), yaw = Number(msg.yaw);
+          if (![px, py, pz, yaw].every(Number.isFinite)) return;
+          const state = {
+            x: Math.max(-500, Math.min(500, px)), y: Math.max(-100, Math.min(200, py)),
+            z: Math.max(-500, Math.min(500, pz)), yaw,
+            health: Math.max(0, Math.min(100, Number(msg.health) || 0)),
+            weapon: cleanName(msg.weapon, 'pistol')
+          };
+          player.sync = state;
+          for (const [otherWs, otherPlayer] of room.clients.entries()) {
+            if (otherWs === ws || otherPlayer.id === player.id) continue;
+            send(otherWs, Object.assign({ type: 'sync', id: player.id, name: player.name }, state));
+          }
         } else if (msg.type === 'result') {
           player.result = {
             placement: Math.max(1, Number(msg.placement) || 1),

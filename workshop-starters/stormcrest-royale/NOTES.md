@@ -110,6 +110,16 @@ the pause menu.
   8789 with in-memory rooms. This is a shared-seed competition, not real-time
   avatar multiplayer.
 
+## Workshop labs and media
+
+- The workshop is split into a hub, nine stage pages, a Build labs page and an
+  Advance and debugging page. The six browser labs simulate weapon tuning, AI
+  behaviour, storm timing, loot rarity, weapon mastery skins and the classroom
+  lobby; their constants mirror weapons.gd, profile.gd, enemy.gd, storm.gd,
+  loot_manager.gd and classroom_lobby.gd.
+- Refreshed screenshots in assets/workshop-stormcrest cover the main menu,
+  gameplay HUD, full map, classroom lobby and Settings > Cosmetics weapon skins.
+
 ## Vaulting, doors, crates and smarter AI
 
 - `player.try_vault()` casts a waist ray forward, measures the obstacle top
@@ -224,6 +234,8 @@ The test parks the rivals, wakes one at a time, and checks:
 - Target Range scene, distance targets, unlimited loadout and stats reset
 - Bot Lobby settings (bot count, storm speed, seed), deterministic seed repeat
 - fair spawn spacing and storm speed scaling
+- timed training drill, saved best score and lobby presets
+- live classroom co-op ranger sync and remote avatars
 
 The full-match test runs 10 rivals against an auto-aim test ranger, checks a
 navigate path through a real town house door, and reports the simulated match
