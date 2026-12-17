@@ -10,7 +10,7 @@ const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
 const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
 const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
 const stage4 = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-stage-4.html'), 'utf8');
-const advance = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-advance.html'), 'utf8');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));

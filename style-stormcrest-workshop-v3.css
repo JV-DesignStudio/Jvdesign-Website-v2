@@ -1,0 +1,421 @@
+/* Stormcrest Royale workshop  -  visual overhaul v3
+   Layered glass navigation, focused guide hub and readable card layout.
+   Works on top of style-workshop-stormcrest-royale.css and keeps the dark
+   game-like palette, high contrast and 390px mobile layout. */
+
+:root {
+  --adv-glass: rgba(13, 20, 39, 0.78);
+  --adv-glass-strong: rgba(11, 16, 32, 0.94);
+  --adv-glow: rgba(181, 140, 255, 0.24);
+  --adv-line: rgba(139, 160, 214, 0.22);
+}
+
+html { scroll-padding-top: 112px; }
+body.br-page {
+  background:
+    radial-gradient(1100px 560px at 82% -8%, rgba(103, 217, 208, 0.11), transparent 65%),
+    radial-gradient(900px 520px at 4% 12%, rgba(181, 140, 255, 0.13), transparent 68%),
+    linear-gradient(180deg, #10172b 0%, #0d1323 48%, #0b1020 100%);
+  background-attachment: fixed;
+  color: var(--br-text);
+}
+
+/* Sticky glass course navigation */
+.br-course-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--adv-glass);
+  border-bottom: 1px solid var(--adv-line);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.br-course-nav-inner {
+  max-width: 1080px;
+  padding: 10px 22px;
+  gap: 10px 16px;
+}
+.br-course-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 215, 104, 0.12);
+  border: 1px solid rgba(255, 215, 104, 0.38);
+  color: var(--br-gold);
+  font-size: .86rem;
+  letter-spacing: .01em;
+}
+.br-course-home::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--br-gold);
+  box-shadow: 0 0 10px rgba(255, 215, 104, 0.8);
+}
+.br-course-home:hover { text-decoration: none; background: rgba(255, 215, 104, 0.2); }
+.br-course-links { gap: 6px 8px; }
+.br-course-links a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: .78rem;
+  color: var(--br-muted);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.br-course-links a:hover {
+  color: var(--br-text);
+  border-color: var(--adv-line);
+  background: rgba(255, 255, 255, 0.05);
+}
+.br-course-links a[aria-current="page"] {
+  color: var(--br-teal);
+  background: rgba(103, 217, 208, 0.1);
+  border-color: rgba(103, 217, 208, 0.38);
+}
+.br-course-progress {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 13, 27, 0.72);
+  border: 1px solid var(--adv-line);
+}
+
+/* Hero */
+.br-hero {
+  padding: clamp(42px, 7vw, 74px) 0 clamp(34px, 5vw, 54px);
+  border-bottom: 1px solid var(--adv-line);
+  background:
+    radial-gradient(820px 360px at 10% -12%, rgba(181, 140, 255, 0.32), transparent 68%),
+    radial-gradient(760px 340px at 100% 0%, rgba(103, 217, 208, 0.18), transparent 68%),
+    linear-gradient(180deg, #17213f 0%, #10172b 62%, #0d1323 100%);
+}
+.br-hero::after {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 78%);
+}
+.br-hero .br-wrap, .br-hero .br-lede { max-width: 860px; }
+.br-hero h1 {
+  font-size: clamp(2.15rem, 6.8vw, 3.85rem);
+  letter-spacing: -0.015em;
+  text-shadow: 0 10px 34px rgba(3, 7, 18, 0.35);
+}
+.br-hero .br-subtitle { max-width: 700px; font-size: clamp(1.06rem, 2.3vw, 1.38rem); }
+.br-hero .br-lede { font-size: 1.02rem; max-width: 760px; }
+.br-pills { gap: 9px; }
+.br-pill {
+  padding: 6px 13px;
+  background: rgba(103, 217, 208, 0.1);
+  backdrop-filter: blur(8px);
+}
+.br-actions { gap: 11px; margin-top: 22px; }
+.br-btn {
+  border-radius: 14px;
+  padding: 12px 20px;
+  box-shadow: 0 8px 24px rgba(2, 6, 16, 0.22);
+}
+.br-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(2, 6, 16, 0.3); }
+
+/* Shared guide shell */
+.adv-shell { max-width: 1040px; padding-bottom: 28px; }
+.adv-kicker {
+  margin: 0 0 8px;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--br-teal);
+}
+.br-section { margin: 38px auto; }
+.br-section > h2, .br-section-title {
+  font-size: clamp(1.55rem, 3.6vw, 2.2rem);
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.br-lede { color: var(--br-muted); font-size: .98rem; line-height: 1.7; max-width: 800px; }
+
+/* Sub-guide navigation */
+.adv-guide-nav {
+  position: sticky;
+  top: 62px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 22px 0 6px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--adv-glass);
+  border: 1px solid var(--adv-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(2, 6, 16, 0.18);
+}
+.adv-guide-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--br-muted);
+  text-decoration: none;
+  font-size: .79rem;
+  font-weight: 700;
+  line-height: 1.25;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.adv-guide-nav a:hover {
+  color: var(--br-text);
+  border-color: var(--adv-line);
+  background: rgba(255, 255, 255, 0.05);
+}
+.adv-guide-nav a[aria-current="page"] {
+  color: #12201e;
+  background: var(--br-teal);
+  border-color: var(--br-teal);
+}
+
+/* Guide hub cards */
+.adv-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 18px;
+}
+.adv-guide-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.055), transparent 42%),
+    var(--br-panel);
+  border: 1px solid var(--br-line);
+  color: var(--br-text);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.adv-guide-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--br-purple), var(--br-teal), var(--br-gold));
+  opacity: .85;
+}
+.adv-guide-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(103, 217, 208, 0.55);
+  box-shadow: 0 18px 40px rgba(2, 6, 16, 0.34);
+}
+.adv-guide-badge {
+  align-self: flex-start;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--br-gold);
+  background: rgba(255, 215, 104, 0.1);
+  border: 1px solid rgba(255, 215, 104, 0.32);
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+.adv-guide-num {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.12);
+}
+.adv-guide-card strong {
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 1.22rem;
+  line-height: 1.25;
+  color: #fff;
+  margin-top: 4px;
+  padding-right: 34px;
+}
+.adv-guide-desc { font-size: .9rem; line-height: 1.6; color: var(--br-muted); }
+.adv-guide-meta {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: .78rem;
+  font-weight: 800;
+  color: var(--br-teal);
+}
+.adv-guide-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.adv-tip-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.adv-tip {
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: rgba(13, 20, 39, 0.72);
+  border: 1px solid var(--adv-line);
+  min-width: 0;
+}
+.adv-tip strong { display: block; color: #fff; font-size: .88rem; margin-bottom: 4px; }
+.adv-tip span { display: block; color: var(--br-muted); font-size: .82rem; line-height: 1.55; }
+
+/* Walkthrough cards */
+.br-walk-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+.br-walk-card {
+  position: relative;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.045), transparent 38%),
+    var(--br-panel);
+  border: 1px solid var(--br-line);
+  border-radius: 18px;
+  padding: 19px;
+  min-width: 0;
+  box-shadow: 0 8px 26px rgba(2, 6, 16, 0.16);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.br-walk-card:hover { border-color: rgba(103, 217, 208, 0.42); }
+.br-walk-card h3 {
+  font-size: 1.2rem;
+  line-height: 1.28;
+  margin: 0 0 10px;
+  color: #fff;
+}
+.br-walk-card p { font-size: .93rem; }
+.adv-feature-card {
+  grid-column: 1 / -1;
+  border-color: rgba(255, 215, 104, 0.38);
+  background:
+    linear-gradient(150deg, rgba(255, 215, 104, 0.09), transparent 44%),
+    var(--br-panel);
+}
+.adv-feature-card h3 { color: var(--br-gold); }
+.br-shot {
+  border-radius: 18px;
+  padding: 12px;
+  background: var(--br-panel);
+  border: 1px solid var(--br-line);
+  box-shadow: 0 12px 34px rgba(2, 6, 16, 0.22);
+}
+.br-shot img { border-radius: 12px; }
+.br-shot figcaption { font-size: .84rem; padding: 8px 6px 2px; }
+.br-code-wrap {
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(2, 6, 16, 0.2);
+}
+.br-code {
+  border-radius: 14px;
+  border-color: rgba(112, 134, 190, 0.24);
+  padding: 16px 18px;
+  font-size: .8rem;
+}
+.br-copy {
+  border-radius: 9px;
+  background: rgba(27, 37, 69, 0.92);
+  padding: 5px 10px;
+}
+.br-inline { background: rgba(8, 13, 27, 0.85); border-color: rgba(112, 134, 190, 0.26); }
+.br-note { border-radius: 14px; background: rgba(21, 29, 51, 0.82); }
+
+/* Debug and rescue cards */
+.dbg-card {
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.04), transparent 40%),
+    var(--br-panel);
+  box-shadow: 0 8px 24px rgba(2, 6, 16, 0.14);
+}
+.ws-stuck-item, .ws-outcome, .ws-finish, .br-progress {
+  border-radius: 18px;
+}
+.ws-stuck-item { background: var(--br-panel); border-color: var(--br-line); }
+.br-stage-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 30px 0 18px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--adv-glass);
+  border: 1px solid var(--adv-line);
+}
+.br-stage-pager a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--br-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--br-text);
+  text-decoration: none;
+  font-size: .82rem;
+  font-weight: 800;
+  text-align: center;
+}
+.br-stage-pager a:hover { border-color: var(--br-teal); color: var(--br-teal); }
+.br-stage-pager .br-lesson-prev { justify-self: start; }
+.br-stage-pager .br-lesson-next { justify-self: end; }
+.br-stage-pager .br-lesson-contents { justify-self: center; font-size: .76rem; color: var(--br-muted); }
+
+@media (max-width: 900px) {
+  .adv-guide-grid, .adv-tip-row { grid-template-columns: 1fr; }
+  .adv-guide-card:last-child:nth-child(odd) { grid-column: auto; }
+  .br-walk-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  html { scroll-padding-top: 150px; }
+  .br-course-nav { position: sticky; }
+  .br-course-nav-inner { padding: 9px 14px; }
+  .br-course-home { padding: 5px 10px; font-size: .8rem; }
+  .adv-guide-nav { position: static; padding: 8px; gap: 6px; }
+  .adv-guide-nav a { font-size: .75rem; padding: 6px 10px; }
+  .adv-shell { padding-left: 14px; padding-right: 14px; }
+  .br-hero { padding-top: 34px; }
+  .br-hero h1 { font-size: clamp(2rem, 10vw, 2.65rem); }
+  .br-walk-card { padding: 15px; }
+  .br-stage-pager { grid-template-columns: 1fr; }
+  .br-stage-pager .br-lesson-prev,
+  .br-stage-pager .br-lesson-next,
+  .br-stage-pager .br-lesson-contents { justify-self: stretch; }
+}
+@media (max-width: 420px) {
+  .br-wrap, .adv-shell { padding-left: 12px; padding-right: 12px; }
+  .br-course-links a { padding: 5px 8px; font-size: .72rem; }
+  .adv-guide-nav a { width: 100%; justify-content: center; }
+  .adv-guide-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv-guide-card, .br-btn, .adv-guide-nav a, .br-stage-pager a { transition: none; }
+  .adv-guide-card:hover, .br-btn:hover { transform: none; }
+}
+
+/* Outcome and finish cards on the dark guide shell */
+.ws-outcome-inner {
+  background: linear-gradient(155deg, rgba(255, 215, 104, 0.07), transparent 44%), var(--br-panel) !important;
+  border: 1px solid var(--br-line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 32px rgba(2, 6, 16, 0.18);
+}
+.ws-outcome-kicker { color: var(--br-teal) !important; }
+.ws-outcome-title { color: #fff !important; }
+.ws-outcome-list dt { color: var(--br-gold) !important; }
+.ws-outcome-list dd { color: var(--br-muted) !important; }

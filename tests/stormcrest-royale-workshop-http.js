@@ -215,14 +215,11 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         } else if (pagePath === ADVANCE) {
           const adv = await page.evaluate(() => ({
             advance: !!document.getElementById('advance'),
-            inside: !!document.getElementById('inside-the-code'),
-            debug: !!document.getElementById('debug-challenges'),
-            dbg: document.querySelectorAll('.dbg-card').length,
+            guideCards: [...document.querySelectorAll('.adv-guide-card')].map((el) => el.getAttribute('href') || ''),
             cards: document.querySelectorAll('.br-walk-card').length,
-            cardTitles: [...document.querySelectorAll('.br-walk-card h3')].map((el) => el.textContent.trim()).join(' | ')
+            dbg: document.querySelectorAll('.dbg-card').length
           }));
-          check('advance page covers inside the code, game feel, audio, settings and debugging ' + where, adv.advance && adv.inside && adv.debug && adv.cards >= 19 && adv.dbg === 5, JSON.stringify({ cards: adv.cards, dbg: adv.dbg }));
-          check('advance page covers fixed scopes, Target Range, Bot Lobby and fair spawns ' + where, ['Fixed scopes and ADS viewmodel', 'Target Range training area', 'Bot Lobby settings', 'Fair spawns'].every((t) => adv.cardTitles.includes(t)), adv.cardTitles);
+          check('advance page is a focused guide hub linking five pages ' + where, adv.advance && adv.guideCards.length === 5 && adv.cards === 0 && adv.dbg === 0 && ['stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].every((h) => adv.guideCards.includes(h)), JSON.stringify(adv));
         }
         await page.close();
       }
@@ -411,7 +408,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
     // ---------- Debugging quiz at 1440 ----------
     {
       const { page, errors } = await newPage(browser, base, 1440, { clearStorage: true });
-      await page.goto(base + ADVANCE, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(base + '/workshops/stormcrest-royale-advance-debug.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(400);
       await page.evaluate(() => {
         const card = document.querySelector('.dbg-card[data-dbg="dbg-1"]');

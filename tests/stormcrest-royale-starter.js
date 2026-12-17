@@ -15,7 +15,12 @@ const PAGES = [
   PAGE,
   ...Array.from({ length: 9 }, (_, i) => `workshops/stormcrest-royale-stage-${i + 1}.html`),
   'workshops/stormcrest-royale-labs.html',
-  'workshops/stormcrest-royale-advance.html'
+  'workshops/stormcrest-royale-advance.html',
+  'workshops/stormcrest-royale-advance-code.html',
+  'workshops/stormcrest-royale-advance-gameplay.html',
+  'workshops/stormcrest-royale-advance-world.html',
+  'workshops/stormcrest-royale-advance-online.html',
+  'workshops/stormcrest-royale-advance-debug.html'
 ];
 const ZIP = path.join(ROOT, 'battle-royale-starter.zip');
 const DEMO = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale');

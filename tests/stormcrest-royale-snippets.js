@@ -12,7 +12,12 @@ const PAGES = [
   'stormcrest-royale-workshop.html',
   ...Array.from({ length: 9 }, (_, i) => `stormcrest-royale-stage-${i + 1}.html`),
   'stormcrest-royale-labs.html',
-  'stormcrest-royale-advance.html'
+  'stormcrest-royale-advance.html',
+  'stormcrest-royale-advance-code.html',
+  'stormcrest-royale-advance-gameplay.html',
+  'stormcrest-royale-advance-world.html',
+  'stormcrest-royale-advance-online.html',
+  'stormcrest-royale-advance-debug.html'
 ];
 const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
 const normalize = (line) => line.replace(/[ \t]+/g, ' ').trim();

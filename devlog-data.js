@@ -6,6 +6,22 @@
 
 const POSTS = [
     {
+        id: 740,
+        date: '17 December 2026',
+        tag: 'workshops',
+        emoji: '??',
+        title: 'Stormcrest Royale: weapon tiers, website P2P lobby and a faster island',
+        excerpt: 'Stormcrest Royale now has meaningful weapon tiers, recoil and headshot rewards, a website-only invite-link lobby for up to four players, and a faster rendering pass. Lumo also split the giant advance page into five focused guides.',
+        image: '/assets/devlog/2026-12-17-workshops-stormcrest-royale-workshop-html.webp',
+        content: 'Stormcrest Royale got a big play and learn update. Every weapon now drops in five tiers with real perks: higher tiers hit harder, hold more rounds, kick less, reload faster and reward headshots more, up to 2.7x at Legendary. Rivals pick up better guns and higher-tier upgrades, headshots stagger them and show HEADSHOT! in the kill feed, and hipfire recoil and bloom now climb while aiming steadies the gun. The classroom lobby works on the website alone: Create Room makes an invite link, opening it auto-joins a student and makes a reply link, and up to four browsers can play together with shared shots, PvP hits and a quick respawn. The island is also faster, with static world meshes batched into two draw calls, merged rival and loot models, and lighter default performance settings. Lumo turned the long advance page into five focused guides: inside the code, gameplay and accessibility, world and rivals, online play and training, and Echo\'s debugging challenges.',
+        links: [
+            { label: 'Play Stormcrest Royale', href: '/workshops/demos/stormcrest-royale/index.html' },
+            { label: 'Open the workshop', href: '/workshops/stormcrest-royale-workshop.html' },
+            { label: 'Read the advance guides', href: '/workshops/stormcrest-royale-advance.html' }
+        ]
+    },
+
+    {
         id: 739,
         date: '15 December 2026',
         tag: 'tools',
