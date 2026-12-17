@@ -1326,6 +1326,45 @@ func _die(source) -> void:
 	died.emit(source)
 
 
+func revive(spawn_pos: Vector3) -> void:
+	alive = true
+	health = 100.0
+	shield = 0.0
+	velocity = Vector3.ZERO
+	global_position = spawn_pos
+	input_enabled = true
+	aiming = false
+	aim_toggled = false
+	sprinting = false
+	sliding = false
+	crouching = false
+	slide_timer = 0.0
+	slide_cooldown = 0.0
+	slide_exit_timer = 0.0
+	reloading = false
+	reload_timer = 0.0
+	fire_cooldown = 0.0
+	switch_timer = 0.0
+	spread_bloom = 0.0
+	jump_requested = false
+	_vault_active = false
+	last_hit_from = null
+	last_hit_time = 0.0
+	_screen_shake = 0.0
+	_flash_timer = 0.0
+	_melee_swing = 0.0
+	_melee_cooldown = 0.0
+	pitch = 0.0
+	recoil_pitch = 0.0
+	recoil_yaw = 0.0
+	_camera_roll = 0.0
+	_set_crouch_collision(false)
+	if viewmodel:
+		viewmodel.visible = true
+	if _muzzle_flash:
+		_muzzle_flash.visible = false
+
+
 func get_display_name() -> String:
 	if slots.is_empty():
 		return "Unarmed"

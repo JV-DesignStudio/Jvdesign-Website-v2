@@ -61,6 +61,8 @@ var supply_pos := Vector3.ZERO
 var _supply_visual: MeshInstance3D
 var remote_avatars: Dictionary = {}
 var gunshot_blips: Array[Dictionary] = []
+var online_respawns_left := 0
+var respawn_timer := 0.0
 var _lobby_sync_timer := 0.0
 
 
@@ -189,6 +191,7 @@ func _build_match() -> void:
 	add_child(hud)
 	hud.configure(self)
 	hud.show_briefing()
+	online_respawns_left = 1 if (Lobby != null and Lobby.connected and Lobby.in_match and not practice_mode) else 0
 	apply_quality()
 	state = "briefing"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -335,6 +338,11 @@ func _process(delta: float) -> void:
 		Sound.set_storm_ambience(true, intensity)
 	else:
 		Sound.set_storm_ambience(false, 0.0)
+	if state == "respawn":
+		respawn_timer = maxf(0.0, respawn_timer - delta)
+		if respawn_timer <= 0.0:
+			_respawn_online_player()
+		return
 	if state == "playing":
 		match_time += delta
 		var now_ms := Time.get_ticks_msec()
@@ -454,6 +462,18 @@ func _update_lobby_events() -> void:
 				var attacker_id := int(ev.get("id", -1))
 				var attacker = remote_avatars.get(attacker_id, null)
 				player.take_damage(maxf(0.0, float(ev.get("damage", 0.0))), attacker, true)
+			continue
+		if kind == "downed" or kind == "died":
+			if int(ev.get("killer", -1)) == int(Lobby.client_id) and player != null and is_instance_valid(player):
+				var victim_name := str(ev.get("name", "Ranger"))
+				if kind == "downed":
+					if hud:
+						hud.add_kill_feed("You downed %s" % victim_name)
+				else:
+					player.kills += 1
+					if hud:
+						hud.add_kill_feed("You eliminated %s" % victim_name)
+					Sound.play_elimination()
 			continue
 		if kind != "shot":
 			continue
@@ -842,8 +862,29 @@ func on_enemy_died(enemy, source) -> void:
 		_end_match(true, "You")
 
 
+func _remote_id_for(source) -> int:
+	if source == null or not is_instance_valid(source):
+		return -1
+	for id in remote_avatars.keys():
+		if remote_avatars[id] == source:
+			return int(id)
+	return -1
+
+
 func on_player_died(source) -> void:
 	if state != "playing":
+		return
+	var killer_id := _remote_id_for(source)
+	if Lobby != null and Lobby.connected and Lobby.in_match and online_respawns_left > 0 and not practice_mode:
+		online_respawns_left -= 1
+		state = "respawn"
+		respawn_timer = 2.5
+		player.set_input_enabled(false)
+		if killer_id > 0:
+			Lobby.send_game_event("downed", {"killer": killer_id})
+		if hud:
+			hud.show_message("Downed! Respawning in 3...", Color(1.0, 0.72, 0.4))
+		Sound.play("lose", -8.0)
 		return
 	state = "lost"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -855,8 +896,37 @@ func on_player_died(source) -> void:
 	if not practice_mode:
 		stats["profile"] = Profile.finish_match(stats)
 	if Lobby != null and Lobby.in_match:
+		if killer_id > 0:
+			Lobby.send_game_event("died", {"killer": killer_id})
 		Lobby.report_result(stats)
 	hud.show_result(false, stats)
+
+
+func _respawn_online_player() -> void:
+	if player == null or not is_instance_valid(player):
+		return
+	var spawn_list: Array[Vector3] = world.get_spawn_points()
+	var spawn_pos := Vector3(0.0, 0.1, 22.0)
+	if not spawn_list.is_empty():
+		var best_dist := -1.0
+		for attempt in 10:
+			var cand: Vector3 = spawn_list[rng.randi_range(0, spawn_list.size() - 1)]
+			var nearest := 9999.0
+			for avatar in remote_avatars.values():
+				if is_instance_valid(avatar):
+					nearest = minf(nearest, cand.distance_to(avatar.global_position))
+			if nearest > best_dist:
+				best_dist = nearest
+				spawn_pos = cand
+	player.revive(spawn_pos + Vector3(0.0, 0.15, 0.0))
+	state = "playing"
+	_lock_grace = 0.5
+	if not player.touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if Lobby != null and Lobby.connected and Lobby.in_match:
+		_send_lobby_sync()
+	if hud:
+		hud.show_message("Back in the fight!", Color(0.55, 1.0, 0.75))
 
 
 func _end_match(victory: bool, source_text: String) -> void:

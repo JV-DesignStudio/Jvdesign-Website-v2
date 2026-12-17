@@ -98,6 +98,20 @@ func _run() -> void:
 	player.velocity = Vector3.ZERO
 	player._process(0.5)
 
+	lobby.client_id = 1
+	lobby.connected = true
+	lobby.in_match = true
+	lobby.game_events.clear()
+	game.state = "playing"
+	game.online_respawns_left = 1
+	game.on_player_died(null)
+	check("online first death enters downed respawn state", game.state == "respawn" and game.respawn_timer > 0.0 and game.online_respawns_left == 0)
+	game._process(3.0)
+	check("online respawn restores the player and play state", game.state == "playing" and player.alive and is_equal_approx(player.health, 100.0), "state=%s hp=%.0f" % [game.state, player.health])
+	lobby.connected = false
+	lobby.in_match = false
+	lobby.client_id = -1
+
 	game.queue_free()
 	await _wait_physics(2)
 	settings.match_bot_count = original_bots

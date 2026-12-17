@@ -17,6 +17,7 @@ const remote = fs.readFileSync(path.join(SRC, 'scripts', 'remote_ranger.gd'), 'u
 const lobby = fs.readFileSync(path.join(SRC, 'scripts', 'classroom_lobby.gd'), 'utf8');
 const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
 const relay = fs.readFileSync(path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs'), 'utf8');
+const p2p = fs.readFileSync(path.join(SRC, 'tools', 'stormcrest-p2p.js'), 'utf8');
 const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8');
 const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
 const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
@@ -87,6 +88,21 @@ check('online shots, PvP hits, remote muzzle flash and lobby events work',
   relay.includes("msg.type === 'event'") &&
   relay.includes('target: Math.max(0, Math.min(64, Math.trunc(Number(msg.target) || 0)))') &&
   relay.includes('broadcast(room, ev, ws)'));
+check('online polish covers respawn, kill credit, reconnect, room-full and smoothing',
+  player.includes('func revive(spawn_pos: Vector3) -> void:') &&
+  game.includes('var online_respawns_left := 0') &&
+  game.includes('func _respawn_online_player() -> void:') &&
+  game.includes('Lobby.send_game_event("downed", {"killer": killer_id})') &&
+  game.includes('Lobby.send_game_event("died", {"killer": killer_id})') &&
+  game.includes('if kind == "downed" or kind == "died":') &&
+  game.includes('player.kills += 1') &&
+  game.includes('You eliminated %s') &&
+  lobby.includes('Room full: Direct P2P holds up to 4 players.') &&
+  lobby.includes('Connection lost. Ask the host for a new invite link and open it here.') &&
+  lobby.includes('Press Invite Another Player to make a new invite link.') &&
+  p2p.includes('replaceIndex') && p2p.includes('teardownPeer(peers[replaceIndex])') &&
+  remote.includes('target_health') && remote.includes('_shown_health') &&
+  remote.includes('position.lerp(target_pos, 1.0 - exp(-18.0 * delta))'));
 check('lobby auto-hosts, drains socket errors, resets rooms and keeps a compact connected layout',
   lobby.includes('var pending_host := false') &&
   lobby.includes('var pending_p2p_offer := ""') &&

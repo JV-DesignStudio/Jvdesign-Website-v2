@@ -78,7 +78,7 @@ the part that cannot be cached separately.
 | workshops/cpp-tower-defence-builder.html | 89 | 25 | 61 | 8 | 888 | ok |
 | workshops/minecraft-first-item-mod.html | 88 | 19 | 2 | 9 | 1,430 | ok |
 | workshops/fairy-survivors-guide.html | 88 | 24 | 51 | 8 | 650 | ok |
-| workshops/stormcrest-royale-advance.html | 86 | 27 | 1 | 15 | 747 | ok |
+| workshops/stormcrest-royale-advance.html | 87 | 27 | 1 | 15 | 747 | ok |
 | workshops/unreal-2d-platformer.html | 84 | 25 | 53 | 9 | 512 | ok |
 | workshops/add-your-own-stage.html | 82 | 21 | 12 | 10 | 1,086 | ok |
 | workshops/minecraft-custom-tool-mod.html | 82 | 17 | 2 | 9 | 1,362 | ok |
@@ -303,7 +303,7 @@ the part that cannot be cached separately.
 | workshops/make-your-first-board-game.html | 25 | 7 | 1 | 10 | 302 | ok |
 | workshops/blender-cheatsheet.html | 25 | 7 | 1 | 8 | 415 | ok |
 | workshops/tinkercad-cheatsheet.html | 25 | 7 | 1 | 8 | 353 | ok |
-| workshops/my-progress.html | 24 | 7 | 1 | 6 | 277 | ok |
+| workshops/my-progress.html | 24 | 7 | 1 | 6 | 281 | ok |
 | workshops/stardew-modding-cheatsheet.html | 24 | 7 | 1 | 8 | 284 | ok |
 | workshops/openrct2-cheatsheet.html | 23 | 7 | 1 | 8 | 297 | ok |
 | workshops/godot-tutorial-canvas.html | 23 | 7 | 8 | 0 | 108 | ok |

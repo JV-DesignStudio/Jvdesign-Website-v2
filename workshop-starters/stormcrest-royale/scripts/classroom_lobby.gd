@@ -372,7 +372,7 @@ func invite_p2p_guest() -> bool:
 	if p2p_role != "host" or not connected:
 		return false
 	if players.size() >= 4:
-		status_text = "A direct session holds up to 4 players"
+		status_text = "Room full: Direct P2P holds up to 4 players."
 		lobby_updated.emit()
 		return false
 	p2p_offer_code = ""
@@ -631,12 +631,17 @@ func _p2p_on_state(state: String, error_text: String) -> void:
 				connected = false
 				connecting = false
 				remote_players.clear()
-				status_text = "Direct connection closed"
+				if p2p_role == "host":
+					status_text = "A student disconnected. Press Invite Another Player to make a new invite link."
+				elif p2p_role == "guest":
+					status_text = "Connection lost. Ask the host for a new invite link and open it here."
+				else:
+					status_text = "Direct connection closed"
 				lobby_updated.emit()
 		"error":
 			connected = false
 			connecting = false
-			status_text = error_text if error_text != "" else "Direct connection failed"
+			status_text = error_text if error_text != "" else "Direct connection failed. Ask the host for a new invite link."
 			lobby_updated.emit()
 		"idle":
 			pass

@@ -113,8 +113,14 @@ paste it into the reply box and press Connect Reply. Both browsers connect
 directly, join the same seeded match and see each other's ranger as a named
 remote avatar with live positions and health. Each online player gets a
 separate spawn seat, and shots, tracers, muzzle flashes and PvP hits are shared:
-a remote hit sends damage to that player, including headshots. Each device still
-runs its own seeded bots and results fill the direct standings. After connecting, the host can press
+a remote hit sends damage to that player, including headshots. Online matches
+give each player one downed/respawn (2.5 seconds) on their first death; the
+second death eliminates them. Downing and eliminating a classmate shows in the
+kill feed, and the final elimination is credited as a kill on the result
+scoreboard. A dropped P2P student can be re-invited with a fresh link from the
+host, and a full room explains the 4-player limit. Remote health and movement
+interpolate smoothly between sync packets. Each device still runs its own
+seeded bots and results fill the direct standings. After connecting, the host can press
 Invite Another Player to add up to four browsers in total (one invite/reply
 link pair per student). Start P2P Duel Arena for a 2-4 player free-for-all, Start
 Co-op Bot Waves for 1-4 players against three waves of rift bots, or Start

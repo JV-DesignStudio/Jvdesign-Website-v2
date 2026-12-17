@@ -93,7 +93,16 @@ These notes are for mentors and for learners who want to go deeper.
   before local hits; a remote hit sends a `hit` event with target, damage and
   headshot, and the target applies it through `player.take_damage`. Online
   matches give each client a different spawn seat (`posmod(client_id - 1, ...)`)
-  and reserve the online seats before placing bots. The lobby
+  and reserve the online seats before placing bots. The first online death
+  enters `state = "respawn"` for 2.5 s (`online_respawns_left = 1`), sends a
+  `downed` event, then `player.revive()` restores 100 health at a spawn away
+  from classmates. A final death sends `died` with the killer id, reports the
+  result and the attacker gets a kill plus a kill-feed line. Remote avatars
+  smooth health (`target_health` / `_shown_health`) and move/yaw at 18 Hz
+  interpolation. The P2P host reuses a closed/error slot on the next invite so
+  a dropped student can reconnect with a new link; a fifth player gets
+  "Room full: Direct P2P holds up to 4 players." and a lost guest gets a
+  "new invite link" message. The lobby
   auto-joins from an invite link, auto-copies the invite/reply links, shows
   copyable links in the P2P card, drains socket error packets for the optional
   relay, resets rooms locally and remotely, and offers Return to Lobby or Leave

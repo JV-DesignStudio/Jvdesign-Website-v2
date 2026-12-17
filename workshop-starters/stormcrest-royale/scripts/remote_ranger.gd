@@ -6,6 +6,8 @@ extends Node3D
 
 var display_name := "Ranger"
 var health := 100.0
+var target_health := 100.0
+var _shown_health := 100.0
 var target_pos := Vector3.ZERO
 var target_yaw := 0.0
 var _name_label: Label3D
@@ -181,11 +183,12 @@ func apply_state(pos: Vector3, yaw: float, hp: float, weapon_id: String = "") ->
 	target_pos = pos
 	target_yaw = yaw
 	health = hp
+	target_health = hp
 	if weapon_id != "" and weapon_id != _weapon_id:
 		_update_weapon_visual(weapon_id)
 	if _name_label:
-		_name_label.text = "%s  %d%%" % [display_name, int(round(hp))]
-		_name_label.modulate = Color(1.0, 0.56, 0.5) if hp < 35.0 else Color(1.0, 0.96, 0.82)
+		_name_label.text = "%s  %d%%" % [display_name, int(round(_shown_health))]
+		_name_label.modulate = Color(1.0, 0.56, 0.5) if _shown_health < 35.0 else Color(1.0, 0.96, 0.82)
 
 
 func _update_weapon_visual(weapon_id: String) -> void:
@@ -230,9 +233,15 @@ func _process(delta: float) -> void:
 		_fire_flash = maxf(0.0, _fire_flash - delta)
 		if _muzzle_flash:
 			_muzzle_flash.visible = _fire_flash > 0.0
+	_shown_health = lerpf(_shown_health, target_health, 1.0 - exp(-10.0 * delta))
+	if absf(_shown_health - target_health) < 0.15:
+		_shown_health = target_health
+	if _name_label:
+		_name_label.text = "%s  %d%%" % [display_name, int(round(_shown_health))]
+		_name_label.modulate = Color(1.0, 0.56, 0.5) if _shown_health < 35.0 else Color(1.0, 0.96, 0.82)
 	var before := position
-	position = position.lerp(target_pos, 1.0 - exp(-12.0 * delta))
-	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))
+	position = position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
+	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-18.0 * delta))
 	var speed := before.distance_to(position) / maxf(delta, 0.001)
 	var moving := speed > 0.35
 	if moving:

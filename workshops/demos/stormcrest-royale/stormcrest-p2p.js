@@ -188,10 +188,26 @@
   }
 
   function addHostPeer() {
-    if (peers.length >= MAX_GUESTS) return null;
-    var slot = peers.length + 1;
+    var replaceIndex = -1;
+    var slot = 0;
+    for (var i = 0; i < peers.length; i++) {
+      if (peers[i].state === 'closed' || peers[i].state === 'error') {
+        replaceIndex = i;
+        slot = peers[i].slot;
+        break;
+      }
+    }
+    if (replaceIndex < 0) {
+      if (peers.length >= MAX_GUESTS) return null;
+      slot = peers.length + 1;
+    }
     var peer = { slot: slot, pc: null, channel: null, offerCode: '', state: 'offering', error: '', queue: [] };
-    peers.push(peer);
+    if (replaceIndex >= 0) {
+      teardownPeer(peers[replaceIndex]);
+      peers[replaceIndex] = peer;
+    } else {
+      peers.push(peer);
+    }
     pendingSlot = slot;
     var connection = makeConnection(peer);
     peer.pc = connection;
@@ -226,7 +242,6 @@
 
   function invite() {
     if (role !== 'host' || !supported()) return false;
-    if (peers.length >= MAX_GUESTS) return false;
     return !!addHostPeer();
   }
 

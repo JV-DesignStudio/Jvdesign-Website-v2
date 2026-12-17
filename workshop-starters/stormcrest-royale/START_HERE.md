@@ -52,6 +52,10 @@ public website: Create Room starts Direct P2P and gives an invite link. A
 student opens the link and joins automatically, then sends the reply link back
 for the host to paste and press Connect Reply. The host presses Start Match
 once everyone is in; up to four browsers can join with Invite Another Player.
+Online matches share shots and PvP damage; your first death puts you down for a
+quick respawn, your second eliminates you, and PvP eliminations count as kills.
+If a student disconnects, the host presses Invite Another Player for a new
+link; a fifth player sees a room-full message.
 The optional teacher relay (`npm run relay:stormcrest -- --open`) can give
 short room codes for a class on one network; nothing needs Cloudflare or any
 hosted service. If students cannot connect through a local teacher relay,
