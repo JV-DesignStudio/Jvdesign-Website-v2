@@ -29,7 +29,8 @@ check('rivals actually pick up and use better weapons',
 check('rivals pick up and apply all attachments',
   enemy.includes('"attachment":') && enemy.includes('if aid == "extended_mag" and not has_extended_mag:') &&
   enemy.includes('has_extended_mag = true') && enemy.includes('has_grip = true') && enemy.includes('has_laser = true') &&
-  enemy.includes('func _mag_size() -> int:') && enemy.includes('if has_grip:') && enemy.includes('if has_laser:'));
+  enemy.includes('has_muzzle_brake = true') && enemy.includes('has_speed_loader = true') &&
+  enemy.includes('if has_speed_loader:') && enemy.includes('func _mag_size() -> int:') && enemy.includes('if has_grip:') && enemy.includes('if has_laser:'));
 check('rivals pick up and use healing and shield items',
   enemy.includes('"health", "bandage":') && enemy.includes('"shield":') &&
   enemy.includes('var need_heal: bool = hp < 68.0 or heal_items <= 0') &&

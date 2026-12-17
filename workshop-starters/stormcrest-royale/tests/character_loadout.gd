@@ -53,10 +53,10 @@ func _run() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _wait_frames(4)
-	check("character menu exists with name, palette, hat, banner and loadout controls",
+	check("character menu exists with name, palette, hat, banner and weapon skin controls",
 		main._character_layer != null and main.has_method("_on_character_menu") and main._char_name_input != null and
 		main._char_palette_buttons.size() == settings.LOOK_PALETTES.size() and main._char_hat_option != null and
-		main._char_banner_option != null and main._char_loadout_options.size() == 3 and main._char_skin_weapon_opt != null)
+		main._char_banner_option != null and main._char_skin_weapon_opt != null)
 	main._on_character_menu()
 	await _wait_frames(2)
 	check("character menu opens from the main menu", main._character_layer.visible)
@@ -66,11 +66,8 @@ func _run() -> void:
 	main._on_look_palette_selected("ocean")
 	var ocean_look: Dictionary = settings.get_look_palette()
 	check("outfit palette recolours the selected character", settings.look_palette == "ocean" and settings.get_character()["color"].is_equal_approx(ocean_look["color"]), str(settings.get_character()["color"]))
-	main._on_loadout_slot_selected(2, 0)
-	main._on_loadout_slot_selected(4, 1)
-	var loadout: Array = settings.get_loadout()
-	check("loadout holds up to three chosen weapons", loadout == ["ar", "shotgun"], str(loadout))
-	check("loadout summary updates", main._char_loadout_summary.text.contains("Ranger AR") and main._char_loadout_summary.text.contains("Boomstick"), main._char_loadout_summary.text)
+	check("weapons menu explains the always-pistol start", main._char_loadout_summary.text.contains("Pepper Pistol") and main._char_loadout_options.is_empty(), main._char_loadout_summary.text)
+	settings.set_loadout(["ar", "shotgun"])
 	main._on_character_back()
 	await _wait_frames(2)
 	check("character menu closes with Back", not main._character_layer.visible)
@@ -81,10 +78,10 @@ func _run() -> void:
 	var game = load("res://scenes/game.tscn").instantiate()
 	root.add_child(game)
 	await _wait_physics(6)
-	check("match starts with the selected loadout", game.player.slots.size() == 2 and str(game.player.slots[0]["id"]) == "ar" and str(game.player.slots[1]["id"]) == "shotgun", str(game.player.slots))
-	check("loadout brings matching reserve ammo", int(game.player.ammo_pool.get("medium", 0)) >= 60 and int(game.player.ammo_pool.get("shells", 0)) >= 10, str(game.player.ammo_pool))
+	check("every match starts with only the Pepper Pistol", game.player.slots.size() == 1 and str(game.player.slots[0]["id"]) == "pistol" and int(game.player.slots[0]["mag"]) == 12, str(game.player.slots))
+	check("pistol starts with light ammo only", int(game.player.ammo_pool.get("light", 0)) == 24 and int(game.player.ammo_pool.get("medium", 0)) == 0 and int(game.player.ammo_pool.get("shells", 0)) == 0, str(game.player.ammo_pool))
 	await _wait_frames(3)
-	check("HUD shows the player name, stance and weapon chips", game.hud._player_name_label != null and game.hud._player_name_label.text.contains("TESTY") and game.hud._slot_panels.size() == 3 and game.hud._slot_labels[0].text.contains("Ranger AR") and game.hud._slot_labels[1].text.contains("Boomstick") and game.hud._slot_panels[2].visible == false, game.hud._player_name_label.text)
+	check("HUD shows the player name, stance and weapon chips", game.hud._player_name_label != null and game.hud._player_name_label.text.contains("TESTY") and game.hud._slot_panels.size() == 3 and game.hud._slot_labels[0].text.contains("Pepper Pistol") and game.hud._slot_panels[1].visible == false and game.hud._slot_panels[2].visible == false, game.hud._player_name_label.text)
 	check("HUD has a reload progress bar and health colour feedback", game.hud._reload_bar != null and game.hud._health_value_label != null)
 	var enemy = game.enemies[0]
 	check("rival models gained armour and gear detail", enemy._visual != null and enemy._visual.get_child_count() >= 18, str(enemy._visual.get_child_count()) if enemy._visual else "none")

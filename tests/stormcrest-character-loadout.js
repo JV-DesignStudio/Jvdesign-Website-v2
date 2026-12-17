@@ -31,15 +31,17 @@ check('settings persist player name, outfit palette and loadout',
   settings.includes('func set_loadout') && settings.includes('func get_player_name') &&
   settings.includes('config.set_value("profile", "player_name"') && settings.includes('config.set_value("loadout", "weapons"') &&
   settings.includes('ch["color"] = palette["color"]'));
-check('player starts with the chosen loadout and detailed viewmodel',
-  player.includes('for wid in Settings.get_loadout():') && player.includes('ammo_pool[lammo] = int(ammo_pool.get(lammo, 0)) + int(ldef["mag"]) * 2') &&
+check('player always starts with the pistol and has a detailed viewmodel',
+  player.includes('slots = [{"id": "pistol", "rarity": 0, "mag": 12}]') && !player.includes('Settings.get_loadout()') &&
+  player.includes('ammo_pool = {"light": 24, "medium": 0, "shells": 0, "heavy": 0}') &&
   player.includes('# Extra sleeve, shoulder pad and glove detail') && player.includes('glove := Color(0.16, 0.18, 0.24)') &&
   player.includes('Vector3(0.12, 0.08, 0.12), accent.darkened(0.25)') && player.includes('Color(0.35, 0.9, 1.0), Vector3(0, 0.035, -0.88)'));
 check('main menu has its own Character / Loadout screen',
   main.includes('_build_character_menu()') && main.includes('"Character / Loadout"') && main.includes('_character_layer') &&
-  main.includes('_char_name_input') && main.includes('_char_palette_buttons') && main.includes('_char_loadout_options') &&
-  main.includes('_on_loadout_slot_selected') && main.includes('_on_look_palette_selected') && main.includes('_char_skin_choice_opt') &&
-  main.includes('_refresh_character_menu') && main.includes('_on_character_menu') && main.includes('Settings.get_loadout()'));
+  main.includes('_char_name_input') && main.includes('_char_palette_buttons') && main.includes('_char_loadout_summary') &&
+  main.includes('Every battle royale match starts with the Pepper Pistol only') &&
+  main.includes('_on_look_palette_selected') && main.includes('_char_skin_choice_opt') &&
+  main.includes('_refresh_character_menu') && main.includes('_on_character_menu'));
 check('HUD has richer player UI: name, stance, health feedback, chips and reload bar',
   hud.includes('_player_name_label') && hud.includes('_player_name_label.text = "%s  |  %s"') &&
   hud.includes('_slot_panels') && hud.includes('_reload_bar = StatBar.new') && hud.includes('_health_bar.fill_color = Color(0.32, 0.9, 0.45)') &&
