@@ -844,6 +844,14 @@ func on_enemy_died(enemy, source) -> void:
 	if enemy.get("character") != null and not enemy.character.is_empty():
 		col = enemy.character["color"]
 	var pos: Vector3 = enemy.global_position + Vector3(0, 1.0, 0)
+	if loot_manager != null and enemy.get("weapon") != null:
+		var drop_wid := str(enemy.weapon.get("id", "pistol"))
+		var drop_rarity := int(enemy.weapon.get("rarity", 0))
+		if drop_wid != "pistol" or drop_rarity > 0:
+			loot_manager.spawn_loot(enemy.global_position, {
+				"kind": "weapon", "weapon_id": drop_wid, "rarity": drop_rarity,
+				"display_name": Weapons.display_name(drop_wid, drop_rarity),
+			})
 	enemies.erase(enemy)
 	spawn_elimination_burst(pos, col)
 	var killer_text := "Storm"
@@ -854,7 +862,10 @@ func on_enemy_died(enemy, source) -> void:
 		elif source.get("display_name") != null:
 			killer_text = str(source.display_name)
 	if killer_text == "You":
-		hud.add_kill_feed("You eliminated %s" % ename)
+		if player != null and player.last_hit_headshot:
+			hud.add_kill_feed("HEADSHOT! You eliminated %s" % ename)
+		else:
+			hud.add_kill_feed("You eliminated %s" % ename)
 		Sound.play_elimination()
 	else:
 		hud.add_kill_feed("%s eliminated %s" % [killer_text, ename])

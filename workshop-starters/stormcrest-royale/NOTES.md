@@ -113,6 +113,13 @@ These notes are for mentors and for learners who want to go deeper.
 - **Tests:** `tests/stormcrest-game-feel.js`, `tests/stormcrest-performance-classroom.js`,
   `tests/stormcrest-classroom-link.js` and `tests/lobby.gd` cover these paths.
 
+## Weapon tiers, headshots and gun feel
+
+- `Weapons.RARITIES` now carries `mag_mult`, `recoil_mult`, `spread_mult`, `reload_mult`, `head_mult` and a named `perk` (Standard, Steady, Precise, High Caliber, Mythic). `Weapons.mag_size()` and `Weapons.headshot_multiplier()` apply those to both the ranger and rivals; `power_score()` values the perks so AI weapon comparison prefers real upgrades.
+- `player.gd` uses tier recoil, spread, reload and magazine values. Recoil now climbs with a deterministic per-shot left/right `pattern_yaw`, ADS multiplies recoil by 0.8 and spread by 0.28, hipfire multiplies recoil by 1.35 and bloom by 1.15, and headshots deal 2.0x at Common up to 2.7x at Legendary. A headshot passes `was_headshot` to `enemy.take_damage()`, which increases flinch and hit flash and pauses a burst.
+- Rivals loot weapons (including higher-tier copies of the same gun once the score is a real upgrade), carry their magazine/tier into reload and accuracy, and drop non-Common weapons when eliminated. Player headshot kills add a HEADSHOT! kill-feed line; the HUD weapon label shows the tier perk, and loot beams/rings scale with rarity.
+- Tests: `tests/weapons_rarity.gd` covers tier fields, magazine growth, headshot multipliers and AI score ordering; `tests/ai_loot_movement.gd` adds a same-gun Legendary upgrade pickup check; `tests/stormcrest-weapons-rarity.js` checks source, AI pickup, drop and docs.
+
 ## Easy classroom joins and performance
 
 - **Performance:** loot and rival resource sharing, distance culling, quality

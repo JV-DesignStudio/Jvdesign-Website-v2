@@ -5,12 +5,13 @@ extends RefCounted
 ## player.gd (_build_viewmodel) and a sound in sound.gd.
 
 const RARITIES := [
-	{"name": "Common", "color": Color(0.84, 0.87, 0.9), "mult": 1.0},
-	{"name": "Uncommon", "color": Color(0.35, 0.9, 0.47), "mult": 1.12},
-	{"name": "Rare", "color": Color(0.3, 0.63, 1.0), "mult": 1.25},
-	{"name": "Epic", "color": Color(0.74, 0.42, 1.0), "mult": 1.42},
-	{"name": "Legendary", "color": Color(1.0, 0.76, 0.2), "mult": 1.65},
+	{"name": "Common", "color": Color(0.84, 0.87, 0.9), "mult": 1.0, "mag_mult": 1.0, "recoil_mult": 1.0, "spread_mult": 1.0, "reload_mult": 1.0, "head_mult": 1.0, "perk": "Standard"},
+	{"name": "Uncommon", "color": Color(0.35, 0.9, 0.47), "mult": 1.12, "mag_mult": 1.08, "recoil_mult": 0.95, "spread_mult": 0.96, "reload_mult": 0.95, "head_mult": 1.05, "perk": "Steady"},
+	{"name": "Rare", "color": Color(0.3, 0.63, 1.0), "mult": 1.25, "mag_mult": 1.18, "recoil_mult": 0.88, "spread_mult": 0.9, "reload_mult": 0.9, "head_mult": 1.12, "perk": "Precise"},
+	{"name": "Epic", "color": Color(0.74, 0.42, 1.0), "mult": 1.42, "mag_mult": 1.32, "recoil_mult": 0.8, "spread_mult": 0.82, "reload_mult": 0.84, "head_mult": 1.22, "perk": "High Caliber"},
+	{"name": "Legendary", "color": Color(1.0, 0.76, 0.2), "mult": 1.65, "mag_mult": 1.5, "recoil_mult": 0.7, "spread_mult": 0.72, "reload_mult": 0.78, "head_mult": 1.35, "perk": "Mythic"},
 ]
+const BASE_HEADSHOT_MULT := 2.0
 
 const DEFS := {
 	"pistol": {
@@ -167,7 +168,22 @@ static func skin_required_points(skin_id: String) -> int:
 	return int(skin["points"])
 
 
+static func headshot_multiplier(rarity_index: int) -> float:
+	return BASE_HEADSHOT_MULT * float(rarity(rarity_index).get("head_mult", 1.0))
+
+
+static func mag_size(base_mag: int, rarity_index: int, extended_mag: bool = false) -> int:
+	var mag := float(base_mag) * float(rarity(rarity_index).get("mag_mult", 1.0))
+	if extended_mag:
+		mag *= 1.5
+	return maxi(1, int(ceil(mag)))
+
+
 static func power_score(weapon_id: String, rarity_index: int) -> float:
 	var def := get_def(weapon_id)
+	var rar := rarity(rarity_index)
 	var dps := float(def["damage"]) * float(def["pellets"]) * float(def["fire_rate"])
-	return dps * float(rarity(rarity_index)["mult"])
+	var mag_bonus := 1.0 + (float(rar.get("mag_mult", 1.0)) - 1.0) * 0.35
+	var control_bonus := 1.0 + (1.0 - float(rar.get("recoil_mult", 1.0))) * 0.35
+	var head_bonus := 1.0 + (float(rar.get("head_mult", 1.0)) - 1.0) * 0.5
+	return dps * float(rar["mult"]) * mag_bonus * control_bonus * head_bonus

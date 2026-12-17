@@ -43,7 +43,7 @@ including the pause, briefing and result panels.
 The main menu also has a Character / Loadout screen. Set your name, character,
 outfit colour palette, hat and banner and choose weapon skins. Every battle
 royale match starts with the Pepper Pistol only; loot the rest on the island.
-Guns have recoil and hipfire spread, and melee is on V (L3 on a controller or
+Guns have tier perks, recoil and hipfire spread: higher tiers hit harder, hold more rounds, kick less, reload faster and reward headshots more (up to 2.7x at Legendary). Rivals pick up better weapons and higher-tier upgrades, and eliminated rivals drop their guns. Headshots deal 2x damage at Common and stagger rivals. Melee is on V (L3 on a controller or
 the touch MELEE button). All five attachments have real effects: Extended Mag,
 Tactical Grip, Laser Sight, Muzzle Brake and Speed Loader. The HUD shows your
 name, stance, weapon chips, active attachments, reload bar and health numbers.

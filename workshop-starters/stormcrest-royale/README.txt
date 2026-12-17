@@ -180,6 +180,33 @@ readable labels, gunfire dots and a red-dot legend. Online matches share shot
 events too: classmates see tracers and muzzle flashes, hear distant shots and
 get red gunfire dots.
 
+Weapon tiers, headshots and gun feel
+-------------------------------------
+Every weapon drops in five tiers and every tier now changes the gun, not just
+its damage number. Common is Standard (x1.00 damage, 1.0x mag, 1.0x recoil and
+spread, 1.0x reload, 2.0x headshot). Uncommon is Steady (x1.12 damage, +8% mag,
+5% less recoil, 4% less spread, 5% faster reload, 2.1x headshot). Rare is
+Precise (x1.25, +18% mag, 12% less recoil, 10% less spread, 10% faster reload,
+2.24x headshot). Epic is High Caliber (x1.42, +32% mag, 20% less recoil, 18%
+less spread, 16% faster reload, 2.44x headshot). Legendary is Mythic (x1.65,
++50% mag, 30% less recoil, 28% less spread, 22% faster reload, 2.7x headshot).
+The HUD shows the tier perk beside the gun name, loot beams grow with tier, and
+Extended Mag multiplies the tiered magazine (for example a Legendary pistol is
+18 rounds, 27 with Extended Mag).
+
+Rivals now pick up weapons and higher-tier copies of the gun they already hold
+when the tier is a real upgrade, and eliminated rivals drop their non-Common
+gun for anyone to loot. AI weapon scoring includes damage, magazine, recoil
+control, headshot bonus and range, so tiers matter to their choices too. Base
+headshots deal 2x damage and up to 2.7x at Legendary, stagger the target with a
+stronger flinch and interrupt bursts; player headshot kills show HEADSHOT! in
+the kill feed and earn headshot XP/contracts.
+
+Gun feel was tightened: every weapon uses tier recoil/spread/reload values,
+hipfire climbs with a per-shot left/right pattern and larger bloom while ADS
+steadies recoil and tightens spread, and the wheel still changes zoom only
+while aiming.
+
 AI difficulty
 -------------
 Pick Easy, Normal or Hard in the pause menu or Bot Lobby.

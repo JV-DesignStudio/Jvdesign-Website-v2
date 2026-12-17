@@ -1188,7 +1188,11 @@ func _process(delta: float) -> void:
 			_online_panel.visible = false
 	var weapon_def := Weapons.get_def(player.get_current_weapon_id())
 	var mode_text := "AUTO" if bool(weapon_def["auto"]) else "SEMI"
-	_weapon_label.text = "%s  [%s]" % [player.get_display_name(), mode_text]
+	var rarity_idx := 0
+	if not player.slots.is_empty():
+		rarity_idx = int(player.slots[player.current_slot].get("rarity", 0))
+	var rarity_perk := str(Weapons.rarity(rarity_idx).get("perk", ""))
+	_weapon_label.text = "%s  [%s]  %s" % [player.get_display_name(), mode_text, rarity_perk]
 	_weapon_label.add_theme_color_override("font_color", player.get_weapon_color())
 	if _weapon_icon:
 		_weapon_icon.set_weapon(player.get_current_weapon_id(), player.get_weapon_color())

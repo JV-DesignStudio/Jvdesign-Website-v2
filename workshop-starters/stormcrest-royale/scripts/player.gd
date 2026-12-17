@@ -934,11 +934,11 @@ func _vm_box(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -
 	return mi
 
 
-func _mag_size(def: Dictionary) -> int:
-	var base := int(def["mag"])
-	if has_extended_mag:
-		return int(ceil(float(base) * 1.5))
-	return base
+func _mag_size(def: Dictionary, rarity_idx: int = -1) -> int:
+	var idx := rarity_idx
+	if idx < 0 and not slots.is_empty():
+		idx = int(slots[current_slot].get("rarity", 0))
+	return Weapons.mag_size(int(def["mag"]), maxi(0, idx), has_extended_mag)
 
 
 func _current_def() -> Dictionary:
@@ -1027,7 +1027,7 @@ func _fire() -> void:
 			var rdist := float(remote_hit.get("distance", world_dist))
 			var falloff: float = clampf(1.0 - (rdist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)
 			var remote_headshot: bool = bool(remote_hit.get("headshot", false))
-			var zone_mult := 1.75 if remote_headshot else 1.0
+			var zone_mult := Weapons.headshot_multiplier(int(weapon["rarity"])) if remote_headshot else 1.0
 			var dmg := float(def["damage"]) * float(rar["mult"]) * falloff * zone_mult
 			did_hit = true
 			if remote_headshot:
@@ -1048,12 +1048,15 @@ func _fire() -> void:
 				var legshot: bool = collider.is_in_group("enemy") and hit_offset.y < 0.72
 				var zone_mult := 1.0
 				if headshot:
-					zone_mult = 1.75
+					zone_mult = Weapons.headshot_multiplier(int(weapon["rarity"]))
 					last_hit_headshot = true
 				elif legshot:
 					zone_mult = 0.8
 				var dmg := float(def["damage"]) * float(rar["mult"]) * falloff * zone_mult
-				collider.take_damage(dmg, self, true)
+				if collider.is_in_group("enemy"):
+					collider.take_damage(dmg, self, true, headshot)
+				else:
+					collider.take_damage(dmg, self, true)
 				did_hit = true
 				if collider.is_in_group("enemy"):
 					damage_dealt += dmg
@@ -1076,24 +1079,27 @@ func _fire() -> void:
 	if last_hit_headshot:
 		headshots += 1
 		Profile.record_event("headshots", 1.0)
-	# Recoil and feedback
-	var recoil: float = float(def["recoil"])
+	# Recoil and feedback: rarity reduces kick, ADS steadies it, hipfire climbs.
+	var recoil: float = float(def["recoil"]) * float(rar.get("recoil_mult", 1.0))
 	if not aiming:
-		recoil *= 1.25
+		recoil *= 1.35
+	else:
+		recoil *= 0.8
 	if has_grip:
 		recoil *= 0.72
 	if has_muzzle_brake:
 		recoil *= 0.6
-	pitch = clampf(pitch + recoil * 0.32, -1.45, 1.45)
-	recoil_pitch += recoil * 0.55 * _rng.randf_range(0.8, 1.2)
-	recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.4
-	_recoil_kick = minf(_recoil_kick + ((0.05 if aiming else 0.1) * (0.7 if has_muzzle_brake else 1.0)), 0.16)
+	pitch = clampf(pitch + recoil * 0.38, -1.45, 1.45)
+	recoil_pitch += recoil * 0.72 * _rng.randf_range(0.85, 1.15)
+	var pattern_yaw: float = sin(float(shots_fired) * 1.7) * 0.55 + _rng.randf_range(-0.3, 0.3)
+	recoil_yaw += pattern_yaw * recoil
+	_recoil_kick = minf(_recoil_kick + ((0.06 if aiming else 0.12) * (0.7 if has_muzzle_brake else 1.0)), 0.2)
 	var base_spread: float = float(def["spread"])
 	var bloom_mult: float = float(def.get("bloom", 1.0))
-	var bloom_gain: float = base_spread * (0.5 if aiming else 0.95) * bloom_mult
+	var bloom_gain: float = base_spread * (0.4 if aiming else 1.15) * bloom_mult
 	if has_grip:
 		bloom_gain *= 0.65
-	spread_bloom = minf(spread_bloom + bloom_gain, base_spread * 1.3 * bloom_mult)
+	spread_bloom = minf(spread_bloom + bloom_gain, base_spread * 1.5 * bloom_mult)
 	_flash_timer = 0.05
 	if _muzzle_flash:
 		_muzzle_flash.visible = true
@@ -1134,7 +1140,8 @@ func start_reload() -> void:
 		message.emit("No %s left" % Weapons.AMMO_NAMES.get(ammo_type, "ammo"), Color(1.0, 0.7, 0.4))
 		return
 	reloading = true
-	var reload_time: float = float(def["reload"])
+	var rar := Weapons.rarity(int(weapon.get("rarity", 0)))
+	var reload_time: float = float(def["reload"]) * float(rar.get("reload_mult", 1.0))
 	if has_speed_loader:
 		reload_time *= 0.68
 	reload_timer = reload_time
@@ -1182,7 +1189,7 @@ func pickup_loot(loot) -> void:
 			var wid: String = loot.weapon_id
 			var rarity: int = loot.rarity
 			var def := Weapons.get_def(wid)
-			var entry := {"id": wid, "rarity": rarity, "mag": _mag_size(def)}
+			var entry := {"id": wid, "rarity": rarity, "mag": _mag_size(def, rarity)}
 			if slots.size() < MAX_SLOTS:
 				slots.append(entry)
 				current_slot = slots.size() - 1
@@ -1403,21 +1410,23 @@ func _current_spread_radians() -> float:
 	if slots.is_empty():
 		return 0.0
 	var def := _current_def()
+	var rar := Weapons.rarity(int(slots[current_slot].get("rarity", 0)))
 	var spread: float = float(def["spread"]) + spread_bloom
+	spread *= float(rar.get("spread_mult", 1.0))
 	if has_laser:
 		spread *= 0.65
 	if aiming:
-		spread *= 0.35
+		spread *= 0.28
 	elif sliding:
 		spread *= 0.7
 	elif crouching:
 		spread *= 0.8
 	elif sprinting:
-		spread *= 1.5
+		spread *= 1.65
 	elif Vector2(velocity.x, velocity.z).length() > 0.8:
-		spread *= 1.18
+		spread *= 1.28
 	if not is_on_floor():
-		spread *= 1.6
+		spread *= 1.8
 	return spread
 
 

@@ -81,6 +81,22 @@ func _run() -> void:
 		dmr_dbg = "got=%s state=%s pos=%s loot_valid=%s loot_col=%s dist=%.1f target=%s cd=%.1f scan=%.1f" % [str(got_dmr), enemy.state, str(enemy.global_position), str(is_instance_valid(dmr)), str(dmr.collected if is_instance_valid(dmr) else true), enemy.global_position.distance_to(dmr.global_position) if is_instance_valid(dmr) else -1.0, str(enemy.loot_target), enemy.loot_seek_cooldown, enemy.loot_scan_timer]
 	check("rival walks to a better weapon and picks it up", got_dmr and str(enemy.weapon["id"]) == "dmr", str(enemy.weapon) + " " + dmr_dbg)
 
+	# 1b. A higher tier of the same gun is a real upgrade, and the rival takes it.
+	var mag_before_tier: int = enemy._mag_size()
+	enemy.global_position = Vector3(90.0, 0.1, 90.0)
+	enemy.velocity = Vector3.ZERO
+	enemy.state = "explore"
+	enemy.loot_target = null
+	enemy.move_target = enemy.global_position
+	enemy.target = null
+	enemy.target_visible = false
+	enemy.loot_seek_cooldown = 0.0
+	enemy.loot_scan_timer = 0.0
+	_clear_loot_near(game.loot_manager, enemy.global_position, 12.0)
+	var legendary_dmr = game.loot_manager.spawn_loot(enemy.global_position + Vector3(2.6, 0.0, 0.0), {"kind": "weapon", "weapon_id": "dmr", "rarity": 4, "display_name": "Legendary Crestfall DMR"})
+	var got_legendary: bool = await _wait_for_loot(enemy, legendary_dmr, 360)
+	check("rival picks up a higher-tier copy of its weapon for the mag and headshot bonus", got_legendary and str(enemy.weapon["id"]) == "dmr" and int(enemy.weapon["rarity"]) == 4 and enemy._mag_size() > mag_before_tier, "weapon=%s mag=%d->%d" % [str(enemy.weapon), mag_before_tier, enemy._mag_size()])
+
 	# 2. Pick up all three attachment pickups and apply them.
 	_clear_loot_near(game.loot_manager, enemy.global_position, 10.0)
 	enemy.target = null
@@ -113,7 +129,8 @@ func _run() -> void:
 		await _wait_for_loot(enemy, last_loot, 360)
 		enemy.loot_seek_cooldown = 0.0
 		enemy.loot_scan_timer = 0.0
-	check("rival picks up and uses all attachment pickups", enemy.has_extended_mag and enemy.has_grip and enemy.has_laser and enemy.has_muzzle_brake and enemy.has_speed_loader and enemy.attachments.size() >= 5 and enemy._mag_size() == 12, "attachments=%s mag=%d" % [str(enemy.attachments), enemy._mag_size()])
+	var expected_mag: int = Weapons.mag_size(int(Weapons.get_def(str(enemy.weapon["id"]))["mag"]), int(enemy.weapon["rarity"]), true)
+	check("rival picks up and uses all attachment pickups", enemy.has_extended_mag and enemy.has_grip and enemy.has_laser and enemy.has_muzzle_brake and enemy.has_speed_loader and enemy.attachments.size() >= 5 and enemy._mag_size() == expected_mag, "attachments=%s mag=%d" % [str(enemy.attachments), enemy._mag_size()])
 
 	# 3. Pick up healing and shield items and use them.
 	enemy.global_position = Vector3(90.0, 0.1, 90.0)

@@ -24,7 +24,7 @@ check('rivals start with a pistol and look for upgrades',
   enemy.includes('loot_state_timer = clampf(global_position.distance_to(loot.global_position)'));
 check('rivals actually pick up and use better weapons',
   enemy.includes('var new_score := _weapon_value(str(loot.weapon_id), int(loot.rarity))') &&
-  enemy.includes('if new_score > old_score:') && enemy.includes('ammo_in_mag = _mag_size()') &&
+  enemy.includes('if new_score > old_score + 0.3:') && enemy.includes('ammo_in_mag = _mag_size()') &&
   enemy.includes('_update_weapon_visual()'));
 check('rivals pick up and apply all attachments',
   enemy.includes('"attachment":') && enemy.includes('if aid == "extended_mag" and not has_extended_mag:') &&

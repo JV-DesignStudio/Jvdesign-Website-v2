@@ -160,7 +160,7 @@ func apply_emission(glow: float) -> void:
 		_ring_mat.emission_energy_multiplier = 0.8 + glow * 1.6
 
 
-func take_damage(amount: float, _source = null, _from_weapon: bool = true) -> void:
+func take_damage(amount: float, _source = null, _from_weapon: bool = true, _was_headshot: bool = false) -> void:
 	if _respawn > 0.0:
 		return
 	total_damage += amount

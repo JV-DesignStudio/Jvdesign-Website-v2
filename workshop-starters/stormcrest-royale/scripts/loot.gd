@@ -35,9 +35,10 @@ func _ready() -> void:
 	_pivot = Node3D.new()
 	add_child(_pivot)
 	# Glow ring on the ground
+	var tier_scale := 1.0 + float(rarity) * 0.1
 	var ring := CylinderMesh.new()
-	ring.top_radius = 0.52
-	ring.bottom_radius = 0.52
+	ring.top_radius = 0.52 * tier_scale
+	ring.bottom_radius = 0.52 * tier_scale
 	ring.height = 0.04
 	ring.radial_segments = 12
 	var ring_mat := _shared_fx_material("ring", rcol)
@@ -52,15 +53,15 @@ func _ready() -> void:
 	add_child(ring_mi)
 	# Tall rarity beam so loot is easy to spot across a town
 	var beam := CylinderMesh.new()
-	beam.top_radius = 0.16
-	beam.bottom_radius = 0.34
-	beam.height = 5.0
+	beam.top_radius = 0.16 + float(rarity) * 0.02
+	beam.bottom_radius = 0.34 + float(rarity) * 0.04
+	beam.height = 5.0 + float(rarity) * 1.15
 	beam.radial_segments = 8
 	var beam_mat := _shared_fx_material("beam", rcol)
 	var beam_mi := MeshInstance3D.new()
 	beam_mi.mesh = beam
 	beam_mi.material_override = beam_mat
-	beam_mi.position = Vector3(0, 2.55, 0)
+	beam_mi.position = Vector3(0, beam.height * 0.5 + 0.05, 0)
 	beam_mi.visibility_range_end = _beam_range()
 	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if Settings.quality == 0 and kind in ["ammo", "health", "bandage", "shield"]:

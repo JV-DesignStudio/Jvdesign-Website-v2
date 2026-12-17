@@ -37,9 +37,9 @@ check('melee does damage with range, cooldown and no ammo use',
   player.includes('best.take_damage(55.0, self, true)') && player.includes('hit_marker.emit()') &&
   player.includes('_melee_swing = 1.0'));
 check('guns have stronger outward recoil and hipfire spread',
-  player.includes('if not aiming:\n\t\trecoil *= 1.25') && player.includes('recoil *= 0.6') &&
-  player.includes('recoil_pitch += recoil * 0.55 * _rng.randf_range(0.8, 1.2)') && player.includes('recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.4') &&
-  player.includes('base_spread * (0.5 if aiming else 0.95) * bloom_mult') &&
+  player.includes('if not aiming:\n\t\trecoil *= 1.35') && player.includes('recoil *= 0.6') &&
+  player.includes('recoil_pitch += recoil * 0.72 * _rng.randf_range(0.85, 1.15)') && player.includes('var pattern_yaw: float = sin(float(shots_fired) * 1.7) * 0.55') &&
+  player.includes('base_spread * (0.4 if aiming else 1.15) * bloom_mult') &&
   duel.includes('_cam_recoil_pitch') && duel.includes('_cam_recoil_yaw') &&
   weapons.includes('"recoil": 0.03') && weapons.includes('"spread": 0.012'));
 check('all five attachments exist and have real effects',

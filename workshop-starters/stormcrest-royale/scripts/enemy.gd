@@ -467,7 +467,7 @@ func _update_weapon_visual() -> void:
 
 func _mag_size() -> int:
 	var base := int(Weapons.get_def(str(weapon["id"]))["mag"])
-	return int(ceil(float(base) * 1.5)) if has_extended_mag else base
+	return Weapons.mag_size(base, int(weapon.get("rarity", 0)), has_extended_mag)
 
 
 func try_jump() -> bool:
@@ -890,7 +890,7 @@ func _update_explore_state(delta: float) -> void:
 
 func _weapon_value(wid: String, rarity_idx: int) -> float:
 	var def := Weapons.get_def(wid)
-	return Weapons.power_score(wid, rarity_idx) + float(def["range"]) * 0.16
+	return Weapons.power_score(wid, rarity_idx) + float(def["range"]) * 0.16 + float(rarity_idx) * 0.8
 
 
 func _find_best_loot(max_dist: float) -> Node3D:
@@ -1142,10 +1142,12 @@ func _consume_loot(loot) -> void:
 		"weapon":
 			var new_score := _weapon_value(str(loot.weapon_id), int(loot.rarity))
 			var old_score := _weapon_value(str(weapon["id"]), int(weapon["rarity"]))
-			if new_score > old_score:
+			if new_score > old_score + 0.3:
 				weapon = {"id": loot.weapon_id, "rarity": loot.rarity}
 				ammo_in_mag = _mag_size()
 				reload_timer = 0.0
+				_burst_remaining = 0
+				_burst_pause = 0.0
 				_update_weapon_visual()
 		"attachment":
 			var aid := str(loot.weapon_id)
@@ -1295,7 +1297,8 @@ func _update_retreat_state(delta: float) -> void:
 
 func _start_reload() -> void:
 	var def := Weapons.get_def(str(weapon["id"]))
-	var reload_time := float(def["reload"]) * 1.15
+	var rar := Weapons.rarity(int(weapon.get("rarity", 0)))
+	var reload_time := float(def["reload"]) * 1.15 * float(rar.get("reload_mult", 1.0))
 	if has_speed_loader:
 		reload_time *= 0.68
 	reload_timer = reload_time
@@ -1324,6 +1327,7 @@ func _shoot_at(tgt) -> void:
 	if game and game.has_method("spawn_muzzle_smoke"):
 		game.spawn_muzzle_smoke(eye + base_dir * 0.9)
 	var chance: float = float(stats["accuracy"]) * accuracy_scale * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
+	chance = minf(1.0, chance * (1.0 + (1.0 - float(rar.get("spread_mult", 1.0))) * 0.5))
 	if has_laser:
 		chance = minf(1.0, chance + 0.05)
 	if has_grip:
@@ -1371,7 +1375,7 @@ func _is_alive(node) -> bool:
 	return node != null and is_instance_valid(node) and node.get("alive") == true
 
 
-func take_damage(amount: float, source = null, from_player: bool = false) -> void:
+func take_damage(amount: float, source = null, from_player: bool = false, was_headshot: bool = false) -> void:
 	if not alive:
 		return
 	var remaining := amount
@@ -1382,8 +1386,10 @@ func take_damage(amount: float, source = null, from_player: bool = false) -> voi
 		if shield_val <= 0.0:
 			Sound.play("shield_break", -9.0)
 	hp -= remaining
-	_hit_flash = 0.18
-	_flinch = 0.25
+	_hit_flash = 0.24 if was_headshot else 0.18
+	_flinch = 0.48 if was_headshot else 0.25
+	if was_headshot:
+		_burst_pause = maxf(_burst_pause, 0.2)
 	if source != null and is_instance_valid(source) and source != self:
 		last_attacker = source
 		if _is_alive(source) and not _is_storm_escaping():

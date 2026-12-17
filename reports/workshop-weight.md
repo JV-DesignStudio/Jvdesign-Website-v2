@@ -78,7 +78,7 @@ the part that cannot be cached separately.
 | workshops/cpp-tower-defence-builder.html | 89 | 25 | 61 | 8 | 888 | ok |
 | workshops/minecraft-first-item-mod.html | 88 | 19 | 2 | 9 | 1,430 | ok |
 | workshops/fairy-survivors-guide.html | 88 | 24 | 51 | 8 | 650 | ok |
-| workshops/stormcrest-royale-advance.html | 87 | 27 | 1 | 15 | 747 | ok |
+| workshops/stormcrest-royale-advance.html | 88 | 27 | 1 | 15 | 749 | ok |
 | workshops/unreal-2d-platformer.html | 84 | 25 | 53 | 9 | 512 | ok |
 | workshops/add-your-own-stage.html | 82 | 21 | 12 | 10 | 1,086 | ok |
 | workshops/minecraft-custom-tool-mod.html | 82 | 17 | 2 | 9 | 1,362 | ok |
@@ -256,9 +256,9 @@ the part that cannot be cached separately.
 | workshops/js-memory-workshop.html | 35 | 9 | 2 | 9 | 425 | ok |
 | workshops/cpp-pong-workshop.html | 35 | 9 | 2 | 8 | 421 | ok |
 | workshops/stormcrest-royale-stage-4.html | 35 | 10 | 1 | 8 | 383 | ok |
+| workshops/stormcrest-royale-stage-3.html | 35 | 11 | 1 | 8 | 374 | ok |
 | workshops/godot-world-workshop.html | 34 | 9 | 1 | 10 | 426 | ok |
 | workshops/js-snake-workshop.html | 34 | 9 | 2 | 9 | 414 | ok |
-| workshops/stormcrest-royale-stage-3.html | 34 | 10 | 1 | 8 | 374 | ok |
 | workshops/my-first-python-game.html | 34 | 9 | 2 | 7 | 467 | ok |
 | workshops/stormcrest-royale-stage-8.html | 33 | 10 | 1 | 8 | 398 | ok |
 | workshops/my-first-gamemaker-game.html | 33 | 9 | 2 | 7 | 432 | ok |
