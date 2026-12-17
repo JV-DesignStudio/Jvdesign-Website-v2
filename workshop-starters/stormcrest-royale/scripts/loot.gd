@@ -45,8 +45,10 @@ func _ready() -> void:
 	ring_mi.mesh = ring
 	ring_mi.material_override = ring_mat
 	ring_mi.position = Vector3(0, 0.06, 0)
-	ring_mi.visibility_range_end = 52.0
+	ring_mi.visibility_range_end = 52.0 if Settings.quality > 0 else 24.0
 	ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if Settings.quality == 0 and kind in ["ammo", "health", "bandage", "shield"]:
+		ring_mi.visible = false
 	add_child(ring_mi)
 	# Tall rarity beam so loot is easy to spot across a town
 	var beam := CylinderMesh.new()

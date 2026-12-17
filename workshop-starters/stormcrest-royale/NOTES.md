@@ -42,13 +42,14 @@ These notes are for mentors and for learners who want to go deeper.
   at 74/96 m on Medium/High, and trims weather particles to 35%/65%/100% for
   Low/Medium/High. Low quality updates weather transforms every fourth frame.
   `game.apply_quality()` forwards quality changes to the world and every rival.
-- First-run settings are now Low (fast), 0.65 render scale, shadows off, and a
+- First-run settings are now Low (fast), 0.6 render scale, shadows off, and a
   60 FPS cap in the browser (`Engine.max_fps = 60`). Loot and rival models are
   merged and static world meshes are batched.
-- The HUD performance guard samples FPS while playing: under 48 FPS for 1.5
-  seconds it steps render scale down by 8% (minimum 45%), sets Low quality and
+- The HUD performance guard samples FPS while playing: under 55 FPS for 1.0
+  seconds it steps render scale down by 10% (minimum 45%), sets Low quality and
   turns shadows off once scale reaches 70%, up to four steps, then saves.
-- The full 60-rival loot budget is 220 items (was 280). The per-frame ammo
+- Distant rivals update AI/raycasts at 20-30 Hz (still moving every physics tick) and Low quality hides consumable loot rings/beams with 24 m ring / 40 m beam ranges. F3 shows FPS, render scale and draw calls.
+- The full 60-rival loot budget is 190 items (was 280). The per-frame ammo
   pickup loop walks the loot array backwards instead of calling
   `duplicate()` every frame.
 - `world._batch_static_meshes()` merges 1,442 static world MeshInstance3D nodes

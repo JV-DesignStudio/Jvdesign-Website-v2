@@ -148,17 +148,19 @@ accounts.
 
 Performance on school laptops
 -----------------------------
-First-run defaults are Low (fast): 0.65 render scale, no sun shadows and a 60
+First-run defaults are Low (fast): 0.6 render scale, no sun shadows and a 60
 FPS cap in the browser. Low quality uses one short shadow split when shadows are
 on, about a third of the weather particles and no rival avoidance. If the game
-stays under 48 FPS for 1.5 seconds, performance mode steps render scale down by
-8% at a time to 45%, turns shadows off and saves it. The world batches 1,442
+stays under 55 FPS for 1 second, performance mode steps render scale down by
+10% at a time to 45%, turns shadows off and saves it. The world batches 1,442
 static meshes into 2 vertex-coloured draw batches, each rival's body and limbs
 merge into about 7 meshes, and each loot pickup merges into one model mesh. Loot and
 rivals still cull with distance; the minimap redraws 20 times a second; the
 ammo pickup check no longer copies the whole loot list every frame; and a full
-60-rival match spawns 220 pickups instead of 280. Press F3 to see FPS and render
-scale.
+60-rival match spawns 190 pickups instead of 280. Distant rivals run their AI
+state at 20-30 Hz while still moving every tick; Low quality hides consumable
+loot rings and beams and shortens loot/rival visibility. Press F3 to see FPS,
+render scale and draw calls.
 
 Game feel, minimap and online shots
 -----------------------------------

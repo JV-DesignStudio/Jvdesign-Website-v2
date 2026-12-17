@@ -120,7 +120,7 @@ func _ready() -> void:
 	var first_run := not FileAccess.file_exists(CONFIG_PATH)
 	load_settings()
 	if first_run:
-		render_scale = 0.65
+		render_scale = 0.6
 		quality = 0
 		shadows = false
 		save_settings()

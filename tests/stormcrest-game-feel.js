@@ -133,10 +133,10 @@ check('online results return to the lobby, reset the room and local modes leave 
   main.includes('func _leave_lobby_for_local() -> void:') &&
   main.includes('_leave_lobby_for_local()'));
 check('web defaults are lighter and capped at 60 FPS',
-  settings.includes('render_scale = 0.65') && settings.includes('if first_run:') &&
+  settings.includes('render_scale = 0.6') && settings.includes('if first_run:') &&
   settings.includes('Engine.max_fps = 60') &&
   settings.includes('viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)') &&
-  hud.includes('fps_now < 48.0') && hud.includes('_perf_steps < 4'));
+  hud.includes('fps_now < 55.0') && hud.includes('_perf_steps < 4'));
 check('docs describe the feel, map, minimap, gunfire dots and lobby improvements',
   /minimap/i.test(readme) && /gunfire/i.test(readme) && /slide/i.test(readme) &&
   /invite link/i.test(readme) && /PvP hit/i.test(readme) && !/wrangler|Durable Object/i.test(readme) &&

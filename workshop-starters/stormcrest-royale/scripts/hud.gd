@@ -1077,15 +1077,16 @@ func _process(delta: float) -> void:
 		_message_timer -= delta
 	_message_label.modulate.a = clampf(_message_timer / 0.45, 0.0, 1.0)
 	if _fps_visible and _fps_label:
-		_fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
+		var draws := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		_fps_label.text = "FPS %d  |  render %d%%  |  draws %d" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0)), draws]
 	if game and game.state == "playing":
 		var fps_now := Engine.get_frames_per_second()
-		if DisplayServer.get_name() != "headless" and fps_now > 0.0 and fps_now < 48.0:
+		if DisplayServer.get_name() != "headless" and fps_now > 0.0 and fps_now < 55.0:
 			_low_fps_time += delta
-			if _low_fps_time > 1.5 and _perf_steps < 4:
+			if _low_fps_time > 1.0 and _perf_steps < 4:
 				_low_fps_time = 0.0
 				_perf_steps += 1
-				var new_scale := maxf(0.45, Settings.render_scale - 0.08)
+				var new_scale := maxf(0.45, Settings.render_scale - 0.1)
 				if new_scale < Settings.render_scale - 0.005:
 					Settings.render_scale = new_scale
 					Settings.quality = 0

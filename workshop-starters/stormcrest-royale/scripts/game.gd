@@ -130,7 +130,7 @@ func _build_match() -> void:
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
 	var bot_target := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
-	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 2)
+	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30))
 	storm = STORM_SCRIPT.new()
 	storm.name = "Storm"
 	storm.configure(self, rng)

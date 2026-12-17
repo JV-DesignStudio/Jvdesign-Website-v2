@@ -36,7 +36,8 @@ check('loot pickups share meshes/materials, skip shadows and cull with distance'
   loot.includes('mi.visibility_range_end = _detail_range()') &&
   loot.includes('mi.visibility_range_end = _beam_range()') &&
   loot.includes('mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF') &&
-  loot.includes('distance_squared_to(global_position) > 4900.0'));
+  loot.includes('distance_squared_to(global_position) > 4900.0') &&
+  loot.includes('ring_mi.visible = false'));
 check('loot crates idle without processing until opened', crate.includes('set_process(false)') && crate.includes('set_process(true)') && crate.includes('absf(_lid.rotation.x - _lid_target) < 0.01'));
 check('rivals merge meshes, cap materials, cull parts and update quality live',
   enemy.includes('static var _part_meshes: Dictionary = {}') &&
@@ -46,7 +47,8 @@ check('rivals merge meshes, cap materials, cull parts and update quality live',
   enemy.includes('func refresh_quality() -> void:') &&
   enemy.includes('nav_agent.avoidance_enabled = Settings.quality > 0') &&
   enemy.includes('if game != null and game.get("enemies") != null:') &&
-  enemy.includes('var dist_sq := global_position.distance_squared_to(loot.global_position)'));
+  enemy.includes('var dist_sq := global_position.distance_squared_to(loot.global_position)') &&
+  enemy.includes('var _lod_accum := 0.0') && enemy.includes('lod_interval = 0.05') && enemy.includes('return 60.0'));
 check('world batches static meshes and controls shadow splits, distance and weather particles',
   world.includes('func _batch_static_meshes() -> void:') &&
   world.includes('static_batch_source_meshes += 1') &&
@@ -60,14 +62,14 @@ check('world batches static meshes and controls shadow splits, distance and weat
 check('game applies quality, reduces loot budget and stops copying loot every frame',
   game.includes('func apply_quality() -> void:') &&
   game.includes('for e in enemies:') &&
-  game.includes('160 + maxi(0, bot_target - 30) * 2') &&
+  game.includes('160 + maxi(0, bot_target - 30))') &&
   game.includes('var loot_nodes: Array = loot_manager.loot_nodes') &&
   game.includes('for i in range(loot_nodes.size() - 1, -1, -1):') &&
   !game.includes('loot_manager.loot_nodes.duplicate()'));
-check('HUD steps render scale down when FPS stays under 48 and quality reaches rivals',
-  hud.includes('fps_now < 48.0') && hud.includes('_low_fps_time > 1.5 and _perf_steps < 4') &&
-  hud.includes('Settings.render_scale - 0.08') && hud.includes('func _apply_game_quality() -> void:') &&
-  hud.includes('game.apply_quality()') && hud.includes('Performance mode: render scale %d%%'));
+check('HUD steps render scale down when FPS stays under 55 and quality reaches rivals',
+  hud.includes('fps_now < 55.0') && hud.includes('_low_fps_time > 1.0 and _perf_steps < 4') &&
+  hud.includes('Settings.render_scale - 0.1') && hud.includes('func _apply_game_quality() -> void:') &&
+  hud.includes('game.apply_quality()') && hud.includes('Performance mode: render scale %d%%') && hud.includes('RENDER_TOTAL_DRAW_CALLS_IN_FRAME'));
 check('main Low quality disables shadows and minimap redraws at 20 Hz',
   main.includes('quality_option.add_item("Low (fast)")') &&
   main.includes('if index == 0:') && main.includes('Settings.shadows = false') &&

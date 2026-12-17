@@ -137,6 +137,7 @@ var has_speed_loader := false
 var attachments: Array[String] = []
 var _part_mats: Dictionary = {}
 var _mesh_parts: Array[MeshInstance3D] = []
+var _lod_accum := 0.0
 
 static var _part_meshes: Dictionary = {}
 static var _weapon_mats: Dictionary = {}
@@ -394,10 +395,10 @@ func _detail_range() -> float:
 func _far_range() -> float:
 	var q := clampi(Settings.quality, 0, 2)
 	if q == 0:
-		return 74.0
+		return 60.0
 	if q == 1:
-		return 92.0
-	return 115.0
+		return 80.0
+	return 105.0
 
 
 func refresh_quality() -> void:
@@ -541,6 +542,29 @@ func _physics_process(delta: float) -> void:
 			mat.emission_energy_multiplier = glow * 2.4
 	if game == null or game.state != "playing":
 		return
+	# Distant rivals run their expensive AI/raycast state at 20-30 Hz while
+	# continuing to move with their last velocity every physics tick.
+	var lod_interval := 0.0
+	if game.get("player") != null and is_instance_valid(game.player):
+		var player_dist_sq: float = global_position.distance_squared_to(game.player.global_position)
+		if player_dist_sq > 4900.0:
+			lod_interval = 0.05
+		elif player_dist_sq > 1600.0:
+			lod_interval = 0.033
+	if lod_interval > 0.0:
+		_lod_accum += delta
+		if _lod_accum < lod_interval:
+			if not is_on_floor():
+				velocity.y -= GRAVITY_FALL * delta
+			move_and_slide()
+			if game.world:
+				global_position = game.world.clamp_to_island(global_position)
+			_animate(delta)
+			return
+		delta = _lod_accum
+		_lod_accum = 0.0
+	else:
+		_lod_accum = 0.0
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	_burst_pause = maxf(0.0, _burst_pause - delta)
 	investigate_timer = maxf(0.0, investigate_timer - delta)
