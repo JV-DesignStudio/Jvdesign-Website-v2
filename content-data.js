@@ -1696,7 +1696,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-stage-3",
       "title": "Stormcrest Royale Stage 3: Pick Up Your First Weapon",
-      "desc": "Stage 3 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A chunky low-poly weapon in your hands that fires raycasts, deals damage, reloads and switches between five weapon types.",
+      "desc": "Stage 3 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A chunky low-poly weapon in your hands that fires raycasts, deals damage, reloads and gives you six distinct weapons: Pepper Pistol, Zippy SMG, Ranger AR, Boomstick, Starlight Sniper and Crestfall DMR.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1715,7 +1715,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-stage-4",
       "title": "Stormcrest Royale Stage 4: Create Your Enemies",
-      "desc": "Stage 4 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: 20 rival rangers who explore, hunt loot, spot threats, fight you and each other, take cover, heal, run from the storm and get eliminated.",
+      "desc": "Stage 4 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: 20 core rival rangers in Stage 4 (scales up to 60 in the finished demo) who explore, hunt loot, spot threats, fight you and each other, take cover, heal, run from the storm and get eliminated.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -6624,7 +6624,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-17T19:50:24.000Z",
+    "generated": "2026-12-17T20:49:29.000Z",
     "workshops": 266,
     "workshopPages": 287,
     "games": 34,

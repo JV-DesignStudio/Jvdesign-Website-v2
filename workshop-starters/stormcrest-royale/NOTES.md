@@ -791,3 +791,10 @@ Storm timings (seconds), safe-zone radius and damage per second:
 
 Total storm time is 8:57, and the final zone forces a finish.
 The AI storm states move rivals into the next safe zone before the wall closes.
+
+## Visual polish pass
+
+- **World:** Pine trees use a 5.2 m trunk and four canopy tiers, planted on the terrain height field. Landmark names sit on grounded wooden signposts (hidden places stay unlabelled). Benches, lamps, barrels, fountains, windmills and crates snap to the ground, and the cloud layer sits high in the sky.
+- **HUD, compass and maps:** Panels use glass borders with top accent strips and segmented bars. The compass has degree ticks, cardinal letters, a heading pill and decluttered nearest-first landmark distances. The minimap adds coastline shallows, forest dots, contour hills, roads, diamond markers and a compass rim. The full map adds safe-zone routes, a view cone, POI distances, forest texture and a wider legend. The demo shell hides its quick controls strip while the map is open.
+- **Aiming and attachments:** Non-scope ADS zooms the world and frames a red-dot/holo/iron sight while the gun sits lower-right (sniper and DMR keep the scope overlay). Attachments state their exact effect when picked up and in the backpack; Laser Sight draws a world-space emissive beam and hit dot.
+- **Test:** `tests/visual_polish.gd`, `tests/stormcrest-visual-polish.js`.

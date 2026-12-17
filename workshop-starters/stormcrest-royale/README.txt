@@ -455,4 +455,12 @@ What to try next
 - Give the AI a new personality in scripts/enemy.gd (PERSONALITIES).
 - Improve loot odds in scripts/loot_manager.gd (RARITY_WEIGHTS).
 
+Visual polish
+-------------
+Pine trees are taller and grounded, landmark signs stand on the ground, the
+compass and minimap have richer ticks and markers, and the full map (M) shows
+safe-zone routes, a view cone and a wider legend. The Laser Sight attachment
+draws a visible beam, aiming with non-scope guns frames a sight while the gun
+sits lower-right, and the HUD shows weapon stats and attachment effects.
+
 See START_HERE.md for a guided tour and NOTES.md for technical notes.

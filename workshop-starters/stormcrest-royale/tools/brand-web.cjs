@@ -67,10 +67,70 @@ html, body, #status { font-family: 'Segoe UI', system-ui, -apple-system, sans-se
 	cursor: pointer;
 }
 #sc-fullscreen:hover { background: rgba(8,12,26,.85); }
+#sc-fullscreen:focus-visible, #sc-back:focus-visible {
+	outline: 2px solid #38BDF8;
+	outline-offset: 2px;
+}
+#sc-back {
+	position: fixed;
+	right: 8px;
+	top: calc(50% + 22px);
+	z-index: 2147483647;
+	padding: 9px 13px;
+	border-radius: 8px;
+	background: rgba(8,12,26,.75);
+	color: #fff;
+	font: 700 .8rem 'Segoe UI', system-ui, sans-serif;
+	text-decoration: none;
+	opacity: .86;
+	transition: opacity .15s, background .15s;
+}
+#sc-back:hover, #sc-back:focus-visible { opacity: 1; background: rgba(8,12,26,.92); }
+#sc-controls {
+	position: fixed;
+	left: 50%;
+	bottom: 4px;
+	transform: translateX(-50%);
+	z-index: 2147483640;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 3px 6px;
+	max-width: 96vw;
+	padding: 4px 8px;
+	border-radius: 8px;
+	border: 1px solid rgba(255,255,255,.16);
+	background: rgba(8,12,26,.62);
+	color: #cfd8e3;
+	font: 600 10px/1.25 'Segoe UI', system-ui, sans-serif;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .25s;
+}
+body.sc-loaded #sc-controls { opacity: .92; }
+body.sc-map-open #sc-controls { opacity: 0 !important; }
+#sc-controls span { white-space: nowrap; }
+#sc-controls b { color: #ffd447; font-weight: 800; margin-right: 3px; }
+.fallback-warning {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483647;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 28px;
+	text-align: center;
+	background: #131a35;
+	color: #eef2ff;
+	font: 500 15px/1.5 'Segoe UI', system-ui, sans-serif;
+}
+.fallback-warning h3 { margin: 0 0 8px; font-size: 1.2rem; color: #ffd447; }
+.fallback-warning p { margin: 0; max-width: 520px; }
 #rotate-hint { display: none; }
-@media (orientation: portrait) and (pointer: coarse) {
+@media screen and (max-width: 900px) and (orientation: portrait) {
 	#sc-fullscreen { display: none; }
-	#rotate-hint {
+	#rotate-hint, #orientation-banner {
 		display: flex;
 		position: fixed;
 		inset: 0;
@@ -84,12 +144,15 @@ html, body, #status { font-family: 'Segoe UI', system-ui, -apple-system, sans-se
 		font: 700 18px/1.5 'Segoe UI', system-ui, sans-serif;
 	}
 }
+@media (pointer: coarse) {
+	#sc-controls { display: none; }
+}
 `;
 if (!html.includes('sc-fullscreen')) {
   html = html.replace('</style>', css + '\t\t</style>');
 }
 
-const loadNote = '<p id="load-note">Stormcrest Royale is loading. First load downloads the Godot engine (about 40 MB, smaller with server compression). It is cached after that, so replays start fast.</p>';
+const loadNote = '<p id="load-note">Loading Stormcrest Royale... First load downloads the Godot runtime engine (~40 MB, smaller with gzip or Brotli compression). Your browser caches these files automatically, so future replays start fast. Tip: toggle Fullscreen, and turn handheld tablets to landscape.</p>';
 if (!html.includes('id="load-note"')) {
   html = html.replace('</div>\n\n\t\t<script src="index.js"></script>', loadNote + '\n\t\t</div>\n\n\t\t<script src="index.js"></script>');
   if (!html.includes('id="load-note"')) {
@@ -99,29 +162,66 @@ if (!html.includes('id="load-note"')) {
 
 
 const extras = `
+		<div id="sc-controls" aria-label="Quick controls">
+			<span><b>WASD</b>Move</span>
+			<span><b>Shift</b>Sprint</span>
+			<span><b>Ctrl</b>Crouch / Slide</span>
+			<span><b>Space</b>Jump / Vault</span>
+			<span><b>LMB</b>Fire</span>
+			<span><b>RMB</b>Aim</span>
+			<span><b>R</b>Reload</span>
+			<span><b>1-3</b>Weapons</span>
+			<span><b>E</b>Interact</span>
+			<span><b>H</b>Heal</span>
+			<span><b>G</b>Shield</span>
+			<span><b>M</b>Map</span>
+			<span><b>Tab</b>Backpack</span>
+			<span><b>Esc</b>Pause</span>
+		</div>
 		<button id="sc-fullscreen" type="button">Fullscreen</button>
-		<div id="rotate-hint">Rotate your device to landscape for the best view.</div>
-		<a href="/workshops/stormcrest-royale-workshop.html" aria-label="Back to the Stormcrest Royale workshop" style="position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:2147483647;padding:9px 13px;border-radius:8px;background:rgba(8,12,26,.75);color:#fff;font:700 .8rem 'Segoe UI',system-ui,sans-serif;text-decoration:none;opacity:.86;transition:opacity .15s,background .15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.86" onfocus="this.style.opacity=1" onblur="this.style.opacity=.86">&larr; Workshop</a>
+		<div id="rotate-hint"><div id="orientation-banner" role="status">Rotate your device to landscape for the best view.</div></div>
+		<a id="sc-back" href="/workshops/stormcrest-royale-workshop.html" aria-label="Back to the Stormcrest Royale workshop">&larr; Workshop</a>
 		<script>
 		(function () {
 			var button = document.getElementById('sc-fullscreen');
 			if (!button) return;
 			if (!document.documentElement.requestFullscreen) { button.style.display = 'none'; return; }
-			function sync() { button.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen'; }
+			var canvas = document.getElementById('canvas');
+			function focusCanvas() {
+				if (canvas && typeof canvas.focus === 'function') {
+					try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
+				}
+			}
+			function sync() {
+				button.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+				if (document.fullscreenElement) focusCanvas();
+			}
 			button.addEventListener('click', function () {
 				if (document.fullscreenElement) {
 					if (document.exitFullscreen) document.exitFullscreen();
 				} else {
-					document.documentElement.requestFullscreen().catch(function () {});
+					document.documentElement.requestFullscreen().then(focusCanvas).catch(function () {});
 				}
 			});
 			document.addEventListener('fullscreenchange', sync);
+			document.addEventListener('keydown', function (event) {
+				if (event.key === 'Escape' && document.fullscreenElement) focusCanvas();
+			});
 			sync();
 		}());
 		</script>
 `;
 if (!html.includes('id="sc-fullscreen"')) {
   html = html.replace('</body>', extras + '\t</body>');
+}
+
+if (html.includes('<canvas id="canvas">')) {
+  html = html.replace('<canvas id="canvas">', '<canvas id="canvas" tabindex="0">');
+  html = html.replace('Your browser does not support the canvas tag.\n\t\t</canvas>', 'Your browser does not support the canvas tag.\n\t\t</canvas>');
+}
+html = html.replace(/<noscript>\s*Your browser does not support JavaScript\.\s*<\/noscript>/, '<noscript>\n\t\t\t<div class="fallback-warning">\n\t\t\t\t<h3>JavaScript Required</h3>\n\t\t\t\t<p>Stormcrest Royale requires JavaScript and WebGL 2 to run in the browser. Please enable JavaScript or use an updated Chromium, Firefox or Safari browser.</p>\n\t\t\t</div>\n\t\t</noscript>');
+if (!html.includes("classList.add('sc-loaded')")) {
+  html = html.replace('statusOverlay.remove();\n\t\t\tinitializing = false;', "statusOverlay.remove();\n\t\t\tinitializing = false;\n\t\t\tdocument.body.classList.add('sc-loaded');");
 }
 
 function addFileGuard(source) {

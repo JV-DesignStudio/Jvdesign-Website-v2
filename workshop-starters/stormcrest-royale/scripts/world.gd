@@ -518,13 +518,13 @@ func _build_ground() -> void:
 		var angle := TAU * float(s) / float(segments)
 		outline.append(1.0 + sin(angle * 3.0 + 0.7) * 0.035 + sin(angle * 5.0 + 1.9) * 0.025)
 	var colours := [
-		Color(0.38, 0.74, 0.36),
-		Color(0.42, 0.78, 0.38),
-		Color(0.45, 0.8, 0.4),
-		Color(0.5, 0.82, 0.42),
-		Color(0.76, 0.86, 0.48),
-		Color(0.92, 0.86, 0.6),
-		Color(0.88, 0.8, 0.56),
+		Color(0.3, 0.72, 0.34),
+		Color(0.35, 0.76, 0.37),
+		Color(0.4, 0.79, 0.39),
+		Color(0.47, 0.81, 0.41),
+		Color(0.74, 0.86, 0.46),
+		Color(0.94, 0.86, 0.58),
+		Color(0.9, 0.79, 0.54),
 	]
 	for r in rings.size() - 1:
 		for s in segments:
@@ -569,10 +569,10 @@ func _build_water() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(460, 460)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.58, 0.82, 0.82)
+	mat.albedo_color = Color(0.1, 0.58, 0.86, 0.86)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.12
-	mat.metallic = 0.25
+	mat.roughness = 0.08
+	mat.metallic = 0.35
 	var water := MeshInstance3D.new()
 	water.name = "Ocean"
 	water.mesh = plane
@@ -588,10 +588,10 @@ func _build_water() -> void:
 	shallows_mesh.height = 0.03
 	shallows_mesh.radial_segments = 48
 	var shallows_mat := StandardMaterial3D.new()
-	shallows_mat.albedo_color = Color(0.28, 0.8, 0.86, 0.34)
+	shallows_mat.albedo_color = Color(0.32, 0.88, 0.9, 0.4)
 	shallows_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shallows_mat.roughness = 0.18
-	shallows_mat.metallic = 0.08
+	shallows_mat.roughness = 0.12
+	shallows_mat.metallic = 0.1
 	var shallows := MeshInstance3D.new()
 	shallows.name = "Shallows"
 	shallows.mesh = shallows_mesh
@@ -1595,24 +1595,29 @@ func _build_ground_cover() -> void:
 
 
 func _build_details() -> void:
-	# Low-poly clouds.
+	# Soft high clouds that read as sky layers, not props.
 	var cloud_mm := MultiMesh.new()
 	cloud_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var cloud_mesh := SphereMesh.new()
-	cloud_mesh.radius = 5.0
-	cloud_mesh.height = 3.0
+	cloud_mesh.radius = 6.0
+	cloud_mesh.height = 2.6
 	cloud_mesh.radial_segments = 8
 	cloud_mesh.rings = 4
 	cloud_mm.mesh = cloud_mesh
-	cloud_mm.instance_count = 42
+	cloud_mm.instance_count = 30
 	var cloud_mmi := MultiMeshInstance3D.new()
 	cloud_mmi.multimesh = cloud_mm
-	cloud_mmi.material_override = _material(Color(0.97, 0.98, 1.0), false)
-	for i in 42:
+	var cloud_mat := StandardMaterial3D.new()
+	cloud_mat.albedo_color = Color(0.98, 0.99, 1.0, 0.86)
+	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_mat.roughness = 1.0
+	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloud_mmi.material_override = cloud_mat
+	for i in 30:
 		var angle := rng.randf_range(0, TAU)
-		var dist := rng.randf_range(25.0, 170.0)
-		var pos := Vector3(cos(angle) * dist, rng.randf_range(38.0, 58.0), sin(angle) * dist)
-		var scale := Vector3(rng.randf_range(1.2, 2.8), rng.randf_range(0.45, 0.8), rng.randf_range(0.9, 2.2))
+		var dist := rng.randf_range(45.0, 190.0)
+		var pos := Vector3(cos(angle) * dist, rng.randf_range(58.0, 84.0), sin(angle) * dist)
+		var scale := Vector3(rng.randf_range(1.5, 3.4), rng.randf_range(0.34, 0.58), rng.randf_range(1.0, 2.3))
 		cloud_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(scale), pos))
 	add_child(cloud_mmi)
 	_cloud_mmi = cloud_mmi
@@ -1631,7 +1636,7 @@ func _build_details() -> void:
 			lamp_index += 1
 			if lp.distance_to(LAKE_CENTER) < LAKE_RADIUS + 1.5 or _near_any_poi_building(lp, 1.3):
 				continue
-			var base := Vector3(lp.x, 0.0, lp.y)
+			var base := Vector3(lp.x, terrain_height_at(lp.x, lp.y), lp.y)
 			_box(base + Vector3(0, 1.9, 0), Vector3(0.15, 3.8, 0.15), Color(0.22, 0.25, 0.32), false)
 			_box(base + Vector3(0, 3.82, 0), Vector3(0.58, 0.1, 0.58), Color(0.22, 0.25, 0.32), false)
 			_box(base + Vector3(0, 4.02, 0), Vector3(0.36, 0.38, 0.36), Color(1.0, 0.84, 0.46), false, 0.0, true)
@@ -1663,6 +1668,7 @@ func _build_details() -> void:
 
 
 func _add_fountain(pos: Vector3) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var stone := Color(0.82, 0.8, 0.74)
 	var water_col := Color(0.28, 0.68, 0.95)
 	_cylinder(pos + Vector3(0, 0.25, 0), 2.4, 0.5, stone, true, 2.1, 0.0, 12)
@@ -1673,6 +1679,7 @@ func _add_fountain(pos: Vector3) -> void:
 
 
 func _add_lighthouse(pos: Vector3) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var white := Color(0.94, 0.94, 0.9)
 	var red := Color(0.9, 0.3, 0.26)
 	var base := Color(0.62, 0.62, 0.6)
@@ -1686,6 +1693,7 @@ func _add_lighthouse(pos: Vector3) -> void:
 
 
 func _add_camp(pos: Vector3) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var canvas := Color(0.9, 0.84, 0.66)
 	var wood := Color(0.52, 0.36, 0.22)
 	for i in 2:
@@ -1703,6 +1711,7 @@ func _add_camp(pos: Vector3) -> void:
 
 
 func _bench(pos: Vector3, yaw: float) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var wood := Color(0.56, 0.38, 0.24)
 	var metal := Color(0.24, 0.27, 0.33)
 	var basis := Basis(Vector3.UP, yaw)
@@ -1713,6 +1722,7 @@ func _bench(pos: Vector3, yaw: float) -> void:
 
 
 func _barrel(pos: Vector3) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var col := Color(0.55, 0.36, 0.22)
 	_cylinder(pos + Vector3(0, 0.48, 0), 0.38, 0.96, col, true, 0.38, 0.0, 10)
 	_cylinder(pos + Vector3(0, 0.12, 0), 0.41, 0.12, Color(0.3, 0.32, 0.36), false, 0.41, 0.0, 10)
@@ -1720,6 +1730,7 @@ func _barrel(pos: Vector3) -> void:
 
 
 func _build_windmill(pos: Vector3) -> void:
+	pos.y = terrain_height_at(pos.x, pos.z)
 	var tower_col := Color(0.9, 0.86, 0.76)
 	var roof_col := Color(0.84, 0.36, 0.3)
 	_cylinder(pos + Vector3(0, 4.0, 0), 1.6, 8.0, tower_col, true, 1.0, 0.0, 8)
@@ -1771,7 +1782,7 @@ func _build_loot_crates() -> void:
 			if is_on_hill(p2.x, p2.y, 1.5):
 				continue
 			var crate = CRATE_SCRIPT.new()
-			crate.position = Vector3(p2.x, 0.0, p2.y)
+			crate.position = Vector3(p2.x, terrain_height_at(p2.x, p2.y), p2.y)
 			add_child(crate)
 			_loot_crates.append(crate)
 			_dynamic_roots.append(crate)
@@ -1785,7 +1796,7 @@ func _build_loot_crates() -> void:
 			if _near_any_poi_building(sp2, 1.8) or sp2.distance_to(LAKE_CENTER) < LAKE_RADIUS + 2.0 or sp2.distance_to(Vector2(0, -70)) < 22.0:
 				continue
 			var crate = CRATE_SCRIPT.new()
-			crate.position = spot
+			crate.position = Vector3(spot.x, terrain_height_at(spot.x, spot.z), spot.z)
 			add_child(crate)
 			_loot_crates.append(crate)
 			_dynamic_roots.append(crate)
@@ -1838,7 +1849,7 @@ func _process(delta: float) -> void:
 
 
 func _add_tree_pos(p: Vector3, scale_factor: float) -> void:
-	_tree_positions.append(Vector3(p.x, 0.0, p.z))
+	_tree_positions.append(Vector3(p.x, terrain_height_at(p.x, p.z), p.z))
 	_tree_scales.append(scale_factor)
 
 
@@ -1864,17 +1875,19 @@ func _build_tree_multimeshes() -> void:
 	if count == 0:
 		return
 	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.24
-	trunk_mesh.bottom_radius = 0.36
-	trunk_mesh.height = 2.4
+	trunk_mesh.top_radius = 0.2
+	trunk_mesh.bottom_radius = 0.4
+	trunk_mesh.height = 5.2
 	trunk_mesh.radial_segments = 6
-	var trunk_mat := _material(Color(0.48, 0.34, 0.22), false)
-	var cone_mat_a := _material(Color(0.18, 0.58, 0.34), false)
-	var cone_mat_b := _material(Color(0.24, 0.68, 0.38), false)
+	var trunk_mat := _material(Color(0.46, 0.31, 0.2), false)
+	var cone_mat_a := _material(Color(0.14, 0.54, 0.32), false)
+	var cone_mat_b := _material(Color(0.2, 0.66, 0.37), false)
+	var cone_mat_c := _material(Color(0.3, 0.78, 0.42), false)
 	var tiers := [
-		{"mesh": _cone_mesh(2.9, 3.8, 0.0, cone_mat_a), "y": 3.2},
-		{"mesh": _cone_mesh(2.2, 3.2, 0.0, cone_mat_b), "y": 5.2},
-		{"mesh": _cone_mesh(1.5, 2.6, 0.0, cone_mat_a), "y": 7.0},
+		{"mesh": _cone_mesh(3.4, 5.6, 0.0, cone_mat_a), "y": 5.6},
+		{"mesh": _cone_mesh(2.8, 4.8, 0.0, cone_mat_b), "y": 8.8},
+		{"mesh": _cone_mesh(2.2, 4.0, 0.0, cone_mat_a), "y": 11.4},
+		{"mesh": _cone_mesh(1.5, 3.4, 0.0, cone_mat_c), "y": 13.4},
 	]
 	var trunk_mm := _make_multimesh(trunk_mesh, trunk_mat, count)
 	_veg.add_child(trunk_mm)
@@ -1882,7 +1895,7 @@ func _build_tree_multimeshes() -> void:
 		var mm := _make_multimesh(tier["mesh"], null, count)
 		_veg.add_child(mm)
 		_fill_tree_transforms(mm, float(tier["y"]))
-	var trunk_y := 1.2
+	var trunk_y := 2.6
 	_fill_trunk_transforms(trunk_mm, trunk_y)
 
 
@@ -1913,7 +1926,7 @@ func _fill_tree_transforms(mmi: MultiMeshInstance3D, y_offset: float) -> void:
 		var p := _tree_positions[i]
 		var s: float = _tree_scales[i] if i < _tree_scales.size() else 1.0
 		var basis := Basis(Vector3.UP, fposmod(float(i) * 1.618, TAU)).scaled(Vector3(s, s, s))
-		var pos := Vector3(p.x, y_offset * s, p.z)
+		var pos := Vector3(p.x, p.y + y_offset * s, p.z)
 		mmi.multimesh.set_instance_transform(i, Transform3D(basis, pos))
 
 
@@ -1922,22 +1935,31 @@ func _fill_trunk_transforms(mmi: MultiMeshInstance3D, y_offset: float) -> void:
 		var p := _tree_positions[i]
 		var s: float = _tree_scales[i] if i < _tree_scales.size() else 1.0
 		var basis := Basis(Vector3.UP, fposmod(float(i) * 2.71, TAU)).scaled(Vector3(s, s, s))
-		var pos := Vector3(p.x, y_offset * s, p.z)
+		var pos := Vector3(p.x, p.y + y_offset * s, p.z)
 		mmi.multimesh.set_instance_transform(i, Transform3D(basis, pos))
 
 
 func _build_labels() -> void:
 	for poi in pois:
+		var p: Vector3 = poi["pos"]
+		if str(poi["type"]) == "mountain":
+			p = Vector3(0.0, 0.0, -48.0)
+		var gy: float = terrain_height_at(p.x, p.z)
+		var pcol: Color = poi["color"]
+		if str(poi["type"]) == "hidden":
+			continue
+		_box(Vector3(p.x, gy + 1.1, p.z), Vector3(0.18, 2.2, 0.18), Color(0.38, 0.26, 0.16), false)
+		_box(Vector3(p.x, gy + 2.55, p.z), Vector3(3.8, 1.0, 0.16), pcol.darkened(0.55), false)
+		_box(Vector3(p.x, gy + 3.08, p.z), Vector3(4.0, 0.1, 0.2), pcol.lightened(0.15), false)
 		var label := Label3D.new()
 		label.text = poi["name"]
-		var p: Vector3 = poi["pos"]
-		label.position = p + Vector3(0, 8.0 if poi["type"] != "mountain" else 26.0, 0)
+		label.position = Vector3(p.x, gy + 2.55, p.z + 0.12)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 96
-		label.outline_size = 20
-		label.pixel_size = 0.022
+		label.font_size = 72
+		label.outline_size = 16
+		label.pixel_size = 0.009
 		label.modulate = Color(1, 1, 1)
-		label.outline_modulate = Color(0.12, 0.14, 0.22)
+		label.outline_modulate = Color(0.1, 0.12, 0.18)
 		label.no_depth_test = false
 		add_child(label)
 

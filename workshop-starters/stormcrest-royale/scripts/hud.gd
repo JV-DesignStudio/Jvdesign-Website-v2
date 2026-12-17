@@ -25,6 +25,11 @@ class StatBar extends Control:
 			draw_rect(Rect2(Vector2.ZERO, Vector2(w, size.y)), fill_color)
 			draw_rect(Rect2(0, 0, w, size.y * 0.35), Color(1, 1, 1, 0.18))
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.35), false, 1.5)
+		if w > 0.0:
+			draw_rect(Rect2(1.0, 1.0, maxf(0.0, w - 2.0), 2.0), Color(1, 1, 1, 0.25))
+		for i in range(1, 10):
+			var tx := size.x * float(i) / 10.0
+			draw_line(Vector2(tx, 0.0), Vector2(tx, size.y), Color(0.02, 0.03, 0.06, 0.32), 1.0)
 
 var game
 var player
@@ -61,6 +66,8 @@ var _health_value_label: Label
 var _weapon_label: Label
 var _ammo_label: Label
 var _reload_label: Label
+var _weapon_stats_label: Label
+var _map_title_label: Label
 var _reload_bar
 var _slots_label: Label
 var _slot_panels: Array[PanelContainer] = []
@@ -112,10 +119,10 @@ func _ready() -> void:
 	compass.name = "Compass"
 	_root.add_child(compass)
 	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	compass.offset_left = -260.0
-	compass.offset_right = 260.0
-	compass.offset_top = 108.0
-	compass.offset_bottom = 170.0
+	compass.offset_left = -280.0
+	compass.offset_right = 280.0
+	compass.offset_top = 98.0
+	compass.offset_bottom = 182.0
 	touch_controls = TouchControlsScript.new()
 	touch_controls.name = "TouchControls"
 	_root.add_child(touch_controls)
@@ -153,17 +160,18 @@ func configure(game_ref) -> void:
 		player.message.connect(show_message)
 
 
-func _stylebox(bg: Color, border: Color, radius: int = 14, margin: int = 12) -> StyleBoxFlat:
+func _stylebox(bg: Color, border: Color, radius: int = 16, margin: int = 12) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
-	sb.set_border_width_all(2)
+	sb.set_border_width_all(1)
+	sb.border_width_top = 3
 	sb.set_corner_radius_all(radius)
 	sb.set_content_margin_all(float(margin))
 	sb.anti_aliasing = true
-	sb.shadow_color = Color(0.0, 0.02, 0.06, 0.32)
-	sb.shadow_size = 7
-	sb.shadow_offset = Vector2(0.0, 3.0)
+	sb.shadow_color = Color(0.0, 0.01, 0.04, 0.45)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0.0, 4.0)
 	return sb
 
 
@@ -205,13 +213,13 @@ func _make_button(text: String, bg: Color, fg: Color = Color(0.1, 0.12, 0.2)) ->
 
 func _build_hud() -> void:
 	# Top-left: health and shield
-	var stats_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.82), Color(0.45, 0.78, 1.0, 0.6))
+	var character: Dictionary = Settings.get_character()
+	var character_color: Color = character["color"]
+	var stats_panel := _make_panel(Color(0.04, 0.07, 0.14, 0.86), Color(character_color.r, character_color.g, character_color.b, 0.7))
 	var stats_box := VBoxContainer.new()
 	stats_box.add_theme_constant_override("separation", 6)
 	stats_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var character: Dictionary = Settings.get_character()
-	var character_color: Color = character["color"]
-	_character_label = _make_label(str(character["name"]).to_upper(), 14, character_color.lightened(0.25))
+	_character_label = _make_label(str(character["name"]).to_upper(), 15, character_color.lightened(0.28))
 	stats_box.add_child(_character_label)
 	_player_name_label = _make_label(Settings.get_player_name().to_upper() + "  |  STANDING", 11, Color(0.78, 0.88, 1.0, 0.9))
 	stats_box.add_child(_player_name_label)
@@ -241,7 +249,7 @@ func _build_hud() -> void:
 	stats_panel.grow_horizontal = Control.GROW_DIRECTION_END
 	stats_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Top-centre: storm timer
-	var storm_panel := _make_panel(Color(0.11, 0.07, 0.22, 0.84), Color(0.76, 0.48, 1.0, 0.7))
+	var storm_panel := _make_panel(Color(0.09, 0.05, 0.2, 0.88), Color(0.76, 0.48, 1.0, 0.75))
 	var storm_box := VBoxContainer.new()
 	storm_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	storm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,16 +264,19 @@ func _build_hud() -> void:
 	storm_box.add_child(_stage_label)
 	storm_box.add_child(_storm_warning)
 	storm_panel.add_child(storm_box)
-	storm_panel.custom_minimum_size = Vector2(260, 0)
+	storm_panel.custom_minimum_size = Vector2(280, 0)
 	_root.add_child(storm_panel)
 	storm_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 18)
 	storm_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	storm_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Top-right: minimap and alive count
-	var map_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.84), Color(1.0, 0.82, 0.35, 0.6))
+	var map_panel := _make_panel(Color(0.04, 0.07, 0.14, 0.88), Color(1.0, 0.82, 0.35, 0.68))
 	var map_box := VBoxContainer.new()
-	map_box.add_theme_constant_override("separation", 6)
+	map_box.add_theme_constant_override("separation", 4)
 	map_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_title_label = _make_label("CRESTFALL ISLAND", 10, Color(1.0, 0.86, 0.4, 0.92))
+	_map_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_box.add_child(_map_title_label)
 	minimap = MinimapScript.new()
 	map_box.add_child(minimap)
 	_alive_label = _make_label("ALIVE 17   ELIMS 0", 15, Color(1, 1, 1))
@@ -277,7 +288,7 @@ func _build_hud() -> void:
 	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	map_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Bottom-right: weapon and ammo
-	var weapon_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.84), Color(1.0, 0.82, 0.35, 0.6))
+	var weapon_panel := _make_panel(Color(0.04, 0.07, 0.14, 0.88), Color(1.0, 0.82, 0.35, 0.68))
 	var weapon_box := VBoxContainer.new()
 	weapon_box.add_theme_constant_override("separation", 2)
 	weapon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -287,8 +298,10 @@ func _build_hud() -> void:
 	weapon_box.add_child(_weapon_icon)
 	_weapon_label = _make_label("Common Pepper Pistol", 17, Color(0.9, 0.92, 0.96))
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_ammo_label = _make_label("12 / 24", 34, Color(1, 1, 1), true)
+	_ammo_label = _make_label("12 / 24", 36, Color(1, 1, 1), true)
 	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_weapon_stats_label = _make_label("DMG 21  |  RPM 270  |  RNG 70 m", 11, Color(0.72, 0.84, 1.0, 0.82))
+	_weapon_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_reload_label = _make_label("R reload | Right click aim", 12, Color(0.78, 0.85, 0.95))
 	_reload_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_slots_label = _make_label("", 12, Color(0.82, 0.88, 0.96))
@@ -303,7 +316,7 @@ func _build_hud() -> void:
 	slots_row.add_theme_constant_override("separation", 5)
 	slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in 3:
-		var chip := _make_panel(Color(0.08, 0.11, 0.2, 0.7), Color(0.6, 0.75, 1.0, 0.25), 5)
+		var chip := _make_panel(Color(0.08, 0.12, 0.22, 0.78), Color(0.6, 0.75, 1.0, 0.28), 5)
 		chip.custom_minimum_size = Vector2(104, 28)
 		var chip_label := _make_label("", 11, Color(0.84, 0.9, 1.0))
 		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -313,18 +326,19 @@ func _build_hud() -> void:
 		_slot_labels.append(chip_label)
 	weapon_box.add_child(_weapon_label)
 	weapon_box.add_child(_ammo_label)
+	weapon_box.add_child(_weapon_stats_label)
 	weapon_box.add_child(_reload_bar)
 	weapon_box.add_child(_reload_label)
 	weapon_box.add_child(slots_row)
 	weapon_box.add_child(_slots_label)
 	weapon_panel.add_child(weapon_box)
-	weapon_panel.custom_minimum_size = Vector2(300, 0)
+	weapon_panel.custom_minimum_size = Vector2(320, 0)
 	_root.add_child(weapon_panel)
 	weapon_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
 	weapon_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	weapon_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	# Bottom-left: healing items and key reminder
-	var items_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.82), Color(0.45, 0.9, 0.6, 0.55))
+	var items_panel := _make_panel(Color(0.04, 0.07, 0.14, 0.86), Color(0.35, 0.86, 0.72, 0.58))
 	var items_box := VBoxContainer.new()
 	items_box.add_theme_constant_override("separation", 3)
 	items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1035,6 +1049,11 @@ func _update_inventory_text() -> void:
 		int(player.ammo_pool.get("shells", 0)), int(player.ammo_pool.get("heavy", 0)),
 	])
 	lines.append("Healing: Bandages x%d | Medkits x%d | Shields x%d" % [player.bandages, player.medkits, player.shield_items])
+	var owned_att: Array[String] = []
+	for pair in [["extended_mag", player.has_extended_mag], ["grip", player.has_grip], ["laser", player.has_laser], ["muzzle_brake", player.has_muzzle_brake], ["speed_loader", player.has_speed_loader]]:
+		if bool(pair[1]):
+			owned_att.append("%s (%s)" % [Weapons.attachment_name(str(pair[0])), Weapons.attachment_desc(str(pair[0]))])
+	lines.append("Attachments: " + (" | ".join(PackedStringArray(owned_att)) if not owned_att.is_empty() else "none yet"))
 	lines.append("")
 	lines.append("Tab closes this bag")
 	_inventory_label.text = "\n".join(lines)
@@ -1194,6 +1213,9 @@ func _process(delta: float) -> void:
 	var rarity_perk := str(Weapons.rarity(rarity_idx).get("perk", ""))
 	_weapon_label.text = "%s  [%s]  %s" % [player.get_display_name(), mode_text, rarity_perk]
 	_weapon_label.add_theme_color_override("font_color", player.get_weapon_color())
+	if _weapon_stats_label:
+		var base_dmg: float = float(weapon_def["damage"]) * float(weapon_def["pellets"])
+		_weapon_stats_label.text = "DMG %d  |  RPM %d  |  RNG %d m" % [int(round(base_dmg)), int(round(float(weapon_def["fire_rate"]) * 60.0)), int(round(float(weapon_def["range"])))]
 	if _weapon_icon:
 		_weapon_icon.set_weapon(player.get_current_weapon_id(), player.get_weapon_color())
 	_ammo_label.text = player.get_mag_text()
@@ -1245,6 +1267,7 @@ func _process(delta: float) -> void:
 		if player.has_speed_loader:
 			att_parts.append("SPEED LOAD")
 		_attachment_label.text = "Attachments: " + ("  ".join(PackedStringArray(att_parts)) if not att_parts.is_empty() else "none")
+		_attachment_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.48) if not att_parts.is_empty() else Color(0.6, 0.68, 0.8))
 	var prompt := ""
 	if game and game.has_method("get_interaction_prompt"):
 		prompt = game.get_interaction_prompt()

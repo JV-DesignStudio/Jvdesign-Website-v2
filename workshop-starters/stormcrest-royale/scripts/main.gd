@@ -222,7 +222,8 @@ func _draw() -> void:
 	draw_rect(Rect2(cx + w * 0.13, base_y - h * 0.14, 4, h * 0.12), Color(0.74, 0.42, 1.0, 0.7))
 	draw_rect(Rect2(cx - w * 0.19, base_y - h * 0.12, 4, h * 0.1), Color(0.3, 0.63, 1.0, 0.7))
 	# Storm ring in the distance
-	draw_arc(Vector2(w * 0.88, h * 0.18), h * 0.17, 0.0, TAU, 40, Color(0.75, 0.42, 1.0, 0.5), 5.0, true)
+	draw_arc(Vector2(w * 0.91, h * 0.75), h * 0.12, 0.0, TAU, 40, Color(0.75, 0.42, 1.0, 0.32), 4.0, true)
+	draw_arc(Vector2(w * 0.91, h * 0.75), h * 0.085, 0.0, TAU, 32, Color(0.85, 0.62, 1.0, 0.22), 2.0, true)
 
 
 func _cloud(pos: Vector2, scale_factor: float, w: float, h: float) -> void:
@@ -283,7 +284,7 @@ func _build_menu() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _stylebox(Color(0.04, 0.07, 0.16, 0.6), Color(1.0, 0.86, 0.4, 0.38), 24, 22))
+	card.add_theme_stylebox_override("panel", _stylebox(Color(0.04, 0.07, 0.16, 0.78), Color(1.0, 0.86, 0.4, 0.55), 24, 22))
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(card)
 	var box := VBoxContainer.new()
@@ -293,7 +294,7 @@ func _build_menu() -> void:
 	card.add_child(box)
 	var kicker := _make_label("JVDesignStudio presents  ·  Island Update", 16, Color(0.86, 0.92, 1.0), true)
 	box.add_child(kicker)
-	var title := _make_label("STORMCREST", 78, TITLE_COLOR, true)
+	var title := _make_label("STORMCREST", 68, TITLE_COLOR, true)
 	box.add_child(title)
 	var subtitle := _make_label("ROYALE", 46, Color(0.95, 0.98, 1.0), true)
 	subtitle.add_theme_constant_override("outline_size", 10)
@@ -325,15 +326,24 @@ func _build_menu() -> void:
 	box.add_child(note)
 	var credit := _make_label("A free workshop game from JVDesignStudio", 13, Color(0.82, 0.9, 1.0), true)
 	box.add_child(credit)
+	var profile_panel := Panel.new()
+	profile_panel.add_theme_stylebox_override("panel", _stylebox(Color(0.04, 0.07, 0.15, 0.91), Color(0.78, 0.88, 1.0, 0.28), 16, 0))
+	profile_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(profile_panel)
+	profile_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	profile_panel.offset_left = -372.0
+	profile_panel.offset_right = -16.0
+	profile_panel.offset_top = 14.0
+	profile_panel.offset_bottom = 302.0
 	var banner_bar := ColorRect.new()
 	banner_bar.color = Profile.get_banner_color()
 	banner_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner_bar)
 	banner_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	banner_bar.offset_left = -404.0
-	banner_bar.offset_right = -396.0
-	banner_bar.offset_top = 20.0
-	banner_bar.offset_bottom = 210.0
+	banner_bar.offset_left = -358.0
+	banner_bar.offset_right = -30.0
+	banner_bar.offset_top = 22.0
+	banner_bar.offset_bottom = 27.0
 	var practice_button := _make_button("Warm-up Range", Color(0.55, 0.72, 0.98))
 	practice_button.custom_minimum_size = Vector2(210, 44)
 	practice_button.add_theme_font_size_override("font_size", 16)
@@ -375,10 +385,10 @@ func _build_menu() -> void:
 	profile_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(profile_label)
 	profile_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	profile_label.offset_left = -390.0
-	profile_label.offset_right = -24.0
-	profile_label.offset_top = 20.0
-	profile_label.offset_bottom = 210.0
+	profile_label.offset_left = -358.0
+	profile_label.offset_right = -28.0
+	profile_label.offset_top = 38.0
+	profile_label.offset_bottom = 292.0
 
 
 func _make_modal() -> Array:

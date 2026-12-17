@@ -134,9 +134,21 @@ const ATTACHMENTS := {
 	"speed_loader": {"name": "Speed Loader", "color": Color(0.85, 0.55, 1.0)},
 }
 
+const ATTACHMENT_DESCS := {
+	"extended_mag": "+50% magazine size",
+	"grip": "-28% recoil and -35% bloom",
+	"laser": "-35% spread and a visible beam",
+	"muzzle_brake": "-40% recoil and smaller kick",
+	"speed_loader": "-32% reload time",
+}
+
 
 static func attachment_name(id: String) -> String:
 	return str(ATTACHMENTS.get(id, {}).get("name", id))
+
+
+static func attachment_desc(id: String) -> String:
+	return str(ATTACHMENT_DESCS.get(id, "effect active"))
 const SKIN_IDS := ["standard", "gilded", "crimson", "arctic", "storm"]
 const SKINS := {
 	"standard": {"name": "Standard", "points": 0, "accent": null, "body": null},

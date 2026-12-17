@@ -77,6 +77,8 @@ var _vm_arms: Node3D
 var _vm_mag: MeshInstance3D
 var _vm_mag_base := Vector3.ZERO
 var _muzzle_flash: MeshInstance3D
+var _laser_beam: MeshInstance3D
+var _laser_dot: MeshInstance3D
 var _flash_timer := 0.0
 var _reload_sound_timer := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -178,6 +180,7 @@ func _ready() -> void:
 	_muzzle_flash.material_override = flash_mat
 	_muzzle_flash.position = Vector3(0.26, -0.2, -0.96)
 	_muzzle_flash.visible = false
+	_build_laser_fx()
 	camera.add_child(_muzzle_flash)
 	slots = [{"id": "pistol", "rarity": 0, "mag": 12}]
 	current_slot = 0
@@ -678,8 +681,88 @@ func _update_camera_view(delta: float) -> void:
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-14.0 * delta))
 
 
+func _build_laser_fx() -> void:
+	var beam_mesh := BoxMesh.new()
+	beam_mesh.size = Vector3(0.02, 0.02, 1.0)
+	_laser_beam = MeshInstance3D.new()
+	_laser_beam.mesh = beam_mesh
+	var beam_mat := StandardMaterial3D.new()
+	beam_mat.albedo_color = Color(0.35, 0.9, 1.0)
+	beam_mat.emission_enabled = true
+	beam_mat.emission = Color(0.35, 0.9, 1.0)
+	beam_mat.emission_energy_multiplier = 3.2
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_laser_beam.material_override = beam_mat
+	_laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_laser_beam.visible = false
+	add_child(_laser_beam)
+	_laser_beam.top_level = true
+	var dot_mesh := SphereMesh.new()
+	dot_mesh.radius = 0.06
+	dot_mesh.height = 0.12
+	dot_mesh.radial_segments = 8
+	dot_mesh.rings = 4
+	_laser_dot = MeshInstance3D.new()
+	_laser_dot.mesh = dot_mesh
+	_laser_dot.material_override = beam_mat
+	_laser_dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_laser_dot.visible = false
+	add_child(_laser_dot)
+	_laser_dot.top_level = true
+
+
+func _update_laser_beam() -> void:
+	if _laser_beam == null or _laser_dot == null:
+		return
+	var show_beam: bool = has_laser and alive and input_enabled and not slots.is_empty() and not is_using_scope()
+	if game != null and game.get("state") != null:
+		var state_text := str(game.state)
+		if state_text != "playing" and state_text != "paused" and state_text != "briefing":
+			show_beam = false
+	if not show_beam:
+		_laser_beam.visible = false
+		_laser_dot.visible = false
+		return
+	var cam_xf: Transform3D = camera.global_transform
+	var origin: Vector3 = cam_xf.origin + cam_xf.basis * Vector3(-0.1, -0.12, -0.55)
+	var dir: Vector3 = -cam_xf.basis.z
+	var endpoint: Vector3 = origin + dir * 80.0
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(origin, endpoint, 3, [get_rid()])
+	query.collide_with_areas = false
+	var hit := space.intersect_ray(query)
+	if not hit.is_empty():
+		var normal: Vector3 = hit.get("normal", Vector3.UP)
+		endpoint = (hit["position"] as Vector3) + normal * 0.03
+	var length: float = maxf(0.2, origin.distance_to(endpoint))
+	var mid: Vector3 = origin + dir * (length * 0.5)
+	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.98 else Vector3.FORWARD
+	var pulse: float = 0.88 + 0.12 * sin(float(Time.get_ticks_msec()) * 0.02)
+	var basis := Basis.looking_at(dir, up).scaled(Vector3(pulse, pulse, length))
+	_laser_beam.global_transform = Transform3D(basis, mid)
+	_laser_dot.global_position = endpoint
+	_laser_dot.scale = Vector3.ONE * (0.8 + 0.4 * pulse)
+	_laser_beam.visible = true
+	_laser_dot.visible = true
+
+
+func _ads_view_offset() -> Vector3:
+	match get_current_weapon_id():
+		"pistol":
+			return Vector3(0.2, -0.26, -0.72)
+		"smg":
+			return Vector3(0.19, -0.25, -0.68)
+		"ar":
+			return Vector3(0.18, -0.25, -0.66)
+		"shotgun":
+			return Vector3(0.21, -0.28, -0.7)
+		_:
+			return Vector3(0.2, -0.26, -0.7)
+
+
 func _process(delta: float) -> void:
 	_update_camera_view(delta)
+	_update_laser_beam()
 	if viewmodel == null:
 		return
 	_idle_time += delta
@@ -698,7 +781,7 @@ func _process(delta: float) -> void:
 	var ads_t := 1.0 if aiming and not is_using_scope() else 0.0
 	var sprint_t := 1.0 if sprinting and moving and not aiming else 0.0
 	var slide_t := clampf(slide_timer / SLIDE_TIME, 0.0, 1.0)
-	var base_pos := Vector3(0.3, -0.27, -0.55).lerp(Vector3(0.0, -0.15, -0.38), ads_t)
+	var base_pos := Vector3(0.3, -0.27, -0.55).lerp(_ads_view_offset(), ads_t)
 	var sway_scale := (1.0 - ads_t * 0.7) * (0.35 if Settings.reduced_motion else 1.0)
 	var target_pos := base_pos + Vector3(bob_x - _sway.x * sway_scale, bob_y - _sway.y * sway_scale - reload_dip - switch_dip - _land_dip * 0.4, _recoil_kick)
 	target_pos += Vector3(0.06, -0.08, 0.06) * sprint_t
@@ -1232,7 +1315,7 @@ func pickup_loot(loot) -> void:
 					has_muzzle_brake = true
 				"speed_loader":
 					has_speed_loader = true
-			var amsg := "Attached %s to all guns" % Weapons.attachment_name(aid)
+			var amsg := "Attached %s to all guns: %s" % [Weapons.attachment_name(aid), Weapons.attachment_desc(aid)]
 			var acol: Color = Weapons.ATTACHMENTS.get(aid, {}).get("color", Color(0.9, 0.85, 0.5))
 			message.emit(amsg, acol)
 			_rebuild_viewmodel()
@@ -1330,6 +1413,10 @@ func _die(source) -> void:
 		viewmodel.visible = false
 	if _muzzle_flash:
 		_muzzle_flash.visible = false
+	if _laser_beam:
+		_laser_beam.visible = false
+	if _laser_dot:
+		_laser_dot.visible = false
 	died.emit(source)
 
 
