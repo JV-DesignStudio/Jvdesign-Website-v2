@@ -93,6 +93,9 @@ var _weather_particles: Array[Dictionary] = []
 var _weather_base_energy := 1.25
 var _lightning_timer := 6.0
 var _lightning_flash := 0.0
+var _dynamic_roots: Array[Node] = []
+var static_batch_source_meshes := 0
+var static_batch_count := 0
 
 
 func build(seed_value: int = 0) -> void:
@@ -109,6 +112,9 @@ func build(seed_value: int = 0) -> void:
 	_cyl_meshes.clear()
 	_tree_positions.clear()
 	_tree_scales.clear()
+	_dynamic_roots.clear()
+	static_batch_source_meshes = 0
+	static_batch_count = 0
 	_trees_built = false
 	_obstacles = StaticBody3D.new()
 	_obstacles.name = "Obstacles"
@@ -158,6 +164,93 @@ func build(seed_value: int = 0) -> void:
 	_build_labels()
 	_build_spawn_points()
 	_build_navigation()
+	_batch_static_meshes()
+
+
+func _material_batch_key(mat: StandardMaterial3D) -> String:
+	return "%s|%s|%s|%.2f|%.2f|%.2f|%d|%d|%d|%s" % [
+		mat.albedo_color.to_html(true), str(mat.emission_enabled), mat.emission.to_html(true),
+		mat.emission_energy_multiplier, mat.roughness, mat.metallic, mat.shading_mode,
+		mat.transparency, mat.cull_mode, str(mat.no_depth_test)
+	]
+
+
+func _relative_to_world(node: Node3D) -> Transform3D:
+	var xform: Transform3D = node.transform
+	var p := node.get_parent()
+	while p != null and p != self:
+		if p is Node3D:
+			xform = (p as Node3D).transform * xform
+		p = p.get_parent()
+	return xform
+
+
+func _collect_static_meshes(node: Node, out: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			if _dynamic_roots.has(child) or child.get_script() != null:
+				continue
+			out.append(child)
+		elif child is Node3D:
+			if child == _veg or _dynamic_roots.has(child) or child.get_script() != null:
+				continue
+			if child is MultiMeshInstance3D or child is Label3D:
+				continue
+			_collect_static_meshes(child, out)
+
+
+func _batch_static_meshes() -> void:
+	var items: Array[MeshInstance3D] = []
+	_collect_static_meshes(self, items)
+	if items.is_empty():
+		return
+	var groups: Dictionary = {}
+	for mi in items:
+		if mi.mesh == null:
+			continue
+		var mat = mi.material_override
+		if not (mat is StandardMaterial3D):
+			continue
+		var key := _material_batch_key(mat)
+		if not groups.has(key):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			groups[key] = {"mat": mat, "st": st, "nodes": []}
+		var group: Dictionary = groups[key]
+		var st_existing: SurfaceTool = group["st"]
+		var xform := _relative_to_world(mi)
+		for surface in mi.mesh.get_surface_count():
+			st_existing.append_from(mi.mesh, surface, xform)
+		var group_nodes: Array = group["nodes"]
+		group_nodes.append(mi)
+	var batch_root := Node3D.new()
+	batch_root.name = "StaticBatches"
+	add_child(batch_root)
+	var order := 0
+	for key in groups.keys():
+		var group: Dictionary = groups[key]
+		var group_nodes: Array = group["nodes"]
+		if group_nodes.size() < 2:
+			continue
+		var st: SurfaceTool = group["st"]
+		var merged: Mesh = st.commit()
+		if merged == null:
+			continue
+		var batch_mesh := MeshInstance3D.new()
+		batch_mesh.name = "Batch_%02d" % order
+		order += 1
+		batch_mesh.mesh = merged
+		batch_mesh.material_override = group["mat"]
+		batch_root.add_child(batch_mesh)
+		static_batch_count += 1
+		for entry in group_nodes:
+			if entry is MeshInstance3D and is_instance_valid(entry):
+				var part: MeshInstance3D = entry
+				var parent: Node = part.get_parent()
+				if parent:
+					parent.remove_child(part)
+				part.queue_free()
+				static_batch_source_meshes += 1
 
 
 func _build_environment() -> void:
@@ -424,6 +517,7 @@ func _build_water() -> void:
 	water.position = Vector3(0, WATER_Y, 0)
 	add_child(water)
 	_ocean = water
+	_dynamic_roots.append(water)
 	# Bright turquoise shallows hugging the coastline.
 	var shallows_mesh := CylinderMesh.new()
 	shallows_mesh.top_radius = 153.0
@@ -613,6 +707,7 @@ func _build_lake() -> void:
 	water.position = lake_position + Vector3(0, 0.04, 0)
 	add_child(water)
 	_lake_water = water
+	_dynamic_roots.append(water)
 	# Little island in the middle
 	_cylinder(lake_position + Vector3(0, 0.1, 0), 4.6, 0.3, Color(0.86, 0.82, 0.56), false, 4.4, 0.0, 10)
 	_cylinder(lake_position + Vector3(0, 0.22, 0), 3.4, 0.25, Color(0.45, 0.76, 0.4), false, 3.2, 0.0, 10)
@@ -873,6 +968,7 @@ func _build_ranger_camp() -> void:
 	camp_crate.position = c + Vector3(-0.4, 0.0, -3.4)
 	add_child(camp_crate)
 	_loot_crates.append(camp_crate)
+	_dynamic_roots.append(camp_crate)
 	_loot_point(c + Vector3(2.2, 0.2, -2.6), true, 1)
 	_loot_point(c + Vector3(-3.6, 0.2, 4.2), true, 1)
 	_loot_point(c + Vector3(4.8, 0.2, 4.0), false, 0)
@@ -1568,6 +1664,7 @@ func _build_windmill(pos: Vector3) -> void:
 	_windmill_rotor = Node3D.new()
 	_windmill_rotor.position = pos + Vector3(0, 7.0, -2.05)
 	add_child(_windmill_rotor)
+	_dynamic_roots.append(_windmill_rotor)
 	for i in 4:
 		var blade := Node3D.new()
 		blade.rotation.z = float(i) * PI * 0.5
@@ -1597,6 +1694,7 @@ func _add_door(hinge_pos: Vector3, width: float, height: float, color: Color, ya
 	door.position = hinge_pos
 	add_child(door)
 	_doors.append(door)
+	_dynamic_roots.append(door)
 
 
 func _build_loot_crates() -> void:
@@ -1613,6 +1711,7 @@ func _build_loot_crates() -> void:
 			crate.position = Vector3(p2.x, 0.0, p2.y)
 			add_child(crate)
 			_loot_crates.append(crate)
+			_dynamic_roots.append(crate)
 			break
 	if _loot_crates.size() < 12:
 		var extras := [Vector3(-10, 0, -8), Vector3(12, 0, 14), Vector3(-24, 0, 22), Vector3(22, 0, -12), Vector3(0, 0, 42), Vector3(44, 0, 20), Vector3(-46, 0, 22), Vector3(60, 0, -22)]
@@ -1626,6 +1725,7 @@ func _build_loot_crates() -> void:
 			crate.position = spot
 			add_child(crate)
 			_loot_crates.append(crate)
+			_dynamic_roots.append(crate)
 
 
 func _add_banner(pos: Vector3, width: float, height: float, color: Color, phase: float, emissive: bool = false) -> void:
@@ -1640,6 +1740,7 @@ func _add_banner(pos: Vector3, width: float, height: float, color: Color, phase:
 	mi.position = Vector3(0, -height * 0.5, 0)
 	pivot.add_child(mi)
 	_banners.append({"node": pivot, "phase": phase})
+	_dynamic_roots.append(pivot)
 
 
 func _process(delta: float) -> void:

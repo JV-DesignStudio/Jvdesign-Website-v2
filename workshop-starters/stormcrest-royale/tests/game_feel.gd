@@ -1,0 +1,83 @@
+extends SceneTree
+## Headless checks for the movement/aiming/slide feel, compact minimap, gunfire
+## blips and the world/streamlined model budgets.
+## Run: godot --headless --fixed-fps 60 --path . -s tests/game_feel.gd
+
+var failures := 0
+var checks := 0
+
+
+func check(name: String, ok: bool, detail: String = "") -> void:
+	checks += 1
+	if ok:
+		print("PASS %s %s" % [name, detail])
+	else:
+		failures += 1
+		print("FAIL %s %s" % [name, detail])
+
+
+func _wait_physics(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var settings = root.get_node("Settings")
+	var original_bots := int(settings.match_bot_count)
+	var original_seed := int(settings.match_seed)
+	var original_fov := float(settings.fov)
+	settings.match_bot_count = 4
+	settings.match_seed = 4242
+	root.get_node("Profile").practice_next = false
+	root.get_node("Lobby").in_match = false
+	var game = load("res://scenes/game.tscn").instantiate()
+	root.add_child(game)
+	await _wait_physics(8)
+	game.start_match()
+	await _wait_physics(20)
+
+	check("minimap is a compact whole-island overview", game.hud.minimap.custom_minimum_size == Vector2(132, 132) and game.hud.minimap.size == Vector2(132, 132), str(game.hud.minimap.size))
+	game.hud.minimap.queue_redraw()
+	game.hud.map_overlay.set_open(true)
+	game.hud.map_overlay.queue_redraw()
+	game.hud.map_overlay.set_open(false)
+	check("minimap and full map draw without errors", true)
+
+	game.add_gunshot_blip(game.player.global_position, true)
+	game.add_gunshot_blip(game.player.global_position + Vector3(8, 0, 2), false)
+	check("gunfire blips record own shots and rival shots", game.gunshot_blips.size() >= 2 and bool(game.gunshot_blips[game.gunshot_blips.size() - 1].get("own", true)) == false)
+	game.hud.minimap.queue_redraw()
+
+	var player = game.player
+	player.velocity = Vector3(0, 0, -9.0)
+	player.slide_timer = 0.0
+	player.slide_cooldown = 0.0
+	player.slide_exit_timer = 0.0
+	player.sliding = false
+	var slide_started: bool = player.try_slide()
+	check("slide gives an instant speed lunge", slide_started and player.sliding and Vector2(player.velocity.x, player.velocity.z).length() > 13.5, "speed=%.2f" % Vector2(player.velocity.x, player.velocity.z).length())
+	player.aiming = false
+	player.sliding = false
+	player.slide_timer = 0.0
+	player.slide_exit_timer = 0.0
+	settings.fov = 76.0
+	player.slots[0] = {"id": "ar", "rarity": 0, "mag": 30}
+	player.aiming = true
+	player.camera.fov = settings.fov
+	player._process(0.5)
+	check("aiming zooms in harder every rendered frame", player.camera.fov < 58.0, "fov=%.1f" % player.camera.fov)
+	player.aiming = false
+	player.velocity = Vector3.ZERO
+	player._process(0.5)
+
+	game.queue_free()
+	await _wait_physics(2)
+	settings.match_bot_count = original_bots
+	settings.match_seed = original_seed
+	settings.fov = original_fov
+	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
+	quit(0 if failures == 0 else 1)

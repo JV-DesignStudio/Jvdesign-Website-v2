@@ -21,6 +21,8 @@ var _weapon_body: MeshInstance3D
 var _weapon_barrel: MeshInstance3D
 var _weapon_id := "pistol"
 var _walk_time := 0.0
+var _muzzle_flash: MeshInstance3D
+var _fire_flash := 0.0
 
 
 func setup(name_text: String, color: Color, accent: Color = Color(0, 0, 0, 0), hat: String = "auto") -> void:
@@ -106,6 +108,20 @@ func _build_body() -> void:
 	# Shoulder weapon pointing forward
 	_weapon_body = _part(_root, Vector3(0.14, 0.16, 0.78), _accent.lightened(0.25), Vector3(0.46, 1.18, -0.38))
 	_weapon_barrel = _part(_root, Vector3(0.08, 0.1, 0.32), dark, Vector3(0.46, 1.12, -0.76))
+	_muzzle_flash = MeshInstance3D.new()
+	var flash_mesh := BoxMesh.new()
+	flash_mesh.size = Vector3(0.24, 0.24, 0.24)
+	_muzzle_flash.mesh = flash_mesh
+	var flash_mat := StandardMaterial3D.new()
+	flash_mat.albedo_color = Color(1.0, 0.86, 0.4)
+	flash_mat.emission_enabled = true
+	flash_mat.emission = Color(1.0, 0.75, 0.25)
+	flash_mat.emission_energy_multiplier = 3.0
+	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_muzzle_flash.material_override = flash_mat
+	_muzzle_flash.position = Vector3(0.46, 1.12, -1.12)
+	_muzzle_flash.visible = false
+	_root.add_child(_muzzle_flash)
 	_name_label = Label3D.new()
 	_name_label.text = display_name
 	_name_label.font_size = 56
@@ -197,9 +213,23 @@ func _update_weapon_visual(weapon_id: String) -> void:
 			mat.albedo_color = col.lightened(0.2)
 	if _weapon_barrel:
 		_weapon_barrel.position = Vector3(0.46, 1.12, -0.76 - (length - 0.78) * 0.35)
+	if _muzzle_flash:
+		_muzzle_flash.position = Vector3(0.46, 1.12, -1.12 - (length - 0.78) * 0.35)
+
+
+func play_fire() -> void:
+	_fire_flash = 0.08
+	if _muzzle_flash:
+		_muzzle_flash.visible = true
+		_muzzle_flash.rotation.z = randf_range(0.0, TAU)
+		_muzzle_flash.scale = Vector3.ONE * randf_range(0.8, 1.25)
 
 
 func _process(delta: float) -> void:
+	if _fire_flash > 0.0:
+		_fire_flash = maxf(0.0, _fire_flash - delta)
+		if _muzzle_flash:
+			_muzzle_flash.visible = _fire_flash > 0.0
 	var before := position
 	position = position.lerp(target_pos, 1.0 - exp(-12.0 * delta))
 	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-12.0 * delta))

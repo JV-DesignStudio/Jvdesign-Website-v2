@@ -32,21 +32,25 @@ check('loot pickups share meshes/materials, skip shadows and cull with distance'
   loot.includes('static var _materials: Dictionary = {}') &&
   loot.includes('func _shared_material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:') &&
   loot.includes('func _shared_fx_material(kind: String, color: Color) -> StandardMaterial3D:') &&
+  loot.includes('func _merge_pivot_meshes() -> void:') &&
   loot.includes('mi.visibility_range_end = _detail_range()') &&
   loot.includes('mi.visibility_range_end = _beam_range()') &&
   loot.includes('mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF') &&
   loot.includes('distance_squared_to(global_position) > 4900.0'));
 check('loot crates idle without processing until opened', crate.includes('set_process(false)') && crate.includes('set_process(true)') && crate.includes('absf(_lid.rotation.x - _lid_target) < 0.01'));
-check('rivals share meshes, cap materials, cull parts and update quality live',
+check('rivals merge meshes, cap materials, cull parts and update quality live',
   enemy.includes('static var _part_meshes: Dictionary = {}') &&
   enemy.includes('static var _weapon_mats: Dictionary = {}') &&
+  enemy.includes('func _merge_visual_parts() -> void:') &&
+  enemy.includes('func _merge_group(root: Node3D) -> MeshInstance3D:') &&
   enemy.includes('func refresh_quality() -> void:') &&
   enemy.includes('nav_agent.avoidance_enabled = Settings.quality > 0') &&
-  enemy.includes('part.visibility_range_end = detail_end if part.has_meta("detail") else far_end') &&
-  enemy.includes('mi.set_meta("detail", true)') &&
   enemy.includes('if game != null and game.get("enemies") != null:') &&
   enemy.includes('var dist_sq := global_position.distance_squared_to(loot.global_position)'));
-check('world quality controls shadow splits, shadow distance and weather particles',
+check('world batches static meshes and controls shadow splits, distance and weather particles',
+  world.includes('func _batch_static_meshes() -> void:') &&
+  world.includes('static_batch_source_meshes += 1') &&
+  world.includes('_batch_static_meshes()') &&
   world.includes('func _apply_weather_quality() -> void:') &&
   world.includes('_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL') &&
   world.includes('_sun.directional_shadow_max_distance = 52.0') &&
@@ -60,9 +64,9 @@ check('game applies quality, reduces loot budget and stops copying loot every fr
   game.includes('var loot_nodes: Array = loot_manager.loot_nodes') &&
   game.includes('for i in range(loot_nodes.size() - 1, -1, -1):') &&
   !game.includes('loot_manager.loot_nodes.duplicate()'));
-check('HUD steps render scale down when FPS stays under 42 and quality reaches rivals',
-  hud.includes('fps_now < 42.0') && hud.includes('_low_fps_time > 2.0 and _perf_steps < 3') &&
-  hud.includes('Settings.render_scale - 0.1') && hud.includes('func _apply_game_quality() -> void:') &&
+check('HUD steps render scale down when FPS stays under 48 and quality reaches rivals',
+  hud.includes('fps_now < 48.0') && hud.includes('_low_fps_time > 1.5 and _perf_steps < 4') &&
+  hud.includes('Settings.render_scale - 0.08') && hud.includes('func _apply_game_quality() -> void:') &&
   hud.includes('game.apply_quality()') && hud.includes('Performance mode: render scale %d%%'));
 check('main Low quality disables shadows and minimap redraws at 20 Hz',
   main.includes('quality_option.add_item("Low (fast)")') &&
@@ -74,19 +78,21 @@ check('relay injects the LAN origin for classroom class links',
   relay.includes("meta name=\"stormcrest-lan-origin\"") &&
   relay.includes("const origin = 'http://' + lan + ':' + actualPort;") &&
   relay.includes("relPath.includes('stormcrest-royale')") &&
-  relay.includes('Class flow: open the link, press Create Room, send the class link, then Start Match.') &&
+  relay.includes('index.html?relay=auto&host=1') &&
+  relay.includes('Class flow: open the teacher link (it makes a room), send the class link to students, then press Start Match.') &&
   relay.includes("process.argv.includes('--open')"));
 check('lobby builds the class link from the LAN meta tag and accepts it as a relay',
   lobby.includes('func share_origin() -> String:') &&
   lobby.includes("meta[name=stormcrest-lan-origin]") &&
   lobby.includes('return share_origin() + str(js.eval("location.pathname")) + "?room=" + room_code + relay_param') &&
-  lobby.includes("if(m&&m.getAttribute('content'))return '1';"));
+  lobby.includes("if(m&&m.getAttribute('content'))return '1';") &&
+  lobby.includes('var pending_host := false'));
 check('main lobby auto-copies the class link, shows quick steps and hides P2P when relay is active',
   main.includes('Classroom quick start: the teacher presses Create Room') &&
   main.includes('1. Host: Create Room.') &&
   main.includes('DisplayServer.clipboard_set(link)') &&
-  main.includes('_lobby_p2p_card.visible = not Lobby.relay_available() or Lobby.p2p_role != ""') &&
-  main.includes('Class link (copied on Create): %s') &&
+  main.includes('_lobby_p2p_card.visible = Lobby.p2p_role != ""') &&
+  main.includes('Class link (copied):') &&
   main.includes('_lobby_create_button.call_deferred("grab_focus")'));
 check('relay open script is available', pkg.includes('"relay:stormcrest:open": "node scripts/stormcrest-lobby-relay.cjs --open"'));
 check('docs explain performance and the easier classroom start',

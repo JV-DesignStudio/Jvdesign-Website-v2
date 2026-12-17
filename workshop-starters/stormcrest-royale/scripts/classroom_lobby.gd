@@ -28,6 +28,8 @@ var status_text := "Not connected"
 var match_seed := 0
 var in_match := false
 var pending_room := ""
+var pending_host := false
+var _socket_error := ""
 var _result_sent := false
 
 var p2p_role := ""
@@ -42,6 +44,7 @@ var duel_mode := "duel"
 var duel_map := "courtyard"
 var duel_player_count := 2
 var duel_messages: Array[Dictionary] = []
+var game_events: Array[Dictionary] = []
 var _p2p_results: Dictionary = {}
 
 
@@ -56,6 +59,10 @@ func _ready() -> void:
 			var found := rx.search(search)
 			if found:
 				pending_room = found.get_string(1).to_upper()
+			var host_rx := RegEx.new()
+			host_rx.compile("(?:[?&])host=1(?:&|$)")
+			if host_rx.search(search) != null:
+				pending_host = true
 
 
 func _configured_relay() -> String:
@@ -151,19 +158,34 @@ func create_room(display_name: String = "") -> void:
 	connect_room(code, display_name)
 
 
+func _room_code_valid(code: String) -> bool:
+	if code.length() < 3 or code.length() > 12:
+		return false
+	for i in code.length():
+		var ch := code[i]
+		var ok := (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-"
+		if not ok:
+			return false
+	return true
+
+
 func connect_room(code: String, display_name: String) -> void:
 	leave_room(false)
 	room_code = code.strip_edges().to_upper()
-	if room_code == "":
+	if not _room_code_valid(room_code):
+		status_text = "Enter the 3 to 12 letter or number room code from the host."
+		room_code = ""
+		lobby_updated.emit()
 		return
 	player_name = display_name.strip_edges()
 	if player_name == "":
 		player_name = default_name()
+	_socket_error = ""
 	socket = WebSocketPeer.new()
 	var url: String = relay_url() + "?room=" + room_code
 	var err := socket.connect_to_url(url)
 	if err != OK:
-		status_text = "Could not reach the classroom relay"
+		status_text = "Could not reach the classroom relay. Is the teacher relay running?"
 		socket = null
 		lobby_updated.emit()
 		return
@@ -340,6 +362,7 @@ func leave_room(emit_update: bool = true) -> void:
 	duel_map = "courtyard"
 	duel_player_count = 2
 	duel_messages.clear()
+	game_events.clear()
 	connected = false
 	connecting = false
 	room_code = ""
@@ -351,6 +374,8 @@ func leave_room(emit_update: bool = true) -> void:
 	remote_players.clear()
 	in_match = false
 	_result_sent = false
+	_socket_error = ""
+	pending_room = ""
 	status_text = "Not connected"
 	if emit_update:
 		lobby_updated.emit()
@@ -378,6 +403,9 @@ func _process(_delta: float) -> void:
 		return
 	prune_remote_players()
 	socket.poll()
+	while socket.get_available_packet_count() > 0:
+		var text := socket.get_packet().get_string_from_utf8()
+		_handle_message(text)
 	var st := socket.get_ready_state()
 	if st == WebSocketPeer.STATE_OPEN:
 		if connecting:
@@ -385,31 +413,61 @@ func _process(_delta: float) -> void:
 			connected = true
 			status_text = "Connected to room %s" % room_code
 			var join_character := "Ranger"
+			var join_look := "classic"
+			var join_hat := "auto"
 			var settings_node = _settings_node()
 			if settings_node:
 				join_character = str(settings_node.get_character().get("id", "ranger"))
-			_send({"type": "join", "name": player_name, "character": join_character})
+				join_look = settings_node.active_look_palette()
+				join_hat = str(settings_node.get_character().get("hat", "auto"))
+			_send({"type": "join", "name": player_name, "character": join_character, "look": join_look, "hat": join_hat})
 			lobby_updated.emit()
-		while socket.get_available_packet_count() > 0:
-			var text := socket.get_packet().get_string_from_utf8()
-			_handle_message(text)
 	elif st == WebSocketPeer.STATE_CLOSED:
 		if connecting:
 			connecting = false
 			connected = false
-			status_text = "No classroom relay here. Create Room starts Direct P2P, or run the teacher relay."
+			var message := _socket_error
+			var had_relay := relay_available()
 			socket = null
+			if message != "":
+				status_text = message
+			elif had_relay:
+				status_text = "Could not join room %s. Check the code and try again." % room_code
+			else:
+				status_text = "No classroom relay here. Create Room starts Direct P2P, or run the teacher relay."
 			lobby_updated.emit()
 		elif connected:
 			connected = false
-			status_text = "Disconnected from room"
+			in_match = false
+			remote_players.clear()
 			socket = null
+			status_text = "Disconnected from room %s" % room_code
 			lobby_updated.emit()
+		else:
+			socket = null
 
 
 func send_p2p_message(obj: Dictionary) -> void:
 	if p2p_role != "":
 		_send(obj)
+
+
+func send_game_event(kind: String, data: Dictionary = {}) -> void:
+	if not connected or not in_match:
+		return
+	var msg: Dictionary = data.duplicate()
+	msg["type"] = "event"
+	msg["event"] = kind
+	if p2p_role != "":
+		msg["id"] = client_id
+		msg["name"] = player_name
+	_send(msg)
+
+
+func take_game_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = game_events.duplicate()
+	game_events.clear()
+	return out
 
 
 func take_duel_messages() -> Array[Dictionary]:
@@ -515,10 +573,14 @@ func _p2p_on_state(state: String, error_text: String) -> void:
 				status_text = "Direct P2P  |  Lobby"
 				if p2p_role == "guest":
 					var guest_character := "Ranger"
+					var guest_look := "classic"
+					var guest_hat := "auto"
 					var guest_settings = _settings_node()
 					if guest_settings:
 						guest_character = str(guest_settings.get_character().get("id", "ranger"))
-					_send({"type": "join", "name": player_name, "character": guest_character})
+						guest_look = guest_settings.active_look_palette()
+						guest_hat = str(guest_settings.get_character().get("hat", "auto"))
+					_send({"type": "join", "name": player_name, "character": guest_character, "look": guest_look, "hat": guest_hat})
 				lobby_updated.emit()
 		"closed":
 			if connected or connecting:
@@ -593,6 +655,18 @@ func _p2p_on_message(data: Dictionary) -> void:
 			data["name"] = sync_name
 			if not data.has("character"):
 				data["character"] = sync_character
+			_send(data)
+			_handle_message(JSON.stringify(data))
+			return
+		if kind == "event":
+			var event_sender := int(data.get("__player", 2))
+			data["id"] = event_sender
+			var event_name := "Ranger"
+			for entry in players:
+				if int(entry.get("id", -1)) == event_sender:
+					event_name = str(entry.get("name", "Ranger"))
+					break
+			data["name"] = event_name
 			_send(data)
 			_handle_message(JSON.stringify(data))
 			return
@@ -727,6 +801,8 @@ func _handle_message(text: String) -> void:
 				room_code = str(data["room"])
 			lobby_updated.emit()
 		"state":
+			if data.has("you") and int(data.get("you", -1)) > 0:
+				client_id = int(data["you"])
 			host_id = int(data.get("hostId", host_id))
 			is_host = client_id == host_id and client_id >= 0
 			players.clear()
@@ -738,10 +814,15 @@ func _handle_message(text: String) -> void:
 				if typeof(entry) == TYPE_DICTIONARY:
 					standings.append(entry)
 			if data.has("status"):
+				var room_status := str(data["status"])
+				if room_status == "lobby" and in_match:
+					in_match = false
+					_result_sent = false
+					remote_players.clear()
 				if p2p_role != "":
-					status_text = "Direct P2P  |  %s" % str(data["status"]).capitalize()
+					status_text = "Direct P2P  |  %s" % room_status.capitalize()
 				else:
-					status_text = "Room %s  |  %s" % [room_code, str(data["status"]).capitalize()]
+					status_text = "Room %s  |  %s" % [room_code, room_status.capitalize()]
 			lobby_updated.emit()
 		"start":
 			match_seed = int(data.get("seed", randi()))
@@ -760,6 +841,13 @@ func _handle_message(text: String) -> void:
 				var state: Dictionary = data.duplicate()
 				state["last"] = Time.get_ticks_msec()
 				remote_players[rid] = state
+		"event":
+			var event_id := int(data.get("id", -1))
+			if event_id > 0 and event_id != client_id:
+				data["id"] = event_id
+				game_events.append(data)
+				if game_events.size() > 64:
+					game_events.pop_front()
 		"standings":
 			standings.clear()
 			for entry in data.get("standings", []):
@@ -776,7 +864,10 @@ func _handle_message(text: String) -> void:
 		"pong":
 			pass
 		"error":
-			status_text = str(data.get("message", "Lobby error"))
+			var message := str(data.get("message", "Lobby error"))
+			status_text = message
+			if connecting:
+				_socket_error = message
 			lobby_updated.emit()
 		"room_closed":
 			status_text = "Room closed"
@@ -809,7 +900,7 @@ func prune_remote_players() -> void:
 
 
 func start_lobby_match() -> bool:
-	if not connected or not is_host:
+	if not connected or not is_host or in_match:
 		return false
 	var seed_value := int(hash("%s-%d-%d" % [room_code, Time.get_unix_time_from_system(), randi()]) & 0x7fffffff)
 	if p2p_role == "host":
@@ -841,7 +932,12 @@ func reset_lobby() -> void:
 		_p2p_send_state()
 		lobby_updated.emit()
 		return
+	in_match = false
+	_result_sent = false
+	remote_players.clear()
+	standings.clear()
 	_send({"type": "reset"})
+	lobby_updated.emit()
 
 
 func report_result(stats: Dictionary) -> void:

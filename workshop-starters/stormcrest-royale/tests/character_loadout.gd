@@ -84,7 +84,16 @@ func _run() -> void:
 	check("HUD shows the player name, stance and weapon chips", game.hud._player_name_label != null and game.hud._player_name_label.text.contains("TESTY") and game.hud._slot_panels.size() == 3 and game.hud._slot_labels[0].text.contains("Pepper Pistol") and game.hud._slot_panels[1].visible == false and game.hud._slot_panels[2].visible == false, game.hud._player_name_label.text)
 	check("HUD has a reload progress bar and health colour feedback", game.hud._reload_bar != null and game.hud._health_value_label != null)
 	var enemy = game.enemies[0]
-	check("rival models gained armour and gear detail", enemy._visual != null and enemy._visual.get_child_count() >= 18, str(enemy._visual.get_child_count()) if enemy._visual else "none")
+	var rival_detail_ok: bool = enemy._visual != null and enemy._mesh_parts.size() >= 4
+	var rival_verts_now := 0
+	if rival_detail_ok:
+		for rival_part in enemy._mesh_parts:
+			if rival_part.mesh != null:
+				var rival_arrays: Array = rival_part.mesh.surface_get_arrays(0)
+				var rival_verts: PackedVector3Array = rival_arrays[Mesh.ARRAY_VERTEX]
+				rival_verts_now += rival_verts.size()
+		rival_detail_ok = rival_verts_now >= 400
+	check("rival models gained armour and gear detail", rival_detail_ok, "verts=%d" % rival_verts_now)
 	lobby.remote_players[99] = {"name": "Ocean Friend", "character": "blaze", "look": "ocean", "hat": "tophat", "weapon": "sniper", "kills": 2, "x": 4.0, "y": 0.1, "z": -3.0, "yaw": 0.2, "health": 90, "last": Time.get_ticks_msec()}
 	game._update_remote_avatars(0.016)
 	await _wait_frames(2)

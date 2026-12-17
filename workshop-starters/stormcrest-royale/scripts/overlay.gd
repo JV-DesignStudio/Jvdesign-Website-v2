@@ -157,9 +157,10 @@ func _draw_scope(c: Vector2) -> void:
 		var y: float = c.y + float(i) * inner * 0.07
 		draw_line(Vector2(c.x - inner * 0.28, y), Vector2(c.x - inner * 0.24, y), dark, 1.6)
 		draw_line(Vector2(c.x + inner * 0.24, y), Vector2(c.x + inner * 0.28, y), dark, 1.6)
-	# Zoom level indicator
-	var zoom_text := "%dx" % [zoom + 2]
-	draw_string(ThemeDB.fallback_font, Vector2(c.x + inner * 0.32, c.y + inner * 0.32), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.82, 1.0, 0.6))
+	# Real magnification readout from the current camera FOV.
+	var mag: float = Settings.fov / maxf(float(player.camera.fov), 1.0)
+	var zoom_text := "%.1fx" % mag
+	draw_string(ThemeDB.fallback_font, Vector2(c.x + inner * 0.32, c.y + inner * 0.32), zoom_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.82, 1.0, 0.72))
 	draw_circle(c, 2.0 * cs, Settings.get_crosshair_color())
 
 

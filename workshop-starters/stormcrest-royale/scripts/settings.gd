@@ -119,8 +119,8 @@ var touch_tutorial_seen := false
 func _ready() -> void:
 	var first_run := not FileAccess.file_exists(CONFIG_PATH)
 	load_settings()
-	if first_run and (DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")):
-		render_scale = 0.7
+	if first_run:
+		render_scale = 0.65
 		quality = 0
 		shadows = false
 		save_settings()
@@ -470,6 +470,8 @@ func apply() -> void:
 	if master_index >= 0:
 		AudioServer.set_bus_volume_db(master_index, linear_to_db(clampf(master_volume, 0.001, 1.0)))
 		AudioServer.set_bus_mute(master_index, master_volume <= 0.001)
+	if OS.has_feature("web"):
+		Engine.max_fps = 60
 	var viewport := get_viewport()
 	if viewport:
-		viewport.scaling_3d_scale = clampf(render_scale, 0.5, 1.0)
+		viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)

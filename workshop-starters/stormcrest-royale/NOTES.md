@@ -42,12 +42,55 @@ These notes are for mentors and for learners who want to go deeper.
   at 74/96 m on Medium/High, and trims weather particles to 35%/65%/100% for
   Low/Medium/High. Low quality updates weather transforms every fourth frame.
   `game.apply_quality()` forwards quality changes to the world and every rival.
-- The HUD performance guard samples FPS while playing: under 42 FPS for 2
-  seconds it steps render scale down by 10% (minimum 50%), sets Low quality and
-  turns shadows off once scale reaches 65%, up to three steps, then saves.
+- First-run settings are now Low (fast), 0.65 render scale, shadows off, and a
+  60 FPS cap in the browser (`Engine.max_fps = 60`). Loot and rival models are
+  merged and static world meshes are batched.
+- The HUD performance guard samples FPS while playing: under 48 FPS for 1.5
+  seconds it steps render scale down by 8% (minimum 45%), sets Low quality and
+  turns shadows off once scale reaches 70%, up to four steps, then saves.
 - The full 60-rival loot budget is 220 items (was 280). The per-frame ammo
   pickup loop walks the loot array backwards instead of calling
   `duplicate()` every frame.
+- `world._batch_static_meshes()` merges 1,352 static world MeshInstance3D nodes
+  by material into 183 ArrayMesh batches after the navmesh bake. Dynamic roots
+  (ocean, lake, banners, windmill rotor, doors, crates) stay separate. Rival
+  bodies and limbs merge into about 7 vertex-coloured meshes per rival, and loot
+  models merge into one mesh per pickup; shared loot meshes/materials remain
+  cached for the ring/beam caches.
+
+## Game feel, map, minimap and online shots
+
+- **Aiming/movement:** the ranger turns physics interpolation off, updates the
+  camera rotation and FOV every rendered frame (`_update_camera_view`), clamps
+  pointer-lock motion spikes and uses 0.0017 mouse sensitivity. Walk/sprint/
+  jump speeds are slightly faster and ground acceleration is 52 (58 when
+  stopping). ADS FOVs are 54/44/34, sniper scope FOVs 30/18/10, DMR scope FOVs
+  38/26/16. The wheel changes zoom only while aiming and the HUD shows the real
+  magnification, as does the scope overlay.
+- **Slide:** slide lasts 0.85 s at 14.2 m/s, triggers from 4.4 m/s or while
+  sprinting, exits with 0.30 s of carried momentum, and slide-jumping keeps
+  108% sprint speed. Camera roll and eye height were smoothed; reduced motion
+  turns bob and roll off.
+- **Guns:** every non-scope gun gets a top rail, glowing front sight and trigger
+  guard, plus the existing rarity gem and skin colours.
+- **Minimap:** `minimap.gd` is a 132 px whole-island overview (biomes, landmark
+  dots, lake, hills, storm, supply, classmates). `game.gunshot_blips` records
+  shots from the player and rivals; the minimap draws fading red gunfire dots
+  and turns the player's own marker into a red dot while firing. The full map
+  has larger markers (17 px glow), larger 15 px label pills, gunfire dots and a
+  legend entry.
+- **Online playing together:** shared `event` packets forward `shot` events
+  through the local relay, Cloudflare worker source and P2P host-star. Remote
+  shots draw tracers, play distance-scaled weapon sounds, add red minimap blips
+  and trigger `remote_ranger.play_fire()` muzzle flashes. The lobby auto-hosts
+  with `?host=1` (the relay `--open` link), drains socket error packets before
+  showing connection errors, updates host role from `state.you`, resets rooms
+  locally and remotely, and sends `reset` on the relay. The connected layout
+  hides the connect/P2P cards, puts Copy/Start/Leave above the fold, and the
+  result screen offers Return to Lobby (host resets the room) or Leave Room;
+  starting local modes leaves any room first.
+- **Tests:** `tests/stormcrest-game-feel.js`, `tests/stormcrest-performance-classroom.js`,
+  `tests/stormcrest-classroom-link.js` and `tests/lobby.gd` cover these paths.
 
 ## Easy classroom joins and performance
 

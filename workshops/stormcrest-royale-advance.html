@@ -179,14 +179,14 @@ class StatBar extends Control:
         <h3>Minimap drawing (scripts/minimap.gd)</h3>
         <p>The minimap is a Control that redraws itself every frame. A single <span class="br-inline">_map_scale</span> converts metres to pixels: the 145 metre map radius (the 140 metre island plus the initial storm wall) maps to half the widget width. Island circles are drawn first, then landmark dots from <span class="br-inline">world.get_pois()</span>, then the white safe-zone arc and purple storm arc, and finally the player arrow from <span class="br-inline">player.yaw</span>.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/minimap.gd (drawing the rings and arrow)
-_map_scale = (map_size * 0.5 - 6.0) / map_radius
+_map_scale = (map_size * 0.5 - 5.0) / (island_radius + 4.0)
 if storm:
     var safe_c: Vector2 = center + storm.get_safe_center() * _map_scale
     var safe_r: float = storm.get_safe_radius() * _map_scale
-    draw_arc(safe_c, safe_r, 0.0, TAU, 48, Color(1, 1, 1, 0.95), 2.0, true)
+    draw_arc(safe_c, safe_r, 0.0, TAU, 48, Color(1, 1, 1, 0.95), 1.8, true)
     var cur_c: Vector2 = center + storm.current_center * _map_scale
     var cur_r: float = storm.current_radius * _map_scale
-    draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.82, 0.48, 1.0, 0.98), 2.6, true)</code></pre></div>
+    draw_arc(cur_c, cur_r, 0.0, TAU, 48, Color(0.82, 0.48, 1.0, 0.98), 2.2, true)</code></pre></div>
         <figure class="br-shot small">
           <img src="../assets/workshop-stormcrest/briefing.webp" alt="The briefing modal over the island with the minimap and storm timer behind it" loading="lazy" decoding="async">
           <figcaption>The briefing is shown over the live HUD before Drop In starts the match.</figcaption>
@@ -203,7 +203,7 @@ func apply() -> void:
         AudioServer.set_bus_mute(master_index, master_volume <= 0.001)
     var viewport := get_viewport()
     if viewport:
-        viewport.scaling_3d_scale = clampf(render_scale, 0.5, 1.0)</code></pre></div>
+        viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)</code></pre></div>
         <p>Open the pause menu with Esc to see the same controls as live sliders. Lowering render scale to 50% or 70% is the quickest way to keep a shared laptop smooth.</p>
         <figure class="br-shot small">
           <img src="../assets/workshop-stormcrest/pause-settings.webp" alt="Pause menu with Resume, Restart Match, Main Menu and live settings sliders for mouse sensitivity, aim sensitivity, master volume and render scale plus AI difficulty" loading="lazy" decoding="async">
@@ -290,7 +290,7 @@ var fov := 76.0
 var invert_y := false
 var toggle_aim := false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (advanced settings in the controller)
-pitch -= motion.relative.y * sens * (-1.0 if Settings.invert_y else 1.0)
+pitch -= rel.y * sens * (-1.0 if Settings.invert_y else 1.0)
 var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held
 var base_fov := Settings.fov</code></pre></div>
@@ -307,7 +307,7 @@ var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.38, 0.3, a
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (storm warning and low FPS hint)
 if _fps_visible and _fps_label:
     _fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
-if _low_fps_time > 2.0 and _perf_steps < 3:
+if _low_fps_time > 1.5 and _perf_steps < 4:
     _low_fps_noticed = true
     show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 _storm_warning.visible = outside_now</code></pre></div>
@@ -361,7 +361,7 @@ func try_slide() -> bool:
     if slide_timer > 0.0 or slide_cooldown > 0.0 or not is_on_floor():
         return false
     var horizontal := Vector2(velocity.x, velocity.z)
-    if horizontal.length() < SLIDE_MIN_SPEED:
+    if horizontal.length() < SLIDE_MIN_SPEED and not sprinting:
         return false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (circular shot cone and hit zones)
 var scatter_angle := _rng.randf() * TAU
@@ -589,7 +589,8 @@ func get_weapon_level(weapon_id: String) -> int:
       <article class="br-walk-card">
         <h3>Classroom lobby relay</h3>
         <p>The demo's <span class="br-inline">Direct P2P</span> mode connects two browsers with a WebRTC data channel and no relay server: press Host P2P to make an invite code, the guest pastes it and presses Join P2P to get a reply code, and the host presses Connect Reply. The exported shell loads <span class="br-inline">tools/stormcrest-p2p.js</span>, and <span class="br-inline">scripts/classroom_lobby.gd</span> polls <span class="br-inline">window.StormcrestP2P</span> and runs the host's room state. For a classroom, <span class="br-inline">npm run relay:stormcrest -- --open</span> serves the site and WebSocket on port 8789 and opens the demo. The relay adds a <span class="br-inline">stormcrest-lan-origin</span> meta tag with the teacher's LAN address, so Create Room copies a class link that students can open directly: <span class="br-inline">?room=CODE</span> joins automatically on load, and the host presses Start Match when everyone is in. The Direct P2P card hides while the relay is active so the class flow stays simple. <span class="br-inline">?relay=YOUR-URL</span> points the demo at another relay. Names and results stay in memory only. This is a shared-seed competition with live ranger positions, not hit-synced avatar multiplayer.</p>
-<p><strong>Performance:</strong> Low (fast) quality turns off shadows, uses one short 52 metre shadow split when shadows are on, trims weather particles to 35% and disables rival avoidance; Medium uses two 74 metre splits and 65% weather, High uses two 96 metre splits and all weather. Loot pickups share meshes and materials and cull with distance, rivals share part meshes and cull fine detail, the minimap redraws at 20 Hz, and the HUD lowers render scale by 10% steps when the frame rate stays under 42 FPS.</p>
+<p><strong>Performance:</strong> Low (fast) quality is the first-run default at 0.65 render scale, no shadows and a 60 FPS browser cap. Low quality uses one short 52 metre shadow split when shadows are on, trims weather particles to 35% and disables rival avoidance; Medium uses two 74 metre splits and 65% weather, High uses two 96 metre splits and all weather. World static meshes are batched by material (about 1,350 meshes into 183 draw batches), each rival merges its body and limbs into about 7 meshes, and each loot pickup merges into one model mesh. The minimap redraws at 20 Hz, and the HUD lowers render scale by 8% steps down to 45% when FPS stays under 48.</p>
+<p><strong>Feel, minimap and online shots:</strong> aim and camera rotation update every rendered frame with clamped mouse motion, sprint-to-slide adds a lunge and carries momentum out of the slide and into a jump, and ADS / scopes zoom harder (the wheel changes zoom while aiming and the HUD and scope show real magnification). The minimap is a 132 px whole-island overview with clear biomes, landmark dots, storm rings, classmates and fading red gunfire dots; your marker turns red while shooting. The full map has larger markers, larger labels and a gunfire legend. Online rooms forward shot events so classmates see tracers, muzzle flashes and red minimap dots, and Return to Lobby resets the room for a rematch.</p>
         <figure class="br-shot small">
           <img src="../assets/workshop-stormcrest/lobby.webp" alt="Classroom Lobby panel with room code, name field and create, join and leave buttons" loading="lazy" decoding="async">
           <figcaption>The Classroom Lobby screen before a seeded class match.</figcaption>
@@ -598,7 +599,7 @@ func get_weapon_level(weapon_id: String) -> int:
 func connect_room(code: String, display_name: String) -> void:
     leave_room(false)
     room_code = code.strip_edges().to_upper()
-    if room_code == "":
+    if not _room_code_valid(room_code):
         return
     player_name = display_name.strip_edges()
     if player_name == "":

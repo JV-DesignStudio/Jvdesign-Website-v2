@@ -44,6 +44,9 @@ var _coach_start := Vector3.ZERO
 var _drop_button: Button
 var _resume_button: Button
 var _again_button: Button
+var _result_menu_button: Button
+var _pause_restart_button: Button
+var _pause_menu_button: Button
 var _shield_bar
 var _health_bar
 var _storm_label: Label
@@ -264,7 +267,6 @@ func _build_hud() -> void:
 	map_box.add_theme_constant_override("separation", 6)
 	map_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	minimap = MinimapScript.new()
-	minimap.custom_minimum_size = Vector2(176, 176)
 	map_box.add_child(minimap)
 	_alive_label = _make_label("ALIVE 17   ELIMS 0", 15, Color(1, 1, 1))
 	_alive_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -476,13 +478,13 @@ func _build_pause() -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	_resume_button = _make_button("Resume", Color(0.32, 0.88, 0.55))
 	_resume_button.pressed.connect(_on_resume)
-	var restart := _make_button("Restart Match", Color(0.97, 0.75, 0.3))
-	restart.pressed.connect(_on_restart)
-	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
-	menu.pressed.connect(_on_menu)
+	_pause_restart_button = _make_button("Restart Match", Color(0.97, 0.75, 0.3))
+	_pause_restart_button.pressed.connect(_on_restart)
+	_pause_menu_button = _make_button("Main Menu", Color(0.55, 0.72, 0.98))
+	_pause_menu_button.pressed.connect(_on_menu)
 	buttons.add_child(_resume_button)
-	buttons.add_child(restart)
-	buttons.add_child(menu)
+	buttons.add_child(_pause_restart_button)
+	buttons.add_child(_pause_menu_button)
 	box.add_child(buttons)
 	var settings_title := _make_label("Settings", 17, Color(1.0, 0.9, 0.62))
 	settings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -751,10 +753,10 @@ func _build_result() -> void:
 	buttons.add_theme_constant_override("separation", 14)
 	_again_button = _make_button("Play Again", Color(0.32, 0.88, 0.55))
 	_again_button.pressed.connect(_on_restart)
-	var menu := _make_button("Main Menu", Color(0.55, 0.72, 0.98))
-	menu.pressed.connect(_on_menu)
+	_result_menu_button = _make_button("Main Menu", Color(0.55, 0.72, 0.98))
+	_result_menu_button.pressed.connect(_on_menu)
 	buttons.add_child(_again_button)
-	buttons.add_child(menu)
+	buttons.add_child(_result_menu_button)
 	box.add_child(buttons)
 
 
@@ -854,14 +856,26 @@ func _on_resume() -> void:
 
 func _on_restart() -> void:
 	Sound.play("click")
-	if game:
-		game.restart_match()
+	if game == null:
+		return
+	if Lobby != null and Lobby.connected and Lobby.in_match:
+		if game.state == "paused":
+			game.resume_game()
+			return
+		if Lobby.is_host:
+			Lobby.reset_lobby()
+		game.return_to_lobby()
+		return
+	game.restart_match()
 
 
 func _on_menu() -> void:
 	Sound.play("click")
-	if game:
-		game.go_to_menu()
+	if game == null:
+		return
+	if Lobby != null and Lobby.connected:
+		Lobby.leave_room()
+	game.go_to_menu()
 
 
 func _on_hit_marker() -> void:
@@ -913,6 +927,11 @@ func show_pause() -> void:
 	if map_overlay:
 		map_overlay.close()
 	_pause.visible = true
+	var online: bool = Lobby != null and Lobby.connected and Lobby.in_match
+	if _pause_restart_button:
+		_pause_restart_button.visible = not online
+	if _pause_menu_button:
+		_pause_menu_button.text = "Leave Room" if online else "Main Menu"
 	if _resume_button:
 		_resume_button.call_deferred("grab_focus")
 	_inventory_open = false
@@ -961,15 +980,23 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 	if not prof.is_empty():
 		var level_up := "  (LEVEL UP!)" if bool(prof.get("level_up", false)) else ""
 		extra_lines.append("+%d XP  |  Level %d %s%s" % [int(prof.get("xp_gained", 0)), int(prof.get("level", 1)), str(prof.get("title", "Rookie")), level_up])
+	var online: bool = Lobby != null and Lobby.connected and Lobby.in_match
 	if Lobby != null and Lobby.connected:
 		if Lobby.p2p_role != "":
-			extra_lines.append("Direct P2P match  |  return to Main Menu for standings")
+			extra_lines.append("Direct P2P match  |  Return to Lobby for standings and rematch")
 		else:
-			extra_lines.append("Classroom room %s  |  return to Main Menu for standings" % Lobby.room_code)
+			extra_lines.append("Classroom room %s  |  Return to Lobby for standings and rematch" % Lobby.room_code)
 	if int(stats.get("seed", 0)) != 0:
 		extra_lines.append("Seed: %d   Rivals: %d" % [int(stats.get("seed", 0)), maxi(0, int(stats.get("total_players", 1)) - 1)])
 	if not extra_lines.is_empty():
 		_result_stats.text += "\n" + "\n".join(extra_lines)
+	if _again_button:
+		if online:
+			_again_button.text = "Return to Lobby (host)" if Lobby.is_host else "Back to Lobby"
+		else:
+			_again_button.text = "Play Again"
+	if _result_menu_button:
+		_result_menu_button.text = "Leave Room" if online else "Main Menu"
 	_result.visible = true
 	if _again_button:
 		_again_button.call_deferred("grab_focus")
@@ -1053,16 +1080,16 @@ func _process(delta: float) -> void:
 		_fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
 	if game and game.state == "playing":
 		var fps_now := Engine.get_frames_per_second()
-		if DisplayServer.get_name() != "headless" and fps_now > 0.0 and fps_now < 42.0:
+		if DisplayServer.get_name() != "headless" and fps_now > 0.0 and fps_now < 48.0:
 			_low_fps_time += delta
-			if _low_fps_time > 2.0 and _perf_steps < 3:
+			if _low_fps_time > 1.5 and _perf_steps < 4:
 				_low_fps_time = 0.0
 				_perf_steps += 1
-				var new_scale := maxf(0.5, Settings.render_scale - 0.1)
+				var new_scale := maxf(0.45, Settings.render_scale - 0.08)
 				if new_scale < Settings.render_scale - 0.005:
 					Settings.render_scale = new_scale
 					Settings.quality = 0
-					if Settings.render_scale <= 0.65 and Settings.shadows:
+					if Settings.render_scale <= 0.7 and Settings.shadows:
 						Settings.shadows = false
 					Settings.save_settings()
 					Settings.apply()
@@ -1176,6 +1203,9 @@ func _process(delta: float) -> void:
 		_reload_bar.queue_redraw()
 	if player.reloading:
 		_reload_label.text = "RELOADING  %d%%  |  magazine out" % int(player.get_reload_progress() * 100.0)
+	elif player.aiming:
+		var zoom_mag: float = Settings.fov / maxf(float(player.camera.fov), 1.0)
+		_reload_label.text = "ZOOM %.1fx  |  Wheel changes zoom" % zoom_mag
 	else:
 		_reload_label.text = "R reload | Right click aim | Wheel zoom | M map"
 	var slot_parts: Array[String] = []

@@ -53,10 +53,15 @@ Room accepts that invite code (or a short room code when the teacher relay is
 running). With the teacher relay (`npm run relay:stormcrest -- --open`), press
 Create Room to copy the class link, students open the link and join
 automatically, then the host presses Start Match. If students cannot connect,
-allow Node through the Windows firewall on private networks. For slower school laptops,
-choose Low (fast) quality or lower Render scale in Settings, or press F3 to see
-FPS and render scale; the game also lowers render scale by itself when the
-frame rate stays low.
+allow Node through the Windows firewall on private networks. After a match,
+Return to Lobby resets the room for a rematch; Leave Room disconnects. For
+slower school laptops, first-run defaults are Low (fast) with a 60 FPS browser
+cap, or choose lower Render scale in Settings, or press F3 to see FPS and render
+scale; the game also lowers render scale by itself when the frame rate stays
+low. The minimap is a small whole-island overview: red dots are gunfire and your
+marker turns into a red dot while you shoot. Right click aims and zooms (wheel
+changes zoom while aiming); sprint then press Ctrl or C to slide, and jump out
+of a slide to keep your speed.
 
 ## 3. Follow the workshop
 

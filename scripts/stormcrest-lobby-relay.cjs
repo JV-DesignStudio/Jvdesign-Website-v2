@@ -109,8 +109,11 @@ function startRelay(opts) {
     try { ws.send(JSON.stringify(obj)); } catch (e) {}
   }
 
-  function broadcast(room, obj) {
-    for (const ws of room.clients.keys()) send(ws, obj);
+  function broadcast(room, obj, except) {
+    for (const ws of room.clients.keys()) {
+      if (ws === except) continue;
+      send(ws, obj);
+    }
   }
 
   function broadcastState(room) {
@@ -221,6 +224,21 @@ function startRelay(opts) {
             if (otherWs === ws || otherPlayer.id === player.id) continue;
             send(otherWs, Object.assign({ type: 'sync', id: player.id, name: player.name }, state));
           }
+        } else if (msg.type === 'event') {
+          if (room.status !== 'playing') return;
+          const kind = cleanName(msg.event, '', 24);
+          if (!kind) return;
+          const ev = {
+            type: 'event', event: kind, id: player.id, name: player.name,
+            x: Math.max(-500, Math.min(500, Number(msg.x) || 0)),
+            y: Math.max(-100, Math.min(200, Number(msg.y) || 0)),
+            z: Math.max(-500, Math.min(500, Number(msg.z) || 0)),
+            dx: Math.max(-1, Math.min(1, Number(msg.dx) || 0)),
+            dy: Math.max(-1, Math.min(1, Number(msg.dy) || 0)),
+            dz: Math.max(-1, Math.min(1, Number(msg.dz) || 0)),
+            weapon: cleanName(msg.weapon, 'pistol', 24)
+          };
+          broadcast(room, ev, ws);
         } else if (msg.type === 'result') {
           player.result = {
             placement: Math.max(1, Number(msg.placement) || 1),
@@ -235,7 +253,12 @@ function startRelay(opts) {
         } else if (msg.type === 'reset') {
           if (player.id !== room.hostId) return;
           room.status = 'lobby';
-          for (const p of room.clients.values()) p.result = null;
+          room.seed = 0;
+          for (const p of room.clients.values()) {
+            p.result = null;
+            p.sync = null;
+          }
+          broadcast(room, { type: 'reset', room: room.code });
           broadcastState(room);
         } else if (msg.type === 'ping') {
           send(ws, { type: 'pong' });
@@ -262,15 +285,16 @@ function startRelay(opts) {
     if (quiet) return;
     const actualPort = server.address() && server.address().port ? server.address().port : port;
     console.log('\nStormcrest Royale classroom relay');
-    console.log('  Local:   http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto');
+    console.log('  Teacher: http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto&host=1');
     lanAddresses().forEach((ip) => {
-      console.log('  Network: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto');
+      console.log('  Teacher LAN: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto&host=1');
     });
+    console.log('  Students: open the class link copied in the lobby (ends ?room=CODE) or the teacher code.');
     console.log('  Health:  http://localhost:' + actualPort + '/stormcrest-health');
-    console.log('  Class flow: open the link, press Create Room, send the class link, then Start Match.');
+    console.log('  Class flow: open the teacher link (it makes a room), send the class link to students, then press Start Match.');
     console.log('  Press Ctrl+C to stop.\n');
     if (opts.open) {
-      const localUrl = 'http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto';
+      const localUrl = 'http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto&host=1';
       const command = process.platform === 'win32' ? 'start "" "' + localUrl + '"'
         : process.platform === 'darwin' ? 'open "' + localUrl + '"' : 'xdg-open "' + localUrl + '"';
       setTimeout(() => exec(command, () => {}), 250);

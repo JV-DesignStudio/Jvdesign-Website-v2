@@ -100,7 +100,7 @@ func _run() -> void:
 	dmr_loot.configure({"kind": "weapon", "weapon_id": "dmr", "rarity": 3, "display_name": "Epic Crestfall DMR"})
 	root.add_child(dmr_loot)
 	await _wait_physics(1)
-	check("DMR has its own ground loot model", dmr_loot._pivot.get_child_count() >= 6 and dmr_loot.get_pickup_text().contains("Crestfall DMR"), str(dmr_loot._pivot.get_child_count()))
+	check("DMR has its own merged ground loot model", dmr_loot._pivot.get_child_count() == 1 and dmr_loot._pivot.get_child(0).mesh != null and dmr_loot._pivot.get_child(0).mesh.get_surface_count() >= 1 and dmr_loot.get_pickup_text().contains("Crestfall DMR"), str(dmr_loot._pivot.get_child_count()))
 	dmr_loot.queue_free()
 	await _wait_physics(1)
 

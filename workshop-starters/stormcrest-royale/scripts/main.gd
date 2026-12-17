@@ -54,6 +54,10 @@ var _lobby_players: Label
 var _lobby_standings: Label
 var _lobby_share_label: Label
 var _lobby_p2p_card: Control
+var _lobby_connect_card: Control
+var _lobby_modes_card: Control
+var _lobby_leave_button: Button
+var _lobby_link_copied := false
 var _lobby_p2p_offer: TextEdit
 var _lobby_p2p_reply: TextEdit
 var _lobby_start_button: Button
@@ -1200,7 +1204,7 @@ func _build_lobby() -> void:
 	live_pill.add_theme_color_override("font_outline_color", Color(0.03, 0.16, 0.1))
 	title_row.add_child(live_pill)
 	box.add_child(title_row)
-	var note := _make_label("Classroom quick start: the teacher presses Create Room, copies the class link, and students open it to join automatically. Then the host presses Start Match. With no relay, Create Room and Join Room use Direct P2P with an invite code. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
+	var note := _make_label("Classroom quick start: the teacher presses Create Room, students open the class link to join automatically, then the host presses Start Match. With no relay, Create Room and Join Room use Direct P2P. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(680, 0)
 	box.add_child(note)
@@ -1208,7 +1212,7 @@ func _build_lobby() -> void:
 	var status_row := HBoxContainer.new()
 	status_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	status_row.add_theme_constant_override("separation", 10)
-	_lobby_status_dot = _make_label("●", 18, Color(0.95, 0.7, 0.35))
+	_lobby_status_dot = _make_label("*", 18, Color(0.95, 0.7, 0.35))
 	status_row.add_child(_lobby_status_dot)
 	_lobby_status = _make_label("Not connected", 15, Color(1.0, 0.9, 0.62))
 	status_row.add_child(_lobby_status)
@@ -1225,18 +1229,29 @@ func _build_lobby() -> void:
 	share_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	share_row.add_theme_constant_override("separation", 10)
 	_lobby_share_button = _make_button("Copy Share Link", Color(0.55, 0.75, 1.0))
-	_lobby_share_button.custom_minimum_size = Vector2(220, 38)
+	_lobby_share_button.custom_minimum_size = Vector2(180, 42)
 	_lobby_share_button.add_theme_font_size_override("font_size", 14)
 	_lobby_share_button.pressed.connect(_on_lobby_copy_share)
 	share_row.add_child(_lobby_share_button)
+	_lobby_start_button = _make_button("Start Match (host)", Color(1.0, 0.82, 0.32))
+	_lobby_start_button.custom_minimum_size = Vector2(210, 42)
+	_lobby_start_button.add_theme_font_size_override("font_size", 15)
+	_lobby_start_button.pressed.connect(_on_lobby_start)
+	share_row.add_child(_lobby_start_button)
+	_lobby_leave_button = _make_button("Leave Room", Color(0.86, 0.46, 0.4))
+	_lobby_leave_button.custom_minimum_size = Vector2(130, 42)
+	_lobby_leave_button.add_theme_font_size_override("font_size", 14)
+	_lobby_leave_button.pressed.connect(_on_lobby_leave)
+	share_row.add_child(_lobby_leave_button)
 	status_card.add_child(share_row)
 	var room_card := _lobby_card(box, "Join or create a class room", Color(0.55, 0.75, 1.0))
+	_lobby_connect_card = room_card.get_parent()
 	_lobby_room_hint = _make_label("", 12, Color(0.84, 0.92, 1.0))
 	_lobby_room_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_lobby_room_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lobby_room_hint.custom_minimum_size = Vector2(620, 0)
 	room_card.add_child(_lobby_room_hint)
-	var quick_steps := _make_label("1. Host: Create Room.   2. Students: open the shared link (auto-joins) or paste the code and Join Room.   3. Host: Start Match.", 12, Color(1.0, 0.9, 0.62))
+	var quick_steps := _make_label("1. Host: Create Room.   2. Students: open the link or Join Room.   3. Host: Start Match.", 12, Color(1.0, 0.9, 0.62))
 	quick_steps.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quick_steps.custom_minimum_size = Vector2(620, 0)
 	room_card.add_child(quick_steps)
@@ -1275,14 +1290,9 @@ func _build_lobby() -> void:
 	_lobby_join_button.add_theme_font_size_override("font_size", 15)
 	_lobby_join_button.pressed.connect(_on_lobby_join)
 	button_row.add_child(_lobby_join_button)
-	var leave_btn := _make_button("Leave", Color(0.86, 0.46, 0.4))
-	leave_btn.custom_minimum_size = Vector2(130, 44)
-	leave_btn.add_theme_font_size_override("font_size", 15)
-	leave_btn.pressed.connect(_on_lobby_leave)
-	button_row.add_child(leave_btn)
 	room_card.add_child(button_row)
 	var p2p_card := _lobby_card(box, "Direct P2P (no server)", Color(0.78, 0.92, 1.0))
-	_lobby_p2p_card = p2p_card
+	_lobby_p2p_card = p2p_card.get_parent()
 	var p2p_hint := _make_label("Create Room and Join Room use this Direct P2P flow automatically when no relay is running. Host makes an invite code, the guest pastes it and presses Join P2P or Join Room, then sends back the Reply code and the host presses Connect Reply. Works browser to browser with no server.", 12, Color(0.82, 0.9, 1.0))
 	p2p_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p2p_hint.custom_minimum_size = Vector2(620, 0)
@@ -1377,14 +1387,12 @@ func _build_lobby() -> void:
 	_lobby_standings.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lobby_standings.custom_minimum_size = Vector2(330, 110)
 	standings_box.add_child(_lobby_standings)
-	var modes_card := _lobby_card(box, "Start a game (host)", Color(1.0, 0.82, 0.32))
+	var modes_card := _lobby_card(box, "More P2P modes (host)", Color(1.0, 0.82, 0.32))
+	_lobby_modes_card = modes_card.get_parent()
 	_lobby_mode_hint = _make_label("Duel: free-for-all, first to 3 eliminations  |  Co-op: 3 bot waves  |  Survival: endless waves on Island Cove", 12, Color(0.86, 0.92, 1.0))
 	_lobby_mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lobby_mode_hint.custom_minimum_size = Vector2(620, 0)
 	modes_card.add_child(_lobby_mode_hint)
-	_lobby_start_button = _make_button("Start Match (host)", Color(1.0, 0.82, 0.32))
-	_lobby_start_button.pressed.connect(_on_lobby_start)
-	modes_card.add_child(_lobby_start_button)
 	_lobby_duel_button = _make_button("Start P2P Duel Arena (host)", Color(0.95, 0.55, 0.45))
 	_lobby_duel_button.pressed.connect(_on_lobby_duel_start)
 	modes_card.add_child(_lobby_duel_button)
@@ -1527,6 +1535,12 @@ func _maybe_enter_lobby() -> void:
 		_lobby_name_input.text = Lobby.default_name()
 		Lobby.pending_room = ""
 		_on_lobby_join()
+	elif Lobby.pending_host:
+		_lobby_layer.visible = true
+		if _lobby_name_input.text == "":
+			_lobby_name_input.text = Lobby.default_name()
+		Lobby.pending_host = false
+		_on_lobby_create()
 	elif Lobby.connected or Lobby.connecting or Lobby.p2p_role != "":
 		_lobby_layer.visible = true
 		if _lobby_name_input.text == "":
@@ -1538,12 +1552,14 @@ func _on_lobby_create() -> void:
 	Sound.play("click")
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
+	_lobby_link_copied = false
 	if Lobby.relay_available():
 		Lobby.create_room(_lobby_name_input.text)
 		_lobby_code_input.text = Lobby.room_code
 		var link := Lobby.share_url()
 		if link != "":
 			DisplayServer.clipboard_set(link)
+			_lobby_link_copied = true
 	else:
 		if _lobby_p2p_offer:
 			_lobby_p2p_offer.text = ""
@@ -1560,6 +1576,7 @@ func _on_lobby_join() -> void:
 	var invite := _lobby_p2p_offer.text.strip_edges() if _lobby_p2p_offer else ""
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
+	_lobby_link_copied = false
 	var use_p2p := false
 	var join_code := ""
 	if code.length() > 16:
@@ -1590,10 +1607,13 @@ func _on_lobby_join() -> void:
 func _on_lobby_leave() -> void:
 	Sound.play("click")
 	Lobby.leave_room()
+	_lobby_link_copied = false
 	if _lobby_p2p_offer:
 		_lobby_p2p_offer.text = ""
 	if _lobby_p2p_reply:
 		_lobby_p2p_reply.text = ""
+	if _lobby_code_input:
+		_lobby_code_input.text = ""
 	_refresh_lobby()
 
 
@@ -1664,6 +1684,9 @@ func _on_lobby_copy_share() -> void:
 		_lobby_status.text = "Create or join a room first"
 		return
 	DisplayServer.clipboard_set(text)
+	if Lobby.p2p_role == "" and Lobby.share_url() != "":
+		_lobby_link_copied = true
+		_refresh_lobby()
 	_lobby_status.text = "Copied the room link and code" if Lobby.p2p_role == "" else "Copied the direct P2P code"
 
 
@@ -1726,7 +1749,7 @@ func _refresh_lobby() -> void:
 	_lobby_players.text = Lobby.players_text()
 	_lobby_standings.text = Lobby.standings_text()
 	if _lobby_status_dot:
-		_lobby_status_dot.text = "●"
+		_lobby_status_dot.text = "*"
 		if Lobby.connected:
 			_lobby_status_dot.add_theme_color_override("font_color", Color(0.45, 1.0, 0.65) if Lobby.is_host else Color(0.55, 0.85, 1.0))
 		elif Lobby.connecting:
@@ -1751,8 +1774,12 @@ func _refresh_lobby() -> void:
 			_lobby_room_hint.text = "Class relay ready: Create Room makes a short code and a class link. Students who open the link join automatically."
 		else:
 			_lobby_room_hint.text = "No server needed: Create Room starts Direct P2P and gives you an invite code. Join Room accepts the host's invite code (paste it here or below)."
+	if _lobby_connect_card:
+		_lobby_connect_card.visible = not Lobby.connected and not Lobby.connecting and Lobby.p2p_role == ""
 	if _lobby_p2p_card:
-		_lobby_p2p_card.visible = not Lobby.relay_available() or Lobby.p2p_role != ""
+		_lobby_p2p_card.visible = Lobby.p2p_role != ""
+	if _lobby_modes_card:
+		_lobby_modes_card.visible = Lobby.p2p_role == "host" and Lobby.connected
 	if _lobby_create_button:
 		_lobby_create_button.text = "Create Room" if Lobby.relay_available() else "Create Room (P2P)"
 	if _lobby_join_button:
@@ -1764,12 +1791,16 @@ func _refresh_lobby() -> void:
 			_lobby_share_button.text = "Copy Reply Code"
 		else:
 			_lobby_share_button.text = "Copy Share Link"
+	if _lobby_leave_button:
+		_lobby_leave_button.visible = Lobby.connected or Lobby.connecting or Lobby.p2p_role != "" or Lobby.room_code != ""
+		_lobby_leave_button.text = "Leave Room" if (Lobby.connected or Lobby.p2p_role != "") else "Cancel"
 	if Lobby.p2p_role != "":
 		_lobby_share_label.text = "Direct P2P: no relay server. Copy the codes and send them to your friend."
 	elif Lobby.room_code != "":
 		var room_link := Lobby.share_url()
 		if room_link != "":
-			_lobby_share_label.text = "Class link (copied on Create): %s\nRoom code: %s" % [room_link, Lobby.room_code]
+			var link_tag := "Class link (copied):" if _lobby_link_copied else "Class link:"
+			_lobby_share_label.text = "%s %s\nRoom code: %s" % [link_tag, room_link, Lobby.room_code]
 		else:
 			_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
 	else:
@@ -1798,7 +1829,7 @@ func _refresh_lobby() -> void:
 		_lobby_start_button.visible = Lobby.connected
 		_lobby_start_button.disabled = not (Lobby.connected and Lobby.is_host)
 		if Lobby.connected and not Lobby.is_host:
-			_lobby_start_button.text = "Waiting for the host..."
+			_lobby_start_button.text = "Waiting for host..."
 		else:
 			_lobby_start_button.text = "Start Match (host)"
 	if _lobby_duel_button:
@@ -1819,6 +1850,8 @@ func _refresh_lobby() -> void:
 		_lobby_invite_button.text = "Invite Another Player (%d/4)" % Lobby.players.size()
 	if _lobby_code_input:
 		_lobby_code_input.editable = not Lobby.connected and not Lobby.connecting
+	if _lobby_name_input:
+		_lobby_name_input.editable = not Lobby.connected and not Lobby.connecting
 
 
 func _on_how_back() -> void:
@@ -2110,6 +2143,14 @@ func _on_bot_difficulty_selected(index: int) -> void:
 	Settings.save_settings()
 
 
+func _leave_lobby_for_local() -> void:
+	if Lobby == null:
+		return
+	if Lobby.connected or Lobby.connecting or Lobby.p2p_role != "":
+		Lobby.leave_room()
+	Lobby.in_match = false
+
+
 func _on_bot_lobby_start() -> void:
 	Sound.play("click")
 	var raw := _bot_seed_input.text.strip_edges()
@@ -2118,8 +2159,7 @@ func _on_bot_lobby_start() -> void:
 		parsed_seed = maxi(0, int(raw))
 	Settings.match_seed = parsed_seed
 	Settings.save_settings()
-	if Lobby:
-		Lobby.in_match = false
+	_leave_lobby_for_local()
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
@@ -2127,8 +2167,7 @@ func _on_bot_lobby_start() -> void:
 
 func _on_target_range() -> void:
 	Sound.play("click")
-	if Lobby:
-		Lobby.in_match = false
+	_leave_lobby_for_local()
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(TRAINING_SCENE)
@@ -2136,8 +2175,7 @@ func _on_target_range() -> void:
 
 func _on_practice() -> void:
 	Sound.play("click")
-	if Lobby:
-		Lobby.in_match = false
+	_leave_lobby_for_local()
 	Profile.practice_next = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)
@@ -2145,8 +2183,7 @@ func _on_practice() -> void:
 
 func _on_play() -> void:
 	Sound.play("click")
-	if Lobby:
-		Lobby.in_match = false
+	_leave_lobby_for_local()
 	Profile.practice_next = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(GAME_SCENE)

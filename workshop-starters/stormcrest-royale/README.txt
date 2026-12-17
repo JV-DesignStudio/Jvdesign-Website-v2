@@ -119,28 +119,51 @@ Rifle, Scatter Blaster, Rail Sniper), synced shot tracers, host-authoritative
 damage, first to 3 eliminations, a rematch series score and map cycling on
 rematch. Touch screens get a move stick, look drag and a FIRE button.
 
-For a class on one network, run `npm run relay:stormcrest -- --open` from the
-Jvdesign-Website-v2 folder (or `npm run relay:stormcrest` and open the printed
-LAN link). The relay serves the demo and the WebSocket lobby on port 8789 and
-adds the teacher's LAN address to the page, so the teacher opens the page,
-presses Create Room, and the class link is copied automatically. Students just
-open that link: `?room=CODE` joins the room on load. The host presses Start
-Match when everyone is in. You can also add `?relay=https://your-relay.example`
-to point the demo at another relay. If students cannot connect, allow Node
-through the Windows firewall on private networks. Names, live positions and
-results stay in memory only; there are no accounts.
+For a class on one network, run `npm run relay:stormcrest -- --open` (or
+`npm run relay:stormcrest:open`) from the Jvdesign-Website-v2 folder. The relay
+serves the demo and the WebSocket lobby on port 8789 and adds the teacher's LAN
+address to the page. The teacher link opens with `relay=auto&host=1`, so the
+game creates a room automatically and copies the class link. Students just open
+that link: `?room=CODE` joins the room on load. The host presses Start Match when
+everyone is in; the button is at the top of the lobby and the join/create cards
+hide once connected. After a match, Return to Lobby resets the room for a
+rematch; Leave Room disconnects. You can also add
+`?relay=https://your-relay.example` to point the demo at another relay. If
+students cannot connect, allow Node through the Windows firewall on private
+networks. Names, live positions and results stay in memory only; there are no
+accounts.
 
 Performance on school laptops
 -----------------------------
-Low (fast) quality uses 0.7 render scale, no sun shadows, one short shadow split
-when shadows are on, about a third of the weather particles and no rival
-avoidance. If the game stays under 42 FPS for 2 seconds, performance mode steps
-render scale down by 10% at a time to 50%, turns shadows off and saves it. Loot
-pickups share meshes and materials and cull their models and beams with
-distance; rivals share part meshes and cull fine detail beyond 38 to 62 metres;
-the minimap redraws 20 times a second; the ammo pickup check no longer copies the
-whole loot list every frame; and a full 60-rival match spawns 220 pickups
-instead of 280. Press F3 to see FPS and render scale.
+First-run defaults are Low (fast): 0.65 render scale, no sun shadows and a 60
+FPS cap in the browser. Low quality uses one short shadow split when shadows are
+on, about a third of the weather particles and no rival avoidance. If the game
+stays under 48 FPS for 1.5 seconds, performance mode steps render scale down by
+8% at a time to 45%, turns shadows off and saves it. The world batches 1,350+
+static meshes into about 180 draw batches, each rival's body and limbs merge
+into about 7 meshes, and each loot pickup merges into one model mesh. Loot and
+rivals still cull with distance; the minimap redraws 20 times a second; the
+ammo pickup check no longer copies the whole loot list every frame; and a full
+60-rival match spawns 220 pickups instead of 280. Press F3 to see FPS and render
+scale.
+
+Game feel, minimap and online shots
+-----------------------------------
+Mouse look is applied against the rendered frame (not held to the physics
+tick), clamped against pointer-lock spikes and uses a calmer 0.0017 sensitivity.
+Movement is a little snappier, sprint-to-slide gives an instant lunge, keeps
+momentum for 0.30 seconds after the slide and carries speed into a slide jump.
+Aim-down-sights zooms harder on every gun (and the sniper and DMR scopes zoom
+further), the mouse wheel changes zoom only while aiming, and the HUD shows the
+real magnification. Rifles gained a top rail and glowing front sight.
+
+The minimap is now a compact 132px whole-island overview with clear biome
+patches, landmark dots, lake, hills, storm rings and classmates. Gunfire appears
+as fading red dots like a COD minimap, and your own marker turns into a red
+firing dot while you shoot. The full map has bigger landmark markers, larger
+readable labels, gunfire dots and a red-dot legend. Online matches share shot
+events too: classmates see tracers and muzzle flashes, hear distant shots and
+get red gunfire dots.
 
 AI difficulty
 -------------

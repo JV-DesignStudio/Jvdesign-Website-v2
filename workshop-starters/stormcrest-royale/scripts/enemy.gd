@@ -295,6 +295,91 @@ func _build_visual() -> void:
 	_part(Vector3(0.2, 0.1, 0.22), accent.darkened(0.2), Vector3(0, -0.15, 0), _arm_r)
 	_part(Vector3(0.34, 0.26, 0.12), accent.darkened(0.25), Vector3(0, 1.28, 0.41))
 	_part(Vector3(0.26, 0.08, 0.14), accent.lightened(0.2), Vector3(0, 1.18, 0.43))
+	_merge_visual_parts()
+
+
+func _merge_group(root: Node3D) -> MeshInstance3D:
+	if root == null:
+		return null
+	var parts: Array[MeshInstance3D] = []
+	for child in root.get_children():
+		if child is MeshInstance3D:
+			parts.append(child)
+	if parts.size() < 2:
+		return null
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var added := 0
+	for part in parts:
+		if part.mesh == null or not (part.material_override is StandardMaterial3D):
+			continue
+		var src_mat: StandardMaterial3D = part.material_override
+		var col: Color = src_mat.albedo_color
+		var arrays: Array = part.mesh.get_mesh_arrays()
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals := PackedVector3Array()
+		if arrays[Mesh.ARRAY_NORMAL] != null:
+			normals = arrays[Mesh.ARRAY_NORMAL]
+		var indices := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			indices = arrays[Mesh.ARRAY_INDEX]
+		var xform: Transform3D = part.transform
+		if indices.size() > 0:
+			for idx in indices:
+				if idx >= verts.size():
+					continue
+				st.set_color(col)
+				if idx < normals.size():
+					st.set_normal((xform.basis * normals[idx]).normalized())
+				st.add_vertex(xform * verts[idx])
+		else:
+			for i in verts.size():
+				st.set_color(col)
+				if i < normals.size():
+					st.set_normal((xform.basis * normals[i]).normalized())
+				st.add_vertex(xform * verts[i])
+		added += 1
+	if added == 0:
+		return null
+	var merged_mesh: Mesh = st.commit()
+	if merged_mesh == null:
+		return null
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.75
+	mat.metallic = 0.05
+	var merged := MeshInstance3D.new()
+	merged.name = "Merged_" + str(root.name)
+	merged.mesh = merged_mesh
+	merged.material_override = mat
+	root.add_child(merged)
+	for part in parts:
+		if part == merged:
+			continue
+		root.remove_child(part)
+		part.queue_free()
+	return merged
+
+
+func _merge_visual_parts() -> void:
+	var new_mats: Array[StandardMaterial3D] = []
+	var body := _merge_group(_visual)
+	if body != null:
+		new_mats.append(body.material_override as StandardMaterial3D)
+	for limb in [_leg_l, _leg_r, _arm_l, _arm_r]:
+		var merged := _merge_group(limb)
+		if merged != null:
+			new_mats.append(merged.material_override as StandardMaterial3D)
+	_visual_mats.clear()
+	for mat in new_mats:
+		_visual_mats.append(mat)
+	_mesh_parts.clear()
+	for node in _visual.find_children("*", "MeshInstance3D", true, false):
+		if node is MeshInstance3D:
+			var part := node as MeshInstance3D
+			part.visibility_range_end = _far_range()
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_mesh_parts.append(part)
 
 
 func _detail_range() -> float:
@@ -1242,6 +1327,8 @@ func _shoot_at(tgt) -> void:
 				var dmg := float(def["damage"]) * float(rar["mult"]) * damage_scale * falloff * rng.randf_range(0.85, 1.15)
 				collider.take_damage(dmg, self, false)
 		game.spawn_tracer(eye + dir * 0.6, end_point, true)
+	if game.has_method("add_gunshot_blip"):
+		game.add_gunshot_blip(global_position, false)
 	var listener = game.player
 	var volume := -12.0
 	if listener and is_instance_valid(listener):

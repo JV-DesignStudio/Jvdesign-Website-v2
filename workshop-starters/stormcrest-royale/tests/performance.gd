@@ -48,8 +48,8 @@ func _run() -> void:
 	await _wait_physics(2)
 	var mesh_a = loot_a._pivot.get_child(0) as MeshInstance3D
 	var mesh_b = loot_b._pivot.get_child(0) as MeshInstance3D
-	check("loot pickups share meshes and materials", mesh_a != null and mesh_b != null and mesh_a.mesh == mesh_b.mesh and mesh_a.material_override == mesh_b.material_override)
-	check("loot models cull with distance and skip shadows", mesh_a.visibility_range_end > 0.0 and mesh_a.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and loot_a._pivot.get_child_count() >= 4, "range=%.1f" % mesh_a.visibility_range_end)
+	check("loot pickups merge their model into one mesh", mesh_a != null and mesh_b != null and loot_a._pivot.get_child_count() == 1 and loot_b._pivot.get_child_count() == 1 and mesh_a.mesh != null and mesh_b.mesh != null)
+	check("loot models cull with distance and skip shadows", mesh_a.visibility_range_end > 0.0 and mesh_a.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "range=%.1f" % mesh_a.visibility_range_end)
 
 	var crates: Array = game.get_tree().get_nodes_in_group("loot_crate")
 	if not crates.is_empty():
@@ -63,13 +63,14 @@ func _run() -> void:
 
 	var e1 = game.enemies[0]
 	var e2 = game.enemies[1]
-	check("rivals share part meshes across the crowd", e1._mesh_parts.size() > 10 and e2._mesh_parts.size() > 10 and e1._mesh_parts[0].mesh == e2._mesh_parts[0].mesh, "parts=%d" % e1._mesh_parts.size())
-	check("each rival keeps a small material set for hit flash", e1._visual_mats.size() <= 16 and e1._part_mats.size() <= 16, "mats=%d" % e1._visual_mats.size())
+	check("rivals merge body and limbs into a few meshes", e1._mesh_parts.size() >= 4 and e1._mesh_parts.size() <= 8, "meshes=%d" % e1._mesh_parts.size())
+	check("each rival keeps a small material set for hit flash", e1._visual_mats.size() <= 8 and e1._part_mats.size() <= 16, "mats=%d" % e1._visual_mats.size())
 	var all_cull := true
 	for part in e1._mesh_parts:
 		if part.visibility_range_end <= 0.0:
 			all_cull = false
 	check("rival body parts have distance ranges", all_cull)
+	check("world batches static meshes into fewer draws", game.world.static_batch_source_meshes > 500 and game.world.static_batch_count < 220, "%d meshes -> %d batches" % [game.world.static_batch_source_meshes, game.world.static_batch_count])
 
 	settings.quality = 0
 	game.apply_quality()

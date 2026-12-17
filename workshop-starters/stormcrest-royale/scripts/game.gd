@@ -60,6 +60,7 @@ var _supply_dropped := false
 var supply_pos := Vector3.ZERO
 var _supply_visual: MeshInstance3D
 var remote_avatars: Dictionary = {}
+var gunshot_blips: Array[Dictionary] = []
 var _lobby_sync_timer := 0.0
 
 
@@ -301,6 +302,15 @@ func go_to_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
+func return_to_lobby() -> void:
+	if Lobby != null and Lobby.connected:
+		if Lobby.in_match and Lobby.is_host:
+			Lobby.reset_lobby()
+		go_to_menu()
+		return
+	go_to_menu()
+
+
 func apply_quality() -> void:
 	if world and world.has_method("refresh_quality"):
 		world.refresh_quality()
@@ -319,11 +329,15 @@ func _process(delta: float) -> void:
 		Sound.set_storm_ambience(false, 0.0)
 	if state == "playing":
 		match_time += delta
+		var now_ms := Time.get_ticks_msec()
+		while not gunshot_blips.is_empty() and now_ms - int(gunshot_blips[0].get("time", 0)) > 2400:
+			gunshot_blips.pop_front()
 		if Lobby != null and Lobby.connected and Lobby.in_match:
 			_lobby_sync_timer -= delta
 			if _lobby_sync_timer <= 0.0:
 				_lobby_sync_timer = 0.1
 				_send_lobby_sync()
+			_update_lobby_events()
 			_update_remote_avatars(delta)
 		if match_time >= 45.0 and not _supply_dropped and not practice_mode:
 			_spawn_supply_drop()
@@ -361,6 +375,42 @@ func _send_lobby_sync() -> void:
 		"hat": str(Settings.get_character()["hat"]),
 		"kills": player.kills,
 	})
+
+
+func send_lobby_shot(origin: Vector3, dir: Vector3, weapon_id: String) -> void:
+	if Lobby == null or not Lobby.connected or not Lobby.in_match:
+		return
+	Lobby.send_game_event("shot", {
+		"x": origin.x, "y": origin.y, "z": origin.z,
+		"dx": dir.x, "dy": dir.y, "dz": dir.z,
+		"weapon": weapon_id,
+	})
+
+
+func _update_lobby_events() -> void:
+	if Lobby == null:
+		return
+	for ev in Lobby.take_game_events():
+		if str(ev.get("event", "")) != "shot":
+			continue
+		var origin := Vector3(float(ev.get("x", 0.0)), float(ev.get("y", 0.0)), float(ev.get("z", 0.0)))
+		var dir := Vector3(float(ev.get("dx", 0.0)), float(ev.get("dy", 0.0)), float(ev.get("dz", -1.0)))
+		if dir.length() < 0.01:
+			continue
+		dir = dir.normalized()
+		var wid := str(ev.get("weapon", "pistol"))
+		var end := origin + dir * 90.0
+		spawn_tracer(origin, end, true, wid)
+		var volume := -10.0
+		if player != null and is_instance_valid(player):
+			volume = clampf(-4.0 - player.global_position.distance_to(origin) * 0.25, -26.0, -4.0)
+		Sound.play_weapon(wid, volume)
+		add_gunshot_blip(origin, false)
+		var rid := int(ev.get("id", -1))
+		if remote_avatars.has(rid):
+			var avatar = remote_avatars[rid]
+			if is_instance_valid(avatar) and avatar.has_method("play_fire"):
+				avatar.play_fire()
 
 
 func _update_remote_avatars(_delta: float) -> void:
@@ -409,7 +459,14 @@ func _update_remote_avatars(_delta: float) -> void:
 			remote_avatars.erase(id)
 
 
+func add_gunshot_blip(pos: Vector3, own: bool = false) -> void:
+	gunshot_blips.append({"pos": pos, "time": Time.get_ticks_msec(), "own": own})
+	while gunshot_blips.size() > 28:
+		gunshot_blips.pop_front()
+
+
 func alert_enemies_to_gunshot(origin: Vector3) -> void:
+	add_gunshot_blip(origin, true)
 	for e in enemies:
 		if is_instance_valid(e) and e.alive and e.has_method("on_gunshot"):
 			e.on_gunshot(origin)

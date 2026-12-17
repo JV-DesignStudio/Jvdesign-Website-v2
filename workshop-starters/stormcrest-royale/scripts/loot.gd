@@ -61,6 +61,8 @@ func _ready() -> void:
 	beam_mi.position = Vector3(0, 2.55, 0)
 	beam_mi.visibility_range_end = _beam_range()
 	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if Settings.quality == 0 and kind in ["ammo", "health", "bandage", "shield"]:
+		beam_mi.visible = false
 	add_child(beam_mi)
 	match kind:
 		"weapon":
@@ -86,6 +88,65 @@ func _ready() -> void:
 			_build_cylinder(0.12, 0.12, acol, Vector3(0, 0.95, 0))
 		_:
 			_build_box(Vector3(0.4, 0.4, 0.4), rcol, Vector3(0, 0.75, 0))
+	_merge_pivot_meshes()
+
+
+func _merge_pivot_meshes() -> void:
+	if _pivot == null:
+		return
+	var parts: Array[MeshInstance3D] = []
+	for child in _pivot.get_children():
+		if child is MeshInstance3D:
+			parts.append(child)
+	if parts.size() < 2:
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part in parts:
+		if part.mesh == null or not (part.material_override is StandardMaterial3D):
+			continue
+		var src_mat: StandardMaterial3D = part.material_override
+		var col: Color = src_mat.albedo_color
+		var arrays: Array = part.mesh.get_mesh_arrays()
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals := PackedVector3Array()
+		if arrays[Mesh.ARRAY_NORMAL] != null:
+			normals = arrays[Mesh.ARRAY_NORMAL]
+		var indices := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			indices = arrays[Mesh.ARRAY_INDEX]
+		var xform: Transform3D = part.transform
+		if indices.size() > 0:
+			for idx in indices:
+				if idx >= verts.size():
+					continue
+				st.set_color(col)
+				if idx < normals.size():
+					st.set_normal((xform.basis * normals[idx]).normalized())
+				st.add_vertex(xform * verts[idx])
+		else:
+			for i in verts.size():
+				st.set_color(col)
+				if i < normals.size():
+					st.set_normal((xform.basis * normals[i]).normalized())
+				st.add_vertex(xform * verts[i])
+	var merged_mesh: Mesh = st.commit()
+	if merged_mesh == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.55
+	mat.metallic = 0.15
+	var merged := MeshInstance3D.new()
+	merged.name = "Model"
+	merged.mesh = merged_mesh
+	merged.material_override = mat
+	merged.visibility_range_end = _detail_range()
+	merged.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pivot.add_child(merged)
+	for part in parts:
+		_pivot.remove_child(part)
+		part.queue_free()
 
 
 func _build_weapon_model() -> void:

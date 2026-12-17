@@ -38,7 +38,7 @@ check('melee does damage with range, cooldown and no ammo use',
   player.includes('_melee_swing = 1.0'));
 check('guns have stronger outward recoil and hipfire spread',
   player.includes('if not aiming:\n\t\trecoil *= 1.25') && player.includes('recoil *= 0.6') &&
-  player.includes('recoil_pitch += recoil * 0.8') && player.includes('recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.5') &&
+  player.includes('recoil_pitch += recoil * 0.55 * _rng.randf_range(0.8, 1.2)') && player.includes('recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.4') &&
   player.includes('base_spread * (0.5 if aiming else 0.95) * bloom_mult') &&
   duel.includes('_cam_recoil_pitch') && duel.includes('_cam_recoil_yaw') &&
   weapons.includes('"recoil": 0.03') && weapons.includes('"spread": 0.012'));
