@@ -114,9 +114,22 @@ func _settings_node():
 func default_name() -> String:
 	var settings = _settings_node()
 	if settings:
+		var saved := str(settings.player_name).strip_edges()
+		if saved != "":
+			return saved.substr(0, 20)
 		var ch: Dictionary = settings.get_character()
 		return "%s %d" % [str(ch["name"]), randi_range(10, 99)]
 	return "Ranger %d" % randi_range(10, 99)
+
+
+func relay_available() -> bool:
+	if not OS.has_feature("web"):
+		return true
+	var js = Engine.get_singleton("JavaScriptBridge")
+	if js == null:
+		return false
+	var raw := str(js.eval("(function(){try{if(typeof window==='undefined')return '0';var raw=(typeof window.STORMCREST_RELAY!=='undefined')?String(window.STORMCREST_RELAY):'';if(raw==='auto')return '1';if(raw&&raw!=='auto')return '1';if(String(window.location.port)==='8789')return '1';return '0';}catch(e){return '0';}})()"))
+	return _p2p_ok(raw)
 
 
 func create_room(display_name: String = "") -> void:
@@ -360,15 +373,24 @@ func _process(_delta: float) -> void:
 			connecting = false
 			connected = true
 			status_text = "Connected to room %s" % room_code
-			_send({"type": "join", "name": player_name})
+			var join_character := "Ranger"
+			var settings_node = _settings_node()
+			if settings_node:
+				join_character = str(settings_node.get_character().get("id", "ranger"))
+			_send({"type": "join", "name": player_name, "character": join_character})
 			lobby_updated.emit()
 		while socket.get_available_packet_count() > 0:
 			var text := socket.get_packet().get_string_from_utf8()
 			_handle_message(text)
 	elif st == WebSocketPeer.STATE_CLOSED:
-		if connected or connecting:
-			connected = false
+		if connecting:
 			connecting = false
+			connected = false
+			status_text = "No classroom relay here. Create Room starts Direct P2P, or run the teacher relay."
+			socket = null
+			lobby_updated.emit()
+		elif connected:
+			connected = false
 			status_text = "Disconnected from room"
 			socket = null
 			lobby_updated.emit()
@@ -481,7 +503,11 @@ func _p2p_on_state(state: String, error_text: String) -> void:
 				connecting = false
 				status_text = "Direct P2P  |  Lobby"
 				if p2p_role == "guest":
-					_send({"type": "join", "name": player_name, "character": "Ranger"})
+					var guest_character := "Ranger"
+					var guest_settings = _settings_node()
+					if guest_settings:
+						guest_character = str(guest_settings.get_character().get("id", "ranger"))
+					_send({"type": "join", "name": player_name, "character": guest_character})
 				lobby_updated.emit()
 		"closed":
 			if connected or connecting:
@@ -543,6 +569,22 @@ func _p2p_on_message(data: Dictionary) -> void:
 			duel_messages.append(data)
 		return
 	if p2p_role == "host":
+		if kind == "sync":
+			var sync_sender := int(data.get("__player", 2))
+			data["id"] = sync_sender
+			var sync_name := "Ranger"
+			var sync_character := "Ranger"
+			for entry in players:
+				if int(entry.get("id", -1)) == sync_sender:
+					sync_name = str(entry.get("name", "Ranger"))
+					sync_character = str(entry.get("character", "Ranger"))
+					break
+			data["name"] = sync_name
+			if not data.has("character"):
+				data["character"] = sync_character
+			_send(data)
+			_handle_message(JSON.stringify(data))
+			return
 		if kind == "join":
 			var sender_id := int(data.get("__player", 2))
 			var guest_name := str(data.get("name", "Ranger")).strip_edges().substr(0, 20)
@@ -739,6 +781,12 @@ func send_sync(state: Dictionary) -> void:
 		msg["id"] = client_id
 		msg["name"] = player_name
 	_send(msg)
+
+
+func set_player_name(new_name: String) -> void:
+	player_name = new_name.strip_edges().substr(0, 20)
+	if player_name == "":
+		player_name = default_name()
 
 
 func prune_remote_players() -> void:

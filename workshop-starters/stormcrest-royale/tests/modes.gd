@@ -53,7 +53,7 @@ func _run() -> void:
 	var training = load("res://scenes/training.tscn").instantiate()
 	root.add_child(training)
 	await _wait_physics(4)
-	check("training range loads with 4 targets and 6 weapons", training.targets.size() == 4 and training.player.slots.size() == 6 and training.state == "ready", "targets=%d slots=%d state=%s" % [training.targets.size(), training.player.slots.size(), training.state])
+	check("firing range loads with a still bot, four targets and 6 weapons", training.targets.size() == 5 and training.still_bot != null and training.player.slots.size() == 6 and training.state == "ready", "targets=%d slots=%d state=%s" % [training.targets.size(), training.player.slots.size(), training.state])
 	training.start_training()
 	await _wait_physics(2)
 	check("training starts with input enabled", training.state == "playing" and training.player.input_enabled)

@@ -399,6 +399,23 @@ func _build_water() -> void:
 	water.position = Vector3(0, WATER_Y, 0)
 	add_child(water)
 	_ocean = water
+	# Bright turquoise shallows hugging the coastline.
+	var shallows_mesh := CylinderMesh.new()
+	shallows_mesh.top_radius = 153.0
+	shallows_mesh.bottom_radius = 153.0
+	shallows_mesh.height = 0.03
+	shallows_mesh.radial_segments = 48
+	var shallows_mat := StandardMaterial3D.new()
+	shallows_mat.albedo_color = Color(0.28, 0.8, 0.86, 0.34)
+	shallows_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shallows_mat.roughness = 0.18
+	shallows_mat.metallic = 0.08
+	var shallows := MeshInstance3D.new()
+	shallows.name = "Shallows"
+	shallows.mesh = shallows_mesh
+	shallows.material_override = shallows_mat
+	shallows.position = Vector3(0, WATER_Y + 0.035, 0)
+	add_child(shallows)
 
 
 func _build_roads() -> void:
@@ -1173,6 +1190,18 @@ func get_lake_center() -> Vector2:
 
 func get_lake_radius() -> float:
 	return LAKE_RADIUS
+
+
+func coast_radius_at(angle: float) -> float:
+	return PLAY_RADIUS * (1.0 + sin(angle * 3.0 + 0.7) * 0.035 + sin(angle * 5.0 + 1.9) * 0.025)
+
+
+func get_coast_outline(segments: int = 96) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i in segments:
+		var angle := TAU * float(i) / float(segments)
+		pts.append(Vector2(cos(angle), sin(angle)) * coast_radius_at(angle))
+	return pts
 
 
 func _hill_normal(p: Vector3, radius: float, height: float) -> Vector3:

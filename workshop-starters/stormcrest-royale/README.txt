@@ -2,7 +2,7 @@ STORMCREST ROYALE - Low-Poly Battle Royale FPS (Godot 4)
 =======================================================
 
 A complete, original low-poly Battle Royale FPS that runs in the browser.
-You drop onto Crestfall Island with up to 40 AI rivals, loot weapons, ammo, shields
+You drop onto Crestfall Island with up to 60 AI rivals, loot weapons, ammo, shields
 and healing, avoid the shrinking storm and try to be the last ranger standing.
 
 This project is the finished game and the coding workshop project for
@@ -16,42 +16,46 @@ W A S D      move
 Mouse        look
 Left click   fire
 Right click  aim (mouse wheel changes zoom; sniper opens a scope)
-F3           FPS and render-scale overlay
-Pause menu   sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty
+1 - 6        switch weapon slot
+Q            quick swap to the next weapon
 R            reload
-E            pick up loot
-1 - 3        switch weapon slot
-Ammo         picked up automatically when you walk near it
-E on crate   search a loot crate
-Doors        swing open automatically when you approach
+E            pick up loot / interact / search a crate
 H            use best healing item
 G            drink a shield potion
+Shift        sprint
+Ctrl / C     crouch or slide while sprinting
+Space        jump / vault low obstacles
 Tab          open / close the ranger backpack
 M            open / close the full island map
-Shift        sprint
-Ctrl         crouch (collision capsule shrinks) or slide while sprinting
-Space        jump / vault low obstacles
+F3           FPS and render-scale overlay
 Esc          pause (also frees the mouse in the browser)
+Pause menu   sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty
+Settings     Key bindings lets you rebind reload, interact, heal, shield, bag, map, jump, sprint, crouch and swap
+Ammo         picked up automatically when you walk near it
+Doors        swing open automatically when you approach
 
 The browser demo shows a control briefing before you drop in. Click Drop In
 to lock the mouse, and press Esc to pause and get the pointer back.
 
 Phone and tablet
 ----------------
-On a touch screen the game shows on-screen controls after the first touch.
-The left stick moves, drag the right side of the screen to look, and the
-buttons fire, aim, jump, reload, swap weapon, heal, shield and crouch. The
-II button at the bottom centre opens the pause menu and settings. In the pause
-menu you can turn on Left-handed touch (stick right, buttons left), Compact
-HUD and Touch HUD size, or pick a colour-blind reticle palette. Menu focus
-works with the D-pad or left stick, A or Enter selects and B or Esc goes back.
+On a touch screen the game shows on-screen controls after the first touch,
+including in the Firing Range and Duel Arena. The left stick moves, drag the
+right side of the screen to look, and the buttons fire, aim, jump, reload,
+swap weapon, heal, shield, crouch/slide, open the map and pause. The II button
+at the bottom centre opens the pause menu and settings. In the pause menu you
+can turn on Left-handed touch (stick right, buttons left), Compact HUD and
+Touch HUD size, or pick a colour-blind reticle palette. Menu focus works with
+the D-pad or left stick, A or Enter selects and B or Esc goes back.
 
 Gamepad
 -------
 Plug in a controller: left stick moves, right stick looks, right trigger fires,
-left trigger aims, A jumps, X reloads, Y picks up loot, B swaps weapon, D-pad
-up heals and D-pad down drinks a shield. Settings has touch look sensitivity,
-gamepad look sensitivity, stick dead zone and aim assist.
+left trigger aims, A jumps or vaults, X reloads, Y picks up loot, B swaps
+weapon, D-pad up heals, D-pad down drinks a shield, D-pad left slides or
+crouches, D-pad right opens the map and Start pauses. The Duel Arena supports
+left stick movement, right stick aim and right trigger fire. Settings has touch
+look sensitivity, gamepad look sensitivity, stick dead zone and aim assist.
 
 Accessibility
 -------------
@@ -70,17 +74,19 @@ screens show medals and XP gained. A supply drop lands after 45 seconds with
 legendary weapons and supplies. Banners, hats and two reticle palettes unlock
 with levels, wins and completed daily contracts. The Warm-up Range button on
 the main menu starts a five-rival, no-storm practice match, and first-time
-coach marks explain move, look, shoot and loot. The Target Range button opens a
-separate practice range with static targets at 10 m, 25 m and 50 m, a moving
-target, all six weapons, unlimited ammo and live damage, DPS, accuracy and
-headshot stats (press T to reset, B starts a 30 second drill with a saved best
-score). Weapon mastery points from
+coach marks explain move, look, shoot and loot. The Firing Range button opens a
+separate practice scene: it is just you and a STILL BOT standing straight ahead
+that never moves or shoots back, with a live HP nameplate, body and headshot
+hit zones, and a short respawn when knocked down. Behind it are static targets
+at 10 m, 25 m and 50 m plus a moving target, all six weapons, unlimited ammo and
+live damage, DPS, accuracy and headshot stats (press T to reset, B starts a 30
+second drill with a saved best score). Weapon mastery points from
 damage unlock five skins per gun (Gilded, Crimson Edge, Arctic Camo and
 Stormforged); choose them in Settings > Cosmetics.
 
 Match setup and training
 ------------------------
-The Target Range opens a training scene with distance targets and live stats.
+The Firing Range (Target Range) opens a training scene with a still bot, distance targets and live stats. Nothing in the range moves toward you or shoots back.
 The Bot Lobby sets presets or custom rival count (1-30), AI difficulty, storm
 speed and a match seed; the same seed gives the same island, loot and spawns.
 The result screen shows the seed and rival count. Spawns are spread
@@ -153,6 +159,64 @@ farthest-point sampling with more candidate points, the first storm waits 120
 seconds and Ranger Camp adds a 15th landmark with roads to Storm Spire and
 Signal Station. Breezy Bluff, Stonewater Quarry and Dewdrop Orchard bring the
 island to 18 landmarks.
+
+Character / Loadout and online rooms
+------------------------------------
+The Character / Loadout button on the main menu opens a dedicated screen. Set
+your player name (saved on this device and used as your lobby name), choose one
+of the seven characters, pick an outfit colour palette, hat and banner, and
+build a starter loadout of up to three weapons. Every Battle Royale match starts
+with those weapons, full magazines and matching reserve ammo, and the Firing
+Range still carries all six guns. The same screen also has the weapon skin
+picker with live mastery progress. Outfit palettes unlock through levels,
+matches, wins and daily contracts.
+
+Rivals now start with just a pistol and loot for better weapons, attachments,
+healing and shield items. They sprint on long runs, crouch to heal, jump, vault
+low obstacles and slide into a retreat, and their picked-up attachments change
+their magazines and accuracy. Extra menu music plays quietly in the main menu,
+and the HUD and control lists use the same keyboard, controller and touch
+bindings in every mode.
+
+The in-match HUD now shows your player name and stance, shield and health
+numbers with colour feedback, a reload progress bar, weapon slot chips and the
+online lobby roster. Rival models gained shoulder pads, chest plates, visors,
+knee pads, gloves and backpack detail. Remote online rangers now take their
+character, outfit palette and hat from the synced data, and the 2D character
+preview draws a fuller animated ranger with banner stripe and weapon.
+
+Create Room and Join Room now work without a relay server. On the public demo
+there is no WebSocket server, so Create Room starts a Direct P2P session and
+shows an invite code, and Join Room accepts the host's invite code (pasted in
+the room field or Invite code box). The guest copies the reply code back and
+the host presses Connect Reply. When the teacher relay is running (?relay=auto
+or port 8789), Create Room and Join Room use short room codes as before. The
+lobby explains which flow is active.
+
+Online lobby and map visuals
+----------------------------
+The Classroom Lobby is now split into rounded cards: a live status pill and
+large room code header, a room form, the Direct P2P code exchange, side-by-side
+Players and Class standings lists, and the host game buttons. A Copy Share Link
+button copies the room link or the current P2P invite/reply code. During a live
+match an online HUD card shows the room or Direct P2P mode, whether you are host
+or guest, and each player's health. Classmates appear as animated remote
+rangers with walking limbs, a team colour ring, a soft foot shadow and a
+nameplate that turns red when hurt. Sync packets carry the chosen character so
+every screen shows the right colour, and the P2P host passes guest positions to
+the rest of the room.
+
+The full map now draws the real coastline, turquoise shallows, a beach rim,
+biome colour washes around every landmark, the lake bridge and shrine island,
+layered hill contours with summit markers, shaped landmark markers with small
+type glyphs, a storm glow and dashed safe-zone ring, a compass rose, a live
+match stats header and a legend that includes the online friend marker. Online
+friends are drawn by name on the full map and by colour on the minimap. The
+minimap also gains coastline layers, biome tints, the lake bridge, layered hills,
+compass ticks and a layered storm glow. The island water has a bright shallows
+ring, and the P2P duel arena gets a gradient sky, fog, fill light, exterior
+trees or cove water, floor paths, a centre ring, wall trims, corner towers with
+glowing lanterns and flags, and glass-style HUD cards.
 
 Island life update
 ------------------

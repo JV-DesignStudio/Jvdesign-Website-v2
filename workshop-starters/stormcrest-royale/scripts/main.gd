@@ -40,7 +40,15 @@ var _skin_progress_label: Label
 var _lobby_layer: Control
 var _lobby_code_input: LineEdit
 var _lobby_name_input: LineEdit
+var _lobby_create_button: Button
 var _lobby_status: Label
+var _lobby_status_dot: Label
+var _lobby_room_label: Label
+var _lobby_room_hint: Label
+var _lobby_mode_hint: Label
+var _lobby_share_button: Button
+var _lobby_players_title: Label
+var _lobby_standings_title: Label
 var _lobby_players: Label
 var _lobby_standings: Label
 var _lobby_share_label: Label
@@ -64,15 +72,37 @@ var _bot_preset_updating := false
 var _char_buttons: Array[Button] = []
 var _style_buttons: Array[Button] = []
 var _color_buttons: Array[Button] = []
+var _character_layer: Control
+var _character_back: Button
+var _char_menu_preview
+var _char_name_input: LineEdit
+var _char_name_label: Label
+var _char_menu_buttons: Array[Button] = []
+var _char_palette_buttons: Array[Button] = []
+var _char_palette_hint: Label
+var _char_hat_option: OptionButton
+var _char_banner_option: OptionButton
+var _char_loadout_options: Array[OptionButton] = []
+var _char_loadout_summary: Label
+var _char_skin_weapon_opt: OptionButton
+var _char_skin_choice_opt: OptionButton
+var _char_skin_progress_label: Label
+var _char_menu_updating := false
+var _menu_profile_label: Label
+var _rebind_action := ""
+var _keybind_buttons: Dictionary = {}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Settings.apply()
+	if Sound:
+		Sound.start_menu_music()
 	_build_menu()
 	_build_how_to_play()
 	_build_settings()
+	_build_character_menu()
 	_build_lobby()
 	_build_bot_lobby()
 	_ensure_focusable(self)
@@ -308,7 +338,7 @@ func _build_menu() -> void:
 	lobby_button.position = Vector2(32, 226)
 	lobby_button.pressed.connect(_on_lobby_button)
 	add_child(lobby_button)
-	var range_button := _make_button("Target Range", Color(0.42, 0.82, 0.92))
+	var range_button := _make_button("Firing Range", Color(0.42, 0.82, 0.92))
 	range_button.custom_minimum_size = Vector2(210, 44)
 	range_button.add_theme_font_size_override("font_size", 16)
 	range_button.position = Vector2(32, 282)
@@ -320,8 +350,15 @@ func _build_menu() -> void:
 	bot_lobby_button.position = Vector2(32, 338)
 	bot_lobby_button.pressed.connect(_on_bot_lobby_button)
 	add_child(bot_lobby_button)
+	var character_button := _make_button("Character / Loadout", Color(0.75, 0.62, 1.0))
+	character_button.custom_minimum_size = Vector2(210, 44)
+	character_button.add_theme_font_size_override("font_size", 15)
+	character_button.position = Vector2(32, 394)
+	character_button.pressed.connect(_on_character_menu)
+	add_child(character_button)
 	var profile_label := Label.new()
-	profile_label.text = Profile.get_menu_summary()
+	_menu_profile_label = profile_label
+	profile_label.text = "%s\n%s" % [Settings.get_player_name(), Profile.get_menu_summary()]
 	profile_label.add_theme_font_size_override("font_size", 13)
 	profile_label.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0))
 	profile_label.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.12))
@@ -371,19 +408,20 @@ func _build_how_to_play() -> void:
 	box.add_child(_make_label("How to Play", 32, TITLE_COLOR, true))
 	var info := _make_label(
 		"W A S D  move          Mouse  look          Left click  fire\n" +
-		"Right click  aim + mouse wheel zoom          R  reload          E  pick up loot\n" +
-		"1 - 5  switch weapon          H  heal          G  shield potion          F3  FPS\n" +
-		"Space  jump          Shift  sprint          Ctrl  crouch / slide\n" +
-		"Tab  inventory          Esc  pause, free your mouse and open settings",
-		17, Color(0.94, 0.96, 1.0))
+		"Right click  aim + mouse wheel zoom          R  reload          E  pick up / interact\n" +
+		"1 - 6  switch weapon          Q  swap weapon          H  heal          G  shield potion          F3  FPS\n" +
+		"Space  jump / vault          Shift  sprint          Ctrl / C  crouch / slide\n" +
+		"Tab  inventory / backpack          M  island map          Esc  pause, free mouse and open settings\n" +
+		Settings.CONTROL_HELP_GAMEPAD + "\n" +
+		Settings.CONTROL_HELP_TOUCH,
+		14, Color(0.94, 0.96, 1.0))
 	box.add_child(info)
 	var tips := _make_label(
 		"Loot has five rarities: Common, Uncommon, Rare, Epic and Legendary.\n" +
 		"Shield absorbs damage before health. The purple storm hurts anyone outside it.\n" +
-		"Phone: left stick moves, drag the right side to look, buttons fire and aim.\n" +
-		"Gamepad: left stick moves, right stick looks, triggers fire and aim, A jumps, X reloads, Y picks up.\n" +
+		"Firing Range: just you and a still bot. Warm-up Range: five rivals, no storm.\n" +
 		"Be the last ranger standing to win the match.",
-		15, Color(0.82, 0.9, 1.0))
+		14, Color(0.82, 0.9, 1.0))
 	box.add_child(tips)
 	_how_back = _make_button("Back", Color(0.34, 0.9, 0.55))
 	_how_back.pressed.connect(_on_how_back)
@@ -437,6 +475,7 @@ func _build_settings() -> void:
 	aim_row.add_child(_aim_label)
 	aim_slider.value_changed.connect(_on_aim_sensitivity_changed)
 	box.add_child(aim_row)
+	_add_keybind_rows(box)
 	box.add_child(_make_label("Video and audio", 22, TITLE_COLOR, false))
 	# Volume
 	var vol_row := HBoxContainer.new()
@@ -819,26 +858,425 @@ func _on_skin_selected(index: int) -> void:
 	_refresh_skin_options()
 
 
+func _lobby_card(parent: VBoxContainer, title: String, accent: Color, margin: int = 14) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	var sb := _stylebox(Color(0.05, 0.08, 0.16, 0.72), Color(accent.r, accent.g, accent.b, 0.42), 16, margin)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 8)
+	panel.add_child(content)
+	if title != "":
+		var heading := _make_label(title, 15, accent, true)
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		content.add_child(heading)
+	return content
+
+
+func _build_character_menu() -> void:
+	var built := _make_modal()
+	_character_layer = built[0]
+	var box: VBoxContainer = built[1]
+	box.add_child(_make_label("Character / Loadout", 32, TITLE_COLOR, true))
+	var subtitle := _make_label("Set your name, ranger look, outfit colour, hat, banner and starting weapons.", 14, Color(0.88, 0.94, 1.0))
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.custom_minimum_size = Vector2(640, 0)
+	box.add_child(subtitle)
+	var top_row := HBoxContainer.new()
+	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	top_row.add_theme_constant_override("separation", 14)
+	box.add_child(top_row)
+	var preview_panel := PanelContainer.new()
+	preview_panel.add_theme_stylebox_override("panel", _stylebox(Color(0.04, 0.07, 0.15, 0.78), Color(0.75, 0.62, 1.0, 0.45), 16, 10))
+	preview_panel.custom_minimum_size = Vector2(200, 232)
+	top_row.add_child(preview_panel)
+	var preview_box := VBoxContainer.new()
+	preview_box.add_theme_constant_override("separation", 4)
+	preview_panel.add_child(preview_box)
+	_char_menu_preview = CharacterPreviewScript.new()
+	_char_menu_preview.custom_minimum_size = Vector2(176, 176)
+	_char_menu_preview.size = Vector2(176, 176)
+	preview_box.add_child(_char_menu_preview)
+	_char_name_label = _make_label("", 12, Color(1.0, 0.94, 0.7))
+	_char_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_char_name_label.custom_minimum_size = Vector2(176, 0)
+	preview_box.add_child(_char_name_label)
+	var right_box := VBoxContainer.new()
+	right_box.add_theme_constant_override("separation", 7)
+	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(right_box)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 10)
+	var name_title := _make_label("Name", 15, TITLE_COLOR)
+	name_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_title.custom_minimum_size = Vector2(86, 0)
+	name_row.add_child(name_title)
+	_char_name_input = LineEdit.new()
+	_char_name_input.placeholder_text = "Ranger"
+	_char_name_input.max_length = 20
+	_char_name_input.custom_minimum_size = Vector2(250, 36)
+	_char_name_input.text = Settings.player_name
+	_char_name_input.text_changed.connect(_on_char_name_changed)
+	name_row.add_child(_char_name_input)
+	right_box.add_child(name_row)
+	var char_title := _make_label("Character", 15, TITLE_COLOR)
+	char_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	right_box.add_child(char_title)
+	_char_menu_buttons.clear()
+	var char_grid := GridContainer.new()
+	char_grid.columns = 4
+	char_grid.add_theme_constant_override("h_separation", 6)
+	char_grid.add_theme_constant_override("v_separation", 6)
+	for i in Settings.CHARACTERS.size():
+		var ch: Dictionary = Settings.CHARACTERS[i]
+		var unlocked_btn: bool = Settings.is_character_unlocked(i)
+		var btn := Button.new()
+		btn.text = str(ch["name"]) if unlocked_btn else str(ch["name"]) + " (lock)"
+		btn.disabled = not unlocked_btn
+		btn.custom_minimum_size = Vector2(98, 34)
+		btn.add_theme_font_size_override("font_size", 12)
+		var idx := i
+		btn.pressed.connect(func(): _on_character_selected(idx))
+		char_grid.add_child(btn)
+		_char_menu_buttons.append(btn)
+	right_box.add_child(char_grid)
+	var palette_title := _make_label("Outfit colour", 15, TITLE_COLOR)
+	palette_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	right_box.add_child(palette_title)
+	_char_palette_buttons.clear()
+	var palette_grid := GridContainer.new()
+	palette_grid.columns = 4
+	palette_grid.add_theme_constant_override("h_separation", 6)
+	palette_grid.add_theme_constant_override("v_separation", 6)
+	for palette in Settings.LOOK_PALETTES:
+		var pbtn := Button.new()
+		pbtn.text = str(palette["name"])
+		pbtn.custom_minimum_size = Vector2(98, 30)
+		pbtn.add_theme_font_size_override("font_size", 12)
+		var pid := str(palette["id"])
+		if pid != "classic":
+			pbtn.add_theme_color_override("font_color", (palette["color"] as Color).lightened(0.3))
+		pbtn.pressed.connect(func(): _on_look_palette_selected(pid))
+		palette_grid.add_child(pbtn)
+		_char_palette_buttons.append(pbtn)
+	right_box.add_child(palette_grid)
+	_char_palette_hint = _make_label("", 11, Color(0.8, 0.88, 1.0, 0.88))
+	_char_palette_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_char_palette_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_char_palette_hint.custom_minimum_size = Vector2(300, 0)
+	right_box.add_child(_char_palette_hint)
+	var hat_row := HBoxContainer.new()
+	hat_row.add_theme_constant_override("separation", 10)
+	var hat_title := _make_label("Hat", 15, TITLE_COLOR)
+	hat_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hat_title.custom_minimum_size = Vector2(86, 0)
+	hat_row.add_child(hat_title)
+	_char_hat_option = OptionButton.new()
+	_char_hat_option.custom_minimum_size = Vector2(250, 34)
+	_char_hat_option.item_selected.connect(_on_hat_selected)
+	hat_row.add_child(_char_hat_option)
+	right_box.add_child(hat_row)
+	var banner_row := HBoxContainer.new()
+	banner_row.add_theme_constant_override("separation", 10)
+	var banner_title := _make_label("Banner", 15, TITLE_COLOR)
+	banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	banner_title.custom_minimum_size = Vector2(86, 0)
+	banner_row.add_child(banner_title)
+	_char_banner_option = OptionButton.new()
+	_char_banner_option.custom_minimum_size = Vector2(250, 34)
+	_char_banner_option.item_selected.connect(_on_banner_selected)
+	banner_row.add_child(_char_banner_option)
+	right_box.add_child(banner_row)
+	box.add_child(_make_label("Loadout", 22, TITLE_COLOR, false))
+	var loadout_hint := _make_label("Pick up to three weapons for the start of a Battle Royale match. You can still loot more weapons on the island.", 13, Color(0.82, 0.9, 1.0))
+	loadout_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	loadout_hint.custom_minimum_size = Vector2(620, 0)
+	box.add_child(loadout_hint)
+	var slots_row := HBoxContainer.new()
+	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	slots_row.add_theme_constant_override("separation", 12)
+	box.add_child(slots_row)
+	_char_loadout_options.clear()
+	for slot in Settings.MAX_LOADOUT:
+		var col_box := VBoxContainer.new()
+		col_box.add_theme_constant_override("separation", 3)
+		var slot_label := _make_label("Slot %d" % (slot + 1), 13, Color(0.86, 0.92, 1.0))
+		col_box.add_child(slot_label)
+		var opt := OptionButton.new()
+		opt.custom_minimum_size = Vector2(158, 36)
+		opt.item_selected.connect(_on_loadout_slot_selected.bind(slot))
+		col_box.add_child(opt)
+		slots_row.add_child(col_box)
+		_char_loadout_options.append(opt)
+	_char_loadout_summary = _make_label("", 13, Color(1.0, 0.9, 0.62))
+	box.add_child(_char_loadout_summary)
+	box.add_child(_make_label("Weapon skins", 18, TITLE_COLOR, false))
+	var skin_row := HBoxContainer.new()
+	skin_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	skin_row.add_theme_constant_override("separation", 10)
+	box.add_child(skin_row)
+	_char_skin_weapon_opt = OptionButton.new()
+	_char_skin_weapon_opt.custom_minimum_size = Vector2(210, 36)
+	for wid in Weapons.WEAPON_IDS:
+		_char_skin_weapon_opt.add_item(str(Weapons.get_def(wid)["name"]))
+	_char_skin_weapon_opt.item_selected.connect(_on_char_skin_weapon_selected)
+	skin_row.add_child(_char_skin_weapon_opt)
+	_char_skin_choice_opt = OptionButton.new()
+	_char_skin_choice_opt.custom_minimum_size = Vector2(210, 36)
+	_char_skin_choice_opt.item_selected.connect(_on_char_skin_selected)
+	skin_row.add_child(_char_skin_choice_opt)
+	_char_skin_progress_label = _make_label("", 12, Color(0.86, 0.92, 1.0))
+	box.add_child(_char_skin_progress_label)
+	_character_back = _make_button("Back", Color(0.34, 0.9, 0.55))
+	_character_back.pressed.connect(_on_character_back)
+	box.add_child(_character_back)
+	_refresh_character_menu()
+
+
+func _on_character_menu() -> void:
+	Sound.play("click")
+	if _character_layer == null:
+		return
+	if _how_layer:
+		_how_layer.visible = false
+	if _settings_layer:
+		_settings_layer.visible = false
+	if _lobby_layer:
+		_lobby_layer.visible = false
+	if _bot_lobby_layer:
+		_bot_lobby_layer.visible = false
+	_char_name_input.text = Settings.player_name
+	_character_layer.visible = true
+	_refresh_character_menu()
+	if _character_back:
+		_character_back.call_deferred("grab_focus")
+
+
+func _on_character_back() -> void:
+	Sound.play("click")
+	if _character_layer:
+		_character_layer.visible = false
+	_focus_main()
+
+
+func _on_char_name_changed(text: String) -> void:
+	Settings.player_name = text.strip_edges().substr(0, 20)
+	Settings.save_settings()
+	if _menu_profile_label:
+		_menu_profile_label.text = "%s\n%s" % [Settings.get_player_name(), Profile.get_menu_summary()]
+	if _char_name_label:
+		var ch: Dictionary = Settings.get_character()
+		_char_name_label.text = "%s\n%s - %s hat" % [Settings.get_player_name(), str(ch["name"]), str(ch["hat"])]
+
+
+func _refresh_character_menu() -> void:
+	if _character_layer == null:
+		return
+	_char_menu_updating = true
+	var ch: Dictionary = Settings.get_character()
+	if _char_name_label:
+		_char_name_label.text = "%s\n%s - %s hat" % [Settings.get_player_name(), str(ch["name"]), str(ch["hat"])]
+		var name_col: Color = ch["color"]
+		_char_name_label.add_theme_color_override("font_color", name_col.lightened(0.3))
+	for i in _char_menu_buttons.size():
+		var unlocked: bool = Settings.is_character_unlocked(i)
+		var selected: bool = unlocked and i == Settings.character_index
+		_char_menu_buttons[i].disabled = not unlocked
+		_char_menu_buttons[i].modulate = Color(1.0, 0.94, 0.6) if selected else (Color(0.78, 0.8, 0.88, 0.85) if unlocked else Color(0.45, 0.47, 0.52, 0.55))
+	var active_look := Settings.active_look_palette()
+	var locked_looks: Array[String] = []
+	for i in _char_palette_buttons.size():
+		var palette: Dictionary = Settings.LOOK_PALETTES[i]
+		var pid := str(palette["id"])
+		var unlocked_look: bool = Settings.is_look_palette_unlocked(pid)
+		var selected_palette: bool = pid == active_look
+		_char_palette_buttons[i].text = str(palette["name"]) if unlocked_look else str(palette["name"]) + " (lock)"
+		_char_palette_buttons[i].disabled = not unlocked_look
+		_char_palette_buttons[i].modulate = Color(1, 1, 1) if selected_palette else (Color(0.68, 0.7, 0.78, 0.62) if unlocked_look else Color(0.45, 0.47, 0.52, 0.55))
+		if not unlocked_look:
+			locked_looks.append("%s: %s" % [str(palette["name"]), str(palette.get("requirement", ""))])
+	if _char_palette_hint:
+		_char_palette_hint.text = "All outfit colours unlocked" if locked_looks.is_empty() else "Unlock: " + " | ".join(PackedStringArray(locked_looks))
+	if _char_hat_option:
+		_char_hat_option.clear()
+		for i in Settings.HAT_OPTIONS.size():
+			var entry: Dictionary = Settings.HAT_OPTIONS[i]
+			_char_hat_option.add_item(str(entry["name"]))
+			if not Settings.is_hat_unlocked(str(entry["id"])):
+				_char_hat_option.set_item_disabled(i, true)
+			if str(entry["id"]) == Settings.hat_override:
+				_char_hat_option.selected = i
+	if _char_banner_option:
+		_char_banner_option.clear()
+		var banners: Array[Dictionary] = Profile.get_banners()
+		for i in banners.size():
+			_char_banner_option.add_item(str(banners[i]["name"]))
+			if not bool(banners[i]["unlocked"]):
+				_char_banner_option.set_item_disabled(i, true)
+			if str(banners[i]["id"]) == Profile.banner_id:
+				_char_banner_option.selected = i
+	var ids: Array[String] = Settings.get_loadout()
+	for slot in _char_loadout_options.size():
+		var opt: OptionButton = _char_loadout_options[slot]
+		opt.clear()
+		if slot > 0:
+			opt.add_item("Empty")
+		for wi in Settings.LOADOUT_WEAPONS.size():
+			opt.add_item(str(Weapons.get_def(Settings.LOADOUT_WEAPONS[wi])["name"]))
+		var chosen := 0
+		if slot < ids.size():
+			var widx: int = Settings.LOADOUT_WEAPONS.find(ids[slot])
+			if widx >= 0:
+				chosen = widx + (1 if slot > 0 else 0)
+		opt.selected = chosen
+	if _char_loadout_summary:
+		var names: Array[String] = []
+		for wid in ids:
+			names.append(str(Weapons.get_def(wid)["name"]))
+		_char_loadout_summary.text = "Starter loadout: " + " + ".join(PackedStringArray(names))
+	_refresh_char_skin_options()
+	if _char_menu_preview:
+		_char_menu_preview.queue_redraw()
+	_char_menu_updating = false
+
+
+func _on_look_palette_selected(id: String) -> void:
+	if not Settings.is_look_palette_unlocked(id):
+		Sound.play("click", -12.0, 0.8)
+		return
+	Sound.play("click")
+	Settings.look_palette = id
+	Settings.save_settings()
+	_refresh_choice_buttons()
+	_refresh_character_menu()
+
+
+func _on_loadout_slot_selected(option_index: int, slot: int) -> void:
+	if _char_menu_updating:
+		return
+	Sound.play("click")
+	var ids: Array[String] = Settings.get_loadout()
+	while ids.size() < Settings.MAX_LOADOUT:
+		ids.append("")
+	if slot == 0:
+		ids[0] = Settings.LOADOUT_WEAPONS[clampi(option_index, 0, Settings.LOADOUT_WEAPONS.size() - 1)]
+	elif slot < ids.size():
+		ids[slot] = "" if option_index <= 0 else Settings.LOADOUT_WEAPONS[clampi(option_index - 1, 0, Settings.LOADOUT_WEAPONS.size() - 1)]
+	var cleaned: Array[String] = []
+	for wid in ids:
+		if wid != "" and not cleaned.has(wid):
+			cleaned.append(wid)
+	Settings.set_loadout(cleaned)
+	Settings.save_settings()
+	_refresh_character_menu()
+
+
+func _refresh_char_skin_options() -> void:
+	if _char_skin_weapon_opt == null or _char_skin_choice_opt == null:
+		return
+	var wid: String = Weapons.WEAPON_IDS[clampi(_char_skin_weapon_opt.selected, 0, Weapons.WEAPON_IDS.size() - 1)]
+	var selected_skin: String = Settings.get_weapon_skin(wid)
+	_char_skin_choice_opt.clear()
+	var chosen_idx := 0
+	for si in Weapons.SKIN_IDS.size():
+		var skin_id: String = Weapons.SKIN_IDS[si]
+		var skin: Dictionary = Weapons.SKINS[skin_id]
+		var req: int = Weapons.skin_required_points(skin_id)
+		var unlocked: bool = Profile.is_weapon_skin_unlocked(wid, skin_id)
+		var label := str(skin["name"]) if unlocked else "%s (%d pts)" % [str(skin["name"]), req]
+		_char_skin_choice_opt.add_item(label)
+		if not unlocked:
+			_char_skin_choice_opt.set_item_disabled(si, true)
+		if skin_id == selected_skin:
+			chosen_idx = si
+	_char_skin_choice_opt.selected = chosen_idx
+	if _char_skin_progress_label:
+		var pts: int = Profile.get_weapon_points(wid)
+		var level: int = Profile.get_weapon_level(wid)
+		var next_skin: Dictionary = Profile.get_weapon_next_skin(wid)
+		if next_skin.is_empty():
+			_char_skin_progress_label.text = "%s level %d - %d mastery points - all skins unlocked" % [str(Weapons.get_def(wid)["name"]), level, pts]
+		else:
+			_char_skin_progress_label.text = "%s level %d - %d pts - next: %s (%d more)" % [str(Weapons.get_def(wid)["name"]), level, pts, str(next_skin["name"]), int(next_skin["remaining"])]
+
+
+func _on_char_skin_weapon_selected(_index: int) -> void:
+	Sound.play("click")
+	_refresh_char_skin_options()
+
+
+func _on_char_skin_selected(index: int) -> void:
+	if _char_skin_weapon_opt == null:
+		return
+	var wid: String = Weapons.WEAPON_IDS[clampi(_char_skin_weapon_opt.selected, 0, Weapons.WEAPON_IDS.size() - 1)]
+	var skin_id: String = Weapons.SKIN_IDS[clampi(index, 0, Weapons.SKIN_IDS.size() - 1)]
+	if Settings.set_weapon_skin(wid, skin_id):
+		Sound.play("click")
+	_refresh_char_skin_options()
+	_refresh_skin_options()
+
+
 func _build_lobby() -> void:
 	var built := _make_modal()
 	_lobby_layer = built[0]
 	var box: VBoxContainer = built[1]
-	box.add_child(_make_label("Classroom Lobby", 32, TITLE_COLOR, true))
-	var note := _make_label("Play a shared seeded match with your class, or connect Direct P2P with up to 4 browsers. The host can start a 4-player Duel Arena, co-op bot waves or Co-op Island Survival with maps, weapons, health pads, synced shots and a rematch series. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_row.add_theme_constant_override("separation", 12)
+	var title_label := _make_label("Classroom Lobby", 32, TITLE_COLOR, true)
+	title_row.add_child(title_label)
+	var live_pill := _make_label("ONLINE", 12, Color(0.55, 1.0, 0.78), true)
+	live_pill.add_theme_color_override("font_outline_color", Color(0.03, 0.16, 0.1))
+	title_row.add_child(live_pill)
+	box.add_child(title_row)
+	var note := _make_label("Play a shared seeded island match with your class, or connect Direct P2P with up to 4 browsers. The host can start a 4-player Duel Arena, co-op bot waves or Co-op Island Survival with maps, weapons, health pads, synced shots and a rematch series. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(680, 0)
 	box.add_child(note)
+	var status_card := _lobby_card(box, "", Color(0.45, 0.9, 1.0))
+	var status_row := HBoxContainer.new()
+	status_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	status_row.add_theme_constant_override("separation", 10)
+	_lobby_status_dot = _make_label("●", 18, Color(0.95, 0.7, 0.35))
+	status_row.add_child(_lobby_status_dot)
+	_lobby_status = _make_label("Not connected", 15, Color(1.0, 0.9, 0.62))
+	status_row.add_child(_lobby_status)
+	status_card.add_child(status_row)
+	_lobby_room_label = _make_label("NO ROOM YET", 28, Color(0.95, 0.98, 1.0), true)
+	_lobby_room_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_card.add_child(_lobby_room_label)
+	_lobby_share_label = _make_label("", 12, Color(0.78, 0.88, 1.0))
+	_lobby_share_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lobby_share_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_share_label.custom_minimum_size = Vector2(620, 0)
+	status_card.add_child(_lobby_share_label)
+	var share_row := HBoxContainer.new()
+	share_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	share_row.add_theme_constant_override("separation", 10)
+	_lobby_share_button = _make_button("Copy Share Link", Color(0.55, 0.75, 1.0))
+	_lobby_share_button.custom_minimum_size = Vector2(220, 38)
+	_lobby_share_button.add_theme_font_size_override("font_size", 14)
+	_lobby_share_button.pressed.connect(_on_lobby_copy_share)
+	share_row.add_child(_lobby_share_button)
+	status_card.add_child(share_row)
+	var room_card := _lobby_card(box, "Join or create a class room", Color(0.55, 0.75, 1.0))
+	_lobby_room_hint = _make_label("", 12, Color(0.84, 0.92, 1.0))
+	_lobby_room_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_lobby_room_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_room_hint.custom_minimum_size = Vector2(620, 0)
+	room_card.add_child(_lobby_room_hint)
 	var fields_row := HBoxContainer.new()
 	fields_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	fields_row.add_theme_constant_override("separation", 12)
 	var code_label := Label.new()
-	code_label.text = "Room code"
+	code_label.text = "Room / invite code"
 	code_label.add_theme_font_size_override("font_size", 15)
 	fields_row.add_child(code_label)
 	_lobby_code_input = LineEdit.new()
-	_lobby_code_input.placeholder_text = "CODE"
-	_lobby_code_input.max_length = 12
-	_lobby_code_input.custom_minimum_size = Vector2(150, 36)
+	_lobby_code_input.placeholder_text = "CODE or invite code"
+	_lobby_code_input.max_length = 2048
+	_lobby_code_input.custom_minimum_size = Vector2(230, 36)
 	fields_row.add_child(_lobby_code_input)
 	var name_label := Label.new()
 	name_label.text = "Your name"
@@ -849,15 +1287,15 @@ func _build_lobby() -> void:
 	_lobby_name_input.max_length = 20
 	_lobby_name_input.custom_minimum_size = Vector2(190, 36)
 	fields_row.add_child(_lobby_name_input)
-	box.add_child(fields_row)
+	room_card.add_child(fields_row)
 	var button_row := HBoxContainer.new()
 	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	button_row.add_theme_constant_override("separation", 10)
-	var create_btn := _make_button("Create Room", Color(0.32, 0.88, 0.55))
-	create_btn.custom_minimum_size = Vector2(170, 44)
-	create_btn.add_theme_font_size_override("font_size", 15)
-	create_btn.pressed.connect(_on_lobby_create)
-	button_row.add_child(create_btn)
+	_lobby_create_button = _make_button("Create Room", Color(0.32, 0.88, 0.55))
+	_lobby_create_button.custom_minimum_size = Vector2(190, 44)
+	_lobby_create_button.add_theme_font_size_override("font_size", 14)
+	_lobby_create_button.pressed.connect(_on_lobby_create)
+	button_row.add_child(_lobby_create_button)
 	_lobby_join_button = _make_button("Join Room", Color(0.55, 0.75, 1.0))
 	_lobby_join_button.custom_minimum_size = Vector2(170, 44)
 	_lobby_join_button.add_theme_font_size_override("font_size", 15)
@@ -868,16 +1306,12 @@ func _build_lobby() -> void:
 	leave_btn.add_theme_font_size_override("font_size", 15)
 	leave_btn.pressed.connect(_on_lobby_leave)
 	button_row.add_child(leave_btn)
-	box.add_child(button_row)
-	_lobby_status = _make_label("Not connected", 15, Color(1.0, 0.9, 0.62))
-	box.add_child(_lobby_status)
-	_lobby_share_label = _make_label("", 12, Color(0.78, 0.88, 1.0))
-	box.add_child(_lobby_share_label)
-	box.add_child(_make_label("Direct P2P (no server)", 17, Color(0.78, 0.92, 1.0)))
-	var p2p_hint := _make_label("Host P2P makes an invite code. Your friend pastes it into Invite code and presses Join P2P, then sends back the Reply code. Paste the Reply code here and press Connect Reply. Works browser to browser with no relay.", 12, Color(0.82, 0.9, 1.0))
+	room_card.add_child(button_row)
+	var p2p_card := _lobby_card(box, "Direct P2P (no server)", Color(0.78, 0.92, 1.0))
+	var p2p_hint := _make_label("Create Room and Join Room use this Direct P2P flow automatically when no relay is running. Host makes an invite code, the guest pastes it and presses Join P2P or Join Room, then sends back the Reply code and the host presses Connect Reply. Works browser to browser with no server.", 12, Color(0.82, 0.9, 1.0))
 	p2p_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p2p_hint.custom_minimum_size = Vector2(620, 0)
-	box.add_child(p2p_hint)
+	p2p_card.add_child(p2p_hint)
 	var invite_row := HBoxContainer.new()
 	invite_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	invite_row.add_theme_constant_override("separation", 10)
@@ -896,7 +1330,7 @@ func _build_lobby() -> void:
 	invite_copy.add_theme_font_size_override("font_size", 13)
 	invite_copy.pressed.connect(_on_lobby_copy_code.bind("offer"))
 	invite_row.add_child(invite_copy)
-	box.add_child(invite_row)
+	p2p_card.add_child(invite_row)
 	var reply_row := HBoxContainer.new()
 	reply_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	reply_row.add_theme_constant_override("separation", 10)
@@ -915,7 +1349,7 @@ func _build_lobby() -> void:
 	reply_copy.add_theme_font_size_override("font_size", 13)
 	reply_copy.pressed.connect(_on_lobby_copy_code.bind("reply"))
 	reply_row.add_child(reply_copy)
-	box.add_child(reply_row)
+	p2p_card.add_child(reply_row)
 	var p2p_row := HBoxContainer.new()
 	p2p_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	p2p_row.add_theme_constant_override("separation", 10)
@@ -934,28 +1368,60 @@ func _build_lobby() -> void:
 	p2p_connect_btn.add_theme_font_size_override("font_size", 14)
 	p2p_connect_btn.pressed.connect(_on_lobby_p2p_connect_reply)
 	p2p_row.add_child(p2p_connect_btn)
-	box.add_child(p2p_row)
+	p2p_card.add_child(p2p_row)
+	var lists_row := HBoxContainer.new()
+	lists_row.add_theme_constant_override("separation", 12)
+	box.add_child(lists_row)
+	var players_card := PanelContainer.new()
+	players_card.add_theme_stylebox_override("panel", _stylebox(Color(0.05, 0.08, 0.16, 0.72), Color(0.45, 0.9, 0.6, 0.4), 16, 14))
+	players_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lists_row.add_child(players_card)
+	var players_box := VBoxContainer.new()
+	players_box.add_theme_constant_override("separation", 6)
+	players_card.add_child(players_box)
+	_lobby_players_title = _make_label("Players", 15, Color(0.6, 0.96, 0.74), true)
+	_lobby_players_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	players_box.add_child(_lobby_players_title)
 	_lobby_players = _make_label("", 14, Color(0.9, 0.95, 1.0))
 	_lobby_players.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	box.add_child(_lobby_players)
+	_lobby_players.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_players.custom_minimum_size = Vector2(330, 110)
+	players_box.add_child(_lobby_players)
+	var standings_card := PanelContainer.new()
+	standings_card.add_theme_stylebox_override("panel", _stylebox(Color(0.05, 0.08, 0.16, 0.72), Color(1.0, 0.82, 0.35, 0.4), 16, 14))
+	standings_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lists_row.add_child(standings_card)
+	var standings_box := VBoxContainer.new()
+	standings_box.add_theme_constant_override("separation", 6)
+	standings_card.add_child(standings_box)
+	_lobby_standings_title = _make_label("Standings", 15, Color(1.0, 0.88, 0.56), true)
+	_lobby_standings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	standings_box.add_child(_lobby_standings_title)
 	_lobby_standings = _make_label("", 14, Color(1.0, 0.9, 0.65))
 	_lobby_standings.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	box.add_child(_lobby_standings)
+	_lobby_standings.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_standings.custom_minimum_size = Vector2(330, 110)
+	standings_box.add_child(_lobby_standings)
+	var modes_card := _lobby_card(box, "Start a game (host)", Color(1.0, 0.82, 0.32))
+	_lobby_mode_hint = _make_label("Duel: free-for-all, first to 3 eliminations  |  Co-op: 3 bot waves  |  Survival: endless waves on Island Cove", 12, Color(0.86, 0.92, 1.0))
+	_lobby_mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_mode_hint.custom_minimum_size = Vector2(620, 0)
+	modes_card.add_child(_lobby_mode_hint)
 	_lobby_start_button = _make_button("Start Match (host)", Color(1.0, 0.82, 0.32))
 	_lobby_start_button.pressed.connect(_on_lobby_start)
-	box.add_child(_lobby_start_button)
+	modes_card.add_child(_lobby_start_button)
 	_lobby_duel_button = _make_button("Start P2P Duel Arena (host)", Color(0.95, 0.55, 0.45))
 	_lobby_duel_button.pressed.connect(_on_lobby_duel_start)
-	box.add_child(_lobby_duel_button)
+	modes_card.add_child(_lobby_duel_button)
 	_lobby_coop_button = _make_button("Start Co-op Bot Waves (host)", Color(0.45, 0.88, 0.62))
 	_lobby_coop_button.pressed.connect(_on_lobby_coop_start)
-	box.add_child(_lobby_coop_button)
+	modes_card.add_child(_lobby_coop_button)
 	_lobby_survival_button = _make_button("Start Co-op Island Survival (host)", Color(0.98, 0.72, 0.35))
 	_lobby_survival_button.pressed.connect(_on_lobby_survival_start)
-	box.add_child(_lobby_survival_button)
+	modes_card.add_child(_lobby_survival_button)
 	_lobby_invite_button = _make_button("Invite Another Player", Color(0.55, 0.75, 1.0))
 	_lobby_invite_button.pressed.connect(_on_lobby_invite)
-	box.add_child(_lobby_invite_button)
+	modes_card.add_child(_lobby_invite_button)
 	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
 	back.pressed.connect(_on_lobby_back)
 	box.add_child(back)
@@ -1097,20 +1563,49 @@ func _on_lobby_create() -> void:
 	Sound.play("click")
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
-	Lobby.create_room(_lobby_name_input.text)
-	_lobby_code_input.text = Lobby.room_code
+	if Lobby.relay_available():
+		Lobby.create_room(_lobby_name_input.text)
+		_lobby_code_input.text = Lobby.room_code
+	else:
+		if _lobby_p2p_offer:
+			_lobby_p2p_offer.text = ""
+		if _lobby_p2p_reply:
+			_lobby_p2p_reply.text = ""
+		_lobby_code_input.text = ""
+		Lobby.start_p2p_host(_lobby_name_input.text)
 	_refresh_lobby()
 
 
 func _on_lobby_join() -> void:
 	Sound.play("click")
-	var code := _lobby_code_input.text.strip_edges().to_upper()
-	if code == "":
-		_lobby_status.text = "Enter a room code first"
-		return
+	var code := _lobby_code_input.text.strip_edges()
+	var invite := _lobby_p2p_offer.text.strip_edges() if _lobby_p2p_offer else ""
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
-	Lobby.connect_room(code, _lobby_name_input.text)
+	var use_p2p := false
+	var join_code := ""
+	if code.length() > 16:
+		use_p2p = true
+		join_code = code
+	elif invite.length() > 16 and (code == "" or not Lobby.relay_available()):
+		use_p2p = true
+		join_code = invite
+	elif not Lobby.relay_available():
+		if invite != "":
+			use_p2p = true
+			join_code = invite
+		else:
+			_lobby_status.text = "No relay here: press Create Room on the host, then paste their invite code."
+			return
+	elif code == "":
+		_lobby_status.text = "Enter a room code or invite code first"
+		return
+	if use_p2p:
+		if _lobby_p2p_reply:
+			_lobby_p2p_reply.text = ""
+		Lobby.join_p2p(_lobby_name_input.text, join_code)
+	else:
+		Lobby.connect_room(code.to_upper(), _lobby_name_input.text)
 	_refresh_lobby()
 
 
@@ -1139,6 +1634,8 @@ func _on_lobby_p2p_host() -> void:
 func _on_lobby_p2p_join() -> void:
 	Sound.play("click")
 	var invite := _lobby_p2p_offer.text.strip_edges() if _lobby_p2p_offer else ""
+	if invite == "":
+		invite = _lobby_code_input.text.strip_edges()
 	if invite == "":
 		_lobby_status.text = "Paste the host's invite code first"
 		return
@@ -1172,6 +1669,24 @@ func _on_lobby_copy_code(which: String) -> void:
 		return
 	DisplayServer.clipboard_set(text)
 	_lobby_status.text = "Code copied to clipboard"
+
+
+func _on_lobby_copy_share() -> void:
+	Sound.play("click")
+	var text := ""
+	if Lobby.p2p_role == "host" and Lobby.p2p_offer_code != "":
+		text = Lobby.p2p_offer_code
+	elif Lobby.p2p_role == "guest" and Lobby.p2p_reply_code != "":
+		text = Lobby.p2p_reply_code
+	elif Lobby.p2p_role == "" and Lobby.share_url() != "":
+		text = Lobby.share_url()
+	elif Lobby.room_code != "":
+		text = Lobby.room_code
+	if text == "":
+		_lobby_status.text = "Create or join a room first"
+		return
+	DisplayServer.clipboard_set(text)
+	_lobby_status.text = "Copied the room link and code" if Lobby.p2p_role == "" else "Copied the direct P2P code"
 
 
 func _on_lobby_start() -> void:
@@ -1232,12 +1747,49 @@ func _refresh_lobby() -> void:
 	_lobby_status.text = Lobby.status_text
 	_lobby_players.text = Lobby.players_text()
 	_lobby_standings.text = Lobby.standings_text()
+	if _lobby_status_dot:
+		_lobby_status_dot.text = "●"
+		if Lobby.connected:
+			_lobby_status_dot.add_theme_color_override("font_color", Color(0.45, 1.0, 0.65) if Lobby.is_host else Color(0.55, 0.85, 1.0))
+		elif Lobby.connecting:
+			_lobby_status_dot.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
+		else:
+			_lobby_status_dot.add_theme_color_override("font_color", Color(0.78, 0.62, 0.56))
+	if _lobby_status:
+		_lobby_status.add_theme_color_override("font_color", Color(0.82, 1.0, 0.86) if Lobby.connected else Color(1.0, 0.9, 0.62))
+	if _lobby_room_label:
+		if Lobby.p2p_role != "":
+			_lobby_room_label.text = "DIRECT P2P"
+		elif Lobby.room_code != "":
+			_lobby_room_label.text = "ROOM  " + Lobby.room_code
+		else:
+			_lobby_room_label.text = "NO ROOM YET"
+	if _lobby_players_title:
+		_lobby_players_title.text = "Players (%d)" % Lobby.players.size()
+	if _lobby_standings_title:
+		_lobby_standings_title.text = "Class standings"
+	if _lobby_room_hint:
+		if Lobby.relay_available():
+			_lobby_room_hint.text = "Teacher relay ready: Create Room makes a short room code and Join Room accepts codes or invite codes."
+		else:
+			_lobby_room_hint.text = "No server needed: Create Room starts Direct P2P and gives you an invite code. Join Room accepts the host's invite code (paste it here or below)."
+	if _lobby_create_button:
+		_lobby_create_button.text = "Create Room" if Lobby.relay_available() else "Create Room (P2P)"
+	if _lobby_join_button:
+		_lobby_join_button.text = "Join Room" if Lobby.relay_available() else "Join Room / Invite"
+	if _lobby_share_button:
+		if Lobby.p2p_role == "host" and Lobby.p2p_offer_code != "":
+			_lobby_share_button.text = "Copy Invite Code"
+		elif Lobby.p2p_role == "guest" and Lobby.p2p_reply_code != "":
+			_lobby_share_button.text = "Copy Reply Code"
+		else:
+			_lobby_share_button.text = "Copy Share Link"
 	if Lobby.p2p_role != "":
 		_lobby_share_label.text = "Direct P2P: no relay server. Copy the codes and send them to your friend."
 	elif Lobby.room_code != "":
 		_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
 	else:
-		_lobby_share_label.text = ""
+		_lobby_share_label.text = "Create a room or host Direct P2P to get a share link."
 	if _lobby_p2p_offer and _lobby_p2p_reply:
 		if Lobby.p2p_role == "host":
 			_lobby_p2p_offer.editable = false
@@ -1291,6 +1843,7 @@ func _on_how_back() -> void:
 
 
 func _on_settings_back() -> void:
+	_rebind_action = ""
 	_settings_layer.visible = false
 	_focus_main()
 
@@ -1298,6 +1851,7 @@ func _on_settings_back() -> void:
 func _on_banner_selected(index: int) -> void:
 	if index >= 0 and index < Profile.BANNER_IDS.size():
 		Profile.set_banner(Profile.BANNER_IDS[index])
+		_refresh_character_menu()
 
 
 func _on_hat_selected(index: int) -> void:
@@ -1307,6 +1861,72 @@ func _on_hat_selected(index: int) -> void:
 			Settings.hat_override = str(entry["id"])
 			Settings.save_settings()
 			_refresh_choice_buttons()
+			_refresh_character_menu()
+
+
+func _add_keybind_rows(box: VBoxContainer) -> void:
+	box.add_child(_make_label("Key bindings", 22, TITLE_COLOR, false))
+	var hint := _make_label("Click a key, then press the new key. Movement stays WASD or arrow keys.", 13, Color(0.82, 0.9, 1.0))
+	box.add_child(hint)
+	_keybind_buttons.clear()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 6)
+	for action in Settings.DEFAULT_KEYBINDS.keys():
+		var label := Label.new()
+		label.text = str(action).capitalize()
+		label.custom_minimum_size = Vector2(190, 0)
+		label.add_theme_font_size_override("font_size", 16)
+		grid.add_child(label)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(180, 34)
+		btn.add_theme_font_size_override("font_size", 15)
+		btn.text = Settings.key_name(str(action))
+		btn.pressed.connect(_on_keybind_pressed.bind(str(action)))
+		grid.add_child(btn)
+		_keybind_buttons[str(action)] = btn
+	box.add_child(grid)
+	var reset_btn := _make_button("Reset Keys", Color(0.55, 0.72, 0.98))
+	reset_btn.custom_minimum_size = Vector2(210, 40)
+	reset_btn.add_theme_font_size_override("font_size", 15)
+	reset_btn.pressed.connect(_on_keybinds_reset)
+	box.add_child(reset_btn)
+
+
+func _on_keybind_pressed(action: String) -> void:
+	Sound.play("click", -14.0, 1.2)
+	_rebind_action = action
+	if _keybind_buttons.has(action):
+		var btn: Button = _keybind_buttons[action]
+		btn.text = "Press a key..."
+
+
+func _on_keybinds_reset() -> void:
+	Sound.play("click")
+	_rebind_action = ""
+	Settings.reset_keybinds()
+	_refresh_keybind_buttons()
+
+
+func _refresh_keybind_buttons() -> void:
+	for action in _keybind_buttons.keys():
+		var btn: Button = _keybind_buttons[action]
+		if is_instance_valid(btn):
+			btn.text = Settings.key_name(str(action))
+
+
+func _input(event: InputEvent) -> void:
+	if _rebind_action == "" or not (event is InputEventKey):
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	if key.physical_keycode != KEY_ESCAPE:
+		Settings.set_key(_rebind_action, int(key.physical_keycode))
+	_rebind_action = ""
+	_refresh_keybind_buttons()
+	get_viewport().set_input_as_handled()
 
 
 func _add_slider_row(box: VBoxContainer, text: String, minv: float, maxv: float, step: float, value: float, key: String, fmt: String) -> void:
@@ -1397,6 +2017,8 @@ func _on_lobby_button() -> void:
 	Sound.play("click")
 	if _lobby_layer == null:
 		return
+	if _character_layer:
+		_character_layer.visible = false
 	_lobby_layer.visible = true
 	if Lobby.room_code != "" and _lobby_code_input.text == "":
 		_lobby_code_input.text = Lobby.room_code
@@ -1415,6 +2037,8 @@ func _on_bot_lobby_button() -> void:
 		_settings_layer.visible = false
 	if _lobby_layer:
 		_lobby_layer.visible = false
+	if _character_layer:
+		_character_layer.visible = false
 	_bot_lobby_layer.visible = true
 	_bot_preset_updating = true
 	_bot_count_slider.value = Settings.match_bot_count
@@ -1548,6 +2172,7 @@ func _on_how() -> void:
 	_settings_layer.visible = false
 	if _lobby_layer: _lobby_layer.visible = false
 	if _bot_lobby_layer: _bot_lobby_layer.visible = false
+	if _character_layer: _character_layer.visible = false
 	if _how_back:
 		_how_back.call_deferred("grab_focus")
 
@@ -1558,6 +2183,7 @@ func _on_settings() -> void:
 	_how_layer.visible = false
 	if _lobby_layer: _lobby_layer.visible = false
 	if _bot_lobby_layer: _bot_lobby_layer.visible = false
+	if _character_layer: _character_layer.visible = false
 	if _settings_back:
 		_settings_back.call_deferred("grab_focus")
 
@@ -1647,6 +2273,7 @@ func _on_character_selected(index: int) -> void:
 	Settings.character_index = index
 	Settings.save_settings()
 	_refresh_choice_buttons()
+	_refresh_character_menu()
 
 
 func _on_crosshair_style_selected(style: String) -> void:
@@ -1699,7 +2326,11 @@ func _handle_back() -> void:
 		_how_layer.visible = false
 		_focus_main()
 	elif _settings_layer and _settings_layer.visible:
+		_rebind_action = ""
 		_settings_layer.visible = false
+		_focus_main()
+	elif _character_layer and _character_layer.visible:
+		_character_layer.visible = false
 		_focus_main()
 	elif _lobby_layer and _lobby_layer.visible:
 		_lobby_layer.visible = false
@@ -1722,6 +2353,8 @@ func _active_focus_root() -> Control:
 		return _how_layer
 	if _settings_layer and _settings_layer.visible:
 		return _settings_layer
+	if _character_layer and _character_layer.visible:
+		return _character_layer
 	if _lobby_layer and _lobby_layer.visible:
 		return _lobby_layer
 	if _bot_lobby_layer and _bot_lobby_layer.visible:

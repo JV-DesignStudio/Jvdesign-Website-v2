@@ -147,7 +147,7 @@ function startRelay(opts) {
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', result: null, sync: null };
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', result: null, sync: null };
       if (room.hostId == null) room.hostId = player.id;
       room.clients.set(ws, player);
       ws.room = room;
@@ -163,6 +163,8 @@ function startRelay(opts) {
         if (msg.type === 'join') {
           player.name = cleanName(msg.name, 'Ranger ' + player.id);
           player.character = cleanName(msg.character, 'Ranger');
+          player.look = cleanName(msg.look, 'classic');
+          player.hat = cleanName(msg.hat, 'auto');
           broadcastState(room);
         } else if (msg.type === 'start') {
           if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can start' }); return; }
@@ -180,7 +182,11 @@ function startRelay(opts) {
             x: Math.max(-500, Math.min(500, px)), y: Math.max(-100, Math.min(200, py)),
             z: Math.max(-500, Math.min(500, pz)), yaw,
             health: Math.max(0, Math.min(100, Number(msg.health) || 0)),
-            weapon: cleanName(msg.weapon, 'pistol')
+            weapon: cleanName(msg.weapon, 'pistol'),
+            character: cleanName(msg.character || player.character, 'Ranger'),
+            look: cleanName(msg.look || player.look, 'classic'),
+            hat: cleanName(msg.hat || player.hat, 'auto'),
+            kills: Math.max(0, Math.min(999, Number(msg.kills) || 0))
           };
           player.sync = state;
           for (const [otherWs, otherPlayer] of room.clients.entries()) {

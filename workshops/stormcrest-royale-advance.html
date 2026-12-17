@@ -639,7 +639,7 @@ viewmodel.scale = Vector3.ONE * fov_scale</code></pre></div>
       </article>
       <article class="br-walk-card">
         <h3>Target Range training area</h3>
-        <p>The Target Range button opens a separate scene with static targets at 10 m, 25 m and 50 m plus a sliding target. Body and head hitboxes use the same raycast and hit zone logic as rivals, ammo is unlimited, all six weapons are on the rack, and the HUD shows damage, DPS, accuracy and headshots live. Press T to reset the stats and targets.</p>
+        <p>The Firing Range (Target Range) button opens a separate scene that is just you and a STILL BOT standing straight ahead. The bot never moves or shoots back, has body and head hitboxes, shows its HP on a nameplate, flashes when hit, goes down at zero health and respawns. Behind it are static targets at 10 m, 25 m and 50 m plus a sliding target. Ammo is unlimited, all six weapons are on the rack, and the HUD shows the still bot HP, damage, DPS, accuracy and headshots live. Press T to reset the stats, bot and targets.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (open the training scene)
 func _on_target_range() -> void:
     Sound.play("click")
@@ -728,7 +728,7 @@ func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumber
       </article>
       <article class="br-walk-card">
         <h3>Training drills, lobby presets and live co-op rangers</h3>
-        <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the relay and the game draws classmates as named remote ranger avatars with live positions, yaw and health.</p>
+        <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the relay and the game draws classmates as named, animated remote ranger avatars with live positions, yaw, health and their chosen character colour. The Battle Royale HUD shows an ONLINE LOBBY card with the room, role and roster, and online friends appear by name on the full map and by colour on the minimap. The map now draws the organic coastline, shallows, biome washes, lake bridge, hill contours, shaped POI glyphs, a compass rose and a live stats header. The Classroom Lobby itself uses rounded status and room cards with Players and Class standings panels and a Copy Share Link button. Create Room and Join Room automatically fall back to Direct P2P on the public demo when no relay is running, and a dedicated Character / Loadout screen sets your name, character, outfit colour palette, hat, banner, starter weapons and weapon skins. Rival and remote player models gained extra armour, visor, glove and hat detail.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/training.gd (timed drill)
 func start_drill() -> void:
     reset_stats()
@@ -746,15 +746,51 @@ func send_sync(state: Dictionary) -> void:
     msg["type"] = "sync"
     _send(msg)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/remote_ranger.gd (remote avatar)
-func setup(name_text: String, color: Color) -> void:
+func setup(name_text: String, color: Color, accent: Color = Color(0, 0, 0, 0), hat: String = "auto") -> void:
     display_name = name_text
-    _accent = color
+    _body_color = color
+    _accent = accent if accent.a > 0.0 else color
+    _hat_kind = hat if hat != "" and hat != "auto" else "cap"
     _build_body()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (sync and draw remote avatars)
 func _update_remote_avatars(_delta: float) -> void:
     if Lobby == null:
         return
     var seen: Dictionary = {}</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Rivals loot weapons, move and use items</h3>
+        <p>Every rival now starts with just a sidearm and actively upgrades. A new loot chooser scores nearby weapons by damage, fire rate and range, prefers attachments the rival is missing, and picks up healing and shield items when hurt or low. A loot timer means the walk to an item actually completes. Rivals pick up Extended Mag, Tactical Grip and Laser Sight pickups and the effects apply to their guns. Movement now covers sprinting on long runs, crouching to heal, jumping, sliding into a retreat and vaulting low obstacles when stuck or blocked.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (loot upgrades, items and movement)
+func _weapon_value(wid: String, rarity_idx: int) -&gt; float:
+var loot = _find_best_loot(search_radius)
+loot_state_timer = clampf(global_position.distance_to(loot.global_position) / maxf(float(stats["speed"]), 1.0) + 2.4, 2.4, 9.0)
+sprinting = not crouching and not sliding and (state == "storm" or state == "retreat" or travel &gt; 10.0)
+if slide_cooldown &lt;= 0.0 and rng.randf() &lt; delta * 0.45:
+try_slide(direction)
+"attachment":
+if aid == "extended_mag" and not has_extended_mag:
+has_extended_mag = true
+</code></pre></div>
+      </article>
+      <article class="br-walk-card">
+        <h3>Character / Loadout, controls and player UI</h3>
+        <p>The main menu has a dedicated Character / Loadout screen for your player name, character, outfit colour palette, hat, banner, a starter loadout of up to three weapons and weapon skins. Outfit colours unlock through levels, matches, wins and daily contracts. The Battle Royale match starts with the chosen loadout, full magazines and matching reserve ammo. The HUD shows your name and stance, colour-coded health and shield, a reload progress bar, weapon slot chips and an online roster. All modes now list and support the same controls: Q swaps weapons, C crouches or slides, gamepad D-pad right opens the map and Start pauses, and the Firing Range has touch controls too. Settings > Key bindings lets players rebind reload, interact, heal, shield, inventory, map, jump, sprint, crouch and swap, with a Reset Keys button, while movement stays WASD or arrow keys.</p>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (character loadout, outfit colours and controls)
+var player_name := ""
+var look_palette := "classic"
+var loadout: Array[String] = ["pistol"]
+func get_loadout() -&gt; Array[String]:
+func is_look_palette_unlocked(id: String) -&gt; bool:
+# scripts/player.gd (loadout and updated controls)
+for wid in Settings.get_loadout():
+var action := Settings.action_for_key(key.physical_keycode)
+var crouch_down: bool = Input.is_physical_key_pressed(Settings.get_key("crouch")) or Input.is_physical_key_pressed(KEY_C) or touch_crouch
+# scripts/main.gd (Character / Loadout screen)
+func _build_character_menu() -&gt; void:
+# scripts/training.gd (touch controls on the firing range)
+touch_controls = TOUCH_SCRIPT.new()
+func toggle_pause() -&gt; void:</code></pre></div>
       </article>
     <div class="br-note tech"><strong>Try it yourself:</strong> copy one card into your project, run the smoke test and play a match. The <code>tests/smoke.gd</code> file now checks headshots, hit flash, FOV, invert Y, toggle aim, the new sounds, the storm warning, 18 landmarks, 160 loot spawns, character select, touch look, aim assist, accessibility settings, the Champion lock, gamepad hooks, slide movement, weapon falloff, rival hitboxes, rival animation, map details, map overlay, compass, supply drop, reload magazine animation, local profile progress, weapon identity, auto ammo pickup, backpack limits, cosmetics, coach marks, the warm-up range, doors, searchable crates, vault hooks, AI gunshot investigation, weapon skins and classroom lobby hooks. <code>tests/stormcrest-lobby-relay.js</code> tests two WebSocket clients, host start, shared seed and standings. The <code>tests/modes.gd</code> test checks the Target Range, timed drill best score, Bot Lobby presets, storm speed, fair spawn spacing, seed repeat and remote avatars. The relay test also checks live ranger sync between two clients. The <code>tests/full_match.gd</code> test walks a rival through a real town house door and simulates a full match to a win.</div>
   </section>

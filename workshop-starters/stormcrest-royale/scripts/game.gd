@@ -64,6 +64,8 @@ var _lobby_sync_timer := 0.0
 
 
 func _ready() -> void:
+	if Sound:
+		Sound.stop_menu_music()
 	if Lobby != null and Lobby.in_match:
 		_world_seed = int(Lobby.match_seed)
 	elif Settings.match_seed > 0:
@@ -343,6 +345,10 @@ func _send_lobby_sync() -> void:
 		"yaw": player.yaw,
 		"health": int(round(player.health)),
 		"weapon": player.get_current_weapon_id(),
+		"character": str(Settings.get_character()["id"]),
+		"look": Settings.active_look_palette(),
+		"hat": str(Settings.get_character()["hat"]),
+		"kills": player.kills,
 	})
 
 
@@ -359,14 +365,31 @@ func _update_remote_avatars(_delta: float) -> void:
 		if not remote_avatars.has(numeric_id):
 			var avatar = REMOTE_RANGER_SCRIPT.new()
 			var characters: Array = Settings.CHARACTERS
-			var entry: Dictionary = characters[absi(hash(str(data.get("name", "Ranger")))) % characters.size()]
-			avatar.setup(str(data.get("name", "Ranger")), entry["color"])
+			var char_id := str(data.get("character", ""))
+			var entry: Dictionary = {}
+			for candidate in characters:
+				if str(candidate.get("id", "")) == char_id:
+					entry = candidate
+					break
+			if entry.is_empty():
+				entry = characters[absi(hash(str(data.get("name", "Ranger")))) % characters.size()]
+			var body_col: Color = entry["color"]
+			var accent_col: Color = entry["accent"]
+			var look_id := str(data.get("look", "classic"))
+			if look_id != "classic":
+				for palette in Settings.LOOK_PALETTES:
+					if str(palette["id"]) == look_id:
+						body_col = palette["color"]
+						accent_col = palette["accent"]
+						break
+			var hat_id := str(data.get("hat", entry.get("hat", "cap")))
+			avatar.setup(str(data.get("name", "Ranger")), body_col, accent_col, hat_id)
 			avatar.position = Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.1)), float(data.get("z", 0.0)))
 			add_child(avatar)
 			remote_avatars[numeric_id] = avatar
 		var node = remote_avatars[numeric_id]
 		if is_instance_valid(node):
-			node.apply_state(Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.1)), float(data.get("z", 0.0))), float(data.get("yaw", 0.0)), float(data.get("health", 100.0)))
+			node.apply_state(Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.1)), float(data.get("z", 0.0))), float(data.get("yaw", 0.0)), float(data.get("health", 100.0)), str(data.get("weapon", "")))
 	for id in remote_avatars.keys():
 		if not seen.has(id):
 			var node = remote_avatars[id]

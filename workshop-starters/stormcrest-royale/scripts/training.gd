@@ -5,13 +5,18 @@ extends Node3D
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
 const OVERLAY_SCRIPT = preload("res://scripts/overlay.gd")
 const TARGET_SCRIPT = preload("res://scripts/target.gd")
+const STILL_BOT_SCRIPT = preload("res://scripts/still_bot.gd")
+const TOUCH_SCRIPT = preload("res://scripts/touch_controls.gd")
 const MAIN_SCENE := "res://scenes/main.tscn"
 
 var state := "ready"
 var player
 var overlay
+var touch_controls
+var hud = null
 var targets: Array = []
 var enemies: Array = []
+var still_bot
 var world
 var _active_time := 0.0
 var _lock_grace := 0.5
@@ -33,6 +38,8 @@ var _spark_mat: StandardMaterial3D
 
 func _ready() -> void:
 	world = self
+	if Sound:
+		Sound.stop_menu_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_tracer_mat = _glow_material(Color(1.0, 0.88, 0.42), 2.2)
 	_spark_mat = _glow_material(Color(1.0, 0.78, 0.36), 2.6)
@@ -133,7 +140,7 @@ func _build_range() -> void:
 		marker.position = Vector3(-8.8, 2.2, dist[0])
 		add_child(marker)
 	var goal := Label3D.new()
-	goal.text = "TARGET RANGE"
+	goal.text = "FIRING RANGE"
 	goal.font_size = 110
 	goal.pixel_size = 0.022
 	goal.modulate = Color(1.0, 0.88, 0.42)
@@ -144,11 +151,18 @@ func _build_range() -> void:
 
 
 func _spawn_targets() -> void:
+	# The still bot stands straight ahead so you can start shooting at once.
+	still_bot = STILL_BOT_SCRIPT.new()
+	still_bot.name = "StillBot"
+	still_bot.position = Vector3(0.0, 0.0, -14.0)
+	add_child(still_bot)
+	targets.append(still_bot)
+	enemies.append(still_bot)
 	var specs := [
-		[-7.0, 0.0, "10 m target", false, 0.0, 1.0, 0.0],
+		[-7.0, -4.6, "10 m target", false, 0.0, 1.0, 0.0],
 		[-22.0, -5.5, "25 m target", false, 0.0, 1.0, 0.0],
 		[-47.0, 5.0, "50 m target", false, 0.0, 1.0, 0.0],
-		[-32.0, 4.0, "Moving target", true, 5.0, 1.35, 0.0],
+		[-32.0, 4.5, "Moving target", true, 4.5, 1.35, 0.0],
 	]
 	for spec in specs:
 		var target = TARGET_SCRIPT.new()
@@ -183,10 +197,14 @@ func _build_hud() -> void:
 	overlay = OVERLAY_SCRIPT.new()
 	overlay.player = player
 	root.add_child(overlay)
-	var title := _label("TARGET RANGE", 28, Color(1.0, 0.88, 0.42), true)
+	touch_controls = TOUCH_SCRIPT.new()
+	touch_controls.name = "TouchControls"
+	root.add_child(touch_controls)
+	touch_controls.configure(self)
+	var title := _label("FIRING RANGE", 28, Color(1.0, 0.88, 0.42), true)
 	root.add_child(title)
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 18)
-	var tips := _label("1-6 weapons  |  Left click fire  |  Right click aim  |  Wheel zoom  |  R reload  |  B 30s drill  |  T reset  |  Esc pause", 13, Color(0.86, 0.92, 1.0), true)
+	var tips := _label("Still bot | WASD move | Mouse look | L click fire | R click aim | 1-6 weapons | Q swap | R reload | H heal | G shield | B drill | T reset | Esc pause | Touch + gamepad ready", 12, Color(0.86, 0.92, 1.0), true)
 	root.add_child(tips)
 	tips.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 52)
 	_stats_label = _label("", 18, Color(1.0, 0.95, 0.8), true)
@@ -209,7 +227,7 @@ func _build_hud() -> void:
 	root.add_child(_message_label)
 	_message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 120)
 	_message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_start_layer = _build_modal(root, "TARGET RANGE", "Practise every weapon at 10 m, 25 m and 50 m. Shoot the static targets and the moving target. Ammo is unlimited and your damage, DPS, accuracy and headshots update live.", "Start Training", start_training, "Back to Menu", go_to_menu)
+	_start_layer = _build_modal(root, "FIRING RANGE", "Just you, six weapons and unlimited ammo. Shoot the STILL BOT straight ahead (body shots and headshots both count), then try the 10 m, 25 m and 50 m targets or the moving target. Nothing shoots back. Your damage, DPS, accuracy and headshots update live. On a phone, tap the screen for touch controls; a gamepad works too.", "Start Training", start_training, "Back to Menu", go_to_menu)
 	_pause_layer = _build_modal(root, "PAUSED", "The range is waiting.", "Resume Training", resume_training, "Back to Menu", go_to_menu)
 
 
@@ -343,6 +361,13 @@ func resume_training() -> void:
 	Sound.play("click")
 
 
+func toggle_pause() -> void:
+	if state == "playing":
+		pause_training()
+	elif state == "paused":
+		resume_training()
+
+
 func go_to_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file(MAIN_SCENE)
@@ -381,6 +406,12 @@ func _on_hit_marker() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		if jb.pressed and jb.button_index == JOY_BUTTON_START:
+			toggle_pause()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo:
@@ -461,7 +492,13 @@ func _update_stats() -> void:
 		for target in targets:
 			if target.alive:
 				alive_targets += 1
-		_target_label.text = "Targets up: %d / %d    |    All weapons, unlimited ammo    |    Press T to reset" % [alive_targets, targets.size()]
+		var bot_text := "Still bot: --"
+		if still_bot != null and is_instance_valid(still_bot):
+			if still_bot.alive:
+				bot_text = "Still bot: %d HP" % int(ceil(still_bot.hp))
+			else:
+				bot_text = "Still bot: respawning"
+		_target_label.text = "%s    |    Targets up: %d / %d    |    All weapons, unlimited ammo    |    Press T to reset" % [bot_text, alive_targets, targets.size()]
 
 
 func alert_enemies_to_gunshot(_origin: Vector3) -> void:
@@ -480,7 +517,7 @@ func get_interaction_prompt() -> String:
 	return ""
 
 
-func spawn_tracer(from: Vector3, to: Vector3, _enemy_shot: bool = false) -> void:
+func spawn_tracer(from: Vector3, to: Vector3, _enemy_shot: bool = false, _weapon_id: String = "") -> void:
 	var diff := to - from
 	var length := diff.length()
 	if length < 0.2:

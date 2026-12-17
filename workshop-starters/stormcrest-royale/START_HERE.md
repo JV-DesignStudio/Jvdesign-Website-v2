@@ -21,18 +21,32 @@ code, or export your own version.
 4. Click Play, then click Drop In. Press Esc to pause and free your mouse.
 
 Controls are listed on the briefing screen and in README.txt. Press M for the
-full island map. Sprint and tap Ctrl to slide, jump near low crates to vault, walk through
-automatic doors and press E at crates to search them, and watch how shots
-tighten when you aim or crouch. Finishing matches earns XP, medals and daily contracts on a
+full island map, Q swaps weapon and Ctrl or C crouches or slides. Sprint and tap
+Ctrl or C to slide, jump near low crates to vault, walk through automatic doors
+and press E at crates to search them, and watch how shots tighten when you aim
+or crouch. Gamepad D-pad right opens the map, D-pad left slides, Start pauses,
+and touch controls work in the Firing Range and Duel Arena too. Finishing matches earns XP, medals and daily contracts on a
 local profile saved only on this device. Try the Warm-up Range on the main menu
-for a five-rival match with no storm, and use the main Settings panel to equip
+for a five-rival match with no storm, or the Firing Range for just you and a
+still bot to shoot at with unlimited ammo and six weapons. Nothing in the
+Firing Range shoots back; the still bot shows its HP and respawns when knocked
+down. Use the main Settings panel to equip
 unlocked banners, hats and reticle palettes. On a phone or
 tablet, touch controls appear after the first tap with a short first-run hint.
 A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
 screen shake, reduced motion, crosshair size, colour-blind palettes,
-left-handed touch controls, a compact HUD and touch HUD size. Menus pass focus
+left-handed touch controls, a compact HUD, touch HUD size and rebindable keys
+in Settings > Key bindings. Menus pass focus
 with the D-pad or left stick, A or Enter selects and B or Esc goes back,
 including the pause, briefing and result panels.
+
+The main menu also has a Character / Loadout screen. Set your name, character,
+outfit colour palette, hat, banner and a starter loadout of up to three weapons
+(plus weapon skins). The HUD shows your name, stance, weapon chips, reload bar
+and health/shield numbers. In Classroom Lobby there is no server needed on the
+public demo: Create Room starts Direct P2P and gives an invite code, and Join
+Room accepts that invite code (or a short room code when the teacher relay is
+running).
 
 ## 3. Follow the workshop
 
@@ -66,7 +80,7 @@ Then look at:
 - `scripts/enemy.gd` - the AI state machine and the four personalities.
 - `scripts/loot_manager.gd` - random loot and rarity weights.
 - `scripts/game.gd` - starts the match, assigns fair spawns, tracks eliminations and decides victory.
-- `scripts/training.gd` and `scripts/target.gd` - the Target Range training area.
+- `scripts/training.gd`, `scripts/target.gd` and `scripts/still_bot.gd` - the Firing Range (Target Range) training area and its still bot.
 - `scripts/classroom_lobby.gd` - the shared-seed classroom lobby relay client.
 
 ## 5. Test your changes
@@ -87,10 +101,11 @@ godot --headless --fixed-fps 60 --path . -s tests/full_match.gd
 ```
 
 You can also play the game with F5 and try the debug challenges on the workshop
-page. For the Target Range and Bot Lobby, run:
+page. For the Firing Range, the still bot and Bot Lobby, run:
 
 ```
 godot --headless --path . -s tests/modes.gd
+godot --headless --fixed-fps 60 --path . -s tests/firing_range.gd
 ```
 
 ## 6. Quick balance playtest
@@ -134,7 +149,22 @@ one of three gun attachments: Extended Mag (+50% magazine), Tactical Grip
 (less recoil and bloom) and Laser Sight (tighter spread). Guns also get their
 own tracer colours, muzzle flash sizes and sound pitch.
 
-## 9. Classroom lobby
+## 9. Online lobby, map visuals and the arena
+
+The Classroom Lobby uses rounded cards for the live status pill, big room code,
+room form, Direct P2P codes, Players and Class standings lists and the host game
+buttons. Copy Share Link copies the room link or the current P2P code. During a
+shared match an online HUD card shows the room or Direct P2P mode, your host or
+guest role and each player's health. Classmates appear as animated remote
+rangers with a team ring, foot shadow and nameplate, and every online friend is
+shown by name on the full map and by colour on the minimap. Map visuals now
+include the real coastline, shallows, beach rim, biome washes, the lake bridge,
+hill contours with summit markers, shaped POI glyphs, a storm glow, dashed safe
+zone, compass rose, live match stats and a legend. The P2P arena gets a gradient
+sky, fog, trees or cove water, floor paths, wall trims, corner lantern towers
+and glass HUD cards.
+
+## 10. Classroom lobby
 
 The browser demo includes Direct P2P, which needs no relay server or account.
 Open Classroom Lobby, press Host P2P and send the invite code to your friend.
@@ -176,7 +206,7 @@ join, the teacher presses Start Match, and everyone gets the same seeded
 island and loot while live ranger positions and results fill the class
 leaderboard. No accounts or history are stored.
 
-## 10. Export your version to the browser
+## 11. Export your version to the browser
 
 1. Open Editor > Manage Export Templates and install the Web templates once.
 2. Run `.\build_web.ps1` in a terminal from this folder (or use

@@ -35,6 +35,12 @@ const DIFFICULTY_SCALES := {
 	"hard": {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08, "reaction": 0.8, "engage": 1.15, "squad": 1.0, "pressure": 1.25},
 }
 const GRAVITY_FALL := 24.0
+const JUMP_VELOCITY := 8.4
+const SPRINT_MULT := 1.38
+const CROUCH_MULT := 0.68
+const SLIDE_TIME := 0.55
+const SLIDE_COOLDOWN := 2.8
+const SLIDE_SPEED_MULT := 1.55
 
 var game
 var rng := RandomNumberGenerator.new()
@@ -109,6 +115,24 @@ var squad_timer := 0.0
 var squad_near := false
 var flank_sign := 1.0
 var _safe_velocity := Vector3.ZERO
+var crouching := false
+var sprinting := false
+var sliding := false
+var slide_timer := 0.0
+var slide_cooldown := 0.0
+var slide_dir := Vector3.FORWARD
+var jump_cooldown := 0.0
+var _vault_active := false
+var _vault_elapsed := 0.0
+var _vault_duration := 0.32
+var _vault_start := Vector3.ZERO
+var _vault_target := Vector3.ZERO
+var _crouch_blend := 0.0
+var _slide_roll := 0.0
+var has_extended_mag := false
+var has_grip := false
+var has_laser := false
+var attachments: Array[String] = []
 
 
 func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: String, seed_value: int) -> void:
@@ -166,20 +190,13 @@ func _ready() -> void:
 	nav_agent.time_horizon_agents = 0.8
 	nav_agent.velocity_computed.connect(_on_velocity_computed)
 	add_child(nav_agent)
-	# Starting kit
-	var weapon_roll := rng.randf()
-	if weapon_roll < 0.34:
-		weapon = {"id": "pistol", "rarity": rng.randi_range(0, 1)}
-	elif weapon_roll < 0.62:
-		weapon = {"id": "smg", "rarity": rng.randi_range(0, 2)}
-	elif weapon_roll < 0.84:
-		weapon = {"id": "ar", "rarity": rng.randi_range(0, 2)}
-	elif weapon_roll < 0.94:
-		weapon = {"id": "shotgun", "rarity": rng.randi_range(0, 1)}
-	else:
-		weapon = {"id": "sniper", "rarity": rng.randi_range(0, 1)}
-	var def := Weapons.get_def(str(weapon["id"]))
-	ammo_in_mag = int(def["mag"])
+	# Starting kit: every rival starts with just a sidearm and upgrades by looting.
+	weapon = {"id": "pistol", "rarity": rng.randi_range(0, 1)}
+	ammo_in_mag = _mag_size()
+	has_extended_mag = false
+	has_grip = false
+	has_laser = false
+	attachments.clear()
 	heal_items = rng.randi_range(1, 2)
 	shield_items = rng.randi_range(0, 2)
 	reaction_timer = rng.randf_range(0.5, 1.1) * reaction_scale
@@ -253,6 +270,20 @@ func _build_visual() -> void:
 	_visual.add_child(_weapon_root)
 	_weapon_mesh = _part(Vector3(0.14, 0.14, 0.62), accent, Vector3.ZERO, _weapon_root)
 	_part(Vector3(0.08, 0.1, 0.18), accent.lightened(0.2), Vector3(0, 0, -0.36), _weapon_root)
+	# Armour, visor and gear detail
+	_part(Vector3(0.24, 0.16, 0.32), accent.darkened(0.12), Vector3(-0.44, 1.52, 0))
+	_part(Vector3(0.24, 0.16, 0.32), accent.darkened(0.12), Vector3(0.44, 1.52, 0))
+	_part(Vector3(0.34, 0.2, 0.08), accent, Vector3(0, 1.2, -0.24))
+	_part(Vector3(0.16, 0.12, 0.06), dark, Vector3(0, 1.2, -0.29))
+	_part(Vector3(0.74, 0.1, 0.46), dark, Vector3(0, 0.82, 0))
+	_part(Vector3(0.18, 0.12, 0.08), accent, Vector3(0, 0.82, -0.25))
+	_part(Vector3(0.4, 0.14, 0.06), Color(0.12, 0.16, 0.26), Vector3(0, 1.76, -0.235))
+	_part(Vector3(0.18, 0.18, 0.06), accent.lightened(0.15), Vector3(0, -0.42, -0.09), _leg_r)
+	_part(Vector3(0.18, 0.18, 0.06), accent.lightened(0.15), Vector3(0, -0.42, -0.09), _leg_l)
+	_part(Vector3(0.2, 0.1, 0.22), accent.darkened(0.2), Vector3(0, -0.15, 0), _arm_l)
+	_part(Vector3(0.2, 0.1, 0.22), accent.darkened(0.2), Vector3(0, -0.15, 0), _arm_r)
+	_part(Vector3(0.34, 0.26, 0.12), accent.darkened(0.25), Vector3(0, 1.28, 0.41))
+	_part(Vector3(0.26, 0.08, 0.14), accent.lightened(0.2), Vector3(0, 1.18, 0.43))
 
 
 func _part(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
@@ -290,6 +321,67 @@ func _update_weapon_visual() -> void:
 	_weapon_mesh.scale = Vector3(1.0, 1.0, length / 0.62)
 
 
+func _mag_size() -> int:
+	var base := int(Weapons.get_def(str(weapon["id"]))["mag"])
+	return int(ceil(float(base) * 1.5)) if has_extended_mag else base
+
+
+func try_jump() -> bool:
+	if not alive or jump_cooldown > 0.0 or not is_on_floor():
+		return false
+	velocity.y = JUMP_VELOCITY
+	jump_cooldown = 1.5
+	return true
+
+
+func try_slide(dir: Vector3 = Vector3.ZERO) -> bool:
+	if not alive or sliding or slide_cooldown > 0.0 or not is_on_floor():
+		return false
+	var move_dir := dir
+	if move_dir.length() < 0.1:
+		move_dir = Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
+	if move_dir.length() < 0.1:
+		move_dir = Vector3.FORWARD
+	slide_dir = move_dir.normalized()
+	sliding = true
+	slide_timer = SLIDE_TIME
+	slide_cooldown = SLIDE_COOLDOWN
+	return true
+
+
+func try_vault() -> bool:
+	if _vault_active or not alive or not is_on_floor():
+		return false
+	var forward := Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if hv.length() > 0.5:
+		forward = hv.normalized()
+	var origin := global_position + Vector3(0, 0.55, 0)
+	var space := get_world_3d().direct_space_state
+	var probe := PhysicsRayQueryParameters3D.create(origin, origin + forward * 1.35, 1, [get_rid()])
+	var hit := space.intersect_ray(probe)
+	if hit.is_empty() or float(hit["normal"].y) > 0.35:
+		return false
+	var top_height: float = float(hit["position"].y) - global_position.y
+	if top_height > 1.4 or top_height < 0.15:
+		return false
+	var top_origin := origin + forward * 1.15 + Vector3(0, 1.5, 0)
+	var top_probe := PhysicsRayQueryParameters3D.create(top_origin, top_origin + forward * 1.4, 1, [get_rid()])
+	if not space.intersect_ray(top_probe).is_empty():
+		return false
+	var land_probe := PhysicsRayQueryParameters3D.create(hit["position"] + forward * 1.5 + Vector3(0, 1.4, 0), hit["position"] + forward * 1.5 + Vector3(0, -2.4, 0), 1, [get_rid()])
+	var land := space.intersect_ray(land_probe)
+	if land.is_empty():
+		return false
+	_vault_start = global_position
+	_vault_target = Vector3(land["position"].x, land["position"].y + 0.05, land["position"].z)
+	_vault_active = true
+	_vault_elapsed = 0.0
+	sliding = false
+	velocity = Vector3.ZERO
+	return true
+
+
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
 	_safe_velocity = Vector3(safe_velocity.x, 0.0, safe_velocity.z)
 
@@ -319,6 +411,24 @@ func _physics_process(delta: float) -> void:
 	move_retarget_timer -= delta
 	perception_timer -= delta
 	last_seen_time += delta
+	jump_cooldown = maxf(0.0, jump_cooldown - delta)
+	slide_cooldown = maxf(0.0, slide_cooldown - delta)
+	if slide_timer > 0.0:
+		slide_timer = maxf(0.0, slide_timer - delta)
+		if slide_timer <= 0.0:
+			sliding = false
+	if _vault_active:
+		_vault_elapsed += delta
+		var vt := clampf(_vault_elapsed / _vault_duration, 0.0, 1.0)
+		global_position = _vault_start.lerp(_vault_target, vt) + Vector3(0, sin(vt * PI) * 0.75, 0)
+		velocity = Vector3.ZERO
+		sprinting = false
+		sliding = false
+		if vt >= 1.0:
+			_vault_active = false
+			global_position = _vault_target
+		_animate(delta)
+		return
 	if perception_timer <= 0.0:
 		perception_timer = 0.35 + rng.randf() * 0.2
 		_perceive()
@@ -329,7 +439,7 @@ func _physics_process(delta: float) -> void:
 	if reload_timer > 0.0:
 		reload_timer -= delta
 		if reload_timer <= 0.0:
-			ammo_in_mag = int(Weapons.get_def(str(weapon["id"]))["mag"])
+			_finish_reload()
 	# Storm awareness overrides exploring and looting.
 	var storm = game.storm
 	if storm and storm.active and game.state == "playing":
@@ -367,6 +477,7 @@ func _physics_process(delta: float) -> void:
 			_update_rest_state(delta)
 		_:
 			_update_explore_state(delta)
+	crouching = state == "rest" or (state == "combat" and cover_timer > 0.0 and reload_timer > 0.0)
 	# Gravity and movement
 	if not is_on_floor():
 		velocity.y -= GRAVITY_FALL * delta
@@ -376,9 +487,13 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if game and game.world:
 		global_position = game.world.clamp_to_island(global_position)
-	if state == "explore" or state == "investigate" or state == "loot":
+	if state == "explore" or state == "investigate" or state == "loot" or state == "storm":
 		if is_on_floor() and global_position.distance_to(_last_pos) < 0.05:
 			_stuck_timer += delta
+			if _stuck_timer > 0.22 and jump_cooldown <= 0.0:
+				try_jump()
+			if _stuck_timer > 0.45 and not _vault_active:
+				try_vault()
 			if _stuck_timer > 1.2:
 				_stuck_timer = 0.0
 				if state == "loot":
@@ -422,11 +537,14 @@ func _animate(delta: float) -> void:
 		_weapon_root.rotation.x = lerp_angle(_weapon_root.rotation.x, target_rx, 1.0 - exp(-18.0 * delta))
 		_weapon_root.rotation.z = lerp_angle(_weapon_root.rotation.z, target_rz, 1.0 - exp(-18.0 * delta))
 	_flinch = maxf(0.0, _flinch - delta * 2.6)
+	_crouch_blend = lerpf(_crouch_blend, 1.0 if crouching else 0.0, 1.0 - exp(-10.0 * delta))
+	_slide_roll = lerpf(_slide_roll, -0.34 if sliding else 0.0, 1.0 - exp(-12.0 * delta))
 	if _visual:
-		_visual.position.y = sin(_walk_phase * 2.0) * 0.028 * _walk_blend
+		_visual.position.y = sin(_walk_phase * 2.0) * 0.028 * _walk_blend - 0.02 * _crouch_blend
 		var flinch_t := _flinch / 0.25
-		_visual.rotation.x = -0.22 * flinch_t
-		_visual.rotation.z = sin(_flinch * 42.0) * 0.06 * flinch_t
+		_visual.rotation.x = -0.22 * flinch_t + (0.16 if sliding else 0.0)
+		_visual.rotation.z = sin(_flinch * 42.0) * 0.06 * flinch_t + _slide_roll
+		_visual.scale = Vector3(1.0, 1.0 - 0.22 * _crouch_blend, 1.0)
 
 
 func _move_toward_target(delta: float, speed: float) -> void:
@@ -444,9 +562,23 @@ func _move_toward_target(delta: float, speed: float) -> void:
 		direction = Vector3.ZERO
 	else:
 		direction = direction.normalized()
+	var travel := global_position.distance_to(move_target)
+	sprinting = not crouching and not sliding and (state == "storm" or state == "retreat" or travel > 10.0)
 	var move_speed := speed * speed_scale
+	if sprinting:
+		move_speed *= SPRINT_MULT
+	if crouching:
+		move_speed *= CROUCH_MULT
+	if sliding:
+		move_speed = speed * speed_scale * SLIDE_SPEED_MULT
+		direction = slide_dir
 	if game and game.world and game.world.is_in_water(global_position):
 		move_speed *= 0.65
+	if not sliding and sprinting and direction != Vector3.ZERO:
+		if slide_cooldown <= 0.0 and rng.randf() < delta * 0.45:
+			try_slide(direction)
+		elif jump_cooldown <= 0.0 and rng.randf() < delta * 0.18:
+			try_jump()
 	var target_velocity := direction * move_speed
 	if nav_agent and nav_agent.avoidance_enabled:
 		nav_agent.set_velocity(target_velocity)
@@ -554,10 +686,11 @@ func _update_explore_state(delta: float) -> void:
 		search_radius *= 1.25
 	if loot_seek_cooldown <= 0.0 and loot_scan_timer <= 0.0 and game.loot_manager:
 		loot_scan_timer = 0.25
-		var loot = game.loot_manager.find_nearest(global_position, search_radius)
+		var loot = _find_best_loot(search_radius)
 		if loot != null and loot.global_position.distance_to(global_position) > 1.4:
 			loot_target = loot
 			move_target = loot.global_position
+			loot_state_timer = clampf(global_position.distance_to(loot.global_position) / maxf(float(stats["speed"]), 1.0) + 2.4, 2.4, 9.0)
 			state = "loot"
 			return
 		elif loot != null:
@@ -572,11 +705,65 @@ func _update_explore_state(delta: float) -> void:
 				_move_toward_target(delta, float(stats["speed"]) * 1.02)
 				return
 			crate.open(game)
-			loot_seek_cooldown = 0.3
+			loot_seek_cooldown = 0.0
+			loot_scan_timer = 0.0
 			return
 	if move_target == Vector3.ZERO or global_position.distance_to(move_target) < 1.6 or move_retarget_timer <= 0.0:
 		_pick_explore_target()
 	_move_toward_target(delta, float(stats["speed"]))
+
+
+func _weapon_value(wid: String, rarity_idx: int) -> float:
+	var def := Weapons.get_def(wid)
+	return Weapons.power_score(wid, rarity_idx) + float(def["range"]) * 0.16
+
+
+func _find_best_loot(max_dist: float) -> Node3D:
+	if game == null or game.loot_manager == null:
+		return null
+	var best: Node3D = null
+	var best_score := -INF
+	var cur_score := _weapon_value(str(weapon["id"]), int(weapon["rarity"]))
+	var need_heal: bool = hp < 68.0 or heal_items <= 0
+	var need_shield: bool = shield_val < 45.0 or shield_items <= 0
+	for loot in game.loot_manager.loot_nodes:
+		if not is_instance_valid(loot) or loot.collected:
+			continue
+		var dist := global_position.distance_to(loot.global_position)
+		if dist > max_dist:
+			continue
+		var score := -dist * 0.12
+		match str(loot.kind):
+			"weapon":
+				var new_score := _weapon_value(str(loot.weapon_id), int(loot.rarity))
+				if new_score <= cur_score + 0.5:
+					continue
+				score += 8.0 + minf((new_score - cur_score) * 0.04, 6.0)
+			"attachment":
+				var aid := str(loot.weapon_id)
+				if aid == "extended_mag" and has_extended_mag:
+					continue
+				if aid == "grip" and has_grip:
+					continue
+				if aid == "laser" and has_laser:
+					continue
+				score += 7.0
+			"health", "bandage":
+				if not need_heal:
+					continue
+				score += 5.0
+			"shield":
+				if not need_shield:
+					continue
+				score += 5.0
+			"ammo":
+				score += 1.0
+			_:
+				continue
+		if score > best_score:
+			best_score = score
+			best = loot
+	return best
 
 
 func _pick_explore_target() -> void:
@@ -693,6 +880,8 @@ func _try_rest_and_heal() -> bool:
 		hp = minf(100.0, hp + 50.0)
 		rest_timer = 1.1
 		state = "rest"
+		crouching = true
+		sliding = false
 		loot_target = null
 		move_target = global_position
 		return true
@@ -701,6 +890,8 @@ func _try_rest_and_heal() -> bool:
 		shield_val = minf(100.0, shield_val + 50.0)
 		rest_timer = 1.1
 		state = "rest"
+		crouching = true
+		sliding = false
 		loot_target = null
 		move_target = global_position
 		return true
@@ -722,14 +913,17 @@ func _find_nearest_crate(max_dist: float) -> Node3D:
 
 func _update_rest_state(delta: float) -> void:
 	rest_timer -= delta
+	crouching = true
 	velocity.x = move_toward(velocity.x, 0.0, 26.0 * delta)
 	velocity.z = move_toward(velocity.z, 0.0, 26.0 * delta)
 	if target_visible and target != null and not _is_storm_escaping():
 		state = "combat"
+		crouching = false
 		repath_timer = 0.0
 		return
 	if rest_timer <= 0.0:
 		state = "explore"
+		crouching = false
 		_pick_explore_target()
 
 
@@ -765,13 +959,25 @@ func _consume_loot(loot) -> void:
 	loot_seek_cooldown = 1.0
 	match loot.kind:
 		"weapon":
-			var new_score := Weapons.power_score(loot.weapon_id, loot.rarity)
-			var old_score := Weapons.power_score(str(weapon["id"]), int(weapon["rarity"]))
+			var new_score := _weapon_value(str(loot.weapon_id), int(loot.rarity))
+			var old_score := _weapon_value(str(weapon["id"]), int(weapon["rarity"]))
 			if new_score > old_score:
 				weapon = {"id": loot.weapon_id, "rarity": loot.rarity}
-				ammo_in_mag = int(Weapons.get_def(str(weapon["id"]))["mag"])
+				ammo_in_mag = _mag_size()
 				reload_timer = 0.0
 				_update_weapon_visual()
+		"attachment":
+			var aid := str(loot.weapon_id)
+			if aid == "extended_mag" and not has_extended_mag:
+				has_extended_mag = true
+				attachments.append(aid)
+				ammo_in_mag = _mag_size()
+			elif aid == "grip" and not has_grip:
+				has_grip = true
+				attachments.append(aid)
+			elif aid == "laser" and not has_laser:
+				has_laser = true
+				attachments.append(aid)
 		"ammo":
 			pass
 		"health", "bandage":
@@ -801,6 +1007,8 @@ func _update_combat_state(delta: float) -> void:
 	var dir: Vector3 = to_target.normalized() if dist > 0.01 else Vector3.FORWARD
 	var hp_ratio := hp / 100.0
 	if hp_ratio <= float(stats["heal_at"]) and (heal_items > 0 or shield_items > 0) and not _is_storm_escaping():
+		if is_on_floor() and slide_cooldown <= 0.0:
+			try_slide(dir)
 		state = "retreat"
 		retreat_timer = 2.4
 		repath_timer = 0.0
@@ -904,6 +1112,10 @@ func _start_reload() -> void:
 	ammo_in_mag = 0
 
 
+func _finish_reload() -> void:
+	ammo_in_mag = _mag_size()
+
+
 func _shoot_at(tgt) -> void:
 	var def := Weapons.get_def(str(weapon["id"]))
 	var rar := Weapons.rarity(int(weapon["rarity"]))
@@ -922,6 +1134,10 @@ func _shoot_at(tgt) -> void:
 	if game and game.has_method("spawn_muzzle_smoke"):
 		game.spawn_muzzle_smoke(eye + base_dir * 0.9)
 	var chance: float = float(stats["accuracy"]) * accuracy_scale * clampf(1.0 - dist / (float(stats["view"]) * 1.8), 0.25, 1.0)
+	if has_laser:
+		chance = minf(1.0, chance + 0.05)
+	if has_grip:
+		chance = minf(1.0, chance * 1.08)
 	var space := get_world_3d().direct_space_state
 	for p in int(def["pellets"]):
 		var dir := base_dir
@@ -984,8 +1200,9 @@ func take_damage(amount: float, source = null, from_player: bool = false) -> voi
 			target_visible = true
 			last_seen_pos = source.global_position
 			last_seen_time = 0.0
-			if state == "explore" or state == "loot" or state == "retreat":
+			if state == "explore" or state == "loot" or state == "retreat" or state == "rest" or state == "investigate":
 				state = "combat"
+				crouching = false
 				repath_timer = 0.0
 	if hp <= 0.0:
 		hp = 0.0

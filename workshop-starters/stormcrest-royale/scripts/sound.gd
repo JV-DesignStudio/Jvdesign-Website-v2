@@ -24,9 +24,11 @@ const SFX := {
 	"storm_ambience": preload("res://assets/audio/storm_ambience.wav"),
 	"rain_loop": preload("res://assets/audio/rain_loop.wav"),
 	"wind_loop": preload("res://assets/audio/wind_loop.wav"),
+	"menu_loop": preload("res://assets/audio/menu_loop.wav"),
 }
 
 var _players: Array[AudioStreamPlayer] = []
+var _menu_music: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
 var _wind: AudioStreamPlayer
 var _rain: AudioStreamPlayer
@@ -81,6 +83,25 @@ func _ready() -> void:
 	_weather_wind.bus = "Master"
 	_weather_wind.volume_db = -60.0
 	add_child(_weather_wind)
+	_menu_music = AudioStreamPlayer.new()
+	var menu_loop: AudioStreamWAV = SFX["menu_loop"].duplicate()
+	menu_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	menu_loop.loop_begin = 0
+	menu_loop.loop_end = int(menu_loop.get_length() * float(menu_loop.mix_rate))
+	_menu_music.stream = menu_loop
+	_menu_music.bus = "Master"
+	_menu_music.volume_db = -19.0
+	add_child(_menu_music)
+
+
+func start_menu_music() -> void:
+	if _menu_music and not _menu_music.playing:
+		_menu_music.play()
+
+
+func stop_menu_music() -> void:
+	if _menu_music and _menu_music.playing:
+		_menu_music.stop()
 
 
 func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:

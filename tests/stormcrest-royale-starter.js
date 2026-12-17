@@ -74,8 +74,8 @@ function check(name, ok, detail = '') {
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/remote_ranger.gd', 'scripts/duel.gd', 'scripts/duel_net.gd', 'scripts/duel_touch.gd', 'scenes/training.tscn', 'scenes/duel.tscn', 'tests/duel.gd', 'tests/ai_difficulty.gd', 'tests/ui_polish.gd', 'tests/world_pass.gd', 'tests/world_depth.gd',
-    'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/still_bot.gd', 'scripts/remote_ranger.gd', 'scripts/duel.gd', 'scripts/duel_net.gd', 'scripts/duel_touch.gd', 'scenes/training.tscn', 'scenes/duel.tscn', 'tests/duel.gd', 'tests/ai_difficulty.gd', 'tests/ui_polish.gd', 'tests/world_pass.gd', 'tests/world_depth.gd', 'tests/firing_range.gd', 'tests/online_visuals.gd', 'tests/character_loadout.gd', 'tests/ai_loot_movement.gd', 'tests/controls.gd',
+    'assets/audio/menu_loop.wav', 'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];
   const missing = required.filter((n) => !has(n));

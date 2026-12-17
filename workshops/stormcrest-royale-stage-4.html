@@ -299,7 +299,17 @@ func _move_toward_target(delta: float, speed: float) -&gt; void:
             <li><code>take_damage()</code> removes shield first, then health. When health reaches zero, <code>_die()</code> drops loot and calls <code>game.on_enemy_died()</code>.</li>
           </ul>
         </details>
-        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add up to 40 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (loot upgrades, movement and items)
+weapon = {"id": "pistol", "rarity": rng.randi_range(0, 1)}
+var loot = _find_best_loot(search_radius)
+if new_score &gt; old_score:
+    weapon = {"id": loot.weapon_id, "rarity": loot.rarity}
+if aid == "extended_mag" and not has_extended_mag:
+    has_extended_mag = true
+func try_jump() -&gt; bool:
+func try_slide(dir: Vector3 = Vector3.ZERO) -&gt; bool:
+func try_vault() -&gt; bool:</code></pre></div>
+        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add up to 60 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals now start with a pistol, walk to better weapons and attachments, pick up healing and shield items, sprint on long runs, crouch to heal, jump, slide and vault low obstacles. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
         <details class="br-debug"><summary>Debug it &middot; Echo: why does the rival stand still?</summary>
           <p><b>Symptom:</b> The rival spawns and looks around but never moves, even though the path exists.</p>
           <details><summary>Clue</summary><p>What value are you giving <span class="br-inline">nav_agent.target_position</span>? If it is set to the rival's own position, the path has zero length and the rival has nowhere to go.</p></details>
@@ -370,7 +380,7 @@ func _move_toward_target(delta: float, speed: float) -&gt; void:
     <span class="next-route-kicker">Up next in the series</span>
     <div class="next-route-body">
       <span class="next-route-title">Stage 5: Build the Island</span>
-      <span class="next-route-sub">A recognisable Battle Royale island with fifteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.</span>
+      <span class="next-route-sub">A recognisable Battle Royale island with eighteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.</span>
     </div>
     <span class="next-route-arrow" aria-hidden="true">&rarr;</span>
   </a>

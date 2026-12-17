@@ -1656,7 +1656,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-stage-5",
       "title": "Stormcrest Royale Stage 5: Build the Island",
-      "desc": "Stage 5 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A recognisable Battle Royale island with fifteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.",
+      "desc": "Stage 5 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A recognisable Battle Royale island with eighteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -6527,7 +6527,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-17T08:27:00.000Z",
+    "generated": "2026-12-17T08:27:39.000Z",
     "workshops": 261,
     "workshopPages": 282,
     "games": 34,

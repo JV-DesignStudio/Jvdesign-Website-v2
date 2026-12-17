@@ -39,6 +39,8 @@ var remote_nodes: Dictionary = {}
 var bot_nodes: Dictionary = {}
 var loot_nodes: Array = []
 var _arena_nodes: Array = []
+var _duel_mats: Dictionary = {}
+var _duel_meshes: Dictionary = {}
 var weapon_view: MeshInstance3D
 var _tracers: Array = []
 
@@ -62,6 +64,8 @@ var touch_layer: Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if Sound:
+		Sound.stop_menu_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_is_host = Lobby.p2p_role != "guest"
 	if _is_host:
@@ -129,33 +133,92 @@ func _player_color(player_id: int) -> Color:
 func _build_environment() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.27, 0.45, 0.72)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.76, 0.82, 0.92)
-	env.ambient_light_energy = 0.6
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.16, 0.37, 0.74)
+	sky_mat.sky_horizon_color = Color(0.96, 0.76, 0.55)
+	sky_mat.ground_bottom_color = Color(0.18, 0.28, 0.36)
+	sky_mat.ground_horizon_color = Color(0.72, 0.62, 0.52)
+	sky_mat.sun_angle_max = 22.0
+	sky_mat.sun_curve = 0.12
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.78
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.86, 0.8, 0.74)
+	env.fog_density = 0.0025
+	env.fog_sky_affect = 0.25
 	env_node.environment = env
 	add_child(env_node)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52.0, -35.0, 0.0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = false
+	sun.rotation_degrees = Vector3(-50.0, -35.0, 0.0)
+	sun.light_color = Color(1.0, 0.93, 0.8)
+	sun.light_energy = 1.2
+	sun.shadow_enabled = Settings.shadows
+	sun.directional_shadow_max_distance = 55.0
 	add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-28.0, 140.0, 0.0)
+	fill.light_color = Color(0.64, 0.78, 1.0)
+	fill.light_energy = 0.32
+	fill.shadow_enabled = false
+	add_child(fill)
+
+
+func _material_for_color(color: Color, emissive: bool = false) -> StandardMaterial3D:
+	var key := color.to_html() + ("|e" if emissive else "")
+	if _duel_mats.has(key):
+		return _duel_mats[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.82
+	if emissive:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 1.2
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if color.a > 0.99 else BaseMaterial3D.SHADING_MODE_UNSHADED
+	_duel_mats[key] = mat
+	return mat
 
 
 func _add_box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	var mesh: BoxMesh = _duel_meshes.get(str(size))
+	if mesh == null:
+		mesh = BoxMesh.new()
+		mesh.size = size
+		_duel_meshes[str(size)] = mesh
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.85
-	mi.material_override = mat
+	mi.material_override = _material_for_color(color)
 	mi.position = pos
 	add_child(mi)
 	_arena_nodes.append(mi)
 	return mi
+
+
+func _add_round(pos: Vector3, radius: float, height: float, color: Color, emissive: bool = false, segments: int = 14) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = segments
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _material_for_color(color, emissive)
+	mi.position = pos
+	add_child(mi)
+	_arena_nodes.append(mi)
+	return mi
+
+
+func _add_tree(pos: Vector3, scale_factor: float, leaf: Color, trunk: Color) -> void:
+	var trunk_node := _add_round(pos + Vector3(0, 1.2 * scale_factor, 0), 0.32 * scale_factor, 2.4 * scale_factor, trunk, false, 6)
+	var mids := _add_round(pos + Vector3(0, 3.4 * scale_factor, 0), 1.8 * scale_factor, 2.8 * scale_factor, leaf, false, 7)
+	var top := _add_round(pos + Vector3(0, 5.2 * scale_factor, 0), 1.2 * scale_factor, 2.2 * scale_factor, leaf.lightened(0.08), false, 6)
+	for node in [trunk_node, mids, top]:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _rebuild_arena() -> void:
@@ -169,14 +232,52 @@ func _rebuild_arena() -> void:
 	loot_nodes.clear()
 	_rendered_map = net.map_id
 	var floor_col := Color(0.32, 0.55, 0.4)
+	var path_col := Color(0.8, 0.73, 0.58)
+	var accent := Color(0.95, 0.76, 0.34)
+	var leaf_col := Color(0.2, 0.56, 0.34)
 	if net.map_id == "depot":
 		floor_col = Color(0.42, 0.44, 0.5)
+		path_col = Color(0.62, 0.6, 0.52)
+		accent = Color(0.95, 0.56, 0.24)
+		leaf_col = Color(0.3, 0.46, 0.34)
 	elif net.map_id == "towers":
 		floor_col = Color(0.4, 0.5, 0.38)
+		path_col = Color(0.68, 0.64, 0.56)
+		accent = Color(0.72, 0.5, 0.95)
+		leaf_col = Color(0.24, 0.5, 0.36)
 	elif net.map_id == "island_cove":
 		floor_col = Color(0.78, 0.68, 0.46)
+		path_col = Color(0.88, 0.8, 0.62)
+		accent = Color(0.24, 0.78, 0.84)
+		leaf_col = Color(0.22, 0.62, 0.4)
 	var arena_size := DuelNetScript.ARENA_HALF * 2.0 + 1.2
+	# Exterior backdrop: ground, water cove and trees around the walls.
+	if net.map_id == "island_cove":
+		_add_box(Vector3(0.0, -0.32, 0.0), Vector3(140.0, 0.1, 140.0), Color(0.16, 0.52, 0.72))
+		for i in 8:
+			var ang := TAU * float(i) / 8.0 + 0.3
+			var dist := 16.0 + float(i % 2) * 4.5
+			var tp := Vector3(cos(ang) * dist, 0.0, sin(ang) * dist)
+			_add_round(tp + Vector3(0, -0.08, 0), 2.2, 0.35, Color(0.92, 0.84, 0.62), false, 8)
+			_add_tree(tp, 1.15 + float(i % 3) * 0.15, leaf_col, Color(0.5, 0.36, 0.22))
+	else:
+		_add_box(Vector3(0.0, -0.42, 0.0), Vector3(90.0, 0.4, 90.0), floor_col.darkened(0.22))
+		for i in 10:
+			var ang := TAU * float(i) / 10.0 + 0.25
+			var dist := 15.5 + float(i % 3) * 2.4
+			_add_tree(Vector3(cos(ang) * dist, -0.2, sin(ang) * dist), 1.1 + float(i % 4) * 0.18, leaf_col, Color(0.48, 0.34, 0.22))
+		for i in 4:
+			var ang2 := TAU * float(i) / 4.0 + 0.7
+			_add_box(Vector3(cos(ang2) * 26.0, 2.2, sin(ang2) * 26.0), Vector3(7.0, 4.4, 6.0), floor_col.darkened(0.12))
+	# Arena floor with paths, corner tiles and a centre ring.
 	_add_box(Vector3(0.0, -0.2, 0.0), Vector3(arena_size, 0.4, arena_size), floor_col)
+	_add_box(Vector3(0.0, 0.02, 0.0), Vector3(arena_size - 1.6, 0.03, 2.3), path_col)
+	_add_box(Vector3(0.0, 0.02, 0.0), Vector3(2.3, 0.03, arena_size - 1.6), path_col)
+	_add_round(Vector3(0.0, 0.025, 0.0), 2.6, 0.03, floor_col.lightened(0.12), false, 24)
+	_add_round(Vector3(0.0, 0.04, 0.0), 1.85, 0.03, accent.lightened(0.25), false, 24)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_add_box(Vector3(sx * (DuelNetScript.ARENA_HALF - 1.5), 0.02, sz * (DuelNetScript.ARENA_HALF - 1.5)), Vector3(2.4, 0.03, 2.4), floor_col.darkened(0.12))
 	var wall_color := Color(0.72, 0.66, 0.55)
 	var wall_h := 2.8
 	var t := 0.5
@@ -184,6 +285,22 @@ func _rebuild_arena() -> void:
 	_add_box(Vector3(0.0, wall_h * 0.5, DuelNetScript.ARENA_HALF + t * 0.5), Vector3(arena_size, wall_h, t), wall_color)
 	_add_box(Vector3(-DuelNetScript.ARENA_HALF - t * 0.5, wall_h * 0.5, 0.0), Vector3(t, wall_h, arena_size), wall_color)
 	_add_box(Vector3(DuelNetScript.ARENA_HALF + t * 0.5, wall_h * 0.5, 0.0), Vector3(t, wall_h, arena_size), wall_color)
+	# Wall top trim, corner towers with glowing lanterns and flags.
+	for edge in [[Vector3(0.0, wall_h + 0.06, -DuelNetScript.ARENA_HALF - t * 0.5), Vector3(arena_size, 0.14, t + 0.08)],
+			[Vector3(0.0, wall_h + 0.06, DuelNetScript.ARENA_HALF + t * 0.5), Vector3(arena_size, 0.14, t + 0.08)],
+			[Vector3(-DuelNetScript.ARENA_HALF - t * 0.5, wall_h + 0.06, 0.0), Vector3(t + 0.08, 0.14, arena_size)],
+			[Vector3(DuelNetScript.ARENA_HALF + t * 0.5, wall_h + 0.06, 0.0), Vector3(t + 0.08, 0.14, arena_size)]]:
+		var edge_pos: Vector3 = edge[0]
+		var edge_size: Vector3 = edge[1]
+		_add_box(edge_pos, edge_size, accent.darkened(0.08))
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var cp := Vector3(sx * (DuelNetScript.ARENA_HALF + 0.15), 1.9, sz * (DuelNetScript.ARENA_HALF + 0.15))
+			_add_box(cp, Vector3(1.0, 3.8, 1.0), wall_color.darkened(0.16))
+			_add_box(cp + Vector3(0, 1.98, 0), Vector3(1.24, 0.16, 1.24), accent.darkened(0.1))
+			_add_round(cp + Vector3(0, 2.35, 0), 0.34, 0.36, accent.lightened(0.25), true, 10)
+			_add_box(cp + Vector3(-sx * 0.0, 2.95, 0.0), Vector3(0.1, 1.4, 0.1), Color(0.78, 0.74, 0.66))
+			_add_box(cp + Vector3(0.0, 3.42, 0.0), Vector3(0.08, 0.62, 0.95), accent)
 	var cover_col := Color(0.56, 0.44, 0.32)
 	if net.map_id == "depot":
 		cover_col = Color(0.4, 0.48, 0.55)
@@ -195,6 +312,7 @@ func _rebuild_arena() -> void:
 		var pos := Vector3(float(box["x"]), float(box["h"]) * 0.5, float(box["z"]))
 		var size := Vector3(float(box["w"]), float(box["h"]), float(box["d"]))
 		_add_box(pos, size, cover_col)
+		_add_box(pos + Vector3(0, size.y * 0.5 + 0.05, 0), Vector3(size.x + 0.12, 0.12, size.z + 0.12), accent.darkened(0.18))
 	_build_loot_visuals()
 	_update_loot_visuals()
 
@@ -291,7 +409,7 @@ func _update_remote_players() -> void:
 			remote_nodes[pid] = node
 		var p: Dictionary = net.players[pid]
 		var pos: Vector2 = p["pos"]
-		node.apply_state(Vector3(pos.x, 0.0, pos.y), float(p["yaw"]), float(p["health"]))
+		node.apply_state(Vector3(pos.x, 0.0, pos.y), float(p["yaw"]), float(p["health"]), str(p.get("weapon", "pistol")))
 		if not node.visible:
 			node.visible = true
 	for pid in remote_nodes.keys():
@@ -332,6 +450,23 @@ func _update_bots() -> void:
 			bot_nodes.erase(bid)
 
 
+func _hud_card_style(accent: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.08, 0.16, 0.82)
+	sb.border_color = accent
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 16.0
+	sb.content_margin_right = 16.0
+	sb.content_margin_top = 10.0
+	sb.content_margin_bottom = 10.0
+	sb.anti_aliasing = true
+	sb.shadow_color = Color(0.0, 0.02, 0.06, 0.32)
+	sb.shadow_size = 7
+	sb.shadow_offset = Vector2(0.0, 3.0)
+	return sb
+
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -347,33 +482,40 @@ func _build_hud() -> void:
 	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(damage_flash)
 
+	var left_panel := PanelContainer.new()
+	left_panel.add_theme_stylebox_override("panel", _hud_card_style(Color(0.5, 0.85, 1.0, 0.55)))
+	left_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	left_panel.offset_left = 16.0
+	left_panel.offset_top = 14.0
+	hud_root.add_child(left_panel)
+	var left_box := VBoxContainer.new()
+	left_box.add_theme_constant_override("separation", 2)
+	left_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_panel.add_child(left_box)
 	health_label = _make_label("Health 100", 22, Color(0.86, 1.0, 0.9))
-	health_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	health_label.offset_left = 24.0
-	health_label.offset_top = 18.0
-	hud_root.add_child(health_label)
-
+	left_box.add_child(health_label)
 	weapon_label = _make_label("Ranger Pistol", 16, Color(1.0, 0.9, 0.65))
-	weapon_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	weapon_label.offset_left = 24.0
-	weapon_label.offset_top = 48.0
-	hud_root.add_child(weapon_label)
+	left_box.add_child(weapon_label)
 
+	var top_panel := PanelContainer.new()
+	top_panel.add_theme_stylebox_override("panel", _hud_card_style(Color(1.0, 0.82, 0.35, 0.55)))
+	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	top_panel.offset_left = -430.0
+	top_panel.offset_right = 430.0
+	top_panel.offset_top = 10.0
+	hud_root.add_child(top_panel)
+	var top_box := VBoxContainer.new()
+	top_box.add_theme_constant_override("separation", 2)
+	top_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.add_child(top_box)
 	score_label = _make_label("", 22, Color(1.0, 0.93, 0.66))
-	score_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	score_label.offset_left = -360.0
-	score_label.offset_right = 360.0
-	score_label.offset_top = 14.0
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_root.add_child(score_label)
-
+	top_box.add_child(score_label)
 	status_label = _make_label("", 17, Color(1.0, 0.86, 0.6))
-	status_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	status_label.offset_left = -420.0
-	status_label.offset_right = 420.0
-	status_label.offset_top = 48.0
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_root.add_child(status_label)
+	top_box.add_child(status_label)
 
 	crosshair_label = _make_label("+", 30, Settings.get_crosshair_color())
 	crosshair_label.set_anchors_preset(Control.PRESET_CENTER)
@@ -396,7 +538,7 @@ func _build_hud() -> void:
 	hit_marker.visible = false
 	hud_root.add_child(hit_marker)
 
-	help_label = _make_label("Click to lock the mouse | left click shoots | WASD moves | Esc frees the mouse | Walk over pads for health and weapons", 14, Color(0.9, 0.95, 1.0))
+	help_label = _make_label(Settings.CONTROL_HELP_DUEL, 13, Color(0.9, 0.95, 1.0))
 	help_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	help_label.offset_left = -560.0
 	help_label.offset_right = 560.0
@@ -433,14 +575,18 @@ func _build_hud() -> void:
 	overlay.add_child(center)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.15, 0.22, 0.96)
-	style.border_color = Color(0.55, 0.68, 0.86, 0.7)
+	style.bg_color = Color(0.06, 0.09, 0.17, 0.97)
+	style.border_color = Color(1.0, 0.82, 0.35, 0.55)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
-	style.content_margin_left = 26.0
-	style.content_margin_right = 26.0
-	style.content_margin_top = 22.0
-	style.content_margin_bottom = 22.0
+	style.set_corner_radius_all(20)
+	style.content_margin_left = 28.0
+	style.content_margin_right = 28.0
+	style.content_margin_top = 24.0
+	style.content_margin_bottom = 24.0
+	style.anti_aliasing = true
+	style.shadow_color = Color(0.0, 0.02, 0.06, 0.4)
+	style.shadow_size = 12
+	style.shadow_offset = Vector2(0.0, 5.0)
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -479,15 +625,31 @@ func _make_button(text: String, color: Color) -> Button:
 	button.text = text
 	button.custom_minimum_size = Vector2(240, 46)
 	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_color_override("font_color", Color(0.1, 0.12, 0.16))
+	button.add_theme_color_override("font_color", Color(0.08, 0.1, 0.16))
+	button.add_theme_color_override("font_hover_color", Color(0.08, 0.1, 0.16))
+	button.add_theme_color_override("font_focus_color", Color(0.08, 0.1, 0.16))
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = color
-	normal.set_corner_radius_all(10)
+	normal.set_corner_radius_all(12)
+	normal.content_margin_left = 12.0
+	normal.content_margin_right = 12.0
+	normal.content_margin_top = 8.0
+	normal.content_margin_bottom = 8.0
+	normal.border_color = color.lightened(0.3)
+	normal.set_border_width_all(1)
+	normal.shadow_color = Color(0.0, 0.02, 0.06, 0.28)
+	normal.shadow_size = 5
+	normal.shadow_offset = Vector2(0.0, 2.0)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = color.lightened(0.15)
+	hover.bg_color = color.lightened(0.18)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
+	var focus := normal.duplicate()
+	focus.border_color = Color(1, 1, 1, 0.92)
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus)
+	button.focus_mode = Control.FOCUS_ALL
 	return button
 
 
@@ -926,6 +1088,17 @@ func _process(delta: float) -> void:
 			local_pitch = clampf(local_pitch - look_delta.y * tsens, -1.35, 1.35)
 		if status == "playing" and touch_layer.fire_held:
 			_fire_local()
+	if status == "playing" and input_enabled:
+		var pads := Input.get_connected_joypads()
+		if not pads.is_empty():
+			var pad: int = pads[0]
+			var joy_look := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+			if joy_look.length() > Settings.stick_deadzone:
+				var jsens := delta * 2.8 * Settings.joy_sensitivity
+				local_yaw -= joy_look.x * jsens
+				local_pitch = clampf(local_pitch - joy_look.y * jsens, -1.35, 1.35)
+			if Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT) > 0.35:
+				_fire_local()
 	if status == "playing":
 		_update_local_movement(delta)
 		if _is_host:
@@ -965,6 +1138,13 @@ func _update_local_movement(delta: float) -> void:
 	if touch_layer != null and touch_layer.move_vec.length() > 0.05:
 		forward_amount += -touch_layer.move_vec.y
 		strafe += touch_layer.move_vec.x
+	var pads := Input.get_connected_joypads()
+	if not pads.is_empty():
+		var pad: int = pads[0]
+		var jm := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+		if jm.length() > Settings.stick_deadzone:
+			forward_amount += -jm.y
+			strafe += jm.x
 	if forward_amount == 0.0 and strafe == 0.0:
 		return
 	var forward := Vector3(-sin(local_yaw), 0.0, -cos(local_yaw))

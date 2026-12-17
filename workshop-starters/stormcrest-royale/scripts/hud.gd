@@ -51,13 +51,21 @@ var _stage_label: Label
 var _storm_warning: Label
 var _alive_label: Label
 var _character_label: Label
+var _player_name_label: Label
+var _stance_label: Label
 var _shield_value_label: Label
 var _health_value_label: Label
 var _weapon_label: Label
 var _ammo_label: Label
 var _reload_label: Label
+var _reload_bar
 var _slots_label: Label
+var _slot_panels: Array[PanelContainer] = []
+var _slot_labels: Array[Label] = []
 var _items_label: Label
+var _online_panel: PanelContainer
+var _online_label: Label
+var _online_roster_label: Label
 var _prompt_panel: PanelContainer
 var _prompt_label: Label
 var _message_label: Label
@@ -200,6 +208,8 @@ func _build_hud() -> void:
 	var character_color: Color = character["color"]
 	_character_label = _make_label(str(character["name"]).to_upper(), 14, character_color.lightened(0.25))
 	stats_box.add_child(_character_label)
+	_player_name_label = _make_label(Settings.get_player_name().to_upper() + "  |  STANDING", 11, Color(0.78, 0.88, 1.0, 0.9))
+	stats_box.add_child(_player_name_label)
 	for row in [["SHIELD", Color(0.3, 0.64, 1.0), Vector2(214, 15)], ["HEALTH", Color(0.32, 0.9, 0.45), Vector2(214, 20)]]:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
@@ -279,12 +289,32 @@ func _build_hud() -> void:
 	_reload_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_slots_label = _make_label("", 12, Color(0.82, 0.88, 0.96))
 	_slots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_slots_label.visible = false
+	_reload_bar = StatBar.new(Color(1.0, 0.82, 0.32), Vector2(220, 6))
+	_reload_bar.visible = false
+	_slot_panels.clear()
+	_slot_labels.clear()
+	var slots_row := HBoxContainer.new()
+	slots_row.alignment = BoxContainer.ALIGNMENT_END
+	slots_row.add_theme_constant_override("separation", 5)
+	slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 3:
+		var chip := _make_panel(Color(0.08, 0.11, 0.2, 0.7), Color(0.6, 0.75, 1.0, 0.25), 5)
+		chip.custom_minimum_size = Vector2(104, 28)
+		var chip_label := _make_label("", 11, Color(0.84, 0.9, 1.0))
+		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip.add_child(chip_label)
+		slots_row.add_child(chip)
+		_slot_panels.append(chip)
+		_slot_labels.append(chip_label)
 	weapon_box.add_child(_weapon_label)
 	weapon_box.add_child(_ammo_label)
+	weapon_box.add_child(_reload_bar)
 	weapon_box.add_child(_reload_label)
+	weapon_box.add_child(slots_row)
 	weapon_box.add_child(_slots_label)
 	weapon_panel.add_child(weapon_box)
-	weapon_panel.custom_minimum_size = Vector2(260, 0)
+	weapon_panel.custom_minimum_size = Vector2(300, 0)
 	_root.add_child(weapon_panel)
 	weapon_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
 	weapon_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -295,7 +325,7 @@ func _build_hud() -> void:
 	items_box.add_theme_constant_override("separation", 3)
 	items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_items_label = _make_label("Bandages x1   Medkits x0   Shields x1", 15, Color(0.95, 0.95, 0.9))
-	var keys_hint := _make_label("H heal | G shield | Tab inventory | Esc pause", 12, Color(0.76, 0.84, 0.94))
+	var keys_hint := _make_label("H heal | G shield | Tab bag | M map | Esc pause", 12, Color(0.76, 0.84, 0.94))
 	items_box.add_child(_items_label)
 	items_box.add_child(keys_hint)
 	items_panel.add_child(items_box)
@@ -335,6 +365,24 @@ func _build_hud() -> void:
 	_root.add_child(_fps_label)
 	_fps_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 14)
 	_fps_label.position = Vector2(14, -44)
+
+	# Online lobby card: room, role and synced roster.
+	_online_panel = _make_panel(Color(0.05, 0.08, 0.16, 0.84), Color(0.45, 0.92, 1.0, 0.6), 10)
+	var online_box := VBoxContainer.new()
+	online_box.add_theme_constant_override("separation", 2)
+	online_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	online_box.add_child(_make_label("ONLINE LOBBY", 11, Color(0.62, 0.9, 1.0)))
+	_online_label = _make_label("", 13, Color(0.95, 0.98, 1.0))
+	online_box.add_child(_online_label)
+	_online_roster_label = _make_label("", 12, Color(0.86, 0.93, 1.0))
+	online_box.add_child(_online_roster_label)
+	_online_panel.add_child(online_box)
+	_online_panel.visible = false
+	_root.add_child(_online_panel)
+	_online_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 20)
+	_online_panel.position = Vector2(20, 158)
+	_online_panel.grow_horizontal = Control.GROW_DIRECTION_END
+	_online_panel.grow_vertical = Control.GROW_DIRECTION_END
 
 
 func _build_inventory() -> void:
@@ -392,10 +440,10 @@ func _build_briefing() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	var controls := _make_label(
-		"W A S D  move        Mouse  look        Left click  fire        Right click  aim + wheel zoom\n" +
-		"Space  jump        Shift  sprint        Ctrl  crouch / slide        R  reload        E  pick up\n" +
-		"1 - 5  weapons        H  heal        G  shield        Tab  inventory        F3  FPS        Esc  pause + settings",
-		16, Color(0.95, 0.96, 1.0))
+		"WASD move | Mouse look | Left click fire | Right click + wheel aim/zoom | 1-6 weapons | Q swap\n" +
+		"R reload | E pick up | H heal | G shield | Shift sprint | Ctrl/C crouch+slide | Space jump/vault | Tab bag | M map\n" +
+		"F3 FPS | Esc pause    Gamepad: sticks move/look, RT fire, LT aim, A jump, X reload, Y pick up, B swap, D-pad actions, Start pause",
+		13, Color(0.95, 0.96, 1.0))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(controls)
 	var note := _make_label("Click Drop In to lock the mouse. Press Esc any time to pause\nand get your mouse pointer back. On a phone, tap Drop In and touch controls appear. A gamepad works too.", 14, Color(0.78, 0.86, 0.98))
@@ -525,10 +573,10 @@ func _build_pause() -> void:
 	palette_opt.item_selected.connect(_on_pause_palette_selected)
 	palette_row.add_child(palette_opt)
 	box.add_child(palette_row)
-	var keys_kb := _make_label("Keyboard: WASD move | mouse look | click fire | right click aim | R reload | E pickup | H heal | G shield | Ctrl slide | Esc pause", 12, Color(0.74, 0.82, 0.94))
+	var keys_kb := _make_label("Keyboard: WASD move | mouse look | click fire | right click aim | 1-6 weapons | Q swap | R reload | E pickup | H heal | G shield | Shift sprint | Ctrl / C slide | Space jump | Tab bag | M map | Esc pause", 12, Color(0.74, 0.82, 0.94))
 	keys_kb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys_kb)
-	var keys_pad := _make_label("Controller: left stick move | right stick look | RT fire | LT aim | A jump | X reload | Y pickup | B swap | D-pad heal and shield | Start pause", 12, Color(0.74, 0.82, 0.94))
+	var keys_pad := _make_label("Controller: left stick move | right stick look | RT fire | LT aim | A jump | X reload | Y pickup | B swap | D-pad up heal | down shield | left slide | right map | Start pause", 12, Color(0.74, 0.82, 0.94))
 	keys_pad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys_pad)
 	var keys_menu := _make_label("Menus: D-pad or left stick moves focus | A / Enter selects | B / Esc goes back", 12, Color(1.0, 0.9, 0.62))
@@ -712,7 +760,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo:
-			if key.physical_keycode == KEY_M and game != null and game.state == "playing":
+			if key.physical_keycode == Settings.get_key("map") and game != null and game.state == "playing":
 				toggle_map()
 				get_viewport().set_input_as_handled()
 				return
@@ -732,6 +780,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if jb.button_index == JOY_BUTTON_BACK and game != null and game.state == "playing":
 			toggle_map()
+			get_viewport().set_input_as_handled()
+			return
+		if jb.button_index == JOY_BUTTON_DPAD_RIGHT and game != null and game.state == "playing":
+			toggle_map()
+			get_viewport().set_input_as_handled()
+			return
+		if jb.button_index == JOY_BUTTON_START and game != null and game.state == "playing":
+			game.toggle_pause()
 			get_viewport().set_input_as_handled()
 			return
 		if _pause != null and _pause.visible:
@@ -1026,6 +1082,27 @@ func _process(delta: float) -> void:
 		_shield_value_label.text = "%d" % int(ceil(player.shield))
 	if _health_value_label:
 		_health_value_label.text = "%d" % int(ceil(player.health))
+	if _health_bar:
+		var hp_ratio: float = clampf(player.health / 100.0, 0.0, 1.0)
+		if hp_ratio > 0.5:
+			_health_bar.fill_color = Color(0.32, 0.9, 0.45)
+		elif hp_ratio > 0.25:
+			_health_bar.fill_color = Color(1.0, 0.78, 0.3)
+		else:
+			_health_bar.fill_color = Color(1.0, 0.35, 0.3)
+	if _player_name_label:
+		var stance := "STANDING"
+		if not player.alive:
+			stance = "DOWN"
+		elif player.sliding:
+			stance = "SLIDING"
+		elif player.crouching:
+			stance = "CROUCH"
+		elif player.aiming:
+			stance = "AIMING"
+		elif player.sprinting:
+			stance = "SPRINT"
+		_player_name_label.text = "%s  |  %s" % [Settings.get_player_name().to_upper(), stance]
 	if storm:
 		_storm_label.text = storm.get_status_text()
 		_stage_label.text = storm.get_stage_label()
@@ -1037,6 +1114,35 @@ func _process(delta: float) -> void:
 	if game and game.has_method("get_alive_count"):
 		alive_count = game.get_alive_count()
 	_alive_label.text = "ALIVE  %d     ELIMS  %d" % [alive_count, player.kills]
+	if _online_panel and _online_label:
+		if Lobby != null and Lobby.connected:
+			_online_panel.visible = game.state == "playing"
+			var mode_tag := "DIRECT P2P" if Lobby.p2p_role != "" else "ROOM " + str(Lobby.room_code)
+			var role_tag := "HOST" if Lobby.is_host else "GUEST"
+			_online_label.text = "%s  |  %s  |  %d players" % [mode_tag, role_tag, Lobby.players.size()]
+			_online_label.add_theme_color_override("font_color", Color(0.62, 1.0, 0.86) if Lobby.is_host else Color(0.72, 0.92, 1.0))
+			var roster_lines: Array[String] = []
+			for entry in Lobby.players:
+				var pid := int(entry.get("id", -1))
+				var tags: Array[String] = []
+				if pid == Lobby.host_id:
+					tags.append("host")
+				if pid == Lobby.client_id:
+					tags.append("you")
+				var hp_text := ""
+				if Lobby.remote_players.has(pid):
+					var rp: Dictionary = Lobby.remote_players[pid]
+					hp_text = "  %d%%" % int(round(float(rp.get("health", 100))))
+					if rp.has("weapon"):
+						var rdef := Weapons.get_def(str(rp["weapon"]))
+						hp_text += "  " + str(rdef.get("name", ""))
+					if rp.has("kills"):
+						hp_text += "  %dE" % int(rp["kills"])
+				var suffix := " [" + ", ".join(PackedStringArray(tags)) + "]" if not tags.is_empty() else ""
+				roster_lines.append("  " + str(entry.get("name", "Ranger")) + suffix + hp_text)
+			_online_roster_label.text = "\n".join(roster_lines)
+		else:
+			_online_panel.visible = false
 	var weapon_def := Weapons.get_def(player.get_current_weapon_id())
 	var mode_text := "AUTO" if bool(weapon_def["auto"]) else "SEMI"
 	_weapon_label.text = "%s  [%s]" % [player.get_display_name(), mode_text]
@@ -1049,6 +1155,10 @@ func _process(delta: float) -> void:
 		mag_now = int(player.slots[player.current_slot]["mag"])
 	var low_ammo := mag_now <= maxi(1, int(weapon_def["mag"]) / 4)
 	_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.3) if low_ammo else Color(1, 1, 1))
+	if _reload_bar:
+		_reload_bar.visible = player.reloading
+		_reload_bar.value = player.get_reload_progress() if player.reloading else 0.0
+		_reload_bar.queue_redraw()
 	if player.reloading:
 		_reload_label.text = "RELOADING  %d%%  |  magazine out" % int(player.get_reload_progress() * 100.0)
 	else:
@@ -1059,6 +1169,18 @@ func _process(delta: float) -> void:
 		var prefix := ">" if i == player.current_slot else " "
 		slot_parts.append("%s%d %s" % [prefix, i + 1, Weapons.get_def(sid)["name"]])
 	_slots_label.text = "  ".join(slot_parts)
+	for i in _slot_panels.size():
+		var chip_panel: PanelContainer = _slot_panels[i]
+		var chip_label: Label = _slot_labels[i]
+		if i < player.slots.size():
+			chip_panel.visible = true
+			var slot_id := str(player.slots[i]["id"])
+			var active: bool = i == int(player.current_slot)
+			chip_label.text = "%d  %s" % [i + 1, str(Weapons.get_def(slot_id)["name"])]
+			chip_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55) if active else Color(0.76, 0.84, 0.96))
+			chip_panel.modulate = Color(1, 1, 1, 1.0) if active else Color(0.82, 0.86, 0.94, 0.72)
+		else:
+			chip_panel.visible = false
 	_items_label.text = "Bandages x%d   Medkits x%d   Shields x%d\nAmmo  L:%d  M:%d  S:%d  H:%d" % [player.bandages, player.medkits, player.shield_items, int(player.ammo_pool.get("light", 0)), int(player.ammo_pool.get("medium", 0)), int(player.ammo_pool.get("shells", 0)), int(player.ammo_pool.get("heavy", 0))]
 	var prompt := ""
 	if game and game.has_method("get_interaction_prompt"):

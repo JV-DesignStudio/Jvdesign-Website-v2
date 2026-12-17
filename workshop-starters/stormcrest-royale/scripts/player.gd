@@ -171,9 +171,17 @@ func _ready() -> void:
 	_muzzle_flash.position = Vector3(0.26, -0.2, -0.96)
 	_muzzle_flash.visible = false
 	camera.add_child(_muzzle_flash)
-	slots = [{"id": "pistol", "rarity": 0, "mag": 12}]
+	slots.clear()
+	ammo_pool = {"light": 0, "medium": 0, "shells": 0, "heavy": 0}
+	for wid in Settings.get_loadout():
+		var ldef := Weapons.get_def(str(wid))
+		slots.append({"id": str(wid), "rarity": 0, "mag": int(ldef["mag"])})
+		var lammo := str(ldef["ammo"])
+		ammo_pool[lammo] = int(ammo_pool.get(lammo, 0)) + int(ldef["mag"]) * 2
+	if slots.is_empty():
+		slots.append({"id": "pistol", "rarity": 0, "mag": 12})
+		ammo_pool["light"] = 24
 	current_slot = 0
-	ammo_pool = {"light": 24, "medium": 0, "shells": 0, "heavy": 0}
 	_rebuild_viewmodel()
 	_rng.randomize()
 	rotation.y = 0.0
@@ -217,33 +225,38 @@ func _input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
 			return
-		match key.physical_keycode:
-			KEY_1:
-				switch_weapon(0)
-			KEY_2:
-				switch_weapon(1)
-			KEY_3:
-				switch_weapon(2)
-			KEY_4:
-				switch_weapon(3)
-			KEY_5:
-				switch_weapon(4)
-			KEY_6:
-				switch_weapon(5)
-			KEY_R:
-				start_reload()
-			KEY_E:
-				if game:
-					game.interact()
-			KEY_H:
-				use_heal()
-			KEY_G:
-				use_shield()
-			KEY_TAB:
-				if game:
-					game.toggle_inventory()
-			KEY_SPACE:
-				jump_requested = true
+		if key.physical_keycode == KEY_1:
+			switch_weapon(0)
+		elif key.physical_keycode == KEY_2:
+			switch_weapon(1)
+		elif key.physical_keycode == KEY_3:
+			switch_weapon(2)
+		elif key.physical_keycode == KEY_4:
+			switch_weapon(3)
+		elif key.physical_keycode == KEY_5:
+			switch_weapon(4)
+		elif key.physical_keycode == KEY_6:
+			switch_weapon(5)
+		else:
+			var action := Settings.action_for_key(key.physical_keycode)
+			match action:
+				"swap":
+					if not slots.is_empty():
+						switch_weapon((current_slot + 1) % slots.size())
+				"reload":
+					start_reload()
+				"interact":
+					if game:
+						game.interact()
+				"heal":
+					use_heal()
+				"shield":
+					use_shield()
+				"inventory":
+					if game:
+						game.toggle_inventory()
+				"jump":
+					jump_requested = true
 
 
 func _apply_aim_assist(delta: float) -> void:
@@ -459,19 +472,19 @@ func _physics_process(delta: float) -> void:
 		_joy_aim = false
 	var input_vec := Vector2.ZERO
 	if can_control:
-		if Input.is_physical_key_pressed(KEY_W):
+		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 			input_vec.y -= 1.0
-		if Input.is_physical_key_pressed(KEY_S):
+		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 			input_vec.y += 1.0
-		if Input.is_physical_key_pressed(KEY_A):
+		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 			input_vec.x -= 1.0
-		if Input.is_physical_key_pressed(KEY_D):
+		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 			input_vec.x += 1.0
 		if input_vec == Vector2.ZERO and _joy_move.length() > 0.08:
 			input_vec = _joy_move.limit_length(1.0)
 		if input_vec == Vector2.ZERO and touch_move.length() > 0.08:
 			input_vec = touch_move.limit_length(1.0)
-		var crouch_down: bool = Input.is_physical_key_pressed(KEY_CTRL) or touch_crouch
+		var crouch_down: bool = Input.is_physical_key_pressed(Settings.get_key("crouch")) or Input.is_physical_key_pressed(KEY_C) or touch_crouch
 		if crouch_down and not _crouch_key_was_down and slide_timer <= 0.0:
 			try_slide()
 		_crouch_key_was_down = crouch_down
@@ -481,7 +494,7 @@ func _physics_process(delta: float) -> void:
 		var right_held: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 		var look_held: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or touch_mode
 		aiming = ((aim_toggled if Settings.toggle_aim else right_held) or _joy_aim or touch_aim) and look_held and not sliding
-		var sprint_key: bool = Input.is_physical_key_pressed(KEY_SHIFT) and input_vec.y < -0.1
+		var sprint_key: bool = Input.is_physical_key_pressed(Settings.get_key("sprint")) and input_vec.y < -0.1
 		var sprint_alt: bool = (touch_mode and touch_move.length() > 0.92 and touch_move.y < -0.35) or (_joy_move.length() > 0.92 and _joy_move.y < -0.35)
 		sprinting = (sprint_key or sprint_alt) and not crouching and not aiming and not reloading and not sliding
 	else:
@@ -715,6 +728,19 @@ func _build_character_arms() -> void:
 	# Left arm reaching across to the foregrip
 	_vm_box(Vector3(0.085, 0.085, 0.34), sleeve, Vector3(-0.16, -0.27, 0.12), _vm_arms)
 	_vm_box(Vector3(0.07, 0.07, 0.11), accent, Vector3(-0.09, -0.18, -0.22), _vm_arms)
+	# Extra sleeve, shoulder pad and glove detail
+	var cuff := sleeve.darkened(0.22)
+	var glove := Color(0.16, 0.18, 0.24)
+	_vm_box(Vector3(0.135, 0.13, 0.16), sleeve.lightened(0.08), Vector3(0.235, -0.26, 0.26), _vm_arms)
+	_vm_box(Vector3(0.125, 0.05, 0.06), accent, Vector3(0.235, -0.2, 0.2), _vm_arms)
+	_vm_box(Vector3(0.11, 0.11, 0.09), cuff, Vector3(0.215, -0.23, 0.08), _vm_arms)
+	_vm_box(Vector3(0.085, 0.1, 0.09), glove, Vector3(0.19, -0.185, -0.06), _vm_arms)
+	_vm_box(Vector3(0.06, 0.055, 0.055), accent.lightened(0.15), Vector3(0.16, -0.17, -0.08), _vm_arms)
+	_vm_box(Vector3(0.13, 0.13, 0.15), sleeve.lightened(0.06), Vector3(-0.18, -0.29, 0.2), _vm_arms)
+	_vm_box(Vector3(0.12, 0.05, 0.06), accent, Vector3(-0.18, -0.23, 0.15), _vm_arms)
+	_vm_box(Vector3(0.1, 0.1, 0.08), cuff, Vector3(-0.17, -0.26, 0.04), _vm_arms)
+	_vm_box(Vector3(0.08, 0.09, 0.09), glove, Vector3(-0.115, -0.2, -0.15), _vm_arms)
+	_vm_box(Vector3(0.055, 0.05, 0.055), accent.lightened(0.15), Vector3(-0.08, -0.185, -0.25), _vm_arms)
 
 
 func _rebuild_viewmodel() -> void:
@@ -744,12 +770,18 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.12, 0.1, 0.08), dark.darkened(0.15), Vector3(0, -0.06, 0.76))
 			_vm_box(Vector3(0.04, 0.2, 0.06), dark.darkened(0.2), Vector3(0.06, -0.17, -0.1))
 			_vm_mag = _vm_box(Vector3(0.08, 0.22, 0.1), dark.darkened(0.25), Vector3(0, -0.16, 0.12))
+			_vm_box(Vector3(0.12, 0.08, 0.12), accent.darkened(0.25), Vector3(0, 0.13, -0.36))
+			_vm_box(Vector3(0.07, 0.22, 0.08), dark.darkened(0.3), Vector3(0, -0.16, 0.36))
+			_vm_box(Vector3(0.13, 0.05, 0.3), dark.lightened(0.12), Vector3(0, 0.08, 0.2))
 		"pistol":
 			_vm_box(Vector3(0.1, 0.09, 0.38), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.08, 0.055, 0.34), accent, Vector3(0, 0.065, -0.02))
 			_vm_box(Vector3(0.03, 0.05, 0.04), dark.lightened(0.25), Vector3(0, 0.11, -0.17))
 			_vm_box(Vector3(0.06, 0.07, 0.12), dark.lightened(0.1), Vector3(0, 0.02, -0.22))
 			_vm_mag = _vm_box(Vector3(0.08, 0.19, 0.09), dark.darkened(0.25), Vector3(0, -0.13, 0.09))
+			_vm_box(Vector3(0.07, 0.05, 0.07), Color(0.12, 0.14, 0.18), Vector3(0, -0.07, -0.08))
+			_vm_box(Vector3(0.035, 0.04, 0.08), accent.lightened(0.2), Vector3(0, 0.13, -0.28))
+			_vm_box(Vector3(0.09, 0.08, 0.06), dark.darkened(0.2), Vector3(0, -0.04, 0.28))
 		"smg":
 			_vm_box(Vector3(0.11, 0.13, 0.5), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.28), accent, Vector3(0, 0.02, -0.3))
@@ -759,6 +791,10 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.04, 0.12, 0.06), dark.darkened(0.2), Vector3(0.05, -0.08, 0.3))
 			_vm_mag = _vm_box(Vector3(0.07, 0.26, 0.09), dark.darkened(0.25), Vector3(0, -0.16, 0.06))
 			_vm_box(Vector3(0.09, 0.08, 0.16), accent.darkened(0.2), Vector3(0, 0.11, 0.04))
+			_vm_box(Vector3(0.055, 0.055, 0.22), Color(0.12, 0.14, 0.18), Vector3(0, 0.14, -0.12))
+			_vm_box(Vector3(0.04, 0.1, 0.06), dark.darkened(0.25), Vector3(0, 0.17, -0.02))
+			_vm_box(Vector3(0.11, 0.04, 0.14), dark.lightened(0.1), Vector3(0, 0.16, -0.3))
+			_vm_box(Vector3(0.09, 0.09, 0.12), accent.lightened(0.2), Vector3(0, 0.02, 0.24))
 		"ar":
 			_vm_box(Vector3(0.12, 0.14, 0.68), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.07, 0.07, 0.4), accent, Vector3(0, 0.02, -0.46))
@@ -769,6 +805,10 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.1, 0.16, 0.34), dark.lightened(0.06), Vector3(0, -0.01, 0.46))
 			_vm_box(Vector3(0.12, 0.1, 0.06), dark.darkened(0.2), Vector3(0, -0.05, 0.64))
 			_vm_mag = _vm_box(Vector3(0.08, 0.27, 0.11), dark.darkened(0.25), Vector3(0, -0.17, 0.03))
+			_vm_box(Vector3(0.105, 0.045, 0.12), accent.lightened(0.15), Vector3(0, 0.145, 0.0))
+			_vm_box(Vector3(0.08, 0.045, 0.05), Color(0.14, 0.16, 0.2), Vector3(0, 0.155, -0.5))
+			_vm_box(Vector3(0.105, 0.09, 0.18), dark.lightened(0.08), Vector3(0, -0.02, 0.32))
+			_vm_box(Vector3(0.115, 0.11, 0.06), accent.darkened(0.25), Vector3(0, -0.06, -0.2))
 		"shotgun":
 			_vm_box(Vector3(0.075, 0.075, 0.88), dark, Vector3(-0.035, 0.03, -0.26))
 			_vm_box(Vector3(0.075, 0.075, 0.88), dark.lightened(0.1), Vector3(0.035, -0.03, -0.26))
@@ -778,6 +818,10 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.11, 0.06, 0.34), dark.darkened(0.15), Vector3(0, -0.03, 0.2))
 			_vm_box(Vector3(0.1, 0.2, 0.09), dark.lightened(0.05), Vector3(0, -0.04, 0.58))
 			_vm_box(Vector3(0.09, 0.15, 0.09), accent.darkened(0.2), Vector3(0, -0.13, 0.02))
+			_vm_box(Vector3(0.13, 0.06, 0.12), dark.darkened(0.15), Vector3(0, 0.1, 0.56))
+			_vm_box(Vector3(0.055, 0.05, 0.07), Color(1.0, 0.86, 0.4), Vector3(0.0, 0.06, -0.85))
+			_vm_box(Vector3(0.12, 0.1, 0.28), accent.darkened(0.1), Vector3(0, -0.02, -0.5))
+			_vm_box(Vector3(0.04, 0.12, 0.05), dark.darkened(0.3), Vector3(0, 0.11, 0.18))
 		"sniper":
 			_vm_box(Vector3(0.105, 0.12, 0.9), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.045, 0.045, 1.02), accent, Vector3(0, 0.02, -0.62))
@@ -789,6 +833,10 @@ func _rebuild_viewmodel() -> void:
 			_vm_box(Vector3(0.12, 0.1, 0.1), dark.darkened(0.15), Vector3(0, -0.07, 0.9))
 			_vm_box(Vector3(0.04, 0.24, 0.06), dark.darkened(0.15), Vector3(0.08, 0.19, -0.5))
 			_vm_mag = _vm_box(Vector3(0.08, 0.18, 0.09), dark.darkened(0.25), Vector3(0, -0.13, 0.1))
+			_vm_box(Vector3(0.12, 0.06, 0.34), accent.darkened(0.1), Vector3(0, 0.08, 0.3))
+			_vm_box(Vector3(0.06, 0.06, 0.08), Color(0.35, 0.9, 1.0), Vector3(0, 0.035, -0.88))
+			_vm_box(Vector3(0.04, 0.014, 0.1), accent.lightened(0.2), Vector3(0, 0.17, -0.44))
+			_vm_box(Vector3(0.14, 0.12, 0.1), dark.darkened(0.2), Vector3(0, -0.02, 0.78))
 		_:
 			_vm_box(Vector3(0.1, 0.12, 0.5), dark, Vector3(0, 0, 0))
 	if has_extended_mag and _vm_mag:

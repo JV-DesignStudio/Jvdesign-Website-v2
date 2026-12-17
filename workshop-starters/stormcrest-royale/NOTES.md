@@ -393,6 +393,154 @@ the pause menu.
   real player walk up a hill. `tests/world_pass.gd` now runs the 60-rival match
   and checks the new places and spawn spread.
 
+## Rival looting, movement, controls and workshop pass
+
+- AI looting: rivals start with a Pistol and use `_find_best_loot()` which
+  scores nearby weapons with `_weapon_value()` (damage, fire rate and range),
+  prefers missing attachments, and collects healing or shield items when hurt.
+  The loot state now sets `loot_state_timer` from distance so the rival reaches
+  the item instead of abandoning the walk on the next frame. Rivals pick up
+  Extended Mag, Tactical Grip and Laser Sight pickups and the effects apply to
+  their magazines and shot accuracy.
+- AI movement and items: rivals sprint when travelling far, in the storm or
+  retreating, crouch while resting or healing in cover, jump (including when
+  stuck), slide into a retreat or while sprinting, and vault low obstacles with
+  `try_jump()`, `try_slide()` and `try_vault()`. They still open crates,
+  search loose loot and use healing and shield items.
+- Controls everywhere: `Settings` now defines the single keyboard, controller,
+  touch, duel and training control strings used by the briefing, pause menu,
+  How to Play, Firing Range and Duel Arena. Player adds Q quick-swap and C as
+  an alternate crouch/slide key, and movement also accepts arrow keys. HUD adds
+  gamepad D-pad right for the map and Start for pause. The Firing Range now has
+  the shared touch controls and pause handling, and the Duel Arena supports
+  gamepad movement, look and fire. Settings > Key bindings (`DEFAULT_KEYBINDS`,
+  `get_key`, `set_key`, `key_name`, `reset_keybinds`) lets players rebind reload,
+  interact, heal, shield, inventory, map, jump, sprint, crouch and swap.
+- Unlockable outfit colours: `Settings.is_look_palette_unlocked()` gates
+  Sunset (Level 2), Ocean (Level 4), Forest (3 matches), Royal (2 daily
+  contracts), Midnight (Level 6) and Snow (1 win or 4 daily contracts).
+  `active_look_palette()` falls back to Classic, and the Character / Loadout
+  screen shows lock requirements and only allows unlocked choices.
+- Audio and hosted relay prep: a quietly looping synthesised `menu_loop.wav`
+  plays on the main menu and stops in matches, training and the duel arena.
+  `share-worker/src/stormcrest.js` adds a Cloudflare Durable Object relay at
+  `/stormcrest-lobby` matching the local relay protocol; deploy from
+  `share-worker` with `npx wrangler deploy`, then pass `?relay=https://host`
+  or bake the host into `HOSTED_RELAY` in `tools/brand-web.cjs`.
+- Workshop: stage 2 covers the updated keyboard controls, stage 4 covers rival
+  looting, movement and items with verified snippets, stage 5/8/9 counts are
+  updated to 18 landmarks, 60 rivals and the new Character / Loadout screen,
+  and Advance gains two new cards with verified snippets.
+- Tests: `tests/ai_loot_movement.gd` checks weapon upgrades, all attachments,
+  healing/shield pickups, crouch, jump, slide, sprint and vault.
+  `tests/stormcrest-ai-loot-movement.js` and
+  `tests/stormcrest-controls.js` cover source and docs.
+
+## Character / Loadout, player UI and online room fix
+
+- Settings now persist `player_name`, `look_palette` and a sanitized `loadout`
+  (`Settings.sanitize_loadout`, `get_loadout`, `set_loadout`,
+  `get_player_name`). `LOOK_PALETTES` adds Classic, Sunset, Ocean, Forest,
+  Royal, Midnight and Snow outfit colours, and the look palette is saved and
+  shared with online friends; `get_character()` applies the chosen
+  palette and keeps the hat override. `Lobby.default_name()` uses the saved
+  player name when set.
+- `main.gd` has a dedicated Character / Loadout modal built by
+  `_build_character_menu`: a larger animated preview, name field, seven
+  character buttons, outfit colour buttons, hat and banner pickers, three
+  starter loadout slots (first slot always has a weapon, others can be Empty)
+  and a weapon skin picker with progress. All changes save immediately and
+  refresh both the menu and the old Settings controls.
+- `player.gd` starts each Battle Royale match with the chosen loadout, full
+  magazines and matching reserve ammo (default is still one Pepper Pistol with
+  24 light ammo, so existing tests are unchanged). The first-person arms gained
+  shoulder, cuff, glove and accent pieces and every weapon viewmodel gained
+  sights, rails, stocks, grips, muzzles or bipods.
+- Better player UI: HUD adds `_player_name_label` (name and live stance:
+  SPRINT, AIM, CROUCH, SLIDING, DOWN), health colour changes at low health,
+  a `_reload_bar` progress bar, three styled weapon slot chips and the online
+  roster card. Rival, remote ranger and preview visuals gained extra detail;
+  `remote_ranger.gd` now accepts body colour, accent colour and hat, draws
+  character hats and uses the synced outfit palette. Game sync sends `look`
+  and `hat`, and the relay forwards them.
+- Online room fix: `classroom_lobby.gd` adds `relay_available()` (explicit
+  `?relay=` URL, `auto` or port 8789 on the web; desktop assumes the local
+  relay) and gives a clear message when a WebSocket room cannot connect.
+  `main.gd` routes Create Room through Direct P2P when no relay is available
+  and makes Join Room accept a long invite code from either the room field or
+  the Invite code box, while relay rooms still use short codes. The lobby
+  hint text updates for the active flow.
+- Tests: `tests/character_loadout.gd` and `tests/stormcrest-character-loadout.js`
+  cover the menu, name, palette, loadout spawning, HUD widgets, enemy/remote
+  models and sync fields. `tests/stormcrest-online-room-fix.js` covers the
+  serverless Create/Join fallback.
+
+## Online and map visuals
+
+- Lobby UI: `main.gd` splits Classroom Lobby into `_lobby_card` panels with a
+  live status pill and dot, a large room/Direct P2P code header, room form,
+  Direct P2P code exchange, side-by-side Players and Class standings cards, and
+  the host game buttons. `_on_lobby_copy_share` copies the share link or current
+  P2P offer/reply code to the clipboard. `_refresh_lobby` recolours the status
+  dot and heading, updates player and standings counts, and labels the Copy
+  button for the current mode.
+- Online play: sync packets now include the sender's character id, the WebSocket
+  relay forwards it, and `game._update_remote_avatars` matches it to
+  `Settings.CHARACTERS` so remote ranger colours agree on every screen. The P2P
+  host relays guest sync packets to the whole room so 3 to 4 player sessions
+  see everyone. `remote_ranger.gd` is a small animated model with leg and arm
+  pivots, a walk cycle, idle return, chest stripe, backpack, visor, hat,
+  shoulder weapon, soft foot shadow, glowing team ring and a health-aware
+  nameplate, plus `get_display_name()` and `get_marker_color()` for the maps.
+  The Battle Royale HUD builds an ONLINE LOBBY card (`_online_panel`) showing
+  the room or Direct P2P mode, host/guest role, player count and synced roster
+  health whenever `Lobby.connected` is true.
+- Full map and minimap: `world.gd` adds `coast_radius_at()` and
+  `get_coast_outline()` plus a turquoise shallows ring in the ocean.
+  `map_overlay.gd` draws the organic coastline in shallows, beach and grass
+  layers, biome colour washes per landmark type, the lake bridge and shrine
+  island, layered hill contours with summit triangles, three-pass roads,
+  glowing storm and dashed safe-zone rings, shaped POI markers with type glyphs
+  and label pills, a pulsing supply beacon, online friends by name, a player
+  arrow with glow, a header card with live time/zone/rangers/weather, a compass
+  rose, scale bar and a legend card. `minimap.gd` mirrors the coastline,
+  biomes, lake bridge, hills, roads, storm glow, online friend dots, compass
+  ticks and layered frame.
+- Better visuals: `duel.gd` now builds a procedural gradient sky with fog and a
+  cool fill light, caches materials and meshes, surrounds each arena with
+  exterior trees or Island Cove water and sand, adds floor paths, corner tiles,
+  a centre ring, wall trims, corner towers with glowing lanterns and flags, and
+  wraps the health/weapon and score/status HUD in glass-style cards.
+- Tests: `tests/online_visuals.gd` checks the coastline helper, online HUD,
+  synced character colour, animated avatar hooks, map redraw with a friend and
+  the refreshed lobby widgets. `tests/stormcrest-online-map.js` checks the map,
+  minimap, online sync, lobby, arena and doc sources.
+
+## Firing Range still bot
+
+- `scripts/still_bot.gd` is a stationary humanoid training target at (0, 0,
+  -14), straight ahead of the player spawn. It is a StaticBody3D in the enemy
+  group with the normal capsule hitbox (headshots at 1.5 m, leg shots below
+  0.72 m), so every player weapon damages it with the same raycast and falloff
+  logic as rivals. It has a target plate, team ring, ground shadow and a
+  billboard nameplate showing `STILL BOT  <hp> HP`, flashes on hit, changes
+  colour as health drops, shows DOWN at zero health and respawns after 1.4
+  seconds. It never moves, chases or shoots.
+- `scripts/training.gd` spawns the still bot first in `_spawn_targets`, moves
+  the four distance targets into the side lanes, and calls the scene the Firing
+  Range in the HUD, modal and range sign. The bottom HUD label shows the still
+  bot's HP next to the target count, and reset (T) restores the bot with the
+  other targets. The training scene's `spawn_tracer` now accepts the fourth
+  weapon id argument that `player._fire` passes, fixing a script error when
+  firing in the range.
+- `scripts/main.gd` labels the menu button Firing Range while keeping the
+  `_on_target_range` handler and training scene. The Warm-up Range remains the
+  five-rival no-storm match.
+- Tests: `tests/firing_range.gd` checks the bot is straight ahead, nothing else
+  fights back, the bot stays still, real player fire damages it, its nameplate
+  updates, reset restores it, it goes down at zero HP and respawns.
+  `tests/stormcrest-firing-range.js` checks the source and docs.
+
 ## Game state and signals
 
 - `game.gd` owns the match state: `briefing`, `playing`, `paused`, `won`, `lost`.

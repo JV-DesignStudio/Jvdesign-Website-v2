@@ -19,6 +19,29 @@ const HAT_OPTIONS := [
 	{"id": "tophat", "name": "Top Hat (level 3)", "level": 3},
 	{"id": "explorer", "name": "Explorer Cap (2 daily contracts)", "daily": 2},
 ]
+const MAX_LOADOUT := 3
+const LOOK_PALETTES := [
+	{"id": "classic", "name": "Classic", "requirement": "", "color": Color(0, 0, 0, 0), "accent": Color(0, 0, 0, 0)},
+	{"id": "sunset", "name": "Sunset", "requirement": "Level 2", "color": Color(0.96, 0.46, 0.3), "accent": Color(1.0, 0.86, 0.42)},
+	{"id": "ocean", "name": "Ocean", "requirement": "Level 4", "color": Color(0.22, 0.58, 0.92), "accent": Color(0.7, 0.96, 1.0)},
+	{"id": "forest", "name": "Forest", "requirement": "Play 3 matches", "color": Color(0.3, 0.68, 0.36), "accent": Color(0.94, 0.88, 0.5)},
+	{"id": "royal", "name": "Royal", "requirement": "2 daily contracts", "color": Color(0.6, 0.34, 0.92), "accent": Color(1.0, 0.82, 0.95)},
+	{"id": "midnight", "name": "Midnight", "requirement": "Level 6", "color": Color(0.24, 0.27, 0.38), "accent": Color(0.98, 0.86, 0.42)},
+	{"id": "snow", "name": "Snow", "requirement": "1 win or 4 daily contracts", "color": Color(0.82, 0.9, 0.96), "accent": Color(0.3, 0.68, 0.94)},
+	{"id": "aurora", "name": "Aurora", "requirement": "3 daily contracts", "color": Color(0.16, 0.72, 0.68), "accent": Color(0.78, 0.42, 1.0)},
+	{"id": "lava", "name": "Lava", "requirement": "5 daily contracts", "color": Color(0.86, 0.28, 0.18), "accent": Color(1.0, 0.74, 0.2)},
+]
+const LOADOUT_WEAPONS := ["pistol", "smg", "ar", "shotgun", "sniper", "dmr"]
+const DEFAULT_KEYBINDS := {
+	"reload": KEY_R, "interact": KEY_E, "heal": KEY_H, "shield": KEY_G,
+	"inventory": KEY_TAB, "map": KEY_M, "jump": KEY_SPACE,
+	"sprint": KEY_SHIFT, "crouch": KEY_CTRL, "swap": KEY_Q,
+}
+const CONTROL_HELP_KEYBOARD := "WASD move | Mouse look | Left click fire | Right click aim | Wheel zoom | 1-6 weapons | Q swap | R reload | E pick up | H heal | G shield | Shift sprint | Ctrl / C crouch + slide | Space jump / vault | Tab backpack | M map | F3 FPS | Esc pause"
+const CONTROL_HELP_GAMEPAD := "Left stick move | Right stick look | RT fire | LT aim | A jump / vault | X reload | Y pick up | B swap | D-pad up heal | D-pad down shield | D-pad left slide / crouch | D-pad right map | Start pause"
+const CONTROL_HELP_TOUCH := "Left stick move | Drag right side look | FIRE, AIM, JUMP, R reload, SWAP, H heal, G shield, CROUCH, MAP and II pause buttons"
+const CONTROL_HELP_DUEL := "WASD / arrows move | Mouse or right stick look | Left click or RT shoot | Esc frees the mouse | Walk over pads for health and weapons | Touch: stick move, drag look, FIRE"
+const CONTROL_HELP_TRAINING := "WASD move | Mouse look | Left click fire | Right click aim + wheel zoom | 1-6 weapons | Q swap | R reload | H heal | G shield | B 30s drill | T reset | Esc pause"
 const CROSSHAIR_STYLES := ["classic", "dot", "cross", "circle", "chevron", "plus"]
 const CROSSHAIR_COLORS := {
 	"white": Color(1.0, 1.0, 1.0),
@@ -79,6 +102,10 @@ var training_best_score := 0
 var lobby_preset := "standard"
 var character_index := 0
 var champion_unlocked := false
+var player_name := ""
+var look_palette := "classic"
+var loadout: Array[String] = ["pistol"]
+var keybinds: Dictionary = DEFAULT_KEYBINDS.duplicate()
 var crosshair_style := "classic"
 var crosshair_color_name := "white"
 var crosshair_size := 1.0
@@ -132,6 +159,23 @@ func load_settings() -> void:
 	character_index = clampi(int(config.get_value("game", "character_index", character_index)), 0, CHARACTERS.size() - 1)
 	if character_index == CHARACTERS.size() - 1 and not champion_unlocked:
 		character_index = 0
+	player_name = str(config.get_value("profile", "player_name", player_name)).strip_edges().substr(0, 20)
+	var saved_look := str(config.get_value("profile", "look_palette", look_palette))
+	var look_ok := false
+	for palette in LOOK_PALETTES:
+		if str(palette["id"]) == saved_look:
+			look_ok = true
+			break
+	look_palette = saved_look if look_ok else "classic"
+	loadout = sanitize_loadout(config.get_value("loadout", "weapons", loadout))
+	keybinds = DEFAULT_KEYBINDS.duplicate()
+	var saved_binds = config.get_value("input", "keybinds", {})
+	if typeof(saved_binds) == TYPE_DICTIONARY:
+		for action in DEFAULT_KEYBINDS.keys():
+			if saved_binds.has(action):
+				var code := int(saved_binds[action])
+				if code > 0:
+					keybinds[action] = code
 	crosshair_style = str(config.get_value("hud", "crosshair_style", crosshair_style))
 	if crosshair_style not in CROSSHAIR_STYLES:
 		crosshair_style = "classic"
@@ -178,6 +222,10 @@ func save_settings() -> void:
 	config.set_value("game", "lobby_preset", lobby_preset)
 	config.set_value("game", "character_index", character_index)
 	config.set_value("game", "champion_unlocked", champion_unlocked)
+	config.set_value("profile", "player_name", player_name)
+	config.set_value("profile", "look_palette", look_palette)
+	config.set_value("loadout", "weapons", loadout)
+	config.set_value("input", "keybinds", keybinds)
 	config.set_value("hud", "crosshair_style", crosshair_style)
 	config.set_value("hud", "crosshair_color", crosshair_color_name)
 	config.set_value("hud", "crosshair_size", crosshair_size)
@@ -301,14 +349,110 @@ func is_palette_unlocked(id: String) -> bool:
 	return false
 
 
+func get_key(action: String) -> int:
+	return int(keybinds.get(action, DEFAULT_KEYBINDS.get(action, 0)))
+
+
+func set_key(action: String, keycode: int) -> void:
+	if DEFAULT_KEYBINDS.has(action) and keycode > 0:
+		keybinds[action] = keycode
+		save_settings()
+
+
+func reset_keybinds() -> void:
+	keybinds = DEFAULT_KEYBINDS.duplicate()
+	save_settings()
+
+
+func key_name(action: String) -> String:
+	var code := get_key(action)
+	var text := OS.get_keycode_string(code)
+	return text if text != "" else "Key %d" % code
+
+
+func action_for_key(keycode: int) -> String:
+	for action in DEFAULT_KEYBINDS.keys():
+		if get_key(str(action)) == keycode:
+			return str(action)
+	return ""
+
+
+func sanitize_loadout(raw) -> Array[String]:
+	var out: Array[String] = []
+	if typeof(raw) == TYPE_ARRAY or typeof(raw) == TYPE_PACKED_STRING_ARRAY:
+		for item in raw:
+			var wid := str(item)
+			if LOADOUT_WEAPONS.has(wid) and not out.has(wid) and out.size() < MAX_LOADOUT:
+				out.append(wid)
+	if out.is_empty():
+		out.append("pistol")
+	return out
+
+
+func get_loadout() -> Array[String]:
+	loadout = sanitize_loadout(loadout)
+	return loadout.duplicate()
+
+
+func set_loadout(ids: Array) -> void:
+	loadout = sanitize_loadout(ids)
+
+
+func get_player_name() -> String:
+	var clean := player_name.strip_edges().substr(0, 20)
+	return clean if clean != "" else "Ranger"
+
+
+func is_look_palette_unlocked(id: String) -> bool:
+	if id == "classic":
+		return true
+	var prof = _profile_node()
+	if prof == null:
+		return true
+	match id:
+		"sunset":
+			return int(prof.get_level()) >= 2
+		"ocean":
+			return int(prof.get_level()) >= 4
+		"forest":
+			return int(prof.total_matches) >= 3
+		"royal":
+			return int(prof.daily_completed_total) >= 2
+		"midnight":
+			return int(prof.get_level()) >= 6
+		"snow":
+			return int(prof.wins) >= 1 or int(prof.daily_completed_total) >= 4
+		"aurora":
+			return int(prof.daily_completed_total) >= 3
+		"lava":
+			return int(prof.daily_completed_total) >= 5
+	return false
+
+
+func active_look_palette() -> String:
+	return look_palette if is_look_palette_unlocked(look_palette) else "classic"
+
+
+func get_look_palette() -> Dictionary:
+	for palette in LOOK_PALETTES:
+		if str(palette["id"]) == active_look_palette():
+			return palette
+	return LOOK_PALETTES[0]
+
+
 func get_character() -> Dictionary:
 	var idx := clampi(character_index, 0, CHARACTERS.size() - 1)
 	if not is_character_unlocked(idx):
 		idx = 0
-	var ch: Dictionary = CHARACTERS[idx]
+	var ch: Dictionary = CHARACTERS[idx].duplicate()
 	if hat_override != "auto" and is_hat_unlocked(hat_override):
-		ch = ch.duplicate()
 		ch["hat"] = hat_override
+	var applied_look := active_look_palette()
+	if applied_look != "classic":
+		var palette: Dictionary = get_look_palette()
+		ch["color"] = palette["color"]
+		ch["accent"] = palette["accent"]
+	ch["look"] = applied_look
 	return ch
 
 

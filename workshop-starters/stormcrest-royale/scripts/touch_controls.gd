@@ -266,5 +266,5 @@ func _draw() -> void:
 			draw_string(font, Vector2(hx + 18.0, 80.0), "Right stick: move    Left side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
 		else:
 			draw_string(font, Vector2(hx + 18.0, 80.0), "Left stick: move    Right side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
-		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch/slide", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
+		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch/slide, map", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
 		draw_string(font, Vector2(hx + 18.0, 121.0), "II opens pause and settings", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.88, 0.5, alpha))
