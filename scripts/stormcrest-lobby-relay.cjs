@@ -22,6 +22,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { exec } = require('child_process');
 const { WebSocketServer } = require('ws');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -37,15 +38,27 @@ const MIME = {
   '.wav': 'audio/wav', '.mp3': 'audio/mpeg'
 };
 
+function lanScore(name, address) {
+  let score = 0;
+  if (/^192\.168\./.test(address)) score += 60;
+  else if (/^10\./.test(address)) score += 50;
+  else if (/^172\.(1[6-9]|2\d|3[01])\./.test(address)) score += 45;
+  else if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(address)) score += 5;
+  if (/tailscale|zerotier|wsl|vethernet|hyper-v|vmware|virtualbox|vbox|docker|loopback|tun|tap/i.test(name)) score -= 40;
+  if (/wi-?fi|wlan|wireless|ethernet|eth|en\d|lan/i.test(name)) score += 15;
+  return score;
+}
+
 function lanAddresses() {
   const out = [];
   const nets = os.networkInterfaces();
   Object.keys(nets).forEach((name) => {
     (nets[name] || []).forEach((net) => {
-      if (net.family === 'IPv4' && !net.internal) out.push(net.address);
+      if (net.family === 'IPv4' && !net.internal) out.push({ name, address: net.address });
     });
   });
-  return out;
+  out.sort((a, b) => lanScore(b.name, b.address) - lanScore(a.name, a.address));
+  return out.map((entry) => entry.address);
 }
 
 function cleanName(value, fallback) {
@@ -124,6 +137,21 @@ function startRelay(opts) {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not found'); return;
+    }
+    const relPath = '/' + path.relative(root, file).split(path.sep).join('/');
+    if (path.extname(file).toLowerCase() === '.html' && relPath.includes('stormcrest-royale')) {
+      let html = fs.readFileSync(file, 'utf8');
+      if (!html.includes('stormcrest-lan-origin')) {
+        const lan = lanAddresses()[0] || '127.0.0.1';
+        const actualPort = server.address() && server.address().port ? server.address().port : port;
+        const origin = 'http://' + lan + ':' + actualPort;
+        const meta = '<meta name="stormcrest-lan-origin" content="' + origin + '">';
+        html = html.includes('</head>') ? html.replace('</head>', '\t' + meta + '\n</head>') : meta + '\n' + html;
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      if (req.method === 'HEAD') { res.end(); return; }
+      res.end(html);
+      return;
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     if (req.method === 'HEAD') { res.end(); return; }
@@ -239,7 +267,14 @@ function startRelay(opts) {
       console.log('  Network: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto');
     });
     console.log('  Health:  http://localhost:' + actualPort + '/stormcrest-health');
+    console.log('  Class flow: open the link, press Create Room, send the class link, then Start Match.');
     console.log('  Press Ctrl+C to stop.\n');
+    if (opts.open) {
+      const localUrl = 'http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto';
+      const command = process.platform === 'win32' ? 'start "" "' + localUrl + '"'
+        : process.platform === 'darwin' ? 'open "' + localUrl + '"' : 'xdg-open "' + localUrl + '"';
+      setTimeout(() => exec(command, () => {}), 250);
+    }
   });
 
   server.listen(port, host);
@@ -247,5 +282,5 @@ function startRelay(opts) {
   return server;
 }
 
-if (require.main === module) startRelay({});
+if (require.main === module) startRelay({ open: process.argv.includes('--open') });
 module.exports = { startRelay };

@@ -277,6 +277,7 @@ func _setup_weather_particles() -> void:
 			"phase": rng.randf_range(0.0, TAU),
 			"speed": rng.randf_range(0.75, 1.3),
 		})
+	_apply_weather_quality()
 
 
 func _update_weather_particles(delta: float) -> void:
@@ -287,7 +288,10 @@ func _update_weather_particles(delta: float) -> void:
 		return
 	var cam = get_viewport().get_camera_3d()
 	var center: Vector3 = cam.global_position if cam != null else Vector3.ZERO
-	for i in _weather_particles.size():
+	var limit := _weather_particles.size()
+	if mm.visible_instance_count >= 0:
+		limit = mini(limit, mm.visible_instance_count)
+	for i in limit:
 		var pdata: Dictionary = _weather_particles[i]
 		var base: Vector3 = pdata["base"]
 		var phase: float = pdata["phase"]
@@ -322,9 +326,30 @@ func get_theme_prop_count() -> int:
 	return theme_prop_count
 
 
+func _apply_weather_quality() -> void:
+	if _weather_mmi == null or not is_instance_valid(_weather_mmi) or _weather_mmi.multimesh == null:
+		return
+	var total := _weather_particles.size()
+	var q := clampi(Settings.quality, 0, 2)
+	if q == 0:
+		_weather_mmi.multimesh.visible_instance_count = maxi(12, int(total * 0.35))
+	elif q == 1:
+		_weather_mmi.multimesh.visible_instance_count = maxi(24, int(total * 0.65))
+	else:
+		_weather_mmi.multimesh.visible_instance_count = -1
+
+
 func refresh_quality() -> void:
 	if _sun:
 		_sun.shadow_enabled = Settings.shadows
+		var q := clampi(Settings.quality, 0, 2)
+		if q == 0:
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			_sun.directional_shadow_max_distance = 52.0
+		else:
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			_sun.directional_shadow_max_distance = 74.0 if q == 1 else 96.0
+	_apply_weather_quality()
 
 
 func _build_ground() -> void:
@@ -1619,7 +1644,13 @@ func _add_banner(pos: Vector3, width: float, height: float, color: Color, phase:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	_update_weather_particles(delta)
+	if Settings.quality > 0:
+		_update_weather_particles(delta)
+	else:
+		_weather_skip += 1
+		if _weather_skip >= 4:
+			_weather_skip = 0
+			_update_weather_particles(delta * 4.0)
 	if weather_id == "stormy":
 		_lightning_timer -= delta
 		if _lightning_timer <= 0.0:
@@ -1658,6 +1689,7 @@ var _banners: Array[Dictionary] = []
 var _doors: Array[Node3D] = []
 var _loot_crates: Array[Node3D] = []
 var _anim_time := 0.0
+var _weather_skip := 0
 
 
 func _build_tree_multimeshes() -> void:

@@ -93,6 +93,17 @@ func relay_url() -> String:
 	return "ws://127.0.0.1:%d%s" % [RELAY_PORT, WS_PATH]
 
 
+func share_origin() -> String:
+	if OS.has_feature("web"):
+		var js = Engine.get_singleton("JavaScriptBridge")
+		if js:
+			var lan := str(js.eval("(function(){try{var m=document.querySelector('meta[name=stormcrest-lan-origin]');return m?m.getAttribute('content'):'';}catch(e){return '';}})()")).strip_edges()
+			if lan != "":
+				return lan.trim_suffix("/")
+			return str(js.eval("location.origin")).trim_suffix("/")
+	return "http://<teacher-ip>:%d" % RELAY_PORT
+
+
 func share_url() -> String:
 	if room_code == "" or p2p_role != "":
 		return ""
@@ -103,7 +114,7 @@ func share_url() -> String:
 	if OS.has_feature("web"):
 		var js = Engine.get_singleton("JavaScriptBridge")
 		if js:
-			return str(js.eval("location.origin+location.pathname")) + "?room=" + room_code + relay_param
+			return share_origin() + str(js.eval("location.pathname")) + "?room=" + room_code + relay_param
 	return "http://<teacher-ip>:%d/workshops/demos/stormcrest-royale/index.html?room=%s" % [RELAY_PORT, room_code]
 
 
@@ -128,7 +139,7 @@ func relay_available() -> bool:
 	var js = Engine.get_singleton("JavaScriptBridge")
 	if js == null:
 		return false
-	var raw := str(js.eval("(function(){try{if(typeof window==='undefined')return '0';var raw=(typeof window.STORMCREST_RELAY!=='undefined')?String(window.STORMCREST_RELAY):'';if(raw==='auto')return '1';if(raw&&raw!=='auto')return '1';if(String(window.location.port)==='8789')return '1';return '0';}catch(e){return '0';}})()"))
+	var raw := str(js.eval("(function(){try{if(typeof window==='undefined')return '0';var m=document.querySelector('meta[name=stormcrest-lan-origin]');if(m&&m.getAttribute('content'))return '1';var raw=(typeof window.STORMCREST_RELAY!=='undefined')?String(window.STORMCREST_RELAY):'';if(raw==='auto')return '1';if(raw&&raw!=='auto')return '1';if(String(window.location.port)==='8789')return '1';return '0';}catch(e){return '0';}})()"))
 	return _p2p_ok(raw)
 
 

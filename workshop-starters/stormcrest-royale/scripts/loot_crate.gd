@@ -8,6 +8,7 @@ var _lid_target := 0.0
 
 func _ready() -> void:
 	add_to_group("loot_crate")
+	set_process(false)
 	collision_layer = 1
 	collision_mask = 0
 	var shape := BoxShape3D.new()
@@ -68,6 +69,7 @@ func open(game_ref) -> bool:
 		return false
 	opened = true
 	_lid_target = -1.9
+	set_process(true)
 	if game_ref and game_ref.loot_manager:
 		var data: Dictionary = game_ref.loot_manager.roll_loot(game_ref.rng, 1)
 		var away := Vector3(1.2, 0.1, 0.0)
@@ -87,3 +89,6 @@ func open(game_ref) -> bool:
 func _process(delta: float) -> void:
 	if _lid:
 		_lid.rotation.x = lerp_angle(_lid.rotation.x, _lid_target, 1.0 - exp(-10.0 * delta))
+		if absf(_lid.rotation.x - _lid_target) < 0.01:
+			_lid.rotation.x = _lid_target
+			set_process(false)

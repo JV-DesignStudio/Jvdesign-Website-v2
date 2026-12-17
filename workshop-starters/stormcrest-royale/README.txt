@@ -119,12 +119,28 @@ Rifle, Scatter Blaster, Rail Sniper), synced shot tracers, host-authoritative
 damage, first to 3 eliminations, a rematch series score and map cycling on
 rematch. Touch screens get a move stick, look drag and a FIRE button.
 
-For a class on one network, run `npm run relay:stormcrest` from the
-Jvdesign-Website-v2 folder and give students the printed LAN address ending
-`?relay=auto`. You can also add `?relay=https://your-relay.example` to point
-the demo at another relay. Open Classroom Lobby, create a room and share the
-room code or link with `?room=CODE`. Names, live positions and results stay in
-memory only; there are no accounts.
+For a class on one network, run `npm run relay:stormcrest -- --open` from the
+Jvdesign-Website-v2 folder (or `npm run relay:stormcrest` and open the printed
+LAN link). The relay serves the demo and the WebSocket lobby on port 8789 and
+adds the teacher's LAN address to the page, so the teacher opens the page,
+presses Create Room, and the class link is copied automatically. Students just
+open that link: `?room=CODE` joins the room on load. The host presses Start
+Match when everyone is in. You can also add `?relay=https://your-relay.example`
+to point the demo at another relay. If students cannot connect, allow Node
+through the Windows firewall on private networks. Names, live positions and
+results stay in memory only; there are no accounts.
+
+Performance on school laptops
+-----------------------------
+Low (fast) quality uses 0.7 render scale, no sun shadows, one short shadow split
+when shadows are on, about a third of the weather particles and no rival
+avoidance. If the game stays under 42 FPS for 2 seconds, performance mode steps
+render scale down by 10% at a time to 50%, turns shadows off and saves it. Loot
+pickups share meshes and materials and cull their models and beams with
+distance; rivals share part meshes and cull fine detail beyond 38 to 62 metres;
+the minimap redraws 20 times a second; the ammo pickup check no longer copies the
+whole loot list every frame; and a full 60-rival match spawns 220 pickups
+instead of 280. Press F3 to see FPS and render scale.
 
 AI difficulty
 -------------

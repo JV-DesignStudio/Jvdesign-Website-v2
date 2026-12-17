@@ -86,6 +86,7 @@ var _fps_visible := false
 var _pause_labels: Dictionary = {}
 var _low_fps_time := 0.0
 var _low_fps_noticed := false
+var _perf_steps := 0
 var _difficulty_desc: Label
 var _joy_focus_cooldown := 0.0
 
@@ -654,8 +655,15 @@ func _on_pause_slider(key: String, value: float) -> void:
 	_update_pause_label(key, value)
 	Settings.save_settings()
 	Settings.apply()
-	if game and game.world and game.world.has_method("refresh_quality"):
-		game.world.refresh_quality()
+	_apply_game_quality()
+
+
+func _apply_game_quality() -> void:
+	if game:
+		if game.has_method("apply_quality"):
+			game.apply_quality()
+		elif game.world and game.world.has_method("refresh_quality"):
+			game.world.refresh_quality()
 
 
 func _on_pause_invert_toggled(enabled: bool) -> void:
@@ -1045,22 +1053,26 @@ func _process(delta: float) -> void:
 		_fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
 	if game and game.state == "playing":
 		var fps_now := Engine.get_frames_per_second()
-		if fps_now > 0.0 and fps_now < 25.0:
+		if DisplayServer.get_name() != "headless" and fps_now > 0.0 and fps_now < 42.0:
 			_low_fps_time += delta
-			if _low_fps_time > 4.0 and not _low_fps_noticed:
-				_low_fps_noticed = true
-				if DisplayServer.get_name() != "headless" and Settings.render_scale > 0.62:
-					Settings.render_scale = maxf(0.6, Settings.render_scale - 0.15)
+			if _low_fps_time > 2.0 and _perf_steps < 3:
+				_low_fps_time = 0.0
+				_perf_steps += 1
+				var new_scale := maxf(0.5, Settings.render_scale - 0.1)
+				if new_scale < Settings.render_scale - 0.005:
+					Settings.render_scale = new_scale
 					Settings.quality = 0
+					if Settings.render_scale <= 0.65 and Settings.shadows:
+						Settings.shadows = false
 					Settings.save_settings()
 					Settings.apply()
-					if game.world and game.world.has_method("refresh_quality"):
-						game.world.refresh_quality()
-					show_message("Auto-lowered Render scale to %d%% to stay smooth (Esc to change)" % int(round(Settings.render_scale * 100.0)), Color(1.0, 0.82, 0.4))
-				else:
+					_apply_game_quality()
+					show_message("Performance mode: render scale %d%% (Esc to change)" % int(round(Settings.render_scale * 100.0)), Color(1.0, 0.82, 0.4))
+				elif not _low_fps_noticed:
+					_low_fps_noticed = true
 					show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 		else:
-			_low_fps_time = maxf(0.0, _low_fps_time - delta)
+			_low_fps_time = maxf(0.0, _low_fps_time - delta * 0.5)
 	if not _feed.is_empty():
 		var changed := false
 		for entry in _feed:

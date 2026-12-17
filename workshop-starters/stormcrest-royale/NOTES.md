@@ -30,6 +30,43 @@ These notes are for mentors and for learners who want to go deeper.
   1.0. Shadows can be switched off separately.
 - AI perception runs about every 0.35 to 0.55 seconds per rival, not every
   frame. Path targets are refreshed on movement changes, not every tick.
+- Loot pickups share cached meshes and materials, skip shadow casting and use
+  `visibility_range_end` (models 18/26/34 m, beams 36/54/70 m for Low/Medium/
+  High). Loot crates stop processing until opened and stop again when the lid
+  settles. The minimap redraws at 20 Hz instead of every frame.
+- Rivals share part meshes, keep one material per colour for hit flash, cull
+  fine detail beyond 38/50/62 m and whole bodies beyond 74/92/115 m, and run
+  NavigationAgent avoidance only on Medium and High quality. Perception reads
+  the game's enemy list directly instead of copying groups every scan.
+- `world.refresh_quality()` picks one 52 m shadow split on Low or two splits
+  at 74/96 m on Medium/High, and trims weather particles to 35%/65%/100% for
+  Low/Medium/High. Low quality updates weather transforms every fourth frame.
+  `game.apply_quality()` forwards quality changes to the world and every rival.
+- The HUD performance guard samples FPS while playing: under 42 FPS for 2
+  seconds it steps render scale down by 10% (minimum 50%), sets Low quality and
+  turns shadows off once scale reaches 65%, up to three steps, then saves.
+- The full 60-rival loot budget is 220 items (was 280). The per-frame ammo
+  pickup loop walks the loot array backwards instead of calling
+  `duplicate()` every frame.
+
+## Easy classroom joins and performance
+
+- **Performance:** loot and rival resource sharing, distance culling, quality
+  aware shadows and weather, lighter minimap and loot budgets, and the adaptive
+  performance guard above.
+- **Classroom quick start:** `npm run relay:stormcrest -- --open` starts the
+  static site and relay on port 8789 and opens the demo. The relay injects a
+  `stormcrest-lan-origin` meta tag with the teacher's LAN address, so
+  `classroom_lobby.gd` `share_origin()` builds a class link students can open;
+  `?room=CODE` auto-joins on load. Create Room copies that class link
+  automatically, the lobby shows the link and code, and the Direct P2P card is
+  hidden when a relay is active so only the simple steps remain. The host's
+  Start Match button is unchanged and works as soon as the room connects.
+- **Tests:** `tests/performance.gd` checks shared loot/rival resources,
+  culling, quality toggles, shadow splits, weather trimming and the loot budget;
+  `tests/stormcrest-performance-classroom.js` checks the source, relay LAN tag,
+  class link flow and docs; `tests/stormcrest-classroom-link.js` fetches the
+  relay-served demo and verifies the LAN meta tag and port.
 
 ## Navigation
 
@@ -39,9 +76,10 @@ using `NavigationServer3D.parse_source_geometry_data` and
 0.5 m, height 1.8 m, max climb 0.6 m. Buildings have 2.4 m door gaps so the
 baked navmesh connects interiors to the outdoors. If the bake ever produces no
 polygons, `_move_toward_target` in `enemy.gd` falls back to direct steering
-while still using NavigationAgent3D. Rival agents enable avoidance
-(`avoidance_enabled = true`) so they steer around each other instead of bunching
-up. `world.find_cover_point()` samples nearby ground points and uses a physics
+while still using NavigationAgent3D. Rival agents enable avoidance on Medium
+and High quality (`avoidance_enabled = Settings.quality > 0`, with at most 4
+nearby neighbours) so they steer around each other instead of bunching up;
+Low quality turns avoidance off for extra FPS on school laptops. `world.find_cover_point()` samples nearby ground points and uses a physics
 ray from the candidate eye to the threat to find real cover behind buildings or
 crates; rivals use it when reloading or hurt. AI difficulty (Easy, Normal,
 Hard) scales accuracy, damage, fire rate and speed and can be changed live from

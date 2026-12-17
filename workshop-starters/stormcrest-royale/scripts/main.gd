@@ -25,6 +25,7 @@ var _sens_label: Label
 var _aim_label: Label
 var _vol_label: Label
 var _scale_label: Label
+var _shadow_check: CheckButton
 var _fov_label: Label
 var _difficulty_desc: Label
 var _last_joy_focus_ms := 0
@@ -52,6 +53,7 @@ var _lobby_standings_title: Label
 var _lobby_players: Label
 var _lobby_standings: Label
 var _lobby_share_label: Label
+var _lobby_p2p_card: Control
 var _lobby_p2p_offer: TextEdit
 var _lobby_p2p_reply: TextEdit
 var _lobby_start_button: Button
@@ -506,11 +508,11 @@ func _build_settings() -> void:
 	shadow_name.custom_minimum_size = Vector2(190, 0)
 	shadow_name.add_theme_font_size_override("font_size", 17)
 	shadow_row.add_child(shadow_name)
-	var shadow_check := CheckButton.new()
-	shadow_check.button_pressed = Settings.shadows
-	shadow_check.text = "On"
-	shadow_check.toggled.connect(_on_shadows_toggled)
-	shadow_row.add_child(shadow_check)
+	_shadow_check = CheckButton.new()
+	_shadow_check.button_pressed = Settings.shadows
+	_shadow_check.text = "On"
+	_shadow_check.toggled.connect(_on_shadows_toggled)
+	shadow_row.add_child(_shadow_check)
 	box.add_child(shadow_row)
 	# Quality
 	var quality_row := HBoxContainer.new()
@@ -521,7 +523,7 @@ func _build_settings() -> void:
 	quality_name.add_theme_font_size_override("font_size", 17)
 	quality_row.add_child(quality_name)
 	var quality_option := OptionButton.new()
-	quality_option.add_item("Low")
+	quality_option.add_item("Low (fast)")
 	quality_option.add_item("Medium")
 	quality_option.add_item("High")
 	quality_option.selected = clampi(Settings.quality, 0, 2)
@@ -1198,7 +1200,7 @@ func _build_lobby() -> void:
 	live_pill.add_theme_color_override("font_outline_color", Color(0.03, 0.16, 0.1))
 	title_row.add_child(live_pill)
 	box.add_child(title_row)
-	var note := _make_label("Play a shared seeded island match with your class, or connect Direct P2P with up to 4 browsers. The host can start a 4-player Duel Arena, co-op bot waves or Co-op Island Survival with maps, weapons, health pads, synced shots and a rematch series. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
+	var note := _make_label("Classroom quick start: the teacher presses Create Room, copies the class link, and students open it to join automatically. Then the host presses Start Match. With no relay, Create Room and Join Room use Direct P2P with an invite code. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(680, 0)
 	box.add_child(note)
@@ -1234,6 +1236,10 @@ func _build_lobby() -> void:
 	_lobby_room_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lobby_room_hint.custom_minimum_size = Vector2(620, 0)
 	room_card.add_child(_lobby_room_hint)
+	var quick_steps := _make_label("1. Host: Create Room.   2. Students: open the shared link (auto-joins) or paste the code and Join Room.   3. Host: Start Match.", 12, Color(1.0, 0.9, 0.62))
+	quick_steps.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quick_steps.custom_minimum_size = Vector2(620, 0)
+	room_card.add_child(quick_steps)
 	var fields_row := HBoxContainer.new()
 	fields_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	fields_row.add_theme_constant_override("separation", 12)
@@ -1276,6 +1282,7 @@ func _build_lobby() -> void:
 	button_row.add_child(leave_btn)
 	room_card.add_child(button_row)
 	var p2p_card := _lobby_card(box, "Direct P2P (no server)", Color(0.78, 0.92, 1.0))
+	_lobby_p2p_card = p2p_card
 	var p2p_hint := _make_label("Create Room and Join Room use this Direct P2P flow automatically when no relay is running. Host makes an invite code, the guest pastes it and presses Join P2P or Join Room, then sends back the Reply code and the host presses Connect Reply. Works browser to browser with no server.", 12, Color(0.82, 0.9, 1.0))
 	p2p_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p2p_hint.custom_minimum_size = Vector2(620, 0)
@@ -1534,6 +1541,9 @@ func _on_lobby_create() -> void:
 	if Lobby.relay_available():
 		Lobby.create_room(_lobby_name_input.text)
 		_lobby_code_input.text = Lobby.room_code
+		var link := Lobby.share_url()
+		if link != "":
+			DisplayServer.clipboard_set(link)
 	else:
 		if _lobby_p2p_offer:
 			_lobby_p2p_offer.text = ""
@@ -1738,9 +1748,11 @@ func _refresh_lobby() -> void:
 		_lobby_standings_title.text = "Class standings"
 	if _lobby_room_hint:
 		if Lobby.relay_available():
-			_lobby_room_hint.text = "Teacher relay ready: Create Room makes a short room code and Join Room accepts codes or invite codes."
+			_lobby_room_hint.text = "Class relay ready: Create Room makes a short code and a class link. Students who open the link join automatically."
 		else:
 			_lobby_room_hint.text = "No server needed: Create Room starts Direct P2P and gives you an invite code. Join Room accepts the host's invite code (paste it here or below)."
+	if _lobby_p2p_card:
+		_lobby_p2p_card.visible = not Lobby.relay_available() or Lobby.p2p_role != ""
 	if _lobby_create_button:
 		_lobby_create_button.text = "Create Room" if Lobby.relay_available() else "Create Room (P2P)"
 	if _lobby_join_button:
@@ -1755,7 +1767,11 @@ func _refresh_lobby() -> void:
 	if Lobby.p2p_role != "":
 		_lobby_share_label.text = "Direct P2P: no relay server. Copy the codes and send them to your friend."
 	elif Lobby.room_code != "":
-		_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
+		var room_link := Lobby.share_url()
+		if room_link != "":
+			_lobby_share_label.text = "Class link (copied on Create): %s\nRoom code: %s" % [room_link, Lobby.room_code]
+		else:
+			_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
 	else:
 		_lobby_share_label.text = "Create a room or host Direct P2P to get a share link."
 	if _lobby_p2p_offer and _lobby_p2p_reply:
@@ -1993,7 +2009,9 @@ func _on_lobby_button() -> void:
 	if _lobby_name_input.text == "":
 		_lobby_name_input.text = Lobby.default_name()
 	_refresh_lobby()
-	if _lobby_join_button:
+	if Lobby.room_code == "" and not Lobby.connected and _lobby_create_button:
+		_lobby_create_button.call_deferred("grab_focus")
+	elif _lobby_join_button:
 		_lobby_join_button.call_deferred("grab_focus")
 
 
@@ -2228,6 +2246,10 @@ func _on_shadows_toggled(enabled: bool) -> void:
 func _on_quality_selected(index: int) -> void:
 	Settings.quality = index
 	Settings.render_scale = [0.7, 0.85, 1.0][clampi(index, 0, 2)]
+	if index == 0:
+		Settings.shadows = false
+		if _shadow_check:
+			_shadow_check.set_pressed_no_signal(false)
 	if _scale_label:
 		_scale_label.text = "%d%%" % int(round(Settings.render_scale * 100.0))
 	Settings.save_settings()

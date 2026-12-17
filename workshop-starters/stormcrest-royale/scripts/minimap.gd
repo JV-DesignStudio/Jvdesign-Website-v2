@@ -6,6 +6,7 @@ var player
 var storm
 var world
 var _map_scale := 1.0
+var _redraw_timer := 0.0
 
 
 func _ready() -> void:
@@ -15,7 +16,13 @@ func _ready() -> void:
 	size = Vector2(176, 176)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_redraw_timer -= delta
+	if _redraw_timer > 0.0:
+		return
+	_redraw_timer = 0.05
 	queue_redraw()
 
 

@@ -127,7 +127,7 @@ func _build_match() -> void:
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
 	var bot_target := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
-	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 4)
+	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 2)
 	storm = STORM_SCRIPT.new()
 	storm.name = "Storm"
 	storm.configure(self, rng)
@@ -180,6 +180,7 @@ func _build_match() -> void:
 	add_child(hud)
 	hud.configure(self)
 	hud.show_briefing()
+	apply_quality()
 	state = "briefing"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_input_enabled(false)
@@ -300,6 +301,14 @@ func go_to_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
 
+func apply_quality() -> void:
+	if world and world.has_method("refresh_quality"):
+		world.refresh_quality()
+	for e in enemies:
+		if is_instance_valid(e) and e.has_method("refresh_quality"):
+			e.refresh_quality()
+
+
 func _process(delta: float) -> void:
 	_update_effects(delta)
 	if state == "playing" and storm != null and player != null and is_instance_valid(player):
@@ -319,9 +328,11 @@ func _process(delta: float) -> void:
 		if match_time >= 45.0 and not _supply_dropped and not practice_mode:
 			_spawn_supply_drop()
 		if player and is_instance_valid(player) and player.alive and loot_manager:
-			for loot in loot_manager.loot_nodes.duplicate():
+			var loot_nodes: Array = loot_manager.loot_nodes
+			for i in range(loot_nodes.size() - 1, -1, -1):
+				var loot = loot_nodes[i]
 				if is_instance_valid(loot) and not loot.collected and loot.kind == "ammo":
-					if loot.global_position.distance_to(player.global_position) < 2.5:
+					if loot.global_position.distance_squared_to(player.global_position) < 6.25:
 						player.pickup_loot(loot)
 		if _lock_grace > 0.0:
 			_lock_grace -= delta
@@ -429,20 +440,26 @@ func share_target_with_squad(source, target, pos: Vector3) -> void:
 func get_nearest_hunt_point(from_pos: Vector3, seeker, random: RandomNumberGenerator) -> Vector3:
 	var best = null
 	var best_dist := INF
-	for node in get_tree().get_nodes_in_group("enemy"):
+	for node in enemies:
 		if node == seeker or not is_instance_valid(node) or not node.get("alive"):
 			continue
 		var d: float = from_pos.distance_to(node.global_position)
 		if d < best_dist:
 			best_dist = d
 			best = node
-	for node in get_tree().get_nodes_in_group("player"):
-		if not is_instance_valid(node) or not node.get("alive"):
-			continue
-		var d: float = from_pos.distance_to(node.global_position)
-		if d < best_dist:
-			best_dist = d
-			best = node
+	if player != null and is_instance_valid(player) and player.get("alive"):
+		var pd: float = from_pos.distance_to(player.global_position)
+		if pd < best_dist:
+			best_dist = pd
+			best = player
+	else:
+		for node in get_tree().get_nodes_in_group("player"):
+			if not is_instance_valid(node) or not node.get("alive"):
+				continue
+			var d: float = from_pos.distance_to(node.global_position)
+			if d < best_dist:
+				best_dist = d
+				best = node
 	if best == null:
 		return Vector3.ZERO
 	var point: Vector3 = best.global_position

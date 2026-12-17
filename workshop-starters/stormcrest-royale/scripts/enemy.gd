@@ -135,6 +135,11 @@ var has_laser := false
 var has_muzzle_brake := false
 var has_speed_loader := false
 var attachments: Array[String] = []
+var _part_mats: Dictionary = {}
+var _mesh_parts: Array[MeshInstance3D] = []
+
+static var _part_meshes: Dictionary = {}
+static var _weapon_mats: Dictionary = {}
 
 
 func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: String, seed_value: int) -> void:
@@ -186,9 +191,9 @@ func _ready() -> void:
 	nav_agent.target_desired_distance = 1.2
 	nav_agent.path_max_distance = 3.0
 	nav_agent.max_speed = float(stats["speed"]) * speed_scale
-	nav_agent.avoidance_enabled = true
-	nav_agent.max_neighbors = 8
-	nav_agent.neighbor_distance = 6.0
+	nav_agent.avoidance_enabled = Settings.quality > 0
+	nav_agent.max_neighbors = 4
+	nav_agent.neighbor_distance = 4.5
 	nav_agent.time_horizon_agents = 0.8
 	nav_agent.velocity_computed.connect(_on_velocity_computed)
 	add_child(nav_agent)
@@ -211,6 +216,8 @@ func _ready() -> void:
 
 func _build_visual() -> void:
 	_visual_mats.clear()
+	_part_mats.clear()
+	_mesh_parts.clear()
 	_visual = Node3D.new()
 	add_child(_visual)
 	var body_col: Color = stats["color"]
@@ -290,30 +297,77 @@ func _build_visual() -> void:
 	_part(Vector3(0.26, 0.08, 0.14), accent.lightened(0.2), Vector3(0, 1.18, 0.43))
 
 
+func _detail_range() -> float:
+	var q := clampi(Settings.quality, 0, 2)
+	if q == 0:
+		return 38.0
+	if q == 1:
+		return 50.0
+	return 62.0
+
+
+func _far_range() -> float:
+	var q := clampi(Settings.quality, 0, 2)
+	if q == 0:
+		return 74.0
+	if q == 1:
+		return 92.0
+	return 115.0
+
+
+func refresh_quality() -> void:
+	if nav_agent:
+		nav_agent.avoidance_enabled = Settings.quality > 0
+	var detail_end := _detail_range()
+	var far_end := _far_range()
+	for part in _mesh_parts:
+		if is_instance_valid(part):
+			part.visibility_range_end = detail_end if part.has_meta("detail") else far_end
+
+
 func _part(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	var mesh_key := str(size)
+	var mesh: BoxMesh = _part_meshes.get(mesh_key)
+	if mesh == null:
+		mesh = BoxMesh.new()
+		mesh.size = size
+		_part_meshes[mesh_key] = mesh
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.75
+	var mat_key := color.to_html(true)
+	var mat: StandardMaterial3D = _part_mats.get(mat_key)
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.75
+		_part_mats[mat_key] = mat
+		_visual_mats.append(mat)
 	mi.material_override = mat
 	mi.position = pos
+	if maxf(size.x, maxf(size.y, size.z)) <= 0.36:
+		mi.set_meta("detail", true)
+		mi.visibility_range_end = _detail_range()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		mi.visibility_range_end = _far_range()
+	_mesh_parts.append(mi)
 	var target: Node3D = parent if parent != null else _visual
 	target.add_child(mi)
-	_visual_mats.append(mat)
 	return mi
 
 
 func _update_weapon_visual() -> void:
 	if _weapon_mesh == null:
 		return
-	var def := Weapons.get_def(str(weapon["id"]))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = def["color"]
-	mat.roughness = 0.5
-	mat.metallic = 0.2
+	var wid := str(weapon["id"])
+	var def := Weapons.get_def(wid)
+	var mat: StandardMaterial3D = _weapon_mats.get(wid)
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.albedo_color = def["color"]
+		mat.roughness = 0.5
+		mat.metallic = 0.2
+		_weapon_mats[wid] = mat
 	_weapon_mesh.material_override = mat
 	var length := 0.62
 	if str(weapon["id"]) == "sniper":
@@ -605,12 +659,20 @@ func _perceive() -> void:
 	var space := get_world_3d().direct_space_state
 	var eye := global_position + Vector3(0, 1.55, 0)
 	var candidates: Array = []
-	for node in get_tree().get_nodes_in_group("enemy"):
-		if node != self and node.alive:
-			candidates.append(node)
-	for node in get_tree().get_nodes_in_group("player"):
-		if node.alive:
-			candidates.append(node)
+	if game != null and game.get("enemies") != null:
+		for node in game.enemies:
+			if node != self and is_instance_valid(node) and node.alive:
+				candidates.append(node)
+	else:
+		for node in get_tree().get_nodes_in_group("enemy"):
+			if node != self and node.alive:
+				candidates.append(node)
+	if game != null and game.get("player") != null and is_instance_valid(game.player) and game.player.alive:
+		candidates.append(game.player)
+	else:
+		for node in get_tree().get_nodes_in_group("player"):
+			if node.alive:
+				candidates.append(node)
 	var best = null
 	var best_score := -INF
 	var view_range: float = stats["view"]
@@ -730,12 +792,14 @@ func _find_best_loot(max_dist: float) -> Node3D:
 	var cur_score := _weapon_value(str(weapon["id"]), int(weapon["rarity"]))
 	var need_heal: bool = hp < 68.0 or heal_items <= 0
 	var need_shield: bool = shield_val < 45.0 or shield_items <= 0
+	var max_dist_sq := max_dist * max_dist
 	for loot in game.loot_manager.loot_nodes:
 		if not is_instance_valid(loot) or loot.collected:
 			continue
-		var dist := global_position.distance_to(loot.global_position)
-		if dist > max_dist:
+		var dist_sq := global_position.distance_squared_to(loot.global_position)
+		if dist_sq > max_dist_sq:
 			continue
+		var dist := sqrt(dist_sq)
 		var score := -dist * 0.12
 		match str(loot.kind):
 			"weapon":

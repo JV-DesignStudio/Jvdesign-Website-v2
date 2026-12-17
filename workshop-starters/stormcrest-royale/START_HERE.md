@@ -50,7 +50,13 @@ name, stance, weapon chips, active attachments, reload bar and health numbers.
 In Classroom Lobby there is no server needed on the
 public demo: Create Room starts Direct P2P and gives an invite code, and Join
 Room accepts that invite code (or a short room code when the teacher relay is
-running).
+running). With the teacher relay (`npm run relay:stormcrest -- --open`), press
+Create Room to copy the class link, students open the link and join
+automatically, then the host presses Start Match. If students cannot connect,
+allow Node through the Windows firewall on private networks. For slower school laptops,
+choose Low (fast) quality or lower Render scale in Settings, or press F3 to see
+FPS and render scale; the game also lowers render scale by itself when the
+frame rate stays low.
 
 ## 3. Follow the workshop
 

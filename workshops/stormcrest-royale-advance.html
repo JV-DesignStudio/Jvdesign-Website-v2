@@ -307,7 +307,7 @@ var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.38, 0.3, a
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (storm warning and low FPS hint)
 if _fps_visible and _fps_label:
     _fps_label.text = "FPS %d  |  render %d%%" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0))]
-if _low_fps_time > 4.0 and not _low_fps_noticed:
+if _low_fps_time > 2.0 and _perf_steps < 3:
     _low_fps_noticed = true
     show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 _storm_warning.visible = outside_now</code></pre></div>
@@ -433,7 +433,7 @@ func set_weapon(id: String, weapon_color: Color) -> void:</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (small backpack)
 const MAX_SLOTS := 3</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (ammo auto-pickup)
-if loot.global_position.distance_to(player.global_position) < 2.5:</code></pre></div>
+if loot.global_position.distance_squared_to(player.global_position) < 6.25:</code></pre></div>
       </article>
       <article class="br-walk-card">
         <h3>Cosmetic unlocks, warm-up range and coach marks</h3>
@@ -588,7 +588,8 @@ func get_weapon_level(weapon_id: String) -> int:
       </article>
       <article class="br-walk-card">
         <h3>Classroom lobby relay</h3>
-        <p>The demo's <span class="br-inline">Direct P2P</span> mode connects two browsers with a WebRTC data channel and no relay server: press Host P2P to make an invite code, the guest pastes it and presses Join P2P to get a reply code, and the host presses Connect Reply. The exported shell loads <span class="br-inline">tools/stormcrest-p2p.js</span>, and <span class="br-inline">scripts/classroom_lobby.gd</span> polls <span class="br-inline">window.StormcrestP2P</span> and runs the host's room state. For a classroom, <span class="br-inline">npm run relay:stormcrest</span> serves the site and WebSocket on port 8789; open the printed LAN address ending <span class="br-inline">?relay=auto</span>. <span class="br-inline">?relay=YOUR-URL</span> points the demo at another relay. Names and results stay in memory only. This is a shared-seed competition with live ranger positions, not hit-synced avatar multiplayer.</p>
+        <p>The demo's <span class="br-inline">Direct P2P</span> mode connects two browsers with a WebRTC data channel and no relay server: press Host P2P to make an invite code, the guest pastes it and presses Join P2P to get a reply code, and the host presses Connect Reply. The exported shell loads <span class="br-inline">tools/stormcrest-p2p.js</span>, and <span class="br-inline">scripts/classroom_lobby.gd</span> polls <span class="br-inline">window.StormcrestP2P</span> and runs the host's room state. For a classroom, <span class="br-inline">npm run relay:stormcrest -- --open</span> serves the site and WebSocket on port 8789 and opens the demo. The relay adds a <span class="br-inline">stormcrest-lan-origin</span> meta tag with the teacher's LAN address, so Create Room copies a class link that students can open directly: <span class="br-inline">?room=CODE</span> joins automatically on load, and the host presses Start Match when everyone is in. The Direct P2P card hides while the relay is active so the class flow stays simple. <span class="br-inline">?relay=YOUR-URL</span> points the demo at another relay. Names and results stay in memory only. This is a shared-seed competition with live ranger positions, not hit-synced avatar multiplayer.</p>
+<p><strong>Performance:</strong> Low (fast) quality turns off shadows, uses one short 52 metre shadow split when shadows are on, trims weather particles to 35% and disables rival avoidance; Medium uses two 74 metre splits and 65% weather, High uses two 96 metre splits and all weather. Loot pickups share meshes and materials and cull with distance, rivals share part meshes and cull fine detail, the minimap redraws at 20 Hz, and the HUD lowers render scale by 10% steps when the frame rate stays under 42 FPS.</p>
         <figure class="br-shot small">
           <img src="../assets/workshop-stormcrest/lobby.webp" alt="Classroom Lobby panel with room code, name field and create, join and leave buttons" loading="lazy" decoding="async">
           <figcaption>The Classroom Lobby screen before a seeded class match.</figcaption>
@@ -602,7 +603,19 @@ func connect_room(code: String, display_name: String) -> void:
     player_name = display_name.strip_edges()
     if player_name == "":
         player_name = default_name()</code></pre></div>
-        <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (host starts shared seed)
+        <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (LAN-safe class share link)
+func share_origin() -> String:
+return share_origin() + str(js.eval("location.pathname")) + "?room=" + room_code + relay_param
+# scripts/game.gd (quality changes reach the world and rivals)
+func apply_quality() -> void:
+for e in enemies:
+# scripts/world.gd (quality-aware shadows and weather)
+func refresh_quality() -> void:
+_sun.shadow_enabled = Settings.shadows
+_apply_weather_quality()
+# scripts/loot.gd (shared pickup materials)
+func _shared_material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+# scripts/classroom_lobby.gd (host starts shared seed)
 func start_lobby_match() -> bool:
     if not connected or not is_host:
         return false
@@ -674,7 +687,7 @@ var match_seed := 0</code></pre></div>
 var bot_target := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
 var spawn_count := bot_target
 var assignments: Array[Vector3] = _assign_spawns(spawn_list, spawn_count + 1, rng)
-loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 4)</code></pre></div>
+loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 2)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/storm.gd (scale wait and shrink time)
 func _wait(i: int) -> float:
     return float(STAGES[i]["wait"]) * _speed()
@@ -728,7 +741,7 @@ func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumber
       </article>
       <article class="br-walk-card">
         <h3>Training drills, lobby presets and live co-op rangers</h3>
-        <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the relay and the game draws classmates as named, animated remote ranger avatars with live positions, yaw, health and their chosen character colour. The Battle Royale HUD shows an ONLINE LOBBY card with the room, role and roster, and online friends appear by name on the full map and by colour on the minimap. The map now draws the organic coastline, shallows, biome washes, lake bridge, hill contours, shaped POI glyphs, a compass rose and a live stats header. The Classroom Lobby itself uses rounded status and room cards with Players and Class standings panels and a Copy Share Link button. Create Room and Join Room automatically fall back to Direct P2P on the public demo when no relay is running, and a dedicated Character / Loadout screen sets your name, character, outfit colour palette, hat, banner, starter weapons and weapon skins. Rival and remote player models gained extra armour, visor, glove and hat detail.</p>
+        <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the relay and the game draws classmates as named, animated remote ranger avatars with live positions, yaw, health and their chosen character colour. The Battle Royale HUD shows an ONLINE LOBBY card with the room, role and roster, and online friends appear by name on the full map and by colour on the minimap. The map now draws the organic coastline, shallows, biome washes, lake bridge, hill contours, shaped POI glyphs, a compass rose and a live stats header. The Classroom Lobby itself uses rounded status and room cards with Players and Class standings panels and a Copy Share Link button. Create Room and Join Room automatically fall back to Direct P2P on the public demo when no relay is running, and a dedicated Character / Loadout screen sets your name, character, outfit colour palette, hat, banner and weapon skins. Rival and remote player models gained extra armour, visor, glove and hat detail.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/training.gd (timed drill)
 func start_drill() -> void:
     reset_stats()

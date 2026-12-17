@@ -13,6 +13,11 @@ var _phase := 0.0
 var _base_y := 0.0
 var _time := 0.0
 
+static var _box_meshes: Dictionary = {}
+static var _cyl_meshes: Dictionary = {}
+static var _materials: Dictionary = {}
+static var _fx_materials: Dictionary = {}
+
 
 func configure(data: Dictionary) -> void:
 	kind = data.get("kind", "weapon")
@@ -35,16 +40,13 @@ func _ready() -> void:
 	ring.bottom_radius = 0.52
 	ring.height = 0.04
 	ring.radial_segments = 12
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = rcol
-	ring_mat.emission_enabled = true
-	ring_mat.emission = rcol
-	ring_mat.emission_energy_multiplier = 1.6
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring_mat := _shared_fx_material("ring", rcol)
 	var ring_mi := MeshInstance3D.new()
 	ring_mi.mesh = ring
 	ring_mi.material_override = ring_mat
 	ring_mi.position = Vector3(0, 0.06, 0)
+	ring_mi.visibility_range_end = 52.0
+	ring_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring_mi)
 	# Tall rarity beam so loot is easy to spot across a town
 	var beam := CylinderMesh.new()
@@ -52,19 +54,13 @@ func _ready() -> void:
 	beam.bottom_radius = 0.34
 	beam.height = 5.0
 	beam.radial_segments = 8
-	var beam_mat := StandardMaterial3D.new()
-	beam_mat.albedo_color = Color(rcol.r, rcol.g, rcol.b, 0.28)
-	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	beam_mat.emission_enabled = true
-	beam_mat.emission = rcol
-	beam_mat.emission_energy_multiplier = 1.2
-	beam_mat.no_depth_test = false
+	var beam_mat := _shared_fx_material("beam", rcol)
 	var beam_mi := MeshInstance3D.new()
 	beam_mi.mesh = beam
 	beam_mi.material_override = beam_mat
 	beam_mi.position = Vector3(0, 2.55, 0)
+	beam_mi.visibility_range_end = _beam_range()
+	beam_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(beam_mi)
 	match kind:
 		"weapon":
@@ -147,50 +143,117 @@ func _build_weapon_model() -> void:
 	glow.material_override = _glow_material(rcol)
 
 
+func _detail_range() -> float:
+	var q := clampi(Settings.quality, 0, 2)
+	if q == 0:
+		return 18.0
+	if q == 1:
+		return 26.0
+	return 34.0
+
+
+func _beam_range() -> float:
+	var q := clampi(Settings.quality, 0, 2)
+	if q == 0:
+		return 36.0
+	if q == 1:
+		return 54.0
+	return 70.0
+
+
+func _shared_material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+	var key := "%s|%.2f|%.2f" % [color.to_html(true), roughness, metallic]
+	if _materials.has(key):
+		return _materials[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	_materials[key] = mat
+	return mat
+
+
+func _shared_fx_material(kind: String, color: Color) -> StandardMaterial3D:
+	var key := kind + "|" + color.to_html(true)
+	if _fx_materials.has(key):
+		return _fx_materials[key]
+	var mat := StandardMaterial3D.new()
+	if kind == "ring":
+		mat.albedo_color = color
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 1.6
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	else:
+		mat.albedo_color = Color(color.r, color.g, color.b, 0.28)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = 1.2
+		mat.no_depth_test = false
+	_fx_materials[key] = mat
+	return mat
+
+
 func _glow_material(color: Color) -> StandardMaterial3D:
+	var key := "glow|" + color.to_html(true)
+	if _materials.has(key):
+		return _materials[key]
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 1.5
+	_materials[key] = mat
 	return mat
 
 
 func _build_box(size: Vector3, color: Color, pos: Vector3) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	var mesh_key := str(size)
+	var mesh: BoxMesh = _box_meshes.get(mesh_key)
+	if mesh == null:
+		mesh = BoxMesh.new()
+		mesh.size = size
+		_box_meshes[mesh_key] = mesh
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.6
-	mat.metallic = 0.15
-	mi.material_override = mat
+	mi.material_override = _shared_material(color, 0.6, 0.15)
 	mi.position = pos
+	mi.visibility_range_end = _detail_range()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(mi)
 	return mi
 
 
 func _build_cylinder(radius: float, height: float, color: Color, pos: Vector3) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = 10
+	var mesh_key := "%.3f|%.3f" % [radius, height]
+	var mesh: CylinderMesh = _cyl_meshes.get(mesh_key)
+	if mesh == null:
+		mesh = CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = height
+		mesh.radial_segments = 10
+		_cyl_meshes[mesh_key] = mesh
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.5
-	mat.metallic = 0.2
-	mi.material_override = mat
+	mi.material_override = _shared_material(color, 0.5, 0.2)
 	mi.position = pos
+	mi.visibility_range_end = _detail_range()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pivot.add_child(mi)
 	return mi
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	if collected:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.global_position.distance_squared_to(global_position) > 4900.0:
+		return
 	if _pivot:
 		_pivot.rotation.y += delta * 1.7
 		_pivot.position.y = sin(_time * 2.2 + _phase) * 0.1
