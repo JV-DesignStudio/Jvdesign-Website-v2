@@ -388,7 +388,7 @@ window.CW_CONFIG = {
         'atan2(vy, vx) returns the angle from the positive X axis to the point (vx, vy)',
         'Only update the angle when actually moving (vx != 0 or vy != 0)',
         'In Godot: sprite.rotation = velocity.angle() does this in one line',
-        'Rotation makes movement feel responsive and directional'
+        'Turning makes movement feel snappy and clear'
       ],
       challenge: '🤖 Write the rotation update:',
       starter: '# Rotate to face movement direction\nif vx != 0 or vy != 0:\n    sprite_angle = atan2(___, vx)',

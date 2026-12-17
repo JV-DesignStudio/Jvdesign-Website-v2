@@ -353,7 +353,7 @@ window.CW_CONFIG = {
         'drift variable accumulates when steering; it decays when releasing keys (drift *= 0.85)',
         'Turn rate increases slightly with abs(drift) - faster spin at higher drift',
         'Car rendering adds drift * 0.3 to the rotation angle for a skid visual',
-        'In Godot you would apply a lateral impulse using RigidBody2D to simulate real drift physics'
+        'In Godot, a RigidBody2D sideways push gives real drift physics'
       ],
       challenge: '🤖 Write the drift accumulation:',
       starter: '# Accumulate drift when turning\nif left_held:\n    drift = max(drift - 0.3, ___)\nelif right_held:\n    drift = min(drift + 0.3, ___)\nelse:\n    drift *= 0.85',

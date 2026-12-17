@@ -502,7 +502,7 @@ engineProject: { href: '/downloads/roblox-simulator-workshop-reference.zip', lab
       },
       points: [
         'After buying auto-collect, nearby orbs drift towards the player',
-        'Lerp (linear interpolation) creates smooth magnet-like movement',
+        'Lerp (smooth blending) pulls objects toward a target like a magnet',
         'The speed upgrade makes the player move faster to cover more ground'
       ],
       challenge: 'Write the auto-collect magnet function:',

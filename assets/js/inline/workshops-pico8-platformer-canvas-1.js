@@ -462,7 +462,7 @@ engineProject: { href: '/downloads/pico8-platformer-reference.zip', label: 'Down
         'Check if score equals the total number of coins: <code>if score >= #coins then gameState = "win" end</code>',
         'Display "all coins!" in green text at the centre',
         'R key resets: score to 0, player to start, all coins got=false',
-        'This collect-everything pattern appears in platformers from Mario to Celeste'
+        'Collecting items like this appears in games from Mario to Celeste'
       ],
       challenge: '🎮 Write the win check:',
       starter: '-- did we get all coins?\nif score >= #___ then\n  gameState = "___"\nend',

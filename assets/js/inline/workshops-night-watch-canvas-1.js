@@ -365,7 +365,7 @@ engineProject: { href: '/night-watch.zip', label: 'Download the Night Watch proj
       },
       points: [
         'Every 300 frames (5 seconds) a random event text appears',
-        'Events are purely atmospheric: flickering lights, creaking doors, footsteps',
+        'Events set the mood: flickering lights, creaking doors, footsteps',
         'Text fades in then slowly fades out using alpha',
         'In Godot you would use Timer nodes and AnimationPlayer for timed events'
       ],

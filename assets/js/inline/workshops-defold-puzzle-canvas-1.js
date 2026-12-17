@@ -303,7 +303,7 @@ engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Downloa
         check: 'Click a second adjacent tile to swap them.'
       },
       points: [
-        'Adjacent means exactly 1 tile apart horizontally or vertically (not diagonal)',
+        'Adjacent = 1 tile away (up, down, left or right  -  not diagonal)',
         'Check: <code>(dr == 1 and dc == 0) or (dr == 0 and dc == 1)</code>',
         'Swap using a temporary variable: <code>tmp = grid[selR][selC]; grid[selR][selC] = grid[r][c]; grid[r][c] = tmp</code>',
         'After the swap, clear selection by setting selR = -1'

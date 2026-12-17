@@ -345,7 +345,7 @@ engineProject: { href: '/downloads/java-platformer-workshop-reference.zip', labe
       points: [
         'Each enemy has <code>speed, minX, maxX</code> - it walks back and forth between boundaries',
         'Reverse <code>speed</code> when the enemy hits its boundary: <code>speed *= -1</code>',
-        'On player-enemy overlap: reduce health, give brief invulnerability, bounce the player up'
+        'When the player hits an enemy: lose health, flash briefly, bounce up'
       ],
       challenge: '☕ Write the enemy patrol and damage logic:',
       starter: '// Move enemies back and forth\nfor (int i = 0; i < enemies.length; i++) {\n    var e = enemies[i];\n    e.x += e.___;\n    if (e.x <= e.minX || e.x + e.w >= e.maxX)\n        e.speed *= -1;\n}\n\n// Damage on contact\nif (invuln > 0) invuln -= 1.0 / 60;\nfor (int i = 0; i < enemies.length; i++) {\n    var e = enemies[i];\n    if (invuln <= 0 &&\n        px + pw > e.x && px < e.x + e.w &&\n        py + ph > e.y && py < e.y + e.h) {\n        ___--;\n        invuln = 1.5;\n        vy = -6;\n    }\n}',

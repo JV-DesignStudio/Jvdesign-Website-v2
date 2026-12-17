@@ -393,7 +393,7 @@ engineProject: { href: '/downloads/cpp-snake-workshop-reference.zip', label: 'Do
         check: 'Detect when the snake runs into its own body.'
       },
       points: [
-        'Self-bite: compare the new head position against every existing body segment',
+        'Self-bite: check if the new head sits on any body segment',
         'Check BEFORE pushing the new head, so you do not compare the head to itself',
         'Loop through all segments: <code>for (auto& c : snake) if (c.x == newHead.x && c.y == newHead.y) gameOver = true</code>',
         'This is what makes Snake hard: your own body is the obstacle, and it grows with every success'

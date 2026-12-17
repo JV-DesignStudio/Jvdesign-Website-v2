@@ -391,7 +391,7 @@ engineProject: { href: '/downloads/gdevelop-shooter-workshop-reference.zip', lab
         'Check every bullet against every enemy for rectangle overlap',
         'On hit: remove both the bullet and enemy, add to score',
         'Enemies passing the bottom cost a life',
-        'In GDevelop, collision conditions between groups handle this automatically'
+        'GDevelop checks collisions between groups for you'
       ],
       challenge: '&#x1f3a8; Write the hit detection:',
       starter: '// Bullet hits enemy\nCondition: BulletCollidesWith(Enemy)\nAction: Delete("Bullet")\nAction: Delete("Enemy")\nAction: SetVariable(score, score + ___)\n\n// Enemy reaches bottom\nCondition: Variable(enemyY) > ___\nAction: Delete("Enemy")\nAction: SetVariable(lives, lives - 1)',

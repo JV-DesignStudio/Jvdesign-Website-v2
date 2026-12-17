@@ -358,7 +358,7 @@ window.CW_CONFIG = {
       },
       checkpoint: 'Walk into the yellow vision cone - a red overlay should flash "SPOTTED!" and freeze the game.',
       points: [
-        'Check two conditions: distance < visionRange AND angle difference < visionAngle',
+        'Two checks: is the player close enough AND facing the right way?',
         'Angle to player: <code>atan2(player_y - guard_y, player_x - guard_x)</code>',
         'Compare against guard facing angle with wraparound handling',
         'On detection: set gameState to "caught" and show a red overlay'

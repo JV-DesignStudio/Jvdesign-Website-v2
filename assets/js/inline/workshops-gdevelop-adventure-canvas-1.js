@@ -270,7 +270,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
         'Top-down movement uses all four arrow keys: up, down, left, right',
         'Each direction adds or subtracts speed from x or y',
         'The player moves 3 pixels per frame - exploration pace, not action pace',
-        'In GDevelop, the <strong>Top-down movement</strong> behaviour handles this automatically'
+        'GDevelop's <strong>Top-down movement</strong> behaviour does this for you'
       ],
       challenge: '&#x1f3a8; Write the four-way movement:',
       starter: '// Move in four directions\nCondition: KeyPressed("Up")\nAction: SetVariable(py, py - ___)\n\nCondition: KeyPressed("Down")\nAction: SetVariable(py, py + ___)\n\nCondition: KeyPressed("Left")\nAction: SetVariable(px, px - speed)\n\nCondition: KeyPressed("Right")\nAction: SetVariable(px, px + speed)',
@@ -312,7 +312,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
         'Save the old position before moving. If the new position overlaps a wall, restore the old one',
         'This "try and undo" approach is simple and effective for grid-free movement',
         'Check every wall rectangle against the player rectangle',
-        'In GDevelop, objects with <strong>solid</strong> behaviour block movement automatically'
+        'Objects with <strong>solid</strong> behaviour block the player for you'
       ],
       challenge: '&#x1f3a8; Write the wall collision:',
       starter: '// Save old position before moving\nAction: SetVariable(oldX, px)\nAction: SetVariable(oldY, py)\n\n// After moving, check walls\nCondition: PlayerCollidesWith(Wall)\nAction: SetVariable(px, ___)\nAction: SetVariable(py, ___)',
@@ -438,7 +438,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
         'Check if collected equals totalItems (3) after each pickup',
         'Show a "ALL GEMS FOUND!" overlay with a semi-transparent background',
         'R resets player position, respawns items, and clears dialogs',
-        'This explore-collect-complete loop is the foundation of adventure games'
+        'Explore, collect and complete  -  the core of every adventure game'
       ],
       challenge: '&#x1f3a8; Write the win condition:',
       starter: '// Check if all gems collected\nCondition: Variable(collected) >= ___\nAction: SetVariable(gameState, "___")',

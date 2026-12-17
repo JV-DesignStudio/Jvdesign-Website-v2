@@ -217,7 +217,7 @@ engineProject: { href: '/downloads/defold-snake-reference.zip', label: 'Download
         'The game uses a 20x20 grid where each cell is 20 pixels (400x400 canvas)',
         'The snake is an array of {x, y} grid positions - starting with one segment at (10, 10)',
         'In Defold you would create a game object with a sprite for the head',
-        'Grid-based movement means the snake jumps cell-to-cell, not pixel-by-pixel'
+        'The snake jumps one cell at a time, not pixel by pixel'
       ],
       challenge: '🎮 Set the snake starting position:',
       starter: '-- Place the snake head on the grid\nlocal snake = {}\nlocal head = {x = ___, y = ___}\ntable.insert(snake, head)',

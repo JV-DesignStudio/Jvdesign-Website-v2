@@ -265,7 +265,7 @@ window.CW_CONFIG = {
       points: [
         'Fisher-Yates walks backward through the array, swapping each element with a random earlier one',
         '<code>Math.floor(Math.random() * (i + 1))</code> picks the random index',
-        'This gives a perfectly fair shuffle - every arrangement is equally likely'
+        'This gives a perfectly fair shuffle  -  every order is equally likely'
       ],
       challenge: 'Write the shuffle function that randomises the deck:',
       starter: '// Fisher-Yates shuffle\nfunction shuffle(arr) {\n  for (var i = arr.length - 1; i > 0; i--) {\n    // Pick a random index from 0 to i\n    var j = Math.floor(Math.random() * (i + 1));\n    // Swap arr[i] and arr[j]\n    var temp = arr[i];\n    arr[i] = arr[j];\n    arr[j] = temp;\n  }\n  return arr;\n}\n\n// Shuffle the deck before building cards\nvar deck = emojis.concat(emojis);\nshuffle(deck);',

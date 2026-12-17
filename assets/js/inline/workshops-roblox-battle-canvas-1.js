@@ -406,7 +406,7 @@ engineProject: { href: '/downloads/roblox-battle-workshop-reference.zip', label:
       points: [
         'Five enemies spawn at different positions around the arena',
         'Each enemy has HP, speed and colour properties',
-        'Enemies move toward the player using distance calculations'
+        'Enemies walk toward the player step by step'
       ],
       challenge: 'Write the enemy spawner and AI movement:',
       starter: '// Spawn 5 enemies at preset positions\nfunction spawnEnemies() {\n  let spawns = [{x:60,y:60},{x:500,y:60},{x:60,y:320},{x:500,y:320},{x:280,y:60}];\n  for (let i = 0; i < spawns.length; i++) {\n    enemies.push({x:spawns[i].x, y:spawns[i].y, w:18, h:22, hp:40, maxHp:40, alive:true, vx:0, vy:0, speed:1.2, color:"#f56565", knockX:0, knockY:0});\n  }\n}\nspawnEnemies();\n\n// Move enemies toward the player\nfunction moveEnemies() {\n  for (let i = 0; i < enemies.length; i++) {\n    let e = enemies[i];\n    if (!e.alive) continue;\n    let dx = player.x - e.x;\n    let dy = player.y - e.y;\n    let dist = Math.sqrt(dx * dx + dy * dy);\n    if (dist > 0) {\n      e.vx = (dx / dist) * ???;\n      e.vy = (dy / dist) * ???;\n    }\n    e.x += e.vx; e.y += e.vy;\n  }\n}',

@@ -443,7 +443,7 @@ engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download 
         'Increase fallSpeed based on score: <code>fallSpeed = 1 + flr(score / 5)</code>',
         'Cap at 4 so the game stays playable: <code>if fallSpeed > 4 then fallSpeed = 4 end</code>',
         'Every 5 points the star falls one pixel faster per frame',
-        'This gentle difficulty curve keeps the game interesting without frustrating beginners'
+        'The game gets harder gently, so it stays fun without getting unfair'
       ],
       challenge: '🎮 Write the speed ramp:',
       starter: '-- speed up as score grows\nfallSpeed = 1 + flr(score / ___)\nif fallSpeed > ___ then\n  fallSpeed = ___\nend',

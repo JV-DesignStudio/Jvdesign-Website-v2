@@ -351,7 +351,7 @@ engineProject: { href: '/downloads/roblox-tycoon-workshop-reference.zip', label:
       points: [
         'Each collected brick adds $10 to the cash counter',
         'The HUD shows current cash and total bricks',
-        'In Roblox, the leaderstats folder shows this automatically'
+        'Roblox shows this on the leaderboard for you'
       ],
       challenge: 'Write the collect function that awards cash:',
       starter: '// Award cash when a brick is collected\nfunction collectBrick() {\n  cash += ???;\n  document.getElementById("cash").textContent = "???" + cash;\n  document.getElementById("brickCount").textContent = totalBricks;\n}',

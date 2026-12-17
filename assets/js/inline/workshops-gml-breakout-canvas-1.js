@@ -268,7 +268,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 2,
       title: 'Spawning the Brick Wall',
-      goal: 'Generate a 5x10 coloured brick grid from code using instance_create_layer and image_blend.',
+      goal: 'Build a 5×10 grid of coloured bricks from code.',
       checkpoint: 'A 5x10 grid of coloured bricks should appear across the top.',
       engine: {
         name: 'GameMaker (GML)',
@@ -278,9 +278,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
           'Download the reference guide and open README.txt.',
           'Find the section that does: Write the brick spawning loop in GML.',
           'Open the downloaded event code and add the same GML to your object.',
-          'Run the project and check: Generate a 5x10 coloured brick grid from code using instance_create_layer and image_blend.'
+          'Run the project and check: Build a 5×10 grid of coloured bricks from code.'
         ],
-        check: 'Generate a 5x10 coloured brick grid from code using instance_create_layer and image_blend.'
+        check: 'Build a 5×10 grid of coloured bricks from code.'
       },
       points: [
         'obj_brick: 64x22 sprite. Do NOT hand-place 50 bricks - spawn them with code!',
@@ -352,7 +352,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 4,
       title: 'Native Particles',
-      goal: 'Make bricks explode into sparks using GameMaker\'s built-in particle system.',
+      goal: 'Make bricks burst into sparks using GameMaker's particle system.',
       checkpoint: 'Break a brick and a burst of sparks should spray from the spot.',
       engine: {
         name: 'GameMaker (GML)',
@@ -362,9 +362,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
           'Download the reference guide and open README.txt.',
           'Find the section that does: Write the particle setup and burst call in GML.',
           'Open the downloaded event code and add the same GML to your object.',
-          'Run the project and check: Make bricks explode into sparks using GameMaker\'s built-in particle system.'
+          'Run the project and check: Make bricks burst into sparks using GameMaker's particle system.'
         ],
-        check: 'Make bricks explode into sparks using GameMaker\'s built-in particle system.'
+        check: 'Make bricks burst into sparks using GameMaker's particle system.'
       },
       points: [
         'GameMaker has particles BUILT IN: create a system, define a type, emit bursts',

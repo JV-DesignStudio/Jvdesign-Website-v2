@@ -319,7 +319,7 @@ window.CW_CONFIG = {
       },
       points: [
         'Four coins float above different platforms',
-        'Circle-rectangle collision uses distance between centres',
+        'Hit detection checks the distance between centres',
         'On collect: mark the coin as "got" and increment the counter',
         'In Godot you would use Area2D for the coin pickup zone'
       ],

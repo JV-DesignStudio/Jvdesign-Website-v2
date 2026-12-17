@@ -344,7 +344,7 @@ engineProject: { href: '/downloads/cpp-platformer-workshop-reference.zip', label
       },
       points: [
         'Each platform is an object with x, y, w, h  -  the ground is just the first platform in the array',
-        'Landing check: player overlaps platform horizontally AND player bottom reaches platform top AND player is falling (pvy ≥ 0)',
+        'Landing check: the player lines up with a platform, reaches the top edge and is falling down',
         'On landing: snap the player on top (<code>py = platform.y - ph</code>), zero vertical velocity, set <code>onGround = true</code>',
         'The <code>pvy >= 0</code> check lets the player jump UP through platforms  -  a classic one-way platform rule'
       ],

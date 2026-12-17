@@ -345,7 +345,7 @@ window.CW_CONFIG = {
       points: [
         'Each enemy has <code>{ x, y, w, h, speed, minX, maxX }</code> - it walks back and forth',
         'Reverse <code>speed</code> when the enemy hits its minX or maxX boundary',
-        'On player-enemy overlap: reduce health, give brief invulnerability, bounce the player up'
+        'When the player hits an enemy: lose health, flash briefly, bounce up'
       ],
       challenge: 'Write the enemy patrol and damage logic:',
       starter: '// Move each enemy back and forth\nfor (const e of enemies) {\n  e.x += e.___;\n  if (e.x <= e.minX || e.x + e.w >= e.maxX)\n    e.speed *= -1;\n}\n\n// Check if player touches an enemy\nif (invuln > 0) invuln -= 1/60;\nfor (const e of enemies) {\n  if (invuln <= 0 &&\n      player.x + player.w > e.x &&\n      player.x < e.x + e.w &&\n      player.y + player.h > e.y &&\n      player.y < e.y + e.h) {\n    ___--;\n    invuln = 1.5;\n    player.vy = -6;\n  }\n}',

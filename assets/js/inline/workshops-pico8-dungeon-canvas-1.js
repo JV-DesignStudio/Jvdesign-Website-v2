@@ -304,7 +304,7 @@ engineProject: { href: '/downloads/pico8-dungeon-reference.zip', label: 'Downloa
         'Check btn(0-3) for left, right, up, down',
         'Move at 1.5 pixels per frame on each axis',
         'After moving on x, check walls and push back. Then move on y and check again',
-        'Separating x and y collision prevents corner-sticking'
+        'Checking x and y collisions one at a time stops corner-sticking'
       ],
       challenge: '🎮 Write the movement:',
       starter: '-- four-way movement\nlocal mx = 0\nlocal my = 0\nif btn(0) then mx = -___ end\nif btn(1) then mx = ___ end\nif btn(2) then my = -___ end\nif btn(3) then my = ___ end',

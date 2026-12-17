@@ -250,7 +250,7 @@ engineProject: { href: '/downloads/gdevelop-platformer-workshop-reference.zip', 
         check: 'Move the player left and right with arrow keys, staying on screen.'
       },
       points: [
-        'In GDevelop, the <strong>Platformer character</strong> behaviour handles movement automatically',
+        'In GDevelop, the <strong>Platformer character</strong> behaviour moves for you',
         'Here we set horizontal velocity: left subtracts speed, right adds speed',
         'The player is clamped between x=0 and x=572 (600 - player width)',
         'No horizontal movement when no key is held - the player stops'
@@ -295,7 +295,7 @@ engineProject: { href: '/downloads/gdevelop-platformer-workshop-reference.zip', 
         'Gravity adds to vertical velocity each frame: <code>vy += 0.5</code>',
         'Jumping sets vy to a negative value (upward): <code>vy = -jumpPower</code>',
         'You can only jump when on the ground (onGround is true)',
-        'In GDevelop, the Platformer behaviour has built-in gravity and jump force settings'
+        'GDevelop has built-in gravity and jump settings you can tweak'
       ],
       challenge: '&#x1f3a8; Write the gravity and jump logic:',
       starter: '// Apply gravity each frame\nAction: SetVariable(vy, vy + ___)\n\n// Jump when on ground and Space pressed\nCondition: KeyPressed("Space")\nCondition: Player.IsOnFloor()\nAction: Player.Jump()',
@@ -337,7 +337,7 @@ engineProject: { href: '/downloads/gdevelop-platformer-workshop-reference.zip', 
         'For each platform, check if the player rectangle overlaps it',
         'Only land if the player is falling downward (vy >= 0) and was above the platform',
         'On landing: snap player to platform top, set vy=0, set onGround=true',
-        'In GDevelop, the Platform behaviour handles this automatically'
+        'In GDevelop, the Platform behaviour does this for you'
       ],
       challenge: '&#x1f3a8; Write the landing logic:',
       starter: '// Check each platform for collision\n// If player is falling and overlaps platform top\nCondition: Player.CollidesWithPlatform()\nAction: SetVariable(py, platformTop - ___)\nAction: SetVariable(vy, ___)\nAction: SetVariable(onGround, true)',

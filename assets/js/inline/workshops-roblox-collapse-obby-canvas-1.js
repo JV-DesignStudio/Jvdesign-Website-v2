@@ -304,7 +304,7 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
     {
       num: 2,
       title: 'Player Movement & Gravity',
-      goal: 'Add movement, gravity and platform collision with crumble triggering.',
+      goal: 'Add movement, gravity and platforms that crumble when you land.',
       checkpoint: 'Gravity should hold the player on the platforms, and stepping on one should start it crumbling.',
       engine: {
         name: 'Roblox Studio',
@@ -314,9 +314,9 @@ engineProject: { href: '/downloads/roblox-collapse-scripts.zip', label: 'Downloa
           'Download the reference guide and open README.txt.',
           'Find the section that does: Write the movement function that triggers crumbling on landing.',
           'Rebuild the step with the same parts and scripts in Roblox Studio.',
-          'Run the project and check: Add movement, gravity and platform collision with crumble triggering.'
+          'Run the project and check: Add movement, gravity and platforms that crumble when you land.'
         ],
-        check: 'Add movement, gravity and platform collision with crumble triggering.'
+        check: 'Add movement, gravity and platforms that crumble when you land.'
       },
       points: [
         'Arrow keys move left/right, Space jumps',

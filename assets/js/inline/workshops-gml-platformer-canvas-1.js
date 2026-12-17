@@ -263,7 +263,7 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 2,
       title: 'place_meeting Movement',
-      goal: 'Implement collision-safe horizontal and vertical movement - the most famous 10 lines in GameMaker.',
+      goal: 'Add collision-safe movement  -  the most famous 10 lines in GameMaker.',
       checkpoint: 'Press left and right and the player should move without sinking into walls or platforms.',
       engine: {
         name: 'GameMaker (GML)',
@@ -273,9 +273,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
           'Download the reference guide and open README.txt.',
           'Find the section that does: Write the horizontal collision block in GML.',
           'Open the downloaded event code and add the same GML to your object.',
-          'Run the project and check: Implement collision-safe horizontal and vertical movement - the most famous 10 lines in GameMaker.'
+          'Run the project and check: Add collision-safe movement  -  the most famous 10 lines in GameMaker.'
         ],
-        check: 'Implement collision-safe horizontal and vertical movement - the most famous 10 lines in GameMaker.'
+        check: 'Add collision-safe movement  -  the most famous 10 lines in GameMaker.'
       },
       points: [
         '<code>place_meeting(x, y, obj)</code>: "if I stood at this position, would I overlap that object?" - collision BEFORE moving',

@@ -459,7 +459,7 @@ engineProject: { href: '/downloads/pico8-shooter-reference.zip', label: 'Downloa
         'Every 10 kills: wave++, reduce spawnRate by 5 (minimum 15 frames)',
         'Each wave also increases enemy speed: <code>dy = 0.8 + wave * 0.1</code>',
         'R resets everything: score, lives, wave, arrays, ship position',
-        'This escalating difficulty is the core of every arcade shooter from Galaga to Ikaruga'
+        'Getting harder over time is the core of every arcade shooter'
       ],
       challenge: '🎮 Write the wave escalation:',
       starter: '-- increase difficulty\nif score > 0 and score % 10 == 0 then\n  wave = flr(score / ___)\n  if spawnRate > ___ then\n    spawnRate -= 5\n  end\nend',

@@ -387,7 +387,7 @@ engineProject: { href: '/downloads/python-dodge-workshop-reference.zip', label: 
         check: 'Detect collisions: catch stars for points, hit bombs to lose lives. Game over at 0 lives.'
       },
       points: [
-        'Check if any object overlaps the runner using circle-vs-rectangle collision',
+        'Check if anything hits the runner by testing overlap',
         'Star collision: <code>score += 1</code>, remove the star',
         'Bomb collision: <code>lives -= 1</code>, remove the bomb',
         'If lives reach 0: <code>gameState = "over"</code> to freeze the game'

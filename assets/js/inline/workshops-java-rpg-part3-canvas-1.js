@@ -637,7 +637,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       points: [
         'When the Dragon is defeated, set <code>state = "VICTORY"</code> instead of returning to EXPLORE',
         'The ending screen shows: golden title, hero level, goblins slain, gold earned, and YOUR name as developer',
-        'A short delay before allowing restart prevents accidentally skipping the hard-earned ending'
+        'A short pause before restart stops the player skipping the ending by mistake'
       ],
       challenge: '☕ Write the victory state and ending display:',
       starter: '// When the Dragon falls\nif (isDragon) {\n    state = "___";\n    return;\n}\n\n// Victory screen\nif (state.equals("VICTORY")) {\n    g.setColor(new Color(255, 209, 102));\n    g.drawString("THE REALM IS ___!", 110, 200);\n    g.drawString(hero.getName() + ", Level " + hero.getLevel(), 110, 260);\n    g.drawString("A game by ___", 110, 350);\n}',
@@ -678,7 +678,7 @@ engineProject: { href: '/downloads/java-rpg-part3-workshop-reference.zip', label
       points: [
         '<strong>Game loop</strong> (every episode), <strong>state machine</strong> (MENU/EXPLORE/BATTLE), <strong>encapsulation</strong> (Hero class)',
         '<strong>Factory pattern</strong> (Monster.create), <strong>tile maps</strong> (RPG world), <strong>lock-and-key design</strong> (the gate)',
-        'These are the same patterns inside Minecraft, Stardew Valley and Undertale - all Java or Java-like'
+        'These patterns power Minecraft, Stardew Valley and Undertale'
       ],
       challenge: '☕ Identify the design patterns in your RPG:',
       starter: '// The Monster.create method is a\n// ___ pattern\n\n// Hero\'s private fields demonstrate\n// ___\n\n// MENU, EXPLORE, BATTLE, VICTORY\n// is a state ___\n\n// The gate that needs the Dragon Key\n// is ___ design',

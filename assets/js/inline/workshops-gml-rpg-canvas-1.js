@@ -531,7 +531,7 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         'Build a save struct: <code>{ px: x, py: y, hp: hp, room: room }</code> - everything needed to restore',
         '<code>json_stringify(save_struct)</code> → a JSON string. Write it with <code>file_text_write_string</code>',
         'Load: read the string, <code>json_parse()</code> returns the struct, apply each field back',
-        'Same idea as Python\'s json.dumps/loads or JS\'s JSON.stringify/parse - universal pattern'
+        'Same idea as saving to JSON in Python or JavaScript'
       ],
       challenge: '🎯 Write the save and load functions in GML:',
       starter: '/// Save\nvar save_data = {\n    px: obj_player.x,\n    py: obj_player.y,\n    hp: obj_player.hp,\n    current_room: room\n};\nvar json = ___(save_data);\n\n/// Load\nvar loaded = ___(json);\nobj_player.x  = loaded.px;\nobj_player.y  = loaded.py;\nobj_player.hp = loaded.hp;\nroom_goto(loaded.current_room);',

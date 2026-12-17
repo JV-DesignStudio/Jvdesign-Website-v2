@@ -206,7 +206,7 @@ window.CW_CONFIG = {
     {
       num: 2,
       title: 'Gravity & the Game Loop',
-      goal: 'Make the bird fall with gravity using requestAnimationFrame.',
+      goal: 'Make the bird fall with gravity, one frame at a time.',
       checkpoint: 'The bird should fall under gravity in a smooth animation loop.',
       engine: {
         name: 'Your browser',

@@ -367,7 +367,7 @@ engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Downlo
         check: 'Destroy enemies when a bullet hits them. Score 10 points each.'
       },
       points: [
-        'Check every bullet against every alive enemy using AABB overlap',
+        'Check every bullet against every living enemy for overlap',
         'On hit: set enemy.alive = false, add 10 to score, remove the bullet',
         'Loop bullets in reverse so removing one does not skip the next',
         'In Defold you would use collision objects and <code>on_message()</code> for hit detection'

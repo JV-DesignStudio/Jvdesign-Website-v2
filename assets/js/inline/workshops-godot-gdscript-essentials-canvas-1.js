@@ -300,7 +300,7 @@ window.CW_CONFIG = {
         'signal declares an event: signal health_changed(new_hp)',
         'emit_signal("health_changed", value) fires the event',
         'connect("health_changed", on_health_changed) wires the listener',
-        'Signals are Godot\'s event system - nodes communicate without knowing about each other'
+        'Signals let nodes talk to each other without being linked directly'
       ],
       challenge: '🤖 Simulate signal emit and receive:',
       starter: '# Simulate a signal\nvar health = 100\n\nfunc on_health_changed(new_hp):\n    print("Health changed to: " + str(___))  \n\n# Emit the signal (simulate)\nhealth = 75\non_health_changed(___)',

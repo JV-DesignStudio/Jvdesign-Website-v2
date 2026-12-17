@@ -285,7 +285,7 @@ engineProject: { href: '/workshops/godot-lab/projects/zoom-zoom.zip', label: 'Do
         'Up speeds up. Down slows down.',
         'Left and Right steer the car.',
         'Acceleration adds 0.15 to the speed each frame; steering moves 3 pixels.',
-        'In Godot, move_and_collide() or move_and_slide() apply the velocity.'
+        'In Godot, move_and_slide() makes the car move at the speed you set.'
       ],
       challenge: '\uD83E\uDD16 Write the controls:',
       starter: '# Speed up and slow down\nif Input.is_action_pressed("ui_up"):\n    car_speed += ___\nif Input.is_action_pressed("ui_down"):\n    car_speed -= 0.1\n\n# Steer left and right\nif Input.is_action_pressed("ui_left"):\n    car_x -= ___\nif Input.is_action_pressed("ui_right"):\n    car_x += ___',

@@ -437,7 +437,7 @@ engineProject: { href: '/downloads/cpp-platformer-part2-workshop-reference.zip',
       points: [
         'SFML has a real camera class: <code>sf::View</code>. Centre it on the player, clamp to level edges, and call <code>window.setView(view)</code>',
         'Here we do the same thing manually: compute <code>camX</code> as <code>playerX - 280</code>, clamped between 0 and <code>LEVEL_W - 600</code>',
-        'Every draw call subtracts camX from the x position  -  SFML does this automatically inside setView',
+        'Every draw shifts by the camera offset  -  SFML does this for you with setView',
         'For HUD text (score, deaths) do NOT subtract camX  -  it stays fixed on screen'
       ],
       challenge: '⚙️ Write the camera follow logic in C++:',

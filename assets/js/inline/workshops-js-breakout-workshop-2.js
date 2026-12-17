@@ -256,7 +256,7 @@ window.CW_CONFIG = {
         '<code>mousemove</code> fires every time the pointer moves - perfect for a paddle',
         '<code>getBoundingClientRect()</code> converts page coordinates to canvas coordinates',
         'Clamp the paddle so it stays within the canvas edges',
-        'The game already reads touch drags and the Left and Right arrows (or A and D), so your mouse handler is the only new control to write'
+        'Touch and keyboard already work. Your job is to add mouse control'
       ],
       challenge: 'Write the mousemove handler so the paddle tracks the mouse:',
       starter: '// Make the paddle follow the mouse\ncanvas.addEventListener("mousemove", function(e) {\n  // Get the canvas position on the page\n  var rect = canvas.getBoundingClientRect();\n  // Set paddle x to mouse position, centred on paddle\n  paddle.x = e.clientX - rect.left - paddle.w / 2;\n  // Clamp: keep paddle inside canvas\n  if (paddle.x < 0) paddle.x = 0;\n  if (paddle.x > 400 - paddle.w) paddle.x = ___;\n});',

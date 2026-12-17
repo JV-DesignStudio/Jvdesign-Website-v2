@@ -288,7 +288,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         'GameMaker objects have motion built in: set <code>hspeed</code> and <code>vspeed</code> in Create and the instance moves itself',
         '<code>choose(-4, 4)</code> is GML\'s coin-flip: a random serve direction each run',
         'Bounce off top/bottom: if the ball passes an edge, flip <code>vspeed</code>',
-        'No position code needed in Step - the engine applies hspeed/vspeed to x/y every frame automatically'
+        'No position code needed  -  the engine moves objects by their speed every frame'
       ],
       challenge: '🎯 Write the ball Create + Step events in GML:',
       starter: '/// Create Event\nhspeed = choose(-4, 4);\nvspeed = choose(-3, 3);\n\n/// Step Event\nif (y < 8 || y > room_height - ___) {\n    vspeed = ___;\n}',
