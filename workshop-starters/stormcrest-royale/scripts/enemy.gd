@@ -8,31 +8,31 @@ const PERSONALITIES := {
 	"aggressive": {
 		"color": Color(0.95, 0.34, 0.26), "accent": Color(1.0, 0.78, 0.25),
 		"accuracy": 0.34, "view": 58.0, "engage": 44.0, "preferred": 12.0,
-		"speed": 5.3, "loot_radius": 16.0, "heal_at": 0.32, "label": "Aggressive",
+		"speed": 5.3, "loot_radius": 18.0, "heal_at": 0.46, "label": "Aggressive",
 	},
 	"defensive": {
 		"color": Color(0.26, 0.62, 0.88), "accent": Color(0.86, 0.95, 1.0),
 		"accuracy": 0.42, "view": 54.0, "engage": 34.0, "preferred": 24.0,
-		"speed": 4.5, "loot_radius": 15.0, "heal_at": 0.62, "label": "Defensive",
+		"speed": 4.5, "loot_radius": 20.0, "heal_at": 0.68, "label": "Defensive",
 	},
 	"explorer": {
 		"color": Color(0.35, 0.8, 0.45), "accent": Color(1.0, 0.9, 0.4),
 		"accuracy": 0.3, "view": 56.0, "engage": 30.0, "preferred": 17.0,
-		"speed": 5.7, "loot_radius": 26.0, "heal_at": 0.4, "label": "Explorer",
+		"speed": 5.7, "loot_radius": 26.0, "heal_at": 0.55, "label": "Explorer",
 	},
 	"scavenger": {
 		"color": Color(0.78, 0.45, 0.95), "accent": Color(0.95, 0.8, 0.3),
 		"accuracy": 0.29, "view": 50.0, "engage": 27.0, "preferred": 14.0,
-		"speed": 5.0, "loot_radius": 38.0, "heal_at": 0.48, "label": "Scavenger",
+		"speed": 5.0, "loot_radius": 38.0, "heal_at": 0.6, "label": "Scavenger",
 	},
 }
 
 const ENEMY_DAMAGE_SCALE := 0.32
 const ENEMY_FIRE_RATE_SCALE := 0.55
 const DIFFICULTY_SCALES := {
-	"easy": {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9},
-	"normal": {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0},
-	"hard": {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08},
+	"easy": {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9, "reaction": 1.15, "engage": 0.85, "squad": 0.45, "pressure": 0.75},
+	"normal": {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0, "reaction": 1.0, "engage": 1.0, "squad": 0.75, "pressure": 1.0},
+	"hard": {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08, "reaction": 0.8, "engage": 1.15, "squad": 1.0, "pressure": 1.25},
 }
 const GRAVITY_FALL := 24.0
 
@@ -59,6 +59,8 @@ var last_attacker = null
 var move_target := Vector3.ZERO
 var loot_target = null
 var loot_seek_cooldown := 0.0
+var loot_scan_timer := 0.0
+var rest_timer := 0.0
 var loot_state_timer := 0.0
 var heal_items := 0
 var shield_items := 0
@@ -99,6 +101,13 @@ var damage_scale := ENEMY_DAMAGE_SCALE
 var fire_rate_scale := ENEMY_FIRE_RATE_SCALE
 var accuracy_scale := 1.0
 var speed_scale := 1.0
+var reaction_scale := 1.0
+var engage_scale := 1.0
+var squad_scale := 0.75
+var pressure_scale := 1.0
+var squad_timer := 0.0
+var squad_near := false
+var flank_sign := 1.0
 var _safe_velocity := Vector3.ZERO
 
 
@@ -114,6 +123,13 @@ func configure(game_ref, personality: String, spawn_pos: Vector3, name_text: Str
 	fire_rate_scale = ENEMY_FIRE_RATE_SCALE * float(diff["fire_rate"])
 	accuracy_scale = float(diff["accuracy"])
 	speed_scale = float(diff["speed"])
+	reaction_scale = float(diff.get("reaction", 1.0))
+	engage_scale = float(diff.get("engage", 1.0))
+	squad_scale = float(diff.get("squad", 0.75))
+	pressure_scale = float(diff.get("pressure", 1.0))
+	squad_timer = rng.randf_range(0.4, 1.2)
+	squad_near = false
+	flank_sign = -1.0 if rng.randf() < 0.5 else 1.0
 
 
 func _ready() -> void:
@@ -164,9 +180,9 @@ func _ready() -> void:
 		weapon = {"id": "sniper", "rarity": rng.randi_range(0, 1)}
 	var def := Weapons.get_def(str(weapon["id"]))
 	ammo_in_mag = int(def["mag"])
-	heal_items = rng.randi_range(0, 2)
-	shield_items = rng.randi_range(0, 1)
-	reaction_timer = rng.randf_range(0.5, 1.1)
+	heal_items = rng.randi_range(1, 2)
+	shield_items = rng.randi_range(0, 2)
+	reaction_timer = rng.randf_range(0.5, 1.1) * reaction_scale
 	state = "explore"
 	_pick_explore_target()
 	_update_weapon_visual()
@@ -267,6 +283,8 @@ func _update_weapon_visual() -> void:
 	var length := 0.62
 	if str(weapon["id"]) == "sniper":
 		length = 1.0
+	elif str(weapon["id"]) == "dmr":
+		length = 0.86
 	elif str(weapon["id"]) == "pistol":
 		length = 0.34
 	_weapon_mesh.scale = Vector3(1.0, 1.0, length / 0.62)
@@ -292,8 +310,10 @@ func _physics_process(delta: float) -> void:
 	_burst_pause = maxf(0.0, _burst_pause - delta)
 	investigate_timer = maxf(0.0, investigate_timer - delta)
 	loot_seek_cooldown = maxf(0.0, loot_seek_cooldown - delta)
+	loot_scan_timer = maxf(0.0, loot_scan_timer - delta)
 	reaction_timer = maxf(0.0, reaction_timer - delta)
 	strafe_timer -= delta
+	squad_timer = maxf(0.0, squad_timer - delta)
 	cover_timer = maxf(0.0, cover_timer - delta)
 	repath_timer -= delta
 	move_retarget_timer -= delta
@@ -302,6 +322,10 @@ func _physics_process(delta: float) -> void:
 	if perception_timer <= 0.0:
 		perception_timer = 0.35 + rng.randf() * 0.2
 		_perceive()
+	if squad_timer <= 0.0 and state != "storm" and target_visible and _is_alive(target) and squad_scale > 0.0:
+		squad_timer = rng.randf_range(1.8, 3.0) / maxf(squad_scale, 0.35)
+		if game and game.has_method("share_target_with_squad"):
+			game.share_target_with_squad(self, target, last_seen_pos)
 	if reload_timer > 0.0:
 		reload_timer -= delta
 		if reload_timer <= 0.0:
@@ -318,6 +342,10 @@ func _physics_process(delta: float) -> void:
 		elif state == "storm" and storm.is_in_safe_zone(global_position):
 			state = "explore"
 			_pick_explore_target()
+	if state == "explore" or state == "loot" or state == "investigate":
+		_idle_time += delta
+	else:
+		_idle_time = 0.0
 	match state:
 		"storm":
 			if storm and storm.is_in_safe_zone(global_position):
@@ -335,6 +363,8 @@ func _physics_process(delta: float) -> void:
 			_update_retreat_state(delta)
 		"investigate":
 			_update_investigate_state(delta)
+		"rest":
+			_update_rest_state(delta)
 		_:
 			_update_explore_state(delta)
 	# Gravity and movement
@@ -474,13 +504,16 @@ func _perceive() -> void:
 			best = node
 	if best != null:
 		var dist := global_position.distance_to(best.global_position)
-		var engage_range: float = stats["engage"]
+		var engage_range: float = float(stats["engage"]) * engage_scale
+		if game != null and game.match_time < 20.0:
+			engage_range *= 0.65
 		var should_engage: bool = dist <= engage_range or best == last_attacker or (state == "combat" and best == target)
 		if should_engage and not _is_storm_escaping():
 			if best != target:
 				target = best
-				reaction_timer = rng.randf_range(0.45, 0.95)
+				reaction_timer = rng.randf_range(0.45, 0.95) * reaction_scale
 				strafe_timer = rng.randf_range(0.8, 2.0)
+				strafe_dir = flank_sign
 			target_visible = true
 			last_seen_pos = best.global_position
 			last_seen_time = 0.0
@@ -493,6 +526,7 @@ func _perceive() -> void:
 			last_seen_time = 0.0
 	else:
 		target_visible = false
+	squad_near = game != null and game.has_method("count_allies_near") and game.count_allies_near(self, 22.0) > 0
 
 
 func _is_storm_escaping() -> bool:
@@ -506,8 +540,20 @@ func _update_explore_state(delta: float) -> void:
 	if target_visible and target != null and not _is_storm_escaping():
 		state = "combat"
 		return
-	if loot_seek_cooldown <= 0.0 and game.loot_manager:
-		var search_radius: float = stats["loot_radius"]
+	if _try_rest_and_heal():
+		return
+	if _idle_time > 9.0 / maxf(pressure_scale, 0.25) and game != null and game.has_method("get_nearest_hunt_point"):
+		var hunt: Vector3 = game.get_nearest_hunt_point(global_position, self, rng)
+		if hunt != Vector3.ZERO:
+			move_target = hunt
+			move_retarget_timer = rng.randf_range(3.0, 5.5)
+			_idle_time = 0.0
+			return
+	var search_radius: float = float(stats["loot_radius"])
+	if game != null and game.match_time < 30.0:
+		search_radius *= 1.25
+	if loot_seek_cooldown <= 0.0 and loot_scan_timer <= 0.0 and game.loot_manager:
+		loot_scan_timer = 0.25
 		var loot = game.loot_manager.find_nearest(global_position, search_radius)
 		if loot != null and loot.global_position.distance_to(global_position) > 1.4:
 			loot_target = loot
@@ -516,6 +562,17 @@ func _update_explore_state(delta: float) -> void:
 			return
 		elif loot != null:
 			_consume_loot(loot)
+			return
+		var crate = _find_nearest_crate(maxf(search_radius * 1.15, 18.0))
+		if crate != null:
+			var crate_dist: float = global_position.distance_to(crate.global_position)
+			if crate_dist > 2.6:
+				move_target = crate.global_position
+				move_retarget_timer = 3.0
+				_move_toward_target(delta, float(stats["speed"]) * 1.02)
+				return
+			crate.open(game)
+			loot_seek_cooldown = 0.3
 			return
 	if move_target == Vector3.ZERO or global_position.distance_to(move_target) < 1.6 or move_retarget_timer <= 0.0:
 		_pick_explore_target()
@@ -532,6 +589,13 @@ func _pick_explore_target() -> void:
 	if storm and storm.active:
 		center = storm.get_safe_center()
 		radius = maxf(storm.get_safe_radius() * 0.8, 6.0)
+	var late_game: bool = game.has_method("get_alive_count") and game.get_alive_count() <= 9
+	if late_game and game.has_method("get_nearest_hunt_point"):
+		var hunt: Vector3 = game.get_nearest_hunt_point(global_position, self, rng)
+		if hunt != Vector3.ZERO:
+			move_target = hunt
+			move_retarget_timer = rng.randf_range(3.0, 5.5)
+			return
 	# Most of the time head for a landmark, so rivals use the whole island.
 	var pois: Array = game.world.get_pois()
 	if not pois.is_empty() and rng.randf() < 0.6:
@@ -574,9 +638,33 @@ func on_gunshot(origin: Vector3) -> void:
 	move_retarget_timer = 2.0
 
 
+func on_squad_call(source, new_target, pos: Vector3) -> void:
+	if not alive or state == "storm" or state == "retreat" or source == self or not _is_alive(new_target):
+		return
+	last_seen_pos = pos
+	if target == null:
+		target = new_target
+	if state == "explore" or state == "loot" or state == "investigate":
+		var to_pos: Vector3 = pos - global_position
+		to_pos.y = 0.0
+		var dir: Vector3 = to_pos.normalized() if to_pos.length() > 0.1 else Vector3.FORWARD
+		var side := Vector3(-dir.z, 0.0, dir.x) * flank_sign
+		var flank: Vector3 = pos + side * rng.randf_range(4.0, 8.0) - dir * rng.randf_range(1.0, 4.0)
+		if game and game.world:
+			flank = game.world.clamp_to_island(flank)
+		investigate_pos = flank
+		investigate_timer = 6.0
+		state = "investigate"
+		move_target = investigate_pos
+		move_retarget_timer = 2.0
+		_idle_time = 0.0
+
+
 func _update_investigate_state(delta: float) -> void:
 	if target_visible and target != null and not _is_storm_escaping():
 		state = "combat"
+		return
+	if _try_rest_and_heal():
 		return
 	if investigate_timer <= 0.0:
 		state = "explore"
@@ -597,8 +685,58 @@ func _pick_storm_target() -> void:
 	move_target = game.world.get_random_safe_point(storm.get_safe_center(), radius)
 
 
+func _try_rest_and_heal() -> bool:
+	if target_visible or hp <= 0.0:
+		return false
+	if hp < 62.0 and heal_items > 0:
+		heal_items -= 1
+		hp = minf(100.0, hp + 50.0)
+		rest_timer = 1.1
+		state = "rest"
+		loot_target = null
+		move_target = global_position
+		return true
+	if shield_val < 45.0 and shield_items > 0 and hp < 92.0:
+		shield_items -= 1
+		shield_val = minf(100.0, shield_val + 50.0)
+		rest_timer = 1.1
+		state = "rest"
+		loot_target = null
+		move_target = global_position
+		return true
+	return false
+
+
+func _find_nearest_crate(max_dist: float) -> Node3D:
+	var best: Node3D = null
+	var best_dist := max_dist
+	for node in get_tree().get_nodes_in_group("loot_crate"):
+		if not is_instance_valid(node) or bool(node.get("opened")):
+			continue
+		var d: float = global_position.distance_to(node.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = node
+	return best
+
+
+func _update_rest_state(delta: float) -> void:
+	rest_timer -= delta
+	velocity.x = move_toward(velocity.x, 0.0, 26.0 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 26.0 * delta)
+	if target_visible and target != null and not _is_storm_escaping():
+		state = "combat"
+		repath_timer = 0.0
+		return
+	if rest_timer <= 0.0:
+		state = "explore"
+		_pick_explore_target()
+
+
 func _update_loot_state(delta: float) -> void:
 	loot_state_timer -= delta
+	if _try_rest_and_heal():
+		return
 	if loot_state_timer <= 0.0:
 		loot_seek_cooldown = 4.0
 		loot_target = null
@@ -662,10 +800,11 @@ func _update_combat_state(delta: float) -> void:
 	var dist: float = to_target.length()
 	var dir: Vector3 = to_target.normalized() if dist > 0.01 else Vector3.FORWARD
 	var hp_ratio := hp / 100.0
-	if hp_ratio <= float(stats["heal_at"]) and (heal_items > 0 or shield_items > 0) and dist > 7.0:
+	if hp_ratio <= float(stats["heal_at"]) and (heal_items > 0 or shield_items > 0) and not _is_storm_escaping():
 		state = "retreat"
-		retreat_timer = 3.0
+		retreat_timer = 2.4
 		repath_timer = 0.0
+		cover_timer = 0.0
 		return
 	# Look at the target when it is visible
 	if target_visible:
@@ -690,8 +829,10 @@ func _update_combat_state(delta: float) -> void:
 				move_target = game.world.clamp_to_island(away)
 			else:
 				if strafe_timer <= 0.0:
-					strafe_timer = rng.randf_range(1.0, 2.4)
-					if rng.randf() < 0.55:
+					strafe_timer = rng.randf_range(1.2, 2.6)
+					if squad_near:
+						strafe_dir = flank_sign
+					elif rng.randf() < 0.55:
 						strafe_dir = -strafe_dir
 				var side: Vector3 = Vector3(-dir.z, 0.0, dir.x) * strafe_dir
 				var spot: Vector3 = global_position + side * 7.0 + dir * (dist - preferred) * 0.6
@@ -751,7 +892,7 @@ func _update_retreat_state(delta: float) -> void:
 			shield_val = minf(100.0, shield_val + 50.0)
 		if target_visible and _is_alive(target) and not _is_storm_escaping():
 			state = "combat"
-			reaction_timer = rng.randf_range(0.3, 0.6)
+			reaction_timer = rng.randf_range(0.3, 0.6) * reaction_scale
 		else:
 			state = "explore"
 			_pick_explore_target()

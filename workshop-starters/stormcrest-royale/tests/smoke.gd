@@ -60,7 +60,7 @@ func _run() -> void:
 	await _wait_physics(4)
 	check("world built", game.world != null and game.world.nav_polygon_count > 0, "nav polygons=%d loot=%d spawns=%d" % [game.world.nav_polygon_count, game.loot_manager.total_spawned, game.world.get_spawn_points().size()])
 	check("spawn points exist", game.world.get_spawn_points().size() > 20, "spawns=%d" % game.world.get_spawn_points().size())
-	check("world has 14 landmarks and radius helpers", game.world.get_pois().size() == 14 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
+	check("world has 18 landmarks and radius helpers", game.world.get_pois().size() == 18 and game.world.get_island_radius() == 140.0 and game.world.get_play_radius() == 135.0, "pois=%d" % game.world.get_pois().size())
 	check("map detail adds lamps and an animated windmill", game.world._road_links.size() >= 10 and game.world._windmill_rotor != null and game.world._veg.get_child_count() >= 3, "links=%d veg=%d" % [game.world._road_links.size(), game.world._veg.get_child_count()])
 	check("building details and animated map props exist", game.world._cloud_mmi != null and game.world._banners.size() >= 2 and game.world._ocean != null, "banners=%d" % game.world._banners.size())
 	check("openable doors and searchable crates exist on the island", game.world._doors.size() >= 6 and game.world._loot_crates.size() >= 6 and game.world._doors[0].has_method("is_open"), "doors=%d crates=%d" % [game.world._doors.size(), game.world._loot_crates.size()])
@@ -95,7 +95,8 @@ func _run() -> void:
 			balanced_weapons = false
 	check("weapons define falloff and bloom balance", balanced_weapons)
 	settings.character_index = 0
-	check("5 weapons defined", Weapons.DEFS.size() == 5)
+	check("6 weapons defined", Weapons.DEFS.size() == 6)
+	check("Crestfall DMR is a scoped heavy ammo weapon", Weapons.get_def("dmr")["ammo"] == "heavy" and float(Weapons.get_def("dmr")["damage"]) > 40.0 and Weapons.WEAPON_IDS.has("dmr"))
 	check("5 rarities defined", Weapons.RARITIES.size() == 5)
 	check("briefing state", game.state == "briefing")
 	check("player starts with pistol", game.player.slots.size() == 1 and game.player.slots[0]["id"] == "pistol")

@@ -160,7 +160,7 @@ func _spawn_targets() -> void:
 
 
 func _configure_player_loadout() -> void:
-	var ids := ["pistol", "smg", "ar", "shotgun", "sniper"]
+	var ids := ["pistol", "smg", "ar", "shotgun", "sniper", "dmr"]
 	var loadout: Array[Dictionary] = []
 	for wid in ids:
 		loadout.append({"id": wid, "rarity": 2, "mag": int(Weapons.get_def(wid)["mag"])})
@@ -186,7 +186,7 @@ func _build_hud() -> void:
 	var title := _label("TARGET RANGE", 28, Color(1.0, 0.88, 0.42), true)
 	root.add_child(title)
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 18)
-	var tips := _label("1-5 weapons  |  Left click fire  |  Right click aim  |  Wheel zoom  |  R reload  |  B 30s drill  |  T reset  |  Esc pause", 13, Color(0.86, 0.92, 1.0), true)
+	var tips := _label("1-6 weapons  |  Left click fire  |  Right click aim  |  Wheel zoom  |  R reload  |  B 30s drill  |  T reset  |  Esc pause", 13, Color(0.86, 0.92, 1.0), true)
 	root.add_child(tips)
 	tips.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 52)
 	_stats_label = _label("", 18, Color(1.0, 0.95, 0.8), true)

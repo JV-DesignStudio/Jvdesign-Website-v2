@@ -6,6 +6,105 @@
 
 const POSTS = [
     {
+        id: 739,
+        date: '15 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'V6 checklist: Every individual tool',
+        excerpt: 'Every Create tool page is now accounted for in one audit list, including the older merged and moved tool links, so learners do not hit dead or confusing entries.',
+        image: '/assets/devlog/2026-12-15-v6-audit-create.webp',
+        content: 'Sprite Animator buttons now say exactly what they do for screen readers, and the Create hub and main studios were checked from 320px phones up to 1440px desktops with no sideways s'
+    },
+
+    {
+        id: 738,
+        date: '10 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Creative loop: extend cross-tool handoff beyond Pixel, Sprite and Arcade Maker',
+        excerpt: 'Palette Studio, Game Design Studio and Story Editor now hand work to Arcade Game Maker alongside Pixel Studio and Audio Studio, through one shared studio handoff store.',
+        image: '/assets/devlog/2026-12-10-2027-reset.webp',
+        content: 'Palette Studio, Game Design Studio and Story Editor now hand work to Arcade Game Maker alongside Pixel Studio and Audio Studio, through one shared studio handoff store.'
+    },
+
+    {
+        id: 737,
+        date: '10 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Godot Gatekeeper Part 1: make the 2D guard canvas an optional warm-up, not the build',
+        excerpt: 'Part 1 now leads with the ten real 3D build steps, and the 2D guard canvas is a clearly labelled optional warm-up below them, pointing the browser banner at the Godot Lab.',
+        image: '/assets/devlog/2026-12-10-workshops-godot-gatekeeper-3d-part1-html.webp',
+        content: 'Part 1 now leads with the ten real 3D build steps, and the 2D guard canvas is a clearly labelled optional warm-up below them, pointing the browser banner at the Godot Lab.'
+    },
+
+    {
+        id: 736,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'Terms and Privacy pages: visual overhaul to match current site',
+        excerpt: 'the Terms and Privacy pages now match the rest of the studio and put the short version first.',
+        image: '/assets/devlog/2026-12-11-pages-terms-of-service-html.webp',
+        content: 'the Terms and Privacy pages now match the rest of the studio and put the short version first.'
+    },
+
+    {
+        id: 735,
+        date: '11 December 2026',
+        tag: 'site',
+        emoji: '⚙️',
+        title: 'Per-app privacy pages: match the current site shell',
+        excerpt: 'the app privacy pages now match the rest of the studio, with Echo and the short version first.',
+        image: '/assets/devlog/2026-12-11-pages-arcade-privacy-html.webp',
+        content: 'the app privacy pages now match the rest of the studio, with Echo and the short version first.'
+    },
+
+    {
+        id: 734,
+        date: '14 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Audio Studio: keep music controls and helpers usable on a phone',
+        excerpt: 'Audio Studio passes 35 of 36 tests, but sound-studio-widgets fails at 390x844 in music mode: the Quick music helpers bar (#kid-bar) wraps to 352px, pushing the transport (Play) to',
+        image: '/assets/devlog/2026-12-14-tools-sound-studio-html.webp',
+        content: 'On a phone the Audio Studio helpers bar now stays on one scrollable row, so the Play controls are visible straight away instead of sitting just below the screen. The Quick music helpers bar was 352px tall at 390 and pushed the transport to y=872, 28px past the fold. A max-width:560px rule keeps it on one row with internal horizontal scroll. Also made wait for a control to scroll into view before the hit test, removing a flake seen under load. keeps inline styles allowed by its CSP (style-src unsafe-inline).'
+    },
+
+    {
+        id: 733,
+        date: '7 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Sound Studio: stop tour overlap, keep patterns and song in autosave/exports, song MIDI, CI',
+        excerpt: 'Sound Studio still lost work and had a shared tour over it.',
+        image: '/assets/devlog/2026-12-07-tools-sound-studio-html.webp',
+        content: 'Sound Studio now has loop start and end points, can send the song to a MIDI instrument, trims microphone silence from recordings, and keeps the page responsive while a long song renders. Open . Work is on worktree (branch agent/loop-sound). OfflineAudioContext is not exposed in a Worker, so the long-render fix yields between blocks instead of moving to a Worker; the audio render itself already runs off the main thread. --apply was run after the inline script change.'
+    },
+
+    {
+        id: 732,
+        date: '16 December 2026',
+        tag: 'tools',
+        emoji: '🧰',
+        title: 'Creative Tools: build one connected creator journey across all tools',
+        excerpt: 'The Create page now has a clear My Stuff link in the popular shortcuts and four guided paths, with the 15-minute quest and search leading into the catalogue.',
+        image: '/assets/devlog/2026-12-16-create.webp',
+        content: 'The Create page now has a clear My Stuff link in the popular shortcuts and four guided paths, with the 15-minute quest and search leading into the catalogue.'
+    },
+
+    {
+        id: 731,
+        date: '15 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Stormcrest Royale: mobile hardening, accessibility and demo sync',
+        excerpt: 'Stormcrest Royale now plays on phones and with a gamepad, with aim assist, accessibility settings, character previews and an unlockable Champion, plus a refreshed browser demo.',
+        image: '/assets/devlog/2026-12-15-workshops-stormcrest-royale-workshop-html.webp',
+        content: 'Stormcrest Royale now plays on phones and with a gamepad, with aim assist, accessibility settings, character previews and an unlockable Champion, plus a refreshed browser demo.'
+    },
+
+    {
         id: 728,
         date: '11 December 2026',
         tag: 'tools',

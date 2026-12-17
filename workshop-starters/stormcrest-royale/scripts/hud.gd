@@ -51,6 +51,8 @@ var _stage_label: Label
 var _storm_warning: Label
 var _alive_label: Label
 var _character_label: Label
+var _shield_value_label: Label
+var _health_value_label: Label
 var _weapon_label: Label
 var _ammo_label: Label
 var _reload_label: Label
@@ -75,6 +77,8 @@ var _fps_visible := false
 var _pause_labels: Dictionary = {}
 var _low_fps_time := 0.0
 var _low_fps_noticed := false
+var _difficulty_desc: Label
+var _joy_focus_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -112,6 +116,7 @@ func _ready() -> void:
 	map_overlay = MapOverlayScript.new()
 	map_overlay.name = "MapOverlay"
 	_root.add_child(map_overlay)
+	_ensure_focusable(_root)
 
 
 func configure(game_ref) -> void:
@@ -142,6 +147,10 @@ func _stylebox(bg: Color, border: Color, radius: int = 14, margin: int = 12) -> 
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(radius)
 	sb.set_content_margin_all(float(margin))
+	sb.anti_aliasing = true
+	sb.shadow_color = Color(0.0, 0.02, 0.06, 0.32)
+	sb.shadow_size = 7
+	sb.shadow_offset = Vector2(0.0, 3.0)
 	return sb
 
 
@@ -182,9 +191,8 @@ func _make_button(text: String, bg: Color, fg: Color = Color(0.1, 0.12, 0.2)) ->
 
 
 func _build_hud() -> void:
-	var accent := Color(0.55, 0.78, 0.98, 0.4)
 	# Top-left: health and shield
-	var stats_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.74), accent)
+	var stats_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.82), Color(0.45, 0.78, 1.0, 0.6))
 	var stats_box := VBoxContainer.new()
 	stats_box.add_theme_constant_override("separation", 6)
 	stats_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -192,7 +200,7 @@ func _build_hud() -> void:
 	var character_color: Color = character["color"]
 	_character_label = _make_label(str(character["name"]).to_upper(), 14, character_color.lightened(0.25))
 	stats_box.add_child(_character_label)
-	for row in [["SHIELD", Color(0.3, 0.64, 1.0), Vector2(226, 15)], ["HEALTH", Color(0.32, 0.9, 0.45), Vector2(226, 20)]]:
+	for row in [["SHIELD", Color(0.3, 0.64, 1.0), Vector2(214, 15)], ["HEALTH", Color(0.32, 0.9, 0.45), Vector2(214, 20)]]:
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
 		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -201,10 +209,16 @@ func _build_hud() -> void:
 		hb.add_child(title)
 		var bar = StatBar.new(row[1], row[2])
 		hb.add_child(bar)
+		var value_label := _make_label("0", 12, Color(0.95, 0.97, 1.0))
+		value_label.custom_minimum_size = Vector2(34, 0)
+		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		hb.add_child(value_label)
 		if row[0] == "SHIELD":
 			_shield_bar = bar
+			_shield_value_label = value_label
 		else:
 			_health_bar = bar
+			_health_value_label = value_label
 		stats_box.add_child(hb)
 	stats_panel.add_child(stats_box)
 	_root.add_child(stats_panel)
@@ -212,7 +226,7 @@ func _build_hud() -> void:
 	stats_panel.grow_horizontal = Control.GROW_DIRECTION_END
 	stats_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Top-centre: storm timer
-	var storm_panel := _make_panel(Color(0.12, 0.08, 0.22, 0.78), Color(0.72, 0.45, 1.0, 0.55))
+	var storm_panel := _make_panel(Color(0.11, 0.07, 0.22, 0.84), Color(0.76, 0.48, 1.0, 0.7))
 	var storm_box := VBoxContainer.new()
 	storm_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	storm_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -233,7 +247,7 @@ func _build_hud() -> void:
 	storm_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	storm_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Top-right: minimap and alive count
-	var map_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.78), accent)
+	var map_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.84), Color(1.0, 0.82, 0.35, 0.6))
 	var map_box := VBoxContainer.new()
 	map_box.add_theme_constant_override("separation", 6)
 	map_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -249,7 +263,7 @@ func _build_hud() -> void:
 	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	map_panel.grow_vertical = Control.GROW_DIRECTION_END
 	# Bottom-right: weapon and ammo
-	var weapon_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.78), accent)
+	var weapon_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.84), Color(1.0, 0.82, 0.35, 0.6))
 	var weapon_box := VBoxContainer.new()
 	weapon_box.add_theme_constant_override("separation", 2)
 	weapon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -276,7 +290,7 @@ func _build_hud() -> void:
 	weapon_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	weapon_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	# Bottom-left: healing items and key reminder
-	var items_panel := _make_panel(Color(0.07, 0.09, 0.17, 0.72), accent)
+	var items_panel := _make_panel(Color(0.05, 0.08, 0.16, 0.82), Color(0.45, 0.9, 0.6, 0.55))
 	var items_box := VBoxContainer.new()
 	items_box.add_theme_constant_override("separation", 3)
 	items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -458,6 +472,11 @@ func _build_pause() -> void:
 	diff_opt.item_selected.connect(_on_pause_difficulty)
 	diff_row.add_child(diff_opt)
 	box.add_child(diff_row)
+	_difficulty_desc = _make_label(Settings.difficulty_label(), 12, Color(0.82, 0.9, 1.0))
+	_difficulty_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_difficulty_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_difficulty_desc.custom_minimum_size = Vector2(620, 0)
+	box.add_child(_difficulty_desc)
 	var access_row := HBoxContainer.new()
 	access_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	access_row.add_theme_constant_override("separation", 14)
@@ -477,9 +496,45 @@ func _build_pause() -> void:
 	motion_check.toggled.connect(_on_pause_reduced_motion_toggled)
 	access_row.add_child(motion_check)
 	box.add_child(access_row)
-	var keys := _make_label("WASD / left stick move | Mouse / right stick look | Trigger fire | Left trigger aim | R reload | E pickup | Ctrl / D-pad left slide", 12, Color(0.74, 0.82, 0.94))
-	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(keys)
+	box.add_child(_make_pause_slider("Touch HUD size", 0.85, 1.15, 0.05, Settings.hud_scale, "hud"))
+	var touch_opts := HBoxContainer.new()
+	touch_opts.alignment = BoxContainer.ALIGNMENT_CENTER
+	touch_opts.add_theme_constant_override("separation", 14)
+	var left_check := CheckButton.new()
+	left_check.text = "Left-handed touch"
+	left_check.button_pressed = Settings.left_handed
+	left_check.toggled.connect(_on_pause_left_handed_toggled)
+	touch_opts.add_child(left_check)
+	var compact_check := CheckButton.new()
+	compact_check.text = "Compact HUD"
+	compact_check.button_pressed = Settings.compact_hud
+	compact_check.toggled.connect(_on_pause_compact_hud_toggled)
+	touch_opts.add_child(compact_check)
+	box.add_child(touch_opts)
+	var palette_row := HBoxContainer.new()
+	palette_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	palette_row.add_theme_constant_override("separation", 10)
+	palette_row.add_child(_make_label("Reticle palette", 13, Color(0.86, 0.92, 1.0)))
+	var palette_opt := OptionButton.new()
+	for pname in Settings.RETICLE_PALETTE_NAMES:
+		palette_opt.add_item(pname)
+	palette_opt.selected = maxi(0, Settings.RETICLE_PALETTES.find(Settings.reticle_palette))
+	for pi in Settings.RETICLE_PALETTES.size():
+		palette_opt.set_item_disabled(pi, not Settings.is_palette_unlocked(Settings.RETICLE_PALETTES[pi]))
+	palette_opt.custom_minimum_size = Vector2(190, 30)
+	palette_opt.item_selected.connect(_on_pause_palette_selected)
+	palette_row.add_child(palette_opt)
+	box.add_child(palette_row)
+	var keys_kb := _make_label("Keyboard: WASD move | mouse look | click fire | right click aim | R reload | E pickup | H heal | G shield | Ctrl slide | Esc pause", 12, Color(0.74, 0.82, 0.94))
+	keys_kb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(keys_kb)
+	var keys_pad := _make_label("Controller: left stick move | right stick look | RT fire | LT aim | A jump | X reload | Y pickup | B swap | D-pad heal and shield | Start pause", 12, Color(0.74, 0.82, 0.94))
+	keys_pad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(keys_pad)
+	var keys_menu := _make_label("Menus: D-pad or left stick moves focus | A / Enter selects | B / Esc goes back", 12, Color(1.0, 0.9, 0.62))
+	keys_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(keys_menu)
+	_ensure_focusable(box)
 
 
 
@@ -517,6 +572,8 @@ func _update_pause_label(key: String, value: float) -> void:
 			label.text = "%d%%" % int(round(value * 100.0))
 		"fov":
 			label.text = "%d deg" % int(round(value))
+		"hud":
+			label.text = "%d%%" % int(round(value * 100.0))
 		_:
 			label.text = "%.2f" % value
 
@@ -539,6 +596,10 @@ func _on_pause_slider(key: String, value: float) -> void:
 			Settings.stick_deadzone = value
 		"crosshair":
 			Settings.crosshair_size = value
+		"hud":
+			Settings.hud_scale = value
+			if touch_controls:
+				touch_controls.queue_redraw()
 	_update_pause_label(key, value)
 	Settings.save_settings()
 	Settings.apply()
@@ -571,9 +632,35 @@ func _on_pause_reduced_motion_toggled(enabled: bool) -> void:
 	Settings.save_settings()
 
 
+func _on_pause_left_handed_toggled(enabled: bool) -> void:
+	Settings.left_handed = enabled
+	Settings.save_settings()
+	if touch_controls:
+		touch_controls.queue_redraw()
+
+
+func _on_pause_compact_hud_toggled(enabled: bool) -> void:
+	Settings.compact_hud = enabled
+	Settings.save_settings()
+	if touch_controls:
+		touch_controls.queue_redraw()
+
+
+func _on_pause_palette_selected(index: int) -> void:
+	if index < 0 or index >= Settings.RETICLE_PALETTES.size():
+		return
+	var palette: String = Settings.RETICLE_PALETTES[index]
+	if not Settings.is_palette_unlocked(palette):
+		return
+	Settings.reticle_palette = palette
+	Settings.save_settings()
+
+
 func _on_pause_difficulty(index: int) -> void:
 	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
 	Settings.save_settings()
+	if _difficulty_desc:
+		_difficulty_desc.text = Settings.difficulty_label()
 	if game:
 		for e in game.enemies:
 			if is_instance_valid(e):
@@ -582,6 +669,10 @@ func _on_pause_difficulty(index: int) -> void:
 				e.fire_rate_scale = 0.55 * float(diff["fire_rate"])
 				e.accuracy_scale = float(diff["accuracy"])
 				e.speed_scale = float(diff["speed"])
+				e.reaction_scale = float(diff.get("reaction", 1.0))
+				e.engage_scale = float(diff.get("engage", 1.0))
+				e.squad_scale = float(diff.get("squad", 0.75))
+				e.pressure_scale = float(diff.get("pressure", 1.0))
 				if e.nav_agent:
 					e.nav_agent.max_speed = float(e.stats["speed"]) * e.speed_scale
 
@@ -637,8 +728,49 @@ func _unhandled_input(event: InputEvent) -> void:
 				_fps_label.visible = _fps_visible
 	elif event is InputEventJoypadButton:
 		var jb := event as InputEventJoypadButton
-		if jb.pressed and jb.button_index == JOY_BUTTON_BACK and game != null and game.state == "playing":
+		if not jb.pressed:
+			return
+		if jb.button_index == JOY_BUTTON_BACK and game != null and game.state == "playing":
 			toggle_map()
+			get_viewport().set_input_as_handled()
+			return
+		if _pause != null and _pause.visible:
+			if jb.button_index == JOY_BUTTON_B or jb.button_index == JOY_BUTTON_START:
+				if game:
+					game.resume_game()
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_DPAD_UP or jb.button_index == JOY_BUTTON_DPAD_LEFT:
+				_joy_focus_step(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_DPAD_DOWN or jb.button_index == JOY_BUTTON_DPAD_RIGHT:
+				_joy_focus_step(1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_A:
+				_joy_activate_focus()
+				get_viewport().set_input_as_handled()
+				return
+		elif (_result != null and _result.visible) or (_briefing != null and _briefing.visible):
+			if jb.button_index == JOY_BUTTON_DPAD_UP or jb.button_index == JOY_BUTTON_DPAD_LEFT:
+				_joy_focus_step(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_DPAD_DOWN or jb.button_index == JOY_BUTTON_DPAD_RIGHT:
+				_joy_focus_step(1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_A:
+				_joy_activate_focus()
+				get_viewport().set_input_as_handled()
+				return
+	elif event is InputEventJoypadMotion:
+		var jm := event as InputEventJoypadMotion
+		if _joy_focus_cooldown <= 0.0 and absf(jm.axis_value) > 0.65 and (jm.axis == JOY_AXIS_LEFT_Y or jm.axis == JOY_AXIS_LEFT_X) and _active_menu() != null:
+			_joy_focus_cooldown = 0.22
+			_joy_focus_step(-1 if jm.axis_value < 0.0 else 1)
+			get_viewport().set_input_as_handled()
 
 
 func _on_drop_in() -> void:
@@ -763,7 +895,10 @@ func show_result(victory: bool, stats: Dictionary) -> void:
 		var level_up := "  (LEVEL UP!)" if bool(prof.get("level_up", false)) else ""
 		extra_lines.append("+%d XP  |  Level %d %s%s" % [int(prof.get("xp_gained", 0)), int(prof.get("level", 1)), str(prof.get("title", "Rookie")), level_up])
 	if Lobby != null and Lobby.connected:
-		extra_lines.append("Classroom room %s  ?  return to Main Menu for standings" % Lobby.room_code)
+		if Lobby.p2p_role != "":
+			extra_lines.append("Direct P2P match  |  return to Main Menu for standings")
+		else:
+			extra_lines.append("Classroom room %s  |  return to Main Menu for standings" % Lobby.room_code)
 	if int(stats.get("seed", 0)) != 0:
 		extra_lines.append("Seed: %d   Rivals: %d" % [int(stats.get("seed", 0)), maxi(0, int(stats.get("total_players", 1)) - 1)])
 	if not extra_lines.is_empty():
@@ -843,6 +978,7 @@ func _process_coach(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_joy_focus_cooldown = maxf(0.0, _joy_focus_cooldown - delta)
 	if _message_timer > 0.0:
 		_message_timer -= delta
 	_message_label.modulate.a = clampf(_message_timer / 0.45, 0.0, 1.0)
@@ -886,6 +1022,10 @@ func _process(delta: float) -> void:
 	_health_bar.value = player.health / 100.0
 	_shield_bar.queue_redraw()
 	_health_bar.queue_redraw()
+	if _shield_value_label:
+		_shield_value_label.text = "%d" % int(ceil(player.shield))
+	if _health_value_label:
+		_health_value_label.text = "%d" % int(ceil(player.health))
 	if storm:
 		_storm_label.text = storm.get_status_text()
 		_stage_label.text = storm.get_stage_label()
@@ -930,3 +1070,66 @@ func _process(delta: float) -> void:
 		_prompt_panel.visible = false
 	if _inventory_open:
 		_update_inventory_text()
+
+func _ensure_focusable(node: Node) -> void:
+	for child in node.get_children():
+		if child is BaseButton or child is Slider or child is LineEdit or child is TextEdit:
+			if child is Control:
+				child.focus_mode = Control.FOCUS_ALL
+		_ensure_focusable(child)
+
+
+func _active_menu() -> Control:
+	if _pause and _pause.visible:
+		return _pause
+	if _result and _result.visible:
+		return _result
+	if _briefing and _briefing.visible:
+		return _briefing
+	return null
+
+
+func _collect_focusables(node: Node, out: Array) -> void:
+	for child in node.get_children():
+		if child is Control:
+			var control := child as Control
+			if control.is_visible_in_tree() and control.focus_mode != Control.FOCUS_NONE and not (control is BaseButton and (control as BaseButton).disabled):
+				out.append(control)
+		_collect_focusables(child, out)
+
+
+func _joy_focus_step(step: int) -> bool:
+	var root_menu := _active_menu()
+	if root_menu == null:
+		return false
+	var items: Array = []
+	_collect_focusables(root_menu, items)
+	if items.is_empty():
+		return false
+	var current := get_viewport().gui_get_focus_owner()
+	var idx := items.find(current)
+	if idx < 0:
+		idx = 0 if step >= 0 else items.size() - 1
+	else:
+		idx = posmod(idx + step, items.size())
+	var target := items[idx] as Control
+	target.grab_focus()
+	Sound.play("click", -16.0, 1.2)
+	return true
+
+
+func _joy_activate_focus() -> bool:
+	var current := get_viewport().gui_get_focus_owner()
+	if current == null:
+		return false
+	if current is OptionButton:
+		(current as OptionButton).show_popup()
+		return true
+	if current is CheckButton or current is CheckBox:
+		var cb := current as BaseButton
+		cb.button_pressed = not cb.button_pressed
+		return true
+	if current is BaseButton:
+		(current as BaseButton).pressed.emit()
+		return true
+	return false

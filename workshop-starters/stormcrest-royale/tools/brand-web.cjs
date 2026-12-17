@@ -153,5 +153,38 @@ function addFileGuard(source) {
 
 html = addFileGuard(html);
 
+const HOSTED_RELAY = '';
+const relayScript = [
+  '<script>',
+  '/* Stormcrest relay configuration: ?relay=auto or ?relay=https://host:port */',
+  '(function () {',
+  '  var hosted = ' + JSON.stringify(HOSTED_RELAY) + ';',
+  "  var raw = '';",
+  '  try {',
+  '    var params = new URLSearchParams(window.location.search);',
+  "    var requested = (params.get('relay') || '').trim();",
+  "    if (requested.toLowerCase() === 'auto') { raw = ''; }",
+  '    else if (requested && /^(https?|wss?):\\/\\/[^\\s"\'<>]+$/i.test(requested)) { raw = requested; }',
+  "    else if (!params.has('relay')) {",
+  "      if (String(window.location.port) === '8789') { raw = ''; }",
+  '      else { raw = hosted; }',
+  '    }',
+  '  } catch (err) { raw = \'\'; }',
+  '  window.STORMCREST_RELAY = raw;',
+  '}());',
+  '</script>'
+].join('\n');
+if (!html.includes('Stormcrest relay configuration')) {
+  html = html.replace('</head>', '\t\t' + relayScript + '\n\t</head>');
+}
+if (!html.includes('stormcrest-p2p.js')) {
+  html = html.replace('</head>', '\t\t<script src="stormcrest-p2p.js"></script>\n\t</head>');
+}
+const p2pSource = path.join(__dirname, 'stormcrest-p2p.js');
+const p2pTarget = path.join(path.dirname(file), 'stormcrest-p2p.js');
+if (fs.existsSync(p2pSource) && path.resolve(p2pSource) !== path.resolve(p2pTarget)) {
+  fs.copyFileSync(p2pSource, p2pTarget);
+}
+
 fs.writeFileSync(file, html);
 console.log('Branded web shell -> ' + file);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Classroom lobby relay test: two WebSocket clients join a room, the host
-// starts a seeded match, and the guest result reaches the shared standings.
+// Classroom lobby relay test: nine WebSocket clients join a room (a host plus
+// eight classmates), the host starts a seeded match, live ranger sync reaches
+// the others, every classmate finishes and the shared standings list all eight.
 // Run: node tests/stormcrest-lobby-relay.js
 'use strict';
-const http = require('http');
 const WebSocket = require('../node_modules/ws');
 const { startRelay } = require('../scripts/stormcrest-lobby-relay.cjs');
 
@@ -24,14 +24,14 @@ function openClient(port, room) {
   });
 }
 
-function waitFor(client, predicate, label) {
+function waitFor(client, predicate, label, timeout = 4000) {
   return new Promise((resolve, reject) => {
     const started = Date.now();
     const timer = setInterval(() => {
       const matches = client.messages.filter(predicate);
       const hit = matches[matches.length - 1];
       if (hit) { clearInterval(timer); resolve(hit); return; }
-      if (Date.now() - started > 4000) { clearInterval(timer); reject(new Error('timeout waiting for ' + label)); }
+      if (Date.now() - started > timeout) { clearInterval(timer); reject(new Error('timeout waiting for ' + label)); }
     }, 20);
   });
 }
@@ -43,15 +43,19 @@ function waitFor(client, predicate, label) {
   try {
     const health = await (await fetch(`http://127.0.0.1:${port}/relay-health`)).json();
     check('relay health responds', health.ok === true, JSON.stringify(health));
+    const healthAlias = await fetch(`http://127.0.0.1:${port}/stormcrest-health`);
+    check('relay health alias responds', healthAlias.status === 200 && (await healthAlias.json()).ok === true, 'status ' + healthAlias.status);
 
-    const host = await openClient(port, 'CLASS1');
-    const guest = await openClient(port, 'CLASS1');
-    await waitFor(host, (m) => m.type === 'welcome', 'host welcome');
-    await waitFor(guest, (m) => m.type === 'welcome', 'guest welcome');
-    host.ws.send(JSON.stringify({ type: 'join', name: 'Teacher', character: 'Ranger' }));
-    guest.ws.send(JSON.stringify({ type: 'join', name: 'Student', character: 'Scout' }));
-    const joined = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 2 && m.players.every((p) => p.name !== 'Ranger' || p.id === 1), 'two joined');
-    check('two players appear in the room', joined.players.length === 2 && joined.hostId === 1, JSON.stringify(joined.players));
+    const clients = [];
+    for (let i = 0; i < 9; i++) clients.push(await openClient(port, 'CLASS1'));
+    const host = clients[0];
+    const guest = clients[1];
+    for (const client of clients) await waitFor(client, (m) => m.type === 'welcome', 'welcome');
+    for (let i = 0; i < clients.length; i++) {
+      clients[i].ws.send(JSON.stringify({ type: 'join', name: i === 0 ? 'Teacher' : 'Student ' + i, character: 'Ranger' }));
+    }
+    const joined = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 9, 'nine joined');
+    check('nine players appear in the room', joined.players.length === 9 && joined.hostId === 1, joined.players.length + ' players');
     check('first player is the host', joined.hostId === 1 && joined.players.some((p) => p.name === 'Teacher'), 'hostId=' + joined.hostId);
 
     host.ws.send(JSON.stringify({ type: 'start', seed: 424242 }));
@@ -64,19 +68,29 @@ function waitFor(client, predicate, label) {
     check('host live ranger sync reaches guest', hostSync.name === 'Teacher' && Math.abs(hostSync.x - 12.5) < 0.01 && hostSync.weapon === 'ar', JSON.stringify(hostSync));
     guest.ws.send(JSON.stringify({ type: 'sync', x: -3, y: 0.1, z: 8, yaw: -0.2, health: 55, weapon: 'sniper' }));
     const guestSync = await waitFor(host, (m) => m.type === 'sync' && m.id === 2, 'guest sync');
-    check('guest live ranger sync reaches host', guestSync.name === 'Student' && Math.abs(guestSync.z - 8) < 0.01 && guestSync.health === 55, JSON.stringify(guestSync));
+    check('guest live ranger sync reaches host', guestSync.name === 'Student 1' && Math.abs(guestSync.z - 8) < 0.01 && guestSync.health === 55, JSON.stringify(guestSync));
 
-    guest.ws.send(JSON.stringify({ type: 'result', placement: 2, kills: 7, damage: 900, time: 180, accuracy: 44, victory: false }));
-    const standings = await waitFor(host, (m) => m.type === 'standings' && m.standings && m.standings.length === 1, 'standings');
-    check('match result appears in shared standings', standings.standings[0].name === 'Student' && standings.standings[0].kills === 7, JSON.stringify(standings.standings[0]));
+    for (let i = 1; i < clients.length; i++) {
+      clients[i].ws.send(JSON.stringify({
+        type: 'result', placement: i + 1, kills: 10 - i, damage: 800 + i, time: 180, accuracy: 44, victory: i === 1
+      }));
+    }
+    const standings = await waitFor(host, (m) => m.type === 'standings' && m.standings && m.standings.length === 8, 'standings', 6000);
+    check('eight match results fill the shared standings', standings.standings.length === 8 && standings.standings[0].name === 'Student 1' && standings.standings[0].kills === 9, JSON.stringify(standings.standings[0]));
+    check('standings are sorted by placement', standings.standings.every((row, i) => i === 0 || standings.standings[i - 1].placement <= row.placement), standings.standings.map((r) => r.placement).join(','));
 
     guest.ws.send(JSON.stringify({ type: 'start', seed: 1 }));
     const denied = await waitFor(guest, (m) => m.type === 'error', 'guest start denial');
     check('guests cannot start the match', /host/i.test(denied.message), denied.message);
 
+    guest.ws.send(JSON.stringify({ type: 'ping' }));
+    const pong = await waitFor(guest, (m) => m.type === 'pong', 'pong');
+    check('ping answers pong', pong.type === 'pong');
+
     guest.ws.close();
-    const afterLeave = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 1, 'player left');
-    check('leaving updates the room player list', afterLeave.players.length === 1 && afterLeave.players[0].name === 'Teacher', JSON.stringify(afterLeave.players));
+    const afterLeave = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 8, 'player left');
+    check('leaving updates the room player list', afterLeave.players.length === 8 && !afterLeave.players.some((p) => p.name === 'Student 1'), afterLeave.players.length + ' players');
+    for (const client of clients.slice(2)) client.ws.close();
     host.ws.close();
   } finally {
     await new Promise((r) => server.close(r));

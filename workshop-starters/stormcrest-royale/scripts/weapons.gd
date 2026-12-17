@@ -98,6 +98,23 @@ const DEFS := {
 		"color": Color(0.38, 0.72, 1.0),
 		"body": Color(0.18, 0.24, 0.42),
 	},
+	"dmr": {
+		"name": "Crestfall DMR",
+		"damage": 46.0,
+		"range": 190.0,
+		"mag": 8,
+		"fire_rate": 1.8,
+		"reload": 2.2,
+		"recoil": 0.045,
+		"spread": 0.003,
+		"bloom": 0.35,
+		"falloff": 0.15,
+		"pellets": 1,
+		"auto": false,
+		"ammo": "heavy",
+		"color": Color(0.3, 0.92, 0.78),
+		"body": Color(0.16, 0.28, 0.24),
+	},
 }
 
 const AMMO_NAMES := {
@@ -107,7 +124,16 @@ const AMMO_NAMES := {
 	"heavy": "Heavy Ammo",
 }
 
-const WEAPON_IDS := ["pistol", "smg", "ar", "shotgun", "sniper"]
+const WEAPON_IDS := ["pistol", "smg", "ar", "shotgun", "sniper", "dmr"]
+const ATTACHMENTS := {
+	"extended_mag": {"name": "Extended Mag", "color": Color(0.95, 0.78, 0.32)},
+	"grip": {"name": "Tactical Grip", "color": Color(0.45, 0.88, 0.62)},
+	"laser": {"name": "Laser Sight", "color": Color(0.35, 0.85, 1.0)},
+}
+
+
+static func attachment_name(id: String) -> String:
+	return str(ATTACHMENTS.get(id, {}).get("name", id))
 const SKIN_IDS := ["standard", "gilded", "crimson", "arctic", "storm"]
 const SKINS := {
 	"standard": {"name": "Standard", "points": 0, "accent": null, "body": null},

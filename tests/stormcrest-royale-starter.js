@@ -69,12 +69,12 @@ function check(name, ok, detail = '') {
   const has = (n) => names.includes('StormcrestRoyale/' + n);
   const required = [
     'project.godot', 'README.txt', 'START_HERE.md', 'NOTES.md', 'export_presets.cfg', 'build_web.ps1', 'icon.svg',
-    'tools/brand-web.cjs', 'tests/smoke.gd',
+    'tools/brand-web.cjs', 'tools/stormcrest-p2p.js', 'tests/smoke.gd',
     'scenes/main.tscn', 'scenes/game.tscn', 'scenes/player.tscn', 'scenes/enemy.tscn', 'scenes/loot.tscn',
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
     'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
-    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/remote_ranger.gd', 'scenes/training.tscn',
+    'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/remote_ranger.gd', 'scripts/duel.gd', 'scripts/duel_net.gd', 'scripts/duel_touch.gd', 'scenes/training.tscn', 'scenes/duel.tscn', 'tests/duel.gd', 'tests/ai_difficulty.gd', 'tests/ui_polish.gd', 'tests/world_pass.gd', 'tests/world_depth.gd',
     'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
     'assets/audio/footstep.wav', 'assets/audio/impact.wav', 'assets/audio/ricochet.wav', 'assets/audio/shield_break.wav', 'assets/audio/heartbeat.wav', 'assets/audio/storm_ambience.wav'
   ];
@@ -95,7 +95,7 @@ function check(name, ok, detail = '') {
   for (const f of ['player.gd', 'enemy.gd', 'world.gd', 'storm.gd', 'loot_manager.gd', 'game.gd', 'hud.gd', 'weapons.gd']) {
     scripts[f] = await zip.file('StormcrestRoyale/scripts/' + f).async('string');
   }
-  check('weapons define all five gun types', ['pistol', 'smg', 'ar', 'shotgun', 'sniper'].every((id) => scripts['weapons.gd'].includes('"' + id + '"')) && scripts['weapons.gd'].includes('RARITIES'));
+  check('weapons define all six gun types', ['pistol', 'smg', 'ar', 'shotgun', 'sniper', 'dmr'].every((id) => scripts['weapons.gd'].includes('"' + id + '"')) && scripts['weapons.gd'].includes('RARITIES'));
   check('weapons define all five rarities', ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'].every((r) => scripts['weapons.gd'].includes(r)));
   check('player code matches workshop snippets', ['_fire', '_finish_reload', 'start_reload', 'switch_weapon', 'use_heal', 'use_shield', 'take_storm_damage', 'MOUSE_MODE_CAPTURED'].every((fn) => scripts['player.gd'].includes(fn)));
   check('enemy code has NavigationAgent3D and state machine', ['NavigationAgent3D', '_perceive', '_move_toward_target', '_shoot_at', 'PERSONALITIES', 'get_next_path_position', 'ENEMY_DAMAGE_SCALE'].every((fn) => scripts['enemy.gd'].includes(fn)));
@@ -112,6 +112,7 @@ function check(name, ok, detail = '') {
   const demoHtml = fs.readFileSync(path.join(DEMO, 'index.html'), 'utf8');
   check('demo shell has loading note, fullscreen and workshop link', demoHtml.includes('id="load-note"') && demoHtml.includes('id="sc-fullscreen"') && demoHtml.includes('/workshops/stormcrest-royale-workshop.html'));
   check('demo shell loads the Godot engine files', demoHtml.includes('src="index.js"') && demoHtml.includes('index.wasm') && demoHtml.includes('index.pck'));
+  check('demo ships the direct P2P transport', fs.existsSync(path.join(DEMO, 'stormcrest-p2p.js')) && fs.statSync(path.join(DEMO, 'stormcrest-p2p.js')).size > 2000 && demoHtml.includes('src="stormcrest-p2p.js"'));
   const pckSize = fs.statSync(path.join(DEMO, 'index.pck')).size;
   check('demo PCK is small (procedural assets)', pckSize > 50000 && pckSize < 2000000, pckSize + ' bytes');
 
@@ -145,7 +146,7 @@ function check(name, ok, detail = '') {
   const cp8 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-8.zip')));
   const cp9 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-9.zip')));
   const cpHas = (z, n) => Object.keys(z.files).includes('StormcrestRoyale/' + n);
-  check('checkpoints include touch controls, character preview and profile', cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp8, 'scripts/profile.gd') && cpHas(cp8, 'scripts/map_overlay.gd') && cpHas(cp8, 'scripts/compass.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/profile.gd') && cpHas(cp8, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/door.gd') && cpHas(cp9, 'scripts/loot_crate.gd') && cpHas(cp8, 'scripts/classroom_lobby.gd') && cpHas(cp9, 'scripts/classroom_lobby.gd'));
+  check('checkpoints include touch controls, character preview and profile', cpHas(cp9, 'scripts/duel.gd') && cpHas(cp9, 'scripts/duel_net.gd') && cpHas(cp9, 'scripts/duel_touch.gd') && cpHas(cp9, 'scenes/duel.tscn') && cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp8, 'scripts/profile.gd') && cpHas(cp8, 'scripts/map_overlay.gd') && cpHas(cp8, 'scripts/compass.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/profile.gd') && cpHas(cp8, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/door.gd') && cpHas(cp9, 'scripts/loot_crate.gd') && cpHas(cp8, 'scripts/classroom_lobby.gd') && cpHas(cp9, 'scripts/classroom_lobby.gd'));
   const emptyZipFile = path.join(ROOT, 'battle-royale-empty-starter.zip');
   if (fs.existsSync(emptyZipFile)) {
     const emptyZip = await JSZip.loadAsync(fs.readFileSync(emptyZipFile));

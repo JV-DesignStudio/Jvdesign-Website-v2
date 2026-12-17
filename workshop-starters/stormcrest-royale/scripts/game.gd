@@ -1,6 +1,6 @@
 extends Node3D
-## Runs one Battle Royale match: builds the island, spawns the player, 30 AI
-## rivals, loot and the storm, then watches for victory or defeat.
+## Runs one Battle Royale match: builds the island, spawns the player, up to
+## 60 AI rivals, loot and the storm, then watches for victory or defeat.
 
 const WORLD_SCRIPT = preload("res://scripts/world.gd")
 const LOOT_MANAGER_SCRIPT = preload("res://scripts/loot_manager.gd")
@@ -12,11 +12,16 @@ const ENEMY_SCENE = preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
 
-const AI_COUNT := 30
+const AI_COUNT := 60
 const ENEMY_NAMES := [
 	"Blaze", "Moss", "Tango", "Nova", "Pebble", "Ziggy", "Fizz", "Mango",
 	"Cobalt", "Sprout", "Bolt", "Juno", "Pickle", "Dash", "Clover", "Rivet",
 	"Pepper", "Sunny", "Bramble", "Wobble", "Pipkin", "Tofu", "Comet", "Noodle",
+	"Emberly", "Gizmo", "Hazel", "Ink", "Jelly", "Kiko", "Lark", "Mochi",
+	"Nimbus", "Otter", "Puff", "Quill", "Rolo", "Sorbet", "Tansy", "Wren",
+	"Aster", "Brynn", "Cinder", "Dune", "Echo", "Flint", "Gale", "Honey",
+	"Ivy", "Jasper", "Kestrel", "Lumen", "Maple", "Nori", "Opal", "Pip",
+	"Quartz", "Rowan", "Sage", "Thistle",
 ]
 const PERSONALITY_CYCLE := ["aggressive", "defensive", "explorer", "scavenger"]
 
@@ -40,6 +45,7 @@ var _burst_mesh: BoxMesh
 var _burst_mats: Dictionary = {}
 var _tracer_mat_player: StandardMaterial3D
 var _tracer_mat_enemy: StandardMaterial3D
+var _tracer_weapon_mats: Dictionary = {}
 var _impact_sparks: Array[Dictionary] = []
 var _impact_mesh: BoxMesh
 var _impact_mat: StandardMaterial3D
@@ -118,7 +124,8 @@ func _build_match() -> void:
 	loot_manager = LOOT_MANAGER_SCRIPT.new()
 	loot_manager.name = "Loot"
 	add_child(loot_manager)
-	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160)
+	var bot_target := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
+	loot_manager.spawn_all(world, rng, 96 if practice_mode else 160 + maxi(0, bot_target - 30) * 4)
 	storm = STORM_SCRIPT.new()
 	storm.name = "Storm"
 	storm.configure(self, rng)
@@ -130,7 +137,7 @@ func _build_match() -> void:
 	add_child(player)
 	player.died.connect(on_player_died)
 	var spawn_list: Array[Vector3] = world.get_spawn_points()
-	var spawn_count := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
+	var spawn_count := bot_target
 	var assignments: Array[Vector3] = _assign_spawns(spawn_list, spawn_count + 1, rng)
 	var player_spawn: Vector3 = Vector3(0, 0.1, 22)
 	if not assignments.is_empty():
@@ -178,43 +185,53 @@ func _build_match() -> void:
 
 func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumberGenerator) -> Array[Vector3]:
 	var points: Array[Vector3] = spawn_list.duplicate()
-	_shuffle(points, random)
-	for min_dist in [26.0, 20.0, 14.0, 9.0, 0.0]:
-		var chosen: Array[Vector3] = []
-		for p in points:
-			var ok := true
+	if points.is_empty() or count <= 0:
+		return []
+	var chosen: Array[Vector3] = []
+	var start_pool: Array[Vector3] = []
+	for p in points:
+		var r := Vector2(p.x, p.z).length()
+		if r >= 18.0 and r <= 92.0:
+			start_pool.append(p)
+	if start_pool.is_empty():
+		start_pool = points
+	var first: Vector3 = start_pool[random.randi_range(0, start_pool.size() - 1)]
+	chosen.append(first)
+	points.erase(first)
+	while chosen.size() < count and not points.is_empty():
+		var best_idx := 0
+		var best_score := -1.0
+		for i in points.size():
+			var p: Vector3 = points[i]
+			var nearest := INF
 			for c in chosen:
-				if Vector2(p.x - c.x, p.z - c.z).length() < min_dist:
-					ok = false
-					break
-			if ok:
-				chosen.append(p)
-				if chosen.size() >= count:
-					return chosen
-		if chosen.size() >= count:
-			return chosen
-	return points.slice(0, mini(count, points.size()))
+				var d := Vector2(p.x - c.x, p.z - c.z).length()
+				if d < nearest:
+					nearest = d
+			if nearest > best_score:
+				best_score = nearest
+				best_idx = i
+		chosen.append(points.pop_at(best_idx))
+	return chosen
 
 
 func _pick_enemy_spawn(spawn_list: Array[Vector3], used: Array[Vector3], player_pos: Vector3) -> Vector3:
 	if spawn_list.is_empty():
 		return Vector3(rng.randf_range(-100, 100), 0.1, rng.randf_range(-100, 100))
-	for attempt in 40:
+	var best_candidate: Vector3 = spawn_list[0]
+	var best_nearest := -1.0
+	for attempt in 60:
 		var candidate: Vector3 = spawn_list[rng.randi_range(0, spawn_list.size() - 1)]
-		if candidate.distance_to(player_pos) < 18.0:
-			continue
-		var too_close := false
+		var nearest := candidate.distance_to(player_pos)
 		for other in used:
-			if candidate.distance_to(other) < 5.0:
-				too_close = true
-				break
-		if too_close:
-			continue
-		used.append(candidate)
-		return candidate + Vector3(0, 0.1, 0)
-	var fallback: Vector3 = spawn_list[rng.randi_range(0, spawn_list.size() - 1)]
-	used.append(fallback)
-	return fallback + Vector3(0, 0.1, 0)
+			nearest = minf(nearest, candidate.distance_to(other))
+		if nearest > best_nearest:
+			best_nearest = nearest
+			best_candidate = candidate
+		if nearest >= 24.0:
+			break
+	used.append(best_candidate)
+	return best_candidate + Vector3(0, 0.1, 0)
 
 
 func _shuffle(arr: Array, random: RandomNumberGenerator) -> void:
@@ -364,6 +381,63 @@ func alert_enemies_to_gunshot(origin: Vector3) -> void:
 			e.on_gunshot(origin)
 
 
+func count_allies_near(source, radius: float) -> int:
+	var count := 0
+	for e in enemies:
+		if e == source or not is_instance_valid(e) or not e.alive:
+			continue
+		if e.global_position.distance_to(source.global_position) <= radius:
+			count += 1
+	return count
+
+
+func share_target_with_squad(source, target, pos: Vector3) -> void:
+	if state != "playing" or target == null or not is_instance_valid(target):
+		return
+	for e in enemies:
+		if e == source or not is_instance_valid(e) or not e.alive:
+			continue
+		if e.get("state") == "storm" or e.get("state") == "retreat":
+			continue
+		if e.has_method("on_squad_call") and e.global_position.distance_to(source.global_position) <= 22.0 * float(e.get("squad_scale")) + 2.0:
+			e.on_squad_call(source, target, pos)
+
+
+func get_nearest_hunt_point(from_pos: Vector3, seeker, random: RandomNumberGenerator) -> Vector3:
+	var best = null
+	var best_dist := INF
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node == seeker or not is_instance_valid(node) or not node.get("alive"):
+			continue
+		var d: float = from_pos.distance_to(node.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = node
+	for node in get_tree().get_nodes_in_group("player"):
+		if not is_instance_valid(node) or not node.get("alive"):
+			continue
+		var d: float = from_pos.distance_to(node.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = node
+	if best == null:
+		return Vector3.ZERO
+	var point: Vector3 = best.global_position
+	if world:
+		point = world.clamp_to_island(point)
+	if storm and storm.active and not storm.is_in_safe_zone(point):
+		var center: Vector2 = storm.get_safe_center()
+		var radius: float = maxf(storm.get_safe_radius() * 0.6, 2.0)
+		var ang := random.randf() * TAU
+		var dist := random.randf_range(0.0, 0.5) * radius
+		point = Vector3(center.x + cos(ang) * dist, 0.1, center.y + sin(ang) * dist)
+	else:
+		point += Vector3(random.randf_range(-3.0, 3.0), 0.1, random.randf_range(-3.0, 3.0))
+		if world:
+			point = world.clamp_to_island(point)
+	return point
+
+
 func _update_interaction_prompt() -> void:
 	_interact_loot = null
 	_interact_crate = null
@@ -426,7 +500,7 @@ func get_alive_count() -> int:
 	return count
 
 
-func spawn_tracer(from: Vector3, to: Vector3, enemy_shot: bool = false) -> void:
+func spawn_tracer(from: Vector3, to: Vector3, enemy_shot: bool = false, weapon_id: String = "") -> void:
 	var diff := to - from
 	var length := diff.length()
 	if length < 0.3:
@@ -436,11 +510,33 @@ func spawn_tracer(from: Vector3, to: Vector3, enemy_shot: bool = false) -> void:
 		if is_instance_valid(old["node"]):
 			old["node"].queue_free()
 	var dir := diff / length
+	var thickness := 0.04
+	var mat: StandardMaterial3D
+	if enemy_shot:
+		mat = _tracer_mat_enemy
+	elif weapon_id == "":
+		mat = _tracer_mat_player
+	else:
+		var key := weapon_id
+		if not _tracer_weapon_mats.has(key):
+			var def := Weapons.get_def(weapon_id)
+			var col: Color = def["color"].lerp(Color(1.0, 0.95, 0.75), 0.35)
+			_tracer_weapon_mats[key] = _make_tracer_material(col)
+		mat = _tracer_weapon_mats[key]
+		match weapon_id:
+			"sniper", "dmr":
+				thickness = 0.026
+			"shotgun":
+				thickness = 0.062
+			"ar":
+				thickness = 0.048
+			"smg":
+				thickness = 0.034
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.04, 0.04, length)
+	mesh.size = Vector3(thickness, thickness, length)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _tracer_mat_enemy if enemy_shot else _tracer_mat_player
+	mi.material_override = mat
 	var basis := Basis.looking_at(dir, Vector3.UP)
 	var midpoint := (from + to) * 0.5
 	mi.transform = Transform3D(basis, midpoint)

@@ -161,6 +161,25 @@ html, body, #status { font-family: 'Segoe UI', system-ui, -apple-system, sans-se
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+			<script>
+/* Stormcrest relay configuration: ?relay=auto or ?relay=https://host:port */
+(function () {
+  var hosted = "";
+  var raw = '';
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var requested = (params.get('relay') || '').trim();
+    if (requested.toLowerCase() === 'auto') { raw = ''; }
+    else if (requested && /^(https?|wss?):\/\/[^\s"'<>]+$/i.test(requested)) { raw = requested; }
+    else if (!params.has('relay')) {
+      if (String(window.location.port) === '8789') { raw = ''; }
+      else { raw = hosted; }
+    }
+  } catch (err) { raw = ''; }
+  window.STORMCREST_RELAY = raw;
+}());
+</script>
+			<script src="stormcrest-p2p.js"></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -196,7 +215,7 @@ if (window.location.protocol === 'file:') {
   }
   if (noteEl) noteEl.textContent = 'Stormcrest Royale needs a web address, not a double-clicked file.';
 } else {
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":450612,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":676664,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

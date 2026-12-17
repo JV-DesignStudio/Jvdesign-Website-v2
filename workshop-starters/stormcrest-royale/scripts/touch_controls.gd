@@ -67,7 +67,8 @@ func _reset_touches() -> void:
 
 
 func _scale() -> float:
-	return clampf(minf(size.x, size.y) / 450.0, 0.72, 1.15)
+	var base := clampf(minf(size.x, size.y) / 450.0, 0.72, 1.15)
+	return clampf(base * Settings.touch_layout_scale(), 0.55, 1.3)
 
 
 func _stick_radius() -> float:
@@ -76,14 +77,22 @@ func _stick_radius() -> float:
 
 func _stick_origin() -> Vector2:
 	var s := _scale()
+	if Settings.left_handed:
+		return Vector2(size.x - 110.0 * s, size.y - 108.0 * s)
 	return Vector2(110.0 * s, size.y - 108.0 * s)
+
+
+func _look_region(pos: Vector2) -> bool:
+	if Settings.left_handed:
+		return pos.x < size.x * 0.64
+	return pos.x > size.x * 0.36
 
 
 func _build_buttons() -> Array[Dictionary]:
 	var s := _scale()
 	var w := size.x
 	var h := size.y
-	return [
+	var normal: Array[Dictionary] = [
 		{"action": FIRE, "pos": Vector2(w - 82.0 * s, h - 88.0 * s), "r": 43.0 * s, "label": "FIRE", "color": Color(1.0, 0.45, 0.34, 0.72)},
 		{"action": AIM, "pos": Vector2(w - 178.0 * s, h - 78.0 * s), "r": 33.0 * s, "label": "AIM", "color": Color(0.32, 0.72, 1.0, 0.62)},
 		{"action": JUMP, "pos": Vector2(w - 78.0 * s, h - 188.0 * s), "r": 31.0 * s, "label": "JUMP", "color": Color(0.42, 0.86, 0.52, 0.62)},
@@ -95,6 +104,11 @@ func _build_buttons() -> Array[Dictionary]:
 		{"action": PAUSE, "pos": Vector2(w * 0.5, h - 40.0 * s), "r": 23.0 * s, "label": "II", "color": Color(0.26, 0.3, 0.42, 0.66)},
 		{"action": MAP, "pos": Vector2(w * 0.5 - 58.0 * s, h - 40.0 * s), "r": 21.0 * s, "label": "MAP", "color": Color(0.3, 0.52, 0.62, 0.62)},
 	]
+	if Settings.left_handed:
+		for entry in normal:
+			var p: Vector2 = entry["pos"]
+			entry["pos"] = Vector2(w - p.x, p.y)
+	return normal
 
 
 func _button_at(pos: Vector2) -> String:
@@ -130,7 +144,7 @@ func _input(event: InputEvent) -> void:
 				_update_stick(touch.position)
 				get_viewport().set_input_as_handled()
 				return
-			if touch.position.x > size.x * 0.36:
+			if _look_region(touch.position):
 				_look_index = touch.index
 				get_viewport().set_input_as_handled()
 		else:
@@ -248,6 +262,9 @@ func _draw() -> void:
 		var hx := size.x * 0.5 - hw * 0.5
 		draw_rect(Rect2(hx, 56.0, hw, 74.0), Color(0.05, 0.08, 0.16, 0.78 * alpha))
 		draw_rect(Rect2(hx, 56.0, hw, 74.0), Color(0.86, 0.92, 1.0, 0.45 * alpha), false, 2.0)
-		draw_string(font, Vector2(hx + 18.0, 80.0), "Left stick: move    Right side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
+		if Settings.left_handed:
+			draw_string(font, Vector2(hx + 18.0, 80.0), "Right stick: move    Left side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
+		else:
+			draw_string(font, Vector2(hx + 18.0, 80.0), "Left stick: move    Right side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
 		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch/slide", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
 		draw_string(font, Vector2(hx + 18.0, 121.0), "II opens pause and settings", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.88, 0.5, alpha))

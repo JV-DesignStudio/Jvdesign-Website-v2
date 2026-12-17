@@ -20,6 +20,7 @@ const CROUCH_HEIGHT := 1.25
 const BASE_FOV := 76.0
 const AIM_FOVS := [58.0, 50.0, 42.0]
 const SCOPE_FOVS := [34.0, 22.0, 14.0]
+const DMR_SCOPE_FOVS := [42.0, 32.0, 24.0]
 const MOUSE_SENS := 0.0022
 const MAX_SLOTS := 3
 const SLIDE_TIME := 0.62
@@ -92,6 +93,9 @@ var _heal_flash := 0.0
 var _shield_flash := 0.0
 var touch_mode := false
 var touch_move := Vector2.ZERO
+var has_extended_mag := false
+var has_grip := false
+var has_laser := false
 var touch_aim := false
 var touch_fire := false
 var touch_fire_just := false
@@ -224,6 +228,8 @@ func _input(event: InputEvent) -> void:
 				switch_weapon(3)
 			KEY_5:
 				switch_weapon(4)
+			KEY_6:
+				switch_weapon(5)
 			KEY_R:
 				start_reload()
 			KEY_E:
@@ -568,7 +574,7 @@ func _physics_process(delta: float) -> void:
 	var bob_amount := 0.032 if moving and not sliding else 0.0
 	_land_dip = maxf(0.0, _land_dip - delta * 0.6)
 	camera.position.y = lerpf(camera.position.y, sin(_bob_time) * bob_amount - _land_dip * 0.55, 1.0 - exp(-18.0 * delta))
-	camera.position.x = lerpf(camera.position.x, cos(_bob_time * 0.5) * bob_amount * 0.6, 0.3)
+	camera.position.x = lerpf(camera.position.x, cos(_bob_time * 0.5) * bob_amount * 0.6, 1.0 - exp(-16.0 * delta))
 	var target_roll := -0.13 if sliding else 0.0
 	_camera_roll = lerpf(_camera_roll, target_roll, 1.0 - exp(-10.0 * delta))
 	recoil_pitch = lerpf(recoil_pitch, 0.0, 1.0 - exp(-7.0 * delta))
@@ -592,7 +598,10 @@ func _physics_process(delta: float) -> void:
 	elif aiming:
 		var zoom_scale: float = float(AIM_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
 		if is_using_scope():
-			zoom_scale = float(SCOPE_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
+			if str(slots[current_slot]["id"]) == "dmr":
+				zoom_scale = float(DMR_SCOPE_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
+			else:
+				zoom_scale = float(SCOPE_FOVS[clampi(zoom_level, 0, 2)]) / BASE_FOV
 		target_fov = base_fov * zoom_scale
 	elif sprinting and moving:
 		target_fov = base_fov + 2.5
@@ -670,7 +679,7 @@ func change_zoom(step: int) -> void:
 
 
 func is_using_scope() -> bool:
-	return aiming and alive and not slots.is_empty() and str(slots[current_slot]["id"]) == "sniper"
+	return aiming and alive and not slots.is_empty() and str(slots[current_slot]["id"]) in ["sniper", "dmr"]
 
 
 func _set_crouch_collision(active: bool) -> void:
@@ -724,6 +733,17 @@ func _rebuild_viewmodel() -> void:
 	var weapon_id := str(weapon["id"])
 	_vm_mag = null
 	match weapon_id:
+		"dmr":
+			_vm_box(Vector3(0.11, 0.12, 0.78), dark, Vector3(0, 0, 0))
+			_vm_box(Vector3(0.06, 0.06, 1.08), accent, Vector3(0, 0.02, -0.52))
+			_vm_box(Vector3(0.05, 0.05, 0.9), dark.darkened(0.25), Vector3(0, 0.01, -0.36))
+			_vm_box(Vector3(0.085, 0.085, 0.46), accent.darkened(0.15), Vector3(0, 0.145, -0.24))
+			_vm_box(Vector3(0.065, 0.065, 0.5), dark.lightened(0.08), Vector3(0, 0.145, -0.44))
+			_vm_box(Vector3(0.095, 0.095, 0.06), Color(0.45, 0.9, 1.0), Vector3(0, 0.145, -0.7))
+			_vm_box(Vector3(0.11, 0.14, 0.46), dark.lightened(0.04), Vector3(0, 0.0, 0.54))
+			_vm_box(Vector3(0.12, 0.1, 0.08), dark.darkened(0.15), Vector3(0, -0.06, 0.76))
+			_vm_box(Vector3(0.04, 0.2, 0.06), dark.darkened(0.2), Vector3(0.06, -0.17, -0.1))
+			_vm_mag = _vm_box(Vector3(0.08, 0.22, 0.1), dark.darkened(0.25), Vector3(0, -0.16, 0.12))
 		"pistol":
 			_vm_box(Vector3(0.1, 0.09, 0.38), dark, Vector3(0, 0, 0))
 			_vm_box(Vector3(0.08, 0.055, 0.34), accent, Vector3(0, 0.065, -0.02))
@@ -771,6 +791,12 @@ func _rebuild_viewmodel() -> void:
 			_vm_mag = _vm_box(Vector3(0.08, 0.18, 0.09), dark.darkened(0.25), Vector3(0, -0.13, 0.1))
 		_:
 			_vm_box(Vector3(0.1, 0.12, 0.5), dark, Vector3(0, 0, 0))
+	if has_extended_mag and _vm_mag:
+		_vm_mag.scale.y *= 1.35
+	if has_grip:
+		_vm_box(Vector3(0.07, 0.16, 0.08), dark.darkened(0.25), Vector3(0, -0.14, -0.14))
+	if has_laser:
+		_vm_box(Vector3(0.035, 0.035, 0.16), Color(0.35, 0.9, 1.0), Vector3(-0.09, -0.03, -0.22))
 	if _vm_mag:
 		_vm_mag_base = _vm_mag.position
 	# Rarity gem on top of the weapon
@@ -797,6 +823,13 @@ func _vm_box(size: Vector3, color: Color, pos: Vector3, parent: Node3D = null) -
 	var target: Node3D = parent if parent != null else _vm_model
 	target.add_child(mi)
 	return mi
+
+
+func _mag_size(def: Dictionary) -> int:
+	var base := int(def["mag"])
+	if has_extended_mag:
+		return int(ceil(float(base) * 1.5))
+	return base
 
 
 func _current_def() -> Dictionary:
@@ -827,6 +860,7 @@ func _fire() -> void:
 	last_hit_headshot = false
 	var aim_basis := camera.global_transform.basis.orthonormalized()
 	var origin := camera.global_position
+	var tracer_end := origin
 	for i in int(def["pellets"]):
 		var scatter_angle := _rng.randf() * TAU
 		var scatter_radius := sqrt(_rng.randf()) * spread
@@ -862,7 +896,7 @@ func _fire() -> void:
 			if not hit_character:
 				hit_world = true
 				game.spawn_impact_sparks(hit["position"], hit["normal"])
-		game.spawn_tracer(_muzzle_world_pos(), end_point)
+		tracer_end = end_point
 	if hit_world:
 		Sound.play("impact", -10.0, _rng.randf_range(0.9, 1.1))
 		if _rng.randf() < 0.3:
@@ -877,7 +911,9 @@ func _fire() -> void:
 		headshots += 1
 		Profile.record_event("headshots", 1.0)
 	# Recoil and feedback
-	var recoil: float = def["recoil"]
+	var recoil: float = float(def["recoil"])
+	if has_grip:
+		recoil *= 0.72
 	pitch = clampf(pitch + recoil * 0.35, -1.45, 1.45)
 	recoil_pitch += recoil * 0.65 * _rng.randf_range(0.8, 1.2)
 	recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.45
@@ -885,12 +921,29 @@ func _fire() -> void:
 	var base_spread: float = float(def["spread"])
 	var bloom_mult: float = float(def.get("bloom", 1.0))
 	var bloom_gain: float = base_spread * (0.55 if aiming else 0.85) * bloom_mult
+	if has_grip:
+		bloom_gain *= 0.65
 	spread_bloom = minf(spread_bloom + bloom_gain, base_spread * 1.3 * bloom_mult)
 	_flash_timer = 0.05
 	if _muzzle_flash:
 		_muzzle_flash.visible = true
 		_muzzle_flash.rotation.z = _rng.randf_range(0, TAU)
+		var fsize := 1.0
+		match current_wid:
+			"pistol": fsize = 0.75
+			"smg": fsize = 0.9
+			"ar": fsize = 1.05
+			"shotgun": fsize = 1.7
+			"sniper": fsize = 1.35
+			"dmr": fsize = 1.2
+		_muzzle_flash.scale = Vector3.ONE * fsize
+		var fm := _muzzle_flash.material_override as StandardMaterial3D
+		if fm:
+			var fcol: Color = (def["color"] as Color).lerp(Color(1.0, 0.86, 0.45), 0.55)
+			fm.albedo_color = fcol
+			fm.emission = fcol
 	Sound.play_weapon(str(weapon["id"]), -2.0)
+	game.spawn_tracer(_muzzle_world_pos(), tracer_end, false, current_wid)
 	game.spawn_muzzle_smoke(_muzzle_world_pos())
 	game.alert_enemies_to_gunshot(global_position)
 	if int(weapon["mag"]) <= 0:
@@ -903,7 +956,7 @@ func start_reload() -> void:
 	var weapon := slots[current_slot]
 	var def := _current_def()
 	var ammo_type := str(def["ammo"])
-	if int(weapon["mag"]) >= int(def["mag"]):
+	if int(weapon["mag"]) >= _mag_size(def):
 		return
 	if int(ammo_pool.get(ammo_type, 0)) <= 0:
 		message.emit("No %s left" % Weapons.AMMO_NAMES.get(ammo_type, "ammo"), Color(1.0, 0.7, 0.4))
@@ -922,7 +975,7 @@ func _finish_reload() -> void:
 	var weapon := slots[current_slot]
 	var def := _current_def()
 	var ammo_type := str(def["ammo"])
-	var need := int(def["mag"]) - int(weapon["mag"])
+	var need := _mag_size(def) - int(weapon["mag"])
 	var available := int(ammo_pool.get(ammo_type, 0))
 	var take := mini(need, available)
 	weapon["mag"] = int(weapon["mag"]) + take
@@ -954,7 +1007,7 @@ func pickup_loot(loot) -> void:
 			var wid: String = loot.weapon_id
 			var rarity: int = loot.rarity
 			var def := Weapons.get_def(wid)
-			var entry := {"id": wid, "rarity": rarity, "mag": int(def["mag"])}
+			var entry := {"id": wid, "rarity": rarity, "mag": _mag_size(def)}
 			if slots.size() < MAX_SLOTS:
 				slots.append(entry)
 				current_slot = slots.size() - 1
@@ -980,6 +1033,19 @@ func pickup_loot(loot) -> void:
 		"shield":
 			shield_items = mini(2, shield_items + 1)
 			message.emit("Picked up a Shield Potion (press G)", Color(0.55, 0.8, 1.0))
+		"attachment":
+			var aid: String = loot.weapon_id
+			match aid:
+				"extended_mag":
+					has_extended_mag = true
+				"grip":
+					has_grip = true
+				"laser":
+					has_laser = true
+			var amsg := "Attached %s to all guns" % Weapons.attachment_name(aid)
+			var acol: Color = Weapons.ATTACHMENTS.get(aid, {}).get("color", Color(0.9, 0.85, 0.5))
+			message.emit(amsg, acol)
+			_rebuild_viewmodel()
 	game.loot_manager.remove_loot(loot)
 
 
@@ -1116,6 +1182,8 @@ func _current_spread_radians() -> float:
 		return 0.0
 	var def := _current_def()
 	var spread: float = float(def["spread"]) + spread_bloom
+	if has_laser:
+		spread *= 0.65
 	if aiming:
 		spread *= 0.35
 	elif sliding:

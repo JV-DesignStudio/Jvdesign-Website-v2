@@ -3,8 +3,11 @@ extends Control
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const TRAINING_SCENE := "res://scenes/training.tscn"
+const DUEL_SCENE := "res://scenes/duel.tscn"
 const BOT_PRESETS := [
 	{"id": "standard", "name": "Standard (30 rivals)", "bots": 30, "storm": 1.0, "difficulty": "normal"},
+	{"id": "big", "name": "Big Island (40 rivals)", "bots": 40, "storm": 1.0, "difficulty": "normal"},
+	{"id": "mega", "name": "Mega Island (60 rivals)", "bots": 60, "storm": 1.0, "difficulty": "normal"},
 	{"id": "quick", "name": "Quick Match (10 rivals)", "bots": 10, "storm": 1.0, "difficulty": "normal"},
 	{"id": "duel", "name": "Duel (1 rival)", "bots": 1, "storm": 1.0, "difficulty": "normal"},
 	{"id": "lightning", "name": "Lightning Storm (20, 2x, hard)", "bots": 20, "storm": 2.0, "difficulty": "hard"},
@@ -23,6 +26,8 @@ var _aim_label: Label
 var _vol_label: Label
 var _scale_label: Label
 var _fov_label: Label
+var _difficulty_desc: Label
+var _last_joy_focus_ms := 0
 var _char_preview_label: Label
 var _play_button: Button
 var _how_button: Button
@@ -39,7 +44,13 @@ var _lobby_status: Label
 var _lobby_players: Label
 var _lobby_standings: Label
 var _lobby_share_label: Label
+var _lobby_p2p_offer: TextEdit
+var _lobby_p2p_reply: TextEdit
 var _lobby_start_button: Button
+var _lobby_duel_button: Button
+var _lobby_invite_button: Button
+var _lobby_coop_button: Button
+var _lobby_survival_button: Button
 var _lobby_join_button: Button
 var _bot_lobby_layer: Control
 var _bot_count_slider: HSlider
@@ -64,9 +75,11 @@ func _ready() -> void:
 	_build_settings()
 	_build_lobby()
 	_build_bot_lobby()
+	_ensure_focusable(self)
 	if Lobby:
 		Lobby.lobby_updated.connect(_refresh_lobby)
 		Lobby.match_started.connect(_on_lobby_match_started)
+	Lobby.duel_started.connect(_on_lobby_duel_started)
 	call_deferred("_focus_main")
 	call_deferred("_maybe_enter_lobby")
 
@@ -126,6 +139,17 @@ func _draw() -> void:
 		Vector2(cx + w * 0.31, base_y),
 	])
 	draw_colored_polygon(grass_pts, Color(0.26, 0.62, 0.38))
+	# Rolling walkable hills
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx - w * 0.22, base_y - h * 0.028), Vector2(cx - w * 0.15, base_y - h * 0.085),
+		Vector2(cx - w * 0.07, base_y - h * 0.045), Vector2(cx - w * 0.01, base_y - h * 0.06),
+		Vector2(cx + w * 0.04, base_y - h * 0.028),
+	]), Color(0.3, 0.7, 0.42))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx + w * 0.08, base_y - h * 0.03), Vector2(cx + w * 0.16, base_y - h * 0.095),
+		Vector2(cx + w * 0.23, base_y - h * 0.05), Vector2(cx + w * 0.3, base_y - h * 0.065),
+		Vector2(cx + w * 0.34, base_y - h * 0.03),
+	]), Color(0.28, 0.66, 0.4))
 	# Mountain
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(cx - w * 0.02, base_y - h * 0.06), Vector2(cx + w * 0.04, base_y - h * 0.2),
@@ -179,6 +203,10 @@ func _stylebox(bg: Color, border: Color, radius: int = 14, margin: int = 12) -> 
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(radius)
 	sb.set_content_margin_all(float(margin))
+	sb.anti_aliasing = true
+	sb.shadow_color = Color(0.0, 0.02, 0.06, 0.34)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0.0, 4.0)
 	return sb
 
 
@@ -216,12 +244,16 @@ func _build_menu() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _stylebox(Color(0.04, 0.07, 0.16, 0.6), Color(1.0, 0.86, 0.4, 0.38), 24, 22))
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(card)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(box)
-	var kicker := _make_label("JVDesignStudio presents", 16, Color(0.86, 0.92, 1.0), true)
+	card.add_child(box)
+	var kicker := _make_label("JVDesignStudio presents  ·  Island Update", 16, Color(0.86, 0.92, 1.0), true)
 	box.add_child(kicker)
 	var title := _make_label("STORMCREST", 78, TITLE_COLOR, true)
 	box.add_child(title)
@@ -230,6 +262,8 @@ func _build_menu() -> void:
 	box.add_child(subtitle)
 	var tagline := _make_label("Drop in. Loot up. Outlast the storm.", 19, Color(0.96, 0.98, 1.0), true)
 	box.add_child(tagline)
+	var feature := _make_label("18 LANDMARKS  ·  WALKABLE HILLS  ·  UP TO 60 RIVALS", 13, Color(1.0, 0.9, 0.6), true)
+	box.add_child(feature)
 	var menu_preview := CharacterPreviewScript.new()
 	add_child(menu_preview)
 	menu_preview.position = Vector2(32, 28)
@@ -528,6 +562,13 @@ func _build_settings() -> void:
 	diff_opt.item_selected.connect(_on_difficulty_selected)
 	diff_row.add_child(diff_opt)
 	box.add_child(diff_row)
+	_difficulty_desc = Label.new()
+	_difficulty_desc.text = Settings.difficulty_label()
+	_difficulty_desc.add_theme_font_size_override("font_size", 14)
+	_difficulty_desc.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0))
+	_difficulty_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_difficulty_desc.custom_minimum_size = Vector2(620, 0)
+	box.add_child(_difficulty_desc)
 	# Character select
 	box.add_child(_make_label("Character", 22, TITLE_COLOR, false))
 	_char_preview_label = _make_label("", 14, Color(1.0, 0.94, 0.7))
@@ -591,6 +632,21 @@ func _build_settings() -> void:
 	_add_slider_row(box, "Gamepad look sensitivity", 0.3, 2.0, 0.05, Settings.joy_sensitivity, "joy_sensitivity", "%.2f")
 	_add_slider_row(box, "Stick dead zone", 0.05, 0.5, 0.01, Settings.stick_deadzone, "stick_deadzone", "%.2f")
 	_add_slider_row(box, "Crosshair size", 0.7, 1.6, 0.05, Settings.crosshair_size, "crosshair_size", "%.2f")
+	_add_slider_row(box, "Touch HUD size", 0.85, 1.15, 0.05, Settings.hud_scale, "hud_scale", "%.2f")
+	var touch_opts := HBoxContainer.new()
+	touch_opts.alignment = BoxContainer.ALIGNMENT_CENTER
+	touch_opts.add_theme_constant_override("separation", 14)
+	var left_check := CheckButton.new()
+	left_check.text = "Left-handed touch"
+	left_check.button_pressed = Settings.left_handed
+	left_check.toggled.connect(_on_left_handed_toggled)
+	touch_opts.add_child(left_check)
+	var compact_check := CheckButton.new()
+	compact_check.text = "Compact HUD"
+	compact_check.button_pressed = Settings.compact_hud
+	compact_check.toggled.connect(_on_compact_hud_toggled)
+	touch_opts.add_child(compact_check)
+	box.add_child(touch_opts)
 	var palette_row := HBoxContainer.new()
 	palette_row.add_theme_constant_override("separation", 12)
 	var palette_name := Label.new()
@@ -768,7 +824,7 @@ func _build_lobby() -> void:
 	_lobby_layer = built[0]
 	var box: VBoxContainer = built[1]
 	box.add_child(_make_label("Classroom Lobby", 32, TITLE_COLOR, true))
-	var note := _make_label("Play a shared seeded match with your class. One host starts the round; everyone gets the same island, loot and storm, you see classmates' rangers move live, and results appear on the class leaderboard. Names and results live in the classroom relay memory only.", 14, Color(0.88, 0.94, 1.0))
+	var note := _make_label("Play a shared seeded match with your class, or connect Direct P2P with up to 4 browsers. The host can start a 4-player Duel Arena, co-op bot waves or Co-op Island Survival with maps, weapons, health pads, synced shots and a rematch series. Names and results live in memory only.", 14, Color(0.88, 0.94, 1.0))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(680, 0)
 	box.add_child(note)
@@ -817,6 +873,68 @@ func _build_lobby() -> void:
 	box.add_child(_lobby_status)
 	_lobby_share_label = _make_label("", 12, Color(0.78, 0.88, 1.0))
 	box.add_child(_lobby_share_label)
+	box.add_child(_make_label("Direct P2P (no server)", 17, Color(0.78, 0.92, 1.0)))
+	var p2p_hint := _make_label("Host P2P makes an invite code. Your friend pastes it into Invite code and presses Join P2P, then sends back the Reply code. Paste the Reply code here and press Connect Reply. Works browser to browser with no relay.", 12, Color(0.82, 0.9, 1.0))
+	p2p_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p2p_hint.custom_minimum_size = Vector2(620, 0)
+	box.add_child(p2p_hint)
+	var invite_row := HBoxContainer.new()
+	invite_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	invite_row.add_theme_constant_override("separation", 10)
+	var invite_label := Label.new()
+	invite_label.text = "Invite code"
+	invite_label.custom_minimum_size = Vector2(110, 0)
+	invite_label.add_theme_font_size_override("font_size", 14)
+	invite_row.add_child(invite_label)
+	_lobby_p2p_offer = TextEdit.new()
+	_lobby_p2p_offer.custom_minimum_size = Vector2(500, 54)
+	_lobby_p2p_offer.placeholder_text = "Invite code appears here for the host, or paste one here as the guest"
+	_lobby_p2p_offer.add_theme_font_size_override("font_size", 12)
+	invite_row.add_child(_lobby_p2p_offer)
+	var invite_copy := _make_button("Copy", Color(0.55, 0.75, 1.0))
+	invite_copy.custom_minimum_size = Vector2(70, 36)
+	invite_copy.add_theme_font_size_override("font_size", 13)
+	invite_copy.pressed.connect(_on_lobby_copy_code.bind("offer"))
+	invite_row.add_child(invite_copy)
+	box.add_child(invite_row)
+	var reply_row := HBoxContainer.new()
+	reply_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	reply_row.add_theme_constant_override("separation", 10)
+	var reply_label := Label.new()
+	reply_label.text = "Reply code"
+	reply_label.custom_minimum_size = Vector2(110, 0)
+	reply_label.add_theme_font_size_override("font_size", 14)
+	reply_row.add_child(reply_label)
+	_lobby_p2p_reply = TextEdit.new()
+	_lobby_p2p_reply.custom_minimum_size = Vector2(500, 54)
+	_lobby_p2p_reply.placeholder_text = "Reply code appears here for the guest, or paste one here as the host"
+	_lobby_p2p_reply.add_theme_font_size_override("font_size", 12)
+	reply_row.add_child(_lobby_p2p_reply)
+	var reply_copy := _make_button("Copy", Color(0.55, 0.75, 1.0))
+	reply_copy.custom_minimum_size = Vector2(70, 36)
+	reply_copy.add_theme_font_size_override("font_size", 13)
+	reply_copy.pressed.connect(_on_lobby_copy_code.bind("reply"))
+	reply_row.add_child(reply_copy)
+	box.add_child(reply_row)
+	var p2p_row := HBoxContainer.new()
+	p2p_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	p2p_row.add_theme_constant_override("separation", 10)
+	var p2p_host_btn := _make_button("Host P2P", Color(0.55, 0.75, 1.0))
+	p2p_host_btn.custom_minimum_size = Vector2(150, 40)
+	p2p_host_btn.add_theme_font_size_override("font_size", 14)
+	p2p_host_btn.pressed.connect(_on_lobby_p2p_host)
+	p2p_row.add_child(p2p_host_btn)
+	var p2p_join_btn := _make_button("Join P2P", Color(0.32, 0.88, 0.55))
+	p2p_join_btn.custom_minimum_size = Vector2(150, 40)
+	p2p_join_btn.add_theme_font_size_override("font_size", 14)
+	p2p_join_btn.pressed.connect(_on_lobby_p2p_join)
+	p2p_row.add_child(p2p_join_btn)
+	var p2p_connect_btn := _make_button("Connect Reply", Color(1.0, 0.82, 0.32))
+	p2p_connect_btn.custom_minimum_size = Vector2(170, 40)
+	p2p_connect_btn.add_theme_font_size_override("font_size", 14)
+	p2p_connect_btn.pressed.connect(_on_lobby_p2p_connect_reply)
+	p2p_row.add_child(p2p_connect_btn)
+	box.add_child(p2p_row)
 	_lobby_players = _make_label("", 14, Color(0.9, 0.95, 1.0))
 	_lobby_players.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	box.add_child(_lobby_players)
@@ -826,6 +944,18 @@ func _build_lobby() -> void:
 	_lobby_start_button = _make_button("Start Match (host)", Color(1.0, 0.82, 0.32))
 	_lobby_start_button.pressed.connect(_on_lobby_start)
 	box.add_child(_lobby_start_button)
+	_lobby_duel_button = _make_button("Start P2P Duel Arena (host)", Color(0.95, 0.55, 0.45))
+	_lobby_duel_button.pressed.connect(_on_lobby_duel_start)
+	box.add_child(_lobby_duel_button)
+	_lobby_coop_button = _make_button("Start Co-op Bot Waves (host)", Color(0.45, 0.88, 0.62))
+	_lobby_coop_button.pressed.connect(_on_lobby_coop_start)
+	box.add_child(_lobby_coop_button)
+	_lobby_survival_button = _make_button("Start Co-op Island Survival (host)", Color(0.98, 0.72, 0.35))
+	_lobby_survival_button.pressed.connect(_on_lobby_survival_start)
+	box.add_child(_lobby_survival_button)
+	_lobby_invite_button = _make_button("Invite Another Player", Color(0.55, 0.75, 1.0))
+	_lobby_invite_button.pressed.connect(_on_lobby_invite)
+	box.add_child(_lobby_invite_button)
 	var back := _make_button("Back", Color(0.34, 0.9, 0.55))
 	back.pressed.connect(_on_lobby_back)
 	box.add_child(back)
@@ -866,7 +996,7 @@ func _build_bot_lobby() -> void:
 	bots_row.add_child(bots_name)
 	_bot_count_slider = HSlider.new()
 	_bot_count_slider.min_value = 1
-	_bot_count_slider.max_value = 30
+	_bot_count_slider.max_value = 60
 	_bot_count_slider.step = 1
 	_bot_count_slider.value = Settings.match_bot_count
 	_bot_count_slider.custom_minimum_size = Vector2(220, 28)
@@ -956,7 +1086,7 @@ func _maybe_enter_lobby() -> void:
 		_lobby_name_input.text = Lobby.default_name()
 		Lobby.pending_room = ""
 		_on_lobby_join()
-	elif Lobby.connected or Lobby.connecting:
+	elif Lobby.connected or Lobby.connecting or Lobby.p2p_role != "":
 		_lobby_layer.visible = true
 		if _lobby_name_input.text == "":
 			_lobby_name_input.text = Lobby.default_name()
@@ -987,13 +1117,100 @@ func _on_lobby_join() -> void:
 func _on_lobby_leave() -> void:
 	Sound.play("click")
 	Lobby.leave_room()
+	if _lobby_p2p_offer:
+		_lobby_p2p_offer.text = ""
+	if _lobby_p2p_reply:
+		_lobby_p2p_reply.text = ""
 	_refresh_lobby()
+
+
+func _on_lobby_p2p_host() -> void:
+	Sound.play("click")
+	if _lobby_name_input.text.strip_edges() == "":
+		_lobby_name_input.text = Lobby.default_name()
+	if _lobby_p2p_offer:
+		_lobby_p2p_offer.text = ""
+	if _lobby_p2p_reply:
+		_lobby_p2p_reply.text = ""
+	Lobby.start_p2p_host(_lobby_name_input.text)
+	_refresh_lobby()
+
+
+func _on_lobby_p2p_join() -> void:
+	Sound.play("click")
+	var invite := _lobby_p2p_offer.text.strip_edges() if _lobby_p2p_offer else ""
+	if invite == "":
+		_lobby_status.text = "Paste the host's invite code first"
+		return
+	if _lobby_name_input.text.strip_edges() == "":
+		_lobby_name_input.text = Lobby.default_name()
+	if _lobby_p2p_reply:
+		_lobby_p2p_reply.text = ""
+	Lobby.join_p2p(_lobby_name_input.text, invite)
+	_refresh_lobby()
+
+
+func _on_lobby_p2p_connect_reply() -> void:
+	Sound.play("click")
+	var reply_code := _lobby_p2p_reply.text.strip_edges() if _lobby_p2p_reply else ""
+	if reply_code == "":
+		_lobby_status.text = "Paste your friend's reply code first"
+		return
+	Lobby.accept_p2p_reply(reply_code)
+	_refresh_lobby()
+
+
+func _on_lobby_copy_code(which: String) -> void:
+	Sound.play("click")
+	var text := ""
+	if which == "offer" and _lobby_p2p_offer:
+		text = _lobby_p2p_offer.text.strip_edges()
+	elif which == "reply" and _lobby_p2p_reply:
+		text = _lobby_p2p_reply.text.strip_edges()
+	if text == "":
+		_lobby_status.text = "No code to copy yet"
+		return
+	DisplayServer.clipboard_set(text)
+	_lobby_status.text = "Code copied to clipboard"
 
 
 func _on_lobby_start() -> void:
 	Sound.play("click")
 	if not Lobby.start_lobby_match():
 		_lobby_status.text = "Only the host can start the match"
+
+
+func _on_lobby_duel_start() -> void:
+	Sound.play("click")
+	if not Lobby.start_p2p_duel():
+		_lobby_status.text = "Start a Direct P2P session as host first"
+
+
+func _on_lobby_coop_start() -> void:
+	Sound.play("click")
+	if not Lobby.start_p2p_coop():
+		_lobby_status.text = "Start a Direct P2P session as host first"
+
+
+func _on_lobby_invite() -> void:
+	Sound.play("click")
+	if not Lobby.invite_p2p_guest():
+		_lobby_status.text = "A direct session holds up to 4 players"
+	_refresh_lobby()
+
+
+func _on_lobby_survival_start() -> void:
+	Sound.play("click")
+	if not Lobby.start_p2p_survival():
+		_lobby_status.text = "Start a Direct P2P session as host first"
+
+
+func _on_lobby_duel_started() -> void:
+	if _lobby_layer:
+		_lobby_layer.visible = false
+	Profile.practice_next = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(DUEL_SCENE)
 
 
 func _on_lobby_back() -> void:
@@ -1015,10 +1232,32 @@ func _refresh_lobby() -> void:
 	_lobby_status.text = Lobby.status_text
 	_lobby_players.text = Lobby.players_text()
 	_lobby_standings.text = Lobby.standings_text()
-	if Lobby.room_code != "":
+	if Lobby.p2p_role != "":
+		_lobby_share_label.text = "Direct P2P: no relay server. Copy the codes and send them to your friend."
+	elif Lobby.room_code != "":
 		_lobby_share_label.text = "Share this link with ?room=%s  |  code: %s" % [Lobby.room_code, Lobby.room_code]
 	else:
 		_lobby_share_label.text = ""
+	if _lobby_p2p_offer and _lobby_p2p_reply:
+		if Lobby.p2p_role == "host":
+			_lobby_p2p_offer.editable = false
+			_lobby_p2p_reply.editable = true
+			if _lobby_p2p_offer.text != Lobby.p2p_offer_code:
+				_lobby_p2p_offer.text = Lobby.p2p_offer_code
+			_lobby_p2p_offer.placeholder_text = "Invite code appears here. Select it and copy it to your friend."
+			_lobby_p2p_reply.placeholder_text = "Paste your friend's reply code here, then press Connect Reply."
+		elif Lobby.p2p_role == "guest":
+			_lobby_p2p_offer.editable = Lobby.p2p_reply_code == ""
+			_lobby_p2p_reply.editable = false
+			if _lobby_p2p_reply.text != Lobby.p2p_reply_code:
+				_lobby_p2p_reply.text = Lobby.p2p_reply_code
+			_lobby_p2p_offer.placeholder_text = "Paste the host's invite code here, then press Join P2P."
+			_lobby_p2p_reply.placeholder_text = "Reply code appears here. Select it and copy it back to the host."
+		else:
+			_lobby_p2p_offer.editable = true
+			_lobby_p2p_reply.editable = true
+			_lobby_p2p_offer.placeholder_text = "Invite code appears here for the host, or paste one here as the guest"
+			_lobby_p2p_reply.placeholder_text = "Reply code appears here for the guest, or paste one here as the host"
 	if _lobby_start_button:
 		_lobby_start_button.visible = Lobby.connected
 		_lobby_start_button.disabled = not (Lobby.connected and Lobby.is_host)
@@ -1026,6 +1265,22 @@ func _refresh_lobby() -> void:
 			_lobby_start_button.text = "Waiting for the host..."
 		else:
 			_lobby_start_button.text = "Start Match (host)"
+	if _lobby_duel_button:
+		_lobby_duel_button.visible = Lobby.p2p_role == "host" and Lobby.connected
+		_lobby_duel_button.disabled = not (Lobby.connected and Lobby.is_host)
+		_lobby_duel_button.text = "Start P2P Duel Arena (%dP host)" % maxi(2, Lobby.players.size())
+	if _lobby_coop_button:
+		_lobby_coop_button.visible = Lobby.p2p_role == "host" and Lobby.connected
+		_lobby_coop_button.disabled = not (Lobby.connected and Lobby.is_host)
+		_lobby_coop_button.text = "Start Co-op Bot Waves (%dP host)" % maxi(2, Lobby.players.size())
+	if _lobby_survival_button:
+		_lobby_survival_button.visible = Lobby.p2p_role == "host" and Lobby.connected
+		_lobby_survival_button.disabled = not (Lobby.connected and Lobby.is_host)
+		_lobby_survival_button.text = "Start Co-op Island Survival (%dP host)" % maxi(2, Lobby.players.size())
+	if _lobby_invite_button:
+		_lobby_invite_button.visible = Lobby.p2p_role == "host" and Lobby.connected
+		_lobby_invite_button.disabled = not (Lobby.connected and Lobby.is_host) or Lobby.players.size() >= 4
+		_lobby_invite_button.text = "Invite Another Player (%d/4)" % Lobby.players.size()
 	if _lobby_code_input:
 		_lobby_code_input.editable = not Lobby.connected and not Lobby.connecting
 
@@ -1090,6 +1345,8 @@ func _on_extra_slider(key: String, value: float) -> void:
 			Settings.stick_deadzone = value
 		"crosshair_size":
 			Settings.crosshair_size = value
+		"hud_scale":
+			Settings.hud_scale = clampf(value, 0.85, 1.15)
 	Settings.save_settings()
 
 
@@ -1224,7 +1481,7 @@ func _on_bot_preset_selected(index: int) -> void:
 
 
 func _on_bot_count_changed(value: float) -> void:
-	Settings.match_bot_count = clampi(int(round(value)), 1, 30)
+	Settings.match_bot_count = clampi(int(round(value)), 1, 60)
 	if _bot_count_label:
 		_bot_count_label.text = "%d rivals" % Settings.match_bot_count
 	_mark_custom_preset()
@@ -1355,6 +1612,18 @@ func _on_scale_changed(value: float) -> void:
 func _on_difficulty_selected(index: int) -> void:
 	Settings.ai_difficulty = ["easy", "normal", "hard"][clampi(index, 0, 2)]
 	Settings.save_settings()
+	if _difficulty_desc:
+		_difficulty_desc.text = Settings.difficulty_label()
+
+
+func _on_left_handed_toggled(enabled: bool) -> void:
+	Settings.left_handed = enabled
+	Settings.save_settings()
+
+
+func _on_compact_hud_toggled(enabled: bool) -> void:
+	Settings.compact_hud = enabled
+	Settings.save_settings()
 
 
 func _on_shadows_toggled(enabled: bool) -> void:
@@ -1398,12 +1667,107 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
-			if _how_layer and _how_layer.visible:
-				_how_layer.visible = false
-				_focus_main()
-			elif _settings_layer and _settings_layer.visible:
-				_settings_layer.visible = false
-				_focus_main()
-			elif _lobby_layer and _lobby_layer.visible:
-				_lobby_layer.visible = false
-				_focus_main()
+			_handle_back()
+	elif event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		if not jb.pressed:
+			return
+		if jb.button_index == JOY_BUTTON_DPAD_UP or jb.button_index == JOY_BUTTON_DPAD_LEFT:
+			_menu_focus_step(-1)
+			get_viewport().set_input_as_handled()
+		elif jb.button_index == JOY_BUTTON_DPAD_DOWN or jb.button_index == JOY_BUTTON_DPAD_RIGHT:
+			_menu_focus_step(1)
+			get_viewport().set_input_as_handled()
+		elif jb.button_index == JOY_BUTTON_A:
+			_menu_activate_focus()
+			get_viewport().set_input_as_handled()
+		elif jb.button_index == JOY_BUTTON_B:
+			_handle_back()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadMotion:
+		var jm := event as InputEventJoypadMotion
+		if absf(jm.axis_value) > 0.65 and (jm.axis == JOY_AXIS_LEFT_Y or jm.axis == JOY_AXIS_LEFT_X):
+			var now := Time.get_ticks_msec()
+			if now - _last_joy_focus_ms > 230:
+				_last_joy_focus_ms = now
+				_menu_focus_step(-1 if jm.axis_value < 0.0 else 1)
+				get_viewport().set_input_as_handled()
+
+
+func _handle_back() -> void:
+	if _how_layer and _how_layer.visible:
+		_how_layer.visible = false
+		_focus_main()
+	elif _settings_layer and _settings_layer.visible:
+		_settings_layer.visible = false
+		_focus_main()
+	elif _lobby_layer and _lobby_layer.visible:
+		_lobby_layer.visible = false
+		_focus_main()
+	elif _bot_lobby_layer and _bot_lobby_layer.visible:
+		_bot_lobby_layer.visible = false
+		_focus_main()
+
+
+func _ensure_focusable(node: Node) -> void:
+	for child in node.get_children():
+		if child is BaseButton or child is Slider or child is LineEdit or child is TextEdit:
+			if child is Control:
+				child.focus_mode = Control.FOCUS_ALL
+		_ensure_focusable(child)
+
+
+func _active_focus_root() -> Control:
+	if _how_layer and _how_layer.visible:
+		return _how_layer
+	if _settings_layer and _settings_layer.visible:
+		return _settings_layer
+	if _lobby_layer and _lobby_layer.visible:
+		return _lobby_layer
+	if _bot_lobby_layer and _bot_lobby_layer.visible:
+		return _bot_lobby_layer
+	return self
+
+
+func _collect_focusables(node: Node, out: Array) -> void:
+	for child in node.get_children():
+		if child is Control:
+			var control := child as Control
+			if control.is_visible_in_tree() and control.focus_mode != Control.FOCUS_NONE and not (control is BaseButton and (control as BaseButton).disabled):
+				out.append(control)
+		_collect_focusables(child, out)
+
+
+func _menu_focus_step(step: int) -> bool:
+	var root_node := _active_focus_root()
+	var items: Array = []
+	_collect_focusables(root_node, items)
+	if items.is_empty():
+		return false
+	var current := get_viewport().gui_get_focus_owner()
+	var idx := items.find(current)
+	if idx < 0:
+		idx = 0 if step >= 0 else items.size() - 1
+	else:
+		idx = posmod(idx + step, items.size())
+	var target := items[idx] as Control
+	target.grab_focus()
+	Sound.play("click", -16.0, 1.2)
+	return true
+
+
+func _menu_activate_focus() -> bool:
+	var current := get_viewport().gui_get_focus_owner()
+	if current == null:
+		return false
+	if current is OptionButton:
+		(current as OptionButton).show_popup()
+		return true
+	if current is CheckButton or current is CheckBox:
+		var cb := current as BaseButton
+		cb.button_pressed = not cb.button_pressed
+		return true
+	if current is BaseButton:
+		(current as BaseButton).pressed.emit()
+		return true
+	return false

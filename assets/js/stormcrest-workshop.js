@@ -1026,6 +1026,288 @@
     recalc();
   }
 
+/* ---------- Lab 5: Weapon Mastery and Skin Picker ---------- */
+  function initMasteryLab() {
+    var canvas = byId('mastery-canvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var SKINS = [
+      { id: 'standard', name: 'Standard', points: 0, accent: '#dbe7ff', body: '#3a4a6b' },
+      { id: 'gilded', name: 'Gilded', points: 300, accent: '#ffd14d', body: '#574529' },
+      { id: 'crimson', name: 'Crimson Edge', points: 800, accent: '#ff4d47', body: '#522426' },
+      { id: 'arctic', name: 'Arctic Camo', points: 1500, accent: '#ccf2ff', body: '#47617a' },
+      { id: 'storm', name: 'Stormforged', points: 2500, accent: '#b86bff', body: '#382957' }
+    ];
+    var WEAPONS = {
+      pistol: { name: 'Pepper Pistol', tint: '#ffd768' },
+      smg: { name: 'Zippy SMG', tint: '#67d9d0' },
+      ar: { name: 'Ranger AR', tint: '#6fe39a' },
+      shotgun: { name: 'Boomstick', tint: '#ff7d9c' },
+      sniper: { name: 'Starlight Sniper', tint: '#b58cff' }
+    };
+    var weaponSel = byId('mastery-weapon');
+    var pointsEl = byId('mastery-points');
+    var pointsVal = byId('mastery-points-val');
+    var nextEl = byId('mastery-next');
+    var levelEl = byId('mastery-level');
+    var activeEl = byId('mastery-active');
+    var unlockedEl = byId('mastery-unlocked');
+    var resetBtn = byId('mastery-reset-btn');
+    if (!weaponSel || !pointsEl) return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.br-skin-btn'));
+    var activeSkin = 'standard';
+
+    function skinById(id) {
+      for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i];
+      return SKINS[0];
+    }
+    function isOpen(skin, pts) { return pts >= skin.points; }
+
+    function refresh() {
+      var pts = Math.max(0, Number(pointsEl.value) || 0);
+      var weapon = WEAPONS[weaponSel.value] || WEAPONS.pistol;
+      var unlockedCount = 0;
+      var nextSkin = null;
+      SKINS.forEach(function (skin) {
+        if (isOpen(skin, pts)) unlockedCount++;
+        else if (!nextSkin) nextSkin = skin;
+      });
+      if (!isOpen(skinById(activeSkin), pts)) activeSkin = 'standard';
+      buttons.forEach(function (btn) {
+        var skin = skinById(btn.getAttribute('data-skin'));
+        var open = isOpen(skin, pts);
+        btn.disabled = !open;
+        btn.classList.toggle('is-active', skin.id === activeSkin);
+        var meta = btn.querySelector('span');
+        if (meta) meta.textContent = open ? (skin.points === 0 ? 'Unlocked at 0 points' : 'Unlocked') : skin.points + ' points';
+      });
+      if (pointsVal) pointsVal.textContent = String(pts);
+      if (levelEl) levelEl.textContent = unlockedCount + ' / 5';
+      if (unlockedEl) unlockedEl.textContent = unlockedCount + ' / 5';
+      if (activeEl) activeEl.textContent = skinById(activeSkin).name;
+      if (nextEl) {
+        nextEl.textContent = nextSkin
+          ? 'Next skin: ' + nextSkin.name + ' at ' + nextSkin.points + ' points (' + (nextSkin.points - pts) + ' more).'
+          : 'All five skins unlocked. Pick any skin to equip it.';
+      }
+      draw(pts, weapon, skinById(activeSkin), unlockedCount, nextSkin);
+    }
+
+    function draw(pts, weapon, skin, unlockedCount, nextSkin) {
+      var w = canvas.width, h = canvas.height;
+      var grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#111c38');
+      grad.addColorStop(1, '#0a1020');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#eef2ff';
+      ctx.font = '700 18px Segoe UI, sans-serif';
+      ctx.fillText(weapon.name + ' - ' + skin.name, 26, 34);
+      ctx.fillStyle = '#b3bfdc';
+      ctx.font = '12px Segoe UI, sans-serif';
+      ctx.fillText('Weapon level ' + unlockedCount + ' / 5  |  ' + pts + ' mastery points', 26, 54);
+      // Weapon bench card
+      ctx.fillStyle = 'rgba(8,13,28,.72)';
+      ctx.fillRect(22, 72, w - 44, 122);
+      ctx.strokeStyle = 'rgba(103,217,208,.25)';
+      ctx.strokeRect(22, 72, w - 44, 122);
+      // Silhouette built from simple low-poly blocks
+      var cx = w * 0.5, cy = 136;
+      ctx.save();
+      ctx.shadowColor = skin.accent;
+      ctx.shadowBlur = skin.id === 'standard' ? 0 : 18;
+      ctx.fillStyle = skin.body;
+      ctx.fillRect(cx - 138, cy - 14, 232, 26);
+      ctx.fillRect(cx + 86, cy - 30, 46, 58);
+      ctx.fillRect(cx - 72, cy + 10, 40, 46);
+      ctx.fillStyle = skin.accent;
+      ctx.fillRect(cx - 148, cy - 8, 18, 14);
+      ctx.fillRect(cx - 34, cy - 26, 76, 12);
+      ctx.fillRect(cx + 94, cy - 22, 26, 8);
+      ctx.fillStyle = weapon.tint;
+      ctx.globalAlpha = 0.75;
+      ctx.fillRect(cx + 114, cy - 20, 8, 38);
+      ctx.restore();
+      ctx.fillStyle = '#b3bfdc';
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.fillText('Viewmodel and HUD colours match Settings.get_weapon_visuals()', 26, 214);
+      // Skin unlock pips
+      var bx = 26, by = 232, bw = 112, gap = 8;
+      SKINS.forEach(function (s) {
+        var open = isOpen(s, pts);
+        ctx.fillStyle = open ? s.accent : '#1b2545';
+        ctx.fillRect(bx, by, bw - gap, 8);
+        ctx.fillStyle = open ? '#eef2ff' : '#7d89a8';
+        ctx.font = '10px Segoe UI, sans-serif';
+        ctx.fillText(s.name, bx, by + 22);
+        bx += bw;
+      });
+      if (nextSkin) {
+        var barW = w - 52;
+        var prevReq = 0;
+        for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === nextSkin.id) prevReq = i > 0 ? SKINS[i - 1].points : 0;
+        var frac = nextSkin.points > prevReq ? clamp((pts - prevReq) / (nextSkin.points - prevReq), 0, 1) : 1;
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(26, 62, barW, 5);
+        ctx.fillStyle = '#ffd768';
+        ctx.fillRect(26, 62, barW * frac, 5);
+      }
+    }
+
+    weaponSel.addEventListener('change', refresh);
+    pointsEl.addEventListener('input', refresh);
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-skin');
+        if (!btn.disabled) { activeSkin = id; refresh(); }
+      });
+    });
+    if (resetBtn) resetBtn.addEventListener('click', function () { pointsEl.value = '0'; activeSkin = 'standard'; refresh(); });
+    refresh();
+  }
+
+/* ---------- Lab 6: Classroom Lobby Simulator ---------- */
+  function initLobbyLab() {
+    var canvas = byId('lobby-canvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var els = {
+      code: byId('lobby-code-input'), name: byId('lobby-name-input'),
+      create: byId('lobby-create-btn'), join: byId('lobby-join-btn'), start: byId('lobby-start-btn'),
+      finish: byId('lobby-finish-btn'), reset: byId('lobby-reset-btn'),
+      status: byId('lobby-status'), room: byId('lobby-room-code'), count: byId('lobby-player-count'),
+      seed: byId('lobby-seed'), link: byId('lobby-link'), players: byId('lobby-players'), standings: byId('lobby-standings')
+    };
+    if (!els.create || !els.code) return;
+    var state = { host: false, code: '', players: [], started: false, seed: null, finished: false, standings: [] };
+
+    function hashStr(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function seedFor(code) { return (hashStr('stormcrest-' + code) % 899999) + 100000; }
+    function listItems(ul, items) {
+      if (!ul) return;
+      ul.textContent = '';
+      items.forEach(function (line) {
+        var li = document.createElement('li');
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+    }
+    function draw() {
+      var w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#0b1425';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#eef2ff';
+      ctx.font = '700 16px Segoe UI, sans-serif';
+      ctx.fillText('Classroom Lobby relay (in-page simulation)', 20, 28);
+      ctx.fillStyle = '#b3bfdc';
+      ctx.font = '12px Segoe UI, sans-serif';
+      ctx.fillText(state.code ? 'Room ' + state.code + '  |  share link ?room=' + state.code : 'No room yet - create a room to start', 20, 48);
+      ctx.fillStyle = '#ffd768';
+      ctx.font = '700 14px Segoe UI, sans-serif';
+      ctx.fillText(state.seed ? 'Shared seed: ' + state.seed : 'Shared seed: -', 20, 74);
+      // Player chips
+      ctx.font = '12px Segoe UI, sans-serif';
+      var px = 20;
+      state.players.slice(0, 8).forEach(function (p) {
+        var label = p.name + (p.host ? ' (host)' : '');
+        var wLabel = Math.max(78, ctx.measureText(label).width + 18);
+        if (px + wLabel > w - 12) return;
+        ctx.fillStyle = p.host ? 'rgba(255,215,104,.18)' : 'rgba(103,217,208,.16)';
+        ctx.fillRect(px, 88, wLabel, 24);
+        ctx.fillStyle = '#eef2ff';
+        ctx.fillText(label, px + 8, 104);
+        px += wLabel + 6;
+      });
+      // Leaderboard bars
+      ctx.fillStyle = '#b3bfdc';
+      ctx.fillText(state.finished ? 'Class leaderboard (seeded match)' : 'Class leaderboard fills after Finish match', 20, 142);
+      var barY = 154;
+      state.standings.slice(0, 4).forEach(function (row, i) {
+        var frac = row.kills / Math.max(1, state.standings[0].kills || 1);
+        ctx.fillStyle = '#17233f';
+        ctx.fillRect(20, barY, w - 40, 15);
+        ctx.fillStyle = i === 0 ? '#6fe39a' : '#67d9d0';
+        ctx.fillRect(20, barY, Math.max(12, (w - 40) * frac), 15);
+        ctx.fillStyle = '#0b1425';
+        ctx.font = '700 11px Segoe UI, sans-serif';
+        ctx.fillText('#' + row.placement + ' ' + row.name + ' - ' + row.kills + ' elims', 26, barY + 11);
+        barY += 20;
+      });
+    }
+    function render() {
+      if (els.status) els.status.textContent = state.statusText || 'No room yet';
+      if (els.room) els.room.textContent = state.code || '-';
+      if (els.count) els.count.textContent = String(state.players.length);
+      if (els.seed) els.seed.textContent = state.seed ? String(state.seed) : '-';
+      if (els.link) els.link.textContent = state.code ? '?room=' + state.code : '-';
+      listItems(els.players, state.players.length ? state.players.map(function (p) {
+        return p.name + (p.host ? ' (host)' : '') + (p.me ? ' <- you' : '');
+      }) : ['No one has joined yet.']);
+      listItems(els.standings, state.standings.length ? state.standings.map(function (r) {
+        return '#' + r.placement + ' ' + r.name + ' - ' + r.kills + ' elims' + (r.victory ? ' (win)' : '');
+      }) : ['No results yet.']);
+      if (els.code) els.code.disabled = !!state.code;
+      if (els.create) els.create.disabled = !!state.code;
+      if (els.join) els.join.disabled = !state.code || state.started;
+      if (els.start) els.start.disabled = !(state.host && state.code && !state.started);
+      if (els.finish) els.finish.disabled = !(state.started && !state.finished);
+      draw();
+    }
+    function newState() { return { host: false, code: '', players: [], started: false, seed: null, finished: false, standings: [], statusText: 'No room yet' }; }
+
+    if (els.create) els.create.addEventListener('click', function () {
+      var code = (els.code.value || '').trim().toUpperCase();
+      if (!/^[A-Za-z0-9_-]{3,12}$/.test(code)) { state.statusText = 'Use 3 to 12 letters or numbers for the room code'; render(); return; }
+      var name = (els.name && els.name.value || '').trim() || 'Teacher';
+      state = newState();
+      state.host = true; state.code = code;
+      state.players = [{ name: name, host: true, me: true }];
+      state.statusText = 'Room ' + code + ' created. Share ?room=' + code + ' with your class.';
+      els.code.value = code;
+      render();
+    });
+    if (els.join) els.join.addEventListener('click', function () {
+      if (!state.code) { state.statusText = 'Create a room first'; render(); return; }
+      if (state.started) { state.statusText = 'The match already started - wait for the next round'; render(); return; }
+      var n = state.players.length;
+      var num = 10 + ((hashStr(state.code) + n * 17) % 80);
+      state.players.push({ name: 'Ranger ' + num, host: false, me: false });
+      state.statusText = 'Ranger ' + num + ' joined room ' + state.code + ' (' + state.players.length + ' players)';
+      render();
+    });
+    if (els.start) els.start.addEventListener('click', function () {
+      if (!state.host || !state.code || state.started) return;
+      state.seed = seedFor(state.code);
+      state.started = true;
+      state.statusText = 'Match started in room ' + state.code + ' with shared seed ' + state.seed;
+      render();
+    });
+    if (els.finish) els.finish.addEventListener('click', function () {
+      if (!state.started || state.finished) return;
+      state.standings = state.players.map(function (p) {
+        return { name: p.name, kills: hashStr(state.seed + ':' + p.name) % 9 };
+      }).sort(function (a, b) { return b.kills - a.kills || a.name.localeCompare(b.name); }).map(function (r, i) {
+        return { name: r.name, kills: r.kills, placement: i + 1, victory: i === 0 };
+      });
+      state.finished = true;
+      var win = state.standings[0];
+      state.statusText = 'Round finished - ' + win.name + ' wins with ' + win.kills + ' eliminations';
+      render();
+    });
+    if (els.reset) els.reset.addEventListener('click', function () {
+      state = newState();
+      if (els.code) els.code.disabled = false;
+      if (els.name && !els.name.value) els.name.value = 'Teacher';
+      render();
+    });
+    state = newState();
+    render();
+  }
+
 /* ---------- Echo's debugging quiz ---------- */
   function initDebugQuiz() {
     var cards = document.querySelectorAll('.dbg-card');
@@ -1066,6 +1348,8 @@
     initAiLab();
     initStormLab();
     initLootLab();
+    initMasteryLab();
+    initLobbyLab();
     initDebugQuiz();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

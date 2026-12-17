@@ -59,6 +59,9 @@ var fov := 76.0
 var invert_y := false
 var toggle_aim := false
 var touch_sensitivity := 1.0
+var left_handed := false
+var compact_hud := false
+var hud_scale := 1.0
 var joy_sensitivity := 1.0
 var stick_deadzone := 0.22
 var aim_assist := true
@@ -107,6 +110,9 @@ func load_settings() -> void:
 	invert_y = bool(config.get_value("controls", "invert_y", invert_y))
 	toggle_aim = bool(config.get_value("controls", "toggle_aim", toggle_aim))
 	touch_sensitivity = clampf(float(config.get_value("controls", "touch_sensitivity", touch_sensitivity)), 0.3, 2.0)
+	left_handed = bool(config.get_value("controls", "left_handed", left_handed))
+	hud_scale = clampf(float(config.get_value("controls", "hud_scale", hud_scale)), 0.85, 1.15)
+	compact_hud = bool(config.get_value("hud", "compact_hud", compact_hud))
 	joy_sensitivity = clampf(float(config.get_value("controls", "joy_sensitivity", joy_sensitivity)), 0.3, 2.0)
 	stick_deadzone = clampf(float(config.get_value("controls", "stick_deadzone", stick_deadzone)), 0.05, 0.5)
 	aim_assist = bool(config.get_value("controls", "aim_assist", aim_assist))
@@ -117,7 +123,7 @@ func load_settings() -> void:
 	screen_shake = bool(config.get_value("video", "screen_shake", screen_shake))
 	reduced_motion = bool(config.get_value("video", "reduced_motion", reduced_motion))
 	ai_difficulty = str(config.get_value("game", "ai_difficulty", ai_difficulty))
-	match_bot_count = clampi(int(config.get_value("game", "match_bot_count", match_bot_count)), 1, 30)
+	match_bot_count = clampi(int(config.get_value("game", "match_bot_count", match_bot_count)), 1, 60)
 	storm_speed = clampf(float(config.get_value("game", "storm_speed", storm_speed)), 0.25, 4.0)
 	match_seed = maxi(0, int(config.get_value("game", "match_seed", match_seed)))
 	training_best_score = maxi(0, int(config.get_value("game", "training_best_score", training_best_score)))
@@ -152,6 +158,9 @@ func save_settings() -> void:
 	config.set_value("controls", "invert_y", invert_y)
 	config.set_value("controls", "toggle_aim", toggle_aim)
 	config.set_value("controls", "touch_sensitivity", touch_sensitivity)
+	config.set_value("controls", "left_handed", left_handed)
+	config.set_value("controls", "hud_scale", hud_scale)
+	config.set_value("hud", "compact_hud", compact_hud)
 	config.set_value("controls", "joy_sensitivity", joy_sensitivity)
 	config.set_value("controls", "stick_deadzone", stick_deadzone)
 	config.set_value("controls", "aim_assist", aim_assist)
@@ -183,11 +192,28 @@ func save_settings() -> void:
 func get_difficulty_scale() -> Dictionary:
 	match ai_difficulty:
 		"easy":
-			return {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9}
+			return {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9, "reaction": 1.15, "engage": 0.85, "squad": 0.45, "pressure": 0.75}
 		"hard":
-			return {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08}
+			return {"accuracy": 1.25, "damage": 1.35, "fire_rate": 1.15, "speed": 1.08, "reaction": 0.8, "engage": 1.15, "squad": 1.0, "pressure": 1.25}
 		_:
-			return {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0}
+			return {"accuracy": 1.0, "damage": 1.0, "fire_rate": 1.0, "speed": 1.0, "reaction": 1.0, "engage": 1.0, "squad": 0.75, "pressure": 1.0}
+
+
+func touch_layout_scale() -> float:
+	var value := clampf(hud_scale, 0.85, 1.15)
+	if compact_hud:
+		value *= 0.86
+	return clampf(value, 0.72, 1.25)
+
+
+func difficulty_label() -> String:
+	match ai_difficulty:
+		"easy":
+			return "Easy: slower reactions, lighter hits and small patrol packs."
+		"hard":
+			return "Hard: fast reactions, heavier hits and squads that share sightings and flank."
+		_:
+			return "Normal: balanced reactions, damage and squad pressure."
 
 
 func is_character_unlocked(index: int) -> bool:

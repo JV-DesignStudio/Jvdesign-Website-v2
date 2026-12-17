@@ -22,11 +22,15 @@ const SFX := {
 	"shield_break": preload("res://assets/audio/shield_break.wav"),
 	"heartbeat": preload("res://assets/audio/heartbeat.wav"),
 	"storm_ambience": preload("res://assets/audio/storm_ambience.wav"),
+	"rain_loop": preload("res://assets/audio/rain_loop.wav"),
+	"wind_loop": preload("res://assets/audio/wind_loop.wav"),
 }
 
 var _players: Array[AudioStreamPlayer] = []
 var _ambience: AudioStreamPlayer
 var _wind: AudioStreamPlayer
+var _rain: AudioStreamPlayer
+var _weather_wind: AudioStreamPlayer
 var _next := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -59,6 +63,24 @@ func _ready() -> void:
 	_wind.volume_db = -24.0
 	_wind.pitch_scale = 1.5
 	add_child(_wind)
+	_rain = AudioStreamPlayer.new()
+	var rain_loop: AudioStreamWAV = SFX["rain_loop"].duplicate()
+	rain_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	rain_loop.loop_begin = 0
+	rain_loop.loop_end = int(rain_loop.get_length() * float(rain_loop.mix_rate))
+	_rain.stream = rain_loop
+	_rain.bus = "Master"
+	_rain.volume_db = -60.0
+	add_child(_rain)
+	_weather_wind = AudioStreamPlayer.new()
+	var weather_wind_loop: AudioStreamWAV = SFX["wind_loop"].duplicate()
+	weather_wind_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	weather_wind_loop.loop_begin = 0
+	weather_wind_loop.loop_end = int(weather_wind_loop.get_length() * float(weather_wind_loop.mix_rate))
+	_weather_wind.stream = weather_wind_loop
+	_weather_wind.bus = "Master"
+	_weather_wind.volume_db = -60.0
+	add_child(_weather_wind)
 
 
 func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
@@ -76,18 +98,57 @@ func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
 
 func play_weapon(weapon_id: String, volume_db := 0.0) -> void:
 	var key := "rifle"
+	var pitch := 1.0
 	match weapon_id:
 		"smg":
 			key = "smg"
+			pitch = 1.07
 		"shotgun":
 			key = "shotgun"
+			pitch = 0.95
 		"sniper":
 			key = "sniper"
+			pitch = 0.9
 		"pistol":
 			key = "pistol"
+			pitch = 1.03
 		"ar":
 			key = "rifle"
-	play(key, volume_db, _rng.randf_range(0.92, 1.08))
+			pitch = 1.0
+		"dmr":
+			key = "sniper"
+			pitch = 0.82
+	play(key, volume_db, pitch * _rng.randf_range(0.97, 1.03))
+
+
+func _set_weather_loop(player: AudioStreamPlayer, volume_db: float) -> void:
+	if player == null:
+		return
+	if volume_db <= -58.0:
+		if player.playing:
+			player.stop()
+		player.volume_db = -60.0
+		return
+	player.volume_db = volume_db
+	if not player.playing:
+		player.play()
+
+
+func set_weather_ambience(weather_id: String, intensity: float = 1.0) -> void:
+	var boost := (clampf(intensity, 0.0, 1.5) - 1.0) * 6.0
+	match weather_id:
+		"stormy":
+			_set_weather_loop(_rain, -9.0 + boost)
+			_set_weather_loop(_weather_wind, -15.0 + boost)
+		"golden":
+			_set_weather_loop(_rain, -60.0)
+			_set_weather_loop(_weather_wind, -22.0 + boost)
+		"misty":
+			_set_weather_loop(_rain, -60.0)
+			_set_weather_loop(_weather_wind, -25.0 + boost)
+		_:
+			_set_weather_loop(_rain, -60.0)
+			_set_weather_loop(_weather_wind, -60.0)
 
 
 func play_elimination() -> void:

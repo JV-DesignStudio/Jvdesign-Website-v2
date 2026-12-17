@@ -2,7 +2,7 @@ STORMCREST ROYALE - Low-Poly Battle Royale FPS (Godot 4)
 =======================================================
 
 A complete, original low-poly Battle Royale FPS that runs in the browser.
-You drop onto Crestfall Island with 30 AI rivals, loot weapons, ammo, shields
+You drop onto Crestfall Island with up to 40 AI rivals, loot weapons, ammo, shields
 and healing, avoid the shrinking storm and try to be the last ranger standing.
 
 This project is the finished game and the coding workshop project for
@@ -41,7 +41,10 @@ Phone and tablet
 On a touch screen the game shows on-screen controls after the first touch.
 The left stick moves, drag the right side of the screen to look, and the
 buttons fire, aim, jump, reload, swap weapon, heal, shield and crouch. The
-II button at the bottom centre opens the pause menu and settings.
+II button at the bottom centre opens the pause menu and settings. In the pause
+menu you can turn on Left-handed touch (stick right, buttons left), Compact
+HUD and Touch HUD size, or pick a colour-blind reticle palette. Menu focus
+works with the D-pad or left stick, A or Enter selects and B or Esc goes back.
 
 Gamepad
 -------
@@ -69,7 +72,7 @@ with levels, wins and completed daily contracts. The Warm-up Range button on
 the main menu starts a five-rival, no-storm practice match, and first-time
 coach marks explain move, look, shoot and loot. The Target Range button opens a
 separate practice range with static targets at 10 m, 25 m and 50 m, a moving
-target, all five weapons, unlimited ammo and live damage, DPS, accuracy and
+target, all six weapons, unlimited ammo and live damage, DPS, accuracy and
 headshot stats (press T to reset, B starts a 30 second drill with a saved best
 score). Weapon mastery points from
 damage unlock five skins per gun (Gilded, Crimson Edge, Arctic Camo and
@@ -93,15 +96,75 @@ screenshots of the menu, map, lobby, weapon skins and gameplay from this build.
 
 Classroom lobby
 ---------------
-On the teacher computer run `npm run relay:stormcrest` from the
-Jvdesign-Website-v2 folder and give students the printed LAN address. Open
-Classroom Lobby, create a room and share the room code or link with
-`?room=CODE`. Students on the same network join, the host starts the match, and
-everyone plays the same seeded island, loot and storm. Results appear on the
-class leaderboard in the lobby. Names and results stay in the relay memory
-only; there are no accounts. During the match, classmates' rangers sync over the relay and appear as named
-remote ranger avatars with live positions and health; each device still runs
-its own seeded bots and results share the leaderboard.
+The browser demo includes Direct P2P, which needs no relay server or account.
+Open Classroom Lobby, press Host P2P and send the invite code to your friend.
+They paste it into Invite code, press Join P2P, and send the reply code back;
+the host pastes it and presses Connect Reply. Both browsers join the same
+seeded match and see each other's ranger as a named remote avatar with live
+positions and health. Each device still runs its own seeded bots and results
+fill the direct standings. After connecting, the host can press Invite Another Player to add up to four
+browsers in total. Start P2P Duel Arena for a 2-4 player free-for-all, Start
+Co-op Bot Waves for 1-4 players against three waves of rift bots, or Start
+Co-op Island Survival for endless scaling waves on Island Cove. The arena has
+three maps (Courtyard, Depot and Twin Towers), health pads, weapon pads (Pulse
+Rifle, Scatter Blaster, Rail Sniper), synced shot tracers, host-authoritative
+damage, first to 3 eliminations, a rematch series score and map cycling on
+rematch. Touch screens get a move stick, look drag and a FIRE button.
+
+For a class on one network, run `npm run relay:stormcrest` from the
+Jvdesign-Website-v2 folder and give students the printed LAN address ending
+`?relay=auto`. You can also add `?relay=https://your-relay.example` to point
+the demo at another relay. Open Classroom Lobby, create a room and share the
+room code or link with `?room=CODE`. Names, live positions and results stay in
+memory only; there are no accounts.
+
+AI difficulty
+-------------
+Pick Easy, Normal or Hard in the pause menu or Bot Lobby.
+Easy: slower reactions (x1.15), lighter hits (x0.75), smaller squad share (0.45) and a longer quiet wander before a hunt (0.75).
+Normal: balanced 1.0 scales and a 0.75 squad share.
+Hard: faster reactions (x0.8), heavier hits (x1.35), wider engage range (x1.15), every nearby rival answers a squad call (1.0) and a stronger late-game hunt (1.25).
+Rivals within 22 metres share sightings and flank while fighting. In the last 9 rangers they hunt the nearest opponent, and an exploring rival that has wandered for 9 seconds heads toward the nearest fight.
+
+Island weather, bridge and landmark props
+----------------------------------------
+Each match picks a weather preset (Clear Skies, Golden Hour, Misty Dawn or
+Storm Front) that changes sky, sun, fog and ambient light, particles (pollen,
+leaves, mist motes or rain) and looping weather ambience; Storm Front adds
+lightning flashes. A plank bridge with
+railings crosses Lake Lumo to the shrine island, Driftwood Bay has a fishing
+pier and boats, and every landmark has its own themed props: market stalls,
+storage tanks, chicken coops and fences, log piles, a well, radar dish, glowing
+crystal clusters and standing stones.
+
+Guns
+----
+Gun feel now changes per weapon: coloured tracers with different widths, sized
+and tinted muzzle flashes, distinct sound pitch, a scoped DMR ADS view and a
+proper DMR ground model. Three attachment pickups (Extended Mag, Tactical Grip
+and Laser Sight) can roll as loose loot and improve every carried gun.
+Six weapons now fill the island: Pepper Pistol, Zippy SMG, Ranger AR, Boomstick
+shotgun, Starlight Sniper and the new Crestfall DMR (46 damage, 190 metre range,
+8-round magazine, heavy ammo, semi-auto, scoped view). Each has its own
+first-person model, HUD icon and sound. Rivals start with at least one heal,
+search loot crates, rest and heal when wounded, and up to 60 rivals can join a
+match (Standard 30, Big Island 40 or Mega Island 60 preset). Spawns are spread by
+farthest-point sampling with more candidate points, the first storm waits 120
+seconds and Ranger Camp adds a 15th landmark with roads to Storm Spire and
+Signal Station. Breezy Bluff, Stonewater Quarry and Dewdrop Orchard bring the
+island to 18 landmarks.
+
+Island life update
+------------------
+The four hills are now real walkable terrain. Each hill is a smooth mound mesh
+with a matching sloped collider, summits have a flag and a loot reward, and the
+spawn field, summit props and safe-zone drops sit on the hill height. The full
+map and minimap now draw hills, the lake, roads, storm rings, shaped landmark
+markers, a north marker, a scale bar and a legend, with the live landmark and
+ranger counts. HUD panels, buttons and the main menu got a cleaner glass look
+with health and shield numbers, and the main menu shows the new island features.
+Physics interpolation, cached mesh resources and two-split sun shadows keep
+movement and the 60-rival matches smoother.
 
 Weapons and backpack
 --------------------
@@ -146,16 +209,18 @@ Loot
 ----
 Weapons, ammo, medkits, bandages and shield potions spawn around the island:
 160 loot spawns, including extra open-world spots between landmarks.
-Landmarks (14): Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
+Landmarks (18): Sunny Side (town), Bolt Works (industrial), Cluck Farm, Pinewood
 (forest), Lake Lumo, Crest Mountain, Old Watch (ruins), Mossy Hollow, the two
 hidden loot spots (Sky Dock and Hidden Grove), Driftwood Bay beach, Signal
-Station outpost, Crystal Cavern and Storm Spire tower. The map also has road
-shoulders and wheel ruts, glowing lamp posts, benches, barrels, clouds, bush
-and flower patches, furnished house interiors and a turning windmill.
+Station outpost, Crystal Cavern, Storm Spire tower, Ranger Camp, Breezy Bluff,
+Stonewater Quarry and Dewdrop Orchard. The map also has four walkable hills
+with summit flags and loot, road shoulders and wheel ruts, glowing lamp posts,
+benches, barrels, clouds, bush and flower patches, furnished house interiors
+and a turning windmill.
 
 AI rivals
 ---------
-30 rivals use NavigationAgent3D with avoidance enabled and a small state
+up to 60 rivals use NavigationAgent3D with avoidance enabled and a small state
 machine: explore, loot, combat, retreat, cover and storm. Each has a body
 capsule plus a head hitbox, and animated legs, arms, aim pose, weapon recoil
 and muzzle smoke. They find cover
@@ -183,7 +248,7 @@ scenes/enemy.tscn          AI rival
 scenes/loot.tscn           one loot pickup
 scripts/settings.gd        sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty (autoload)
 scripts/sound.gd           pooled effects, footsteps, heartbeat, storm ambience loop (autoload)
-scripts/weapons.gd         all five weapons and the five rarities
+scripts/weapons.gd         all six weapons and the five rarities
 scripts/world.gd           procedural island, buildings, props, loot points, navigation
 scripts/player.gd          movement, mouse look, shooting, reloading, inventory
 scripts/enemy.gd           AI personalities, states, navigation, shooting

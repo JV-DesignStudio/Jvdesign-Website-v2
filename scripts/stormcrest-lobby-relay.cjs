@@ -7,7 +7,11 @@
  * ready state and match results live in memory only and disappear with the room.
  *
  *   npm run relay:stormcrest
- *   Open http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/
+ *   Open http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/index.html?relay=auto
+ *
+ * Pass ?relay=auto on the printed LAN link (or ?relay=<url>) to point the demo
+ * at this relay or another one. The demo also has a direct P2P mode with no
+ * relay server at all.
  *
  * Environment:
  *   STORMCREST_RELAY_PORT  default 8789
@@ -102,7 +106,7 @@ function startRelay(opts) {
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://localhost');
-    if (url.pathname === '/relay-health' || url.pathname === '/stormcrest-relay-health') {
+    if (url.pathname === '/relay-health' || url.pathname === '/stormcrest-relay-health' || url.pathname === '/stormcrest-health') {
       let clients = 0;
       rooms.forEach((room) => { clients += room.clients.size; });
       const body = JSON.stringify({ ok: true, rooms: rooms.size, clients });
@@ -224,11 +228,11 @@ function startRelay(opts) {
     if (quiet) return;
     const actualPort = server.address() && server.address().port ? server.address().port : port;
     console.log('\nStormcrest Royale classroom relay');
-    console.log('  Local:   http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/');
+    console.log('  Local:   http://localhost:' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto');
     lanAddresses().forEach((ip) => {
-      console.log('  Network: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/');
+      console.log('  Network: http://' + ip + ':' + actualPort + '/workshops/demos/stormcrest-royale/index.html?relay=auto');
     });
-    console.log('  Health:  http://localhost:' + actualPort + '/relay-health');
+    console.log('  Health:  http://localhost:' + actualPort + '/stormcrest-health');
     console.log('  Press Ctrl+C to stop.\n');
   });
 

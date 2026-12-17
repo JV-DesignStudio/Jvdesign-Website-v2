@@ -83,6 +83,11 @@ func _ready() -> void:
 		"shield":
 			_build_cylinder(0.2, 0.52, Color(0.25, 0.62, 0.98), Vector3(0, 0.78, 0))
 			_build_cylinder(0.24, 0.12, Color(0.85, 0.94, 1.0), Vector3(0, 1.02, 0))
+		"attachment":
+			var acol: Color = Weapons.ATTACHMENTS.get(weapon_id, {}).get("color", Color(0.9, 0.8, 0.4))
+			_build_box(Vector3(0.46, 0.2, 0.3), Color(0.2, 0.22, 0.28), Vector3(0, 0.72, 0))
+			_build_box(Vector3(0.34, 0.08, 0.22), acol, Vector3(0, 0.86, 0))
+			_build_cylinder(0.12, 0.12, acol, Vector3(0, 0.95, 0))
 		_:
 			_build_box(Vector3(0.4, 0.4, 0.4), rcol, Vector3(0, 0.75, 0))
 
@@ -119,6 +124,14 @@ func _build_weapon_model() -> void:
 			_build_box(Vector3(0.34, 0.16, 0.17), accent, Vector3(0.46, 0.72, 0))
 			_build_box(Vector3(0.24, 0.14, 0.17), body.darkened(0.2), Vector3(-0.45, 0.74, 0))
 			_build_box(Vector3(0.11, 0.11, 0.11), rcol, Vector3(0.07, 0.92, 0))
+		"dmr":
+			_build_box(Vector3(1.0, 0.12, 0.12), body, Vector3(0.08, 0.76, 0))
+			_build_box(Vector3(0.5, 0.07, 0.08), accent, Vector3(0.48, 0.77, 0))
+			_build_box(Vector3(0.34, 0.1, 0.14), body.lightened(0.08), Vector3(-0.44, 0.75, 0))
+			_build_box(Vector3(0.32, 0.08, 0.12), accent.darkened(0.18), Vector3(0.06, 0.88, 0))
+			_build_box(Vector3(0.08, 0.14, 0.08), body.darkened(0.2), Vector3(0.1, 0.66, 0))
+			_build_box(Vector3(0.16, 0.18, 0.1), body.darkened(0.22), Vector3(-0.05, 0.65, 0))
+			_build_box(Vector3(0.11, 0.11, 0.11), rcol, Vector3(0.18, 0.94, 0))
 		"sniper":
 			_build_box(Vector3(1.08, 0.1, 0.11), body, Vector3(0.08, 0.76, 0))
 			_build_box(Vector3(0.52, 0.06, 0.07), accent, Vector3(0.6, 0.76, 0))
@@ -194,4 +207,6 @@ func get_pickup_text() -> String:
 		return "Pick up Bandage (+%d health)" % amount
 	if kind == "shield":
 		return "Pick up Shield Potion (+%d shield)" % amount
+	if kind == "attachment":
+		return "Pick up %s (all guns)" % Weapons.attachment_name(weapon_id)
 	return "Pick up %s" % display_name

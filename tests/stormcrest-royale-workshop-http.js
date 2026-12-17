@@ -100,7 +100,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         check('no duplicate element ids ' + where, info.duplicateIds.length === 0, info.duplicateIds.join(','));
         check('no horizontal overflow ' + where, info.overflow <= 2, info.overflow + 'px');
         if (pagePath === LABS) {
-          check('labs fit inside viewport ' + where, !info.labOverflow && info.labWidths.length === 4 && info.labWidths.every((w) => w > 100), info.labWidths.join(','));
+          check('labs fit inside viewport ' + where, !info.labOverflow && info.labWidths.length === 6 && info.labWidths.every((w) => w > 100), info.labWidths.join(','));
         }
         check('no page errors ' + where, errors.length === 0, errors.slice(0, 2).join(' | '));
 
@@ -124,6 +124,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
               demos: [...document.querySelectorAll('a[href="demos/stormcrest-royale/index.html"]')].length,
               teacherNotes: !!document.querySelector('#teacher-notes') && /Teacher notes/.test(text(document.querySelector('#teacher-notes'))),
               sessions: document.querySelectorAll('#how .br-session').length,
+              gallery: [...document.querySelectorAll('#demo .br-shot img')].map((img) => img.getAttribute('src')),
               kitLinks: [...document.querySelectorAll('#kit a[href]')].map((a) => a.getAttribute('href')),
               starterLinks: [...document.querySelectorAll('a[href="../battle-royale-starter.zip"]')].map((a) => a.hasAttribute('download')),
               checkpointLinks: [...document.querySelectorAll('a[href*="battle-royale-checkpoint-"]')].map((a) => a.getAttribute('href')),
@@ -147,6 +148,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
           check('hub has time sessions and teacher notes ' + where, hub.sessions === 4 && hub.teacherNotes, 'sessions ' + hub.sessions);
           check('hub kit has starter downloads and nine checkpoint zips ' + where, hub.starterLinks.length >= 2 && hub.starterLinks.every(Boolean) && new Set(hub.checkpointLinks).size === 9 && hub.kitLinks.some((h) => /godot-lab\/index\.html\?project=stormcrest-royale/.test(h || '')), hub.kitLinks.join(','));
           check('hub points to separate labs and debugging pages ' + where, hub.labCanvases === 0 && hub.dbgCards === 0);
+          check('hub gallery shows refreshed menu, gameplay, map, lobby and skins screenshots ' + where, ['menu.webp', 'gameplay.webp', 'map.webp', 'lobby.webp', 'skins.webp'].every((f) => hub.gallery.some((src) => (src || '').endsWith('/' + f))), hub.gallery.join(','));
           check('hub links the browser demo ' + where, info.links.some((h) => h === 'demos/stormcrest-royale/index.html'));
           check('hub links the empty TODO starter ' + where, info.links.some((h) => h === '../battle-royale-empty-starter.zip'));
         } else if (STAGE_PATHS.includes(pagePath)) {
@@ -201,8 +203,15 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
             canvases: [...document.querySelectorAll('.br-lab canvas')].map((c) => c.id),
             hasHeading: /try the systems/i.test(document.querySelector('h1').textContent)
           }));
-          check('labs page has four lab canvases ' + where, labs.sections === 4 && ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas'].every((id) => labs.canvases.includes(id)), labs.canvases.join(','));
+          check('labs page has six lab canvases ' + where, labs.sections === 6 && ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas', 'mastery-canvas', 'lobby-canvas'].every((id) => labs.canvases.includes(id)), labs.canvases.join(','));
           check('labs page heading ' + where, labs.hasHeading);
+          const labCopy = await page.evaluate(() => ({
+            mastery: !!document.getElementById('lab-mastery'),
+            lobby: !!document.getElementById('lab-lobby'),
+            skinButtons: document.querySelectorAll('.br-skin-btn').length,
+            compiled: document.querySelectorAll('#lab-mastery code, #lab-lobby code').length
+          }));
+          check('labs page adds weapon mastery and classroom lobby labs ' + where, labCopy.mastery && labCopy.lobby && labCopy.skinButtons === 5 && labCopy.compiled >= 4, JSON.stringify(labCopy));
         } else if (pagePath === ADVANCE) {
           const adv = await page.evaluate(() => ({
             advance: !!document.getElementById('advance'),
@@ -310,6 +319,91 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
       const legPct = parseFloat(loot.leg);
       check('loot lab recalculates rarity odds', legPct > 20 && /500 drops/.test(loot.rolls), JSON.stringify(loot));
       check('loot lab exposes the five exact game item types', loot.types.length === 5, loot.types.join(','));
+
+      // Weapon mastery and skin picker lab
+      await page.evaluate(() => {
+        const sel = document.getElementById('mastery-weapon');
+        sel.value = 'ar';
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const pts = document.getElementById('mastery-points');
+        pts.value = '900';
+        pts.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const mastery = await page.evaluate(() => ({
+        level: document.getElementById('mastery-level').textContent,
+        unlocked: document.getElementById('mastery-unlocked').textContent,
+        active: document.getElementById('mastery-active').textContent,
+        next: document.getElementById('mastery-next').textContent,
+        gilded: document.querySelector('.br-skin-btn[data-skin="gilded"]').disabled,
+        crimson: document.querySelector('.br-skin-btn[data-skin="crimson"]').disabled,
+        arctic: document.querySelector('.br-skin-btn[data-skin="arctic"]').disabled,
+        storm: document.querySelector('.br-skin-btn[data-skin="storm"]').disabled
+      }));
+      check('mastery lab unlocks skins at the real weapon thresholds', mastery.level === '3 / 5' && mastery.unlocked === '3 / 5' && !mastery.gilded && !mastery.crimson && mastery.arctic && mastery.storm && /Arctic Camo/.test(mastery.next) && /600 more/.test(mastery.next), JSON.stringify(mastery));
+      await page.evaluate(() => { document.querySelector('.br-skin-btn[data-skin="crimson"]').click(); });
+      const masteryPick = await page.evaluate(() => ({ active: document.getElementById('mastery-active').textContent }));
+      check('mastery lab equips an unlocked skin', masteryPick.active === 'Crimson Edge', JSON.stringify(masteryPick));
+      await page.evaluate(() => {
+        const pts = document.getElementById('mastery-points');
+        pts.value = '2600';
+        pts.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const masteryMax = await page.evaluate(() => ({
+        level: document.getElementById('mastery-level').textContent,
+        next: document.getElementById('mastery-next').textContent,
+        storm: document.querySelector('.br-skin-btn[data-skin="storm"]').disabled
+      }));
+      check('mastery lab reaches level 5 and unlocks Stormforged', masteryMax.level === '5 / 5' && !masteryMax.storm && /All five skins unlocked/.test(masteryMax.next), JSON.stringify(masteryMax));
+      await page.evaluate(() => { document.getElementById('mastery-reset-btn').click(); });
+      const masteryReset = await page.evaluate(() => ({
+        level: document.getElementById('mastery-level').textContent,
+        active: document.getElementById('mastery-active').textContent,
+        next: document.getElementById('mastery-next').textContent
+      }));
+      check('mastery lab resets to Standard at 0 points', masteryReset.level === '1 / 5' && masteryReset.active === 'Standard' && /Gilded/.test(masteryReset.next), JSON.stringify(masteryReset));
+
+      // Classroom lobby simulator
+      await page.evaluate(() => {
+        document.getElementById('lobby-code-input').value = 'ROOM7';
+        document.getElementById('lobby-name-input').value = 'Ms Reed';
+        document.getElementById('lobby-create-btn').click();
+        document.getElementById('lobby-join-btn').click();
+        document.getElementById('lobby-join-btn').click();
+      });
+      const lobbyCreated = await page.evaluate(() => ({
+        status: document.getElementById('lobby-status').textContent,
+        room: document.getElementById('lobby-room-code').textContent,
+        count: document.getElementById('lobby-player-count').textContent,
+        link: document.getElementById('lobby-link').textContent,
+        players: document.querySelectorAll('#lobby-players li').length,
+        seed: document.getElementById('lobby-seed').textContent,
+        startDisabled: document.getElementById('lobby-start-btn').disabled,
+        finishDisabled: document.getElementById('lobby-finish-btn').disabled
+      }));
+      check('classroom lobby lab creates a room and joins classmates', lobbyCreated.room === 'ROOM7' && lobbyCreated.count === '3' && lobbyCreated.players === 3 && lobbyCreated.link === '?room=ROOM7' && /ROOM7/.test(lobbyCreated.status) && /joined/.test(lobbyCreated.status) && lobbyCreated.seed === '-' && !lobbyCreated.startDisabled && lobbyCreated.finishDisabled, JSON.stringify(lobbyCreated));
+      await page.evaluate(() => { document.getElementById('lobby-start-btn').click(); });
+      const lobbyStarted = await page.evaluate(() => ({
+        status: document.getElementById('lobby-status').textContent,
+        seed: document.getElementById('lobby-seed').textContent,
+        startDisabled: document.getElementById('lobby-start-btn').disabled,
+        finishDisabled: document.getElementById('lobby-finish-btn').disabled
+      }));
+      check('classroom lobby lab starts a seeded shared match', /Match started/.test(lobbyStarted.status) && /^\d+$/.test(lobbyStarted.seed) && lobbyStarted.startDisabled && !lobbyStarted.finishDisabled, JSON.stringify(lobbyStarted));
+      await page.evaluate(() => { document.getElementById('lobby-finish-btn').click(); });
+      const lobbyFinished = await page.evaluate(() => ({
+        status: document.getElementById('lobby-status').textContent,
+        rows: document.querySelectorAll('#lobby-standings li').length,
+        first: (document.querySelector('#lobby-standings li') || {}).textContent || ''
+      }));
+      check('classroom lobby lab fills the class leaderboard on finish', lobbyFinished.rows === 3 && /#1 /.test(lobbyFinished.first) && /Round finished/.test(lobbyFinished.status), JSON.stringify(lobbyFinished));
+      await page.evaluate(() => { document.getElementById('lobby-reset-btn').click(); });
+      const lobbyReset = await page.evaluate(() => ({
+        status: document.getElementById('lobby-status').textContent,
+        room: document.getElementById('lobby-room-code').textContent,
+        count: document.getElementById('lobby-player-count').textContent,
+        seed: document.getElementById('lobby-seed').textContent
+      }));
+      check('classroom lobby lab resets cleanly', /No room yet/.test(lobbyReset.status) && lobbyReset.room === '-' && lobbyReset.count === '0' && lobbyReset.seed === '-', JSON.stringify(lobbyReset));
       check('labs page has no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
       await page.close();
     }

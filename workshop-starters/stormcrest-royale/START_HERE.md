@@ -29,14 +29,21 @@ for a five-rival match with no storm, and use the main Settings panel to equip
 unlocked banners, hats and reticle palettes. On a phone or
 tablet, touch controls appear after the first tap with a short first-run hint.
 A gamepad works too. Settings also has touch/gamepad sensitivity, aim assist,
-screen shake, reduced motion, crosshair size and colour-blind palettes.
+screen shake, reduced motion, crosshair size, colour-blind palettes,
+left-handed touch controls, a compact HUD and touch HUD size. Menus pass focus
+with the D-pad or left stick, A or Enter selects and B or Esc goes back,
+including the pause, briefing and result panels.
 
 ## 3. Follow the workshop
 
 The nine-stage workshop on JVDesignStudio walks you through building each
 system: the island, the player, your first weapon, AI rivals, the full island,
-loot, the storm, bringing it together, and making it your own. An Advance
-section after the stages covers hit feedback, audio polish and extra settings.
+loot, the storm, bringing it together, and making it your own. It is split into
+a course hub, nine stage pages, a Build labs page and an Advance and debugging
+page. The Build labs page has six live browser labs including the Weapon Mastery
+and Skin Picker and the Classroom Lobby Simulator. The Advance and debugging
+page covers hit feedback, audio polish, extra settings, the new systems and
+Echo's five debugging challenges.
 
 Each stage points at the exact file in this project, so you can compare your
 code with a working version at any time.
@@ -96,22 +103,80 @@ FPS at the end. A good target is 3 to 6 minutes per match, a first pickup inside
 longer, tune STAGES in scripts/storm.gd, weapon falloff/bloom in scripts/weapons.gd
 or the loot target in scripts/game.gd.
 
-## 7. Classroom lobby
+Difficulty presets:
 
-On the teacher machine run:
+- Easy: slower reactions (x1.15), damage x0.75, smaller squad share (0.45) and longer quiet wandering (pressure 0.75).
+- Normal: balanced 1.0 scales and a 0.75 squad share.
+- Hard: faster reactions (x0.8), damage x1.35, wider engage range (x1.15), squad share 1.0 and pressure 1.25.
+
+Nearby rivals within 22 metres share sightings and flank. In the last 9 rangers they hunt the nearest opponent, and a rival that has wandered quietly for 9 seconds heads toward the nearest fight so matches keep moving.
+
+## 7. World, rivals and guns
+
+The island has 18 landmarks: the original 15 plus Breezy Bluff, Stonewater
+Quarry and Dewdrop Orchard. Four hills are real walkable terrain with flags and
+loot at the top, and the map and minimap show the hills, lake, roads and storm
+rings. Spawns are spread across the island with farthest-point sampling and 900
+candidate points, the first storm waits 120 seconds and rivals start calmer so
+the early game is about looting, not instant fights. Rivals search loose loot
+and crates, rest and heal when hurt, then call nearby allies to flank later on.
+Match sizes run up to 60 rivals (try the Mega Island preset), and the arsenal
+has six guns including the new Crestfall DMR (key 6 in the Target Range).
+
+## 8. Weather, landmark props and gun attachments
+
+Each island match rolls a weather preset (Clear Skies, Golden Hour, Misty Dawn
+or Storm Front) with matching particles (pollen, leaves, mist motes or rain),
+lightning in Storm Front and looping weather ambience. A plank bridge links
+Lake Lumo to the shrine island, Driftwood Bay has a fishing pier, and
+landmarks carry themed props. Loose loot can drop
+one of three gun attachments: Extended Mag (+50% magazine), Tactical Grip
+(less recoil and bloom) and Laser Sight (tighter spread). Guns also get their
+own tracer colours, muzzle flash sizes and sound pitch.
+
+## 9. Classroom lobby
+
+The browser demo includes Direct P2P, which needs no relay server or account.
+Open Classroom Lobby, press Host P2P and send the invite code to your friend.
+They paste it into Invite code, press Join P2P and send back the reply code.
+Paste the reply code into Reply code and press Connect Reply. Both browsers
+join the same seeded match, see each other's ranger move live, and fill the
+direct standings when the match ends.
+
+Once connected, the host can press Invite Another Player to add up to 4 browsers
+in total. Start P2P Duel Arena for a 2 to 4 player free-for-all, Start
+Co-op Bot Waves for 1 to 4 players against 3 waves of rift bots, or Start
+Co-op Island Survival for endless waves on Island Cove. Duels have 4
+maps (Courtyard, Depot, Twin Towers and Island Cove), health pads, weapon pads (Pulse Rifle,
+Scatter Blaster and Rail Sniper), synced shot tracers, first to 3 eliminations
+and a rematch series score. Rematch keeps the series and cycles the map; Co-op
+waves progress from 2 to 4 bots. The host owns movement validation, shots,
+damage, loot, waves and the winner; guests mirror snapshots. WASD moves, the
+mouse looks, left click fires and Esc frees the mouse; on touch screens a
+stick moves, dragging the other side looks and the FIRE button shoots. Leave
+returns to the main menu.
+
+Tests: `godot --headless --path . -s tests/duel.gd` covers maps, weapons,
+series, co-op waves, four-player spawns and touch input;
+`node tests/stormcrest-p2p-multi.js` checks the 4-browser host-star transport.
+
+For a class on one network (or offline), run:
 
 ```
 npm run relay:stormcrest
 ```
 
-Open the printed `http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/`
-address on each classroom device. Choose Classroom Lobby, create a room as the
-teacher and share the room code (or the link ending `?room=CODE`). Students
+Open the printed
+`http://<teacher-ip>:8789/workshops/demos/stormcrest-royale/index.html?relay=auto`
+address on each classroom device. The `?relay=auto` part tells the demo to use
+that same local relay; `?relay=https://your-relay.example` points at another
+one. Choose Classroom Lobby, create a room as the teacher and share the room
+code (or the link ending `?room=CODE`, which keeps the relay setting). Students
 join, the teacher presses Start Match, and everyone gets the same seeded
-island and loot while results fill the class leaderboard. It needs the relay
-running on the local network. No accounts or history are stored.
+island and loot while live ranger positions and results fill the class
+leaderboard. No accounts or history are stored.
 
-## 8. Export your version to the browser
+## 10. Export your version to the browser
 
 1. Open Editor > Manage Export Templates and install the Web templates once.
 2. Run `.\build_web.ps1` in a terminal from this folder (or use

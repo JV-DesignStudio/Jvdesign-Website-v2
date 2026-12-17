@@ -6309,7 +6309,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-16T10:45:10.000Z",
+    "generated": "2026-12-16T10:59:28.000Z",
     "workshops": 250,
     "workshopPages": 271,
     "games": 34,

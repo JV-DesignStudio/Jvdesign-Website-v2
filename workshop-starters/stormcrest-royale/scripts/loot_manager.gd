@@ -4,7 +4,7 @@ extends Node3D
 const LOOT_SCENE := preload("res://scenes/loot.tscn")
 const RARITY_WEIGHTS := [44, 27, 16, 9, 4]
 const HIDDEN_RARITY_WEIGHTS := [14, 24, 28, 22, 12]
-const WEAPON_WEIGHTS := {"pistol": 18, "smg": 22, "ar": 22, "shotgun": 20, "sniper": 18}
+const WEAPON_WEIGHTS := {"pistol": 18, "smg": 22, "ar": 22, "shotgun": 20, "sniper": 18, "dmr": 12}
 const AMMO_AMOUNTS := {"light": 36, "medium": 30, "shells": 8, "heavy": 6}
 
 var loot_nodes: Array[Node3D] = []
@@ -89,8 +89,12 @@ func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
 		return {"kind": "health", "weapon_id": "", "rarity": rarity, "amount": 60, "display_name": "Medkit"}
 	elif kind_roll < 0.83:
 		return {"kind": "bandage", "weapon_id": "", "rarity": rarity, "amount": 25, "display_name": "Bandage"}
-	else:
+	elif kind_roll < 0.93:
 		return {"kind": "shield", "weapon_id": "", "rarity": rarity, "amount": 50, "display_name": "Shield Potion"}
+	else:
+		var attach_ids := ["extended_mag", "grip", "laser"]
+		var aid: String = attach_ids[rng.randi_range(0, attach_ids.size() - 1)]
+		return {"kind": "attachment", "weapon_id": aid, "rarity": rarity, "display_name": Weapons.attachment_name(aid)}
 
 
 

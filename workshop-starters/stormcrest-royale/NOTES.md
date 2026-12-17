@@ -104,11 +104,194 @@ the pause menu.
   the choice; `Settings.get_weapon_visuals()` recolours the viewmodel and HUD
   silhouette.
 - `scripts/classroom_lobby.gd` (autoload `Lobby`) connects with a
-  `WebSocketPeer` to the teacher relay, handles room state/start/standings and
-  seeds the match from the host's shared seed (`game._world_seed`).
-  `scripts/stormcrest-lobby-relay.cjs` serves the site and WebSocket on port
-  8789 with in-memory rooms. This is a shared-seed competition, not real-time
-  avatar multiplayer.
+  `WebSocketPeer` to the classroom relay, handles room state/start/standings and
+  seeds the match from the host's shared seed (`game._world_seed`). The
+  exported shell sets `window.STORMCREST_RELAY` from `?relay=` (`auto` means
+  same origin), and the autoload converts an http(s) base to ws(s) plus
+  `/stormcrest-lobby`. `scripts/stormcrest-lobby-relay.cjs` serves the site
+  and WebSocket on port 8789 with in-memory rooms for LAN use.
+- `tools/stormcrest-p2p.js` adds Direct P2P with no relay server. It uses a
+  WebRTC data channel with STUN (none on localhost), a manual offer/answer
+  code exchange, and a polled state queue. `window.StormcrestP2P` exposes
+  `host`, `join`, `acceptAnswer`, `send`, `poll` and `close`. In P2P mode the
+  host side of `classroom_lobby.gd` acts as the room server: it tracks the
+  guest name, sends `welcome`, `state`, `start`, `standings` and `reset`, and
+  relays nothing because the data channel is direct. This is a shared-seed
+  competition with synced ranger positions.
+- `scripts/duel_net.gd` is the host-authoritative compact duel model and
+  `scripts/duel.gd` / `scenes/duel.tscn` are the small arena scene. Both players
+  share a walled arena with cover boxes and two health pads. The host validates
+  movement speed, resolves shots against the other ranger and cover, owns health,
+  eliminations, loot and the winner, and broadcasts `duel_state` snapshots at
+  20 Hz. The guest sends `duel_move` and `duel_fire`; the host answers with
+  `duel_state` and `duel_event`. First to 3 eliminations wins, each hit does 25
+  damage, health pads restore 35 and respawn after 8 seconds. The host sends
+  `duel_restart` for a rematch. `tests/duel.gd` checks the arena rules, loot and
+  snapshot agreement; `tests/stormcrest-duel-p2p.js` checks duel messages over a
+  real WebRTC data channel between two browser pages.
+
+## AI difficulty and squad pressure
+
+- `Settings.get_difficulty_scale()` (and the matching `DIFFICULTY_SCALES` in
+  `enemy.gd`) defines Easy, Normal and Hard with eight scales: accuracy, damage,
+  fire_rate, speed, reaction, engage, squad and pressure.
+  - Easy: accuracy 0.72, damage 0.75, fire_rate 0.8, speed 0.9, reaction 1.15,
+    engage 0.85, squad 0.45, pressure 0.75.
+  - Normal: accuracy, damage, fire_rate and speed 1.0, reaction 1.0, engage
+    1.0, squad 0.75, pressure 1.0.
+  - Hard: accuracy 1.25, damage 1.35, fire_rate 1.15, speed 1.08, reaction 0.8,
+    engage 1.15, squad 1.0, pressure 1.25.
+- Reaction time, engage range and difficulty labels come from Settings and are
+  applied in `enemy.configure()`. `Settings.difficulty_label()` explains each
+  preset in one sentence.
+- Squad pressure: a rival in combat shares the target every 1.8 to 3 seconds
+  with allies within 22 metres (`game.share_target_with_squad`). Allies in
+  explore, loot or investigate move to a flank point beside the sighting and
+  join combat; rivals already in the storm or retreating ignore the call.
+  Squad-aware strafing keeps each rival on its `flank_sign` side instead of
+  randomly flipping.
+- Late-game movement: when 9 or fewer rangers are alive, explore picks a hunt
+  point next to the nearest opponent (clamped to the storm safe zone), and a
+  rival that has wandered for 9 seconds divided by its pressure scale also gets
+  a hunt point. This reduces long quiet stretches and bunched stuck packs.
+- Tests: `tests/ai_difficulty.gd` checks the presets, squad calls, storm
+  immunity, hunt points and full matches on Easy, Normal and Hard;
+  `tests/stormcrest-ai-difficulty.js` checks source and doc sync; the existing
+  `tests/full_match.gd` covers the normal pacing window.
+
+## Input, accessibility and settings polish
+
+- `Settings` stores `left_handed` (controls), `hud_scale` 0.85-1.15
+  (controls) and `compact_hud` (hud). `Settings.touch_layout_scale()` applies
+  compact HUD and size to the touch overlay.
+- `scripts/touch_controls.gd` builds the stick and buttons from the live
+  layout: left-handed mode moves the stick to the right side, mirrors the
+  button positions to the left and changes the look-drag region to the left
+  64 percent of the screen. Compact HUD and HUD size shrink button radii and
+  offsets so the cluster still fits at 844x390 and 390x844. The hint text
+  follows the active layout.
+- Pause settings add Left-handed touch, Compact HUD, Touch HUD size and a
+  reticle palette picker, and show the one-sentence difficulty label. Keyboard,
+  controller and menu control hints are split into separate readable lines.
+- Menu focus: main menu, settings, lobby, bot lobby and the HUD pause,
+  briefing and result panels mark every button, slider, check button, text box
+  and option list focusable. D-pad or left stick moves focus with a repeat
+  delay on the stick, A activates the focused control or toggles a check
+  button, and B or Esc goes back. Gamepad button events call
+  `set_input_as_handled()` so the built-in focus action does not fire twice.
+- Colour-blind reticle palettes remain in `Settings.RETICLE_PALETTES` with
+  `Settings.RETICLE_MAPS`; the pause menu now offers the same unlocked picker
+  as the main settings screen. Tests: `tests/ui_polish.gd` checks persistence,
+  touch layout fit and limits, left-handed mirroring, gamepad focus passing,
+  pause options and palette definitions; `tests/stormcrest-ui-polish.js`
+  checks the source and docs.
+
+## Weather particles, ambience and Co-op Island Survival
+
+- Weather now drives particles and sound. `_setup_weather_particles()` builds a
+  camera-following MultiMesh: rain streaks in Storm Front, drifting leaves in
+  Golden Hour, slow motes in Misty Dawn and pollen in Clear Skies.
+  `_update_weather_particles()` wraps them around the camera. Storm Front also
+  flashes lightning by boosting the sun energy temporarily.
+- `assets/audio/rain_loop.wav` and `wind_loop.wav` are looped by Sound;
+  `Sound.set_weather_ambience(weather_id)` sets rain/wind volume per preset
+  (stormy loudest, misty softest, clear silent) and `_apply_weather()` calls it.
+- P2P arena adds `island_cove` (Island Cove) to the map list and a `survival`
+  mode: 1-4 players hold the cove against endless waves. Wave count, bot health
+  and damage scale each round (up to 9 bots) with faster fire gaps; clearing a
+  wave spawns the next immediately, and the match ends only when both/all
+  players fall, reporting the wave reached. The host remains authoritative for
+  bot movement, damage, waves and snapshots.
+- Lobby: host button "Start Co-op Island Survival" calls
+  `Lobby.start_p2p_survival()`, sends `mode: survival` and `map: island_cove`,
+  and Duel scene shows "Survival Wave N" and an Overrun overlay with wave
+  reached. Rematch keeps Island Cove; tests: `tests/duel.gd`, `tests/modes.gd`,
+  `tests/world_depth.gd` and the updated JS checks.
+
+## Island depth and gun feel
+
+- Weather: `world.gd` selects one of four seeded presets (`clear`, `golden`,
+  `misty`, `stormy`) and applies sky, horizon, sun angle/colour/energy, fog and
+  ambient values. `get_weather()` and `weather_title()` expose the current
+  preset.
+- Terrain detail: a walkable plank bridge with railings crosses Lake Lumo to the
+  shrine island; Driftwood Bay gains a fishing pier with posts and boats; each
+  landmark gets themed props (market stalls, storage tanks, coops and fences,
+  log piles and trail signs, well, radar dish and bunker, crystals, braziers,
+  standing stones and a grove ring). Houses gain a shelf and bed. Themed props
+  are counted by `get_theme_prop_count()`.
+- Gun feel: the DMR now has a ground loot model and a scoped ADS view with
+  `DMR_SCOPE_FOVS`; tracers use per-weapon colours and widths via
+  `spawn_tracer(..., weapon_id)`; muzzle flashes scale and tint per weapon;
+  `Sound.play_weapon` varies pitch for each gun.
+- Attachments: `Weapons.ATTACHMENTS` defines Extended Mag, Tactical Grip and
+  Laser Sight. Loose loot can roll an attachment at a small chance; picking it
+  up sets a global flag (`has_extended_mag`, `has_grip`, `has_laser`) that
+  affects every carried weapon: Extended Mag adds 50% magazine size
+  (`_mag_size`), Grip cuts recoil by 28% and bloom growth by 35%, and Laser
+  Sight tightens spread by 35%. Picked attachments also add small visible parts
+  to the first-person viewmodel.
+- Tests: `tests/world_depth.gd` checks weather, themed props, attachments,
+  DMR scope/loot model and muzzle-flash scaling; `tests/stormcrest-world-depth.js`
+  checks source and docs.
+
+## World pass: spread spawns, survival AI and Crestfall DMR
+
+- Spawns use farthest-point sampling in `game._assign_spawns()` instead of
+  threshold greedy with a 0-distance fallback. The player is placed first, then
+  each rival takes the candidate furthest from everyone already placed, so 31
+  or 41 rangers spread evenly across the island. The world generates 420
+  candidate spawn points. The first storm wait is 120 seconds and rivals use a
+  calmer engage range for the first 20 seconds.
+- Rival counts are raised to 40 (`AI_COUNT := 40`, settings clamp 1-40, bot
+  lobby slider 40, Big Island preset). Extra rivals scale normal loot spawns by
+  four each above 30.
+- AI survival: rivals start with at least one heal item. Wounded rivals rest
+  and heal (`_try_rest_and_heal` / `rest` state) when no target is visible,
+  retreat and use cover earlier (heal_at values raised), search loot with a
+  0.25 s scan throttle, and walk to unopened loot crates (`_find_nearest_crate`)
+  and open them when no loose loot is close. The earlier squad pressure and
+  late-game hunt still apply.
+- Island: a 15th landmark, Ranger Camp, sits at (-88, -60) with tents, palisade
+  posts, a watchtower, campfire, crates, loot and a banner. New roads link it to
+  Storm Spire and Signal Station. `_build_world_props()` adds 22 waist-high
+  barricade cover walls (some with nearby loot) and hay bales around the farm.
+- Guns: `Weapons.DEFS` gains the `dmr` Crestfall DMR (46 damage, 190 m range,
+  8-round magazine, heavy ammo, semi-auto). It has a first-person viewmodel,
+  HUD silhouette icon, enemy model length, loot weight and rifle-class sound.
+  Training Range carries six weapons with key 6 and shows 1-6.
+- Tests: `tests/world_pass.gd` checks spawn spread, 40 rivals, 120 s first
+  wait, Ranger Camp, AI rest/heal and crate finding, and the DMR;
+  `tests/stormcrest-world-update.js` checks source and docs.
+
+## P2P arena upgrades
+
+- `tools/stormcrest-p2p.js` now runs a host-star: one host holds up to three
+  WebRTC data channels (4 players total). `host()` opens slot 1, `invite()`
+  adds the next guest slot, `acceptAnswer()` replies to the latest invite,
+  `send()` broadcasts from the host (guest sends to the host) and
+  `sendTo(slot, text)` targets one guest. Host incoming messages carry
+  `__peer = slot`; `poll()` returns `opened` slots so Lobby can attach each new
+  guest. `tests/stormcrest-p2p-multi.js` checks all four pages.
+- `scripts/classroom_lobby.gd` maps slot N to player id N+1, welcomes each
+  guest with its id, and pings duel/co-op starts with mode, map and player
+  count. P2P results/standings are keyed per player id.
+- `scripts/duel_net.gd` has three maps (`MAP_ORDER`: courtyard, depot, towers),
+  four weapons (`WEAPONS`: pistol, rifle, shotgun, sniper with per-weapon
+  damage, cooldown, pellets, spread and range), health pads and weapon pads,
+  2-4 player FFA, three co-op bot waves (2, 3 and 4 bots), per-player series
+  wins (`series`), map/match metadata and shot events with tracer start/end
+  points. The host validates movement speed, cover, hit rays, cooldowns, pellet
+  spread, loot, wave progression and the winner.
+- `scripts/duel.gd` renders all opponents and bots, rebuilds the arena on a map
+  change, draws fading tracer and impact meshes, tracks local health changes for
+  damage feedback, shows weapon/map/wave/series HUD text and a Leave button.
+- `scripts/duel_touch.gd` adds a touch stick, look drag and held FIRE button
+  (plus a Leave button in the HUD), following left-handed, compact HUD and HUD
+  size settings.
+- Tests: `tests/duel.gd` (maps, weapons, series rematch, coop waves, 4P spawns,
+  touch), `tests/stormcrest-p2p-multi.js` (4-browser transport), plus the
+  existing P2P/duel browser tests.
 
 ## Workshop labs and media
 
@@ -169,8 +352,46 @@ the pause menu.
 - On touch or gamepad, aim assist nudges yaw and pitch toward a rival near the
   centre of the screen while aiming or firing.
 - Loot now has 160 spawns across the 140 metre island, with extra open-world
-  loot spots between the 14 landmarks. Rivals pick a landmark inside the safe
+  loot spots between the 18 landmarks. Rivals pick a landmark inside the safe
   zone about 60% of the time so they use the whole island.
+
+## Island life update
+
+- Walkable hills: `world.gd` keeps four `HILL_DEFS` entries (centre, radius,
+  height). `terrain_height_at(x, z)` evaluates a smooth cosine bell
+  `height * 0.5 * (1 + cos(PI * t))`, keeping the maximum slope under 38 degrees
+  so a CharacterBody3D can walk up every hill. `_build_hills` builds a ringed
+  SurfaceTool mound mesh with vertex colours and analytic normals, plus a
+  matching `ConcavePolygonShape3D` collider on the obstacle body. Each summit
+  gets a flag, pole, crate and hidden loot point; scatter trees, bushes, rocks,
+  barricades, hay bales and POI props skip hill footprints. Spawn points, summit
+  crates, loot points and safe-zone drops snap to the hill height.
+- More places: three new landmarks bring the island to 18. Breezy Bluff (30,
+  -96) has a lookout tower, wind flags and a windbreak; Stonewater Quarry (108,
+  16) has terraced walls, cut blocks, a crane and an office shed; Dewdrop
+  Orchard (2, 100) has rows of fruit trees, a packing shed, fence and apple
+  crates. Roads connect all three to the existing network and searchable crates
+  and themed props extend to them automatically.
+- Better spawns and more players: the spawn candidate field grew to 900 points,
+  the player starts from an inner-ring pool (18 to 92 metres from the centre)
+  and farthest-point assignment still spreads every rival apart. The rival cap
+  is now 60 with 60 names, `Settings.match_bot_count` clamps to 60 and the Bot
+  Lobby has a Mega Island (60 rivals) preset next to Big Island (40 rivals).
+  Loot still scales four spawns per rival above 30.
+- Map feel and UI: `map_overlay.gd` draws the lake, walkable hills with contour
+  rings, two-tone roads, storm and safe-zone glows, type-shaped landmark
+  markers with label pills, a player heading ring, north marker, 50 m scale
+  bar, legend, and live landmark, ranger and weather counts. `minimap.gd` adds
+  the lake, hills, roads, storm glow, frame and north tick. HUD panels use the
+  glass-style shadowed theme with health and shield numbers, and the main menu
+  wraps the title in a glass card with an island feature line.
+- Smoother play: `physics/common/physics_interpolation` is enabled so physics
+  bodies render smoothly between ticks, world box and cylinder meshes are
+  cached, and the sun uses two-split shadows with a 92 metre shadow distance.
+- Tests: `tests/island_life.gd` checks 18 landmarks, the height field, walkable
+  slope limits, concave hill colliders, terrain-aware spawns, summit loot and a
+  real player walk up a hill. `tests/world_pass.gd` now runs the 60-rival match
+  and checks the new places and spawn spread.
 
 ## Game state and signals
 
@@ -219,7 +440,7 @@ The test parks the rivals, wakes one at a time, and checks:
 - footsteps, impact, ricochet, shield break, heartbeat and storm ambience
 - FOV, invert Y and toggle aim settings
 - storm warning label and damage direction arc
-- 14 landmarks, 160 loot spawns, character select on HUD/arms, touch look,
+- 18 landmarks (walkable hills, summit loot), 160+ loot spawns, character select on HUD/arms, touch look,
   gamepad polling, aim assist, reduced-motion/screen-shake toggles, crosshair
   size/palette settings, champion unlock and the reload/wind sound hooks
 - slide movement and camera roll, weapon falloff/bloom balance, rival head

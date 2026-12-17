@@ -58,6 +58,13 @@ func _draw() -> void:
 			_rect(w * 0.7, cy - 2.0, w * 0.22, 5.0, light)
 			_rect(w * 0.36, cy + 2.0, w * 0.14, 6.0, col)
 			_rect(w * 0.12, cy - 6.0, w * 0.12, 8.0, accent)
+		"dmr":
+			_rect(w * 0.1, cy - 7.0, w * 0.62, 8.0, base)
+			_rect(w * 0.72, cy - 8.0, w * 0.24, 3.5, light)
+			_rect(w * 0.72, cy - 3.0, w * 0.24, 3.5, light)
+			_rect(w * 0.34, cy - 13.0, w * 0.26, 5.0, col)
+			_rect(w * 0.4, cy - 8.0, w * 0.1, 2.5, light)
+			_rect(w * 0.36, cy + 1.0, w * 0.08, 11.0, accent)
 		"sniper":
 			_rect(w * 0.08, cy - 7.0, w * 0.66, 8.0, base)
 			_rect(w * 0.74, cy - 10.0, w * 0.22, 4.0, light)
@@ -68,6 +75,6 @@ func _draw() -> void:
 			_rect(w * 0.5, cy + 1.0, w * 0.07, 12.0, accent)
 		_:
 			_rect(w * 0.25, cy - 8.0, w * 0.5, 10.0, light)
-	var gem_positions: Dictionary = {"pistol": 0.55, "smg": 0.42, "ar": 0.35, "shotgun": 0.5, "sniper": 0.48}
+	var gem_positions: Dictionary = {"pistol": 0.55, "smg": 0.42, "ar": 0.35, "shotgun": 0.5, "sniper": 0.48, "dmr": 0.5}
 	var gem_x: float = float(gem_positions.get(weapon_id, 0.5))
 	draw_rect(Rect2(w * gem_x, cy - 12.0, 7.0, 7.0), _rarity_color)

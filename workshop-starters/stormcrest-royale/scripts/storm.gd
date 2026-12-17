@@ -3,7 +3,7 @@ extends Node3D
 ## anyone caught outside it. The next safe zone is always inside the current one.
 
 const STAGES := [
-	{"wait": 90.0, "shrink": 40.0, "radius": 100.0, "dps": 1.0},
+	{"wait": 120.0, "shrink": 40.0, "radius": 100.0, "dps": 1.0},
 	{"wait": 80.0, "shrink": 38.0, "radius": 72.0, "dps": 2.0},
 	{"wait": 65.0, "shrink": 32.0, "radius": 48.0, "dps": 4.0},
 	{"wait": 52.0, "shrink": 28.0, "radius": 30.0, "dps": 7.0},

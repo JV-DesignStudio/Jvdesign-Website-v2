@@ -106,8 +106,17 @@ func _run() -> void:
 			if no_target_frames > 120 and not sim.enemies.is_empty():
 				chase_count += 1
 				var chase = sim.enemies[chase_count % sim.enemies.size()]
-				var ang := float(chase_count) * 1.3
-				sim.player.global_position = chase.global_position + Vector3(cos(ang), 0.2, sin(ang)) * 3.0
+				for attempt in 18:
+					var ang := float(chase_count) * 1.3 + float(attempt) * 0.37
+					var radius := 2.6 if attempt < 9 else 4.0
+					var candidate: Vector3 = chase.global_position + Vector3(cos(ang), 0.2, sin(ang)) * radius
+					var eye_c := candidate + Vector3(0, 1.55, 0)
+					var chest_c: Vector3 = chase.global_position + Vector3(0, 1.15, 0)
+					var qc := PhysicsRayQueryParameters3D.create(eye_c, chest_c, 3, [sim.player.get_rid()])
+					var hc: Dictionary = sim.world.get_world_3d().direct_space_state.intersect_ray(qc)
+					if hc.is_empty() or hc["collider"] == chase:
+						sim.player.global_position = candidate
+						break
 				no_target_frames = 0
 		else:
 			no_target_frames = 0
@@ -125,7 +134,13 @@ func _run() -> void:
 	await physics_frame
 	Engine.time_scale = 1.0
 	var duration: float = sim.match_time
-	check("full match ends in a win", sim.state == "won", "state=%s time=%.1fs frames=%d alive=%d" % [sim.state, duration, frames, sim.get_alive_count()])
+	var dbg := ""
+	if sim.state != "won":
+		for e in sim.enemies:
+			if is_instance_valid(e) and e.alive:
+				dbg += " [state=%s hp=%.0f shield=%.0f items=%d/%d pos=%s target=%s visible=%s storm_c=%s r=%.1f]" % [e.state, e.hp, e.shield_val, e.heal_items, e.shield_items, str(e.global_position), str(e.target != null), str(e.target_visible), str(sim.storm.current_center), sim.storm.current_radius]
+		dbg += " [player pos=%s weapon=%s]" % [str(sim.player.global_position), str(sim.player.get_current_weapon_id())]
+	check("full match ends in a win", sim.state == "won", "state=%s time=%.1fs frames=%d alive=%d%s" % [sim.state, duration, frames, sim.get_alive_count(), dbg])
 	check("match finishes inside the storm window", duration >= 30.0 and duration <= 650.0, "time=%.1fs" % duration)
 	check("full match leaves one ranger", sim.get_alive_count() == 1, "alive=%d" % sim.get_alive_count())
 	var stats: Dictionary = sim.get_player_stats()
