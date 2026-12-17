@@ -66,6 +66,8 @@ func _run() -> void:
 	lobby.leave_room(false)
 	check("leave clears the error and pending state", lobby._socket_error == "" and lobby.room_code == "" and lobby.players.is_empty() and not lobby.connected)
 	check("LAN share origin fallback is present outside the browser", lobby.share_origin().begins_with("http://<teacher-ip>:8789"), lobby.share_origin())
+	check("invite and reply links extract their P2P codes", lobby._p2p_extract_code("https://jvdesignstudio.co.uk/workshops/demos/stormcrest-royale/index.html#p2p-offer=ABC123", "p2p-offer") == "ABC123" and lobby._p2p_extract_code("https://jvdesignstudio.co.uk/#p2p-reply=REPLY_9", "p2p-reply") == "REPLY_9" and lobby._p2p_extract_code("RAWCODE", "p2p-offer") == "RAWCODE")
+	check("P2P link helpers are blank outside the browser", lobby.p2p_invite_link() == "" and lobby.p2p_reply_link() == "")
 
 	print("RESULT %d/%d checks passed, %d failed" % [checks - failures, checks, failures])
 	quit(0 if failures == 0 else 1)

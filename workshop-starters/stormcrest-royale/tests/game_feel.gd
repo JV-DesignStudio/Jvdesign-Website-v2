@@ -53,6 +53,30 @@ func _run() -> void:
 	game.hud.minimap.queue_redraw()
 
 	var player = game.player
+	var lobby = root.get_node("Lobby")
+	var remote_avatar = load("res://scripts/remote_ranger.gd").new()
+	remote_avatar.setup("Friend", Color(0.2, 0.6, 1.0))
+	game.add_child(remote_avatar)
+	remote_avatar.position = player.global_position + Vector3(0, 0, -5.0)
+	game.remote_avatars[2] = remote_avatar
+	var eye: Vector3 = player.camera.global_position
+	var aim_dir: Vector3 = (remote_avatar.global_position + Vector3(0, 1.1, 0) - eye).normalized()
+	var remote_hit: Dictionary = game.find_remote_hit(eye, aim_dir, 20.0)
+	check("remote ranger hit test finds body or head", not remote_hit.is_empty() and int(remote_hit.get("id", 0)) == 2 and float(remote_hit.get("distance", 0.0)) > 0.0)
+	lobby.client_id = 1
+	lobby.connected = true
+	lobby.in_match = true
+	lobby.game_events.clear()
+	lobby.game_events.append({"type": "event", "event": "hit", "id": 2, "target": 1, "damage": 12.0, "headshot": false})
+	var hp_before: float = player.health
+	game._update_lobby_events()
+	check("incoming PvP hit damages the local player", player.health < hp_before and lobby.game_events.is_empty(), "hp=%.0f" % player.health)
+	game.remote_avatars.erase(2)
+	remote_avatar.queue_free()
+	lobby.connected = false
+	lobby.in_match = false
+	lobby.client_id = -1
+
 	player.velocity = Vector3(0, 0, -9.0)
 	player.slide_timer = 0.0
 	player.slide_cooldown = 0.0

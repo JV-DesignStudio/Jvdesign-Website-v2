@@ -236,7 +236,10 @@ function startRelay(opts) {
             dx: Math.max(-1, Math.min(1, Number(msg.dx) || 0)),
             dy: Math.max(-1, Math.min(1, Number(msg.dy) || 0)),
             dz: Math.max(-1, Math.min(1, Number(msg.dz) || 0)),
-            weapon: cleanName(msg.weapon, 'pistol', 24)
+            weapon: cleanName(msg.weapon, 'pistol', 24),
+            target: Math.max(0, Math.min(64, Math.trunc(Number(msg.target) || 0))),
+            damage: Math.max(0, Math.min(500, Number(msg.damage) || 0)),
+            headshot: !!msg.headshot
           };
           broadcast(room, ev, ws);
         } else if (msg.type === 'result') {

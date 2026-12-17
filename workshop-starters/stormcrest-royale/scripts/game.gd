@@ -142,9 +142,13 @@ func _build_match() -> void:
 	var spawn_list: Array[Vector3] = world.get_spawn_points()
 	var spawn_count := bot_target
 	var assignments: Array[Vector3] = _assign_spawns(spawn_list, spawn_count + 1, rng)
+	var online_lobby: bool = Lobby != null and Lobby.connected and Lobby.in_match and Lobby.client_id > 0
+	var online_seat := 0
+	if online_lobby:
+		online_seat = posmod(int(Lobby.client_id) - 1, maxi(1, assignments.size()))
 	var player_spawn: Vector3 = Vector3(0, 0.1, 22)
 	if not assignments.is_empty():
-		player_spawn = assignments[0]
+		player_spawn = assignments[online_seat]
 	player.position = player_spawn + Vector3(0, 0.15, 0)
 	var to_center := (Vector3(0, 0, 0) - player_spawn)
 	if to_center.length() > 0.1:
@@ -159,10 +163,14 @@ func _build_match() -> void:
 	var names := ENEMY_NAMES.duplicate()
 	_shuffle(names, rng)
 	var used_spawns: Array[Vector3] = []
+	if online_lobby:
+		var reserved_seats := mini(4 if Lobby.p2p_role != "" else 8, assignments.size())
+		for seat in reserved_seats:
+			used_spawns.append(assignments[seat])
 	for i in spawn_count:
 		var personality: String = PERSONALITY_CYCLE[i % PERSONALITY_CYCLE.size()]
 		var spawn_pos := _pick_enemy_spawn(spawn_list, used_spawns, player_spawn)
-		if i + 1 < assignments.size():
+		if not online_lobby and i + 1 < assignments.size():
 			spawn_pos = assignments[i + 1] + Vector3(0, 0.1, 0)
 		if practice_mode:
 			var ang := TAU * float(i) / float(maxi(spawn_count, 1)) + 0.4
@@ -387,11 +395,67 @@ func send_lobby_shot(origin: Vector3, dir: Vector3, weapon_id: String) -> void:
 	})
 
 
+func send_lobby_hit(target_id: int, damage: float, headshot: bool) -> void:
+	if Lobby == null or not Lobby.connected or not Lobby.in_match:
+		return
+	Lobby.send_game_event("hit", {"target": target_id, "damage": damage, "headshot": headshot})
+
+
+func _ray_sphere_distance(origin: Vector3, dir: Vector3, center: Vector3, radius: float) -> float:
+	var oc := center - origin
+	var t := oc.dot(dir)
+	if t < 0.0:
+		return -1.0
+	var d2 := oc.length_squared() - t * t
+	var r2 := radius * radius
+	if d2 > r2:
+		return -1.0
+	return maxf(0.0, t - sqrt(maxf(0.0, r2 - d2)))
+
+
+func find_remote_hit(origin: Vector3, dir: Vector3, max_dist: float) -> Dictionary:
+	if Lobby == null or remote_avatars.is_empty():
+		return {}
+	var best: Dictionary = {}
+	var best_dist := max_dist
+	var d := dir.normalized()
+	for id in remote_avatars.keys():
+		var node = remote_avatars[id]
+		if not is_instance_valid(node):
+			continue
+		var base: Vector3 = node.global_position
+		var head_d := _ray_sphere_distance(origin, d, base + Vector3(0, 1.78, 0), 0.34)
+		var body_d := _ray_sphere_distance(origin, d, base + Vector3(0, 1.12, 0), 0.64)
+		var hit_d := -1.0
+		var headshot := false
+		if body_d >= 0.0:
+			hit_d = body_d
+		if head_d >= 0.0 and (hit_d < 0.0 or head_d < hit_d):
+			hit_d = head_d
+			headshot = true
+		if hit_d >= 0.0 and hit_d < best_dist:
+			best_dist = hit_d
+			best = {
+				"id": int(id),
+				"distance": hit_d,
+				"headshot": headshot,
+				"point": origin + d * hit_d,
+			}
+	return best
+
+
 func _update_lobby_events() -> void:
 	if Lobby == null:
 		return
 	for ev in Lobby.take_game_events():
-		if str(ev.get("event", "")) != "shot":
+		var kind := str(ev.get("event", ""))
+		if kind == "hit":
+			if int(ev.get("target", -1)) == int(Lobby.client_id) and player != null and is_instance_valid(player) and player.alive:
+				var attacker_id := int(ev.get("id", -1))
+				var attacker = remote_avatars.get(attacker_id, null)
+				player.take_damage(maxf(0.0, float(ev.get("damage", 0.0))), attacker, true)
+			continue
+		if kind != "shot":
 			continue
 		var origin := Vector3(float(ev.get("x", 0.0)), float(ev.get("y", 0.0)), float(ev.get("z", 0.0)))
 		var dir := Vector3(float(ev.get("dx", 0.0)), float(ev.get("dy", 0.0)), float(ev.get("dz", -1.0)))

@@ -58,6 +58,8 @@ var _lobby_connect_card: Control
 var _lobby_modes_card: Control
 var _lobby_leave_button: Button
 var _lobby_link_copied := false
+var _p2p_offer_copied := ""
+var _p2p_reply_copied := ""
 var _lobby_p2p_offer: TextEdit
 var _lobby_p2p_reply: TextEdit
 var _lobby_start_button: Button
@@ -1529,7 +1531,17 @@ func _build_bot_lobby() -> void:
 func _maybe_enter_lobby() -> void:
 	if Lobby == null:
 		return
-	if Lobby.pending_room != "":
+	if Lobby.pending_p2p_offer != "":
+		var offer_code := Lobby.pending_p2p_offer
+		Lobby.pending_p2p_offer = ""
+		_lobby_layer.visible = true
+		if _lobby_name_input.text == "":
+			_lobby_name_input.text = Lobby.default_name()
+		_p2p_offer_copied = ""
+		_p2p_reply_copied = ""
+		Lobby.join_p2p(_lobby_name_input.text, offer_code)
+		_refresh_lobby()
+	elif Lobby.pending_room != "":
 		_lobby_layer.visible = true
 		_lobby_code_input.text = Lobby.pending_room
 		_lobby_name_input.text = Lobby.default_name()
@@ -1553,6 +1565,8 @@ func _on_lobby_create() -> void:
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
 	_lobby_link_copied = false
+	_p2p_offer_copied = ""
+	_p2p_reply_copied = ""
 	if Lobby.relay_available():
 		Lobby.create_room(_lobby_name_input.text)
 		_lobby_code_input.text = Lobby.room_code
@@ -1608,6 +1622,8 @@ func _on_lobby_leave() -> void:
 	Sound.play("click")
 	Lobby.leave_room()
 	_lobby_link_copied = false
+	_p2p_offer_copied = ""
+	_p2p_reply_copied = ""
 	if _lobby_p2p_offer:
 		_lobby_p2p_offer.text = ""
 	if _lobby_p2p_reply:
@@ -1621,6 +1637,8 @@ func _on_lobby_p2p_host() -> void:
 	Sound.play("click")
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
+	_p2p_offer_copied = ""
+	_p2p_reply_copied = ""
 	if _lobby_p2p_offer:
 		_lobby_p2p_offer.text = ""
 	if _lobby_p2p_reply:
@@ -1635,10 +1653,12 @@ func _on_lobby_p2p_join() -> void:
 	if invite == "":
 		invite = _lobby_code_input.text.strip_edges()
 	if invite == "":
-		_lobby_status.text = "Paste the host's invite code first"
+		_lobby_status.text = "Paste the host's invite link or code first"
 		return
 	if _lobby_name_input.text.strip_edges() == "":
 		_lobby_name_input.text = Lobby.default_name()
+	_p2p_offer_copied = ""
+	_p2p_reply_copied = ""
 	if _lobby_p2p_reply:
 		_lobby_p2p_reply.text = ""
 	Lobby.join_p2p(_lobby_name_input.text, invite)
@@ -1649,7 +1669,7 @@ func _on_lobby_p2p_connect_reply() -> void:
 	Sound.play("click")
 	var reply_code := _lobby_p2p_reply.text.strip_edges() if _lobby_p2p_reply else ""
 	if reply_code == "":
-		_lobby_status.text = "Paste your friend's reply code first"
+		_lobby_status.text = "Paste your friend's reply link or code first"
 		return
 	Lobby.accept_p2p_reply(reply_code)
 	_refresh_lobby()
@@ -1658,24 +1678,30 @@ func _on_lobby_p2p_connect_reply() -> void:
 func _on_lobby_copy_code(which: String) -> void:
 	Sound.play("click")
 	var text := ""
-	if which == "offer" and _lobby_p2p_offer:
-		text = _lobby_p2p_offer.text.strip_edges()
-	elif which == "reply" and _lobby_p2p_reply:
-		text = _lobby_p2p_reply.text.strip_edges()
+	if which == "offer":
+		if Lobby.p2p_role == "host" and Lobby.p2p_invite_link() != "":
+			text = Lobby.p2p_invite_link()
+		elif _lobby_p2p_offer:
+			text = _lobby_p2p_offer.text.strip_edges()
+	elif which == "reply":
+		if Lobby.p2p_role == "guest" and Lobby.p2p_reply_link() != "":
+			text = Lobby.p2p_reply_link()
+		elif _lobby_p2p_reply:
+			text = _lobby_p2p_reply.text.strip_edges()
 	if text == "":
-		_lobby_status.text = "No code to copy yet"
+		_lobby_status.text = "No link to copy yet"
 		return
 	DisplayServer.clipboard_set(text)
-	_lobby_status.text = "Code copied to clipboard"
+	_lobby_status.text = "Link copied to clipboard"
 
 
 func _on_lobby_copy_share() -> void:
 	Sound.play("click")
 	var text := ""
 	if Lobby.p2p_role == "host" and Lobby.p2p_offer_code != "":
-		text = Lobby.p2p_offer_code
+		text = Lobby.p2p_invite_link() if Lobby.p2p_invite_link() != "" else Lobby.p2p_offer_code
 	elif Lobby.p2p_role == "guest" and Lobby.p2p_reply_code != "":
-		text = Lobby.p2p_reply_code
+		text = Lobby.p2p_reply_link() if Lobby.p2p_reply_link() != "" else Lobby.p2p_reply_code
 	elif Lobby.p2p_role == "" and Lobby.share_url() != "":
 		text = Lobby.share_url()
 	elif Lobby.room_code != "":
@@ -1687,7 +1713,7 @@ func _on_lobby_copy_share() -> void:
 	if Lobby.p2p_role == "" and Lobby.share_url() != "":
 		_lobby_link_copied = true
 		_refresh_lobby()
-	_lobby_status.text = "Copied the room link and code" if Lobby.p2p_role == "" else "Copied the direct P2P code"
+	_lobby_status.text = "Copied the room link and code" if Lobby.p2p_role == "" else "Copied the direct P2P link"
 
 
 func _on_lobby_start() -> void:
@@ -1773,7 +1799,7 @@ func _refresh_lobby() -> void:
 		if Lobby.relay_available():
 			_lobby_room_hint.text = "Class relay ready: Create Room makes a short code and a class link. Students who open the link join automatically."
 		else:
-			_lobby_room_hint.text = "No server needed: Create Room starts Direct P2P and gives you an invite code. Join Room accepts the host's invite code (paste it here or below)."
+			_lobby_room_hint.text = "No server needed: Create Room starts Direct P2P and gives you an invite link. Students open the link to join; Join Room also accepts an invite link (paste it here or below)."
 	if _lobby_connect_card:
 		_lobby_connect_card.visible = not Lobby.connected and not Lobby.connecting and Lobby.p2p_role == ""
 	if _lobby_p2p_card:
@@ -1786,16 +1812,16 @@ func _refresh_lobby() -> void:
 		_lobby_join_button.text = "Join Room" if Lobby.relay_available() else "Join Room / Invite"
 	if _lobby_share_button:
 		if Lobby.p2p_role == "host" and Lobby.p2p_offer_code != "":
-			_lobby_share_button.text = "Copy Invite Code"
+			_lobby_share_button.text = "Copy Invite Link"
 		elif Lobby.p2p_role == "guest" and Lobby.p2p_reply_code != "":
-			_lobby_share_button.text = "Copy Reply Code"
+			_lobby_share_button.text = "Copy Reply Link"
 		else:
 			_lobby_share_button.text = "Copy Share Link"
 	if _lobby_leave_button:
 		_lobby_leave_button.visible = Lobby.connected or Lobby.connecting or Lobby.p2p_role != "" or Lobby.room_code != ""
 		_lobby_leave_button.text = "Leave Room" if (Lobby.connected or Lobby.p2p_role != "") else "Cancel"
 	if Lobby.p2p_role != "":
-		_lobby_share_label.text = "Direct P2P: no relay server. Copy the codes and send them to your friend."
+		_lobby_share_label.text = "Website P2P (no server): send the invite link. They open it, then send the reply link back."
 	elif Lobby.room_code != "":
 		var room_link := Lobby.share_url()
 		if room_link != "":
@@ -1809,22 +1835,36 @@ func _refresh_lobby() -> void:
 		if Lobby.p2p_role == "host":
 			_lobby_p2p_offer.editable = false
 			_lobby_p2p_reply.editable = true
-			if _lobby_p2p_offer.text != Lobby.p2p_offer_code:
+			var invite_link := Lobby.p2p_invite_link()
+			if invite_link != "":
+				if _lobby_p2p_offer.text != invite_link:
+					_lobby_p2p_offer.text = invite_link
+				if _p2p_offer_copied != Lobby.p2p_offer_code:
+					_p2p_offer_copied = Lobby.p2p_offer_code
+					DisplayServer.clipboard_set(invite_link)
+			elif _lobby_p2p_offer.text != Lobby.p2p_offer_code:
 				_lobby_p2p_offer.text = Lobby.p2p_offer_code
-			_lobby_p2p_offer.placeholder_text = "Invite code appears here. Select it and copy it to your friend."
-			_lobby_p2p_reply.placeholder_text = "Paste your friend's reply code here, then press Connect Reply."
+			_lobby_p2p_offer.placeholder_text = "Invite link appears here. Send it to your student."
+			_lobby_p2p_reply.placeholder_text = "Paste the reply link (or code) here, then press Connect Reply."
 		elif Lobby.p2p_role == "guest":
-			_lobby_p2p_offer.editable = Lobby.p2p_reply_code == ""
+			_lobby_p2p_offer.editable = false
 			_lobby_p2p_reply.editable = false
-			if _lobby_p2p_reply.text != Lobby.p2p_reply_code:
+			var reply_link := Lobby.p2p_reply_link()
+			if reply_link != "":
+				if _lobby_p2p_reply.text != reply_link:
+					_lobby_p2p_reply.text = reply_link
+				if _p2p_reply_copied != Lobby.p2p_reply_code:
+					_p2p_reply_copied = Lobby.p2p_reply_code
+					DisplayServer.clipboard_set(reply_link)
+			elif _lobby_p2p_reply.text != Lobby.p2p_reply_code:
 				_lobby_p2p_reply.text = Lobby.p2p_reply_code
-			_lobby_p2p_offer.placeholder_text = "Paste the host's invite code here, then press Join P2P."
-			_lobby_p2p_reply.placeholder_text = "Reply code appears here. Select it and copy it back to the host."
+			_lobby_p2p_offer.placeholder_text = "Invite link received. Open the link to join, or send the reply link back."
+			_lobby_p2p_reply.placeholder_text = "Reply link appears here. Send it back to the host."
 		else:
 			_lobby_p2p_offer.editable = true
 			_lobby_p2p_reply.editable = true
-			_lobby_p2p_offer.placeholder_text = "Invite code appears here for the host, or paste one here as the guest"
-			_lobby_p2p_reply.placeholder_text = "Reply code appears here for the guest, or paste one here as the host"
+			_lobby_p2p_offer.placeholder_text = "Invite link appears here for the host, or paste one here as the guest"
+			_lobby_p2p_reply.placeholder_text = "Reply link appears here for the guest, or paste one here as the host"
 	if _lobby_start_button:
 		_lobby_start_button.visible = Lobby.connected
 		_lobby_start_button.disabled = not (Lobby.connected and Lobby.is_host)

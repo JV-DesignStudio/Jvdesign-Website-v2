@@ -31,7 +31,7 @@ check('Join P2P can read the invite code from the room field too',
   main.includes('invite = _lobby_code_input.text.strip_edges()') && main.includes('Lobby.join_p2p(_lobby_name_input.text, invite)'));
 check('lobby tells the player which flow works without a server',
   main.includes('No server needed: Create Room starts Direct P2P') && main.includes('Create Room and Join Room use this Direct P2P flow automatically') &&
-  main.includes('Copy Invite Code') && main.includes('Connect Reply'));
+  main.includes('Copy Invite Link') && main.includes('Connect Reply'));
 check('docs explain the room fix and P2P fallback',
   /Create Room/.test(readme) && /Direct P2P/.test(readme) && /No server needed|no server/.test(startHere) &&
   /Create Room/.test(notes) && /Direct P2P/.test(advance));

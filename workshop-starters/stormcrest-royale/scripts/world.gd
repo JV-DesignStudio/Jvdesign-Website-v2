@@ -199,6 +199,42 @@ func _collect_static_meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 			_collect_static_meshes(child, out)
 
 
+func _append_arrays_vertex_colored(st: SurfaceTool, arrays: Array, xform: Transform3D, col: Color) -> void:
+	if arrays.is_empty():
+		return
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if verts.is_empty():
+		return
+	var normals := PackedVector3Array()
+	if arrays[Mesh.ARRAY_NORMAL] != null:
+		normals = arrays[Mesh.ARRAY_NORMAL]
+	var indices := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		indices = arrays[Mesh.ARRAY_INDEX]
+	if indices.size() > 0:
+		for idx in indices:
+			if idx >= verts.size():
+				continue
+			st.set_color(col)
+			if idx < normals.size():
+				st.set_normal((xform.basis * normals[idx]).normalized())
+			st.add_vertex(xform * verts[idx])
+	else:
+		for i in verts.size():
+			st.set_color(col)
+			if i < normals.size():
+				st.set_normal((xform.basis * normals[i]).normalized())
+			st.add_vertex(xform * verts[i])
+
+
+func _append_vertex_colored(st: SurfaceTool, mesh: Mesh, xform: Transform3D, col: Color) -> void:
+	if mesh is ArrayMesh:
+		for surface in mesh.get_surface_count():
+			_append_arrays_vertex_colored(st, mesh.surface_get_arrays(surface), xform, col)
+		return
+	_append_arrays_vertex_colored(st, mesh.get_mesh_arrays(), xform, col)
+
+
 func _batch_static_meshes() -> void:
 	var items: Array[MeshInstance3D] = []
 	_collect_static_meshes(self, items)
@@ -211,16 +247,32 @@ func _batch_static_meshes() -> void:
 		var mat = mi.material_override
 		if not (mat is StandardMaterial3D):
 			continue
-		var key := _material_batch_key(mat)
+		var smat: StandardMaterial3D = mat
+		if smat.vertex_color_use_as_albedo or smat.albedo_texture != null:
+			continue
+		var vertex_mode: bool = smat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+		var key := ""
+		var rough := snappedf(smat.roughness, 0.25)
+		var metal := snappedf(smat.metallic, 0.25)
+		if vertex_mode:
+			if smat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or smat.emission_enabled:
+				key = "vertex-unshaded"
+			else:
+				key = "vertex-lit|%.2f|%.2f" % [rough, metal]
+		else:
+			key = "exact|" + _material_batch_key(smat)
 		if not groups.has(key):
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			groups[key] = {"mat": mat, "st": st, "nodes": []}
+			groups[key] = {"mat": smat, "st": st, "nodes": [], "exact": not vertex_mode, "rough": rough, "metal": metal}
 		var group: Dictionary = groups[key]
 		var st_existing: SurfaceTool = group["st"]
 		var xform := _relative_to_world(mi)
-		for surface in mi.mesh.get_surface_count():
-			st_existing.append_from(mi.mesh, surface, xform)
+		if bool(group["exact"]):
+			for surface in mi.mesh.get_surface_count():
+				st_existing.append_from(mi.mesh, surface, xform)
+		else:
+			_append_vertex_colored(st_existing, mi.mesh, xform, smat.albedo_color)
 		var group_nodes: Array = group["nodes"]
 		group_nodes.append(mi)
 	var batch_root := Node3D.new()
@@ -240,7 +292,18 @@ func _batch_static_meshes() -> void:
 		batch_mesh.name = "Batch_%02d" % order
 		order += 1
 		batch_mesh.mesh = merged
-		batch_mesh.material_override = group["mat"]
+		if bool(group["exact"]):
+			batch_mesh.material_override = group["mat"]
+		else:
+			var vm := StandardMaterial3D.new()
+			vm.vertex_color_use_as_albedo = true
+			if str(key).begins_with("vertex-unshaded"):
+				vm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				vm.roughness = 1.0
+			else:
+				vm.roughness = float(group["rough"])
+				vm.metallic = float(group["metal"])
+			batch_mesh.material_override = vm
 		batch_root.add_child(batch_mesh)
 		static_batch_count += 1
 		for entry in group_nodes:

@@ -1015,13 +1015,33 @@ func _fire() -> void:
 		var query := PhysicsRayQueryParameters3D.create(origin, end_point, 3, [get_rid()])
 		query.collide_with_areas = false
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		var world_dist := float(def["range"])
 		if not hit.is_empty():
 			end_point = hit["position"]
+			world_dist = origin.distance_to(end_point)
+		var remote_hit: Dictionary = {}
+		if game != null and game.has_method("find_remote_hit"):
+			remote_hit = game.find_remote_hit(origin, dir, world_dist)
+		if not remote_hit.is_empty():
+			end_point = remote_hit["point"]
+			var rdist := float(remote_hit.get("distance", world_dist))
+			var falloff: float = clampf(1.0 - (rdist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)
+			var remote_headshot: bool = bool(remote_hit.get("headshot", false))
+			var zone_mult := 1.75 if remote_headshot else 1.0
+			var dmg := float(def["damage"]) * float(rar["mult"]) * falloff * zone_mult
+			did_hit = true
+			if remote_headshot:
+				last_hit_headshot = true
+			damage_dealt += dmg
+			shot_damage += dmg
+			if game.has_method("send_lobby_hit"):
+				game.send_lobby_hit(int(remote_hit.get("id", -1)), dmg, remote_headshot)
+		elif not hit.is_empty():
 			var collider = hit["collider"]
 			var hit_character := false
 			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
 				hit_character = true
-				var dist := origin.distance_to(end_point)
+				var dist := world_dist
 				var falloff: float = clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)
 				var hit_offset: Vector3 = hit["position"] - collider.global_position
 				var headshot: bool = collider.is_in_group("enemy") and hit_offset.y >= 1.5

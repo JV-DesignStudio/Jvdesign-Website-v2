@@ -68,19 +68,34 @@ check('full map gives landmarks bigger markers and readable labels plus gunfire 
   mapOverlay.includes('Gunfire red dots on the overview') &&
   mapOverlay.includes('"gunfire"') &&
   mapOverlay.includes('"online friend"'));
-check('online shots, remote muzzle flash and lobby events work',
+check('online shots, PvP hits, remote muzzle flash and lobby events work',
   game.includes('func send_lobby_shot(origin: Vector3, dir: Vector3, weapon_id: String) -> void:') &&
+  game.includes('func send_lobby_hit(target_id: int, damage: float, headshot: bool) -> void:') &&
+  game.includes('func find_remote_hit(origin: Vector3, dir: Vector3, max_dist: float) -> Dictionary:') &&
+  game.includes('func _ray_sphere_distance(') &&
+  game.includes('if kind == "hit":') &&
+  game.includes('online_seat = posmod(int(Lobby.client_id) - 1') &&
   game.includes('func _update_lobby_events() -> void:') &&
   game.includes('avatar.play_fire()') &&
   player.includes('game.send_lobby_shot(camera.global_position') &&
+  player.includes('game.find_remote_hit(origin, dir, world_dist)') &&
+  player.includes('game.send_lobby_hit(int(remote_hit.get("id", -1))') &&
   remote.includes('func play_fire() -> void:') &&
   remote.includes('_muzzle_flash') &&
   lobby.includes('func send_game_event(kind: String, data: Dictionary = {}) -> void:') &&
   lobby.includes('func take_game_events() -> Array[Dictionary]:') &&
   relay.includes("msg.type === 'event'") &&
+  relay.includes('target: Math.max(0, Math.min(64, Math.trunc(Number(msg.target) || 0)))') &&
   relay.includes('broadcast(room, ev, ws)'));
 check('lobby auto-hosts, drains socket errors, resets rooms and keeps a compact connected layout',
   lobby.includes('var pending_host := false') &&
+  lobby.includes('var pending_p2p_offer := ""') &&
+  lobby.includes('func p2p_invite_link() -> String:') &&
+  lobby.includes('func p2p_reply_link() -> String:') &&
+  lobby.includes('func _p2p_extract_code(text: String, marker: String) -> String:') &&
+  main.includes('if Lobby.pending_p2p_offer != "":') &&
+  main.includes('Lobby.p2p_invite_link()') &&
+  main.includes('Lobby.p2p_reply_link()') &&
   lobby.includes('func _room_code_valid(code: String) -> bool:') &&
   lobby.includes('while socket.get_available_packet_count() > 0:') &&
   lobby.includes('_socket_error') &&
@@ -108,9 +123,10 @@ check('web defaults are lighter and capped at 60 FPS',
   hud.includes('fps_now < 48.0') && hud.includes('_perf_steps < 4'));
 check('docs describe the feel, map, minimap, gunfire dots and lobby improvements',
   /minimap/i.test(readme) && /gunfire/i.test(readme) && /slide/i.test(readme) &&
-  /minimap/i.test(startHere) && /gunfire/i.test(startHere) &&
+  /invite link/i.test(readme) && /PvP hit/i.test(readme) && !/wrangler|Durable Object/i.test(readme) &&
+  /minimap/i.test(startHere) && /gunfire/i.test(startHere) && /invite link/i.test(startHere) &&
   /game feel/i.test(notes) && /minimap/i.test(notes) && /classroom/i.test(notes) &&
-  /minimap/i.test(advance) && /slide/i.test(advance));
+  /minimap/i.test(advance) && /slide/i.test(advance) && /p2p-offer/i.test(advance));
 check('game feel tests exist', fs.existsSync(path.join(ROOT, 'tests', 'stormcrest-game-feel.js')) && fs.existsSync(path.join(ROOT, 'tests', 'stormcrest-lobby-browsers.js')) && fs.existsSync(path.join(SRC, 'tests', 'lobby.gd')) && fs.existsSync(path.join(SRC, 'tests', 'game_feel.gd')));
 
 if (failures) {

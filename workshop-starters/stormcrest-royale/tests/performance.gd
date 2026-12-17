@@ -70,7 +70,7 @@ func _run() -> void:
 		if part.visibility_range_end <= 0.0:
 			all_cull = false
 	check("rival body parts have distance ranges", all_cull)
-	check("world batches static meshes into fewer draws", game.world.static_batch_source_meshes > 500 and game.world.static_batch_count < 220, "%d meshes -> %d batches" % [game.world.static_batch_source_meshes, game.world.static_batch_count])
+	check("world batches static meshes into fewer draws", game.world.static_batch_source_meshes > 500 and game.world.static_batch_count <= 8, "%d meshes -> %d batches" % [game.world.static_batch_source_meshes, game.world.static_batch_count])
 
 	settings.quality = 0
 	game.apply_quality()

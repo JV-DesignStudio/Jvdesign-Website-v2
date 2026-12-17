@@ -29,6 +29,7 @@ var match_seed := 0
 var in_match := false
 var pending_room := ""
 var pending_host := false
+var pending_p2p_offer := ""
 var _socket_error := ""
 var _result_sent := false
 
@@ -63,6 +64,12 @@ func _ready() -> void:
 			host_rx.compile("(?:[?&])host=1(?:&|$)")
 			if host_rx.search(search) != null:
 				pending_host = true
+			var hash_text := str(js.eval("window.location.hash"))
+			var offer_rx := RegEx.new()
+			offer_rx.compile("p2p-offer=([A-Za-z0-9_-]+)")
+			var offer_found := offer_rx.search(search + "&" + hash_text)
+			if offer_found != null:
+				pending_p2p_offer = offer_found.get_string(1)
 
 
 func _configured_relay() -> String:
@@ -224,6 +231,42 @@ func _p2p_clean_code(text: String) -> String:
 	return out
 
 
+func _p2p_extract_code(text: String, marker: String) -> String:
+	var rx := RegEx.new()
+	rx.compile(marker + "=([A-Za-z0-9_-]+)")
+	var found := rx.search(text)
+	if found != null:
+		return found.get_string(1)
+	return _p2p_clean_code(text)
+
+
+func _web_page_link() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var js = Engine.get_singleton("JavaScriptBridge")
+	if js == null:
+		return ""
+	return str(js.eval("location.origin+location.pathname")).trim_suffix("/")
+
+
+func p2p_invite_link() -> String:
+	if p2p_role != "host" or p2p_offer_code == "":
+		return ""
+	var base := _web_page_link()
+	if base == "":
+		return ""
+	return base + "#p2p-offer=" + p2p_offer_code
+
+
+func p2p_reply_link() -> String:
+	if p2p_role != "guest" or p2p_reply_code == "":
+		return ""
+	var base := _web_page_link()
+	if base == "":
+		return ""
+	return base + "#p2p-reply=" + p2p_reply_code
+
+
 func _p2p_begin_host(display_name: String) -> void:
 	player_name = display_name.strip_edges()
 	if player_name == "":
@@ -288,9 +331,9 @@ func _p2p_begin_guest(display_name: String) -> void:
 
 func join_p2p(display_name: String, offer_code: String) -> bool:
 	leave_room(false)
-	var code := _p2p_clean_code(offer_code)
+	var code := _p2p_extract_code(offer_code, "p2p-offer")
 	if code == "":
-		status_text = "Paste the host's invite code first"
+		status_text = "Paste the host's invite link or code first"
 		lobby_updated.emit()
 		return false
 	if not p2p_supported():
@@ -310,9 +353,9 @@ func join_p2p(display_name: String, offer_code: String) -> bool:
 func accept_p2p_reply(answer_code: String) -> bool:
 	if p2p_role != "host":
 		return false
-	var code := _p2p_clean_code(answer_code)
+	var code := _p2p_extract_code(answer_code, "p2p-reply")
 	if code == "":
-		status_text = "Paste your friend's reply code first"
+		status_text = "Paste your friend's reply link or code first"
 		lobby_updated.emit()
 		return false
 	var ok: bool = _p2p_ok(_p2p_eval("StormcrestP2P.acceptAnswer(" + JSON.stringify(code) + ")"))
@@ -376,6 +419,7 @@ func leave_room(emit_update: bool = true) -> void:
 	_result_sent = false
 	_socket_error = ""
 	pending_room = ""
+	pending_p2p_offer = ""
 	status_text = "Not connected"
 	if emit_update:
 		lobby_updated.emit()

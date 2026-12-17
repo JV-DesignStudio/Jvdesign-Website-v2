@@ -48,11 +48,13 @@ the touch MELEE button). All five attachments have real effects: Extended Mag,
 Tactical Grip, Laser Sight, Muzzle Brake and Speed Loader. The HUD shows your
 name, stance, weapon chips, active attachments, reload bar and health numbers.
 In Classroom Lobby there is no server needed on the
-public demo: Create Room starts Direct P2P and gives an invite code, and Join
-Room accepts that invite code (or a short room code when the teacher relay is
-running). With the teacher relay (`npm run relay:stormcrest -- --open`), press
-Create Room to copy the class link, students open the link and join
-automatically, then the host presses Start Match. If students cannot connect,
+public website: Create Room starts Direct P2P and gives an invite link. A
+student opens the link and joins automatically, then sends the reply link back
+for the host to paste and press Connect Reply. The host presses Start Match
+once everyone is in; up to four browsers can join with Invite Another Player.
+The optional teacher relay (`npm run relay:stormcrest -- --open`) can give
+short room codes for a class on one network; nothing needs Cloudflare or any
+hosted service. If students cannot connect through a local teacher relay,
 allow Node through the Windows firewall on private networks. After a match,
 Return to Lobby resets the room for a rematch; Leave Room disconnects. For
 slower school laptops, first-run defaults are Low (fast) with a 60 FPS browser

@@ -65,6 +65,9 @@ function check(name, ok, detail = '') {
     guest.send({ type: 'event', event: 'shot', x: 1.5, y: 1.7, z: -2.5, dx: 0, dy: 0, dz: -1, weapon: 'ar' });
     const shot = await host.waitFor((m) => m.type === 'event' && m.event === 'shot', 'shot event');
     check('relay forwards classroom shot events', shot.name === 'Student' && shot.id === 2 && shot.weapon === 'ar' && Math.abs(shot.x - 1.5) < 0.001);
+    guest.send({ type: 'event', event: 'hit', target: 1, damage: 24.5, headshot: true });
+    const hit = await host.waitFor((m) => m.type === 'event' && m.event === 'hit', 'hit event');
+    check('relay forwards PvP hit events with target, damage and headshot', hit.target === 1 && Math.abs(hit.damage - 24.5) < 0.001 && hit.headshot === true && hit.name === 'Student');
     host.send({ type: 'reset' });
     const reset = await guest.waitFor((m) => m.type === 'reset', 'reset');
     check('relay broadcasts a lobby reset for rematch', reset.room === 'CLASS1');

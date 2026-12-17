@@ -51,8 +51,9 @@ These notes are for mentors and for learners who want to go deeper.
 - The full 60-rival loot budget is 220 items (was 280). The per-frame ammo
   pickup loop walks the loot array backwards instead of calling
   `duplicate()` every frame.
-- `world._batch_static_meshes()` merges 1,352 static world MeshInstance3D nodes
-  by material into 183 ArrayMesh batches after the navmesh bake. Dynamic roots
+- `world._batch_static_meshes()` merges 1,442 static world MeshInstance3D nodes
+  into 2 vertex-coloured ArrayMesh batches after the navmesh bake (lit and
+  unshaded; vertex-coloured ground/hills and transparent water stay separate). Dynamic roots
   (ocean, lake, banners, windmill rotor, doors, crates) stay separate. Rival
   bodies and limbs merge into about 7 vertex-coloured meshes per rival, and loot
   models merge into one mesh per pickup; shared loot meshes/materials remain
@@ -79,16 +80,26 @@ These notes are for mentors and for learners who want to go deeper.
   and turns the player's own marker into a red dot while firing. The full map
   has larger markers (17 px glow), larger 15 px label pills, gunfire dots and a
   legend entry.
-- **Online playing together:** shared `event` packets forward `shot` events
-  through the local relay, Cloudflare worker source and P2P host-star. Remote
-  shots draw tracers, play distance-scaled weapon sounds, add red minimap blips
-  and trigger `remote_ranger.play_fire()` muzzle flashes. The lobby auto-hosts
-  with `?host=1` (the relay `--open` link), drains socket error packets before
-  showing connection errors, updates host role from `state.you`, resets rooms
-  locally and remotely, and sends `reset` on the relay. The connected layout
-  hides the connect/P2P cards, puts Copy/Start/Leave above the fold, and the
-  result screen offers Return to Lobby (host resets the room) or Leave Room;
-  starting local modes leaves any room first.
+- **Online playing together (website only):** the shipped lobby needs no hosted
+  service. Create Room starts Direct P2P and produces an invite link
+  (`#p2p-offer=...`); opening that link auto-joins and produces a reply link
+  (`#p2p-reply=...`). The host pastes the reply link and presses Connect Reply.
+  Up to four browsers connect through the P2P host-star, with no Cloudflare or
+  relay required. Shared `event` packets forward shot and PvP hit events
+  through the P2P host-star (and the optional local LAN relay when used).
+  Remote shots draw tracers, play distance-scaled weapon sounds, add red minimap
+  blips and trigger `remote_ranger.play_fire()` muzzle flashes. `player._fire`
+  checks `game.find_remote_hit()` (head and body spheres per remote avatar)
+  before local hits; a remote hit sends a `hit` event with target, damage and
+  headshot, and the target applies it through `player.take_damage`. Online
+  matches give each client a different spawn seat (`posmod(client_id - 1, ...)`)
+  and reserve the online seats before placing bots. The lobby
+  auto-joins from an invite link, auto-copies the invite/reply links, shows
+  copyable links in the P2P card, drains socket error packets for the optional
+  relay, resets rooms locally and remotely, and offers Return to Lobby or Leave
+  Room on the result screen. The connected layout hides the connect/P2P cards
+  and puts Copy/Start/Leave above the fold; starting local modes leaves any
+  room first.
 - **Tests:** `tests/stormcrest-game-feel.js`, `tests/stormcrest-performance-classroom.js`,
   `tests/stormcrest-classroom-link.js` and `tests/lobby.gd` cover these paths.
 
@@ -97,14 +108,18 @@ These notes are for mentors and for learners who want to go deeper.
 - **Performance:** loot and rival resource sharing, distance culling, quality
   aware shadows and weather, lighter minimap and loot budgets, and the adaptive
   performance guard above.
-- **Classroom quick start:** `npm run relay:stormcrest -- --open` starts the
-  static site and relay on port 8789 and opens the demo. The relay injects a
-  `stormcrest-lan-origin` meta tag with the teacher's LAN address, so
-  `classroom_lobby.gd` `share_origin()` builds a class link students can open;
-  `?room=CODE` auto-joins on load. Create Room copies that class link
-  automatically, the lobby shows the link and code, and the Direct P2P card is
-  hidden when a relay is active so only the simple steps remain. The host's
-  Start Match button is unchanged and works as soon as the room connects.
+- **Classroom quick start (website only):** open Classroom Lobby and press
+  Create Room. Direct P2P creates an invite link and copies it when ready; a
+  student opens that link, joins automatically and copies a reply link. Send
+  the reply link back, paste it into the host's reply field and press Connect
+  Reply. The host presses Start Match at the top of the lobby. No server,
+  Cloudflare or account is needed for up to four browsers. Invite Another Player
+  repeats the invite/reply link step for each extra student.
+- **Optional local teacher relay:** `npm run relay:stormcrest -- --open` starts
+  the static site and a LAN WebSocket relay on port 8789 and opens the demo.
+  The relay injects a `stormcrest-lan-origin` meta tag with the teacher's LAN
+  address, so short 4-letter room codes and `?room=CODE` auto-join work without
+  any hosted service. The Direct P2P card is hidden while the relay is active.
 - **Tests:** `tests/performance.gd` checks shared loot/rival resources,
   culling, quality toggles, shadow splits, weather trimming and the loot budget;
   `tests/stormcrest-performance-classroom.js` checks the source, relay LAN tag,
@@ -529,12 +544,11 @@ the pause menu.
   contracts), Midnight (Level 6) and Snow (1 win or 4 daily contracts).
   `active_look_palette()` falls back to Classic, and the Character / Loadout
   screen shows lock requirements and only allows unlocked choices.
-- Audio and hosted relay prep: a quietly looping synthesised `menu_loop.wav`
+- Audio and optional relay prep: a quietly looping synthesised `menu_loop.wav`
   plays on the main menu and stops in matches, training and the duel arena.
-  `share-worker/src/stormcrest.js` adds a Cloudflare Durable Object relay at
-  `/stormcrest-lobby` matching the local relay protocol; deploy from
-  `share-worker` with `npx wrangler deploy`, then pass `?relay=https://host`
-  or bake the host into `HOSTED_RELAY` in `tools/brand-web.cjs`.
+  The website lobby works entirely on the static site with Direct P2P links;
+  an optional self-hosted relay can still be used with `?relay=https://host`
+  if a classroom wants short room codes, but no hosted service is required.
 - Workshop: stage 2 covers the updated keyboard controls, stage 4 covers rival
   looting, movement and items with verified snippets, stage 5/8/9 counts are
   updated to 18 landmarks, 60 rivals and the new Character / Loadout screen,

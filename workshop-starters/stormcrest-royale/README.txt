@@ -104,14 +104,19 @@ screenshots of the menu, map, lobby, weapon skins and gameplay from this build.
 
 Classroom lobby
 ---------------
-The browser demo includes Direct P2P, which needs no relay server or account.
-Open Classroom Lobby, press Host P2P and send the invite code to your friend.
-They paste it into Invite code, press Join P2P, and send the reply code back;
-the host pastes it and presses Connect Reply. Both browsers join the same
-seeded match and see each other's ranger as a named remote avatar with live
-positions and health. Each device still runs its own seeded bots and results
-fill the direct standings. After connecting, the host can press Invite Another Player to add up to four
-browsers in total. Start P2P Duel Arena for a 2-4 player free-for-all, Start
+The browser demo works on the website alone with Direct P2P: no relay server,
+no Cloudflare and no account are needed. Open Classroom Lobby and press Create
+Room. The host gets an invite link shown in the lobby, with a Copy Invite Link
+button (auto-copy is attempted when ready). Send that link to a student: opening it joins
+automatically and creates a reply link. Send the reply link back to the host,
+paste it into the reply box and press Connect Reply. Both browsers connect
+directly, join the same seeded match and see each other's ranger as a named
+remote avatar with live positions and health. Each online player gets a
+separate spawn seat, and shots, tracers, muzzle flashes and PvP hits are shared:
+a remote hit sends damage to that player, including headshots. Each device still
+runs its own seeded bots and results fill the direct standings. After connecting, the host can press
+Invite Another Player to add up to four browsers in total (one invite/reply
+link pair per student). Start P2P Duel Arena for a 2-4 player free-for-all, Start
 Co-op Bot Waves for 1-4 players against three waves of rift bots, or Start
 Co-op Island Survival for endless scaling waves on Island Cove. The arena has
 three maps (Courtyard, Depot and Twin Towers), health pads, weapon pads (Pulse
@@ -119,8 +124,10 @@ Rifle, Scatter Blaster, Rail Sniper), synced shot tracers, host-authoritative
 damage, first to 3 eliminations, a rematch series score and map cycling on
 rematch. Touch screens get a move stick, look drag and a FIRE button.
 
-For a class on one network, run `npm run relay:stormcrest -- --open` (or
-`npm run relay:stormcrest:open`) from the Jvdesign-Website-v2 folder. The relay
+The teacher relay is optional for a class on one network: run
+`npm run relay:stormcrest -- --open` (or `npm run relay:stormcrest:open`) from
+the Jvdesign-Website-v2 folder when you want short 4-letter room codes instead
+of P2P links. The relay
 serves the demo and the WebSocket lobby on port 8789 and adds the teacher's LAN
 address to the page. The teacher link opens with `relay=auto&host=1`, so the
 game creates a room automatically and copies the class link. Students just open
@@ -139,9 +146,9 @@ First-run defaults are Low (fast): 0.65 render scale, no sun shadows and a 60
 FPS cap in the browser. Low quality uses one short shadow split when shadows are
 on, about a third of the weather particles and no rival avoidance. If the game
 stays under 48 FPS for 1.5 seconds, performance mode steps render scale down by
-8% at a time to 45%, turns shadows off and saves it. The world batches 1,350+
-static meshes into about 180 draw batches, each rival's body and limbs merge
-into about 7 meshes, and each loot pickup merges into one model mesh. Loot and
+8% at a time to 45%, turns shadows off and saves it. The world batches 1,442
+static meshes into 2 vertex-coloured draw batches, each rival's body and limbs
+merge into about 7 meshes, and each loot pickup merges into one model mesh. Loot and
 rivals still cull with distance; the minimap redraws 20 times a second; the
 ammo pickup check no longer copies the whole loot list every frame; and a full
 60-rival match spawns 220 pickups instead of 280. Press F3 to see FPS and render
@@ -239,19 +246,21 @@ knee pads, gloves and backpack detail. Remote online rangers now take their
 character, outfit palette and hat from the synced data, and the 2D character
 preview draws a fuller animated ranger with banner stripe and weapon.
 
-Create Room and Join Room now work without a relay server. On the public demo
+Create Room and Join Room work without a relay server. On the public website
 there is no WebSocket server, so Create Room starts a Direct P2P session and
-shows an invite code, and Join Room accepts the host's invite code (pasted in
-the room field or Invite code box). The guest copies the reply code back and
-the host presses Connect Reply. When the teacher relay is running (?relay=auto
-or port 8789), Create Room and Join Room use short room codes as before. The
-lobby explains which flow is active.
+shows an invite link; Join Room accepts that link (or the raw invite code) in
+the room field or Invite box. Opening the invite link joins automatically. The
+student sends back the reply link (or code) and the host presses Connect Reply.
+When the optional teacher relay is running (?relay=auto or port 8789), Create
+Room and Join Room use short room codes instead. The lobby explains which flow
+is active.
 
 Online lobby and map visuals
 ----------------------------
-The Classroom Lobby is now split into rounded cards: a live status pill and
-large room code header, a room form, the Direct P2P code exchange, side-by-side
-Players and Class standings lists, and the host game buttons. A Copy Share Link
+The Classroom Lobby is split into rounded cards: a live status pill and room
+header, Copy/Start/Leave actions at the top, a compact join form, the Direct P2P
+invite/reply link exchange, side-by-side Players and Class standings lists, and
+the host game buttons. A Copy Share Link
 button copies the room link or the current P2P invite/reply code. During a live
 match an online HUD card shows the room or Direct P2P mode, whether you are host
 or guest, and each player's health. Classmates appear as animated remote
