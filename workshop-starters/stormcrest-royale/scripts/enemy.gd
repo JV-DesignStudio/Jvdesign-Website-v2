@@ -132,6 +132,8 @@ var _slide_roll := 0.0
 var has_extended_mag := false
 var has_grip := false
 var has_laser := false
+var has_muzzle_brake := false
+var has_speed_loader := false
 var attachments: Array[String] = []
 
 
@@ -196,6 +198,8 @@ func _ready() -> void:
 	has_extended_mag = false
 	has_grip = false
 	has_laser = false
+	has_muzzle_brake = false
+	has_speed_loader = false
 	attachments.clear()
 	heal_items = rng.randi_range(1, 2)
 	shield_items = rng.randi_range(0, 2)
@@ -747,6 +751,10 @@ func _find_best_loot(max_dist: float) -> Node3D:
 					continue
 				if aid == "laser" and has_laser:
 					continue
+				if aid == "muzzle_brake" and has_muzzle_brake:
+					continue
+				if aid == "speed_loader" and has_speed_loader:
+					continue
 				score += 7.0
 			"health", "bandage":
 				if not need_heal:
@@ -978,6 +986,12 @@ func _consume_loot(loot) -> void:
 			elif aid == "laser" and not has_laser:
 				has_laser = true
 				attachments.append(aid)
+			elif aid == "muzzle_brake" and not has_muzzle_brake:
+				has_muzzle_brake = true
+				attachments.append(aid)
+			elif aid == "speed_loader" and not has_speed_loader:
+				has_speed_loader = true
+				attachments.append(aid)
 		"ammo":
 			pass
 		"health", "bandage":
@@ -1108,7 +1122,10 @@ func _update_retreat_state(delta: float) -> void:
 
 func _start_reload() -> void:
 	var def := Weapons.get_def(str(weapon["id"]))
-	reload_timer = float(def["reload"]) * 1.15
+	var reload_time := float(def["reload"]) * 1.15
+	if has_speed_loader:
+		reload_time *= 0.68
+	reload_timer = reload_time
 	ammo_in_mag = 0
 
 
@@ -1138,6 +1155,8 @@ func _shoot_at(tgt) -> void:
 		chance = minf(1.0, chance + 0.05)
 	if has_grip:
 		chance = minf(1.0, chance * 1.08)
+	if has_muzzle_brake:
+		chance = minf(1.0, chance * 1.04)
 	var space := get_world_3d().direct_space_state
 	for p in int(def["pellets"]):
 		var dir := base_dir

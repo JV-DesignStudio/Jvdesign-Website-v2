@@ -29,6 +29,8 @@ var send_timer := 0.0
 var snapshot_timer := 0.0
 var tick_timer := 0.0
 var _recoil := 0.0
+var _cam_recoil_pitch := 0.0
+var _cam_recoil_yaw := 0.0
 var _hit_marker_timer := 0.0
 var _damage_flash_timer := 0.0
 var _rendered_map := ""
@@ -392,7 +394,7 @@ func _update_camera() -> void:
 	if camera == null:
 		return
 	camera.position = Vector3(local_pos.x, DuelNetScript.EYE_HEIGHT, local_pos.y)
-	camera.rotation = Vector3(local_pitch, local_yaw, 0.0)
+	camera.rotation = Vector3(local_pitch + _cam_recoil_pitch, local_yaw + _cam_recoil_yaw, 0.0)
 	if weapon_view:
 		weapon_view.position = Vector3(0.3, -0.24, -0.52 + _recoil * 0.12)
 
@@ -958,6 +960,9 @@ func _fire_local() -> void:
 	var wdef: Dictionary = net.weapon_def(_local_weapon)
 	fire_cooldown = float(wdef["cooldown"])
 	_recoil = 1.0
+	var recoil_kick := 0.02 + float(wdef["spread"]) * 0.35
+	_cam_recoil_pitch += recoil_kick
+	_cam_recoil_yaw += randf_range(-1.0, 1.0) * recoil_kick * 0.55
 	_fire_sound(_local_weapon)
 	var dir := (-camera.global_transform.basis.z).normalized()
 	if _is_host:
@@ -1061,6 +1066,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	_recoil = maxf(0.0, _recoil - delta * 7.0)
+	_cam_recoil_pitch = lerpf(_cam_recoil_pitch, 0.0, 1.0 - exp(-7.0 * delta))
+	_cam_recoil_yaw = lerpf(_cam_recoil_yaw, 0.0, 1.0 - exp(-7.0 * delta))
 	if _hit_marker_timer > 0.0:
 		_hit_marker_timer = maxf(0.0, _hit_marker_timer - delta)
 		if _hit_marker_timer <= 0.0 and hit_marker:

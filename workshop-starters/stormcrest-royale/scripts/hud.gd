@@ -63,6 +63,7 @@ var _slots_label: Label
 var _slot_panels: Array[PanelContainer] = []
 var _slot_labels: Array[Label] = []
 var _items_label: Label
+var _attachment_label: Label
 var _online_panel: PanelContainer
 var _online_label: Label
 var _online_roster_label: Label
@@ -325,8 +326,10 @@ func _build_hud() -> void:
 	items_box.add_theme_constant_override("separation", 3)
 	items_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_items_label = _make_label("Bandages x1   Medkits x0   Shields x1", 15, Color(0.95, 0.95, 0.9))
-	var keys_hint := _make_label("H heal | G shield | Tab bag | M map | Esc pause", 12, Color(0.76, 0.84, 0.94))
+	_attachment_label = _make_label("Attachments: none", 12, Color(0.9, 0.86, 0.6))
+	var keys_hint := _make_label("H heal | G shield | V melee | Tab bag | M map | Esc pause", 12, Color(0.76, 0.84, 0.94))
 	items_box.add_child(_items_label)
+	items_box.add_child(_attachment_label)
 	items_box.add_child(keys_hint)
 	items_panel.add_child(items_box)
 	_root.add_child(items_panel)
@@ -440,7 +443,7 @@ func _build_briefing() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	var controls := _make_label(
-		"WASD move | Mouse look | Left click fire | Right click + wheel aim/zoom | 1-6 weapons | Q swap\n" +
+		"WASD move | Mouse look | Left click fire | Right click + wheel aim/zoom | 1-6 weapons | Q swap | V melee\n" +
 		"R reload | E pick up | H heal | G shield | Shift sprint | Ctrl/C crouch+slide | Space jump/vault | Tab bag | M map\n" +
 		"F3 FPS | Esc pause    Gamepad: sticks move/look, RT fire, LT aim, A jump, X reload, Y pick up, B swap, D-pad actions, Start pause",
 		13, Color(0.95, 0.96, 1.0))
@@ -573,10 +576,10 @@ func _build_pause() -> void:
 	palette_opt.item_selected.connect(_on_pause_palette_selected)
 	palette_row.add_child(palette_opt)
 	box.add_child(palette_row)
-	var keys_kb := _make_label("Keyboard: WASD move | mouse look | click fire | right click aim | 1-6 weapons | Q swap | R reload | E pickup | H heal | G shield | Shift sprint | Ctrl / C slide | Space jump | Tab bag | M map | Esc pause", 12, Color(0.74, 0.82, 0.94))
+	var keys_kb := _make_label("Keyboard: WASD move | mouse look | click fire | right click aim | 1-6 weapons | Q swap | V melee | R reload | E pickup | H heal | G shield | Shift sprint | Ctrl / C slide | Space jump | Tab bag | M map | Esc pause", 12, Color(0.74, 0.82, 0.94))
 	keys_kb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys_kb)
-	var keys_pad := _make_label("Controller: left stick move | right stick look | RT fire | LT aim | A jump | X reload | Y pickup | B swap | D-pad up heal | down shield | left slide | right map | Start pause", 12, Color(0.74, 0.82, 0.94))
+	var keys_pad := _make_label("Controller: left stick move | right stick look | RT fire | LT aim | A jump | X reload | Y pickup | B swap | L3 melee | D-pad up heal | down shield | left slide | right map | Start pause", 12, Color(0.74, 0.82, 0.94))
 	keys_pad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys_pad)
 	var keys_menu := _make_label("Menus: D-pad or left stick moves focus | A / Enter selects | B / Esc goes back", 12, Color(1.0, 0.9, 0.62))
@@ -1182,6 +1185,19 @@ func _process(delta: float) -> void:
 		else:
 			chip_panel.visible = false
 	_items_label.text = "Bandages x%d   Medkits x%d   Shields x%d\nAmmo  L:%d  M:%d  S:%d  H:%d" % [player.bandages, player.medkits, player.shield_items, int(player.ammo_pool.get("light", 0)), int(player.ammo_pool.get("medium", 0)), int(player.ammo_pool.get("shells", 0)), int(player.ammo_pool.get("heavy", 0))]
+	if _attachment_label:
+		var att_parts: Array[String] = []
+		if player.has_extended_mag:
+			att_parts.append("EXT MAG")
+		if player.has_grip:
+			att_parts.append("GRIP")
+		if player.has_laser:
+			att_parts.append("LASER")
+		if player.has_muzzle_brake:
+			att_parts.append("BRAKE")
+		if player.has_speed_loader:
+			att_parts.append("SPEED LOAD")
+		_attachment_label.text = "Attachments: " + ("  ".join(PackedStringArray(att_parts)) if not att_parts.is_empty() else "none")
 	var prompt := ""
 	if game and game.has_method("get_interaction_prompt"):
 		prompt = game.get_interaction_prompt()

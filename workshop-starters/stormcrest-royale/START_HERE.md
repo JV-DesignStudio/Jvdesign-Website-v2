@@ -41,9 +41,13 @@ with the D-pad or left stick, A or Enter selects and B or Esc goes back,
 including the pause, briefing and result panels.
 
 The main menu also has a Character / Loadout screen. Set your name, character,
-outfit colour palette, hat, banner and a starter loadout of up to three weapons
-(plus weapon skins). The HUD shows your name, stance, weapon chips, reload bar
-and health/shield numbers. In Classroom Lobby there is no server needed on the
+outfit colour palette, hat and banner and choose weapon skins. Every battle
+royale match starts with the Pepper Pistol only; loot the rest on the island.
+Guns have recoil and hipfire spread, and melee is on V (L3 on a controller or
+the touch MELEE button). All five attachments have real effects: Extended Mag,
+Tactical Grip, Laser Sight, Muzzle Brake and Speed Loader. The HUD shows your
+name, stance, weapon chips, active attachments, reload bar and health numbers.
+In Classroom Lobby there is no server needed on the
 public demo: Create Room starts Direct P2P and gives an invite code, and Join
 Room accepts that invite code (or a short room code when the teacher relay is
 running).

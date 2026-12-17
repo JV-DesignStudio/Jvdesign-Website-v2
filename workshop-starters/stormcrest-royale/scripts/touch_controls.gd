@@ -10,6 +10,7 @@ const RELOAD := "reload"
 const SWAP := "swap"
 const HEAL := "heal"
 const SHIELD := "shield"
+const MELEE := "melee"
 const CROUCH := "crouch"
 const PAUSE := "pause"
 const MAP := "map"
@@ -101,6 +102,7 @@ func _build_buttons() -> Array[Dictionary]:
 		{"action": HEAL, "pos": Vector2(w - 78.0 * s, h - 270.0 * s), "r": 27.0 * s, "label": "H", "color": Color(0.36, 0.9, 0.62, 0.62)},
 		{"action": SHIELD, "pos": Vector2(w - 140.0 * s, h - 230.0 * s), "r": 27.0 * s, "label": "G", "color": Color(0.38, 0.66, 1.0, 0.62)},
 		{"action": CROUCH, "pos": Vector2(w - 234.0 * s, h - 190.0 * s), "r": 24.0 * s, "label": "CROUCH", "color": Color(0.72, 0.78, 0.88, 0.55)},
+		{"action": MELEE, "pos": Vector2(w - 228.0 * s, h - 272.0 * s), "r": 27.0 * s, "label": "MELEE", "color": Color(1.0, 0.7, 0.36, 0.68)},
 		{"action": PAUSE, "pos": Vector2(w * 0.5, h - 40.0 * s), "r": 23.0 * s, "label": "II", "color": Color(0.26, 0.3, 0.42, 0.66)},
 		{"action": MAP, "pos": Vector2(w * 0.5 - 58.0 * s, h - 40.0 * s), "r": 21.0 * s, "label": "MAP", "color": Color(0.3, 0.52, 0.62, 0.62)},
 	]
@@ -203,6 +205,8 @@ func _press_button(action: String) -> void:
 			player.use_heal()
 		SHIELD:
 			player.use_shield()
+		MELEE:
+			player.try_melee()
 		CROUCH:
 			if not player.try_slide():
 				player.touch_crouch = not player.touch_crouch
@@ -266,5 +270,5 @@ func _draw() -> void:
 			draw_string(font, Vector2(hx + 18.0, 80.0), "Right stick: move    Left side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
 		else:
 			draw_string(font, Vector2(hx + 18.0, 80.0), "Left stick: move    Right side: drag to look", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
-		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, heal, shield, crouch/slide, map", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
+		draw_string(font, Vector2(hx + 18.0, 102.0), "Buttons: fire, aim, jump, reload, swap, melee, heal, shield, crouch/slide, map", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.88, 0.94, 1.0, alpha))
 		draw_string(font, Vector2(hx + 18.0, 121.0), "II opens pause and settings", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.88, 0.5, alpha))

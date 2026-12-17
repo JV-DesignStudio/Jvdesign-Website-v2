@@ -18,6 +18,7 @@ Left click   fire
 Right click  aim (mouse wheel changes zoom; sniper opens a scope)
 1 - 6        switch weapon slot
 Q            quick swap to the next weapon
+V            melee strike (close range, no ammo)
 R            reload
 E            pick up loot / interact / search a crate
 H            use best healing item
@@ -30,7 +31,7 @@ M            open / close the full island map
 F3           FPS and render-scale overlay
 Esc          pause (also frees the mouse in the browser)
 Pause menu   sensitivity, aim, FOV, invert Y, toggle aim, volume, render scale, AI difficulty
-Settings     Key bindings lets you rebind reload, interact, heal, shield, bag, map, jump, sprint, crouch and swap
+Settings     Key bindings lets you rebind reload, interact, heal, shield, bag, map, jump, sprint, crouch, swap and melee
 Ammo         picked up automatically when you walk near it
 Doors        swing open automatically when you approach
 
@@ -42,7 +43,7 @@ Phone and tablet
 On a touch screen the game shows on-screen controls after the first touch,
 including in the Firing Range and Duel Arena. The left stick moves, drag the
 right side of the screen to look, and the buttons fire, aim, jump, reload,
-swap weapon, heal, shield, crouch/slide, open the map and pause. The II button
+swap weapon, melee, heal, shield, crouch/slide, open the map and pause. The II button
 at the bottom centre opens the pause menu and settings. In the pause menu you
 can turn on Left-handed touch (stick right, buttons left), Compact HUD and
 Touch HUD size, or pick a colour-blind reticle palette. Menu focus works with
@@ -52,8 +53,9 @@ Gamepad
 -------
 Plug in a controller: left stick moves, right stick looks, right trigger fires,
 left trigger aims, A jumps or vaults, X reloads, Y picks up loot, B swaps
-weapon, D-pad up heals, D-pad down drinks a shield, D-pad left slides or
-crouches, D-pad right opens the map and Start pauses. The Duel Arena supports
+weapon, L3 (left stick click) does a melee strike, D-pad up heals, D-pad down
+drinks a shield, D-pad left slides or crouches, D-pad right opens the map and
+Start pauses. The Duel Arena supports
 left stick movement, right stick aim and right trigger fire. Settings has touch
 look sensitivity, gamepad look sensitivity, stick dead zone and aim assist.
 
@@ -165,18 +167,31 @@ Character / Loadout and online rooms
 The Character / Loadout button on the main menu opens a dedicated screen. Set
 your player name (saved on this device and used as your lobby name), choose one
 of the seven characters, pick an outfit colour palette, hat and banner, and
-build a starter loadout of up to three weapons. Every Battle Royale match starts
-with those weapons, full magazines and matching reserve ammo, and the Firing
-Range still carries all six guns. The same screen also has the weapon skin
-picker with live mastery progress. Outfit palettes unlock through levels,
-matches, wins and daily contracts.
+choose weapon skins with live mastery progress. Every battle royale match starts
+with only the Pepper Pistol and light ammo; SMGs, rifles, shotguns, snipers,
+the Crestfall DMR, attachments and supplies are found on the island. The Firing
+Range still carries all six guns, and the Duel Arena starts on the pistol with
+weapon pads. Outfit palettes unlock through levels, matches, wins and daily
+contracts.
 
-Rivals now start with just a pistol and loot for better weapons, attachments,
-healing and shield items. They sprint on long runs, crouch to heal, jump, vault
-low obstacles and slide into a retreat, and their picked-up attachments change
-their magazines and accuracy. Extra menu music plays quietly in the main menu,
-and the HUD and control lists use the same keyboard, controller and touch
-bindings in every mode.
+Guns have real kick and hipfire spread. Firing moves the camera with vertical
+recoil and horizontal drift, hipfire spreads wider than aiming, bloom grows
+while holding fire and running or jumping adds spread. Aiming down sights
+tightens the cone. Melee (V, L3 or the touch MELEE button) is a close-range
+strike that costs no ammo and has a short cooldown.
+
+Attachments now all change gameplay and show in the HUD: Extended Mag adds 50%
+to every magazine, Tactical Grip cuts recoil and bloom, Laser Sight tightens
+spread, Muzzle Brake cuts recoil by 40%, and Speed Loader shortens reloads by
+32%. Pickups apply to every carried gun and add small visible parts to the
+first-person weapon.
+
+Rivals now start with just a pistol and loot for better weapons, all five
+attachments, healing and shield items. They sprint on long runs, crouch to
+heal, jump, vault low obstacles and slide into a retreat, and their picked-up
+attachments change their magazines, reload speed and accuracy. Extra menu
+music plays quietly in the main menu, and the HUD and control lists use the
+same keyboard, controller and touch bindings in every mode.
 
 The in-match HUD now shows your player name and stance, shield and health
 numbers with colour feedback, a reload progress bar, weapon slot chips and the

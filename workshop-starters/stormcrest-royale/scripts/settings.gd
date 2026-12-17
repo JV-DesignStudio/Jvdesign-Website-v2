@@ -35,13 +35,13 @@ const LOADOUT_WEAPONS := ["pistol", "smg", "ar", "shotgun", "sniper", "dmr"]
 const DEFAULT_KEYBINDS := {
 	"reload": KEY_R, "interact": KEY_E, "heal": KEY_H, "shield": KEY_G,
 	"inventory": KEY_TAB, "map": KEY_M, "jump": KEY_SPACE,
-	"sprint": KEY_SHIFT, "crouch": KEY_CTRL, "swap": KEY_Q,
+	"sprint": KEY_SHIFT, "crouch": KEY_CTRL, "swap": KEY_Q, "melee": KEY_V,
 }
-const CONTROL_HELP_KEYBOARD := "WASD move | Mouse look | Left click fire | Right click aim | Wheel zoom | 1-6 weapons | Q swap | R reload | E pick up | H heal | G shield | Shift sprint | Ctrl / C crouch + slide | Space jump / vault | Tab backpack | M map | F3 FPS | Esc pause"
-const CONTROL_HELP_GAMEPAD := "Left stick move | Right stick look | RT fire | LT aim | A jump / vault | X reload | Y pick up | B swap | D-pad up heal | D-pad down shield | D-pad left slide / crouch | D-pad right map | Start pause"
-const CONTROL_HELP_TOUCH := "Left stick move | Drag right side look | FIRE, AIM, JUMP, R reload, SWAP, H heal, G shield, CROUCH, MAP and II pause buttons"
+const CONTROL_HELP_KEYBOARD := "WASD move | Mouse look | Left click fire | Right click aim | Wheel zoom | 1-6 weapons | Q swap | V melee | R reload | E pick up | H heal | G shield | Shift sprint | Ctrl / C crouch + slide | Space jump / vault | Tab backpack | M map | F3 FPS | Esc pause"
+const CONTROL_HELP_GAMEPAD := "Left stick move | Right stick look | RT fire | LT aim | A jump / vault | X reload | Y pick up | B swap | L3 melee | D-pad up heal | D-pad down shield | D-pad left slide / crouch | D-pad right map | Start pause"
+const CONTROL_HELP_TOUCH := "Left stick move | Drag right side look | FIRE, AIM, JUMP, R reload, SWAP, MELEE, H heal, G shield, CROUCH, MAP and II pause buttons"
 const CONTROL_HELP_DUEL := "WASD / arrows move | Mouse or right stick look | Left click or RT shoot | Esc frees the mouse | Walk over pads for health and weapons | Touch: stick move, drag look, FIRE"
-const CONTROL_HELP_TRAINING := "WASD move | Mouse look | Left click fire | Right click aim + wheel zoom | 1-6 weapons | Q swap | R reload | H heal | G shield | B 30s drill | T reset | Esc pause"
+const CONTROL_HELP_TRAINING := "WASD move | Mouse look | Left click fire | Right click aim + wheel zoom | 1-6 weapons | Q swap | V melee | R reload | H heal | G shield | B 30s drill | T reset | Esc pause"
 const CROSSHAIR_STYLES := ["classic", "dot", "cross", "circle", "chevron", "plus"]
 const CROSSHAIR_COLORS := {
 	"white": Color(1.0, 1.0, 1.0),

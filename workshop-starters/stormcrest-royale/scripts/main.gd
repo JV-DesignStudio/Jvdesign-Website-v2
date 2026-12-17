@@ -409,7 +409,7 @@ func _build_how_to_play() -> void:
 	var info := _make_label(
 		"W A S D  move          Mouse  look          Left click  fire\n" +
 		"Right click  aim + mouse wheel zoom          R  reload          E  pick up / interact\n" +
-		"1 - 6  switch weapon          Q  swap weapon          H  heal          G  shield potion          F3  FPS\n" +
+		"1 - 6  switch weapon          Q  swap weapon          V  melee          H  heal          G  shield potion          F3  FPS\n" +
 		"Space  jump / vault          Shift  sprint          Ctrl / C  crouch / slide\n" +
 		"Tab  inventory / backpack          M  island map          Esc  pause, free mouse and open settings\n" +
 		Settings.CONTROL_HELP_GAMEPAD + "\n" +
@@ -988,28 +988,13 @@ func _build_character_menu() -> void:
 	_char_banner_option.item_selected.connect(_on_banner_selected)
 	banner_row.add_child(_char_banner_option)
 	right_box.add_child(banner_row)
-	box.add_child(_make_label("Loadout", 22, TITLE_COLOR, false))
-	var loadout_hint := _make_label("Pick up to three weapons for the start of a Battle Royale match. You can still loot more weapons on the island.", 13, Color(0.82, 0.9, 1.0))
+	box.add_child(_make_label("Weapons", 22, TITLE_COLOR, false))
+	var loadout_hint := _make_label("Every battle royale match starts with the Pepper Pistol only. Find SMGs, rifles, shotguns, snipers and the Crestfall DMR on the island. Pick your weapon skins below.", 13, Color(0.82, 0.9, 1.0))
 	loadout_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	loadout_hint.custom_minimum_size = Vector2(620, 0)
 	box.add_child(loadout_hint)
-	var slots_row := HBoxContainer.new()
-	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	slots_row.add_theme_constant_override("separation", 12)
-	box.add_child(slots_row)
 	_char_loadout_options.clear()
-	for slot in Settings.MAX_LOADOUT:
-		var col_box := VBoxContainer.new()
-		col_box.add_theme_constant_override("separation", 3)
-		var slot_label := _make_label("Slot %d" % (slot + 1), 13, Color(0.86, 0.92, 1.0))
-		col_box.add_child(slot_label)
-		var opt := OptionButton.new()
-		opt.custom_minimum_size = Vector2(158, 36)
-		opt.item_selected.connect(_on_loadout_slot_selected.bind(slot))
-		col_box.add_child(opt)
-		slots_row.add_child(col_box)
-		_char_loadout_options.append(opt)
-	_char_loadout_summary = _make_label("", 13, Color(1.0, 0.9, 0.62))
+	_char_loadout_summary = _make_label("Starter weapon: Pepper Pistol (always)", 13, Color(1.0, 0.9, 0.62))
 	box.add_child(_char_loadout_summary)
 	box.add_child(_make_label("Weapon skins", 18, TITLE_COLOR, false))
 	var skin_row := HBoxContainer.new()
@@ -1116,25 +1101,8 @@ func _refresh_character_menu() -> void:
 				_char_banner_option.set_item_disabled(i, true)
 			if str(banners[i]["id"]) == Profile.banner_id:
 				_char_banner_option.selected = i
-	var ids: Array[String] = Settings.get_loadout()
-	for slot in _char_loadout_options.size():
-		var opt: OptionButton = _char_loadout_options[slot]
-		opt.clear()
-		if slot > 0:
-			opt.add_item("Empty")
-		for wi in Settings.LOADOUT_WEAPONS.size():
-			opt.add_item(str(Weapons.get_def(Settings.LOADOUT_WEAPONS[wi])["name"]))
-		var chosen := 0
-		if slot < ids.size():
-			var widx: int = Settings.LOADOUT_WEAPONS.find(ids[slot])
-			if widx >= 0:
-				chosen = widx + (1 if slot > 0 else 0)
-		opt.selected = chosen
 	if _char_loadout_summary:
-		var names: Array[String] = []
-		for wid in ids:
-			names.append(str(Weapons.get_def(wid)["name"]))
-		_char_loadout_summary.text = "Starter loadout: " + " + ".join(PackedStringArray(names))
+		_char_loadout_summary.text = "Starter weapon: Pepper Pistol (always)"
 	_refresh_char_skin_options()
 	if _char_menu_preview:
 		_char_menu_preview.queue_redraw()

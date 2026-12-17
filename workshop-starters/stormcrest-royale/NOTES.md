@@ -393,15 +393,42 @@ the pause menu.
   real player walk up a hill. `tests/world_pass.gd` now runs the 60-rival match
   and checks the new places and spawn spread.
 
+## Pistol-only start, attachments, recoil and melee
+
+- Spawn loadout: `player.gd` always starts a Battle Royale match with one
+  Pepper Pistol and 24 light ammo, regardless of old saved loadout settings.
+  The Character / Loadout screen now shows the always-pistol rule and keeps the
+  weapon skin picker. Duels start on the pistol and the Firing Range keeps all
+  six guns.
+- Attachments: added Muzzle Brake (recoil x0.6) and Speed Loader (reload time
+  x0.68) alongside Extended Mag (+50% magazine, tops up the live magazine on
+  pickup), Tactical Grip (recoil x0.72, bloom x0.65) and Laser Sight (spread
+  x0.65). All five roll as loot, show in a HUD Attachments line, add viewmodel
+  parts and apply to every carried gun; rivals loot and use all five too.
+- Recoil and hipfire spread: weapon recoil and base spread were raised, firing
+  while not aiming adds a 1.25x recoil multiplier, hipfire bloom is stronger
+  than ADS bloom, and the Duel Arena now has transient camera recoil separated
+  from aim so it settles back. Weapon definitions give each gun its own recoil
+  and spread.
+- Melee: `player.try_melee()` is bound to V by default (rebindable in Settings >
+  Key bindings), L3 on a gamepad and the touch MELEE button. It sweeps a short
+  close-range cone for 55 damage, costs no ammo, has a 0.55 second cooldown and
+  swings the viewmodel.
+- Tests: `tests/melee_combat.gd` checks hipfire vs ADS spread, recoil and
+  Muzzle Brake, Speed Loader reload scaling, Extended Mag live top-up, HUD
+  attachment labels and melee damage/cooldown; `tests/stormcrest-melee-combat.js`
+  checks source and docs.
+
 ## Rival looting, movement, controls and workshop pass
 
 - AI looting: rivals start with a Pistol and use `_find_best_loot()` which
   scores nearby weapons with `_weapon_value()` (damage, fire rate and range),
   prefers missing attachments, and collects healing or shield items when hurt.
   The loot state now sets `loot_state_timer` from distance so the rival reaches
-  the item instead of abandoning the walk on the next frame. Rivals pick up
-  Extended Mag, Tactical Grip and Laser Sight pickups and the effects apply to
-  their magazines and shot accuracy.
+  the item instead of abandoning the walk on the next frame. Rivals pick up all
+  five attachment pickups (Extended Mag, Tactical Grip, Laser Sight, Muzzle
+  Brake and Speed Loader) and the effects apply to their magazines, reload
+  speed and shot accuracy.
 - AI movement and items: rivals sprint when travelling far, in the storm or
   retreating, crouch while resting or healing in cover, jump (including when
   stuck), slide into a retreat or while sprinting, and vault low obstacles with
@@ -447,13 +474,12 @@ the pause menu.
   player name when set.
 - `main.gd` has a dedicated Character / Loadout modal built by
   `_build_character_menu`: a larger animated preview, name field, seven
-  character buttons, outfit colour buttons, hat and banner pickers, three
-  starter loadout slots (first slot always has a weapon, others can be Empty)
-  and a weapon skin picker with progress. All changes save immediately and
-  refresh both the menu and the old Settings controls.
-- `player.gd` starts each Battle Royale match with the chosen loadout, full
-  magazines and matching reserve ammo (default is still one Pepper Pistol with
-  24 light ammo, so existing tests are unchanged). The first-person arms gained
+  character buttons, outfit colour buttons, hat and banner pickers, the
+  always-Pepper-Pistol start note and a weapon skin picker with progress. All
+  changes save immediately and refresh both the menu and the old Settings
+  controls.
+- `player.gd` starts every Battle Royale match with only the Pepper Pistol and
+  24 light ammo (loadout selection no longer changes spawns). The first-person arms gained
   shoulder, cuff, glove and accent pieces and every weapon viewmodel gained
   sights, rails, stocks, grips, muzzles or bipods.
 - Better player UI: HUD adds `_player_name_label` (name and live stance:

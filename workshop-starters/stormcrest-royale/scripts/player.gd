@@ -96,6 +96,10 @@ var touch_move := Vector2.ZERO
 var has_extended_mag := false
 var has_grip := false
 var has_laser := false
+var has_muzzle_brake := false
+var has_speed_loader := false
+var _melee_cooldown := 0.0
+var _melee_swing := 0.0
 var touch_aim := false
 var touch_fire := false
 var touch_fire_just := false
@@ -111,6 +115,7 @@ var _joy_swap_was_down := false
 var _joy_heal_was_down := false
 var _joy_shield_was_down := false
 var _joy_slide_was_down := false
+var _joy_melee_was_down := false
 var sliding := false
 var slide_timer := 0.0
 var slide_cooldown := 0.0
@@ -171,17 +176,9 @@ func _ready() -> void:
 	_muzzle_flash.position = Vector3(0.26, -0.2, -0.96)
 	_muzzle_flash.visible = false
 	camera.add_child(_muzzle_flash)
-	slots.clear()
-	ammo_pool = {"light": 0, "medium": 0, "shells": 0, "heavy": 0}
-	for wid in Settings.get_loadout():
-		var ldef := Weapons.get_def(str(wid))
-		slots.append({"id": str(wid), "rarity": 0, "mag": int(ldef["mag"])})
-		var lammo := str(ldef["ammo"])
-		ammo_pool[lammo] = int(ammo_pool.get(lammo, 0)) + int(ldef["mag"]) * 2
-	if slots.is_empty():
-		slots.append({"id": "pistol", "rarity": 0, "mag": 12})
-		ammo_pool["light"] = 24
+	slots = [{"id": "pistol", "rarity": 0, "mag": 12}]
 	current_slot = 0
+	ammo_pool = {"light": 24, "medium": 0, "shells": 0, "heavy": 0}
 	_rebuild_viewmodel()
 	_rng.randomize()
 	rotation.y = 0.0
@@ -257,6 +254,8 @@ func _input(event: InputEvent) -> void:
 						game.toggle_inventory()
 				"jump":
 					jump_requested = true
+				"melee":
+					try_melee()
 
 
 func _apply_aim_assist(delta: float) -> void:
@@ -352,6 +351,10 @@ func _poll_gamepad(delta: float) -> void:
 	if slide_down and not _joy_slide_was_down:
 		try_slide()
 	_joy_slide_was_down = slide_down
+	var melee_down := Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_STICK)
+	if melee_down and not _joy_melee_was_down:
+		try_melee()
+	_joy_melee_was_down = melee_down
 
 
 func try_vault() -> bool:
@@ -445,6 +448,7 @@ func _physics_process(delta: float) -> void:
 		last_hit_from = null
 	switch_timer = maxf(0.0, switch_timer - delta)
 	_recoil_kick = maxf(0.0, _recoil_kick - delta * 0.9)
+	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
 	_flash_timer = maxf(0.0, _flash_timer - delta)
 	if _muzzle_flash:
 		_muzzle_flash.visible = _flash_timer > 0.0
@@ -640,6 +644,7 @@ func _process(delta: float) -> void:
 	if viewmodel == null:
 		return
 	_idle_time += delta
+	_melee_swing = maxf(0.0, _melee_swing - delta * 3.6)
 	_sway = _sway.lerp(Vector2.ZERO, 1.0 - exp(-8.0 * delta))
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.5 and is_on_floor()
 	var bob_y := sin(_bob_time) * 0.012 if moving else sin(_idle_time * 1.6) * 0.004
@@ -658,6 +663,7 @@ func _process(delta: float) -> void:
 	var target_pos := base_pos + Vector3(bob_x - _sway.x * (1.0 - ads_t * 0.5), bob_y - _sway.y - reload_dip - switch_dip - _land_dip * 0.4, _recoil_kick)
 	target_pos += Vector3(0.06, -0.08, 0.06) * sprint_t
 	target_pos += Vector3(-0.05, 0.02, 0.03) * slide_t
+	target_pos += Vector3(-0.16, -0.04, -0.08) * _melee_swing
 	var base_fov_now := maxf(1.0, Settings.fov)
 	var fov_now := clampf(camera.fov, 1.0, 179.0)
 	var fov_scale: float = tan(deg_to_rad(fov_now * 0.5)) / tan(deg_to_rad(base_fov_now * 0.5))
@@ -667,9 +673,9 @@ func _process(delta: float) -> void:
 	viewmodel.scale = Vector3.ONE * fov_scale
 	viewmodel.visible = not is_using_scope()
 	viewmodel.position = viewmodel.position.lerp(target_pos, 1.0 - exp(-18.0 * delta))
-	var target_rx := _recoil_kick * 1.8 - reload_dip * 1.4 + sin(_bob_time) * 0.014 + sprint_t * 0.24 + slide_t * 0.12
-	var target_rz := -_sway.x * 2.5 + reload_tilt + slide_t * 0.42 - sprint_t * 0.16 + sin(_idle_time * 1.4) * 0.006
-	var target_ry := _sway.x * 1.2 - slide_t * 0.16
+	var target_rx := _recoil_kick * 1.8 - reload_dip * 1.4 + sin(_bob_time) * 0.014 + sprint_t * 0.24 + slide_t * 0.12 + _melee_swing * 0.35
+	var target_rz := -_sway.x * 2.5 + reload_tilt + slide_t * 0.42 - sprint_t * 0.16 + sin(_idle_time * 1.4) * 0.006 + _melee_swing * 0.85
+	var target_ry := _sway.x * 1.2 - slide_t * 0.16 - _melee_swing * 0.45
 	viewmodel.rotation.x = lerp_angle(viewmodel.rotation.x, target_rx, 1.0 - exp(-16.0 * delta))
 	viewmodel.rotation.z = lerp_angle(viewmodel.rotation.z, target_rz, 1.0 - exp(-12.0 * delta))
 	viewmodel.rotation.y = lerp_angle(viewmodel.rotation.y, target_ry, 1.0 - exp(-12.0 * delta))
@@ -845,6 +851,10 @@ func _rebuild_viewmodel() -> void:
 		_vm_box(Vector3(0.07, 0.16, 0.08), dark.darkened(0.25), Vector3(0, -0.14, -0.14))
 	if has_laser:
 		_vm_box(Vector3(0.035, 0.035, 0.16), Color(0.35, 0.9, 1.0), Vector3(-0.09, -0.03, -0.22))
+	if has_muzzle_brake:
+		_vm_box(Vector3(0.075, 0.075, 0.14), Color(1.0, 0.55, 0.35), Vector3(0.0, 0.02, -0.72))
+	if has_speed_loader:
+		_vm_box(Vector3(0.1, 0.08, 0.1), Color(0.85, 0.55, 1.0), Vector3(0.06, -0.13, 0.09))
 	if _vm_mag:
 		_vm_mag_base = _vm_mag.position
 	# Rarity gem on top of the weapon
@@ -884,6 +894,43 @@ func _current_def() -> Dictionary:
 	if slots.is_empty():
 		return Weapons.get_def("pistol")
 	return Weapons.get_def(str(slots[current_slot]["id"]))
+
+
+func try_melee() -> bool:
+	if not alive or not input_enabled or _melee_cooldown > 0.0:
+		return false
+	if game == null or game.state != "playing":
+		return false
+	_melee_cooldown = 0.55
+	_melee_swing = 1.0
+	Sound.play("click", -10.0, 0.8)
+	var space := get_world_3d().direct_space_state
+	var origin := camera.global_position
+	var forward := -camera.global_transform.basis.z
+	var best = null
+	var best_dist := 2.6
+	for offset in [Vector3.ZERO, Vector3(0, 0.25, 0), Vector3(0, -0.3, 0), Vector3(0.25, 0, 0), Vector3(-0.25, 0, 0)]:
+		var probe := PhysicsRayQueryParameters3D.create(origin + offset, origin + offset + forward * 2.6, 3, [get_rid()])
+		probe.collide_with_areas = false
+		var hit := space.intersect_ray(probe)
+		if not hit.is_empty():
+			var collider = hit["collider"]
+			if collider and collider != self and collider.has_method("take_damage") and (collider.is_in_group("enemy") or collider.is_in_group("player")):
+				var dist := origin.distance_to(hit["position"])
+				if dist < best_dist:
+					best_dist = dist
+					best = collider
+	if best != null:
+		best.take_damage(55.0, self, true)
+		hit_marker.emit()
+		Sound.play("hit", -1.0, 0.8)
+		return true
+	var wall_query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 2.1, 1, [get_rid()])
+	var wall_hit := space.intersect_ray(wall_query)
+	if not wall_hit.is_empty() and game.has_method("spawn_impact_sparks"):
+		game.spawn_impact_sparks(wall_hit["position"], wall_hit["normal"])
+		Sound.play("impact", -13.0, 0.9)
+	return false
 
 
 func _fire() -> void:
@@ -960,15 +1007,19 @@ func _fire() -> void:
 		Profile.record_event("headshots", 1.0)
 	# Recoil and feedback
 	var recoil: float = float(def["recoil"])
+	if not aiming:
+		recoil *= 1.25
 	if has_grip:
 		recoil *= 0.72
-	pitch = clampf(pitch + recoil * 0.35, -1.45, 1.45)
-	recoil_pitch += recoil * 0.65 * _rng.randf_range(0.8, 1.2)
-	recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.45
-	_recoil_kick = minf(_recoil_kick + (0.06 if aiming else 0.1), 0.16)
+	if has_muzzle_brake:
+		recoil *= 0.6
+	pitch = clampf(pitch + recoil * 0.45, -1.45, 1.45)
+	recoil_pitch += recoil * 0.8 * _rng.randf_range(0.8, 1.2)
+	recoil_yaw += _rng.randf_range(-1.0, 1.0) * recoil * 0.5
+	_recoil_kick = minf(_recoil_kick + ((0.05 if aiming else 0.1) * (0.7 if has_muzzle_brake else 1.0)), 0.16)
 	var base_spread: float = float(def["spread"])
 	var bloom_mult: float = float(def.get("bloom", 1.0))
-	var bloom_gain: float = base_spread * (0.55 if aiming else 0.85) * bloom_mult
+	var bloom_gain: float = base_spread * (0.5 if aiming else 0.95) * bloom_mult
 	if has_grip:
 		bloom_gain *= 0.65
 	spread_bloom = minf(spread_bloom + bloom_gain, base_spread * 1.3 * bloom_mult)
@@ -1010,7 +1061,10 @@ func start_reload() -> void:
 		message.emit("No %s left" % Weapons.AMMO_NAMES.get(ammo_type, "ammo"), Color(1.0, 0.7, 0.4))
 		return
 	reloading = true
-	reload_timer = float(def["reload"])
+	var reload_time: float = float(def["reload"])
+	if has_speed_loader:
+		reload_time *= 0.68
+	reload_timer = reload_time
 	reload_total = reload_timer
 	_reload_sound_timer = 0.26
 	Sound.play("reload", -5.0)
@@ -1085,11 +1139,19 @@ func pickup_loot(loot) -> void:
 			var aid: String = loot.weapon_id
 			match aid:
 				"extended_mag":
-					has_extended_mag = true
+					if not has_extended_mag:
+						has_extended_mag = true
+						if not slots.is_empty():
+							var cdef := _current_def()
+							slots[current_slot]["mag"] = int(slots[current_slot]["mag"]) + maxi(0, _mag_size(cdef) - int(cdef["mag"]))
 				"grip":
 					has_grip = true
 				"laser":
 					has_laser = true
+				"muzzle_brake":
+					has_muzzle_brake = true
+				"speed_loader":
+					has_speed_loader = true
 			var amsg := "Attached %s to all guns" % Weapons.attachment_name(aid)
 			var acol: Color = Weapons.ATTACHMENTS.get(aid, {}).get("color", Color(0.9, 0.85, 0.5))
 			message.emit(amsg, acol)

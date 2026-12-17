@@ -775,17 +775,19 @@ has_extended_mag = true
       </article>
       <article class="br-walk-card">
         <h3>Character / Loadout, controls and player UI</h3>
-        <p>The main menu has a dedicated Character / Loadout screen for your player name, character, outfit colour palette, hat, banner, a starter loadout of up to three weapons and weapon skins. Outfit colours unlock through levels, matches, wins and daily contracts. The Battle Royale match starts with the chosen loadout, full magazines and matching reserve ammo. The HUD shows your name and stance, colour-coded health and shield, a reload progress bar, weapon slot chips and an online roster. All modes now list and support the same controls: Q swaps weapons, C crouches or slides, gamepad D-pad right opens the map and Start pauses, and the Firing Range has touch controls too. Settings > Key bindings lets players rebind reload, interact, heal, shield, inventory, map, jump, sprint, crouch and swap, with a Reset Keys button, while movement stays WASD or arrow keys.</p>
+        <p>The main menu has a dedicated Character / Loadout screen for your player name, character, outfit colour palette, hat, banner and weapon skins. Outfit colours unlock through levels, matches, wins and daily contracts. Every battle royale match starts with the Pepper Pistol only and light ammo, so better guns must be looted. Guns now have stronger recoil and hipfire spread, and melee is a close-range strike on V (L3 on a gamepad, MELEE on touch) with a short cooldown and no ammo use. All five attachments have real effects: Extended Mag (+50% magazine and tops up the live mag), Tactical Grip (less recoil and bloom), Laser Sight (tighter spread), Muzzle Brake (recoil x0.6) and Speed Loader (reload time x0.68), shown in the HUD. The HUD also shows your name and stance, colour-coded health and shield, a reload progress bar, weapon slot chips and an online roster. All modes list and support the same controls: Q swaps weapons, V strikes, C crouches or slides, gamepad D-pad right opens the map, Start pauses, and the Firing Range has touch controls. Settings > Key bindings rebinds reload, interact, heal, shield, inventory, map, jump, sprint, crouch, swap and melee, with Reset Keys, while movement stays WASD or arrow keys.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (character loadout, outfit colours and controls)
 var player_name := ""
 var look_palette := "classic"
 var loadout: Array[String] = ["pistol"]
-func get_loadout() -&gt; Array[String]:
-func is_look_palette_unlocked(id: String) -&gt; bool:
-# scripts/player.gd (loadout and updated controls)
-for wid in Settings.get_loadout():
+func is_look_palette_unlocked(id: String) -> bool:
+# scripts/player.gd (pistol start, melee and updated controls)
+slots = [{"id": "pistol", "rarity": 0, "mag": 12}]
 var action := Settings.action_for_key(key.physical_keycode)
+"melee":
+try_melee()
 var crouch_down: bool = Input.is_physical_key_pressed(Settings.get_key("crouch")) or Input.is_physical_key_pressed(KEY_C) or touch_crouch
+func try_melee() -&gt; bool:
 # scripts/main.gd (Character / Loadout screen)
 func _build_character_menu() -&gt; void:
 # scripts/training.gd (touch controls on the firing range)

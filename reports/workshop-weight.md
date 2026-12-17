@@ -78,8 +78,8 @@ the part that cannot be cached separately.
 | workshops/cpp-tower-defence-builder.html | 89 | 25 | 61 | 8 | 888 | ok |
 | workshops/minecraft-first-item-mod.html | 88 | 19 | 2 | 9 | 1,430 | ok |
 | workshops/fairy-survivors-guide.html | 88 | 24 | 51 | 8 | 650 | ok |
+| workshops/stormcrest-royale-advance.html | 84 | 25 | 1 | 15 | 740 | ok |
 | workshops/unreal-2d-platformer.html | 84 | 25 | 53 | 9 | 512 | ok |
-| workshops/stormcrest-royale-advance.html | 83 | 25 | 1 | 15 | 740 | ok |
 | workshops/add-your-own-stage.html | 82 | 21 | 12 | 10 | 1,086 | ok |
 | workshops/minecraft-custom-tool-mod.html | 82 | 17 | 2 | 9 | 1,362 | ok |
 | workshops/cyber-security.html | 82 | 18 | 2 | 9 | 1,271 | ok |

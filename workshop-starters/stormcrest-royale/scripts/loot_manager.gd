@@ -92,7 +92,7 @@ func _roll_item(rng: RandomNumberGenerator, tier: int) -> Dictionary:
 	elif kind_roll < 0.93:
 		return {"kind": "shield", "weapon_id": "", "rarity": rarity, "amount": 50, "display_name": "Shield Potion"}
 	else:
-		var attach_ids := ["extended_mag", "grip", "laser"]
+		var attach_ids := ["extended_mag", "grip", "laser", "muzzle_brake", "speed_loader"]
 		var aid: String = attach_ids[rng.randi_range(0, attach_ids.size() - 1)]
 		return {"kind": "attachment", "weapon_id": aid, "rarity": rarity, "display_name": Weapons.attachment_name(aid)}
 
