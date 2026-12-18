@@ -1243,8 +1243,8 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "stormcrest-royale-game",
-      "title": "Stormcrest Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Stormcrest Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.1.0 release notes, try the five-stage workshop and download the project.",
+      "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.1.0 release notes, try the five-stage workshop and download the project.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -1351,7 +1351,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-advance",
       "title": "Advance and debugging guides",
-      "desc": "The Stormcrest Royale Godot 4 workshop advance guides: HUD and minimap code, gameplay feel, weapon tiers, world and rivals, online play and Echo debugging challenges.",
+      "desc": "The Crestfall Royale Godot 4 workshop advance guides: HUD and minimap code, gameplay feel, weapon tiers, world and rivals, online play and Echo debugging challenges.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -1363,7 +1363,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1412,7 +1412,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-workshop",
       "title": "Build Your Own Battle Royale FPS: Godot 4 Browser Workshop",
-      "desc": "Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. A five-stage starter workshop for ages 11+: first-person player, six weapons, AI rivals, loot, shrinking storm and browser export.",
+      "desc": "Build Crestfall Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. A five-stage starter workshop for ages 11+: first-person player, six weapons, AI rivals, loot, shrinking storm and browser export.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1427,7 +1427,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-workshop.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1446,7 +1446,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance-debug.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1480,7 +1480,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance-gameplay.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1578,7 +1578,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance-code.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1621,35 +1621,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance-online.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
-      "id": "godot-tutorial-workshop",
-      "title": "Star Collector: Your First Godot Game",
-      "desc": "Build Star Collector, a simple 2D pickup game, in Godot. Learn scenes, nodes, input, movement, rotation, trails and collectibles. Free beginner workshop, ages 8+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "8+",
-      "type": "workshop",
-      "tags": [
-        "2d"
-      ],
-      "steps": 7,
-      "themeColor": "#3b82f6",
-      "cover": "og/learn.webp",
-      "url": "/workshops/godot-tutorial-workshop.html",
-      "needs": "browser",
-      "alternative": {
-        "title": "Star Collector browser demo",
-        "url": "/workshops/demos/godot_tutorial.html"
-      }
-    },
-    {
       "id": "stormcrest-royale-labs",
-      "title": "Stormcrest Royale Build Labs: Weapon, AI, Storm, Loot, Mastery and Lobby",
-      "desc": "Try six live browser labs for the Stormcrest Royale Godot 4 workshop: weapon tuning, AI behaviour, storm simulator, loot designer, weapon mastery skins and classroom lobby. Ages 11+.",
+      "title": "Crestfall Royale Build Labs: Weapon, AI, Storm, Loot, Mastery and Lobby",
+      "desc": "Try six live browser labs for the Crestfall Royale Godot 4 workshop: weapon tuning, AI behaviour, storm simulator, loot designer, weapon mastery skins and classroom lobby. Ages 11+.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1664,14 +1643,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-labs.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-1",
-      "title": "Stormcrest Royale Stage 1: Welcome to the Island",
-      "desc": "Stage 1 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A small playable 3D world with a sky, a low-poly island, water and a landmark you can walk around.",
+      "title": "Crestfall Royale Stage 1: Welcome to the Island",
+      "desc": "Stage 1 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A small playable 3D world with a sky, a low-poly island, water and a landmark you can walk around.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1685,14 +1664,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-1.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-2",
-      "title": "Stormcrest Royale Stage 2: Become the Player",
-      "desc": "Stage 2 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A smooth first-person ranger who walks, sprints, crouches, jumps and looks around with the mouse.",
+      "title": "Crestfall Royale Stage 2: Become the Player",
+      "desc": "Stage 2 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A smooth first-person ranger who walks, sprints, crouches, jumps and looks around with the mouse.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1704,14 +1683,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-2.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-3",
-      "title": "Stormcrest Royale Stage 3: Pick Up Your First Weapon",
-      "desc": "Stage 3 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A chunky low-poly weapon in your hands that fires raycasts, deals damage, reloads and gives you six distinct weapons: Pepper Pistol, Zippy SMG, Ranger AR, Boomstick, Starlight Sniper and Crestfall DMR.",
+      "title": "Crestfall Royale Stage 3: Pick Up Your First Weapon",
+      "desc": "Stage 3 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A chunky low-poly weapon in your hands that fires raycasts, deals damage, reloads and gives you six distinct weapons: Pepper Pistol, Zippy SMG, Ranger AR, Boomstick, Starlight Sniper and Crestfall DMR.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1723,14 +1702,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-3.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-4",
-      "title": "Stormcrest Royale Stage 4: Create Your Enemies",
-      "desc": "Stage 4 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: 20 core rival rangers in Stage 4 (scales up to 60 in the finished demo) who explore, hunt loot, spot threats, fight you and each other, take cover, heal, run from the storm and get eliminated.",
+      "title": "Crestfall Royale Stage 4: Create Your Enemies",
+      "desc": "Stage 4 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: 20 core rival rangers in Stage 4 (scales up to 60 in the finished demo) who explore, hunt loot, spot threats, fight you and each other, take cover, heal, run from the storm and get eliminated.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1742,14 +1721,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-4.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-5",
-      "title": "Stormcrest Royale Stage 5: Build the Island",
-      "desc": "Stage 5 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A recognisable Battle Royale island with eighteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.",
+      "title": "Crestfall Royale Stage 5: Build the Island",
+      "desc": "Stage 5 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A recognisable Battle Royale island with eighteen landmarks, buildings you can enter, collision for everything and a working navigation mesh.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1761,14 +1740,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-5.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-6",
-      "title": "Stormcrest Royale Stage 6: Add Loot",
-      "desc": "Stage 6 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: Random weapons, ammo, healing and shields with five rarity colours, glowing beams, pickup prompts and a ranger backpack.",
+      "title": "Crestfall Royale Stage 6: Add Loot",
+      "desc": "Stage 6 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: Random weapons, ammo, healing and shields with five rarity colours, glowing beams, pickup prompts and a ranger backpack.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1780,14 +1759,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-6.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-7",
-      "title": "Stormcrest Royale Stage 7: The Storm Is Coming",
-      "desc": "Stage 7 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A visible purple storm wall that shrinks over six stages, hurts everyone outside it, and shows both circles on the minimap.",
+      "title": "Crestfall Royale Stage 7: The Storm Is Coming",
+      "desc": "Stage 7 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A visible purple storm wall that shrinks over six stages, hurts everyone outside it, and shows both circles on the minimap.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1799,14 +1778,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-7.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-8",
-      "title": "Stormcrest Royale Stage 8: Bring Everything Together",
-      "desc": "Stage 8 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A full match from the main menu to victory or defeat: match states, HUD, pause, restart, settings, statistics and a tested browser export.",
+      "title": "Crestfall Royale Stage 8: Bring Everything Together",
+      "desc": "Stage 8 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A full match from the main menu to victory or defeat: match states, HUD, pause, restart, settings, statistics and a tested browser export.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1818,14 +1797,14 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-8.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
       "id": "stormcrest-royale-stage-9",
-      "title": "Stormcrest Royale Stage 9: Make It Yours",
-      "desc": "Stage 9 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: Change the island, weapons, rivals, loot, storm and style until the game is recognisably yours, then share it.",
+      "title": "Crestfall Royale Stage 9: Make It Yours",
+      "desc": "Stage 9 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: Change the island, weapons, rivals, loot, storm and style until the game is recognisably yours, then share it.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "11+",
@@ -1837,7 +1816,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-stage-9.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -1915,7 +1894,7 @@ window.JVDS_CONTENT = {
       "url": "/workshops/stormcrest-royale-advance-world.html",
       "needs": "install",
       "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
+        "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
@@ -6639,7 +6618,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-18T20:50:41.000Z",
+    "generated": "2026-12-18T20:51:29.000Z",
     "workshops": 267,
     "workshopPages": 277,
     "games": 34,
