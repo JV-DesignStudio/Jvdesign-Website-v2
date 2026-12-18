@@ -8,7 +8,7 @@
  *      computers). The mixed-tone lines the b0795e38 redesign retired must
  *      not return. The live hero games figure must match the registry.
  *   2. Footer: partials/footer-content.html stays a clean three column
- *      Explore / More / Socials grid with no duplicated links, and
+ *      Studio / Community / Support grid with no duplicated links, and
  *      every page that embeds it gets the current copy.
  *
  * The browser pass measures real layout at 390px and 1440px: no sideways
@@ -25,7 +25,7 @@ const HOME = path.join(ROOT, 'index.html');
 const FOOTER = path.join(ROOT, 'partials', 'footer-content.html');
 const STATS = path.join(ROOT, 'content', 'stats.json');
 
-const COLUMN_TITLES = ['Explore', 'More', 'Socials'];
+const COLUMN_TITLES = ['Studio', 'Community', 'Support'];
 const TRUST_PROMISES = ['no account', 'no install', 'school computer', 'free'];
 const RETIRED_COPY = [
   'Big feelings. Brave little steps.',
@@ -194,7 +194,7 @@ if (process.env.SKIP_BROWSER === '1') {
             };
           });
           ok(vp.name + ': no sideways scrolling', m.scrollWidth <= m.innerWidth + 1, m.scrollWidth + ' > ' + m.innerWidth);
-          ok(vp.name + ': footer shows 3 columns with 21 links', m.colCount === 3 && m.footerLinks >= 18, m.colCount + ' cols, ' + m.footerLinks + ' links');
+          ok(vp.name + ': footer shows 3 columns with 16 links', m.colCount === 3 && m.footerLinks >= 14, m.colCount + ' cols, ' + m.footerLinks + ' links');
           ok(vp.name + ': hero has no stat counters', m.heroStats === 0, m.heroStats + ' found');
           ok(vp.name + ': hero shows one next-step strip', m.heroNext && !m.heroNextOverflow);
           ok(vp.name + ': first-time hero points at Start Here', m.startVisible && m.startHref === '#start-here', m.startHref);

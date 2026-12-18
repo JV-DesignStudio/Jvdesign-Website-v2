@@ -6,6 +6,28 @@
 
 const POSTS = [
     {
+        id: 742,
+        date: '17 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Stormcrest Royale: visuals pass - HUD, compass, minimap, map, zoom, attachments and world polish',
+        excerpt: 'Stormcrest Royale looks sharper with taller pines, grounded landmark signs, a clearer HUD, compass and map, proper aiming for every weapon, and a laser beam you can actually see.',
+        image: '/assets/devlog/2026-12-17-workshops-demos-stormcrest-royale-index-html.webp',
+        content: 'The Stormcrest Royale menus are cleaner and clearer, your ranger name and outfit now travel with you into online rooms, and a teacher can open a 32-student class room with one copy'
+    },
+
+    {
+        id: 741,
+        date: '17 December 2026',
+        tag: 'update',
+        emoji: '📚',
+        title: 'Stormcrest Royale: online sync, touch bag, guided onboarding, content and release pass',
+        excerpt: 'Stormcrest Royale version 1.1.0 adds synced grenades and dropped gear online, a touch bag button, a five-step first-match guide, new music and effects, two new modifiers and a stan',
+        image: '/assets/devlog/2026-12-17-pages-workshop-html.webp',
+        content: 'Stormcrest Royale version 1.1.0 adds synced grenades and dropped gear online, a touch bag button, a five-step first-match guide, new music and effects, two new modifiers and a stan'
+    },
+
+    {
         id: 740,
         date: '17 December 2026',
         tag: 'workshops',

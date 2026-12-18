@@ -63,7 +63,8 @@ check('headshots hit harder by tier and stagger rivals for real feedback',
   enemy.includes('_hit_flash = 0.24 if was_headshot else 0.18') &&
   enemy.includes('_flinch = 0.48 if was_headshot else 0.25') &&
   enemy.includes('_burst_pause = maxf(_burst_pause, 0.2)') &&
-  game.includes('hud.add_kill_feed("HEADSHOT! You eliminated %s" % ename)') &&
+  game.includes('headshot_kill = player.last_hit_headshot') &&
+  game.includes('hud.add_kill_event(killer_text, killer_col, ename, col, weapon_label, headshot_kill)') &&
   player.includes('Profile.record_event("headshots", 1.0)'));
 check('tiers change rival accuracy, reload, beam size and HUD perk label',
   enemy.includes('chance = minf(1.0, chance * (1.0 + (1.0 - float(rar.get("spread_mult", 1.0))) * 0.5))') &&

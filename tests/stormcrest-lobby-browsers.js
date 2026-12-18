@@ -48,7 +48,7 @@ function check(name, ok, detail = '') {
     check('lobby page has no errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 
     // Start Match (host) sits in the top lobby card at 1280x720.
-    await host.mouse.click(661, 374);
+    await host.mouse.click(665, 353);
     await sleep(1600);
     check('host Start Match starts the shared seeded game for the room', roomNow.status === 'playing' && roomNow.seed > 0, `status=${roomNow.status} seed=${roomNow.seed}`);
     await sleep(2500);
