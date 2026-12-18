@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for the standalone Stormcrest Royale game page.
+// Page test for the standalone Crestfall Royale game page.
 // Run: node tests/stormcrest-royale-game-http.js
 const http = require('http');
 const fs = require('fs');
@@ -44,7 +44,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         return {
           title: document.title,
           h1: text(document.querySelector('h1')),
-          version: /Version 1\.1\.0/.test(text(document.body)),
+          version: /Version 1\.3\.1/.test(text(document.body)),
           links,
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
@@ -54,8 +54,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       });
       const where = PAGE + ' @' + width;
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title and heading ' + where, /Stormcrest Royale/.test(info.title) && /Stormcrest Royale/.test(info.h1), info.title + ' | ' + info.h1);
-      check('version 1.1.0 and release notes are present ' + where, info.version && info.links.includes('demos/stormcrest-royale/index.html'));
+      check('title and heading ' + where, /Crestfall Royale/.test(info.title) && /Crestfall Royale/.test(info.h1), info.title + ' | ' + info.h1);
+      check('version 1.3.1 and release notes are present ' + where, info.version && info.links.includes('demos/stormcrest-royale/index.html'));
       check('game, workshop, upload and support links present ' + where, ['demos/stormcrest-royale/index.html', 'stormcrest-royale-workshop.html', '../battle-royale-starter.zip', '../pages/privacy-policy.html', '../pages/contact.html'].every((h) => info.links.includes(h)), 'links ' + info.links.length);
       check('CSP and shared profile script load ' + where, info.csp && info.script);
       check('no duplicate ids ' + where, info.duplicateIds.length === 0, info.duplicateIds.join(','));

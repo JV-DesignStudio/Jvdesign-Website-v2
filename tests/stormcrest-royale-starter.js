@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/stormcrest-royale-starter.js
-// Checks the Stormcrest Royale delivery: page links, Godot project zip,
+// Checks the Crestfall Royale delivery: page links, Godot project zip,
 // browser demo files, Godot Lab project, project settings and workshop code
 // references. Run: node tests/stormcrest-royale-starter.js
 const http = require('http');
@@ -89,7 +89,7 @@ function check(name, ok, detail = '') {
 
   const project = await zip.file('StormcrestRoyale/project.godot').async('string');
   check('project uses Compatibility renderer', /rendering_method="gl_compatibility"/.test(project));
-  check('project names Stormcrest Royale and main scene', /config\/name="Stormcrest Royale"/.test(project) && /run\/main_scene="res:\/\/scenes\/main\.tscn"/.test(project));
+  check('project names Crestfall Royale and main scene', /config\/name="Crestfall Royale"/.test(project) && /run\/main_scene="res:\/\/scenes\/main\.tscn"/.test(project));
   check('project registers Profile, Settings, Sound and Lobby autoloads', /Settings="\*res:\/\/scripts\/settings\.gd"/.test(project) && /Sound="\*res:\/\/scripts\/sound\.gd"/.test(project) && /Profile="\*res:\/\/scripts\/profile\.gd"/.test(project) && /Lobby="\*res:\/\/scripts\/classroom_lobby\.gd"/.test(project));
   const preset = await zip.file('StormcrestRoyale/export_presets.cfg').async('string');
   check('Web preset disables threads', /platform="Web"/.test(preset) && /variant\/thread_support=false/.test(preset));
@@ -124,7 +124,7 @@ function check(name, ok, detail = '') {
   // Godot Lab
   const lab = JSON.parse(fs.readFileSync(path.join(ROOT, 'workshops', 'godot-lab', 'projects.json'), 'utf8'));
   const labEntry = (lab.projects || []).find((p) => p.id === 'stormcrest-royale');
-  check('Godot Lab lists Stormcrest Royale', !!labEntry && labEntry.zip === 'projects/stormcrest-royale.zip' && fs.existsSync(path.join(ROOT, 'workshops', 'godot-lab', labEntry.zip)), labEntry ? labEntry.zip : 'missing');
+  check('Godot Lab lists Crestfall Royale', !!labEntry && labEntry.zip === 'projects/stormcrest-royale.zip' && fs.existsSync(path.join(ROOT, 'workshops', 'godot-lab', labEntry.zip)), labEntry ? labEntry.zip : 'missing');
   const labZip = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'workshops', 'godot-lab', 'projects', 'stormcrest-royale.zip')));
   const labNames = Object.keys(labZip.files);
   check('Godot Lab zip has project.godot at the root', labNames.includes('project.godot') && labNames.some((n) => n === 'scenes/main.tscn'));
@@ -160,7 +160,7 @@ function check(name, ok, detail = '') {
     const emptyEnemy = await read('scripts/enemy.gd');
     const emptyWorld = await read('scripts/world.gd');
     check('empty starter carries TODOs for the main systems', /TODO Stage 8/.test(emptyMain) && /TODO Stage 2/.test(emptyPlayer) && /TODO Stage 4/.test(emptyEnemy) && /TODO Stage 5/.test(emptyWorld));
-    check('empty starter opens as a Godot project', (await read('project.godot')).includes('config/name="Stormcrest Royale"') && (await read('scenes/main.tscn')).includes('main.gd'));
+    check('empty starter opens as a Godot project', (await read('project.godot')).includes('config/name="Crestfall Royale"') && (await read('scenes/main.tscn')).includes('main.gd'));
     const emptyTouch = await read('scripts/touch_controls.gd');
     const emptyPreview = await read('scripts/character_preview.gd');
     const emptyProfile = await read('scripts/profile.gd');
@@ -178,8 +178,8 @@ function check(name, ok, detail = '') {
   check('Godot Lab zip carries the same project scripts', ['scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scenes/game.tscn'].every((n) => labFiles.includes(n)) && !labFiles.some((n) => n.includes('/build/') || n.includes('/.godot/')), labFiles.length + ' files');
 
   if (failures) {
-    console.log('\n' + failures + ' FAILED for Stormcrest Royale delivery');
+    console.log('\n' + failures + ' FAILED for Crestfall Royale delivery');
     process.exit(1);
   }
-  console.log('\nPASS: Stormcrest Royale project, demo, Godot Lab and workshop links');
+  console.log('\nPASS: Crestfall Royale project, demo, Godot Lab and workshop links');
 })().catch((e) => { console.error(e); process.exit(1); });
