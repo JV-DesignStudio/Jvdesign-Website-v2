@@ -50,7 +50,7 @@ check('lobby UI has status pill, room card, share copy and player/standings card
   main.includes('func _lobby_card') && main.includes('_lobby_status_dot') && main.includes('_lobby_room_label') &&
   main.includes('_lobby_share_button') && main.includes('_on_lobby_copy_share') && main.includes('Copy Share Link') &&
   main.includes('_lobby_players_title') && main.includes('_lobby_standings_title') && main.includes('_lobby_mode_hint') &&
-  main.includes('Class standings') && main.includes('ROOM  " + Lobby.room_code'));
+  main.includes('_lobby_standings_title.text = "Standings"') && main.includes('ROOM  " + Lobby.room_code'));
 check('duel arena gets gradient sky, exterior trees/water, trim, towers and glass HUD',
   duel.includes('ProceduralSkyMaterial') && duel.includes('func _add_round') && duel.includes('func _add_tree') &&
   duel.includes('island_cove') && duel.includes('Wall top trim') &&

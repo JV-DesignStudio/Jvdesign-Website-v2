@@ -7,6 +7,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const loot = fs.readFileSync(path.join(SRC, 'scripts', 'loot.gd'), 'utf8');
+const lootManager = fs.readFileSync(path.join(SRC, 'scripts', 'loot_manager.gd'), 'utf8');
 const crate = fs.readFileSync(path.join(SRC, 'scripts', 'loot_crate.gd'), 'utf8');
 const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
 const world = fs.readFileSync(path.join(SRC, 'scripts', 'world.gd'), 'utf8');
@@ -36,7 +37,9 @@ check('loot pickups share meshes/materials, skip shadows and cull with distance'
   loot.includes('mi.visibility_range_end = _detail_range()') &&
   loot.includes('mi.visibility_range_end = _beam_range()') &&
   loot.includes('mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF') &&
-  loot.includes('distance_squared_to(global_position) > 4900.0') &&
+  loot.includes('func advance_animation(delta: float) -> void:') &&
+  loot.includes('set_process(false)') &&
+  lootManager.includes('distance_squared_to(cam_pos) > 4900.0') &&
   loot.includes('ring_mi.visible = false'));
 check('loot crates idle without processing until opened', crate.includes('set_process(false)') && crate.includes('set_process(true)') && crate.includes('absf(_lid.rotation.x - _lid_target) < 0.01'));
 check('rivals merge meshes, cap materials, cull parts and update quality live',
@@ -58,22 +61,25 @@ check('world batches static meshes and controls shadow splits, distance and weat
   world.includes('_sun.directional_shadow_max_distance = 52.0') &&
   world.includes('_sun.directional_shadow_max_distance = 74.0 if q == 1 else 96.0') &&
   world.includes('visible_instance_count = maxi(12, int(total * 0.35))') &&
-  world.includes('_weather_skip >= 4'));
+  world.includes('static_batch_chunks') && world.includes('STATIC_CHUNK_SIZE := 120.0') &&
+  world.includes('var weather_interval: float = 0.066 if Settings.quality == 0 else 0.033'));
 check('game applies quality, reduces loot budget and stops copying loot every frame',
   game.includes('func apply_quality() -> void:') &&
   game.includes('for e in enemies:') &&
-  game.includes('160 + maxi(0, bot_target - 30)') && game.includes('Settings.match_modifier == "loot_rush"') &&
+  game.includes('200 + maxi(0, bot_target - 30)') && game.includes('Settings.match_modifier == "loot_rush"') &&
   game.includes('var loot_nodes: Array = loot_manager.loot_nodes') &&
   game.includes('for i in range(loot_nodes.size() - 1, -1, -1):') &&
+  game.includes('_ammo_pickup_timer') &&
   !game.includes('loot_manager.loot_nodes.duplicate()'));
-check('HUD steps render scale down when FPS stays under 55 and quality reaches rivals',
-  hud.includes('fps_now < 55.0') && hud.includes('_low_fps_time > 1.0 and _perf_steps < 4') &&
-  hud.includes('Settings.render_scale - 0.1') && hud.includes('func _apply_game_quality() -> void:') &&
-  hud.includes('game.apply_quality()') && hud.includes('Performance mode: render scale %d%%') && hud.includes('RENDER_TOTAL_DRAW_CALLS_IN_FRAME'));
-check('main Low quality disables shadows and minimap redraws at 20 Hz',
+check('HUD steps render scale down when FPS stays under 56 and quality reaches rivals',
+  hud.includes('fps_now < 56.0') && hud.includes('_low_fps_time > 0.8 and _perf_steps < 6') &&
+  hud.includes('Settings.render_scale - 0.08') && hud.includes('Settings.foliage = false') &&
+  hud.includes('func _apply_game_quality() -> void:') &&
+  hud.includes('game.apply_quality()') && hud.includes('Performance mode: render %d%%') && hud.includes('RENDER_TOTAL_DRAW_CALLS_IN_FRAME'));
+check('main Low quality disables shadows and minimap redraws at 12.5 Hz',
   main.includes('quality_option.add_item("Low (fast)")') &&
   main.includes('if index == 0:') && main.includes('Settings.shadows = false') &&
-  minimap.includes('_redraw_timer = 0.05') && minimap.includes('if not is_visible_in_tree():'));
+  minimap.includes('_redraw_timer = 0.08') && minimap.includes('if not is_visible_in_tree():'));
 check('relay injects the LAN origin for classroom class links',
   relay.includes('function lanScore(name, address)') &&
   relay.includes('out.sort((a, b) => lanScore(b.name, b.address) - lanScore(a.name, a.address))') &&
@@ -89,12 +95,12 @@ check('lobby builds the class link from the LAN meta tag and accepts it as a rel
   lobby.includes('return share_origin() + str(js.eval("location.pathname")) + "?room=" + room_code + relay_param') &&
   lobby.includes("if(m&&m.getAttribute('content'))return '1';") &&
   lobby.includes('var pending_host := false'));
-check('main lobby auto-copies the class link, shows quick steps and hides P2P when relay is active',
-  main.includes('Classroom quick start: the teacher presses Create Room') &&
+check('main lobby auto-copies the room link, shows quick steps and hides P2P when relay is active',
+  main.includes('Host presses Create Room') &&
   main.includes('1. Host: Create Room.') &&
   main.includes('DisplayServer.clipboard_set(link)') &&
   main.includes('_lobby_p2p_card.visible = Lobby.p2p_role != ""') &&
-  main.includes('Class link (copied):') &&
+  main.includes('Room link (copied):') &&
   main.includes('_lobby_create_button.call_deferred("grab_focus")'));
 check('relay open script is available', pkg.includes('"relay:stormcrest:open": "node scripts/stormcrest-lobby-relay.cjs --open"'));
 check('docs explain performance and the easier classroom start',

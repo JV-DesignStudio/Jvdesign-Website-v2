@@ -45,7 +45,7 @@ check('main menu has its own Character / Loadout screen',
 check('HUD has richer player UI: name, stance, health feedback, chips and reload bar',
   hud.includes('_player_name_label') && hud.includes('_player_name_label.text = "%s  |  %s"') &&
   hud.includes('_slot_panels') && hud.includes('_reload_bar = StatBar.new') && hud.includes('_health_bar.fill_color = Color(0.32, 0.9, 0.45)') &&
-  hud.includes('chip_label.text = "%d  %s"') && hud.includes('_reload_bar.value = player.get_reload_progress()'));
+  hud.includes('chip_label.text = "%d  %s"') && hud.includes('var reload_value: float = player.get_reload_progress()') && hud.includes('_reload_bar.value = reload_value'));
 check('models are more detailed across rivals, remote players and previews',
   enemy.includes('# Armour, visor and gear detail') && enemy.includes('Vector3(0.34, 0.2, 0.08), accent') &&
   remote.includes('var _body_color') && remote.includes('var _hat_kind') && remote.includes('"tophat":') &&
