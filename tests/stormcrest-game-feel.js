@@ -49,7 +49,8 @@ check('right click aim is the only zoom (no wheel levels), ADS and scopes use th
   player.includes('const SCOPE_FOVS := [30.0, 18.0, 10.0]') &&
   player.includes('const DMR_SCOPE_FOVS := [38.0, 26.0, 16.0]') &&
   player.includes('float(AIM_FOVS[0]) / BASE_FOV') &&
-  !player.includes('MOUSE_BUTTON_WHEEL_UP') && !player.includes('change_zoom') && !player.includes('zoom_level') &&
+  player.includes('MOUSE_BUTTON_WHEEL_UP') && player.includes('switch_weapon((current_slot - 1 + slots.size()) % slots.size())') &&
+  !player.includes('change_zoom') && !player.includes('zoom_level') &&
   hud.includes('AIM %.1fx  |  Release right click to lower') &&
   !hud.includes('Wheel changes zoom') &&
   player.includes('if weapon_id != "sniper" and weapon_id != "dmr":') &&
@@ -66,8 +67,9 @@ check('minimap is a smaller overview with red gunfire dots and red firing marker
   !hud.includes('minimap.custom_minimum_size = Vector2(176, 176)'));
 check('full map gives landmarks bigger markers and readable labels plus gunfire dots',
   mapOverlay.includes('minf(w * 0.39, h * 0.385)') &&
-  mapOverlay.includes('draw_circle(pos, 27.0') &&
-  mapOverlay.includes('_draw_label(font, pos + Vector2(22.0, 6.0), str(poi["name"]), 19') &&
+  mapOverlay.includes('var badge_r: float = clampf(map_r * 0.021, 12.5, 17.0)') &&
+  mapOverlay.includes('_draw_label(font, pos + chosen, poi_name, 17, name_color)') &&
+  mapOverlay.includes('func _draw_terrain_details(') &&
   mapOverlay.includes('X  CLOSE MAP') && mapOverlay.includes('func _close_rect()') &&
   mapOverlay.includes('Gunfire red dots on the overview') &&
   mapOverlay.includes('"gunfire"') &&
@@ -147,7 +149,7 @@ check('web defaults are lighter and capped at 60 FPS',
   settings.includes('render_scale = 0.6') && settings.includes('if first_run:') &&
   settings.includes('Engine.max_fps = 60') &&
   settings.includes('viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)') &&
-  hud.includes('fps_now < 55.0') && hud.includes('_perf_steps < 4'));
+  hud.includes('fps_now < 56.0') && hud.includes('_perf_steps < 6'));
 check('docs describe the feel, map, minimap, gunfire dots and lobby improvements',
   /minimap/i.test(readme) && /gunfire/i.test(readme) && /slide/i.test(readme) &&
   /invite link/i.test(readme) && /PvP hit/i.test(readme) && !/wrangler|Durable Object/i.test(readme) &&

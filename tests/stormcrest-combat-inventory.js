@@ -61,10 +61,10 @@ check('shotgun fires eight separate physical buckshot pellets',
   !player.includes('func _fire() -> void:\n\tif slots.is_empty():\n\t\treturn\n\tvar weapon := slots[current_slot]\n\tvar def := _current_def()\n\tif int(weapon["mag"]) <= 0:\n\t\tSound.play("click")\n\t\tstart_reload()\n\t\treturn\n\tvar fire_rate: float = def["fire_rate"]\n\tfire_cooldown = 1.0 / fire_rate\n\tweapon["mag"] = int(weapon["mag"]) - 1\n\tshots_fired += 1\n\tvar rar := Weapons.rarity(int(weapon["rarity"]))\n\tvar spread: float = _current_spread_radians()\n\tvar did_hit := false'));
 
 check('melee swing has a bigger lunge, arc and slash overlay',
-  player.includes('var melee_arc := sin(melee_t * PI)') &&
-  player.includes('var melee_follow := sin(melee_t * PI * 2.0)') &&
-  player.includes('target_pos += Vector3(-0.34 * melee_arc') &&
-  player.includes('melee_arc * 1.45') &&
+  player.includes('var melee_wind := smoothstep(0.0, 0.2, melee_t)') &&
+  player.includes('var melee_sweep := smoothstep(0.16, 0.52, melee_t)') &&
+  player.includes('target_pos += Vector3(0.12 * melee_wind - 0.42 * melee_sweep') &&
+  player.includes('melee_sweep * 1.65') &&
   player.includes('_screen_shake = maxf(_screen_shake, 0.22)') &&
   overlay.includes('func _draw_melee_slash(c: Vector2) -> void:') &&
   overlay.includes('_draw_melee_slash(c)'));
@@ -82,7 +82,7 @@ check('grenades bounce, explode and are thrown with keyboard, pad and touch',
   game.includes('const GRENADE_SCRIPT = preload("res://scripts/grenade.gd")') &&
   game.includes('func spawn_grenade(pos: Vector3, source, throw_velocity: Vector3, visual_only: bool = false, net_id: int = 0):') &&
   game.includes('func explode_grenade(pos: Vector3, source) -> int:') &&
-  game.includes('var max_damage := 92.0') && game.includes('var blast_radius := 7.5') &&
+  game.includes('var max_damage := 92.0') && game.includes('var blast_radius := 8.0') &&
   lootManager.includes('"kind": "grenade"') && loot.includes('"grenade":'));
 
 check('backpack has clickable equip, heal and drop actions',
