@@ -608,6 +608,22 @@ window.JVDS_CONTENT = {
       "url": "/workshops/castle-siege-blueprint.html"
     },
     {
+      "id": "stormcrest-royale-game",
+      "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.3.1 release notes, try the five-stage workshop and download the project.",
+      "engine": "General",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-game.html",
+      "needs": "install",
+      "legacyOverride": true
+    },
+    {
       "id": "cyber-security",
       "title": "Cyber Defender! Understand Cyber Crime and Stay Safe Online",
       "desc": "A free Lumo-led cyber security workshop. Learn what cyber crime is, who the threat actors are, how attacks work and how to stay safe. Quizzes and XP included.",
@@ -1242,21 +1258,6 @@ window.JVDS_CONTENT = {
       "url": "/workshops/start-here.html"
     },
     {
-      "id": "stormcrest-royale-game",
-      "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.1.0 release notes, try the five-stage workshop and download the project.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-game.html",
-      "needs": "install"
-    },
-    {
       "id": "voxel-studio",
       "title": "Voxel Studio",
       "desc": "A free browser 3D voxel builder. Spin a 3D grid, click to stack and paint cubes, then export a real OBJ mesh and a Minecraft .mcfunction of setblock commands. No install and no account needed to start.",
@@ -1425,200 +1426,6 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-workshop.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-debug",
-      "title": "Echo's debugging challenges",
-      "desc": "Five real bugs from the build to diagnose, plus Lumo's rescue kit for common problems.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-debug.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "godot_templates",
-      "title": "Free Godot 4 Starter Templates: Ready-Made Project Files",
-      "desc": "Download free Godot 4 starter templates to jump-start your game. Ready-made scenes and scripts you can open and edit, ages 8+, no install to start.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "8+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/godot-templates.webp",
-      "url": "/workshops/godot_templates.html",
-      "needs": "browser"
-    },
-    {
-      "id": "stormcrest-royale-advance-gameplay",
-      "title": "Gameplay feel, accessibility and player polish",
-      "desc": "Recoil patterns, headshot rewards, tier perks, sound, touch, gamepad, accessibility and player polish.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-gameplay.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "godot-gdscript-essentials",
-      "title": "GDScript Essentials: Learn Before You Build",
-      "desc": "Learn GDScript fundamentals before building Godot games. Variables, functions, control flow, objects and more. Free interactive course for ages 10+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 7,
-      "themeColor": "#478cbf",
-      "cover": "/og/godot-gdscript-essentials.webp",
-      "url": "/workshops/godot-gdscript-essentials.html",
-      "needs": "install",
-      "alternative": {
-        "title": "GDScript Essentials Build Canvas",
-        "url": "/workshops/godot-gdscript-essentials-canvas.html"
-      }
-    },
-    {
-      "id": "godot-creator-brief",
-      "title": "Godot Creator: Build a Level from a Brief (Advanced)",
-      "desc": "An advanced Godot Creator brief for ages 10+. Plan a small level, build it independently in the browser or the Godot editor, test it, write a design note and share it. No step-by-step instructions.",
-      "engine": "Godot",
-      "difficulty": "advanced",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#478cbf",
-      "cover": "/godot-teaser.webp",
-      "url": "/workshops/godot-creator-brief.html",
-      "needs": "browser"
-    },
-    {
-      "id": "godot-world-workshop",
-      "title": "Godot World Workshop",
-      "desc": "A free Godot series for beginners: build a platformer, a racing game and a 3D co-op level. Design your scene in the browser, then open it in the free Godot engine and finish it. Ages 10+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "platformer",
-        "racing",
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#478cbf",
-      "cover": "/og/godot-world-workshop.png",
-      "url": "/workshops/godot-world-workshop.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Godot Basics Build Canvas",
-        "url": "/workshops/godot-tutorial-canvas.html"
-      }
-    },
-    {
-      "id": "godot_tutorial",
-      "title": "How To Godot 4 Build Your First Platformer",
-      "desc": "A complete beginner guide to building a 2D platformer in Godot 4 with GDScript. 8 modules, free PDF, ages 10+. By JVDesignStudio.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "platformer",
-        "2d"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/how-to-godot.webp",
-      "url": "/workshops/godot_tutorial.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Godot Basics Build Canvas",
-        "url": "/workshops/godot-tutorial-canvas.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-code",
-      "title": "Inside the finished code",
-      "desc": "HUD, minimap, settings and sound walkthroughs with real snippets and screenshots.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-code.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "godot-rally-workshop",
-      "title": "Low-Poly Rally: Build a DiRT-Style 3D Rally Game in Godot",
-      "desc": "Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "racing",
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#d9480f",
-      "cover": "/assets/workshop-covers/godot-rally-workshop.webp",
-      "url": "/workshops/godot-rally-workshop.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Godot Racing Build Canvas",
-        "url": "/workshops/godot-racing-2-canvas.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-online",
-      "title": "Online play, modes and training",
-      "desc": "Website-only P2P lobby, PvP hits and respawns, duel arenas, co-op waves, scopes and training modes.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-online.html",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1814,6 +1621,200 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-9.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Crestfall Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
+      "id": "stormcrest-royale-advance-debug",
+      "title": "Echo's debugging challenges",
+      "desc": "Five real bugs from the build to diagnose, plus Lumo's rescue kit for common problems.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 5,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-advance-debug.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Crestfall Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
+      "id": "godot_templates",
+      "title": "Free Godot 4 Starter Templates: Ready-Made Project Files",
+      "desc": "Download free Godot 4 starter templates to jump-start your game. Ready-made scenes and scripts you can open and edit, ages 8+, no install to start.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "/godot-templates.webp",
+      "url": "/workshops/godot_templates.html",
+      "needs": "browser"
+    },
+    {
+      "id": "stormcrest-royale-advance-gameplay",
+      "title": "Gameplay feel, accessibility and player polish",
+      "desc": "Recoil patterns, headshot rewards, tier perks, sound, touch, gamepad, accessibility and player polish.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 5,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-advance-gameplay.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Crestfall Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
+      "id": "godot-gdscript-essentials",
+      "title": "GDScript Essentials: Learn Before You Build",
+      "desc": "Learn GDScript fundamentals before building Godot games. Variables, functions, control flow, objects and more. Free interactive course for ages 10+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 7,
+      "themeColor": "#478cbf",
+      "cover": "/og/godot-gdscript-essentials.webp",
+      "url": "/workshops/godot-gdscript-essentials.html",
+      "needs": "install",
+      "alternative": {
+        "title": "GDScript Essentials Build Canvas",
+        "url": "/workshops/godot-gdscript-essentials-canvas.html"
+      }
+    },
+    {
+      "id": "godot-creator-brief",
+      "title": "Godot Creator: Build a Level from a Brief (Advanced)",
+      "desc": "An advanced Godot Creator brief for ages 10+. Plan a small level, build it independently in the browser or the Godot editor, test it, write a design note and share it. No step-by-step instructions.",
+      "engine": "Godot",
+      "difficulty": "advanced",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/godot-teaser.webp",
+      "url": "/workshops/godot-creator-brief.html",
+      "needs": "browser"
+    },
+    {
+      "id": "godot-world-workshop",
+      "title": "Godot World Workshop",
+      "desc": "A free Godot series for beginners: build a platformer, a racing game and a 3D co-op level. Design your scene in the browser, then open it in the free Godot engine and finish it. Ages 10+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "platformer",
+        "racing",
+        "3d"
+      ],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/godot-world-workshop.png",
+      "url": "/workshops/godot-world-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Godot Basics Build Canvas",
+        "url": "/workshops/godot-tutorial-canvas.html"
+      }
+    },
+    {
+      "id": "godot_tutorial",
+      "title": "How To Godot 4 Build Your First Platformer",
+      "desc": "A complete beginner guide to building a 2D platformer in Godot 4 with GDScript. 8 modules, free PDF, ages 10+. By JVDesignStudio.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "platformer",
+        "2d"
+      ],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "/how-to-godot.webp",
+      "url": "/workshops/godot_tutorial.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Godot Basics Build Canvas",
+        "url": "/workshops/godot-tutorial-canvas.html"
+      }
+    },
+    {
+      "id": "stormcrest-royale-advance-code",
+      "title": "Inside the finished code",
+      "desc": "HUD, minimap, settings and sound walkthroughs with real snippets and screenshots.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 5,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-advance-code.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Crestfall Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
+      "id": "godot-rally-workshop",
+      "title": "Low-Poly Rally: Build a DiRT-Style 3D Rally Game in Godot",
+      "desc": "Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "racing",
+        "3d"
+      ],
+      "steps": 6,
+      "themeColor": "#d9480f",
+      "cover": "/assets/workshop-covers/godot-rally-workshop.webp",
+      "url": "/workshops/godot-rally-workshop.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Godot Racing Build Canvas",
+        "url": "/workshops/godot-racing-2-canvas.html"
+      }
+    },
+    {
+      "id": "stormcrest-royale-advance-online",
+      "title": "Online play, modes and training",
+      "desc": "Website-only P2P lobby, PvP hits and respawns, duel arenas, co-op waves, scopes and training modes.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "obby"
+      ],
+      "steps": 5,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-advance-online.html",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -6618,9 +6619,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-18T20:51:29.000Z",
-    "workshops": 267,
-    "workshopPages": 277,
+    "generated": "2026-12-18T23:50:06.000Z",
+    "workshops": 266,
+    "workshopPages": 276,
     "games": 34,
     "tools": 54,
     "books": 5,
@@ -6631,7 +6632,7 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 47,
       "GML/GameMaker": 5,
-      "Godot": 30,
+      "Godot": 29,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,
