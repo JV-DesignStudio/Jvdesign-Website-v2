@@ -44,12 +44,14 @@ check('movement is snappier and sprint-to-slide carries momentum',
   player.includes('var slide_jump_speed := maxf(SLIDE_SPEED * 0.88, SPRINT_SPEED * 1.08)') &&
   player.includes('velocity.x = slide_dir.x * SLIDE_SPEED') &&
   player.includes('speed = lerpf(SLIDE_SPEED, SPRINT_SPEED * 0.88, slide_progress * slide_progress)'));
-check('ADS and scopes zoom harder, wheel zoom only while aiming and HUD shows zoom',
+check('right click aim is the only zoom (no wheel levels), ADS and scopes use the first zoom step and HUD shows magnification',
   player.includes('const AIM_FOVS := [54.0, 44.0, 34.0]') &&
   player.includes('const SCOPE_FOVS := [30.0, 18.0, 10.0]') &&
   player.includes('const DMR_SCOPE_FOVS := [38.0, 26.0, 16.0]') &&
-  player.includes('MOUSE_BUTTON_WHEEL_UP and aiming') &&
-  hud.includes('ZOOM %.1fx  |  Wheel changes zoom') &&
+  player.includes('float(AIM_FOVS[0]) / BASE_FOV') &&
+  !player.includes('MOUSE_BUTTON_WHEEL_UP') && !player.includes('change_zoom') && !player.includes('zoom_level') &&
+  hud.includes('AIM %.1fx  |  Release right click to lower') &&
+  !hud.includes('Wheel changes zoom') &&
   player.includes('if weapon_id != "sniper" and weapon_id != "dmr":') &&
   player.includes('var sight_dot := _vm_box'));
 check('minimap is a smaller overview with red gunfire dots and red firing marker',
@@ -64,11 +66,20 @@ check('minimap is a smaller overview with red gunfire dots and red firing marker
   !hud.includes('minimap.custom_minimum_size = Vector2(176, 176)'));
 check('full map gives landmarks bigger markers and readable labels plus gunfire dots',
   mapOverlay.includes('minf(w * 0.39, h * 0.385)') &&
-  mapOverlay.includes('draw_circle(pos, 17.0') &&
-  mapOverlay.includes('_draw_label(font, pos + Vector2(16.0, 5.0), str(poi["name"]), 15') &&
+  mapOverlay.includes('draw_circle(pos, 27.0') &&
+  mapOverlay.includes('_draw_label(font, pos + Vector2(22.0, 6.0), str(poi["name"]), 19') &&
+  mapOverlay.includes('X  CLOSE MAP') && mapOverlay.includes('func _close_rect()') &&
   mapOverlay.includes('Gunfire red dots on the overview') &&
   mapOverlay.includes('"gunfire"') &&
   mapOverlay.includes('"online friend"'));
+check('playtest pass keeps the ADS gun out of the view, adds touch pick up, smoother camera and AI heal/melee',
+  player.includes('camera.top_level = true') && player.includes('Engine.get_physics_interpolation_fraction()') &&
+  player.includes('return Vector3(0.33, -0.38, -0.76)') && player.includes('lerpf(1.0, 0.85, ads_t)') &&
+  fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').includes('const INTERACT := "interact"') &&
+  !fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').includes('"zoom"') &&
+  enemy.includes('func _melee_attack(tgt, dir: Vector3) -> void:') &&
+  enemy.includes('func _use_heal_item() -> bool:') && enemy.includes('_retreat_healed = false') &&
+  fs.existsSync(path.join(SRC, 'tests', 'feedback_pass.gd')));
 check('online shots, PvP hits, remote muzzle flash and lobby events work',
   game.includes('func send_lobby_shot(origin: Vector3, dir: Vector3, weapon_id: String) -> void:') &&
   game.includes('func send_lobby_hit(target_id: int, damage: float, headshot: bool) -> void:') &&
