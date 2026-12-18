@@ -45,6 +45,10 @@ function waitFor(client, predicate, label, timeout = 4000) {
     check('relay health responds', health.ok === true, JSON.stringify(health));
     const healthAlias = await fetch(`http://127.0.0.1:${port}/stormcrest-health`);
     check('relay health alias responds', healthAlias.status === 200 && (await healthAlias.json()).ok === true, 'status ' + healthAlias.status);
+    const emptyRooms = await (await fetch(`http://127.0.0.1:${port}/stormcrest-rooms`)).json();
+    check('room browser starts empty', emptyRooms.ok === true && Array.isArray(emptyRooms.rooms) && emptyRooms.rooms.length === 0, JSON.stringify(emptyRooms));
+    const preflight = await fetch(`http://127.0.0.1:${port}/stormcrest-rooms`, { method: 'OPTIONS' });
+    check('room browser allows cross-origin reads', preflight.status === 204 && preflight.headers.get('access-control-allow-origin') === '*', 'status ' + preflight.status);
 
     const clients = [];
     for (let i = 0; i < 9; i++) clients.push(await openClient(port, 'CLASS1'));
@@ -57,6 +61,8 @@ function waitFor(client, predicate, label, timeout = 4000) {
     const joined = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 9, 'nine joined');
     check('nine players appear in the room', joined.players.length === 9 && joined.hostId === 1, joined.players.length + ' players');
     check('first player is the host', joined.hostId === 1 && joined.players.some((p) => p.name === 'Teacher'), 'hostId=' + joined.hostId);
+    const listedRooms = await (await fetch(`http://127.0.0.1:${port}/stormcrest-rooms`)).json();
+    check('room browser lists the open room with its host and count', listedRooms.rooms.length === 1 && listedRooms.rooms[0].code === 'CLASS1' && listedRooms.rooms[0].players === 9 && listedRooms.rooms[0].host === 'Teacher', JSON.stringify(listedRooms.rooms[0]));
 
     host.ws.send(JSON.stringify({ type: 'start', seed: 424242 }));
     const hostStart = await waitFor(host, (m) => m.type === 'start', 'host start');
@@ -86,6 +92,13 @@ function waitFor(client, predicate, label, timeout = 4000) {
     guest.ws.send(JSON.stringify({ type: 'ping' }));
     const pong = await waitFor(guest, (m) => m.type === 'pong', 'pong');
     check('ping answers pong', pong.type === 'pong');
+
+    guest.ws.send(JSON.stringify({ type: 'rematch_vote' }));
+    const voteState = await waitFor(host, (m) => m.type === 'state' && m.rematchVotes === 1, 'rematch vote state');
+    check('rematch votes are counted in room state', voteState.rematchVotes === 1 && voteState.rematchNeeded === 5 && voteState.players.find((p) => p.id === 2).rematch === true, voteState.rematchVotes + '/' + voteState.rematchNeeded);
+    for (let i = 2; i < 6; i++) clients[i].ws.send(JSON.stringify({ type: 'rematch_vote' }));
+    const rematchReset = await waitFor(host, (m) => m.type === 'reset' && m.rematch === true, 'rematch reset');
+    check('a majority rematch vote resets the room to the lobby', rematchReset.room === 'CLASS1' && rematchReset.rematch === true);
 
     guest.ws.close();
     const afterLeave = await waitFor(host, (m) => m.type === 'state' && m.players && m.players.length === 8, 'player left');

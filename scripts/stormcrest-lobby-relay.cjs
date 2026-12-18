@@ -99,9 +99,11 @@ function startRelay(opts) {
       type: 'state', room: room.code, you: viewer ? viewer.id : -1,
       hostId: room.hostId, status: room.status,
       players: [...room.clients.values()].map((p) => ({
-        id: p.id, name: p.name, character: p.character, look: p.look, hat: p.hat, banner: p.banner, hasResult: !!p.result
+        id: p.id, name: p.name, character: p.character, look: p.look, hat: p.hat, banner: p.banner, hasResult: !!p.result, rematch: !!p.rematchVote
       })),
-      standings: listStandings(room)
+      standings: listStandings(room),
+      rematchVotes: [...room.clients.values()].filter((p) => p.rematchVote).length,
+      rematchNeeded: Math.floor(room.clients.size / 2) + 1
     };
   }
 
@@ -120,8 +122,37 @@ function startRelay(opts) {
     for (const [ws, viewer] of room.clients.entries()) send(ws, stateFor(room, viewer));
   }
 
+  function listRooms() {
+    return [...rooms.values()]
+      .map((room) => ({
+        code: room.code,
+        players: room.clients.size,
+        capacity: MAX_ROOM_CLIENTS,
+        status: room.status,
+        host: (() => { const h = [...room.clients.values()].find((p) => p.id === room.hostId); return h ? h.name : ''; })(),
+        names: [...room.clients.values()].slice(0, 8).map((p) => p.name)
+      }))
+      .filter((room) => room.players > 0)
+      .sort((a, b) => b.players - a.players || a.code.localeCompare(b.code));
+  }
+
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://localhost');
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type'
+      });
+      res.end();
+      return;
+    }
+    if (url.pathname === '/stormcrest-rooms') {
+      const body = JSON.stringify({ ok: true, rooms: listRooms() });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     if (url.pathname === '/relay-health' || url.pathname === '/stormcrest-relay-health' || url.pathname === '/stormcrest-health') {
       let clients = 0;
       rooms.forEach((room) => { clients += room.clients.size; });
@@ -178,7 +209,7 @@ function startRelay(opts) {
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', banner: 'default', result: null, sync: null };
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', banner: 'default', result: null, sync: null, rematchVote: false };
       if (room.hostId == null) room.hostId = player.id;
       room.clients.set(ws, player);
       ws.room = room;
@@ -203,7 +234,7 @@ function startRelay(opts) {
           const seed = Number.isFinite(Number(msg.seed)) ? Math.abs(Math.trunc(Number(msg.seed))) : 12345;
           room.status = 'playing';
           room.seed = seed;
-          for (const p of room.clients.values()) { p.result = null; p.sync = null; }
+          for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
           broadcast(room, { type: 'start', seed, room: room.code });
           broadcastState(room);
         } else if (msg.type === 'sync') {
@@ -255,6 +286,22 @@ function startRelay(opts) {
           };
           broadcast(room, { type: 'standings', standings: listStandings(room) });
           broadcastState(room);
+        } else if (msg.type === 'rematch_vote') {
+          if (room.status === 'lobby') return;
+          player.rematchVote = true;
+          const voters = [...room.clients.values()].filter((p) => p.rematchVote).length;
+          const needed = Math.floor(room.clients.size / 2) + 1;
+          if (voters >= needed) {
+            room.status = 'lobby';
+            room.seed = 0;
+            for (const p of room.clients.values()) {
+              p.result = null;
+              p.sync = null;
+              p.rematchVote = false;
+            }
+            broadcast(room, { type: 'reset', room: room.code, rematch: true });
+          }
+          broadcastState(room);
         } else if (msg.type === 'reset') {
           if (player.id !== room.hostId) return;
           room.status = 'lobby';
@@ -262,6 +309,7 @@ function startRelay(opts) {
           for (const p of room.clients.values()) {
             p.result = null;
             p.sync = null;
+            p.rematchVote = false;
           }
           broadcast(room, { type: 'reset', room: room.code });
           broadcastState(room);
@@ -280,6 +328,15 @@ function startRelay(opts) {
         if (room.hostId === player.id) {
           room.hostId = room.clients.values().next().value.id;
         }
+        if (room.status !== 'lobby') {
+          const voters = [...room.clients.values()].filter((p) => p.rematchVote).length;
+          if (voters >= Math.floor(room.clients.size / 2) + 1) {
+            room.status = 'lobby';
+            room.seed = 0;
+            for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
+            broadcast(room, { type: 'reset', room: room.code, rematch: true });
+          }
+        }
         broadcastState(room);
       });
       ws.on('error', () => { try { ws.close(); } catch (e) {} });
@@ -296,6 +353,7 @@ function startRelay(opts) {
     });
     console.log('  Students: open the class link copied in the lobby (ends ?room=CODE) or the teacher code.');
     console.log('  Health:  http://localhost:' + actualPort + '/stormcrest-health');
+    console.log('  Rooms:   http://localhost:' + actualPort + '/stormcrest-rooms');
     console.log('  Class flow: open the teacher link (it makes a room), send the class link to students, then press Start Match.');
     console.log('  Press Ctrl+C to stop.\n');
     if (opts.open) {

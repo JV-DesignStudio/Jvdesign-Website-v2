@@ -35,15 +35,15 @@ check('player guns fire real travelling projectiles',
   fs.existsSync(path.join(SRC, 'scripts', 'projectile.gd')) &&
   player.includes('const PROJECTILE_SCRIPT = preload("res://scripts/projectile.gd")') &&
   player.includes('var bullet = PROJECTILE_SCRIPT.new()') &&
-  player.includes('bullet.configure(game, self, origin, dir, bullet_speed, def, weapon, shot_id, float(def["range"]), i == 0)') &&
+  player.includes('bullet.configure(game, self, origin, dir, bullet_speed, shot_def, weapon, shot_id, float(shot_def["range"]), i == 0)') &&
   player.includes('game.add_child(bullet)') &&
   projectile.includes('extends Node3D') && projectile.includes('func _physics_process(delta: float) -> void:') &&
   projectile.includes('PhysicsRayQueryParameters3D.create(from, to, 3, exclude)') &&
   projectile.includes('var total_distance := travelled + world_dist') &&
-  projectile.includes('game.spawn_impact_sparks(hit["position"], hit.get("normal", Vector3.UP))'));
+  projectile.includes('game.spawn_bullet_impact(hit["position"], hit.get("normal", Vector3.UP), hit.get("collider"))'));
 
 check('bullets use per-weapon speed and distance falloff',
-  ['"pistol":\n\t\t\tbullet_speed = 1050.0', '"smg":\n\t\t\tbullet_speed = 1100.0', '"ar":\n\t\t\tbullet_speed = 1250.0', '"shotgun":\n\t\t\tbullet_speed = 1000.0', '"sniper":\n\t\t\tbullet_speed = 1900.0', '"dmr":\n\t\t\tbullet_speed = 1600.0'].every((s) => player.includes(s)) &&
+  ['"pistol":\n\t\t\tbullet_speed = 260.0', '"smg":\n\t\t\tbullet_speed = 240.0', '"ar":\n\t\t\tbullet_speed = 330.0', '"shotgun":\n\t\t\tbullet_speed = 210.0', '"sniper":\n\t\t\tbullet_speed = 620.0', '"dmr":\n\t\t\tbullet_speed = 460.0'].every((s) => player.includes(s)) &&
   player.includes('func apply_bullet_hit(collider, hit: Dictionary, _origin: Vector3, total_distance: float, def: Dictionary, weapon: Dictionary, shot_id: int) -> Dictionary:') &&
   player.includes('var falloff: float = clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)') &&
   player.includes('collider.take_damage(dmg, self, true, headshot)') &&
@@ -54,9 +54,10 @@ check('bullets use per-weapon speed and distance falloff',
 
 check('shotgun fires eight separate physical buckshot pellets',
   weapons.includes('"pellets": 8') &&
-  player.includes('if current_wid == "shotgun":') &&
-  player.includes('scatter_radius = spread * _rng.randf_range(0.58, 1.0)') &&
-  player.includes('var pellet_count := int(def["pellets"])') &&
+  player.includes('if current_wid == "shotgun" and not shotgun_slug:') &&
+  player.includes('scatter_radius = pellet_spread * _rng.randf_range(0.58, 1.0)') &&
+  player.includes('var pellet_count := 1 if shotgun_slug else int(shot_def["pellets"])') &&
+  weapons.includes('SHOTGUN_SLUG') && player.includes('var shotgun_slug: bool = current_wid == "shotgun" and aiming') &&
   player.includes('for i in pellet_count:') &&
   !player.includes('func _fire() -> void:\n\tif slots.is_empty():\n\t\treturn\n\tvar weapon := slots[current_slot]\n\tvar def := _current_def()\n\tif int(weapon["mag"]) <= 0:\n\t\tSound.play("click")\n\t\tstart_reload()\n\t\treturn\n\tvar fire_rate: float = def["fire_rate"]\n\tfire_cooldown = 1.0 / fire_rate\n\tweapon["mag"] = int(weapon["mag"]) - 1\n\tshots_fired += 1\n\tvar rar := Weapons.rarity(int(weapon["rarity"]))\n\tvar spread: float = _current_spread_radians()\n\tvar did_hit := false'));
 
@@ -112,7 +113,7 @@ check('audio and picture settings are saved, wired and adjustable in main Settin
   settings.includes('config.set_value("video", "contrast", contrast)') &&
   settings.includes('config.set_value("video", "saturation", saturation)') &&
   settings.includes('config.set_value("video", "show_fps", show_fps)') &&
-  sound.includes('func _ensure_buses() -> void:') && sound.includes('AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)') &&
+  sound.includes('func _ensure_buses() -> void:') && sound.includes('AudioServer.set_bus_name(idx, bus_name)') && sound.includes('_ensure_bus("Gunshots", "SFX")') &&
   sound.includes('player.bus = "SFX"') && sound.includes('_menu_music.bus = "Music"') &&
   world.includes('env.adjustment_brightness = clampf(Settings.brightness, 0.7, 1.4)') &&
   world.includes('env.adjustment_contrast = clampf(Settings.contrast, 0.7, 1.4)') &&

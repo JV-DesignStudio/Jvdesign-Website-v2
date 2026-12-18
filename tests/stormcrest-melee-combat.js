@@ -37,25 +37,29 @@ check('melee does damage with range, cooldown and no ammo use',
   player.includes('best.take_damage(55.0, self, true)') && player.includes('hit_marker.emit()') &&
   player.includes('_melee_swing = 1.0'));
 check('guns have stronger outward recoil and hipfire spread',
-  player.includes('if not aiming:\n\t\trecoil *= 1.35') && player.includes('recoil *= 0.6') &&
-  player.includes('recoil_pitch += recoil * 0.72 * _rng.randf_range(0.85, 1.15)') && player.includes('var pattern_yaw: float = sin(float(shots_fired) * 1.7) * 0.55') &&
+  player.includes('if not aiming:\n\t\trecoil *= 1.35') && player.includes('recoil *= _attach_mod("recoil_mult")') &&
+  player.includes('recoil_pitch += recoil * 0.72 * _rng.randf_range(0.85, 1.15)') && player.includes('Weapons.RECOIL_PATTERNS.get(current_wid') &&
   player.includes('base_spread * (0.4 if aiming else 1.15) * bloom_mult') &&
   duel.includes('_cam_recoil_pitch') && duel.includes('_cam_recoil_yaw') &&
-  weapons.includes('"recoil": 0.03') && weapons.includes('"spread": 0.012'));
+  weapons.includes('"recoil": 0.03') && weapons.includes('"spread": 0.012') && weapons.includes('"recoil_mult": 0.6'));
 check('all five attachments exist and have real effects',
   weapons.includes('"muzzle_brake": {"name": "Muzzle Brake"') && weapons.includes('"speed_loader": {"name": "Speed Loader"') &&
-  lootManager.includes('"muzzle_brake", "speed_loader"') &&
+  weapons.includes('const ATTACHMENT_IDS := ["extended_mag", "grip", "laser", "muzzle_brake", "speed_loader"]') &&
+  lootManager.includes('Weapons.ATTACHMENT_IDS') &&
   player.includes('has_muzzle_brake := false') && player.includes('has_speed_loader := false') &&
-  player.includes('if has_muzzle_brake:') && player.includes('recoil *= 0.6') &&
-  player.includes('if has_speed_loader:') && player.includes('reload_time *= 0.68') &&
-  player.includes("maxi(0, _mag_size(cdef)") && player.includes("has_extended_mag = true"));
+  player.includes('attachment_active("muzzle_brake")') && player.includes('_attach_mod("recoil_mult")') &&
+  player.includes('attachment_active("speed_loader")') && player.includes('_attach_mod("reload_mult")') &&
+  player.includes('Weapons.mag_size_with_attachments(int(def["mag"]), maxi(0, idx), ids)') &&
+  weapons.includes('"mag_mult": 1.5') && weapons.includes('"reload_mult": 0.68'));
 check('enemy rivals also loot and use all five attachments',
   enemy.includes('has_muzzle_brake := false') && enemy.includes('has_speed_loader := false') &&
-  enemy.includes('"muzzle_brake" and not has_muzzle_brake') && enemy.includes('"speed_loader" and not has_speed_loader') &&
-  enemy.includes('if has_speed_loader:\n\t\treload_time *= 0.68'));
+  enemy.includes('func _effective_attachment_ids()') && enemy.includes('["muzzle_brake", has_muzzle_brake], ["speed_loader", has_speed_loader]') &&
+  enemy.includes('Weapons.attachment_mod(_effective_attachment_ids(), "reload_mult")') &&
+  enemy.includes('Weapons.apply_attachment_mods(Weapons.get_def(str(weapon["id"])), _effective_attachment_ids())') &&
+  enemy.includes('if attachment_active("muzzle_brake"):'));
 check('HUD shows active attachments and new control hints',
   hud.includes('_attachment_label = _make_label') && hud.includes('Attachments: ') &&
-  hud.includes('player.has_muzzle_brake') && hud.includes('player.has_speed_loader') &&
+  hud.includes('player.attachment_active("muzzle_brake")') && hud.includes('player.attachment_active("speed_loader")') &&
   hud.includes('V melee') && hud.includes('L3 melee'));
 check('docs describe pistol-only start, attachments, recoil and melee',
   /starts with only the Pepper Pistol|Pepper Pistol only/i.test(readme.replace(/\s+/g, ' ')) &&
