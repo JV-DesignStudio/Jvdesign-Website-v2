@@ -65,7 +65,7 @@ check('melee swing has a bigger lunge, arc and slash overlay',
   player.includes('var melee_follow := sin(melee_t * PI * 2.0)') &&
   player.includes('target_pos += Vector3(-0.34 * melee_arc') &&
   player.includes('melee_arc * 1.45') &&
-  player.includes('_screen_shake = maxf(_screen_shake, 0.16)') &&
+  player.includes('_screen_shake = maxf(_screen_shake, 0.22)') &&
   overlay.includes('func _draw_melee_slash(c: Vector2) -> void:') &&
   overlay.includes('_draw_melee_slash(c)'));
 
