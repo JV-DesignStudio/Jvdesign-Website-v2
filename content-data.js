@@ -1334,25 +1334,6 @@ window.JVDS_CONTENT = {
       "url": "/workshops/gml-rpg-workshop.html"
     },
     {
-      "id": "stormcrest-royale-advance",
-      "title": "Advance and debugging guides",
-      "desc": "The Stormcrest Royale Godot 4 workshop advance guides: HUD and minimap code, gameplay feel, weapon tiers, world and rivals, online play and Echo debugging challenges.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "godot-autoclicker-workshop",
       "title": "Biscuit Tycoon! Build an Auto Clicker in Godot",
       "desc": "Build your own auto clicker in Godot. Tap for biscuits, hire auto tappers, buy upgrades and add a golden bonus. Free browser build-along, Ages 8+.",
@@ -1397,7 +1378,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-workshop",
       "title": "Build Your Own Battle Royale FPS: Godot 4 Browser Workshop",
-      "desc": "Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. An intermediate nine-stage workshop for ages 11+: first-person player, six weapons, AI rivals, loot, shrinking storm and browser export.",
+      "desc": "Build Stormcrest Royale, a colourful low-poly 3D Battle Royale FPS shooter in Godot 4. A five-stage starter workshop for ages 11+: first-person player, weapons, AI rivals and an island build, with the full game in its own standalone project.",
       "engine": "Godot",
       "difficulty": "intermediate",
       "ageRange": "11+",
@@ -1406,29 +1387,10 @@ window.JVDS_CONTENT = {
         "shooter",
         "3d"
       ],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-workshop.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-debug",
-      "title": "Echo's debugging challenges",
-      "desc": "Five real bugs from the build to diagnose, plus Lumo's rescue kit for common problems.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-debug.html",
       "needs": "install",
       "alternative": {
         "title": "Play Stormcrest Royale in your browser",
@@ -1449,25 +1411,6 @@ window.JVDS_CONTENT = {
       "cover": "/godot-templates.webp",
       "url": "/workshops/godot_templates.html",
       "needs": "browser"
-    },
-    {
-      "id": "stormcrest-royale-advance-gameplay",
-      "title": "Gameplay feel, accessibility and player polish",
-      "desc": "Recoil patterns, headshot rewards, tier perks, sound, touch, gamepad, accessibility and player polish.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-gameplay.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
     },
     {
       "id": "godot-gdscript-essentials",
@@ -1549,25 +1492,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "stormcrest-royale-advance-code",
-      "title": "Inside the finished code",
-      "desc": "HUD, minimap, settings and sound walkthroughs with real snippets and screenshots.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-code.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "godot-rally-workshop",
       "title": "Low-Poly Rally: Build a DiRT-Style 3D Rally Game in Godot",
       "desc": "Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.",
@@ -1587,27 +1511,6 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Godot Racing Build Canvas",
         "url": "/workshops/godot-racing-2-canvas.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-online",
-      "title": "Online play, modes and training",
-      "desc": "Website-only P2P lobby, PvP hits and respawns, duel arenas, co-op waves, scopes and training modes.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-online.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
@@ -1632,28 +1535,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "stormcrest-royale-labs",
-      "title": "Stormcrest Royale Build Labs: Weapon, AI, Storm, Loot, Mastery and Lobby",
-      "desc": "Try six live browser labs for the Stormcrest Royale Godot 4 workshop: weapon tuning, AI behaviour, storm simulator, loot designer, weapon mastery skins and classroom lobby. Ages 11+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [
-        "simulator",
-        "obby"
-      ],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-labs.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "stormcrest-royale-stage-1",
       "title": "Stormcrest Royale Stage 1: Welcome to the Island",
       "desc": "Stage 1 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A small playable 3D world with a sky, a low-poly island, water and a landmark you can walk around.",
@@ -1664,7 +1545,7 @@ window.JVDS_CONTENT = {
       "tags": [
         "3d"
       ],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-1.html",
@@ -1683,7 +1564,7 @@ window.JVDS_CONTENT = {
       "ageRange": "11+",
       "type": "workshop",
       "tags": [],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-2.html",
@@ -1702,7 +1583,7 @@ window.JVDS_CONTENT = {
       "ageRange": "11+",
       "type": "workshop",
       "tags": [],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-3.html",
@@ -1721,7 +1602,7 @@ window.JVDS_CONTENT = {
       "ageRange": "11+",
       "type": "workshop",
       "tags": [],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-4.html",
@@ -1740,86 +1621,10 @@ window.JVDS_CONTENT = {
       "ageRange": "11+",
       "type": "workshop",
       "tags": [],
-      "steps": 9,
+      "steps": 5,
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-5.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-6",
-      "title": "Stormcrest Royale Stage 6: Add Loot",
-      "desc": "Stage 6 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: Random weapons, ammo, healing and shields with five rarity colours, glowing beams, pickup prompts and a ranger backpack.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-6.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-7",
-      "title": "Stormcrest Royale Stage 7: The Storm Is Coming",
-      "desc": "Stage 7 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A visible purple storm wall that shrinks over six stages, hurts everyone outside it, and shows both circles on the minimap.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-7.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-8",
-      "title": "Stormcrest Royale Stage 8: Bring Everything Together",
-      "desc": "Stage 8 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: A full match from the main menu to victory or defeat: match states, HUD, pause, restart, settings, statistics and a tested browser export.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-8.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-9",
-      "title": "Stormcrest Royale Stage 9: Make It Yours",
-      "desc": "Stage 9 of the Stormcrest Royale Godot 4 Battle Royale workshop for ages 11+: Change the island, weapons, rivals, loot, storm and style until the game is recognisably yours, then share it.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-9.html",
       "needs": "install",
       "alternative": {
         "title": "Play Stormcrest Royale in your browser",
@@ -1883,25 +1688,6 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Gatekeeper 3D Part 2 Build Canvas",
         "url": "/workshops/godot-gatekeeper-3d-part2-canvas.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-world",
-      "title": "World, rivals, loot and progression",
-      "desc": "Smarter rivals, weather, landmarks, vaulting, crates, cosmetics and weapon mastery.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 9,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-world.html",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Stormcrest Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
       }
     },
     {
@@ -4341,6 +4127,28 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-unreal-game.webp",
       "url": "/workshops/unreal-studio.html",
       "needs": "install"
+    },
+    {
+      "id": "stormcrest-royale-game",
+      "title": "Stormcrest Royale: Standalone Browser Battle Royale FPS",
+      "desc": "Play Stormcrest Royale, a low-poly Godot 4 Battle Royale FPS. Version 1.1.0 release notes, controls, privacy notes and project downloads. Free browser game for ages 11+.",
+      "engine": "Godot",
+      "difficulty": "intermediate",
+      "ageRange": "11+",
+      "type": "workshop",
+      "tags": [
+        "shooter",
+        "3d"
+      ],
+      "steps": 0,
+      "themeColor": "#6b4fd8",
+      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
+      "url": "/workshops/stormcrest-royale-game.html",
+      "needs": "install",
+      "alternative": {
+        "title": "Play Stormcrest Royale in your browser",
+        "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
     }
   ],
   "games": [
@@ -6624,8 +6432,8 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-17T20:49:29.000Z",
-    "workshops": 266,
+    "generated": "2026-12-17T20:56:18.000Z",
+    "workshops": 256,
     "workshopPages": 287,
     "games": 34,
     "tools": 54,
@@ -6637,7 +6445,7 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 46,
       "GML/GameMaker": 5,
-      "Godot": 30,
+      "Godot": 20,
       "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,

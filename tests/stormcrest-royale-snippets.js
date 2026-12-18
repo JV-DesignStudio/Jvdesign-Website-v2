@@ -19,7 +19,7 @@ const PAGES = [
   'stormcrest-royale-advance-online.html',
   'stormcrest-royale-advance-debug.html'
 ];
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const normalize = (line) => line.replace(/[ \t]+/g, ' ').trim();
 
 let failures = 0;

@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const world = fs.readFileSync(path.join(SRC, 'scripts', 'world.gd'), 'utf8');
 const mapOverlay = fs.readFileSync(path.join(SRC, 'scripts', 'map_overlay.gd'), 'utf8');
 const minimap = fs.readFileSync(path.join(SRC, 'scripts', 'minimap.gd'), 'utf8');

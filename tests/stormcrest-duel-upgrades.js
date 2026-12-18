@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const net = fs.readFileSync(path.join(SRC, 'scripts', 'duel_net.gd'), 'utf8');
 const duel = fs.readFileSync(path.join(SRC, 'scripts', 'duel.gd'), 'utf8');
 const touch = fs.readFileSync(path.join(SRC, 'scripts', 'duel_touch.gd'), 'utf8');

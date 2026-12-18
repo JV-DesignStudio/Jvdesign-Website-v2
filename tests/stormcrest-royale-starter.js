@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PAGE = 'workshops/stormcrest-royale-workshop.html';
 const PAGES = [
   PAGE,
-  ...Array.from({ length: 9 }, (_, i) => `workshops/stormcrest-royale-stage-${i + 1}.html`),
+  ...Array.from({ length: 5 }, (_, i) => `workshops/stormcrest-royale-stage-${i + 1}.html`),
   'workshops/stormcrest-royale-labs.html',
   'workshops/stormcrest-royale-advance.html',
   'workshops/stormcrest-royale-advance-code.html',
@@ -24,7 +24,7 @@ const PAGES = [
 ];
 const ZIP = path.join(ROOT, 'battle-royale-starter.zip');
 const DEMO = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const MIME = { '.html': 'text/html', '.zip': 'application/zip', '.js': 'text/javascript', '.wasm': 'application/wasm', '.pck': 'application/octet-stream' };
 
 let failures = 0;
@@ -40,9 +40,9 @@ function check(name, ok, detail = '') {
   check('page links the browser demo', /href="demos\/stormcrest-royale\/index\.html"/.test(html));
   check('page links the empty TODO starter zip', /href="\.\.\/battle-royale-empty-starter\.zip"[^>]*download/.test(html));
   const checkpointLinks = [...html.matchAll(/href="\.\.\/battle-royale-checkpoint-(\d)\.zip"[^>]*download/g)].map((m) => m[1]);
-  check('pages link all nine stage checkpoint zips', checkpointLinks.length >= 9 && new Set(checkpointLinks).size === 9, checkpointLinks.join(','));
+  check('pages link all five stage checkpoint zips', checkpointLinks.length >= 5 && new Set(checkpointLinks).size === 5 && !checkpointLinks.includes('6') && !checkpointLinks.includes('7') && !checkpointLinks.includes('8') && !checkpointLinks.includes('9'), checkpointLinks.join(','));
   check('page links the Godot Lab project', /godot-lab\/index\.html\?project=stormcrest-royale/.test(html));
-  check('page has nine stages', (html.match(/class="step-card br-stage"/g) || []).length === 9);
+  check('page has five stages', (html.match(/class="step-card br-stage"/g) || []).length === 5);
   check('pages have six lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas', 'mastery-canvas', 'lobby-canvas'].every((id) => html.includes('id="' + id + '"')));
   check('labs page adds weapon mastery and classroom lobby labs', html.includes('id="lab-mastery"') && html.includes('id="lab-lobby"') && html.includes('Weapon Mastery and Skin Picker') && html.includes('Classroom Lobby Simulator'));
   check('advance page expands AI investigation and vault, door, crate examples', /func on_gunshot\(origin: Vector3\)/.test(html) && /alert_enemies_to_gunshot/.test(html) && /func try_vault\(\)/.test(html) && /func _on_body_entered\(body\)/.test(html) && /func open\(game_ref\)/.test(html));
@@ -50,7 +50,7 @@ function check(name, ok, detail = '') {
   check('page has five debugging cards', (html.match(/class="dbg-card"/g) || []).length === 5);
   check('page has outcome, stuck and next blocks', html.includes('WS-OUTCOME:START') && html.includes('WS-STUCK:START') && html.includes('WS-NEXT:START') && html.includes('finishBanner'));
   check('page loads the workshop script', /assets\/js\/stormcrest-workshop\.js/.test(html));
-  check('page carries workshop total and storage key', html.includes('data-workshop-total="9"') && html.includes('jvds-stormcrest-royale-v1'));
+  check('page carries workshop total and storage key', html.includes('data-workshop-total="5"') && html.includes('jvds-stormcrest-royale-v1'));
 
   // HTTP checks for the links
   const server = http.createServer((req, res) => {
@@ -77,7 +77,7 @@ function check(name, ok, detail = '') {
     'tools/brand-web.cjs', 'tools/stormcrest-p2p.js', 'tests/smoke.gd',
     'scenes/main.tscn', 'scenes/game.tscn', 'scenes/player.tscn', 'scenes/enemy.tscn', 'scenes/loot.tscn',
     'scripts/game.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/weapons.gd',
-    'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd',
+    'scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/storm.gd', 'scripts/hud.gd', 'scripts/overlay.gd', 'scripts/projectile.gd', 'scripts/grenade.gd',
     'scripts/minimap.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd',
     'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/profile.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/still_bot.gd', 'scripts/remote_ranger.gd', 'scripts/duel.gd', 'scripts/duel_net.gd', 'scripts/duel_touch.gd', 'scenes/training.tscn', 'scenes/duel.tscn', 'tests/duel.gd', 'tests/ai_difficulty.gd', 'tests/ui_polish.gd', 'tests/world_pass.gd', 'tests/world_depth.gd', 'tests/firing_range.gd', 'tests/online_visuals.gd', 'tests/character_loadout.gd', 'tests/ai_loot_movement.gd', 'tests/controls.gd',
     'assets/audio/menu_loop.wav', 'assets/audio/shoot_rifle.wav', 'assets/audio/shoot_shotgun.wav', 'assets/audio/reload.wav', 'assets/audio/storm_alert.wav',
@@ -148,10 +148,9 @@ function check(name, ok, detail = '') {
   } catch (e) {
     check('stage checkpoint zips are up to date with source', false, String(e.stdout || e.message).trim().slice(0, 120));
   }
-  const cp8 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-8.zip')));
-  const cp9 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-9.zip')));
+  const cp5 = await JSZip.loadAsync(fs.readFileSync(path.join(ROOT, 'battle-royale-checkpoint-5.zip')));
   const cpHas = (z, n) => Object.keys(z.files).includes('StormcrestRoyale/' + n);
-  check('checkpoints include touch controls, character preview and profile', cpHas(cp9, 'scripts/duel.gd') && cpHas(cp9, 'scripts/duel_net.gd') && cpHas(cp9, 'scripts/duel_touch.gd') && cpHas(cp9, 'scenes/duel.tscn') && cpHas(cp8, 'scripts/touch_controls.gd') && cpHas(cp8, 'scripts/character_preview.gd') && cpHas(cp8, 'scripts/profile.gd') && cpHas(cp8, 'scripts/map_overlay.gd') && cpHas(cp8, 'scripts/compass.gd') && cpHas(cp9, 'scripts/touch_controls.gd') && cpHas(cp9, 'scripts/character_preview.gd') && cpHas(cp9, 'scripts/profile.gd') && cpHas(cp8, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/weapon_icon.gd') && cpHas(cp9, 'scripts/door.gd') && cpHas(cp9, 'scripts/loot_crate.gd') && cpHas(cp8, 'scripts/classroom_lobby.gd') && cpHas(cp9, 'scripts/classroom_lobby.gd'));
+  check('checkpoint 5 includes the island scripts and workshop ends at five', cpHas(cp5, 'scripts/world.gd') && cpHas(cp5, 'scripts/door.gd') && cpHas(cp5, 'scripts/loot_crate.gd') && !fs.existsSync(path.join(ROOT, 'battle-royale-checkpoint-6.zip')) && !fs.existsSync(path.join(ROOT, 'battle-royale-checkpoint-9.zip')));
   const emptyZipFile = path.join(ROOT, 'battle-royale-empty-starter.zip');
   if (fs.existsSync(emptyZipFile)) {
     const emptyZip = await JSZip.loadAsync(fs.readFileSync(emptyZipFile));

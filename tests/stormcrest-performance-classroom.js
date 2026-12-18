@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const loot = fs.readFileSync(path.join(SRC, 'scripts', 'loot.gd'), 'utf8');
 const crate = fs.readFileSync(path.join(SRC, 'scripts', 'loot_crate.gd'), 'utf8');
 const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
@@ -62,7 +62,7 @@ check('world batches static meshes and controls shadow splits, distance and weat
 check('game applies quality, reduces loot budget and stops copying loot every frame',
   game.includes('func apply_quality() -> void:') &&
   game.includes('for e in enemies:') &&
-  game.includes('160 + maxi(0, bot_target - 30))') &&
+  game.includes('160 + maxi(0, bot_target - 30)') && game.includes('Settings.match_modifier == "loot_rush"') &&
   game.includes('var loot_nodes: Array = loot_manager.loot_nodes') &&
   game.includes('for i in range(loot_nodes.size() - 1, -1, -1):') &&
   !game.includes('loot_manager.loot_nodes.duplicate()'));

@@ -8,8 +8,8 @@ const path = require('path');
 const WebSocket = require('../node_modules/ws');
 const { startRelay } = require('../scripts/stormcrest-lobby-relay.cjs');
 const ROOT = path.resolve(__dirname, '..');
-const lobby = fs.readFileSync(path.join(ROOT, 'workshop-starters', 'stormcrest-royale', 'scripts', 'classroom_lobby.gd'), 'utf8');
-const main = fs.readFileSync(path.join(ROOT, 'workshop-starters', 'stormcrest-royale', 'scripts', 'main.gd'), 'utf8');
+const lobby = fs.readFileSync(path.join(ROOT, '..', 'stormcrest-royale', 'scripts', 'classroom_lobby.gd'), 'utf8');
+const main = fs.readFileSync(path.join(ROOT, '..', 'stormcrest-royale', 'scripts', 'main.gd'), 'utf8');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));

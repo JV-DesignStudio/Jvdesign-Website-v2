@@ -24,7 +24,16 @@
     if (!state.quizzes || typeof state.quizzes !== 'object') state.quizzes = {};
     if (!state.explain || typeof state.explain !== 'object') state.explain = {};
     var checks = Array.prototype.slice.call(document.querySelectorAll('input[data-step-check]'));
-    var total = Number(document.body && document.body.getAttribute('data-workshop-total')) || 9;
+    var total = Number(document.body && document.body.getAttribute('data-workshop-total')) || 5;
+  if (document.body && document.body.getAttribute('data-workshop-archived') === 'true' && !document.getElementById('brArchivedNote')) {
+    var note = document.createElement('div');
+    note.id = 'brArchivedNote';
+    note.className = 'br-archived-note';
+    note.style.cssText = 'max-width:900px;margin:16px auto 0;padding:12px 16px;border-radius:12px;background:#faf1e0;border:1px solid #c98a2e;color:#3d3224;font-size:.9rem;line-height:1.5';
+    note.innerHTML = '<strong>Archived stage:</strong> the Stormcrest Royale workshop now ends at Stage 5. The full game lives in its own standalone project. <a href="stormcrest-royale-workshop.html#continue">See the full game handoff</a>.';
+    var main = document.querySelector('main');
+    if (main) main.insertBefore(note, main.firstChild);
+  }
 
     function quizSolved(n) {
       var cp = document.querySelector('.br-checkpoint[data-checkpoint="' + n + '"]');

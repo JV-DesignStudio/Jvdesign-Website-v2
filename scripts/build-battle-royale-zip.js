@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Build the downloadable Stormcrest Royale starter zip from the tracked project
-   under workshop-starters/stormcrest-royale/. The readable project is the source
+/* Build the downloadable Stormcrest Royale starter zip from the standalone
+   project at F:/Website/stormcrest-royale. The full game project is the source
    of truth, so this keeps the download in sync with what is reviewed.
 
    Usage: node scripts/build-battle-royale-zip.js
@@ -15,7 +15,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const LAB = process.argv.includes('--lab');
 const ZIP = LAB
   ? path.join(ROOT, 'workshops', 'godot-lab', 'projects', 'stormcrest-royale.zip')
@@ -24,7 +24,7 @@ const PREFIX = LAB ? '' : 'StormcrestRoyale/';
 const LABEL = path.basename(ZIP);
 const JSZip = require(path.join(ROOT, 'assets', 'vendor', 'jszip', 'jszip.min.js'));
 
-const EXCLUDE_DIRS = new Set(['.godot', 'build', 'node_modules', '_map_backup_before_route_rework']);
+const EXCLUDE_DIRS = new Set(['.godot', '.git', 'build', 'node_modules', '_map_backup_before_route_rework']);
 const EXCLUDE_FILES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 const FIXED_DATE = new Date('2026-01-01T00:00:00Z');
 
@@ -43,7 +43,7 @@ function walk(dir, rel, out) {
 
 async function build() {
   if (!fs.existsSync(path.join(SRC, 'project.godot'))) {
-    throw new Error('missing workshop-starters/stormcrest-royale/project.godot');
+    throw new Error('missing standalone stormcrest-royale/project.godot');
   }
   const files = walk(SRC, '', []).sort();
   const zip = new JSZip();
@@ -83,7 +83,7 @@ async function build() {
       console.error('  [FAIL] ' + LABEL + ' is out of date; run node scripts/build-battle-royale-zip.js' + (LAB ? ' --lab' : ''));
       process.exit(1);
     }
-    console.log('  [PASS] ' + LABEL + ' matches workshop-starters/stormcrest-royale/ (' + buffer.length + ' bytes, ' + files.length + ' files)');
+    console.log('  [PASS] ' + LABEL + ' matches standalone stormcrest-royale/ (' + buffer.length + ' bytes, ' + files.length + ' files)');
     return;
   }
 

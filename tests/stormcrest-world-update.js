@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8');
 const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
 const world = fs.readFileSync(path.join(SRC, 'scripts', 'world.gd'), 'utf8');
@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
   if (!ok) failures++;
 }
 check('spawns use farthest-point spread with no clustered fallback', game.includes('while chosen.size() < count and not points.is_empty()') && game.includes('var best_nearest := -1.0') && game.includes('nearest >= 24.0') && !game.includes('for min_dist in [26.0, 20.0, 14.0, 9.0, 0.0]'));
-check('match supports up to 60 rivals and scales loot', game.includes('const AI_COUNT := 60') && game.includes('bot_target - 30))') && game.includes('Emberly') && game.includes('Wren'));
+check('match supports up to 60 rivals and scales loot', game.includes('const AI_COUNT := 60') && game.includes('bot_target - 30)') && game.includes('Emberly') && game.includes('Wren'));
 check('first storm wait is 120 seconds', storm.includes('{"wait": 120.0, "shrink": 40.0'));
 check('AI searches loot and crates, rests and heals', enemy.includes('func _try_rest_and_heal') && enemy.includes('func _find_nearest_crate') && enemy.includes('"rest":') && enemy.includes('_update_rest_state') && enemy.includes('crate.open(game)') && enemy.includes('loot_scan_timer = 0.25') && enemy.includes('heal_items = rng.randi_range(1, 2)'));
 check('AI calms early fights and retreats to heal', enemy.includes('engage_range *= 0.65') && enemy.includes('retreat_timer = 2.4') && enemy.includes('"heal_at": 0.68'));

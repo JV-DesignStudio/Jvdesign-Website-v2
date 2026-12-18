@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tests/stormcrest-royale-workshop-http.js
 // Checks the split Stormcrest Royale workshop: the hub (outcome, teacher notes,
-// course map, kit downloads, finish banner), nine stage pages (concept, snippet,
+// course map, kit downloads, finish banner), five stage pages (concept, snippet,
 // practical test, checkpoint, previous/next and contents), the build labs page
 // (four canvases) and the advance/debugging page (advance cards, five debug
 // challenges). Also proves progress restores across pages under one key.
@@ -15,8 +15,8 @@ const HUB = '/workshops/stormcrest-royale-workshop.html';
 const LABS = '/workshops/stormcrest-royale-labs.html';
 const ADVANCE = '/workshops/stormcrest-royale-advance.html';
 const stagePath = (n) => `/workshops/stormcrest-royale-stage-${n}.html`;
-const STAGE_PATHS = Array.from({ length: 9 }, (_, i) => stagePath(i + 1));
-const ALL_PAGES = [HUB, ...STAGE_PATHS, LABS, ADVANCE];
+const STAGE_PATHS = Array.from({ length: 5 }, (_, i) => stagePath(i + 1));
+const ALL_PAGES = [HUB, ...STAGE_PATHS];
 const NEXT = 'godot-rally-workshop.html';
 const KEY = 'jvds-stormcrest-royale-v1';
 const MIME = {
@@ -93,10 +93,10 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         });
         check('status 200 ' + where, !!info.title, 'loaded');
         check('page has one visible h1 ' + where, info.h1s.length === 1 && info.h1s[0].length > 3, info.h1s.join(' | '));
-        check('page shares progress key and total ' + where, info.bodyKey === KEY && info.total === '9', info.bodyKey + ' / ' + info.total);
+        check('page shares progress key and total ' + where, info.bodyKey === KEY && info.total === '5', info.bodyKey + ' / ' + info.total);
         check('page loads the shared workshop script ' + where, info.hasScript);
-        check('course navigation present ' + where, info.courseNav && info.courseNavLinks.some((l) => /Contents/.test(l.text) && /stormcrest-royale-workshop\.html#course-map$/.test(l.href)) && info.courseNavLinks.some((l) => /Build labs/.test(l.text) && /stormcrest-royale-labs\.html$/.test(l.href)) && info.courseNavLinks.some((l) => /Advance and debugging/.test(l.text) && /stormcrest-royale-advance\.html$/.test(l.href)), JSON.stringify(info.courseNavLinks));
-        check('course navigation shows shared progress ' + where, /0 \/ 9 stages done/.test(info.progressText), info.progressText);
+        check('course navigation present ' + where, info.courseNav && info.courseNavLinks.some((l) => /Contents/.test(l.text) && /stormcrest-royale-workshop\.html#course-map$/.test(l.href)) && info.courseNavLinks.some((l) => /Play full game/.test(l.text) && /demos\/stormcrest-royale\/index\.html$/.test(l.href)), JSON.stringify(info.courseNavLinks));
+        check('course navigation shows shared progress ' + where, /0 \/ 5 stages done/.test(info.progressText), info.progressText);
         check('no duplicate element ids ' + where, info.duplicateIds.length === 0, info.duplicateIds.join(','));
         check('no horizontal overflow ' + where, info.overflow <= 2, info.overflow + 'px');
         if (pagePath === LABS) {
@@ -141,13 +141,13 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
           check('hub recovery block with five items ' + where, hub.stuck && hub.stuckItems >= 5, 'items ' + hub.stuckItems);
           check('hub next step href and shared kicker ' + where, hub.nextHref === NEXT && /Up next in the series/.test(hub.nextText), String(hub.nextHref));
           check('hub finish banner hidden before completion ' + where, hub.finishHidden);
-          check('hub progress starts at 0/9 ' + where, /0 \/ 9/.test(hub.progress), hub.progress);
-          check('hub course map links all nine stage pages ' + where, hub.hasCourseMap && hub.stageCards === 9 && [1,2,3,4,5,6,7,8,9].every((n) => hub.courseCards.includes('stormcrest-royale-stage-' + n + '.html')), hub.courseCards.join(','));
-          check('hub course map links labs and advance ' + where, hub.courseCards.includes('stormcrest-royale-labs.html') && hub.courseCards.includes('stormcrest-royale-advance.html'));
+          check('hub progress starts at 0/5 ' + where, /0 \/ 5/.test(hub.progress), hub.progress);
+          check('hub course map links five stage pages and the full game handoff ' + where, hub.hasCourseMap && hub.stageCards === 5 && [1,2,3,4,5].every((n) => hub.courseCards.includes('stormcrest-royale-stage-' + n + '.html')) && !hub.courseCards.some((h) => /stage-[6-9]\.html/.test(h)) && hub.courseCards.includes('demos/stormcrest-royale/index.html'), hub.courseCards.join(','));
+          check('hub course map ends at Stage 5 ' + where, !hub.courseCards.includes('stormcrest-royale-labs.html') && !hub.courseCards.includes('stormcrest-royale-advance.html') && hub.courseCards.includes('demos/stormcrest-royale/index.html'));
           check('hub has demo section and play link ' + where, hub.demos >= 1);
-          check('hub has time sessions and teacher notes ' + where, hub.sessions === 4 && hub.teacherNotes, 'sessions ' + hub.sessions);
-          check('hub kit has starter downloads and nine checkpoint zips ' + where, hub.starterLinks.length >= 2 && hub.starterLinks.every(Boolean) && new Set(hub.checkpointLinks).size === 9 && hub.kitLinks.some((h) => /godot-lab\/index\.html\?project=stormcrest-royale/.test(h || '')), hub.kitLinks.join(','));
-          check('hub points to separate labs and debugging pages ' + where, hub.labCanvases === 0 && hub.dbgCards === 0);
+          check('hub has two time sessions and teacher notes ' + where, hub.sessions === 2 && hub.teacherNotes, 'sessions ' + hub.sessions);
+          check('hub kit has starter downloads and five checkpoint zips ' + where, hub.starterLinks.length >= 2 && hub.starterLinks.every(Boolean) && new Set(hub.checkpointLinks).size === 5 && !hub.checkpointLinks.some((h) => /checkpoint-[6-9]/.test(h || '')) && hub.kitLinks.some((h) => /godot-lab\/index\.html\?project=stormcrest-royale/.test(h || '')), hub.kitLinks.join(','));
+          check('hub keeps labs and debugging off the course page ' + where, hub.labCanvases === 0 && hub.dbgCards === 0);
           check('hub gallery shows refreshed menu, gameplay, map, lobby and skins screenshots ' + where, ['menu.webp', 'gameplay.webp', 'map.webp', 'lobby.webp', 'skins.webp'].every((f) => hub.gallery.some((src) => (src || '').endsWith('/' + f))), hub.gallery.join(','));
           check('hub links the browser demo ' + where, info.links.some((h) => h === 'demos/stormcrest-royale/index.html'));
           check('hub links the empty TODO starter ' + where, info.links.some((h) => h === '../battle-royale-empty-starter.zip'));
@@ -189,7 +189,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
             };
           }, n);
           const expectPrev = n > 1 ? 'stormcrest-royale-stage-' + (n - 1) + '.html' : 'stormcrest-royale-workshop.html#course-map';
-          const expectNext = n < 9 ? 'stormcrest-royale-stage-' + (n + 1) + '.html' : 'stormcrest-royale-advance.html';
+          const expectNext = n < 5 ? 'stormcrest-royale-stage-' + (n + 1) + '.html' : 'demos/stormcrest-royale/index.html';
           check('stage ' + n + ' renders exactly one stage ' + where, st.stages === 1 && st.cardId === 'step-' + n && st.dataStep === String(n), st.cardId + ' / ' + st.dataStep);
           check('stage ' + n + ' has a stage title ' + where, st.h1.length > 3, st.h1);
           check('stage ' + n + ' has one verified snippet, practical test and checkpoint ' + where, st.snippets >= 1 && st.practical >= 1 && st.checkpoints === 1 && st.checkpointNum === String(n) && !!st.checkpointAnswer && st.explains === 1 && st.explainNum === String(n), JSON.stringify({ snippets: st.snippets, practical: st.practical, checkpoints: st.checkpoints }));
@@ -441,7 +441,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         cb.click();
         return { disabled: cb.disabled, checked: cb.checked, count: document.querySelector('[data-progress-count]').textContent };
       });
-      check('stage checkbox is locked until its checkpoint quiz passes', locked.disabled && !locked.checked && /0 \/ 9/.test(locked.count), JSON.stringify(locked));
+      check('stage checkbox is locked until its checkpoint quiz passes', locked.disabled && !locked.checked && /0 \/ 5/.test(locked.count), JSON.stringify(locked));
 
       await page.evaluate(() => {
         const cp = document.querySelector('.br-checkpoint[data-checkpoint="1"]');
@@ -462,7 +462,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         solved: document.querySelectorAll('.br-checkpoint.is-solved').length,
         stored: localStorage.getItem('jvds-stormcrest-royale-v1') || ''
       }));
-      check('checkpoint quiz unlocks and marks the stage done', done1.solved === 1 && done1.checked && /1 \/ 9 stages done/.test(done1.count), JSON.stringify(done1).slice(0, 240));
+      check('checkpoint quiz unlocks and marks the stage done', done1.solved === 1 && done1.checked && /1 \/ 5 stages done/.test(done1.count), JSON.stringify(done1).slice(0, 240));
       check('stage progress saves in localStorage', done1.stored.includes('"steps":[1]') && done1.stored.includes('"quizzes"') && done1.stored.includes('collider') && done1.stored.includes('explain'), done1.stored.slice(0, 120));
 
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -473,7 +473,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         solved: document.querySelectorAll('.br-checkpoint.is-solved').length,
         explain: (document.getElementById('br-explain-1') || {}).value || ''
       }));
-      check('progress restores after reload on the stage page', restored1.checked && /1 \/ 9 stages done/.test(restored1.count) && restored1.solved === 1 && /collider/.test(restored1.explain), JSON.stringify(restored1));
+      check('progress restores after reload on the stage page', restored1.checked && /1 \/ 5 stages done/.test(restored1.count) && restored1.solved === 1 && /collider/.test(restored1.explain), JSON.stringify(restored1));
 
       await page.goto(base + HUB, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(300);
@@ -484,7 +484,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         cardDone: document.querySelector('#course-map a[data-stage-link="1"]').classList.contains('is-done'),
         banner: document.getElementById('finishBanner').classList.contains('show')
       }));
-      check('progress restores on the hub and marks the course map', /1 \/ 9/.test(hubRestored.count) && /1 \/ 9/.test(hubRestored.nav) && hubRestored.fill !== '0%' && hubRestored.cardDone && !hubRestored.banner, JSON.stringify(hubRestored));
+      check('progress restores on the hub and marks the course map', /1 \/ 5/.test(hubRestored.count) && /1 \/ 5/.test(hubRestored.nav) && hubRestored.fill !== '0%' && hubRestored.cardDone && !hubRestored.banner, JSON.stringify(hubRestored));
 
       await page.goto(base + stagePath(2), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(300);
@@ -493,7 +493,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         checked: document.querySelector('input[data-step-check="2"]').checked,
         disabled: document.querySelector('input[data-step-check="2"]').disabled
       }));
-      check('second stage shares progress and starts unchecked', /1 \/ 9/.test(stage2Initial.count) && !stage2Initial.checked && stage2Initial.disabled, JSON.stringify(stage2Initial));
+      check('second stage shares progress and starts unchecked', /1 \/ 5/.test(stage2Initial.count) && !stage2Initial.checked && stage2Initial.disabled, JSON.stringify(stage2Initial));
 
       await page.goto(base + HUB, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(300);
@@ -507,7 +507,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         banner: document.getElementById('finishBanner').classList.contains('show'),
         stored: localStorage.getItem('jvds-stormcrest-royale-v1') || ''
       }));
-      check('reset clears progress from the hub', /0 \/ 9/.test(reset.count) && /0 \/ 9/.test(reset.nav) && reset.fill === '0%' && reset.cardsDone === 0 && !reset.banner, JSON.stringify(reset).slice(0, 240));
+      check('reset clears progress from the hub', /0 \/ 5/.test(reset.count) && /0 \/ 5/.test(reset.nav) && reset.fill === '0%' && reset.cardsDone === 0 && !reset.banner, JSON.stringify(reset).slice(0, 240));
 
       await page.goto(base + stagePath(1), { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(300);
@@ -519,8 +519,8 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
       }));
       check('reset clears the stage checkbox, quiz and note', !resetStage.checked && resetStage.disabled && resetStage.solved === 0 && resetStage.explain === '', JSON.stringify(resetStage));
 
-      // Complete all nine stages through the real UI, one page at a time.
-      for (let n = 1; n <= 9; n++) {
+      // Complete all five stages through the real UI, one page at a time.
+      for (let n = 1; n <= 5; n++) {
         await page.goto(base + stagePath(n), { waitUntil: 'domcontentloaded', timeout: 30000 });
         await wait(220);
         await page.evaluate((n) => {
@@ -533,7 +533,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         }, n);
         await wait(60);
         const count = await page.$eval('[data-progress-count]', (el) => el.textContent);
-        check('stage ' + n + ' ticks and updates shared progress', new RegExp(n + ' / 9 stages done').test(count), count);
+        check('stage ' + n + ' ticks and updates shared progress', new RegExp(n + ' / 5 stages done').test(count), count);
       }
       await page.goto(base + HUB, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await wait(300);
@@ -544,14 +544,14 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
         banner: document.getElementById('finishBanner').classList.contains('show'),
         cardsDone: document.querySelectorAll('#course-map a.br-course-card.is-done').length
       }));
-      check('all nine stages show 9/9, 100%, finish banner and course map ticks', /9 \/ 9/.test(allDone.count) && /9 \/ 9/.test(allDone.nav) && allDone.fill === '100%' && allDone.banner && allDone.cardsDone === 9, JSON.stringify(allDone));
+      check('all five stages show 5/5, 100%, finish banner and course map ticks', /5 \/ 5/.test(allDone.count) && /5 \/ 5/.test(allDone.nav) && allDone.fill === '100%' && allDone.banner && allDone.cardsDone === 5, JSON.stringify(allDone));
       await page.click('#brProgressReset');
       await wait(120);
       const resetAgain = await page.evaluate(() => ({
         count: document.getElementById('brProgressCount').textContent,
         banner: document.getElementById('finishBanner').classList.contains('show')
       }));
-      check('final reset clears 9/9 and hides the finish banner', /0 \/ 9/.test(resetAgain.count) && !resetAgain.banner, JSON.stringify(resetAgain));
+      check('final reset clears 5/5 and hides the finish banner', /0 \/ 5/.test(resetAgain.count) && !resetAgain.banner, JSON.stringify(resetAgain));
       check('progress flow has no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
       await page.close();
     }
@@ -563,5 +563,5 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
     console.log('\n' + failures + ' FAILED for Stormcrest Royale split workshop');
     process.exit(1);
   }
-  console.log('\nPASS: Stormcrest Royale hub, nine stages, labs, advance and cross-page progress');
+  console.log('\nPASS: Stormcrest Royale hub, five stages, archived extras and cross-page progress');
 })().catch((e) => { console.error(e); process.exit(1); });

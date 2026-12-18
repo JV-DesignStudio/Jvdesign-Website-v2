@@ -99,7 +99,7 @@ function startRelay(opts) {
       type: 'state', room: room.code, you: viewer ? viewer.id : -1,
       hostId: room.hostId, status: room.status,
       players: [...room.clients.values()].map((p) => ({
-        id: p.id, name: p.name, character: p.character, hasResult: !!p.result
+        id: p.id, name: p.name, character: p.character, look: p.look, hat: p.hat, banner: p.banner, hasResult: !!p.result
       })),
       standings: listStandings(room)
     };
@@ -178,7 +178,7 @@ function startRelay(opts) {
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', result: null, sync: null };
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', banner: 'default', result: null, sync: null };
       if (room.hostId == null) room.hostId = player.id;
       room.clients.set(ws, player);
       ws.room = room;
@@ -196,6 +196,7 @@ function startRelay(opts) {
           player.character = cleanName(msg.character, 'Ranger');
           player.look = cleanName(msg.look, 'classic');
           player.hat = cleanName(msg.hat, 'auto');
+          player.banner = cleanName(msg.banner, 'default');
           broadcastState(room);
         } else if (msg.type === 'start') {
           if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can start' }); return; }
@@ -217,6 +218,7 @@ function startRelay(opts) {
             character: cleanName(msg.character || player.character, 'Ranger'),
             look: cleanName(msg.look || player.look, 'classic'),
             hat: cleanName(msg.hat || player.hat, 'auto'),
+            banner: cleanName(msg.banner || player.banner, 'default'),
             kills: Math.max(0, Math.min(999, Number(msg.kills) || 0))
           };
           player.sync = state;

@@ -10,7 +10,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEMO = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html');
-const STARTER = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const STARTER = path.join(ROOT, '..', 'stormcrest-royale');
 const BRAND = path.join(STARTER, 'tools', 'brand-web.cjs');
 const LOBBY = path.join(STARTER, 'scripts', 'classroom_lobby.gd');
 const RELAY = path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs');

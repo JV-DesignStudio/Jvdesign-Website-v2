@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-/* Build per-stage Stormcrest Royale checkpoint zips.
+/* Build per-stage Stormcrest Royale checkpoint zips for the five-stage workshop.
    Each zip holds the finished reference scripts for that stage plus a small
-   CHECKPOINT.md so a learner can compare one stage at a time.
+   CHECKPOINT.md so a learner can compare one stage at a time. The full game is
+   maintained at F:/Website/stormcrest-royale.
    Usage: node scripts/build-battle-royale-checkpoints.js [--check] */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const JSZip = require(path.join(ROOT, 'assets', 'vendor', 'jszip', 'jszip.min.js'));
 const FIXED_DATE = new Date('2026-01-01T00:00:00Z');
 const STAGES = [
@@ -16,11 +17,7 @@ const STAGES = [
   { n: 2, title: 'Become the Player', files: ['scripts/player.gd'] },
   { n: 3, title: 'Pick Up Your First Weapon', files: ['scripts/weapons.gd', 'scripts/player.gd'] },
   { n: 4, title: 'Create Your Enemies', files: ['scripts/enemy.gd'] },
-  { n: 5, title: 'Build the Island', files: ['scripts/world.gd', 'scripts/door.gd', 'scripts/loot_crate.gd'] },
-  { n: 6, title: 'Loot and Backpack', files: ['scripts/loot.gd', 'scripts/loot_manager.gd', 'scripts/player.gd'] },
-  { n: 7, title: 'The Storm Is Coming', files: ['scripts/storm.gd', 'scripts/minimap.gd', 'scripts/enemy.gd'] },
-  { n: 8, title: 'Bring Everything Together', files: ['scripts/game.gd', 'scripts/hud.gd', 'scripts/overlay.gd', 'scripts/main.gd', 'scripts/settings.gd', 'scripts/sound.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd', 'scripts/weapon_icon.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd'] },
-  { n: 9, title: 'Make It Yours', files: ['scripts/weapons.gd', 'scripts/player.gd', 'scripts/enemy.gd', 'scripts/world.gd', 'scripts/storm.gd', 'scripts/loot_manager.gd', 'scripts/touch_controls.gd', 'scripts/character_preview.gd', 'scripts/map_overlay.gd', 'scripts/compass.gd', 'scripts/profile.gd', 'scripts/weapon_icon.gd', 'scripts/door.gd', 'scripts/loot_crate.gd', 'scripts/classroom_lobby.gd', 'scripts/training.gd', 'scripts/target.gd', 'scripts/duel.gd', 'scripts/duel_net.gd', 'scripts/duel_touch.gd', 'scenes/duel.tscn', 'scripts/settings.gd', 'scripts/game.gd', 'scripts/hud.gd', 'scripts/main.gd', 'scripts/loot.gd'] }
+  { n: 5, title: 'Build the Island', files: ['scripts/world.gd', 'scripts/door.gd', 'scripts/loot_crate.gd'] }
 ];
 function zipPath(stage) { return path.join(ROOT, 'battle-royale-checkpoint-' + stage.n + '.zip'); }
 async function buildStage(stage) {

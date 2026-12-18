@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Page test for Stormcrest Royale Stage 7 (The Storm Is Coming).
-// Checks the page loads at 390 and 1440, keeps the checkpoint quiz and
-// download, shows the updated engage-range snippet and has no overflow or
+// Checks the archived page loads at 390 and 1440, keeps its quiz and
+// links to the full game, shows the updated engage-range snippet and has no overflow or
 // duplicate ids. Run: node tests/stormcrest-royale-stage-4-http.js
 const http = require('http');
 const fs = require('fs');
@@ -49,7 +49,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           stage: text(document.querySelector('.br-stage-kicker, .br-hero-kicker, [data-stage-kicker]')),
           lesson: !!document.querySelector('.br-stage-body') && !!document.getElementById('stage'),
           checkpoint: !!checkpoint && checkpoint.querySelectorAll('input[type="radio"]').length >= 3,
-          download: !!document.querySelector('a[href="../battle-royale-checkpoint-7.zip"][download]'),
+          download: !!document.querySelector('a[href="demos/stormcrest-royale/index.html"]'),
           progress: !!document.querySelector('[data-progress-count]'),
           snippet: /"wait": 120\.0/.test(code),
           duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
@@ -61,7 +61,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('status 200 ' + where, resp && resp.status() === 200);
       check('title is Stage 7 ' + where, /Stormcrest Royale Stage 7/ && /The Storm Is Coming/.test(info.title), info.title);
       check('lesson content and checkpoint quiz are present ' + where, info.lesson && info.checkpoint);
-      check('checkpoint 7 download is linked ' + where, info.download);
+      check('archived stage 7 links the full game ' + where, info.download);
       check('stage 7 shows the 120 second first storm wait snippet ' + where, info.snippet);
       check('shared progress and workshop script load ' + where, info.progress && info.script);
       check('no duplicate ids ' + where, info.duplicateIds.length === 0, info.duplicateIds.join(','));

@@ -10,7 +10,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const ROOT = path.resolve(__dirname, '..');
-const MODULE = path.join(ROOT, 'workshop-starters', 'stormcrest-royale', 'tools', 'stormcrest-p2p.js');
+const MODULE = path.join(ROOT, '..', 'stormcrest-royale', 'tools', 'stormcrest-p2p.js');
 
 let failures = 0;
 function check(name, ok, detail = '') {

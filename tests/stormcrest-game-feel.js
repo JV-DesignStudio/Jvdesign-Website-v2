@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const SRC = path.join(ROOT, 'workshop-starters', 'stormcrest-royale');
+const SRC = path.join(ROOT, '..', 'stormcrest-royale');
 const player = fs.readFileSync(path.join(SRC, 'scripts', 'player.gd'), 'utf8');
 const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8');
 const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
