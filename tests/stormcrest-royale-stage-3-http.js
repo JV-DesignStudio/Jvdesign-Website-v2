@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for Stormcrest Royale Stage 3 (Pick Up Your First Weapon).
+// Page test for Crestfall Royale Stage 3 (Pick Up Your First Weapon).
 // Checks the page loads at 390 and 1440, keeps the checkpoint quiz and
 // download, shows the updated engage-range snippet and has no overflow or
 // duplicate ids. Run: node tests/stormcrest-royale-stage-4-http.js
@@ -59,7 +59,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       });
       const where = PAGE + ' @' + width;
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title is Stage 3 Pick Up Your First Weapon ' + where, /Stormcrest Royale Stage 3/.test(info.title) && /Pick Up Your First Weapon/.test(info.title), info.title);
+      check('title is Stage 3 Pick Up Your First Weapon ' + where, /Crestfall Royale Stage 3/.test(info.title) && /Pick Up Your First Weapon/.test(info.title), info.title);
       check('lesson content and checkpoint quiz are present ' + where, info.lesson && info.checkpoint);
       check('checkpoint 3 download is linked ' + where, info.download);
       check('stage 3 shows the updated magazine snippet ' + where, info.snippet);

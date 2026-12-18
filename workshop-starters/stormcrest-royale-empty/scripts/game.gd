@@ -14,7 +14,7 @@ var total_players := 31
 
 func _ready() -> void:
 	state = "blank"
-	print("Stormcrest Royale starter: build the game stage by stage, then replace this message in game.gd.")
+	print("Crestfall Royale starter: build the game stage by stage, then replace this message in game.gd.")
 
 func start_match() -> void:
 	pass

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for the Stormcrest Royale advance code guide.
+// Page test for the Crestfall Royale advance code guide.
 const fs = require('fs');
 const path = require('path');
 

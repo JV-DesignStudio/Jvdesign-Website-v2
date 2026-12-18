@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Build the downloadable Stormcrest Royale starter zip from the standalone
+/* Build the downloadable Crestfall Royale starter zip from the standalone
    project at F:/Website/stormcrest-royale. The full game project is the source
    of truth, so this keeps the download in sync with what is reviewed.
 

@@ -1,4 +1,4 @@
-# build_web.ps1 - export Stormcrest Royale as a browser game.
+# build_web.ps1 - export Crestfall Royale as a browser game.
 #
 # Usage:
 #   .\build_web.ps1                 # release build into build\web

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/stormcrest-royale-workshop-http.js
-// Checks the split Stormcrest Royale workshop: the hub (outcome, teacher notes,
+// Checks the split Crestfall Royale workshop: the hub (outcome, teacher notes,
 // course map, kit downloads, finish banner), five stage pages (concept, snippet,
 // practical test, checkpoint, previous/next and contents), the build labs page
 // (four canvases) and the advance/debugging page (advance cards, five debug
@@ -560,8 +560,8 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
     await new Promise((r) => server.close(r));
   }
   if (failures) {
-    console.log('\n' + failures + ' FAILED for Stormcrest Royale split workshop');
+    console.log('\n' + failures + ' FAILED for Crestfall Royale split workshop');
     process.exit(1);
   }
-  console.log('\nPASS: Stormcrest Royale hub, five stages, archived extras and cross-page progress');
+  console.log('\nPASS: Crestfall Royale hub, five stages, archived extras and cross-page progress');
 })().catch((e) => { console.error(e); process.exit(1); });

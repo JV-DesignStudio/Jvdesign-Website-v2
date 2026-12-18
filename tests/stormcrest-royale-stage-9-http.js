@@ -2,7 +2,7 @@
 const { runPageCheck } = require('./stormcrest-workshop-page-check');
 runPageCheck({
   path: '/workshops/stormcrest-royale-stage-9.html',
-  titleRe: /Stormcrest Royale Stage 9/,
+  titleRe: /Crestfall Royale Stage 9/,
   headingRe: /Make It Yours/,
   archived: true,
   label: 'archived stage 9'

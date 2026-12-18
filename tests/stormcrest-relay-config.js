@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the Stormcrest Royale classroom lobby relay configuration:
+// Checks the Crestfall Royale classroom lobby relay configuration:
 // the exported demo shell picks ?relay= / ?relay=auto / the hosted relay,
 // the Godot script reads it, and the local relay advertises the auto link.
 // Run: node tests/stormcrest-relay-config.js

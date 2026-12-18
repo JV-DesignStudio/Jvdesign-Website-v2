@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Build the TODO-guided empty Stormcrest Royale starter zip. */
+/* Build the TODO-guided empty Crestfall Royale starter zip. */
 'use strict';
 const fs = require('fs');
 const path = require('path');

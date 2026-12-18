@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Browser test for the Stormcrest Royale duel exchange over direct P2P.
+// Browser test for the Crestfall Royale duel exchange over direct P2P.
 // Two browser pages link over WebRTC with the invite/reply codes, then trade
 // duel_start, duel_move, duel_fire, duel_event and duel_state messages and
 // prove both clients hold the same authoritative snapshot.

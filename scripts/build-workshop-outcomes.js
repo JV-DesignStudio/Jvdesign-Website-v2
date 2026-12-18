@@ -90,7 +90,7 @@ const OVERRIDES = {
     extend: 'adding a co-driver, a night stage or a replay camera of your own'
   },
   'stormcrest-royale-workshop': {
-    project: 'Stormcrest Royale: a low-poly 3D Battle Royale FPS in Godot 4',
+    project: 'Crestfall Royale: a low-poly 3D Battle Royale FPS in Godot 4',
     finish: 'your own playable browser Battle Royale with a working Godot project and export you can keep and share',
     extend: 'adding your own weapon, landmark, AI personality or storm twist'
   }

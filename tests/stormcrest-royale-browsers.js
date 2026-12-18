@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real-browser pass for the Stormcrest Royale web demo.
+// Real-browser pass for the Crestfall Royale web demo.
 // Runs the exported Godot build in every available Chromium-family browser
 // (bundled Chromium, Chrome, Edge), checks load, Play -> briefing -> Drop In,
 // pointer lock, fullscreen button and page errors. Firefox/Safari are reported
@@ -143,8 +143,8 @@ function check(name, ok, detail = '') {
   console.log('SKIP Safari: Safari cannot run on Windows; verify on macOS/iOS manually');
   check('at least one real browser ran the demo', tested >= 1, tested + ' browser(s)');
   if (failures) {
-    console.log('\n' + failures + ' FAILED for Stormcrest Royale browser pass');
+    console.log('\n' + failures + ' FAILED for Crestfall Royale browser pass');
     process.exit(1);
   }
-  console.log('\nPASS: Stormcrest Royale browser pass across ' + tested + ' browser engine(s)');
+  console.log('\nPASS: Crestfall Royale browser pass across ' + tested + ' browser engine(s)');
 })().catch((e) => { console.error(e); process.exit(1); });

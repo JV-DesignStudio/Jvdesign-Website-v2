@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the Stormcrest Royale split: standalone repo at F:/Website/stormcrest-royale,
+// Checks the Crestfall Royale split: standalone repo at F:/Website/stormcrest-royale,
 // website tools reading it, and the public workshop ending at Stage 5.
 // Run: node tests/stormcrest-migration.js
 'use strict';
@@ -33,7 +33,7 @@ const standaloneNotes = read(path.join(STANDALONE, 'NOTES.md'));
 const standaloneStart = read(path.join(STANDALONE, 'START_HERE.md'));
 const standaloneBuild = read(path.join(STANDALONE, 'build_web.ps1'));
 check('standalone project carries its own docs, build path and test runner',
-  /standalone Stormcrest Royale game project/i.test(standaloneReadme) &&
+  /standalone Crestfall Royale game project/i.test(standaloneReadme) &&
   /own git repository/i.test(standaloneReadme) &&
   /five-stage workshop/i.test(standaloneStart) &&
   /Jvdesign-Website-v2/.test(standaloneBuild) &&
@@ -108,4 +108,4 @@ if (failures) {
   console.log('\n' + failures + ' FAILED for Stormcrest migration');
   process.exit(1);
 }
-console.log('\nPASS: Stormcrest Royale standalone project and five-stage workshop migration');
+console.log('\nPASS: Crestfall Royale standalone project and five-stage workshop migration');

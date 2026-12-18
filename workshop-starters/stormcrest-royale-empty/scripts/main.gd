@@ -9,7 +9,7 @@ func _ready() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	add_child(box)
 	var title := Label.new()
-	title.text = "Stormcrest Royale - Starter"
+	title.text = "Crestfall Royale - Starter"
 	title.add_theme_font_size_override("font_size", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)

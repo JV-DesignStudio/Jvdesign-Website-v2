@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page tests for the Stormcrest Royale Advance guide hub and its five focused
+// Page tests for the Crestfall Royale Advance guide hub and its five focused
 // guide pages. Checks every page loads at 390 and 1440 with no overflow,
 // duplicate ids or page errors, and that each guide owns its own sections.
 const http = require('http');
@@ -70,7 +70,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         });
         const where = file + ' @' + width;
         check('status 200 ' + where, httpStatus === 200, String(httpStatus));
-        check('title names Stormcrest ' + where, /Stormcrest/.test(info.title), info.title);
+        check('title names Crestfall ' + where, /Crestfall/.test(info.title), info.title);
         check('shared guide navigation present ' + where, info.guideNav === 1 && info.h1.length > 3, info.h1);
         check('shared progress script loads ' + where, info.script);
         check('no duplicate ids ' + where, info.duplicateIds.length === 0, info.duplicateIds.join(','));
@@ -104,8 +104,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await new Promise((r) => server.close(r));
   }
   if (failures) {
-    console.log('\n' + failures + ' FAILED for Stormcrest Royale advance guides');
+    console.log('\n' + failures + ' FAILED for Crestfall Royale advance guides');
     process.exit(1);
   }
-  console.log('\nPASS: Stormcrest Royale advance hub and five responsive guide pages');
+  console.log('\nPASS: Crestfall Royale advance hub and five responsive guide pages');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for the Stormcrest Royale Build labs page.
+// Page test for the Crestfall Royale Build labs page.
 // Checks the six labs at 390 and 1440, the new Weapon Mastery and Skin Picker
 // lab thresholds, the Classroom Lobby simulator flow, shared progress script,
 // no duplicate ids, no overflow and no page errors.
@@ -61,7 +61,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         };
       });
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title mentions Stormcrest Build Labs ' + where, /Stormcrest Royale/.test(info.title) && /Build Labs/.test(info.title), info.title);
+      check('title mentions Stormcrest Build Labs ' + where, /Crestfall Royale/.test(info.title) && /Build Labs/.test(info.title), info.title);
       check('heading names the labs page ' + where, /Try the systems/i.test(info.h1), info.h1);
       check('six labs and six canvases ' + where, info.labs === 6 && ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas', 'mastery-canvas', 'lobby-canvas'].every((id) => info.canvases.includes(id)), info.canvases.join(','));
       check('labs fit inside viewport ' + where, !info.labOverflow && info.widths.every((w) => w > 100), info.widths.join(','));

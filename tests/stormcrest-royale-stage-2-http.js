@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for Stormcrest Royale Stage 2 (Become the Player).
+// Page test for Crestfall Royale Stage 2 (Become the Player).
 // Checks the page loads at 390 and 1440, keeps the checkpoint quiz and
 // download, shows the player movement snippet and the canonical next-stage
 // copy, with no overflow or duplicate ids. Run: node tests/stormcrest-royale-stage-2-http.js
@@ -59,7 +59,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       });
       const where = PAGE + ' @' + width;
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title is Stage 2 Become the Player ' + where, /Stormcrest Royale Stage 2/.test(info.title) && /Become the Player/.test(info.title), info.title);
+      check('title is Stage 2 Become the Player ' + where, /Crestfall Royale Stage 2/.test(info.title) && /Become the Player/.test(info.title), info.title);
       check('lesson content and checkpoint quiz are present ' + where, info.lesson && info.checkpoint);
       check('checkpoint 2 download is linked ' + where, info.download);
       check('stage 2 shows the player movement snippet ' + where, info.snippet);

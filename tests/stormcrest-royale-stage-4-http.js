@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for Stormcrest Royale Stage 4 (Create Your Enemies).
+// Page test for Crestfall Royale Stage 4 (Create Your Enemies).
 // Checks the page loads at 390 and 1440, keeps the checkpoint quiz and
 // download, shows the updated engage-range snippet and has no overflow or
 // duplicate ids. Run: node tests/stormcrest-royale-stage-4-http.js
@@ -59,7 +59,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       });
       const where = PAGE + ' @' + width;
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title is Stage 4 Create Your Enemies ' + where, /Stormcrest Royale Stage 4/.test(info.title) && /Create Your Enemies/.test(info.title), info.title);
+      check('title is Stage 4 Create Your Enemies ' + where, /Crestfall Royale Stage 4/.test(info.title) && /Create Your Enemies/.test(info.title), info.title);
       check('lesson content and checkpoint quiz are present ' + where, info.lesson && info.checkpoint);
       check('checkpoint 4 download is linked ' + where, info.download);
       check('stage 4 shows the updated engage-range snippet ' + where, info.snippet);

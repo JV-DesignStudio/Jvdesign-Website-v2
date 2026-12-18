@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Machine-verify every Stormcrest Royale workshop code snippet against the
+// Machine-verify every Crestfall Royale workshop code snippet against the
 // tracked Godot project. Each non-comment, non-ellipsis line in a snippet must
 // exist in the script or settings file named by the nearest # scripts/... or
 // # project.godot header above it.
@@ -93,7 +93,7 @@ for (const [rel, names] of functionRefs) {
 }
 
 if (failures) {
-  console.log('\n' + failures + ' FAILED for Stormcrest Royale code snippets');
+  console.log('\n' + failures + ' FAILED for Crestfall Royale code snippets');
   process.exit(1);
 }
 console.log('\nPASS: ' + verifiedLines + ' workshop snippet lines match the Godot project');

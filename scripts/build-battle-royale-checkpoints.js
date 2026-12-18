@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Build per-stage Stormcrest Royale checkpoint zips for the five-stage workshop.
+/* Build per-stage Crestfall Royale checkpoint zips for the five-stage workshop.
    Each zip holds the finished reference scripts for that stage plus a small
    CHECKPOINT.md so a learner can compare one stage at a time. The full game is
    maintained at F:/Website/stormcrest-royale.
@@ -22,7 +22,7 @@ const STAGES = [
 function zipPath(stage) { return path.join(ROOT, 'battle-royale-checkpoint-' + stage.n + '.zip'); }
 async function buildStage(stage) {
   const zip = new JSZip();
-  const notes = ['# Stormcrest Royale - Checkpoint ' + stage.n, '', 'Stage ' + stage.n + ': ' + stage.title, '', 'Reference scripts completed by the end of this stage:', ''];
+  const notes = ['# Crestfall Royale - Checkpoint ' + stage.n, '', 'Stage ' + stage.n + ': ' + stage.title, '', 'Reference scripts completed by the end of this stage:', ''];
   for (const rel of stage.files) {
     const file = path.join(SRC, rel);
     if (!fs.existsSync(file)) throw new Error('missing ' + rel);

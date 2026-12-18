@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Browser test for the Stormcrest Royale direct P2P transport.
+// Browser test for the Crestfall Royale direct P2P transport.
 // Two real browser pages exchange a manual WebRTC invite/reply pair locally,
 // connect over a data channel with no relay, send messages both ways and close.
 // Run: node tests/stormcrest-p2p.js

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Page test for Stormcrest Royale Stage 6 (Add Loot).
+// Page test for Crestfall Royale Stage 6 (Add Loot).
 // Checks the archived page loads at 390 and 1440, keeps its quiz and
 // links to the full game, shows the updated engage-range snippet and has no overflow or
 // duplicate ids. Run: node tests/stormcrest-royale-stage-4-http.js
@@ -59,7 +59,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       });
       const where = PAGE + ' @' + width;
       check('status 200 ' + where, resp && resp.status() === 200);
-      check('title is Stage 6 ' + where, /Stormcrest Royale Stage 6/ && /Add Loot/.test(info.title), info.title);
+      check('title is Stage 6 ' + where, /Crestfall Royale Stage 6/ && /Add Loot/.test(info.title), info.title);
       check('lesson content and checkpoint quiz are present ' + where, info.lesson && info.checkpoint);
       check('archived stage 6 links the full game ' + where, info.download);
       check('stage 6 shows the DMR loot weight snippet ' + where, info.snippet);

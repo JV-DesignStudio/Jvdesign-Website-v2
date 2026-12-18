@@ -2,7 +2,7 @@
 const { runPageCheck } = require('./stormcrest-workshop-page-check');
 runPageCheck({
   path: '/workshops/stormcrest-royale-stage-1.html',
-  titleRe: /Stormcrest Royale Stage 1/,
+  titleRe: /Crestfall Royale Stage 1/,
   headingRe: /Welcome to the Island/,
   checkpoint: 1,
   nextHref: 'stormcrest-royale-stage-2.html',
