@@ -20,6 +20,7 @@ const OUTCOMES = path.join(ROOT, 'content', 'workshop-outcomes.json');
 const COURSES = path.join(ROOT, 'content', 'courses.json');
 const ENGINE_HUBS = path.join(ROOT, 'content', 'engine-hubs.json');
 const NEEDS = path.join(ROOT, 'content', 'workshop-needs.json');
+const MULTI_COURSES = path.join(ROOT, 'content', 'multi-engine-courses.json');
 const CANVAS_ENGINE = path.join(ROOT, 'workshop-canvas-engine.js');
 const HUB = path.join(ROOT, 'pages', 'workshop.html');
 const START = '<!-- CATALOGUE:START -->';
@@ -268,11 +269,15 @@ function metaRow(e, isStudio, series) {
   const seriesPill = series
     ? '          <span class="course-pill course-pill--series" title="A series of ' + series.total + ' workshops">' + series.total + '-part series</span>\n'
     : '';
+  const legacyPill = e.legacyDuplicateOf
+    ? '          <span class="course-pill course-pill--legacy" title="This project now has a multi-engine course. This page stays online.">Legacy copy</span>\n'
+    : '';
   return '        <div class="course-meta">\n'
     + '          <span class="course-pill course-pill--time" title="About ' + mins + ' minutes">~' + mins + ' min</span>\n'
     + '          <span class="course-pill course-pill--level course-pill--' + esc(String(e.difficulty || 'beginner').toLowerCase()) + '" title="' + esc(level) + ' level">' + esc(level) + '</span>\n'
     + '          <span class="course-pill course-pill--needs course-pill--' + esc(needs) + '" title="' + esc(need.title) + '">' + esc(need.text) + '</span>\n'
     + seriesPill
+    + legacyPill
     + '        </div>\n';
 }
 
@@ -321,6 +326,7 @@ function card(e, outcomes, courses, buildAlong, series) {
     + (isStudio ? ' data-studio="true"' : '')
     + ' data-cat="tutorial"'
     + (buildAlong ? ' data-buildalong="true"' : '')
+    + (e.legacyDuplicateOf ? ' data-legacy="true" data-legacy-course="' + esc(e.legacyDuplicateOf) + '"' : '')
     + '>\n'
     + thumb
     + '      <div class="course-body">\n'
@@ -336,6 +342,36 @@ function card(e, outcomes, courses, buildAlong, series) {
     + '    </a>';
 }
 
+function loadMultiCourses() {
+  try {
+    return JSON.parse(fs.readFileSync(MULTI_COURSES, 'utf8')).courses || [];
+  } catch { return []; }
+}
+
+function multiCourseStrip() {
+  const list = loadMultiCourses();
+  if (!list.length) return '';
+  const cards = list.map((c) => '      <a class="ws-multi-course" href="../workshops/' + esc(c.id) + '.html">\n'
+    + '        <span class="ws-multi-emoji" aria-hidden="true">' + esc(c.emoji || '') + '</span>\n'
+    + '        <span class="ws-multi-body">\n'
+    + '          <span class="ws-multi-kicker">Build ' + esc(c.name) + ' in any engine</span>\n'
+    + '          <span class="ws-multi-title">' + esc(c.title) + '</span>\n'
+    + '          <span class="ws-multi-meta">' + c.engines.length + ' engines &middot; one course, pick a tab</span>\n'
+    + '        </span>\n'
+    + '        <span class="ws-multi-go" aria-hidden="true">&rarr;</span>\n'
+    + '      </a>').join('\n');
+  return '  <div class="ws-multi-courses" id="multi-engine-courses">\n'
+    + '    <div class="ws-multi-head">\n'
+    + '      <span class="ws-multi-head-kicker">Start here</span>\n'
+    + '      <h2>One game, any engine</h2>\n'
+    + '      <p>Pong, Snake, Breakout and Platformer used to be repeated once per engine. Now each one is a single course with an engine tab.</p>\n'
+    + '    </div>\n'
+    + '    <div class="ws-multi-grid">\n'
+    + cards + '\n'
+    + '    </div>\n'
+    + '  </div>\n';
+}
+
 function section(entries, outcomes, courses, seriesByHub) {
   return '<section class="courses-section" id="catalogue" data-format="courses">\n'
     + '  <div class="ws-section-head reveal">\n'
@@ -349,6 +385,7 @@ function section(entries, outcomes, courses, seriesByHub) {
     + '  <div class="ws-fit-legend" role="note">\n'
     + '    <p><strong>For grown-ups:</strong> every card says the reading, typing, grown-up help and software it needs. Ages are guidance, not a rule. A workshop that needs an install also shows the browser build when one exists, and every card links to the next step in its course.</p>\n'
     + '  </div>\n'
+    + multiCourseStrip()
     + '  <div class="courses-grid" id="catalogueGrid">\n'
     + entries.map((e) => card(e, outcomes, courses, false, seriesByHub && seriesByHub.get(e.id))).join('\n')
     + '\n  </div>\n'

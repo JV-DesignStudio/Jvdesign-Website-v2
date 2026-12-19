@@ -352,7 +352,7 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 4,
       title: 'Native Particles',
-      goal: 'Make bricks burst into sparks using GameMaker's particle system.',
+      goal: 'Make bricks burst into sparks using GameMaker\'s particle system.',
       checkpoint: 'Break a brick and a burst of sparks should spray from the spot.',
       engine: {
         name: 'GameMaker (GML)',
@@ -362,9 +362,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
           'Download the reference guide and open README.txt.',
           'Find the section that does: Write the particle setup and burst call in GML.',
           'Open the downloaded event code and add the same GML to your object.',
-          'Run the project and check: Make bricks burst into sparks using GameMaker's particle system.'
+          'Run the project and check: Make bricks burst into sparks using GameMaker\'s particle system.'
         ],
-        check: 'Make bricks burst into sparks using GameMaker's particle system.'
+        check: 'Make bricks burst into sparks using GameMaker\'s particle system.'
       },
       points: [
         'GameMaker has particles BUILT IN: create a system, define a type, emit bursts',

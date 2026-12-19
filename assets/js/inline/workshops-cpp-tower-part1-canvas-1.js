@@ -283,7 +283,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
         'Enemy struct: position, speed, hp, and <code>int wp</code>  -  which waypoint it is heading for',
         'Each frame: direction = target - position; normalise it (divide by its length); move by direction * speed * dt',
         'Within 4px of the target → <code>wp++</code>. Past the last waypoint → it escaped',
-        'Normalising is the most useful game-maths trick  -  you'll use it in every 2D and 3D game'
+        'Normalising is the most useful game-maths trick  -  you\'ll use it in every 2D and 3D game'
       ],
       challenge: '⚙️ Move the enemy along its normalised direction:',
       starter: '// Direction to next waypoint\nfloat dx = path[e.wp].x - e.x;\nfloat dy = path[e.wp].y - e.y;\nfloat len = std::sqrt(dx*dx + dy*___);\n\n// Normalise and move\ne.x += (dx / ___) * e.speed * dt;\ne.y += (dy / ___) * e.speed * dt;',
@@ -391,7 +391,7 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
     {
       num: 5,
       title: 'Range Circles & Targeting',
-      goal: 'Show the tower's range on hover and find enemies inside it.',
+      goal: 'Show the tower\'s range on hover and find enemies inside it.',
       checkpoint: 'Hover a tower and a translucent range circle appears. Enemies inside it should light up as targets.',
       engine: {
         name: 'C++17 with SFML',
@@ -401,9 +401,9 @@ engineProject: { href: '/downloads/cpp-tower-part1-workshop-reference.zip', labe
           'Open tower.cpp in C++17 with SFML.',
           'Find the code that does: Find the nearest enemy in range using squared distance.',
           'Type the same code from the canvas into the file.',
-          'Run the project and check: Show the tower's range on hover and find enemies inside it.'
+          'Run the project and check: Show the tower\'s range on hover and find enemies inside it.'
         ],
-        check: 'Show the tower's range on hover and find enemies inside it.'
+        check: 'Show the tower\'s range on hover and find enemies inside it.'
       },
       points: [
         'Hovering a tower draws its range: a translucent circle of radius <code>range</code>, centred on the tower',

@@ -270,7 +270,7 @@ engineProject: { href: '/downloads/gdevelop-adventure-workshop-reference.zip', l
         'Top-down movement uses all four arrow keys: up, down, left, right',
         'Each direction adds or subtracts speed from x or y',
         'The player moves 3 pixels per frame - exploration pace, not action pace',
-        'GDevelop's <strong>Top-down movement</strong> behaviour does this for you'
+        'GDevelop\'s <strong>Top-down movement</strong> behaviour does this for you'
       ],
       challenge: '&#x1f3a8; Write the four-way movement:',
       starter: '// Move in four directions\nCondition: KeyPressed("Up")\nAction: SetVariable(py, py - ___)\n\nCondition: KeyPressed("Down")\nAction: SetVariable(py, py + ___)\n\nCondition: KeyPressed("Left")\nAction: SetVariable(px, px - speed)\n\nCondition: KeyPressed("Right")\nAction: SetVariable(px, px + speed)',
