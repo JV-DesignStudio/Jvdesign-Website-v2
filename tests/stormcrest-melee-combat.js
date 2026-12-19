@@ -31,7 +31,7 @@ check('melee has keyboard, gamepad and touch bindings',
   settings.includes('"melee": KEY_V') && player.includes('func try_melee() -> bool:') &&
   player.includes('"melee":') && player.includes('try_melee()') && player.includes('JOY_BUTTON_LEFT_STICK') &&
   touch.includes('const MELEE := "melee"') && touch.includes('{"action": MELEE') && touch.includes('player.try_melee()') &&
-  hud.includes('V melee') && hud.includes('L3 melee') && /V\s+melee/.test(readme));
+  hud.includes('V melee') && hud.includes('["V", "Melee (L3)"]') && /V\s+melee/.test(readme));
 check('melee does damage with range, cooldown and no ammo use',
   player.includes('_melee_cooldown = 0.55') && player.includes('best_dist := 2.6') &&
   player.includes('best.take_damage(55.0, self, true)') && player.includes('hit_marker.emit()') &&
@@ -60,7 +60,7 @@ check('enemy rivals also loot and use all five attachments',
 check('HUD shows active attachments and new control hints',
   hud.includes('_attachment_label = _make_label') && hud.includes('Attachments: ') &&
   hud.includes('player.attachment_active("muzzle_brake")') && hud.includes('player.attachment_active("speed_loader")') &&
-  hud.includes('V melee') && hud.includes('L3 melee'));
+  hud.includes('V melee') && hud.includes('["V", "Melee (L3)"]'));
 check('docs describe pistol-only start, attachments, recoil and melee',
   /starts with only the Pepper Pistol|Pepper Pistol only/i.test(readme.replace(/\s+/g, ' ')) &&
   /Muzzle Brake/.test(readme) && /Speed Loader/.test(readme) && /melee/i.test(readme) &&

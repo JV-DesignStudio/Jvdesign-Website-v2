@@ -45,7 +45,14 @@ check('player guns fire real travelling projectiles',
 check('bullets use per-weapon speed and distance falloff',
   ['"pistol":\n\t\t\tbullet_speed = 260.0', '"smg":\n\t\t\tbullet_speed = 240.0', '"ar":\n\t\t\tbullet_speed = 330.0', '"shotgun":\n\t\t\tbullet_speed = 210.0', '"sniper":\n\t\t\tbullet_speed = 620.0', '"dmr":\n\t\t\tbullet_speed = 460.0'].every((s) => player.includes(s)) &&
   player.includes('func apply_bullet_hit(collider, hit: Dictionary, _origin: Vector3, total_distance: float, def: Dictionary, weapon: Dictionary, shot_id: int) -> Dictionary:') &&
-  player.includes('var falloff: float = clampf(1.0 - (dist / maxf(float(def["range"]), 1.0)) * float(def.get("falloff", 0.45)), 0.35, 1.0)') &&
+  player.includes('var falloff: float = Weapons.damage_multiplier(def, dist)') &&
+  player.includes('var falloff: float = Weapons.damage_multiplier(def, rdist)') &&
+  weapons.includes('static func damage_multiplier(def: Dictionary, dist: float) -> float:') &&
+  weapons.includes('var start: float = float(def.get("falloff_start", 0.45))') &&
+  weapons.includes('var floor_mult: float = float(def.get("falloff_floor", 0.12))') &&
+  weapons.includes('return lerpf(1.0, floor_mult, pow(k, 1.6))') &&
+  (weapons.match(/"falloff_start":/g) || []).length >= 6 &&
+  (weapons.match(/"falloff_floor":/g) || []).length >= 6 &&
   player.includes('collider.take_damage(dmg, self, true, headshot)') &&
   player.includes('func remote_bullet_candidate(origin: Vector3, dir: Vector3, world_dist: float) -> Dictionary:') &&
   player.includes('game.find_remote_hit(origin, dir, world_dist)') &&
