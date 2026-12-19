@@ -34,11 +34,11 @@ const notes = read('NOTES.md');
 const startHere = read('START_HERE.md');
 const changelog = read('CHANGELOG.md');
 
-check('game renamed to Crestfall Royale and version 1.5.0',
-  project.includes('config/name="Crestfall Royale"') && project.includes('config/version="1.5.0"') &&
-  read('VERSION').trim() === '1.5.0' && main.includes('_make_label("CRESTFALL ROYALE", 54') &&
+check('game renamed to Crestfall Royale and version 1.6.0',
+  project.includes('config/name="Crestfall Royale"') && project.includes('config/version="1.6.0"') &&
+  read('VERSION').trim() === '1.6.0' && main.includes('_make_label("CRESTFALL ROYALE", 54') &&
   hud.includes('_make_label("CRESTFALL ROYALE", 34') && /Crestfall Royale/.test(readme) && /Crestfall Royale/.test(startHere) &&
-  changelog.includes('## 1.3.1') && changelog.includes('## 1.3.2') && changelog.includes('## 1.5.0'));
+  changelog.includes('## 1.3.1') && changelog.includes('## 1.3.2') && changelog.includes('## 1.6.0'));
 
 check('main menu is simplified with a MORE MODES panel',
   main.includes('func _build_modes_menu()') && main.includes('MORE MODES  +') &&
@@ -77,7 +77,7 @@ check('HUD and backpack redesign with nearby loot Take All',
 check('ammo and health pickups are plentiful and auto-collected',
   lootManager.includes('const AMMO_AMOUNTS := {"light": 48, "medium": 40, "shells": 10, "heavy": 8}') &&
   lootManager.includes('elif kind_roll < 0.61:') &&
-  player.includes('return medkits < 3') && player.includes('return bandages < 4') && player.includes('return shield_items < 3') && !player.includes('return medkits < 3 and backpack_used()') &&
+  player.includes('return medkits < 2') && player.includes('return bandages < 5') && player.includes('return shield_items < 3') && !player.includes('return medkits < 2 and backpack_used()') &&
   game.includes('loot.kind in ["ammo", "health", "bandage", "shield"]'));
 
 check('grenades throw and hit harder',
@@ -96,8 +96,8 @@ check('better rival and first-person arm models',
   player.includes('Color(0.4, 0.92, 1.0), Vector3(0.25, -0.155, 0.22)'));
 
 check('docs and runtime test cover the overhaul',
-  notes.includes('Release 1.5.0') && notes.includes('Release 1.3.2') && notes.includes('Release 1.3.1') && /Crestfall Royale/.test(notes) &&
-  /Crestfall Royale/.test(readme) && startHere.includes('Version 1.5.0') && startHere.includes('Version 1.3.2') && startHere.includes('Version 1.3.1') &&
+  notes.includes('Release 1.6.0') && notes.includes('Release 1.3.2') && notes.includes('Release 1.3.1') && /Crestfall Royale/.test(notes) &&
+  /Crestfall Royale/.test(readme) && startHere.includes('Version 1.6.0') && startHere.includes('Version 1.3.2') && startHere.includes('Version 1.3.1') &&
   fs.existsSync(path.join(SRC, 'tests', 'crestfall_overhaul.gd')));
 
 const demo = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html');
@@ -108,7 +108,7 @@ check('browser demo shell is branded Crestfall Royale and built',
 
 const gamePage = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8');
 check('website game page uses the new name and version',
-  /Crestfall Royale/.test(gamePage) && !/Stormcrest Royale/.test(gamePage) && gamePage.includes('Version 1.5.0') && gamePage.includes('MORE MODES'));
+  /Crestfall Royale/.test(gamePage) && !/Stormcrest Royale/.test(gamePage) && gamePage.includes('Version 1.6.0') && gamePage.includes('MORE MODES'));
 
 if (failures) { console.log('\n' + failures + ' FAILED for Crestfall Royale overhaul'); process.exit(1); }
 console.log('\nPASS: Crestfall Royale 1.3.1 UI, menu, customisation, models and loot overhaul');
