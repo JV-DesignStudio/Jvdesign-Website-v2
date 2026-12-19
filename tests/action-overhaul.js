@@ -89,7 +89,7 @@ check('positional rival audio plus heartbeat and healed chime',
   player.includes('AudioListener3D.new()') && game.includes('Sound.play("storm_riser"'));
 
 check('first-person arms, rival poses, ragdoll fall and respawn materialise',
-  player.includes('_vm_arms.position = Vector3(-0.07 * use_arm') &&
+  player.includes('_vm_arms.position = arm_base + Vector3(-0.07 * use_arm') &&
   enemy.includes('_crouch_blend * 0.42') && enemy.includes('fall.tween_property(limb') &&
   enemy.includes('var attacker_dir := Vector3.ZERO') && game.includes('func spawn_respawn_effect(pos: Vector3)') &&
   game.includes('spawn_respawn_effect(spawn_pos + Vector3(0.0, 0.15, 0.0))'));
@@ -101,15 +101,15 @@ check('COD-style backpack grid and nearby loot',
   hud.includes('NEARBY LOOT') && hud.includes('TAKE ALL') && hud.includes('_inventory_take_all_button') &&
   hud.includes('CLICK') && hud.includes('DROP'));
 
-check('version 1.3.1 and docs updated',
-  project.includes('config/version="1.3.1"') && read('VERSION').trim() === '1.3.1' &&
-  changelog.includes('## 1.3.1') && /Release 1\.3\.1/.test(notes) &&
+check('version 1.4.0 and docs updated',
+  project.includes('config/version="1.4.0"') && read('VERSION').trim() === '1.4.0' &&
+  changelog.includes('## 1.4.0') && /Release 1\.4\.0/.test(notes) &&
   /hold to aim the grenade arc/.test(readme) && /mantle ledges/i.test(readme) && /COD-style backpack/i.test(readme) &&
   fs.existsSync(path.join(SRC, 'tests', 'action_overhaul.gd')));
 
 const page = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8');
-check('game page carries 1.3.1 notes and new features',
-  page.includes('Version 1.3.1') && /Crestfall Royale/.test(page) && !/Stormcrest Royale/.test(page) &&
+check('game page carries 1.4.0 notes and new features',
+  page.includes('Version 1.4.0') && /Crestfall Royale/.test(page) && !/Stormcrest Royale/.test(page) &&
   page.includes('Controls badges') && page.includes('COD-style backpack grid'));
 
 const demo = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html');

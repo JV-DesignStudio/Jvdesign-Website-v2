@@ -35,7 +35,7 @@ check('player always starts with the pistol and has a detailed viewmodel',
   player.includes('slots = [{"id": "pistol", "rarity": 0, "mag": 12}]') && !player.includes('Settings.get_loadout()') &&
   player.includes('ammo_pool = {"light": 24, "medium": 0, "shells": 0, "heavy": 0}') &&
   player.includes('# Extra sleeve, shoulder pad and glove detail') && player.includes('glove := Color(0.16, 0.18, 0.24)') &&
-  player.includes('Vector3(0.12, 0.08, 0.12), accent.darkened(0.25)') && player.includes('Color(0.35, 0.9, 1.0), Vector3(0, 0.035, -0.88)'));
+  player.includes('Vector3(0.075, 0.24, 0.1), steel.darkened(0.12)') && player.includes('glass, Vector3(0, 0.215, -0.68)'));
 check('main menu has its own Character / Loadout screen',
   main.includes('_build_character_menu()') && main.includes('"Character / Loadout"') && main.includes('_character_layer') &&
   main.includes('_char_name_input') && main.includes('_char_palette_buttons') && main.includes('_char_loadout_summary') &&

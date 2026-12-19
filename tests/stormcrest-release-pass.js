@@ -74,17 +74,17 @@ check('modifiers, palettes, visor and survival contract expand content',
   game.includes('Settings.match_modifier == "loot_rush"') && game.includes('storm.speed_override = 0.6') && storm.includes('speed_override') && loot.includes('RUSH_RARITY_WEIGHTS'));
 
 check('release plumbing, diagnostics, privacy note and CI exist',
-  fs.existsSync(path.join(SRC, 'VERSION')) && read('VERSION').trim() === '1.3.1' &&
-  fs.existsSync(path.join(SRC, 'CHANGELOG.md')) && read('CHANGELOG.md').includes('## 1.3.1') &&
-  read('project.godot').includes('config/version="1.3.1"') &&
+  fs.existsSync(path.join(SRC, 'VERSION')) && read('VERSION').trim() === '1.4.0' &&
+  fs.existsSync(path.join(SRC, 'CHANGELOG.md')) && read('CHANGELOG.md').includes('## 1.3.1') && read('CHANGELOG.md').includes('## 1.3.2') && read('CHANGELOG.md').includes('## 1.4.0') &&
+  read('project.godot').includes('config/version="1.4.0"') &&
   fs.existsSync(path.join(SRC, '.github', 'workflows', 'tests.yml')) &&
   hud.includes('func _on_copy_diagnostics() -> void:') && hud.includes('DisplayServer.clipboard_set(report)') &&
   hud.includes('No account or analytics in matches') &&
   /local teacher relay/.test(readme) && /no hosted public relay/i.test(readme) &&
-  /Release 1.3.1/.test(notes) && /Version 1\.3\.0/.test(startHere));
+  /Release 1.4.0/.test(notes) && /Release 1.3.2/.test(notes) && /Release 1.3.1/.test(notes) && /Version 1\.3\.0/.test(startHere));
 
 check('standalone game page links demo, workshop, release notes and privacy',
-  page.includes('Version 1.3.1') && page.includes('demos/stormcrest-royale/index.html') &&
+  page.includes('Version 1.4.0') && page.includes('demos/stormcrest-royale/index.html') &&
   page.includes('stormcrest-royale-workshop.html') && page.includes('../battle-royale-starter.zip') &&
   page.includes('../pages/privacy-policy.html') && page.includes('../pages/contact.html') &&
   page.includes('Copy Diagnostics') && page.includes('Loot Rush') && page.includes('Direct P2P'));
