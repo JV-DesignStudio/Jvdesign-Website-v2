@@ -86,7 +86,6 @@
         { re:/pico-?8/, words:'pico8 code' },
         { re:/gamemaker|gml/, words:'gamemaker gml code' },
         { re:/gdevelop/, words:'gdevelop code' },
-        { re:/defold/, words:'defold lua code' },
         { re:/java|c\+\+|cpp/, words:'java cpp code' },
         { re:/coding|programming|code/, words:'coding code programming' },
         { re:/workshop|course|lesson|tutorial|learn/, words:'learn course lesson tutorial workshop' },

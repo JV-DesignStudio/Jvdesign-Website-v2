@@ -18,10 +18,8 @@
 
   var FAMILIES = [
     { id: 'minecraft', re: /^minecraft-/, cls: 'mc', color: '#4f8a2c', ink: '#3f7023', home: 'real Minecraft', title: 'Do it in Minecraft', progress: 'This workshop needs Minecraft and the listed tool installed. Each step names the real file or tool.' },
-    { id: 'mugen', re: /^mugen-/, cls: 'mg', color: '#bc4749', ink: '#9b3a3c', home: 'real MUGEN', title: 'Do it in MUGEN', progress: 'This workshop needs MUGEN installed. Each step names the real file to edit.' },
     { id: 'terraria', re: /^terraria-/, cls: 'tr', color: '#4f8a2c', ink: '#3f7023', home: 'real Terraria', title: 'Do it in Terraria', progress: 'This workshop needs Terraria and the listed tool installed. Each step names the real file to edit.' },
     { id: 'stardew', re: /^stardew-/, cls: 'sd', color: '#3f7d3a', ink: '#2f5f2b', home: 'real Stardew Valley', title: 'Do it in Stardew Valley', progress: 'This workshop needs Stardew Valley, SMAPI and Content Patcher installed. Each step names the real file to edit.' },
-    { id: 'openrct2', re: /^openrct2-/, cls: 'or', color: '#c98a2e', ink: '#8a5b12', home: 'real OpenRCT2', title: 'Do it in OpenRCT2', progress: 'This workshop needs OpenRCT2 installed. Each step names the real file or plugin to edit.' },
     { id: 'blender', re: /^blender-/, cls: 'bl', color: '#e8833a', ink: '#8a4a12', home: 'real Blender', title: 'Do it in Blender', progress: 'This workshop needs Blender installed. Each step names the real tool or file.' },
     { id: 'tinkercad', re: /^tinkercad-/, cls: 'tk', color: '#f2637a', ink: '#c23a58', home: 'real TinkerCAD', title: 'Do it in TinkerCAD', progress: 'This workshop needs a free TinkerCAD account. Each step names what to do in the editor.' },
     { id: 'unreal', re: /^unreal-/, cls: 'ue', color: '#e8841a', ink: '#9a5410', home: 'real Unreal Engine', title: 'Do it in the browser or in Unreal Engine', progress: 'Every step works in the browser studio, so no Unreal install is needed at school.' },
