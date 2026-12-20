@@ -22,10 +22,10 @@ const END = '<!-- WS-EXPORT:END -->';
 const PAGES = {
   'godot_tutorial': { href: '../platformer.zip', label: 'platformer.zip' },
   'godot-gdscript-essentials': { href: '../gdscript-essentials-starter.zip', label: 'gdscript-essentials-starter.zip' },
-  'godot-racing-workshop': { href: '../zoom-zoom-racing.zip', label: 'zoom-zoom-racing.zip' },
-  'godot-racing-workshop-2': { href: '../zoom-zoom-racing.zip', label: 'zoom-zoom-racing.zip' },
-  'godot-gatekeeper-3d-part1': { href: '/downloads/godot-gatekeeper-3d-part1-reference.zip', label: 'the Part 1 reference project' },
-  'godot-gatekeeper-3d-part2': { href: '/downloads/godot-gatekeeper-3d-part2-reference.zip', label: 'the Part 2 reference project' }
+  'godot-racing-workshop': { href: '/downloads/godot-starters/godot-racing-workshop-starter.zip', label: 'godot-racing-workshop-starter.zip' },
+  'godot-racing-workshop-2': { href: '/downloads/godot-starters/godot-racing-workshop-2-starter.zip', label: 'godot-racing-workshop-2-starter.zip' },
+  'godot-gatekeeper-3d-part1': { href: '/downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip', label: 'the Part 1 starter project' },
+  'godot-gatekeeper-3d-part2': { href: '/downloads/godot-starters/godot-gatekeeper-3d-part2-starter.zip', label: 'the Part 2 starter project' }
 };
 
 function block(page, entry) {

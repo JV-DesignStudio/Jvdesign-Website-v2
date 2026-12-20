@@ -23,6 +23,7 @@ const CATALOGUE = path.join(ROOT, 'content', 'workshops.json');
 const OUTCOMES = path.join(ROOT, 'content', 'workshop-outcomes.json');
 const COMPLETION = path.join(ROOT, 'content', 'workshop-completion.json');
 const DEBUGGING = path.join(ROOT, 'content', 'workshop-debugging.json');
+const LADDER = path.join(ROOT, 'content', 'godot-ladder.json');
 
 const ENGINE_HUBS = {
   'Blender': 'engine-blender.html',
@@ -87,6 +88,23 @@ const STAGES = [
   { key: 'own', label: 'Own it', character: 'Stardust' }
 ];
 
+/* A3927: the Godot curriculum ladder names the characters by their product
+   role: Stardust imagines the finished build (See it), Lumo explains it
+   (Understand it), Ember builds it (Build it), Pip tests and fixes it (Fix it)
+   and Echo helps the learner make it their own (Own it). Every other workshop
+   keeps the default cast above. */
+function loadGodotLadderCharacters() {
+  if (!fs.existsSync(LADDER)) return { ids: new Set(), characters: {} };
+  const data = JSON.parse(fs.readFileSync(LADDER, 'utf8'));
+  const ids = new Set();
+  for (const tier of data.tiers || []) {
+    for (const ep of tier.episodes || []) ids.add(ep.id);
+  }
+  const characters = {};
+  for (const stage of data.stages || []) characters[stage.key] = stage.character;
+  return { ids, characters };
+}
+
 function exists(rel) {
   return fs.existsSync(path.join(ROOT, rel));
 }
@@ -129,6 +147,9 @@ function build() {
 
   const workshops = [];
   const skipped = [];
+  const ladder = loadGodotLadderCharacters();
+  const defaultCharacters = {};
+  for (const stage of STAGES) defaultCharacters[stage.key] = stage.character;
 
   for (const entry of completion.workshops) {
     if (entry.mode === 'reference') continue;
@@ -138,6 +159,7 @@ function build() {
 
     const engine = engineById[entry.id] || '';
     const buildAnchor = firstStepAnchor(entry.mode, html);
+    const cast = ladder.ids.has(entry.id) ? { ...defaultCharacters, ...ladder.characters } : defaultCharacters;
 
     const cheat = CHEAT_SHEETS[engine];
     const cheatUrl = cheat && exists('workshops/' + cheat) ? cheat : '';
@@ -156,13 +178,13 @@ function build() {
       project: outcome.project,
       extend: outcome.extend,
       stages: {
-        see: { text: 'Watch the finished build work before you type anything. Notice one thing it does that you want to keep.', url: buildAnchor },
-        understand: { text: 'Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it.', url: cheatUrl || buildAnchor },
-        build: { text: 'Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you.', url: buildAnchor },
+        see: { text: 'Watch the finished build work before you type anything. Notice one thing it does that you want to keep.', url: buildAnchor, character: cast.see },
+        understand: { text: 'Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it.', url: cheatUrl || buildAnchor, character: cast.understand },
+        build: { text: 'Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you.', url: buildAnchor, character: cast.build },
         fix: debug && fixUrl
-          ? { text: "Try Echo's Debug It challenge. Find the bug from the clues before you open the answer.", url: fixUrl }
-          : { text: 'Break one line on purpose, run it again, and use the error message or preview to find what changed.', url: '' },
-        own: { text: 'Change one thing the guide never asked for: ' + outcome.extend + '. If your version runs, it is yours.', url: '#ws-outcome-title' }
+          ? { text: "Try " + cast.fix + "'s Debug It challenge. Find the bug from the clues before you open the answer.", url: fixUrl, character: cast.fix }
+          : { text: 'Break one line on purpose, run it again, and use the error message or preview to find what changed.', url: '', character: cast.fix },
+        own: { text: 'Change one thing the guide never asked for: ' + outcome.extend + '. If your version runs, it is yours.', url: '#ws-outcome-title', character: cast.own }
       }
     });
   }

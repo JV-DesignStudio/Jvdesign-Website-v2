@@ -81,7 +81,8 @@
 // v78 - precache the Low Poly Rally demo on demand so repeat plays start fast.
 // v83 - A3926: precache the Godot browser companions (node canvas, GDScript
 //       checker, error fixer) and the active Godot episodes that embed them.
-const CACHE='jvds-v83';
+// v84 - A3927: precache the Godot ladder stylesheet and chapter starter links.
+const CACHE='jvds-v84';
 const CORE=[
   '/',
   '/offline.html',
@@ -238,6 +239,7 @@ const CORE=[
   // A3926: zero-install Godot browser companions and every active Godot episode.
   '/assets/js/godot-companions.js',
   '/assets/css/godot-companions.css',
+  '/assets/css/godot-ladder.css',
   '/workshops/space_invaders_tutorial.html',
   '/workshops/jump-jump-mario-workshop.html',
   '/workshops/barrel-blast-workshop.html',

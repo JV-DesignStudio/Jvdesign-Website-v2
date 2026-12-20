@@ -302,6 +302,48 @@ function renderGodotLab(engine) {
 <!-- GODOT-LAB:END -->`;
 }
 
+// A3927: the Godot 4 curriculum ladder (three tiers, thirteen builds) shown in
+// order on the Godot hub. content/godot-ladder.json is the single source of
+// truth shared with the workshop hub nav and the per-episode ladder block.
+function renderGodotLadder(engine) {
+  if (engine.id !== 'godot') return '';
+  let data;
+  try { data = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'godot-ladder.json'), 'utf8')); }
+  catch { return ''; }
+  const tiers = (data.tiers || []).map((tier) => {
+    const items = (tier.episodes || []).map((ep, i) => {
+      const href = path.basename(ep.page);
+      return '        <li class="gdl-ep">\n'
+        + '          <a class="gdl-ep-link" href="' + esc(href) + '">\n'
+        + '            <span class="gdl-ep-num" aria-hidden="true">' + (i + 1) + '</span>\n'
+        + '            <span class="gdl-ep-body"><strong>' + esc(ep.title) + '</strong><span>' + esc(ep.note) + '</span></span>\n'
+        + '          </a>\n'
+        + '          <a class="gdl-dl" href="/' + esc(ep.starter) + '" download="' + esc(path.basename(ep.starter)) + '">Starter .zip</a>\n'
+        + '        </li>';
+    }).join('\n');
+    return '    <div class="gdl-tier" id="' + esc(tier.id) + '">\n'
+      + '      <div class="gdl-tier-head">\n'
+      + '        <span class="gdl-tier-name">' + esc(tier.name) + '</span>\n'
+      + '        <h3>' + esc(tier.title) + '</h3>\n'
+      + '        <p>' + esc(tier.blurb) + '</p>\n'
+      + '      </div>\n'
+      + '      <ol class="gdl-list">\n' + items + '\n      </ol>\n'
+      + '    </div>';
+  }).join('\n');
+  const cast = (data.stages || []).map((s) => s.label + ' with ' + s.character).join(', ');
+  return '<!-- GODOT-LADDER:START -->\n'
+    + '<section class="hub-ladder hub-ladder--tiers" id="godot-ladder" aria-labelledby="godot-ladder-title">\n'
+    + '  <div class="hub-ladder-head">\n'
+    + '    <p class="hub-ladder-kicker">The Godot path</p>\n'
+    + '    <h2 id="godot-ladder-title">' + esc(data.title) + '</h2>\n'
+    + '    <p class="hub-ladder-sub">' + esc(data.blurb) + '</p>\n'
+    + '    <p class="hub-ladder-cast">Every chapter follows the same five moves: ' + esc(cast) + '.</p>\n'
+    + '  </div>\n'
+    + '  <div class="gdl-tiers">\n' + tiers + '\n  </div>\n'
+    + '</section>\n'
+    + '<!-- GODOT-LADDER:END -->';
+}
+
 function renderLegacyNotice(engine) {
   if (!engine.legacy) return '';
   const body = engine.legacyNote
@@ -559,6 +601,7 @@ function renderEnginePicker(engine, engines) {
 function renderPage(engine, byId, engines) {
   const id = engine.id;
   const godotLab = renderGodotLab(engine);
+  const godotLadder = renderGodotLadder(engine);
   const labCss = godotLab ? '<link rel="stylesheet" href="/assets/css/engine-feel.css">\n<link rel="stylesheet" href="/assets/css/godot-lab.css">\n' : '';
   const labJs = godotLab ? '<script defer src="/assets/js/engine-feel.js"></script>\n' : '';
   const sections = engine.sections
@@ -822,7 +865,7 @@ ${marker('head-icons', readPartial('head-icons'))}
 <link rel="stylesheet" href="../style-shared.css?v=17">
 <link rel="stylesheet" href="../style-workshop-bundle.css?v=18">
 <link rel="stylesheet" href="/style-mascots.css">
-<link rel="stylesheet" href="../style-workshop-hub.css?v=7">
+<link rel="stylesheet" href="../style-workshop-hub.css?v=8">
 ${labCss}<style>
 :root{--bg-primary:var(--jv-bg,#FBF8F2);--bg-secondary:var(--jv-surface-2,#F5F0E8);--bg-tertiary:var(--jv-surface-2,#EFE9DC);--text-primary:var(--jv-text,#1A1208);--text-secondary:var(--jv-text-muted,#5A5449);--border-lt:var(--jv-line,rgba(64,59,51,.14));--card:var(--jv-surface,#FFFFFF);--card-bg:var(--jv-surface,#FFFFFF);--border:var(--jv-line,rgba(64,59,51,.14))}
 .hub-crumbs{max-width:1100px;margin:0 auto;padding:14px 20px 0;font-size:.85rem;color:var(--text-secondary)}
@@ -892,7 +935,7 @@ ${heroCta}    ${engine.ageNote ? '<p class="hub-age-note">' + esc(engine.ageNote
   </section>
 
 ${enginePicker ? enginePicker + '\n\n' : ''}${legacyNotice ? legacyNotice + '\n\n' : ''}${say('lumo', engine)}${getStarted ? '\n\n' + getStarted : ''}
-${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
+${setupSection ? '\n' + setupSection + '\n' : ''}${spotlight ? '\n' + spotlight + '\n' : ''}${spotlight && checkpoint ? checkpoint + '\n' : ''}${spotlight && godotLab ? godotLab + '\n\n' : ''}${godotLadder ? godotLadder + '\n\n' : ''}${spotlight ? say('pip', engine) + '\n\n' : ''}
 ${ladder}
 
 ${spotlight ? '' : checkpoint}

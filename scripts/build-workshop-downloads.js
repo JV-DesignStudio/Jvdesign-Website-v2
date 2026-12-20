@@ -34,13 +34,21 @@ const PROJECT_FILE_EXT = new Set(['.rbxlx', '.rbxl', '.rbxmx', '.sb3', '.p8', '.
 
 // Explicit pairs where the file name does not follow the id pattern.
 const OVERRIDES = {
-  'night-watch-workshop': 'night-watch.zip',
-  'pixel-quest-workshop': 'pixel-quest.zip',
-  'barrel-blast-workshop': 'barrel-blast.zip',
-  'jump-jump-mario-workshop': 'jump-jump-platformer.zip',
-  'space_invaders_tutorial': 'space_invaders.zip',
-  'godot-racing-workshop': 'zoom-zoom-racing.zip',
-  'fairy-survivors-guide': 'fairy-survivors.zip',
+  // A3927: every Godot curriculum ladder episode ships its own clean chapter
+  // starter ZIP (built by scripts/build-godot-chapter-starters.js).
+  'space_invaders_tutorial': 'downloads/godot-starters/space_invaders_tutorial-starter.zip',
+  'jump-jump-mario-workshop': 'downloads/godot-starters/jump-jump-mario-workshop-starter.zip',
+  'barrel-blast-workshop': 'downloads/godot-starters/barrel-blast-workshop-starter.zip',
+  'godot-racing-workshop': 'downloads/godot-starters/godot-racing-workshop-starter.zip',
+  'godot-racing-workshop-2': 'downloads/godot-starters/godot-racing-workshop-2-starter.zip',
+  'nuclear-throne-guide': 'downloads/godot-starters/nuclear-throne-guide-starter.zip',
+  'fairy-survivors-guide': 'downloads/godot-starters/fairy-survivors-guide-starter.zip',
+  'pixel-quest-workshop': 'downloads/godot-starters/pixel-quest-workshop-starter.zip',
+  'godot-gatekeeper-3d-part1': 'downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip',
+  'godot-gatekeeper-3d-part2': 'downloads/godot-starters/godot-gatekeeper-3d-part2-starter.zip',
+  'night-watch-workshop': 'downloads/godot-starters/night-watch-workshop-starter.zip',
+  'night-watch-part2-workshop': 'downloads/godot-starters/night-watch-part2-workshop-starter.zip',
+  'night-watch-part3-workshop': 'downloads/godot-starters/night-watch-part3-workshop-starter.zip',
   // Tinkercad episodes have the real finished model on disk: ship that.
   'tinkercad-ep1-spinner': 'workshops/models/ep1-fidget-spinner.stl',
   'tinkercad-ep2-popit': 'workshops/models/ep2-popit.stl',

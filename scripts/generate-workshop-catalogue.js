@@ -450,6 +450,32 @@ function engineHubs() {
   }
 }
 
+/* A3927: links the Godot curriculum ladder tracks (three tiers, thirteen
+   builds) from the workshop hub navigation so learners can pick a tier. */
+function godotLadderNav() {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'godot-ladder.json'), 'utf8')); }
+  catch { return ''; }
+  const tiers = (data.tiers || []).map((tier) => {
+    const items = (tier.episodes || []).map((ep) =>
+      '            <li><a href="/' + esc(ep.page) + '">' + esc(ep.title) + '</a></li>'
+    ).join('\n');
+    return '        <div class="ws-godot-tier">\n'
+      + '          <h4><a href="/workshops/engine-godot.html#' + esc(tier.id) + '">' + esc(tier.name) + ': ' + esc(tier.title) + '</a></h4>\n'
+      + '          <ol>\n' + items + '\n          </ol>\n'
+      + '        </div>';
+  }).join('\n');
+  return '    <div class="ws-godot-ladder" id="godot-ladder-tracks">\n'
+    + '      <div class="ws-godot-ladder-head">\n'
+    + '        <span class="ws-browse-tag">Godot flagship path</span>\n'
+    + '        <h3>' + esc(data.title) + '</h3>\n'
+    + '        <p>' + esc(data.blurb) + '</p>\n'
+    + '      </div>\n'
+    + '      <div class="ws-godot-tiers">\n' + tiers + '\n      </div>\n'
+    + '      <a class="ws-godot-all" href="/workshops/engine-godot.html#godot-ladder">Open the full Godot ladder</a>\n'
+    + '    </div>\n';
+}
+
 function browse(entries) {
   const counts = new Map();
   for (const e of entries) counts.set(e.engine, (counts.get(e.engine) || 0) + 1);
@@ -486,6 +512,7 @@ function browse(entries) {
     + '    <div class="ws-engine-grid">\n'
     + tiles + '\n'
     + '    </div>\n'
+    + godotLadderNav()
     + '  </div>\n'
     + '</section>';
 }
