@@ -1,0 +1,677 @@
+/* track-upgrades-c.css (A3932)
+   Shared components for the desktop track upgrades: the Blender 4.x interface
+   map, embedded shortcut cards and Godot .glb capstone; the Godot to Unity
+   bridge notes; the Unreal hardware check and annotated Blueprint node flows;
+   the C++ 7-episode path and the in-browser syntax warm-up.
+   Vanilla CSS, responsive at 390 and 1440, light and dark. */
+
+.tuc-section {
+  max-width: 1120px;
+  margin: 22px auto;
+  padding: 0 20px;
+}
+
+.tuc-inner {
+  background: var(--jv-surface, var(--card, #fff));
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 16px;
+  padding: clamp(14px, 2.4vw, 22px);
+  color: var(--jv-text, var(--charcoal, #1a1208));
+}
+
+.tuc-inner *,
+.tuc-inner *::before,
+.tuc-inner *::after {
+  box-sizing: border-box;
+}
+
+.tuc-kicker {
+  margin: 0 0 4px;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+}
+
+.tuc-title {
+  margin: 0 0 8px;
+  font-family: Fredoka, 'Baloo 2', cursive;
+  font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.tuc-intro {
+  margin: 0 0 14px;
+  max-width: 800px;
+  font-size: .9rem;
+  line-height: 1.55;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-note {
+  margin: 12px 0 0;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-inner code,
+.tuc-inner pre {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.tuc-inner code {
+  font-size: .82em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--jv-bg-soft, rgba(64, 59, 51, .08));
+  overflow-wrap: anywhere;
+}
+
+.tuc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0 0;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.tuc-links a {
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---- Blender 4.x interface map ---- */
+
+.tuc-ui {
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--jv-bg-soft, rgba(64, 59, 51, .05));
+}
+
+.tuc-ui-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  background: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.tuc-ui-main {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) minmax(140px, 200px);
+  gap: 8px;
+  padding: 8px;
+}
+
+.tuc-ui-tools {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.tuc-ui-view {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px;
+  text-align: center;
+  border: 1.5px dashed var(--jv-teal, var(--teal, #70a3a7));
+  border-radius: 9px;
+  background: var(--jv-teal-lt, var(--teal-lt, #e8f2f3));
+}
+
+.tuc-ui-side {
+  display: grid;
+  gap: 8px;
+  grid-template-rows: 1fr 1fr;
+  min-width: 0;
+}
+
+.tuc-ui-panel,
+.tuc-ui-tool,
+.tuc-ui-bottom {
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 8px;
+  background: var(--jv-surface, var(--card, #fff));
+  padding: 8px 10px;
+  font-size: .74rem;
+  line-height: 1.35;
+}
+
+.tuc-ui-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 8px 8px;
+}
+
+.tuc-ui-label {
+  display: block;
+  font-weight: 800;
+  font-size: .78rem;
+}
+
+.tuc-ui-sub {
+  display: block;
+  font-size: .68rem;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-ui-view .tuc-ui-sub {
+  color: inherit;
+  opacity: .86;
+}
+
+.tuc-tips {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+/* ---- Shortcut cards ---- */
+
+.tuc-keys {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+}
+
+.tuc-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 10px;
+  background: var(--jv-surface, var(--card, #fff));
+  font-size: .84rem;
+  line-height: 1.35;
+}
+
+.tuc-key kbd {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--jv-line, var(--border, rgba(64, 59, 51, .2)));
+  border-bottom-width: 2px;
+  background: var(--jv-bg-soft, rgba(64, 59, 51, .07));
+  font: 800 .78rem 'JetBrains Mono', ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+/* ---- Cards and steps ---- */
+
+.tuc-cards {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  grid-template-columns: 1fr;
+}
+
+.tuc-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 12px;
+  background: var(--jv-surface, var(--card, #fff));
+}
+
+.tuc-card h3 {
+  margin: 0 0 4px;
+  font-size: .98rem;
+  line-height: 1.3;
+}
+
+.tuc-card p {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-card .tuc-path {
+  grid-template-columns: 1fr;
+  margin-top: 8px;
+}
+
+.tuc-note a {
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  font-weight: 700;
+}
+
+.tuc-steps {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+  font-size: .88rem;
+  line-height: 1.55;
+}
+
+.tuc-check {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.tuc-check li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.tuc-check li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: .35em;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+}
+
+/* ---- Unity / Godot bridge ---- */
+
+.tuc-bridge {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.tuc-bridge-head,
+.tuc-bridge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.tuc-bridge-head {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  padding: 0 10px;
+}
+
+.tuc-bridge-row {
+  padding: 8px 10px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 10px;
+  background: var(--jv-surface, var(--card, #fff));
+  font-size: .82rem;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.tuc-bridge-row > span,
+.tuc-bridge-row code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tuc-bridge-k {
+  display: none;
+  font-size: .68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+}
+
+.tuc-bridge-note {
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+/* ---- Unreal hardware check ---- */
+
+.tuc-hw {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+
+.tuc-hw-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 10px;
+  background: var(--jv-surface, var(--card, #fff));
+  font-size: .83rem;
+  line-height: 1.45;
+}
+
+.tuc-hw-item strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: .78rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--jv-gold, var(--gold, #c98a2e));
+}
+
+/* ---- Unreal annotated Blueprint flow ---- */
+
+.tuc-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuc-flow-node {
+  flex: 1 1 170px;
+  min-width: 0;
+  max-width: 260px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-top: 4px solid var(--jv-blue, #5bc0f8);
+  border-radius: 10px;
+  background: var(--jv-surface, var(--card, #fff));
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.tuc-flow-node--event { border-top-color: #c98a2e; }
+.tuc-flow-node--branch { border-top-color: #bc4749; }
+.tuc-flow-node--output { border-top-color: #4e7d80; }
+
+.tuc-flow-kind {
+  display: block;
+  margin-bottom: 2px;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-flow-node strong {
+  display: block;
+  font-size: .88rem;
+  margin-bottom: 3px;
+}
+
+.tuc-flow-node span {
+  display: block;
+  color: var(--jv-text-muted, var(--charcoal-lt, #3d3224));
+}
+
+.tuc-flow-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+}
+
+/* ---- C++ 7-episode path ---- */
+
+.tuc-path {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+  counter-reset: tuc-step;
+}
+
+.tuc-path li {
+  min-width: 0;
+}
+
+.tuc-path a,
+.tuc-path span.tuc-path-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .14)));
+  border-radius: 10px;
+  background: var(--jv-surface, var(--card, #fff));
+  color: inherit;
+  text-decoration: none;
+  font-size: .84rem;
+  line-height: 1.4;
+  min-height: 44px;
+}
+
+.tuc-path a:hover,
+.tuc-path a:focus-visible {
+  border-color: var(--jv-teal, var(--teal, #70a3a7));
+  text-decoration: underline;
+}
+
+.tuc-path li.is-current a,
+.tuc-path li.is-current span.tuc-path-item {
+  border-color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  background: var(--jv-teal-lt, var(--teal-lt, #e8f2f3));
+  font-weight: 800;
+}
+
+.tuc-path-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.tuc-path-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- C++ syntax warm-up ---- */
+
+.tuc-wu {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.tuc-wu-progress {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+}
+
+.tuc-wu-prompt {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tuc-wu-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #10151d;
+  color: #e6edf3;
+  font-size: .82rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tuc-wu-options {
+  display: grid;
+  gap: 8px;
+}
+
+.tuc-wu-opt {
+  font: 700 .86rem/1.4 Inter, system-ui, sans-serif;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--jv-line, var(--border, rgba(64, 59, 51, .2)));
+  background: var(--jv-surface, var(--card, #fff));
+  color: var(--jv-text, var(--charcoal, #1a1208));
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.tuc-wu-opt:hover,
+.tuc-wu-opt:focus-visible {
+  border-color: var(--jv-teal, var(--teal, #70a3a7));
+  outline: none;
+}
+
+.tuc-wu-opt[aria-pressed="true"] {
+  border-color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  background: var(--jv-teal-lt, var(--teal-lt, #e8f2f3));
+}
+
+.tuc-wu-opt.is-correct {
+  border-color: #2f855a;
+  background: rgba(47, 133, 90, .12);
+}
+
+.tuc-wu-opt.is-wrong {
+  border-color: var(--jv-rose, var(--rose, #bc4749));
+  background: var(--jv-rose-lt, var(--rose-lt, #f5e0e0));
+}
+
+.tuc-wu-feedback {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tuc-wu-feedback.is-good { color: #2f855a; }
+.tuc-wu-feedback.is-bad { color: var(--jv-rose, var(--rose, #bc4749)); }
+
+.tuc-wu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tuc-wu-btn {
+  font: 800 .82rem/1 Inter, system-ui, sans-serif;
+  padding: 10px 14px;
+  min-height: 42px;
+  border-radius: 9px;
+  border: 1.5px solid var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  background: var(--jv-surface, var(--card, #fff));
+  color: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  cursor: pointer;
+}
+
+.tuc-wu-btn--primary {
+  background: var(--jv-teal-dk, var(--teal-dk, #4e7d80));
+  color: #fff;
+}
+
+.tuc-wu-btn:hover,
+.tuc-wu-btn:focus-visible {
+  filter: brightness(1.08);
+  outline: 2px solid var(--jv-teal, var(--teal, #70a3a7));
+  outline-offset: 2px;
+}
+
+.tuc-wu-btn[hidden] { display: none; }
+
+@media (min-width: 720px) {
+  .tuc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tuc-path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tuc-wu-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .tuc-ui-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tuc-ui-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tuc-ui-side {
+    grid-template-rows: auto auto;
+  }
+  .tuc-bridge-head {
+    display: none;
+  }
+  .tuc-bridge-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .tuc-bridge-k {
+    display: block;
+  }
+  .tuc-flow {
+    flex-direction: column;
+  }
+  .tuc-flow-node {
+    max-width: none;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+  .tuc-flow-arrow {
+    align-self: flex-start;
+    transform: rotate(90deg);
+    margin: 0 auto;
+  }
+}
+
+[data-theme="dark"] .tuc-inner,
+[data-theme="dark"] .tuc-card,
+[data-theme="dark"] .tuc-key,
+[data-theme="dark"] .tuc-bridge-row,
+[data-theme="dark"] .tuc-hw-item,
+[data-theme="dark"] .tuc-flow-node {
+  background: #28241e;
+  border-color: rgba(240, 234, 214, .16);
+  color: #f5efe0;
+}
+
+[data-theme="dark"] .tuc-ui-view {
+  background: #264044;
+}
+
+[data-theme="dark"] .tuc-wu-opt {
+  background: #28241e;
+  color: #f5efe0;
+  border-color: rgba(240, 234, 214, .2);
+}

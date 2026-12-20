@@ -265,6 +265,32 @@ function renderLibraryHead(engine) {
     + '  </div>';
 }
 
+// A3932: optional panel for track upgrades (Godot bridge notes, hardware
+// compatibility, a consolidated episode path). Config-only so a later build
+// regenerates the same block without a stamped HTML copy drifting.
+function renderPanel(engine) {
+  const p = engine.panel;
+  if (!p || !Array.isArray(p.rows) || !p.rows.length) return '';
+  const id = 'hub-panel-' + esc(p.id || engine.id);
+  const headingId = id + '-title';
+  const rows = p.rows.map((row) =>
+    '      <div class="hub-panel-row"><dt>' + esc(row.label) + '</dt><dd>' + esc(row.text) + '</dd></div>'
+  ).join('\n');
+  const links = Array.isArray(p.links) && p.links.length
+    ? '\n    <div class="hub-panel-links">\n'
+      + p.links.map((l) => '      <a href="' + esc(l.href) + '"' + (l.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l.label) + '</a>').join('\n')
+      + '\n    </div>'
+    : '';
+  return '  <section class="hub-panel" id="' + id + '" aria-labelledby="' + headingId + '">\n'
+    + (p.kicker ? '    <p class="hub-panel-kicker">' + esc(p.kicker) + '</p>\n' : '')
+    + '    <h2 id="' + headingId + '">' + esc(p.title) + '</h2>\n'
+    + (p.intro ? '    <p class="hub-panel-intro">' + esc(p.intro) + '</p>\n' : '')
+    + '    <dl class="hub-panel-rows">\n' + rows + '\n    </dl>'
+    + (p.note ? '\n    <p class="hub-panel-note">' + esc(p.note) + '</p>' : '')
+    + links
+    + '\n  </section>';
+}
+
 // A2959/A2962: the Godot hub embeds the real Godot editor. The block lives in
 // the generator so a later `npm run build` cannot wipe it, and only the Godot
 // hub gets the engine-feel replica and the lab scripts.
@@ -717,6 +743,21 @@ function renderPage(engine, byId, engines) {
       + '[data-theme="dark"] .hub-goal-why,[data-theme="dark"] .hub-engine-note{color:#c9c1b2}\n'
       + '[data-theme="dark"] .hub-goal-engine{color:#91c9cc}'
     : '';
+  const panelHtml = renderPanel(engine);
+  const panelCss = engine.panel
+    ? '.hub-panel{max-width:1000px;margin:22px auto 0;padding:0 20px}\n'
+      + '.hub-panel-kicker{margin:0 0 4px;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dk)}\n'
+      + '.hub-panel h2{margin:0 0 6px;font-family:Fredoka,\'Baloo 2\',cursive;font-size:clamp(1.25rem,3vw,1.6rem);color:var(--text-primary)}\n'
+      + '.hub-panel-intro{margin:0 0 12px;max-width:780px;font-size:.9rem;line-height:1.55;color:var(--text-secondary)}\n'
+      + '.hub-panel-rows{margin:0;display:grid;gap:8px;grid-template-columns:1fr}\n'
+      + '.hub-panel-row{min-width:0;padding:10px 12px;border:1.5px solid var(--border-lt);border-radius:10px;background:var(--card)}\n'
+      + '.hub-panel-row dt{margin:0 0 2px;font-size:.76rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--teal-dk)}\n'
+      + '.hub-panel-row dd{margin:0;font-size:.86rem;line-height:1.5;color:var(--text-primary);overflow-wrap:anywhere}\n'
+      + '.hub-panel-note{margin:12px 0 0;max-width:800px;font-size:.84rem;line-height:1.5;color:var(--text-secondary)}\n'
+      + '.hub-panel-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:.86rem;font-weight:800}\n'
+      + '.hub-panel-links a{color:var(--teal-dk)}\n'
+      + '@media(min-width:720px){.hub-panel-rows{grid-template-columns:1fr 1fr}}'
+    : '';
   const readiness = renderReadiness(engine);
   const readinessCss = readiness
     ? '.hub-readiness{max-width:1000px;margin:18px auto 0;padding:0 20px}\n'
@@ -935,7 +976,7 @@ ${legacyCss ? legacyCss + '\n' : ''}${pickerCss ? pickerCss + '\n' : ''}.hub-che
 .hp-skill input{flex:0 0 auto;width:18px;height:18px;margin-top:2px;accent-color:var(--teal-dk)}
 .hp-next{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border-lt);font-size:.88rem;line-height:1.5;color:var(--text-secondary)}
 .hp-next a{font-weight:800;color:var(--teal-dk)}
-${setupCss ? setupCss + '\n' : ''}${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
+${setupCss ? setupCss + '\n' : ''}${panelCss ? panelCss + '\n' : ''}${readinessCss ? readinessCss + '\n' : ''}${spotlightCss ? '@media(min-width:820px){.hub-path-grid{grid-template-columns:repeat(3,1fr)}.hub-path-next-grid{grid-template-columns:1fr 1fr}}\n' : ''}@media(max-width:640px){.hub-say{flex-direction:column;align-items:center;text-align:center}${spotlightCss ? '.hub-cta-primary,.hub-cta-secondary{width:100%}.hub-path-card{padding:14px}.hub-path-num{flex-basis:34px;width:34px;height:34px;font-size:1rem}' : ''}}
 </style>
 ${jsonld}
 </head>
@@ -966,7 +1007,7 @@ ${ladder}
 
 ${spotlight ? '' : checkpoint}
 
-${readiness ? readiness + '\n\n' : ''}${renderLibraryHead(engine)}${filterBar}
+${panelHtml ? panelHtml + '\n\n' : ''}${readiness ? readiness + '\n\n' : ''}${renderLibraryHead(engine)}${filterBar}
 
   <div class="hub-body">
 ${renderSections(engine, byId, mixedInstall)}
