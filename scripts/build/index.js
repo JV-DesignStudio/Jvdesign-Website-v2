@@ -29,6 +29,7 @@ const STEPS = [
   { id: 'demos',    label: 'Demos    (finished build page per canvas workshop)',      fn: () => require('../build-workshop-demos').renderAll() },
   { id: 'kits',     label: 'Kits     (browser + engine tracks, remix prompts)',       fn: () => require('../build-workshop-kits').write() },
   { id: 'tools',    label: 'Tools hub (grid + stats from content/tools.json)',     fn: () => require('./tools-hub').runToolsHub() },
+  { id: 'guides',    label: 'Guides   (guides hub + Episode 1 tool deep links)',       fn: () => require('./guides').runGuides() },
   { id: 'redirects', label: 'Redirects (redirects.json -> stubs + 404 routes)',   fn: () => require('./redirects').runRedirects() },
   { id: 'partials', label: 'Partials (inject nav/footer)',                        fn: () => require('./partials').runPartials() },
   { id: 'completion', label: 'Completion (workshop finish screens)',              fn: () => { require('../build-workshop-completion'); require('../apply-workshop-completion').apply(); } },

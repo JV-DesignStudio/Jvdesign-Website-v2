@@ -20,6 +20,7 @@ const path = require('path');
 const { ROOT, IGNORE_DIRS } = require('./lib/paths');
 const { walk } = require('./lib/walk');
 const { buildTime } = require('./lib/build-time');
+const { sectionForWorkshop, sectionForTool, guideCategory } = require('./lib/catalogue-sections');
 const OUT = path.join(ROOT, 'content');
 
 /* ── Helpers ─────────────────────────────────────────────── */
@@ -240,6 +241,7 @@ function generateWorkshops() {
       themeColor: tc,
       cover: cover,
       url: `/workshops/${rel}`,
+      section: sectionForWorkshop(slug),
       ...(needs ? { needs } : {}),
       ...(prev && prev.app ? { app: prev.app } : {}),
       ...(alternative ? { alternative: { title: alternativeTitle || 'the browser studio', url: alternative } } : {}),
@@ -345,7 +347,7 @@ function generateGames() {
 
 /* ── TOOLS ───────────────────────────────────────────────── */
 
-function generateTools() {
+function generateTools(workshops) {
   // Enumerate every indexable tool on disk (noindex pages are excluded, sitemap parity)
   const toolsDir = path.join(ROOT, 'tools');
   const files = fs.existsSync(toolsDir) ? fs.readdirSync(toolsDir).filter(f=>f.endsWith('.html')).sort() : [];
@@ -374,17 +376,54 @@ function generateTools() {
     const tags=[];
     if(lower.includes('pixel')) tags.push('Pixel Art');
     if(lower.includes('3d')) tags.push('3D');
-    tools.push({ id: slug, title: title.trim(), desc: desc.trim().slice(0,180), category, tags, comingSoon:false, url:`/tools/${file}` });
+    tools.push({ id: slug, title: title.trim(), desc: desc.trim().slice(0,180), category, tags, comingSoon:false, url:`/tools/${file}`, section: sectionForTool(slug) });
   }
   // A1409: 3D asset builders live in workshops/ but are Tools (they export assets).
   for (const b of BUILDERS) {
-    tools.push({ id: b.id, title: b.title, desc: b.desc, category: 'Build Worlds', tags: b.tags || ['3D'], comingSoon: false, url: `/workshops/3d-builder.html?preset=${b.id.replace(/-builder$/, '')}` });
+    tools.push({ id: b.id, title: b.title, desc: b.desc, category: 'Build Worlds', tags: b.tags || ['3D'], comingSoon: false, url: `/workshops/3d-builder.html?preset=${b.id.replace(/-builder$/, '')}`, section: 'tools' });
   }
+  // A3925: tools with a related Episode 1 workshop carry a deep link back to it.
+  try {
+    const links = JSON.parse(read(path.join(OUT, 'tool-workshop-links.json')) || '{}').links || [];
+    const wsById = new Map((workshops || []).map(w => [w.id, w]));
+    for (const link of links) {
+      const tool = tools.find(x => x.id === link.tool);
+      const ws = wsById.get(link.workshop);
+      if (tool && ws) tool.episode1 = { workshopId: ws.id, url: ws.url, title: ws.title, label: link.label };
+    }
+  } catch (e) { /* optional cross-links */ }
   console.log(`  tools.json: ${tools.length} entries (indexable, noindex excluded)`);
   return tools;
 }
 
 /* ── BOOKS ───────────────────────────────────────────────── */
+
+/* A3925: Guides catalogue derived from entries marked section "guides" in workshops/tools. */
+function generateGuides(workshops, tools) {
+  const seen = new Set();
+  const guides = [];
+  const add = (e, source) => {
+    if (!e || seen.has(e.url)) return;
+    seen.add(e.url);
+    guides.push({
+      id: e.id,
+      title: e.title,
+      desc: e.desc,
+      url: e.url,
+      section: 'guides',
+      source,
+      category: guideCategory(e.id, source),
+      tags: Array.isArray(e.tags) ? e.tags : [],
+      ...(e.engine ? { engine: e.engine } : {}),
+      ...(e.cover ? { cover: e.cover } : {})
+    });
+  };
+  for (const w of workshops) if (w.section === 'guides') add(w, 'workshops');
+  for (const tl of tools) if (tl.section === 'guides') add(tl, 'tools');
+  guides.sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
+  console.log(`  guides.json: ${guides.length} entries`);
+  return guides;
+}
 
 function generateBooks() {
   const books = [
@@ -1183,13 +1222,14 @@ function publicWorkshopPageCount() {
     .length;
 }
 
-function generateStats(workshops, games, tools, books) {
+function generateStats(workshops, games, tools, books, guides) {
   const stats = {
     generated: buildTime(),
     workshops: workshops.length,
     workshopPages: publicWorkshopPageCount(),
     games: games.length,
     tools: tools.filter(t => !t.comingSoon).length,
+    guides: (guides || []).length,
     books: books.length,
     engines: {},
     toolCategories: {}
@@ -1216,11 +1256,12 @@ function main() {
 
   const workshops = generateWorkshops();
   const games = generateGames();
-  const tools = generateTools();
+  const tools = generateTools(workshops);
   const books = generateBooks();
   const characters = generateCharacters();
   const paths = generatePaths();
-  const stats = generateStats(workshops, games, tools, books);
+  const guides = generateGuides(workshops, tools);
+  const stats = generateStats(workshops, games, tools, books, guides);
 
   fs.writeFileSync(path.join(OUT, 'workshops.json'), JSON.stringify(workshops, null, 2));
   fs.writeFileSync(path.join(OUT, 'games.json'), JSON.stringify(games, null, 2));
@@ -1228,6 +1269,7 @@ function main() {
   fs.writeFileSync(path.join(OUT, 'books.json'), JSON.stringify(books, null, 2));
   fs.writeFileSync(path.join(OUT, 'characters.json'), JSON.stringify(characters, null, 2));
   fs.writeFileSync(path.join(OUT, 'paths.json'), JSON.stringify(paths, null, 2));
+  fs.writeFileSync(path.join(OUT, 'guides.json'), JSON.stringify(guides, null, 2));
   fs.writeFileSync(path.join(OUT, 'stats.json'), JSON.stringify(stats, null, 2));
 
   console.log('\nDone. Files written to content/');

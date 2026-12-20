@@ -13,7 +13,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const CONTENT = path.join(ROOT, 'content');
 
-const files = ['workshops', 'games', 'tools', 'books', 'characters', 'paths', 'stats'];
+const files = ['workshops', 'games', 'tools', 'books', 'characters', 'paths', 'stats', 'guides'];
 const data = {};
 
 for (const name of files) {
@@ -22,6 +22,11 @@ for (const name of files) {
     data[name] = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   }
 }
+
+// A3925: keep each catalogue entry in exactly one section for client-side search and browse.
+if (Array.isArray(data.workshops)) data.workshops = data.workshops.filter(w => w.section !== 'guides');
+if (Array.isArray(data.tools)) data.tools = data.tools.filter(t => t.section !== 'guides');
+if (!Array.isArray(data.guides)) data.guides = [];
 
 // Workshop cover fallback , if cover is null and og/{id}.png exists, use it so workshop hub doesn't render placeholder-only
 if (Array.isArray(data.workshops)) {

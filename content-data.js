@@ -18,6 +18,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-animation-workshop.webp",
       "url": "/workshops/blender-animation-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -35,6 +36,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#e8833a",
       "cover": "/assets/workshop-covers/blender-workshop.webp",
       "url": "/workshops/blender-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -52,6 +54,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-cube-workshop.webp",
       "url": "/workshops/blender-cube-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -69,6 +72,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-lighting-workshop.webp",
       "url": "/workshops/blender-lighting-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -86,6 +90,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-materials-workshop.webp",
       "url": "/workshops/blender-materials-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -103,6 +108,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff70b8",
       "cover": "/og/blender-world-workshop.png",
       "url": "/workshops/blender-world-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -120,21 +126,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-scene-workshop.webp",
       "url": "/workshops/blender-scene-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "blender-cheatsheet",
-      "title": "Free Blender Shortcuts Cheat Sheet",
-      "desc": "Free printable Blender shortcuts cheat sheet navigation, selection, transform, mesh editing, modifiers and materials. No sign-up needed.",
-      "engine": "Blender",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#ff70b8",
-      "cover": "/og/blender-cheatsheet.webp",
-      "url": "/workshops/blender-cheatsheet.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -152,6 +144,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-character-workshop.webp",
       "url": "/workshops/blender-character-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -169,6 +162,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-rigging-workshop.webp",
       "url": "/workshops/blender-rigging-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -185,7 +179,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-platformer-part2-workshop.webp",
-      "url": "/workshops/cpp-platformer-part2-workshop.html"
+      "url": "/workshops/cpp-platformer-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "cpp-breakout-workshop",
@@ -199,7 +195,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-breakout-workshop.webp",
-      "url": "/workshops/cpp-breakout-workshop.html"
+      "url": "/workshops/cpp-breakout-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "cpp-platformer-workshop",
@@ -215,7 +213,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-platformer-workshop.webp",
-      "url": "/workshops/cpp-platformer-workshop.html"
+      "url": "/workshops/cpp-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "cpp-pong-workshop",
@@ -229,7 +229,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-pong-workshop.webp",
-      "url": "/workshops/cpp-pong-workshop.html"
+      "url": "/workshops/cpp-pong-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-pong"
     },
     {
       "id": "cpp-snake-workshop",
@@ -243,7 +245,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-snake-workshop.webp",
-      "url": "/workshops/cpp-snake-workshop.html"
+      "url": "/workshops/cpp-snake-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "cpp-tower-part1-workshop",
@@ -257,7 +261,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-tower-part1-workshop.webp",
-      "url": "/workshops/cpp-tower-part1-workshop.html"
+      "url": "/workshops/cpp-tower-part1-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "cpp-tower-defence-builder",
@@ -271,7 +276,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/TowerDefenceCover.webp",
-      "url": "/workshops/cpp-tower-defence-builder.html"
+      "url": "/workshops/cpp-tower-defence-builder.html",
+      "section": "workshops"
     },
     {
       "id": "cpp-world-workshop",
@@ -287,7 +293,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00599c",
       "cover": "/og/cpp-world-workshop.png",
-      "url": "/workshops/cpp-world-workshop.html"
+      "url": "/workshops/cpp-world-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "cpp-tower-part2-workshop",
@@ -301,99 +308,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/cpp-tower-part2-workshop.webp",
-      "url": "/workshops/cpp-tower-part2-workshop.html"
-    },
-    {
-      "id": "defold-dungeon-workshop",
-      "title": "Dungeon Crawler in Defold",
-      "desc": "Build a dungeon crawler in Defold! A free workshop. Learn tilemaps, enemies, health systems and room transitions with Lua scripting. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#9C27B0",
-      "cover": "/assets/workshop-covers/defold-dungeon-workshop.webp",
-      "url": "/workshops/defold-dungeon-workshop.html"
-    },
-    {
-      "id": "defold-platformer-workshop",
-      "title": "Platformer in Defold",
-      "desc": "Build a platformer in Defold! A free workshop. Learn box2d physics, one-way platforms, level switching and checkpoints. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "platformer",
-        "2d"
-      ],
-      "steps": 6,
-      "themeColor": "#00BCD4",
-      "cover": "/assets/workshop-covers/defold-platformer-workshop.webp",
-      "url": "/workshops/defold-platformer-workshop.html"
-    },
-    {
-      "id": "defold-pong-workshop",
-      "title": "Pong Clone in Defold",
-      "desc": "Build your first Defold game! A free workshop. Learn sprites, input, collision detection and the component lifecycle by building a classic Pong clone. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#2196F3",
-      "cover": "/assets/workshop-covers/defold-pong-workshop.webp",
-      "url": "/workshops/defold-pong-workshop.html"
-    },
-    {
-      "id": "defold-puzzle-workshop",
-      "title": "Puzzle Match in Defold",
-      "desc": "Build a match-3 puzzle game in Defold! A free workshop. Learn grid swapping, piece animations, combo scoring and countdown timers. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "puzzle",
-        "animation"
-      ],
-      "steps": 6,
-      "themeColor": "#FFC107",
-      "cover": "/assets/workshop-covers/defold-puzzle-workshop.webp",
-      "url": "/workshops/defold-puzzle-workshop.html"
-    },
-    {
-      "id": "defold-snake-workshop",
-      "title": "Snake in Defold",
-      "desc": "Build a Snake game in Defold! A free workshop. Learn grid logic, food spawning, body growth and game states with Lua scripting. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#4CAF50",
-      "cover": "/assets/workshop-covers/defold-snake-workshop.webp",
-      "url": "/workshops/defold-snake-workshop.html"
-    },
-    {
-      "id": "defold-shooter-workshop",
-      "title": "Space Shooter in Defold",
-      "desc": "Build a space shooter in Defold! A free workshop. Learn bullet spawning, enemy waves, power-ups and particle effects with Lua scripting. Ages 10+.",
-      "engine": "Defold",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "shooter"
-      ],
-      "steps": 6,
-      "themeColor": "#FF9800",
-      "cover": "/assets/workshop-covers/defold-shooter-workshop.webp",
-      "url": "/workshops/defold-shooter-workshop.html"
+      "url": "/workshops/cpp-tower-part2-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "gdevelop-platformer-workshop",
@@ -409,7 +325,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-platformer-workshop.webp",
-      "url": "/workshops/gdevelop-platformer-workshop.html"
+      "url": "/workshops/gdevelop-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "gdevelop-pointclick-workshop",
@@ -425,7 +343,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-pointclick-workshop.webp",
-      "url": "/workshops/gdevelop-pointclick-workshop.html"
+      "url": "/workshops/gdevelop-pointclick-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "gdevelop-pong-workshop",
@@ -439,7 +358,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-pong-workshop.webp",
-      "url": "/workshops/gdevelop-pong-workshop.html"
+      "url": "/workshops/gdevelop-pong-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-pong"
     },
     {
       "id": "gdevelop-snake-workshop",
@@ -453,7 +374,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-snake-workshop.webp",
-      "url": "/workshops/gdevelop-snake-workshop.html"
+      "url": "/workshops/gdevelop-snake-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "gdevelop-shooter-workshop",
@@ -469,7 +392,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-shooter-workshop.webp",
-      "url": "/workshops/gdevelop-shooter-workshop.html"
+      "url": "/workshops/gdevelop-shooter-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "gdevelop-adventure-workshop",
@@ -485,7 +409,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-adventure-workshop.webp",
-      "url": "/workshops/gdevelop-adventure-workshop.html"
+      "url": "/workshops/gdevelop-adventure-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "world-builder-3d",
@@ -501,22 +426,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2f9e6b",
       "cover": "/assets/workshop-covers/world-builder-3d.webp",
-      "url": "/workshops/world-builder-3d.html"
-    },
-    {
-      "id": "add-your-own-stage",
-      "title": "Add Your Own Stage to MUGEN Beginner's Lesson",
-      "desc": "A complete beginner's tutorial for building your first MUGEN stage. Step by step, no prior experience needed. Includes a free starter pack you can edit. By JVDesignStudio. Ages 10+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/og/add-your-own-stage.webp",
-      "url": "/workshops/add-your-own-stage.html",
-      "needs": "install"
+      "url": "/workshops/world-builder-3d.html",
+      "section": "workshops"
     },
     {
       "id": "nuclear-throne-guide",
@@ -533,6 +444,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#f5f5f0",
       "cover": "/og/nuclear-throne-guide.webp",
       "url": "/workshops/nuclear-throne-guide.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -548,6 +460,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#fdf6ee",
       "cover": "/og/barrel-blast-workshop.webp",
       "url": "/workshops/barrel-blast-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -562,7 +475,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#6366f1",
       "cover": "/GamesUpdatePromo.webp",
-      "url": "/workshops/build-a-game-15-min.html"
+      "url": "/workshops/build-a-game-15-min.html",
+      "section": "workshops"
     },
     {
       "id": "sci-fi-runner-builder",
@@ -576,7 +490,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/Scifirunner.webp",
-      "url": "/workshops/sci-fi-runner-builder.html"
+      "url": "/workshops/sci-fi-runner-builder.html",
+      "section": "workshops"
     },
     {
       "id": "space_invaders_tutorial",
@@ -591,26 +506,13 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/space-invaders.webp",
       "url": "/workshops/space_invaders_tutorial.html",
+      "section": "workshops",
       "needs": "install"
-    },
-    {
-      "id": "castle-siege-blueprint",
-      "title": "Castle Siege Blueprint, Build & Play Your Own Brawler",
-      "desc": "Castle Siege Blueprint, design your own castle defence game with this free game dev tool.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/BlockBuilderCover.webp",
-      "url": "/workshops/castle-siege-blueprint.html"
     },
     {
       "id": "stormcrest-royale-game",
       "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.3.1 release notes, try the five-stage workshop and download the project.",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.6.0 release notes, try the five-stage workshop and download the project.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -620,22 +522,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-game.html",
+      "section": "workshops",
       "needs": "install",
       "legacyOverride": true
-    },
-    {
-      "id": "cyber-security",
-      "title": "Cyber Defender! Understand Cyber Crime and Stay Safe Online",
-      "desc": "A free Lumo-led cyber security workshop. Learn what cyber crime is, who the threat actors are, how attacks work and how to stay safe. Quizzes and XP included.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 11,
-      "themeColor": "#0e7490",
-      "cover": "/assets/workshop-covers/cyber-security.webp",
-      "url": "/workshops/cyber-security.html"
     },
     {
       "id": "fairy-survivors-guide",
@@ -650,71 +539,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#f5f5f0",
       "cover": "/og/fairy-survivors-guide.webp",
       "url": "/workshops/fairy-survivors-guide.html",
+      "section": "workshops",
       "needs": "install"
-    },
-    {
-      "id": "my-first-browser-game-run-sheet",
-      "title": "Family run-sheet: My First Browser Game",
-      "desc": "A printable one-page family run-sheet for the My First Browser Game course. Materials, timings, outcome and what to do when a child is stuck.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-browser-game-run-sheet.webp",
-      "url": "/workshops/run-sheets/my-first-browser-game-run-sheet.html"
-    },
-    {
-      "id": "my-first-scratch-game-run-sheet",
-      "title": "Family run-sheet: My First Scratch Game",
-      "desc": "A printable one-page family run-sheet for the My First Scratch Game course. Materials, timings, outcome and what to do when a child is stuck.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-scratch-game-run-sheet.webp",
-      "url": "/workshops/run-sheets/my-first-scratch-game-run-sheet.html"
-    },
-    {
-      "id": "my-first-video-game-run-sheet",
-      "title": "Family run-sheet: My First Video Game",
-      "desc": "A printable one-page family run-sheet for the My First Video Game course in Godot. Materials, timings, outcome and what to do when a child is stuck.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-video-game-run-sheet.webp",
-      "url": "/workshops/run-sheets/my-first-video-game-run-sheet.html"
-    },
-    {
-      "id": "diablo-blueprint",
-      "title": "Hellfire Descent Blueprint, Build Your Own ARPG",
-      "desc": "Diablo-style game blueprint, learn to design an action RPG with this free game dev guide.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/Dungeondelve.webp",
-      "url": "/workshops/diablo-blueprint.html"
     },
     {
       "id": "jump-jump-mario-workshop",
@@ -731,6 +557,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#fef9f0",
       "cover": "/og/jump-jump-mario-workshop.webp",
       "url": "/workshops/jump-jump-mario-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -746,6 +573,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ffd166",
       "cover": "/CardMakerCoverImage.webp",
       "url": "/workshops/make-a-trading-card.html",
+      "section": "workshops",
       "legacyOverride": true
     },
     {
@@ -760,21 +588,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#f0ead6",
       "cover": "/og/hub-tools.webp",
-      "url": "/workshops/make-your-first-board-game.html"
-    },
-    {
-      "id": "my-achievements",
-      "title": "My Achievements",
-      "desc": "View your earned badges, collectibles and milestones across all JVDesignStudio workshops.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#fbf8f2",
-      "cover": "/og/hub-devtools.webp",
-      "url": "/workshops/my-achievements.html"
+      "url": "/workshops/make-your-first-board-game.html",
+      "section": "workshops"
     },
     {
       "id": "my-first-3d-model",
@@ -793,6 +608,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff70b8",
       "cover": "/og/my-first-3d-model.webp",
       "url": "/workshops/my-first-3d-model.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -810,7 +626,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#9333ea",
       "cover": "/og/my-first-3d-prints-fidget-toy.webp",
-      "url": "/workshops/my-first-3d-prints-fidget-toy.html"
+      "url": "/workshops/my-first-3d-prints-fidget-toy.html",
+      "section": "workshops"
     },
     {
       "id": "my-first-browser-game",
@@ -827,7 +644,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#ffd166",
       "cover": "/og/my-first-browser-game.webp",
-      "url": "/workshops/my-first-browser-game.html"
+      "url": "/workshops/my-first-browser-game.html",
+      "section": "workshops"
     },
     {
       "id": "my-first-cpp-game",
@@ -845,43 +663,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#a78bfa",
       "cover": "/og/my-first-cpp-game.webp",
       "url": "/workshops/my-first-cpp-game.html",
-      "needs": "install"
-    },
-    {
-      "id": "my-first-defold-game",
-      "title": "My First Defold Game",
-      "desc": "6 free Defold game engine workshops. Build a pong clone, snake, dungeon crawler, space shooter, puzzle match and platformer with Lua scripting. Ages 10+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "series",
-      "tags": [
-        "platformer",
-        "shooter",
-        "puzzle",
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#2196F3",
-      "cover": "/assets/workshop-covers/my-first-defold-game.webp",
-      "url": "/workshops/my-first-defold-game.html",
-      "needs": "install"
-    },
-    {
-      "id": "my-first-fighting-game",
-      "title": "My First Fighting Game",
-      "desc": "5 free beginner MUGEN workshops. Build your own fighting game, add fighters, program AI, design stages and package a complete game. Interactive quizzes and XP. Ages 10+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#f87171",
-      "cover": "/og/my-first-fighting-game.webp",
-      "url": "/workshops/my-first-fighting-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -903,6 +685,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-gamemaker-game.webp",
       "url": "/workshops/my-first-gamemaker-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -922,26 +705,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/my-first-gdevelop-game.webp",
       "url": "/workshops/my-first-gdevelop-game.html",
-      "needs": "install"
-    },
-    {
-      "id": "my-first-java-game",
-      "title": "My First Java Game",
-      "desc": "7 free beginner Java game workshops. Build a platformer, breakout, space shooter, Pong and a 3-part RPG with real Java code. Interactive quizzes and XP. Ages 11+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "series",
-      "tags": [
-        "platformer",
-        "shooter",
-        "rpg",
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#f59e0b",
-      "cover": "/og/my-first-java-game.webp",
-      "url": "/workshops/my-first-java-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -959,6 +723,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-minecraft-mod.webp",
       "url": "/workshops/my-first-minecraft-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -978,6 +743,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/my-first-pico8-game.webp",
       "url": "/workshops/my-first-pico8-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -996,6 +762,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#06d6a0",
       "cover": "/og/my-first-python-game.webp",
       "url": "/workshops/my-first-python-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1018,6 +785,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/my-first-roblox-studio-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1036,7 +804,8 @@ window.JVDS_CONTENT = {
       "steps": 0,
       "themeColor": "#FF7700",
       "cover": "/og/my-first-scratch-game.webp",
-      "url": "/workshops/my-first-scratch-game.html"
+      "url": "/workshops/my-first-scratch-game.html",
+      "section": "workshops"
     },
     {
       "id": "my-first-series",
@@ -1053,6 +822,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/my-first-series.webp",
       "url": "/workshops/my-first-series.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1075,6 +845,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-unity-game.webp",
       "url": "/workshops/my-first-unity-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1094,6 +865,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-unreal-game.webp",
       "url": "/workshops/my-first-unreal-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1115,6 +887,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/my-first-video-game.webp",
       "url": "/workshops/my-first-video-game.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1132,6 +905,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1147,6 +921,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-part2-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1164,6 +939,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4c1d95",
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-part3-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1178,7 +954,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/NuclearBlueprintCover.webp",
-      "url": "/workshops/nuclear-blueprint.html"
+      "url": "/workshops/nuclear-blueprint.html",
+      "section": "workshops"
     },
     {
       "id": "pixel-quest-workshop",
@@ -1195,6 +972,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#f0fdf4",
       "cover": "/og/pixel-quest-workshop.webp",
       "url": "/workshops/pixel-quest-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -1211,7 +989,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/RacingBluePrint.webp",
-      "url": "/workshops/race-builder.html"
+      "url": "/workshops/race-builder.html",
+      "section": "workshops"
     },
     {
       "id": "racing-blueprint",
@@ -1227,7 +1006,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/RacingBluePrint.webp",
-      "url": "/workshops/racing-blueprint.html"
+      "url": "/workshops/racing-blueprint.html",
+      "section": "workshops"
     },
     {
       "id": "fnaf-blueprint",
@@ -1241,21 +1021,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#2a2720",
       "cover": "/og/fnaf-blueprint.webp",
-      "url": "/workshops/fnaf-blueprint.html"
-    },
-    {
-      "id": "start-here",
-      "title": "Start Here: Pick Your First Game Engine (Free Guide)",
-      "desc": "New to game dev? Compare Scratch, Godot, PICO-8, Defold and Roblox, then follow a 3-step ordered track with time and skills. Free.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#FF7700",
-      "cover": "/assets/workshop-covers/start-here.webp",
-      "url": "/workshops/start-here.html"
+      "url": "/workshops/fnaf-blueprint.html",
+      "section": "workshops"
     },
     {
       "id": "voxel-studio",
@@ -1271,7 +1038,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#7a5cff",
       "cover": "/assets/workshop-covers/voxel-studio.webp",
-      "url": "/workshops/voxel-studio.html"
+      "url": "/workshops/voxel-studio.html",
+      "section": "workshops"
     },
     {
       "id": "gml-breakout-workshop",
@@ -1285,7 +1053,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/gml-breakout-workshop.webp",
-      "url": "/workshops/gml-breakout-workshop.html"
+      "url": "/workshops/gml-breakout-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "gml-platformer-workshop",
@@ -1301,7 +1071,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/gml-platformer-workshop.webp",
-      "url": "/workshops/gml-platformer-workshop.html"
+      "url": "/workshops/gml-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "gml-pong-workshop",
@@ -1315,7 +1087,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/gml-pong-workshop.webp",
-      "url": "/workshops/gml-pong-workshop.html"
+      "url": "/workshops/gml-pong-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-pong"
     },
     {
       "id": "gml_shooter_trainer_project",
@@ -1331,7 +1105,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/GmlCover.webp",
-      "url": "/workshops/gml_shooter_trainer_project.html"
+      "url": "/workshops/gml_shooter_trainer_project.html",
+      "section": "workshops"
     },
     {
       "id": "gml-rpg-workshop",
@@ -1347,7 +1122,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/gml-rpg-workshop.webp",
-      "url": "/workshops/gml-rpg-workshop.html"
+      "url": "/workshops/gml-rpg-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "stormcrest-royale-advance",
@@ -1362,6 +1138,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1383,6 +1160,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#c98a2e",
       "cover": "/assets/workshop-covers/godot-autoclicker-workshop.webp",
       "url": "/workshops/godot-autoclicker-workshop.html",
+      "section": "workshops",
       "needs": "browser",
       "alternative": {
         "title": "Play Biscuit Tycoon in your browser",
@@ -1404,6 +1182,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff6b35",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-racing-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Godot Racing Build Canvas",
@@ -1426,6 +1205,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1448,6 +1228,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-labs.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1469,6 +1250,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-1.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1488,6 +1270,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-2.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1507,6 +1290,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-3.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1526,6 +1310,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-4.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1545,6 +1330,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-5.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1564,6 +1350,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-6.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1583,6 +1370,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-7.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1602,6 +1390,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-8.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1621,6 +1410,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-stage-9.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1640,26 +1430,12 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance-debug.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
       }
-    },
-    {
-      "id": "godot_templates",
-      "title": "Free Godot 4 Starter Templates: Ready-Made Project Files",
-      "desc": "Download free Godot 4 starter templates to jump-start your game. Ready-made scenes and scripts you can open and edit, ages 8+, no install to start.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "8+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/godot-templates.webp",
-      "url": "/workshops/godot_templates.html",
-      "needs": "browser"
     },
     {
       "id": "stormcrest-royale-advance-gameplay",
@@ -1674,6 +1450,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance-gameplay.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1693,6 +1470,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#478cbf",
       "cover": "/og/godot-gdscript-essentials.webp",
       "url": "/workshops/godot-gdscript-essentials.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "GDScript Essentials Build Canvas",
@@ -1712,6 +1490,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#478cbf",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-creator-brief.html",
+      "section": "workshops",
       "needs": "browser"
     },
     {
@@ -1731,6 +1510,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#478cbf",
       "cover": "/og/godot-world-workshop.png",
       "url": "/workshops/godot-world-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Godot Basics Build Canvas",
@@ -1753,11 +1533,13 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/how-to-godot.webp",
       "url": "/workshops/godot_tutorial.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Godot Basics Build Canvas",
         "url": "/workshops/godot-tutorial-canvas.html"
-      }
+      },
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "stormcrest-royale-advance-code",
@@ -1772,6 +1554,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance-code.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1794,6 +1577,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#d9480f",
       "cover": "/assets/workshop-covers/godot-rally-workshop.webp",
       "url": "/workshops/godot-rally-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Godot Racing Build Canvas",
@@ -1815,6 +1599,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance-online.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1834,6 +1619,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#0a0b10",
       "cover": "/og/traffic-dash-workshop.png",
       "url": "/workshops/traffic-dash-workshop.html",
+      "section": "workshops",
       "needs": "browser",
       "alternative": {
         "title": "Play Traffic Dash in the browser",
@@ -1855,6 +1641,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#0f1117",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-gatekeeper-3d-part1.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Gatekeeper 3D Part 1 Build Canvas",
@@ -1874,6 +1661,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#0f1117",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-gatekeeper-3d-part2.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Gatekeeper 3D Part 2 Build Canvas",
@@ -1893,6 +1681,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-advance-world.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
@@ -1914,119 +1703,12 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff6b35",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-racing-workshop-2.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Godot Racing Part 2 Build Canvas",
         "url": "/workshops/godot-racing-2-canvas.html"
       }
-    },
-    {
-      "id": "java-breakout-workshop",
-      "title": "Build a Breakout Game in Java (My First Java Game, Episode 2)",
-      "desc": "Build a Java Breakout game: paddle, ball and bricks with real Java code. Free beginner tutorial.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-breakout-workshop.webp",
-      "url": "/workshops/java-breakout-workshop.html"
-    },
-    {
-      "id": "java-rpg-part1-workshop",
-      "title": "Build a Java RPG, Part 1: The World and Player (My First Java Game, Episode 5)",
-      "desc": "Start a Java RPG: tiles, a moving player and a game loop. Free step-by-step tutorial.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-rpg-part1-workshop.webp",
-      "url": "/workshops/java-rpg-part1-workshop.html"
-    },
-    {
-      "id": "java-rpg-part2-workshop",
-      "title": "Build a Java RPG, Part 2: NPCs and Quests (My First Java Game, Episode 6)",
-      "desc": "Add NPCs, dialogue and quests to your Java RPG. Free step-by-step tutorial.",
-      "engine": "Java",
-      "difficulty": "intermediate",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-rpg-part2-workshop.webp",
-      "url": "/workshops/java-rpg-part2-workshop.html"
-    },
-    {
-      "id": "java-rpg-part3-workshop",
-      "title": "Build a Java RPG, Part 3: Combat and Items (My First Java Game, Episode 7)",
-      "desc": "Finish your Java RPG: combat, items and saving progress. Free tutorial finale.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-rpg-part3-workshop.webp",
-      "url": "/workshops/java-rpg-part3-workshop.html"
-    },
-    {
-      "id": "java-platformer-workshop",
-      "title": "Build a Platformer in Java (My First Java Game, Episode 1)",
-      "desc": "Build a Java platformer step by step: the window, a player and jumping. Free beginner tutorial, ages 11+.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-platformer-workshop.webp",
-      "url": "/workshops/java-platformer-workshop.html"
-    },
-    {
-      "id": "java-space-workshop",
-      "title": "Build a Space Shooter in Java (My First Java Game, Episode 3)",
-      "desc": "Build a Java space shooter: bullets, enemies and waves. Free step-by-step tutorial.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "shooter"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-space-workshop.webp",
-      "url": "/workshops/java-space-workshop.html"
-    },
-    {
-      "id": "java-pong-workshop",
-      "title": "Build Pong in Java (My First Java Game, Episode 4)",
-      "desc": "Build the classic Pong game in Java: paddles, ball and score. Free beginner tutorial.",
-      "engine": "Java",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/java-pong-workshop.webp",
-      "url": "/workshops/java-pong-workshop.html"
     },
     {
       "id": "js-platformer-part2-workshop",
@@ -2042,7 +1724,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/js-platformer-part2-workshop.webp",
-      "url": "/workshops/js-platformer-part2-workshop.html"
+      "url": "/workshops/js-platformer-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "js-breakout-workshop",
@@ -2056,7 +1740,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/js-breakout-workshop.webp",
-      "url": "/workshops/js-breakout-workshop.html"
+      "url": "/workshops/js-breakout-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "js-flappy-workshop",
@@ -2070,7 +1756,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/js-flappy-workshop.webp",
-      "url": "/workshops/js-flappy-workshop.html"
+      "url": "/workshops/js-flappy-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "js-memory-workshop",
@@ -2084,7 +1771,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/js-memory-workshop.webp",
-      "url": "/workshops/js-memory-workshop.html"
+      "url": "/workshops/js-memory-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "js-platformer-builder",
@@ -2100,7 +1788,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/JSPlatformerCover.webp",
-      "url": "/workshops/js-platformer-builder.html"
+      "url": "/workshops/js-platformer-builder.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "js-snake-workshop",
@@ -2114,7 +1804,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/js-snake-workshop.webp",
-      "url": "/workshops/js-snake-workshop.html"
+      "url": "/workshops/js-snake-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "js-builder-second-level",
@@ -2129,6 +1821,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#f7df1e",
       "cover": "/og/js-flappy-workshop.webp",
       "url": "/workshops/js-builder-second-level.html",
+      "section": "workshops",
       "needs": "browser"
     },
     {
@@ -2144,6 +1837,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#d4b850",
       "cover": "/og/minecraft-custom-block-mod.webp",
       "url": "/workshops/minecraft-custom-block-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2159,6 +1853,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#10b981",
       "cover": "/og/minecraft-custom-mob-mod.webp",
       "url": "/workshops/minecraft-custom-mob-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2174,6 +1869,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#7db84a",
       "cover": "/og/minecraft-first-item-mod.webp",
       "url": "/workshops/minecraft-first-item-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2189,6 +1885,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#c026d3",
       "cover": "/og/minecraft-lucky-mod.webp",
       "url": "/workshops/minecraft-lucky-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2204,6 +1901,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ef641e",
       "cover": "/og/minecraft-custom-food-mod.webp",
       "url": "/workshops/minecraft-custom-food-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2219,6 +1917,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep8-design-share.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2234,6 +1933,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep7-debug.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2249,6 +1949,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep4-functions.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2264,6 +1965,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep5-loot.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2279,6 +1981,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep3-namespace.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2294,6 +1997,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep6-tags-advancements.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2309,6 +2013,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep1-setup.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2324,36 +2029,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-ep2-first-recipe.html",
-      "needs": "install"
-    },
-    {
-      "id": "minecraft-mod-starter-files",
-      "title": "Minecraft Mod Starter Files: Free Crystal Mod Setup",
-      "desc": "Download free Minecraft mod starter files and set up your first crystal mod. Ready-to-edit files for the Minecraft World workshop series.",
-      "engine": "Minecraft",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#7db84a",
-      "cover": "/og/minecraft-mod-starter-files.webp",
-      "url": "/workshops/minecraft-mod-starter-files.html",
-      "needs": "install"
-    },
-    {
-      "id": "minecraft-setup-check",
-      "title": "Minecraft Modding: Check Your Computer Before You Start",
-      "desc": "Check your computer is ready for Minecraft modding with Fabric and Java. Covers Java 21, IntelliJ IDEA, disk space, install permissions and common Gradle errors. Free setup guide for families.",
-      "engine": "Minecraft",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#62b847",
-      "cover": "/assets/workshop-covers/minecraft-setup-check.webp",
-      "url": "/workshops/minecraft-setup-check.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2369,6 +2045,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#4f8a2c",
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2384,428 +2061,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6366f1",
       "cover": "/og/minecraft-custom-tool-mod.webp",
       "url": "/workshops/minecraft-custom-tool-mod.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-basics-workshop",
-      "title": "Build a Fighting Game in MUGEN (My First Fighting Game, Episode 1)",
-      "desc": "Build your first MUGEN fighter: sprites, basics and a first move. Free beginner tutorial, ages 10+.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/mugen-basics-workshop.webp",
-      "url": "/workshops/mugen-basics-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-game-setup-workshop",
-      "title": "Finish Your MUGEN Fighting Game (My First Fighting Game, Episode 5)",
-      "desc": "Package a complete MUGEN game: select screen, stages and characters. Free tutorial finale.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/mugen-game-setup-workshop.webp",
-      "url": "/workshops/mugen-game-setup-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-cheatsheet",
-      "title": "Free MUGEN Cheat Sheet: Characters, Stages and Coding",
-      "desc": "Free printable MUGEN cheat sheet covering characters, stages, commands, states and common coding snippets. No sign-up needed.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#e8312b",
-      "cover": "/og/mugen-cheatsheet.webp",
-      "url": "/workshops/mugen-cheatsheet.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-ai-workshop",
-      "title": "MUGEN AI Workshop JVDesignStudio",
-      "desc": "MUGEN AI Workshop, learn to build fighting game characters with AI tools and JVDesignStudio.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/MuguenAiCover.webp",
-      "url": "/workshops/mugen-ai-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-workshop",
-      "title": "MUGEN Workshop Build Your Own Fighter",
-      "desc": "Learn to build MUGEN characters and stages from scratch. Free guides, templates, cheat sheets, project briefs and more. By JVDesignStudio.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/MuguenCover.webp",
-      "url": "/workshops/mugen-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-workshop",
-      "title": "MUGEN World Workshop",
-      "desc": "A free MUGEN workshop series: build your own fighter, add a stage, give it AI and set up a complete game. Ages 10+.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-workshop.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep9-ai",
-      "title": "MUGEN: AI (World Workshop, Episode 9)",
-      "desc": "Teach your MUGEN fighter to think with AI. Free tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep9-ai.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep4-animations",
-      "title": "MUGEN: Animations (World Workshop, Episode 4)",
-      "desc": "Make your MUGEN fighter move with animations. Free tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "animation"
-      ],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep4-animations.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep10-game",
-      "title": "MUGEN: Build the Whole Game (World Workshop, Episode 10)",
-      "desc": "Assemble a complete MUGEN game. Free tutorial finale.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep10-game.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep5-commands",
-      "title": "MUGEN: Commands (World Workshop, Episode 5)",
-      "desc": "Press the right buttons: MUGEN commands and inputs. Free tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep5-commands.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep1-setup",
-      "title": "MUGEN: Get Set Up (World Workshop, Episode 1)",
-      "desc": "Install MUGEN and enter the arena. Free beginner tutorial in the MUGEN World Workshop.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep1-setup.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep7-hitboxes",
-      "title": "MUGEN: Hitboxes (World Workshop, Episode 7)",
-      "desc": "Land the hit with MUGEN hitboxes. Free beginner tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep7-hitboxes.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep8-stage",
-      "title": "MUGEN: Make a Stage (World Workshop, Episode 8)",
-      "desc": "Build the arena: a MUGEN stage. Free beginner tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep8-stage.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep3-sprites-palette",
-      "title": "MUGEN: Sprites and Palette (World Workshop, Episode 3)",
-      "desc": "Colour your MUGEN fighter with sprites and palettes. Free tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep3-sprites-palette.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep6-states",
-      "title": "MUGEN: States and Constants (World Workshop, Episode 6)",
-      "desc": "Write the rules of a MUGEN fighter with states and constants. Free tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep6-states.html",
-      "needs": "install"
-    },
-    {
-      "id": "mugen-world-ep2-fighter-files",
-      "title": "MUGEN: What Makes a Fighter (World Workshop, Episode 2)",
-      "desc": "Meet the files behind a MUGEN fighter. Free beginner tutorial.",
-      "engine": "MUGEN",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d32f2f",
-      "cover": "/og/mugen-world-workshop.png",
-      "url": "/workshops/mugen-world-ep2-fighter-files.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-cheatsheet",
-      "title": "Free OpenRCT2 Modding Cheat Sheet",
-      "desc": "Free printable OpenRCT2 plugin modding cheat sheet: plugin basics, park/ride/guest API, UI windows, map and tiles and common code snippets. No sign-up needed.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#4ade80",
-      "cover": "/og/openrct2-cheatsheet.webp",
-      "url": "/workshops/openrct2-cheatsheet.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep6-swim-rescue",
-      "title": "OpenRCT2 Plugins: Build Swim Rescue (World Workshop, Episode 6)",
-      "desc": "Save the guests: build the Swim Rescue plugin. Free tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep6-swim-rescue.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep8-design-share",
-      "title": "OpenRCT2 Plugins: Design and Share (World Workshop, Episode 8)",
-      "desc": "Polish and share your OpenRCT2 plugin. Free tutorial finale.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep8-design-share.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep3-events",
-      "title": "OpenRCT2 Plugins: Events and Messages (World Workshop, Episode 3)",
-      "desc": "Talk to the park with OpenRCT2 events and messages. Free tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep3-events.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep1-setup",
-      "title": "OpenRCT2 Plugins: Get Set Up (World Workshop, Episode 1)",
-      "desc": "Install OpenRCT2 and open the gates. Free beginner tutorial in the OpenRCT2 World Workshop.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep1-setup.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep4-read-the-park",
-      "title": "OpenRCT2 Plugins: Read the Park (World Workshop, Episode 4)",
-      "desc": "Read money, guests and rides from the OpenRCT2 park. Free tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep4-read-the-park.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep7-test-debug",
-      "title": "OpenRCT2 Plugins: Test and Debug (World Workshop, Episode 7)",
-      "desc": "Make your OpenRCT2 plugin solid with testing and debugging. Free tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep7-test-debug.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep5-guests",
-      "title": "OpenRCT2 Plugins: Working with Guests (World Workshop, Episode 5)",
-      "desc": "Help the guests with OpenRCT2 plugins. Free beginner tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep5-guests.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-ep2-first-plugin",
-      "title": "OpenRCT2 Plugins: Your First Plugin (World Workshop, Episode 2)",
-      "desc": "Write a Hello, Park plugin for OpenRCT2. Free beginner tutorial.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-ep2-first-plugin.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-modding-builder",
-      "title": "OpenRCT2 Python Modding Add Shops & Items",
-      "desc": "Learn to mod OpenRCT2 with Python. Add custom shops, new menu items, and stall upgrades step by step with a live park preview. Ages 11+. Free.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 12,
-      "themeColor": "#BC4749",
-      "cover": "/ModdingRCT.webp",
-      "url": "/workshops/openrct2-modding-builder.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-swim-rescue",
-      "title": "OpenRCT2 Swim Rescue Save Your Guests with JavaScript",
-      "desc": "Write a real OpenRCT2 plugin in JavaScript that detects when guests fall into water and save them before they drown. 13 steps, live simulation. Ages 10+. Free.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/saving-guests.webp",
-      "url": "/workshops/openrct2-swim-rescue.html",
-      "needs": "install"
-    },
-    {
-      "id": "openrct2-world-workshop",
-      "title": "OpenRCT2 World Workshop",
-      "desc": "A free OpenRCT2 modding series: get set up, then add custom shops and items with Python and write real plugins in JavaScript. Ages 10+, shared-computer friendly.",
-      "engine": "OpenRCT2",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#d94f3d",
-      "cover": "/og/openrct2-world-workshop.png",
-      "url": "/workshops/openrct2-world-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -2820,7 +2076,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-dungeon-workshop.webp",
-      "url": "/workshops/pico8-dungeon-workshop.html"
+      "url": "/workshops/pico8-dungeon-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "pico8-match3-workshop",
@@ -2836,7 +2093,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-match3-workshop.webp",
-      "url": "/workshops/pico8-match3-workshop.html"
+      "url": "/workshops/pico8-match3-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "pico8-platformer-workshop",
@@ -2852,7 +2110,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-platformer-workshop.webp",
-      "url": "/workshops/pico8-platformer-workshop.html"
+      "url": "/workshops/pico8-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "pico8-pong-workshop",
@@ -2866,7 +2126,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-pong-workshop.webp",
-      "url": "/workshops/pico8-pong-workshop.html"
+      "url": "/workshops/pico8-pong-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-pong"
     },
     {
       "id": "pico8-snake-workshop",
@@ -2880,7 +2142,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-snake-workshop.webp",
-      "url": "/workshops/pico8-snake-workshop.html"
+      "url": "/workshops/pico8-snake-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "pico8-shooter-workshop",
@@ -2896,7 +2160,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-shooter-workshop.webp",
-      "url": "/workshops/pico8-shooter-workshop.html"
+      "url": "/workshops/pico8-shooter-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "pico8-studio",
@@ -2913,7 +2178,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-studio.webp",
-      "url": "/workshops/pico8-studio.html"
+      "url": "/workshops/pico8-studio.html",
+      "section": "workshops"
     },
     {
       "id": "python-breakout-part2-workshop",
@@ -2927,7 +2193,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-breakout-part2-workshop.webp",
-      "url": "/workshops/python-breakout-part2-workshop.html"
+      "url": "/workshops/python-breakout-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "python-breakout-workshop",
@@ -2941,7 +2209,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-breakout-workshop.webp",
-      "url": "/workshops/python-breakout-workshop.html"
+      "url": "/workshops/python-breakout-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "python-catch-workshop",
@@ -2955,7 +2225,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-catch-workshop.webp",
-      "url": "/workshops/python-catch-workshop.html"
+      "url": "/workshops/python-catch-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "python-dodge-workshop",
@@ -2969,7 +2240,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-dodge-workshop.webp",
-      "url": "/workshops/python-dodge-workshop.html"
+      "url": "/workshops/python-dodge-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "python-maze-workshop",
@@ -2983,7 +2255,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-maze-workshop.webp",
-      "url": "/workshops/python-maze-workshop.html"
+      "url": "/workshops/python-maze-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "python-platformer-part2-workshop",
@@ -2999,7 +2272,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-platformer-part2-workshop.webp",
-      "url": "/workshops/python-platformer-part2-workshop.html"
+      "url": "/workshops/python-platformer-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "python-game-builder",
@@ -3013,7 +2288,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/PythonCover.webp",
-      "url": "/workshops/python-game-builder.html"
+      "url": "/workshops/python-game-builder.html",
+      "section": "workshops"
     },
     {
       "id": "python-platformer-workshop",
@@ -3029,7 +2305,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/python-platformer-workshop.webp",
-      "url": "/workshops/python-platformer-workshop.html"
+      "url": "/workshops/python-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "python-studio",
@@ -3045,7 +2323,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#06d6a0",
       "cover": "/og/my-first-python-game.webp",
-      "url": "/workshops/python-studio.html"
+      "url": "/workshops/python-studio.html",
+      "section": "workshops"
     },
     {
       "id": "roblox-pirate-workshop",
@@ -3060,6 +2339,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/roblox-pirate-workshop.webp",
       "url": "/workshops/roblox-pirate-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Pirate Build Canvas",
@@ -3081,6 +2361,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#00b4ff",
       "cover": "/og/roblox-obby-workshop.webp",
       "url": "/workshops/roblox-obby-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Obby Build Canvas",
@@ -3103,6 +2384,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#7c3aed",
       "cover": "/assets/workshop-covers/roblox-corruption-obby-workshop.webp",
       "url": "/workshops/roblox-corruption-obby-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Corruption Obby Build Canvas",
@@ -3124,6 +2406,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#a78bfa",
       "cover": "/og/roblox-horror-workshop.webp",
       "url": "/workshops/roblox-horror-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Horror Build Canvas",
@@ -3145,6 +2428,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#0ea5e9",
       "cover": "/og/roblox-adventure-workshop.webp",
       "url": "/workshops/roblox-adventure-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Adventure Build Canvas",
@@ -3166,6 +2450,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#facc15",
       "cover": "/og/roblox-tycoon-workshop.webp",
       "url": "/workshops/roblox-tycoon-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Tycoon Build Canvas",
@@ -3187,6 +2472,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#22c55e",
       "cover": "/og/roblox-simulator-workshop.webp",
       "url": "/workshops/roblox-simulator-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Simulator Build Canvas",
@@ -3207,7 +2493,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#BC4749",
       "cover": "/roblox-cover.webp",
-      "url": "/workshops/roblox-creator-journey.html"
+      "url": "/workshops/roblox-creator-journey.html",
+      "section": "workshops"
     },
     {
       "id": "roblox-sim-lockdown-1-workshop",
@@ -3224,6 +2511,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-sim-lockdown-1-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Sim Lockdown Part 1 Build Canvas",
@@ -3243,6 +2531,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-sim-lockdown-2-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Sim Lockdown Part 2 Build Canvas",
@@ -3262,6 +2551,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff3b5c",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-sim-lockdown-3-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Sim Lockdown Part 3 Build Canvas",
@@ -3281,6 +2571,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ec4899",
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/roblox-smoothie-shop-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Smoothie Squad Build Canvas",
@@ -3301,6 +2592,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ef4444",
       "cover": "/og/roblox-battle-workshop.webp",
       "url": "/workshops/roblox-battle-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Battle Build Canvas",
@@ -3322,6 +2614,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff3b30",
       "cover": "/og/roblox-collapse-obby-workshop.webp",
       "url": "/workshops/roblox-collapse-obby-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "alternative": {
         "title": "Roblox Collapse Obby Build Canvas",
@@ -3340,7 +2633,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-clicker-workshop.webp",
-      "url": "/workshops/scratch-clicker-workshop.html"
+      "url": "/workshops/scratch-clicker-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-catch-workshop",
@@ -3354,7 +2648,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-catch-workshop.webp",
-      "url": "/workshops/scratch-catch-workshop.html"
+      "url": "/workshops/scratch-catch-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-maze-workshop",
@@ -3368,7 +2663,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-maze-workshop.webp",
-      "url": "/workshops/scratch-maze-workshop.html"
+      "url": "/workshops/scratch-maze-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-platformer-workshop",
@@ -3384,7 +2680,9 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-platformer-workshop.webp",
-      "url": "/workshops/scratch-platformer-workshop.html"
+      "url": "/workshops/scratch-platformer-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "scratch-quiz-workshop",
@@ -3398,7 +2696,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-quiz-workshop.webp",
-      "url": "/workshops/scratch-quiz-workshop.html"
+      "url": "/workshops/scratch-quiz-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-studio",
@@ -3415,7 +2714,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/my-first-scratch-game.webp",
-      "url": "/workshops/scratch-studio.html"
+      "url": "/workshops/scratch-studio.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-story-workshop",
@@ -3431,22 +2731,8 @@ window.JVDS_CONTENT = {
       "steps": 6,
       "themeColor": "#ff7700",
       "cover": "/og/scratch-story-workshop.webp",
-      "url": "/workshops/scratch-story-workshop.html"
-    },
-    {
-      "id": "stardew-modding-cheatsheet",
-      "title": "Stardew Modding Cheat Sheet",
-      "desc": "Free printable Stardew Valley map modding cheat sheet: folder paths, the mod layout, manifest and content templates, layers, tile properties, warps and the common errors.",
-      "engine": "Stardew Valley",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#3f7d3a",
-      "cover": "/og/stardew-world-workshop.png",
-      "url": "/workshops/stardew-modding-cheatsheet.html",
-      "needs": "install"
+      "url": "/workshops/scratch-story-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "stardew-world-workshop",
@@ -3461,6 +2747,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3476,6 +2763,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep1-setup.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3491,6 +2779,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep10-troubleshoot.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3506,6 +2795,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep11-play-share.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3521,6 +2811,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep12-design.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3536,6 +2827,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep2-mods-folder.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3551,6 +2843,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep3-first-tile.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3566,6 +2859,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep4-layers.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3581,6 +2875,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep5-tile-properties.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3596,6 +2891,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep6-build-and-decorate.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3611,6 +2907,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep7-warps.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3626,6 +2923,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep8-new-area.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3641,6 +2939,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-ep9-package-mod.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3656,6 +2955,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-workshop.html",
+      "section": "workshops",
       "needs": "install",
       "legacyOverride": true
     },
@@ -3672,23 +2972,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-mod-ep1-setup.html",
+      "section": "workshops",
       "needs": "install",
       "legacyOverride": true
-    },
-    {
-      "id": "terraria-modding-cheatsheet",
-      "title": "Terraria World Modding Cheat Sheet",
-      "desc": "Free printable Terraria world modding cheat sheet: folder paths, tModLoader and TEdit basics, the world checklist, biome rules and the common log errors.",
-      "engine": "Terraria",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 0,
-      "themeColor": "#2e7d32",
-      "cover": "/og/terraria-world-workshop.png",
-      "url": "/workshops/terraria-modding-cheatsheet.html",
-      "needs": "install"
     },
     {
       "id": "terraria-world-workshop",
@@ -3703,6 +2989,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3718,6 +3005,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep1-setup.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3733,6 +3021,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep10-fix-it.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3748,6 +3037,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep11-play-share.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3763,6 +3053,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep12-design.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3778,6 +3069,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep2-world-file.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3793,6 +3085,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep3-first-change.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3808,6 +3101,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep4-layers.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3823,6 +3117,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep5-biomes.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3838,6 +3133,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep6-build-decorate.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3853,6 +3149,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep7-tunnels.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3868,6 +3165,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep8-new-area.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3883,6 +3181,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#2e7d32",
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-ep9-package-share.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3898,6 +3197,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep7-keychain.webp",
       "url": "/workshops/tinkercad-ep7-keychain.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3915,23 +3215,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep1-spinner.webp",
       "url": "/workshops/tinkercad-ep1-spinner.html",
-      "needs": "install"
-    },
-    {
-      "id": "tinkercad-cheatsheet",
-      "title": "Free TinkerCAD Cheat Sheet: 3D Design for Beginners",
-      "desc": "Free printable TinkerCAD cheat sheet covering the workspace, shapes, moving, grouping and exporting for 3D printing. No sign-up needed.",
-      "engine": "TinkerCAD",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 0,
-      "themeColor": "#9333ea",
-      "cover": "/og/tinkercad-cheatsheet.webp",
-      "url": "/workshops/tinkercad-cheatsheet.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3947,6 +3231,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep8-shapes.webp",
       "url": "/workshops/tinkercad-ep8-shapes.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3962,6 +3247,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep3-blocks.webp",
       "url": "/workshops/tinkercad-ep3-blocks.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3979,6 +3265,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep6-marblerun.webp",
       "url": "/workshops/tinkercad-ep6-marblerun.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -3996,6 +3283,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep4-pattern.webp",
       "url": "/workshops/tinkercad-ep4-pattern.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4013,6 +3301,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep5-phonestand.webp",
       "url": "/workshops/tinkercad-ep5-phonestand.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4028,6 +3317,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#9333ea",
       "cover": "/og/tinkercad-ep2-popit.webp",
       "url": "/workshops/tinkercad-ep2-popit.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4043,7 +3333,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unity-breakout-workshop.webp",
       "url": "/workshops/unity-breakout-workshop.html",
-      "needs": "install"
+      "section": "workshops",
+      "needs": "install",
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "unity-pong-workshop",
@@ -4058,7 +3350,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unity-pong-workshop.webp",
       "url": "/workshops/unity-pong-workshop.html",
-      "needs": "install"
+      "section": "workshops",
+      "needs": "install",
+      "legacyDuplicateOf": "course-pong"
     },
     {
       "id": "unity-action-rpg-workshop",
@@ -4075,6 +3369,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unity-action-rpg-workshop.webp",
       "url": "/workshops/unity-action-rpg-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4090,6 +3385,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unity-ui-workshop.webp",
       "url": "/workshops/unity-ui-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4109,7 +3405,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/UnityPlatformerImage.webp",
       "url": "/workshops/unity-2d-platformer.html",
-      "needs": "install"
+      "section": "workshops",
+      "needs": "install",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "unity-3d-platformer",
@@ -4127,7 +3425,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/unity-3d-platformer.webp",
       "url": "/workshops/unity-3d-platformer.html",
-      "needs": "install"
+      "section": "workshops",
+      "needs": "install",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "unity-multiplayer-workshop",
@@ -4142,6 +3442,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unity-multiplayer-workshop.webp",
       "url": "/workshops/unity-multiplayer-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4161,6 +3462,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#5bc0f8",
       "cover": "/og/my-first-unity-game.webp",
       "url": "/workshops/unity-studio.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4178,6 +3480,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/UnityTopDownCoverImage.webp",
       "url": "/workshops/unity-top-down-shooter.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4193,6 +3496,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unreal-advanced-workshop.webp",
       "url": "/workshops/unreal-advanced-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4208,6 +3512,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/UnrealFighter.webp",
       "url": "/workshops/unreal-fighter-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4223,6 +3528,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/unreal-zombie-survivor.webp",
       "url": "/workshops/unreal-zombie-survivor.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4241,7 +3547,9 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/unreal-2d-platformer.webp",
       "url": "/workshops/unreal-2d-platformer.html",
-      "needs": "install"
+      "section": "workshops",
+      "needs": "install",
+      "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "unreal-clicker-builder",
@@ -4256,6 +3564,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/UnrealClicker.webp",
       "url": "/workshops/unreal-clicker-builder.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4273,6 +3582,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/unreal-blueprint-shooter.webp",
       "url": "/workshops/unreal-blueprint-shooter.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4288,6 +3598,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unreal-basics-workshop.webp",
       "url": "/workshops/unreal-basics-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4303,6 +3614,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/unreal-multiplayer-workshop.webp",
       "url": "/workshops/unreal-multiplayer-workshop.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4320,6 +3632,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#BC4749",
       "cover": "/og/unreal-top-down-shooter.webp",
       "url": "/workshops/unreal-top-down-shooter.html",
+      "section": "workshops",
       "needs": "install"
     },
     {
@@ -4335,6 +3648,7 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b2800",
       "cover": "/og/my-first-unreal-game.webp",
       "url": "/workshops/unreal-studio.html",
+      "section": "workshops",
       "needs": "install"
     }
   ],
@@ -4781,15 +4095,6 @@ window.JVDS_CONTENT = {
   ],
   "tools": [
     {
-      "id": "accessibility",
-      "title": "Character-Driven Accessibility",
-      "desc": "Accessibility settings with character voices. Screen reader, reduced motion, high contrast, font size - offline-first.",
-      "category": "General",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/accessibility.html"
-    },
-    {
       "id": "arcade-game-maker",
       "title": "Arcade Game Maker: Build a Browser Arcade Game for Free",
       "desc": "Build your own arcade game in the browser with this free maker: choose the game, set the rules and play it. No install, no account.",
@@ -4797,6 +4102,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/arcade-game-maker.html",
+      "section": "tools",
       "aliases": [
         "arcade engine"
       ]
@@ -4810,7 +4116,14 @@ window.JVDS_CONTENT = {
         "Pixel Art"
       ],
       "comingSoon": false,
-      "url": "/tools/bitmap-font-maker.html"
+      "url": "/tools/bitmap-font-maker.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "my-first-scratch-game",
+        "url": "/workshops/my-first-scratch-game.html",
+        "title": "My First Scratch Game",
+        "label": "Make game text for My First Scratch Game"
+      }
     },
     {
       "id": "buildlab",
@@ -4822,6 +4135,13 @@ window.JVDS_CONTENT = {
       ],
       "comingSoon": false,
       "url": "/tools/buildlab.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Build 3D blocks for My First 3D Model"
+      },
       "aliases": [
         "roblox builder",
         "Roblox Builder"
@@ -4834,7 +4154,14 @@ window.JVDS_CONTENT = {
       "category": "General",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/code-snippet-generator.html"
+      "url": "/tools/code-snippet-generator.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "godot-gdscript-essentials",
+        "url": "/workshops/godot-gdscript-essentials.html",
+        "title": "GDScript Essentials: Learn Before You Build",
+        "label": "Grab GDScript snippets for GDScript Essentials"
+      }
     },
     {
       "id": "colour-palette",
@@ -4844,6 +4171,13 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/colour-palette.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "my-first-scratch-game",
+        "url": "/workshops/my-first-scratch-game.html",
+        "title": "My First Scratch Game",
+        "label": "Pick colours for My First Scratch Game"
+      },
       "aliases": [
         "colour palette",
         "color palette",
@@ -4852,72 +4186,14 @@ window.JVDS_CONTENT = {
       ]
     },
     {
-      "id": "cpp-cheatsheet",
-      "title": "Free C++ SFML Game Dev Cheat Sheet",
-      "desc": "Free printable C++ SFML game development cheat sheet with window, drawing, input, math, animation, collision, audio and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/cpp-cheatsheet.html",
-      "aliases": [
-        "cpp",
-        "c++ syntax",
-        "unreal cpp"
-      ]
-    },
-    {
-      "id": "defold-cheatsheet",
-      "title": "Free Defold Engine Lua Cheat Sheet",
-      "desc": "Free printable Defold Engine Lua cheat sheet with component lifecycle, game objects, messages, physics, GUI and common patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/defold-cheatsheet.html",
-      "aliases": [
-        "defold lua",
-        "defold reference"
-      ]
-    },
-    {
-      "id": "error-guide",
-      "title": "Bug Hunters Guide: Fix Common Game Code Errors",
-      "desc": "Find and fix the most common game code errors, explained in plain language for young coders. Free beginner debugging guide.",
-      "category": "Plan & Write",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/error-guide.html"
-    },
-    {
       "id": "export-doctor",
       "title": "Export Doctor: Check a Game File Before You Use It",
       "desc": "Free browser checker for exported game files: sprite sheets, WAV sounds, OBJ/GLB models, World Builder levels, tilesets and JSON. Plain-language fixes.",
       "category": "Make Art",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/export-doctor.html"
-    },
-    {
-      "id": "gallery",
-      "title": "Tool Showcase Gallery: Free Browser Tools for Young Creators",
-      "desc": "Browse every free JVDesignStudio browser tool: art, audio, code, world building and more. No install, no account needed.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/gallery.html"
-    },
-    {
-      "id": "gamemaker-cheatsheet",
-      "title": "Free GameMaker Language Cheat Sheet",
-      "desc": "Free printable GameMaker Language (GML) cheat sheet with events, variables, functions, drawing, input, sound, data structures and common patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/gamemaker-cheatsheet.html",
-      "aliases": [
-        "gml",
-        "gamemaker studio",
-        "gamemaker reference"
-      ]
+      "url": "/tools/export-doctor.html",
+      "section": "tools"
     },
     {
       "id": "gdd-builder",
@@ -4927,45 +4203,15 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/gdd-builder.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "godot-creator-brief",
+        "url": "/workshops/godot-creator-brief.html",
+        "title": "Godot Creator: Build a Level from a Brief (Advanced)",
+        "label": "Write your design brief for Godot Creator"
+      },
       "aliases": [
         "Idea Spinner"
-      ]
-    },
-    {
-      "id": "gdevelop-cheatsheet",
-      "title": "Free GDevelop Visual Events Cheat Sheet",
-      "desc": "Free printable GDevelop visual events cheat sheet with conditions, actions, behaviors, variables, expressions and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/gdevelop-cheatsheet.html",
-      "aliases": [
-        "gdevelop events",
-        "gdevelop reference"
-      ]
-    },
-    {
-      "id": "glossary",
-      "title": "Game Dev Glossary for Kids: Free Beginner Dictionary",
-      "desc": "A plain-English glossary of game development words for young creators, from sprite to collision. Free, no sign-up.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/glossary.html"
-    },
-    {
-      "id": "godot-cheatsheet",
-      "title": "Free Godot 4 GDScript Cheat Sheet (Printable PDF)",
-      "desc": "Free printable Godot 4 GDScript cheat sheet (PDF) for beginners. Node lifecycle, 2D/3D nodes, physics, signals, input and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [
-        "3D"
-      ],
-      "comingSoon": false,
-      "url": "/tools/godot-cheatsheet.html",
-      "aliases": [
-        "gdscript",
-        "godot reference"
       ]
     },
     {
@@ -4975,44 +4221,14 @@ window.JVDS_CONTENT = {
       "category": "Make Art",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/icon-generator.html"
-    },
-    {
-      "id": "java-cheatsheet",
-      "title": "Free Java 2D Game Dev Cheat Sheet",
-      "desc": "Free printable Java 2D game development cheat sheet with JFrame, Graphics2D, input, collision, sound and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/java-cheatsheet.html",
-      "aliases": [
-        "java syntax",
-        "java reference",
-        "java oop"
-      ]
-    },
-    {
-      "id": "javascript-cheatsheet",
-      "title": "Free HTML5 Canvas JavaScript Cheat Sheet (Printable PDF)",
-      "desc": "Free printable HTML5 Canvas JavaScript cheat sheet (PDF) for beginners. Canvas setup, drawing, game loop, input, images, audio, collision and common patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/javascript-cheatsheet.html",
-      "aliases": [
-        "js cheatsheet",
-        "javascript reference",
-        "js syntax"
-      ]
-    },
-    {
-      "id": "keyboard-shortcuts",
-      "title": "Free Game Engine Keyboard Shortcuts Reference",
-      "desc": "Free printable keyboard shortcuts reference for Godot 4, Unity, GDevelop, GameMaker, and Unreal Engine 5. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/keyboard-shortcuts.html"
+      "url": "/tools/icon-generator.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "my-first-scratch-game",
+        "url": "/workshops/my-first-scratch-game.html",
+        "title": "My First Scratch Game",
+        "label": "Make game icons for My First Scratch Game"
+      }
     },
     {
       "id": "lap-pad",
@@ -5021,7 +4237,8 @@ window.JVDS_CONTENT = {
       "category": "General",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/lap-pad.html"
+      "url": "/tools/lap-pad.html",
+      "section": "tools"
     },
     {
       "id": "level-designer",
@@ -5031,24 +4248,17 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/level-designer.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "jump-jump-mario-workshop",
+        "url": "/workshops/jump-jump-mario-workshop.html",
+        "title": "Jump Jump! Build a Mario-Style Game in Godot",
+        "label": "Plan your level for Jump Jump!"
+      },
       "aliases": [
         "map generator",
         "tileset builder",
         "Map Generator"
-      ]
-    },
-    {
-      "id": "minecraft-cheatsheet",
-      "title": "Free Minecraft Modding Cheat Sheet",
-      "desc": "Free printable Minecraft Forge/Fabric modding cheat sheet with mod structure, registry, items, blocks, events, GUI, rendering, networking and data. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/minecraft-cheatsheet.html",
-      "aliases": [
-        "minecraft commands",
-        "minecraft crafting",
-        "minecraft reference"
       ]
     },
     {
@@ -5062,6 +4272,13 @@ window.JVDS_CONTENT = {
       ],
       "comingSoon": false,
       "url": "/tools/minecraft-skin-editor.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "minecraft-first-item-mod",
+        "url": "/workshops/minecraft-first-item-mod.html",
+        "title": "Hello Minecraft! Build Your First Custom Item Mod",
+        "label": "Edit your look for My First Minecraft Mod"
+      },
       "aliases": [
         "minecraft skin maker",
         "skin editor"
@@ -5074,21 +4291,8 @@ window.JVDS_CONTENT = {
       "category": "Build & Ship",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/particle-designer.html"
-    },
-    {
-      "id": "pico8-cheatsheet",
-      "title": "Free PICO-8 Cheat Sheet: Lua Commands for Beginners",
-      "desc": "A free printable PICO-8 cheat sheet covering Lua commands, sprites, sound and the most-used snippets. No sign-up needed.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/pico8-cheatsheet.html",
-      "aliases": [
-        "pico8",
-        "pico-8 lua",
-        "pico8 reference"
-      ]
+      "url": "/tools/particle-designer.html",
+      "section": "tools"
     },
     {
       "id": "pixel-studio",
@@ -5100,26 +4304,19 @@ window.JVDS_CONTENT = {
       ],
       "comingSoon": false,
       "url": "/tools/pixel-studio.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "my-first-scratch-game",
+        "url": "/workshops/my-first-scratch-game.html",
+        "title": "My First Scratch Game",
+        "label": "Make sprites for My First Scratch Game"
+      },
       "aliases": [
         "character designer",
         "easy pixel art",
         "character creator",
         "Character Designer",
         "Easy Pixel Art"
-      ]
-    },
-    {
-      "id": "python-cheatsheet",
-      "title": "Free Python Pygame Cheat Sheet (Printable PDF)",
-      "desc": "Free printable Python Pygame cheat sheet (PDF) for beginners. Game loop, input, drawing, images, sound, collision and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/python-cheatsheet.html",
-      "aliases": [
-        "python 3",
-        "pygame reference",
-        "python syntax"
       ]
     },
     {
@@ -5130,46 +4327,11 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/quest-board.html",
+      "section": "tools",
       "aliases": [
         "project tracker",
         "Project Tracker"
       ]
-    },
-    {
-      "id": "roblox-cheatsheet",
-      "title": "Free Roblox Lua Cheat Sheet (Printable PDF)",
-      "desc": "Free printable Roblox Lua cheat sheet (PDF) for beginners. Data types, instances, properties, events, remote events, services and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/roblox-cheatsheet.html",
-      "aliases": [
-        "luau",
-        "roblox scripting",
-        "roblox reference"
-      ]
-    },
-    {
-      "id": "scratch-cheatsheet",
-      "title": "Free Scratch Block Reference Cheat Sheet",
-      "desc": "Free printable Scratch block reference cheat sheet with motion, looks, sound, events, control, sensing, operators and variables. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/scratch-cheatsheet.html",
-      "aliases": [
-        "scratch blocks",
-        "scratch 3"
-      ]
-    },
-    {
-      "id": "scratch-starter-guide",
-      "title": "Free Scratch Starter Guide: Make Your First Game",
-      "desc": "A free step-by-step Scratch starter guide. Set up Scratch and build your first game with colourful blocks. No experience needed.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/scratch-starter-guide.html"
     },
     {
       "id": "sound-studio",
@@ -5179,6 +4341,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/sound-studio.html",
+      "section": "tools",
       "aliases": [
         "sfx generator",
         "drum pad",
@@ -5200,6 +4363,13 @@ window.JVDS_CONTENT = {
       ],
       "comingSoon": false,
       "url": "/tools/sprite-animator.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "my-first-scratch-game",
+        "url": "/workshops/my-first-scratch-game.html",
+        "title": "My First Scratch Game",
+        "label": "Animate sprites for My First Scratch Game"
+      },
       "aliases": [
         "sprite sheet animator",
         "Sprite Sheet Animator"
@@ -5213,6 +4383,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/store-page-builder.html",
+      "section": "tools",
       "aliases": [
         "game logo maker",
         "screenshot generator",
@@ -5228,6 +4399,13 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/story-editor.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "scratch-story-workshop",
+        "url": "/workshops/scratch-story-workshop.html",
+        "title": "Your Story! Build an Interactive Adventure in Scratch",
+        "label": "Write the story for Your Story! in Scratch"
+      },
       "aliases": [
         "dialogue tree builder",
         "branching dialogue",
@@ -5241,7 +4419,17 @@ window.JVDS_CONTENT = {
       "category": "Plan & Write",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/story-player.html"
+      "url": "/tools/story-player.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "scratch-story-workshop",
+        "url": "/workshops/scratch-story-workshop.html",
+        "title": "Your Story! Build an Interactive Adventure in Scratch",
+        "label": "Play back the story for Your Story! in Scratch"
+      },
+      "aliases": [
+        "story reader"
+      ]
     },
     {
       "id": "tabletop-studio",
@@ -5251,6 +4439,13 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/tabletop-studio.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "make-your-first-board-game",
+        "url": "/workshops/make-your-first-board-game.html",
+        "title": "Make Your First Board Game in 15 Minutes",
+        "label": "Play your board in Tabletop Studio"
+      },
       "aliases": [
         "board game maker",
         "tabletop simulator",
@@ -5265,6 +4460,13 @@ window.JVDS_CONTENT = {
       "tags": [],
       "comingSoon": false,
       "url": "/tools/tileset-builder.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "jump-jump-mario-workshop",
+        "url": "/workshops/jump-jump-mario-workshop.html",
+        "title": "Jump Jump! Build a Mario-Style Game in Godot",
+        "label": "Build tiles for Jump Jump!"
+      },
       "aliases": [
         "tile set maker",
         "autotile"
@@ -5277,44 +4479,14 @@ window.JVDS_CONTENT = {
       "category": "General",
       "tags": [],
       "comingSoon": false,
-      "url": "/tools/trading-card-designer.html"
-    },
-    {
-      "id": "unity-cheatsheet",
-      "title": "Free Unity C# Cheat Sheet (Printable PDF)",
-      "desc": "Free printable Unity C# cheat sheet (PDF) for beginners. MonoBehaviour lifecycle, input, physics, UI, coroutines and common game patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/unity-cheatsheet.html",
-      "aliases": [
-        "unity c#",
-        "monobehaviour",
-        "unity reference"
-      ]
-    },
-    {
-      "id": "unity-starter-setup",
-      "title": "Free Unity Starter Setup: Install and First Project",
-      "desc": "A free guide to setting up Unity: install it, start a project and take your first steps. Clear and beginner-friendly.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/unity-starter-setup.html"
-    },
-    {
-      "id": "unreal-cheatsheet",
-      "title": "Free Unreal Engine 5 Cheat Sheet",
-      "desc": "Free printable Unreal Engine 5 Blueprints + C++ cheat sheet with classes, UPROPERTY, UFUNCTION, movement, input, collision and common patterns. No sign-up required.",
-      "category": "Reference",
-      "tags": [],
-      "comingSoon": false,
-      "url": "/tools/unreal-cheatsheet.html",
-      "aliases": [
-        "unreal blueprints",
-        "unreal c++",
-        "ue5"
-      ]
+      "url": "/tools/trading-card-designer.html",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "make-a-trading-card",
+        "url": "/workshops/make-a-trading-card.html",
+        "title": "Make a Trading Card",
+        "label": "Design your card for Make a Trading Card"
+      }
     },
     {
       "id": "rocket-builder",
@@ -5328,6 +4500,13 @@ window.JVDS_CONTENT = {
       ],
       "comingSoon": false,
       "url": "/workshops/3d-builder.html?preset=rocket",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a rocket for My First 3D Model"
+      },
       "aliases": [
         "rocket builder",
         "robot builder",
@@ -5358,7 +4537,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=robot"
+      "url": "/workshops/3d-builder.html?preset=robot",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a robot for My First 3D Model"
+      }
     },
     {
       "id": "castle-builder",
@@ -5371,7 +4557,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=castle"
+      "url": "/workshops/3d-builder.html?preset=castle",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a castle for My First 3D Model"
+      }
     },
     {
       "id": "space-station-builder",
@@ -5384,7 +4577,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=space-station"
+      "url": "/workshops/3d-builder.html?preset=space-station",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a space station for My First 3D Model"
+      }
     },
     {
       "id": "fairy-tale-builder",
@@ -5397,7 +4597,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=fairy-tale"
+      "url": "/workshops/3d-builder.html?preset=fairy-tale",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a cottage for My First 3D Model"
+      }
     },
     {
       "id": "pirate-ship-builder",
@@ -5410,7 +4617,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=pirate-ship"
+      "url": "/workshops/3d-builder.html?preset=pirate-ship",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a pirate ship for My First 3D Model"
+      }
     },
     {
       "id": "steampunk-airship-builder",
@@ -5423,7 +4637,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=steampunk-airship"
+      "url": "/workshops/3d-builder.html?preset=steampunk-airship",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model an airship for My First 3D Model"
+      }
     },
     {
       "id": "race-car-builder",
@@ -5436,7 +4657,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=race-car"
+      "url": "/workshops/3d-builder.html?preset=race-car",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a race car for My First 3D Model"
+      }
     },
     {
       "id": "submarine-builder",
@@ -5449,7 +4677,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=submarine"
+      "url": "/workshops/3d-builder.html?preset=submarine",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a submarine for My First 3D Model"
+      }
     },
     {
       "id": "pirate-cannon-builder",
@@ -5462,7 +4697,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=pirate-cannon"
+      "url": "/workshops/3d-builder.html?preset=pirate-cannon",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Build a cannon for My First 3D Model"
+      }
     },
     {
       "id": "phone-stand-builder",
@@ -5475,7 +4717,14 @@ window.JVDS_CONTENT = {
         "Export"
       ],
       "comingSoon": false,
-      "url": "/workshops/3d-builder.html?preset=phone-stand"
+      "url": "/workshops/3d-builder.html?preset=phone-stand",
+      "section": "tools",
+      "episode1": {
+        "workshopId": "blender-cube-workshop",
+        "url": "/workshops/blender-cube-workshop.html",
+        "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
+        "label": "Model a phone stand for My First 3D Model"
+      }
     }
   ],
   "books": [
@@ -6070,44 +5319,6 @@ window.JVDS_CONTENT = {
       "certificate": "C++ Game Developer"
     },
     {
-      "id": "defold-beginner",
-      "title": "Defold Game Path",
-      "emoji": "🐉",
-      "desc": "Six small games that teach the Defold way",
-      "color": "#d94f5c",
-      "engine": "Defold",
-      "ageRange": "10+",
-      "levels": [
-        {
-          "title": "Level 1: Pong",
-          "workshops": [
-            "defold-pong-workshop"
-          ]
-        },
-        {
-          "title": "Level 2: Snake and Dungeon",
-          "workshops": [
-            "defold-snake-workshop",
-            "defold-dungeon-workshop"
-          ]
-        },
-        {
-          "title": "Level 3: Shooter and Puzzle",
-          "workshops": [
-            "defold-shooter-workshop",
-            "defold-puzzle-workshop"
-          ]
-        },
-        {
-          "title": "Level 4: Platformer",
-          "workshops": [
-            "defold-platformer-workshop"
-          ]
-        }
-      ],
-      "certificate": "Defold Game Builder"
-    },
-    {
       "id": "gdevelop-beginner",
       "title": "GDevelop Visual Game Path",
       "emoji": "🎨",
@@ -6183,44 +5394,6 @@ window.JVDS_CONTENT = {
       "certificate": "GameMaker Creator"
     },
     {
-      "id": "java-beginner",
-      "title": "Java Game Development Path",
-      "emoji": "☕",
-      "desc": "From Pong to a three-part Java RPG",
-      "color": "#f89820",
-      "engine": "Java",
-      "ageRange": "10+",
-      "levels": [
-        {
-          "title": "Level 1: Pong and Breakout",
-          "workshops": [
-            "java-pong-workshop",
-            "java-breakout-workshop"
-          ]
-        },
-        {
-          "title": "Level 2: Space Shooter",
-          "workshops": [
-            "java-space-workshop"
-          ]
-        },
-        {
-          "title": "Level 3: RPG World",
-          "workshops": [
-            "java-rpg-part1-workshop"
-          ]
-        },
-        {
-          "title": "Level 4: RPG Combat and Quests",
-          "workshops": [
-            "java-rpg-part2-workshop",
-            "java-rpg-part3-workshop"
-          ]
-        }
-      ],
-      "certificate": "Java Game Developer"
-    },
-    {
       "id": "javascript-beginner",
       "title": "JavaScript Browser Game Path",
       "emoji": "🌐",
@@ -6257,51 +5430,6 @@ window.JVDS_CONTENT = {
         }
       ],
       "certificate": "Browser Game Developer"
-    },
-    {
-      "id": "mugen-beginner",
-      "title": "MUGEN Fighter Path",
-      "emoji": "🥊",
-      "desc": "Build a fighter, a stage and a full MUGEN game",
-      "color": "#bc4749",
-      "engine": "MUGEN",
-      "ageRange": "10+",
-      "levels": [
-        {
-          "title": "Level 1: First Stage and Fighter",
-          "workshops": [
-            "add-your-own-stage",
-            "mugen-basics-workshop"
-          ]
-        },
-        {
-          "title": "Level 2: Fighter Files",
-          "workshops": [
-            "mugen-world-ep1-setup",
-            "mugen-world-ep2-fighter-files",
-            "mugen-world-ep3-sprites-palette"
-          ]
-        },
-        {
-          "title": "Level 3: Moves and States",
-          "workshops": [
-            "mugen-world-ep4-animations",
-            "mugen-world-ep5-commands",
-            "mugen-world-ep6-states",
-            "mugen-world-ep7-hitboxes"
-          ]
-        },
-        {
-          "title": "Level 4: Stage, AI and Full Game",
-          "workshops": [
-            "mugen-world-ep8-stage",
-            "mugen-world-ep9-ai",
-            "mugen-world-ep10-game",
-            "mugen-ai-workshop"
-          ]
-        }
-      ],
-      "certificate": "MUGEN Fighter Creator"
     },
     {
       "id": "minecraft-beginner",
@@ -6353,47 +5481,6 @@ window.JVDS_CONTENT = {
         }
       ],
       "certificate": "Minecraft Modder"
-    },
-    {
-      "id": "openrct2-beginner",
-      "title": "OpenRCT2 Plugin Path",
-      "emoji": "🎢",
-      "desc": "Write real park plugins in JavaScript and Python",
-      "color": "#c98a2e",
-      "engine": "OpenRCT2",
-      "ageRange": "10+",
-      "levels": [
-        {
-          "title": "Level 1: Setup and First Plugin",
-          "workshops": [
-            "openrct2-world-ep1-setup",
-            "openrct2-world-ep2-first-plugin"
-          ]
-        },
-        {
-          "title": "Level 2: Events and Park Data",
-          "workshops": [
-            "openrct2-world-ep3-events",
-            "openrct2-world-ep4-read-the-park"
-          ]
-        },
-        {
-          "title": "Level 3: Guests and Rescue",
-          "workshops": [
-            "openrct2-world-ep5-guests",
-            "openrct2-world-ep6-swim-rescue"
-          ]
-        },
-        {
-          "title": "Level 4: Debug, Share and Python",
-          "workshops": [
-            "openrct2-world-ep7-test-debug",
-            "openrct2-world-ep8-design-share",
-            "openrct2-modding-builder"
-          ]
-        }
-      ],
-      "certificate": "OpenRCT2 Plugin Developer"
     },
     {
       "id": "pico8-beginner",
@@ -6619,25 +5706,22 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-18T23:50:06.000Z",
-    "workshops": 266,
-    "workshopPages": 276,
+    "generated": "2026-12-19T23:13:40.000Z",
+    "workshops": 218,
+    "workshopPages": 228,
     "games": 34,
     "tools": 54,
+    "guides": 33,
     "books": 5,
     "engines": {
       "Blender": 10,
       "C++": 9,
-      "Defold": 6,
       "GDevelop": 6,
-      "General": 47,
+      "General": 40,
       "GML/GameMaker": 5,
       "Godot": 29,
-      "Java": 7,
       "JavaScript": 7,
       "Minecraft": 17,
-      "MUGEN": 16,
-      "OpenRCT2": 12,
       "PICO-8": 7,
       "Python": 9,
       "Roblox": 14,
@@ -6651,11 +5735,379 @@ window.JVDS_CONTENT = {
     "toolCategories": {
       "General": 7,
       "Build & Ship": 3,
-      "Make Art": 7,
-      "Reference": 19,
+      "Make Art": 8,
+      "Reference": 17,
+      "Build Worlds": 14,
       "Plan & Write": 4,
-      "Build Worlds": 13,
       "Make Audio": 1
     }
-  }
+  },
+  "guides": [
+    {
+      "id": "asset-packs",
+      "title": "Free Game Assets",
+      "desc": "Download free pixel art sprites, tilesets, sound effects and colour palettes for your game projects. PNG pixel art (32×32, engine-ready), Audio Studio, and curated palettes - all f",
+      "url": "/tools/asset-packs.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Asset Pack",
+      "tags": [
+        "Pixel Art"
+      ]
+    },
+    {
+      "id": "godot_templates",
+      "title": "Free Godot 4 Starter Templates: Ready-Made Project Files",
+      "desc": "Download free Godot 4 starter templates to jump-start your game. Ready-made scenes and scripts you can open and edit, ages 8+, no install to start.",
+      "url": "/workshops/godot_templates.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Asset Pack",
+      "tags": [],
+      "engine": "Godot",
+      "cover": "/godot-templates.webp"
+    },
+    {
+      "id": "minecraft-mod-starter-files",
+      "title": "Minecraft Mod Starter Files: Free Crystal Mod Setup",
+      "desc": "Download free Minecraft mod starter files and set up your first crystal mod. Ready-to-edit files for the Minecraft World workshop series.",
+      "url": "/workshops/minecraft-mod-starter-files.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Asset Pack",
+      "tags": [],
+      "engine": "Minecraft",
+      "cover": "/og/minecraft-mod-starter-files.webp"
+    },
+    {
+      "id": "blender-cheatsheet",
+      "title": "Free Blender Shortcuts Cheat Sheet",
+      "desc": "Free printable Blender shortcuts cheat sheet navigation, selection, transform, mesh editing, modifiers and materials. No sign-up needed.",
+      "url": "/workshops/blender-cheatsheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Cheat Sheet",
+      "tags": [],
+      "engine": "Blender",
+      "cover": "/og/blender-cheatsheet.webp"
+    },
+    {
+      "id": "cpp-cheatsheet",
+      "title": "Free C++ SFML Game Dev Cheat Sheet",
+      "desc": "Free printable C++ SFML game development cheat sheet with window, drawing, input, math, animation, collision, audio and common game patterns. No sign-up required.",
+      "url": "/tools/cpp-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "gamemaker-cheatsheet",
+      "title": "Free GameMaker Language Cheat Sheet",
+      "desc": "Free printable GameMaker Language (GML) cheat sheet with events, variables, functions, drawing, input, sound, data structures and common patterns. No sign-up required.",
+      "url": "/tools/gamemaker-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "gdevelop-cheatsheet",
+      "title": "Free GDevelop Visual Events Cheat Sheet",
+      "desc": "Free printable GDevelop visual events cheat sheet with conditions, actions, behaviors, variables, expressions and common game patterns. No sign-up required.",
+      "url": "/tools/gdevelop-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "godot-cheatsheet",
+      "title": "Free Godot 4 GDScript Cheat Sheet (Printable PDF)",
+      "desc": "Free printable Godot 4 GDScript cheat sheet (PDF) for beginners. Node lifecycle, 2D/3D nodes, physics, signals, input and common game patterns. No sign-up required.",
+      "url": "/tools/godot-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": [
+        "3D"
+      ]
+    },
+    {
+      "id": "javascript-cheatsheet",
+      "title": "Free HTML5 Canvas JavaScript Cheat Sheet (Printable PDF)",
+      "desc": "Free printable HTML5 Canvas JavaScript cheat sheet (PDF) for beginners. Canvas setup, drawing, game loop, input, images, audio, collision and common patterns. No sign-up required.",
+      "url": "/tools/javascript-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "minecraft-cheatsheet",
+      "title": "Free Minecraft Modding Cheat Sheet",
+      "desc": "Free printable Minecraft Forge/Fabric modding cheat sheet with mod structure, registry, items, blocks, events, GUI, rendering, networking and data. No sign-up required.",
+      "url": "/tools/minecraft-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "pico8-cheatsheet",
+      "title": "Free PICO-8 Cheat Sheet: Lua Commands for Beginners",
+      "desc": "A free printable PICO-8 cheat sheet covering Lua commands, sprites, sound and the most-used snippets. No sign-up needed.",
+      "url": "/tools/pico8-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "python-cheatsheet",
+      "title": "Free Python Pygame Cheat Sheet (Printable PDF)",
+      "desc": "Free printable Python Pygame cheat sheet (PDF) for beginners. Game loop, input, drawing, images, sound, collision and common game patterns. No sign-up required.",
+      "url": "/tools/python-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "roblox-cheatsheet",
+      "title": "Free Roblox Lua Cheat Sheet (Printable PDF)",
+      "desc": "Free printable Roblox Lua cheat sheet (PDF) for beginners. Data types, instances, properties, events, remote events, services and common game patterns. No sign-up required.",
+      "url": "/tools/roblox-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "scratch-cheatsheet",
+      "title": "Free Scratch Block Reference Cheat Sheet",
+      "desc": "Free printable Scratch block reference cheat sheet with motion, looks, sound, events, control, sensing, operators and variables. No sign-up required.",
+      "url": "/tools/scratch-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "tinkercad-cheatsheet",
+      "title": "Free TinkerCAD Cheat Sheet: 3D Design for Beginners",
+      "desc": "Free printable TinkerCAD cheat sheet covering the workspace, shapes, moving, grouping and exporting for 3D printing. No sign-up needed.",
+      "url": "/workshops/tinkercad-cheatsheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Cheat Sheet",
+      "tags": [
+        "3d"
+      ],
+      "engine": "TinkerCAD",
+      "cover": "/og/tinkercad-cheatsheet.webp"
+    },
+    {
+      "id": "unity-cheatsheet",
+      "title": "Free Unity C# Cheat Sheet (Printable PDF)",
+      "desc": "Free printable Unity C# cheat sheet (PDF) for beginners. MonoBehaviour lifecycle, input, physics, UI, coroutines and common game patterns. No sign-up required.",
+      "url": "/tools/unity-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "unreal-cheatsheet",
+      "title": "Free Unreal Engine 5 Cheat Sheet",
+      "desc": "Free printable Unreal Engine 5 Blueprints + C++ cheat sheet with classes, UPROPERTY, UFUNCTION, movement, input, collision and common patterns. No sign-up required.",
+      "url": "/tools/unreal-cheatsheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Cheat Sheet",
+      "tags": []
+    },
+    {
+      "id": "stardew-modding-cheatsheet",
+      "title": "Stardew Modding Cheat Sheet",
+      "desc": "Free printable Stardew Valley map modding cheat sheet: folder paths, the mod layout, manifest and content templates, layers, tile properties, warps and the common errors.",
+      "url": "/workshops/stardew-modding-cheatsheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Cheat Sheet",
+      "tags": [],
+      "engine": "Stardew Valley",
+      "cover": "/og/stardew-world-workshop.png"
+    },
+    {
+      "id": "terraria-modding-cheatsheet",
+      "title": "Terraria World Modding Cheat Sheet",
+      "desc": "Free printable Terraria world modding cheat sheet: folder paths, tModLoader and TEdit basics, the world checklist, biome rules and the common log errors.",
+      "url": "/workshops/terraria-modding-cheatsheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Cheat Sheet",
+      "tags": [],
+      "engine": "Terraria",
+      "cover": "/og/terraria-world-workshop.png"
+    },
+    {
+      "id": "my-first-browser-game-run-sheet",
+      "title": "Family run-sheet: My First Browser Game",
+      "desc": "A printable one-page family run-sheet for the My First Browser Game course. Materials, timings, outcome and what to do when a child is stuck.",
+      "url": "/workshops/run-sheets/my-first-browser-game-run-sheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Planning Pack",
+      "tags": [
+        "series"
+      ],
+      "engine": "General",
+      "cover": "/assets/workshop-covers/my-first-browser-game-run-sheet.webp"
+    },
+    {
+      "id": "my-first-scratch-game-run-sheet",
+      "title": "Family run-sheet: My First Scratch Game",
+      "desc": "A printable one-page family run-sheet for the My First Scratch Game course. Materials, timings, outcome and what to do when a child is stuck.",
+      "url": "/workshops/run-sheets/my-first-scratch-game-run-sheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Planning Pack",
+      "tags": [
+        "series"
+      ],
+      "engine": "General",
+      "cover": "/assets/workshop-covers/my-first-scratch-game-run-sheet.webp"
+    },
+    {
+      "id": "my-first-video-game-run-sheet",
+      "title": "Family run-sheet: My First Video Game",
+      "desc": "A printable one-page family run-sheet for the My First Video Game course in Godot. Materials, timings, outcome and what to do when a child is stuck.",
+      "url": "/workshops/run-sheets/my-first-video-game-run-sheet.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Planning Pack",
+      "tags": [
+        "series"
+      ],
+      "engine": "General",
+      "cover": "/assets/workshop-covers/my-first-video-game-run-sheet.webp"
+    },
+    {
+      "id": "design-worksheet",
+      "title": "Game Design Studio: Worksheets",
+      "desc": "Printable game design planning worksheets , Game Design Document, Character Sheet, Level Layout, and Story Planner. Free from JVDesignStudio.",
+      "url": "/tools/design-worksheet.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Planning Pack",
+      "tags": []
+    },
+    {
+      "id": "error-guide",
+      "title": "Bug Hunters Guide: Fix Common Game Code Errors",
+      "desc": "Find and fix the most common game code errors, explained in plain language for young coders. Free beginner debugging guide.",
+      "url": "/tools/error-guide.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "accessibility",
+      "title": "Character-Driven Accessibility",
+      "desc": "Accessibility settings with character voices. Screen reader, reduced motion, high contrast, font size - offline-first.",
+      "url": "/tools/accessibility.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "keyboard-shortcuts",
+      "title": "Free Game Engine Keyboard Shortcuts Reference",
+      "desc": "Free printable keyboard shortcuts reference for Godot 4, Unity, GDevelop, GameMaker, and Unreal Engine 5. No sign-up required.",
+      "url": "/tools/keyboard-shortcuts.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "scratch-starter-guide",
+      "title": "Free Scratch Starter Guide: Make Your First Game",
+      "desc": "A free step-by-step Scratch starter guide. Set up Scratch and build your first game with colourful blocks. No experience needed.",
+      "url": "/tools/scratch-starter-guide.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "unity-starter-setup",
+      "title": "Free Unity Starter Setup: Install and First Project",
+      "desc": "A free guide to setting up Unity: install it, start a project and take your first steps. Clear and beginner-friendly.",
+      "url": "/tools/unity-starter-setup.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "glossary",
+      "title": "Game Dev Glossary for Kids: Free Beginner Dictionary",
+      "desc": "A plain-English glossary of game development words for young creators, from sprite to collision. Free, no sign-up.",
+      "url": "/tools/glossary.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "minecraft-setup-check",
+      "title": "Minecraft Modding: Check Your Computer Before You Start",
+      "desc": "Check your computer is ready for Minecraft modding with Fabric and Java. Covers Java 21, IntelliJ IDEA, disk space, install permissions and common Gradle errors. Free setup guide for families.",
+      "url": "/workshops/minecraft-setup-check.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Reference",
+      "tags": [],
+      "engine": "Minecraft",
+      "cover": "/assets/workshop-covers/minecraft-setup-check.webp"
+    },
+    {
+      "id": "start-here",
+      "title": "Start Here: Pick Your First Game Engine (Free Guide)",
+      "desc": "New to game dev? Compare Scratch, Godot, PICO-8 and Roblox, then follow a 3-step ordered track with time and skills. Free.",
+      "url": "/workshops/start-here.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Reference",
+      "tags": [],
+      "engine": "General",
+      "cover": "/assets/workshop-covers/start-here.webp"
+    },
+    {
+      "id": "gallery",
+      "title": "Tool Showcase Gallery: Free Browser Tools for Young Creators",
+      "desc": "Browse every free JVDesignStudio browser tool: art, audio, code, world building and more. No install, no account needed.",
+      "url": "/tools/gallery.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "my-achievements",
+      "title": "My Achievements",
+      "desc": "View your earned badges, collectibles and milestones across all JVDesignStudio workshops.",
+      "url": "/workshops/my-achievements.html",
+      "section": "guides",
+      "source": "workshops",
+      "category": "Tracker",
+      "tags": [],
+      "engine": "General",
+      "cover": "/og/hub-devtools.webp"
+    }
+  ]
 };

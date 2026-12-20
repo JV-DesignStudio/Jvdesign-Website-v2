@@ -5,6 +5,7 @@
         'Game':     { color:'linear-gradient(135deg,#0a0a1a,#1a1035)', badgeColor:'#e94560', emoji:'🎮' },
         'Tool':     { color:'linear-gradient(135deg,#0a0a0c,#18101e)', badgeColor:'#7c3aed', emoji:'🛠️' },
         'Book':     { color:'linear-gradient(135deg,#2a2838,#3d3952)', badgeColor:'#6b4fa0', emoji:'📚' },
+        'Guide':    { color:'linear-gradient(135deg,#0a1a14,#123028)', badgeColor:'#2f855a', emoji:'📖' },
         'Path':     { color:'linear-gradient(135deg,#1a1400,#2a2200)', badgeColor:'#f5c400', emoji:'🗺️' }
     };
 
@@ -35,6 +36,15 @@
                 url:t.url, desc:t.desc, tags:[t.category].concat(t.tags||[]).slice(0,3),
                 keywords:((t.title||'')+' '+(t.desc||'')+' '+(t.tags||[]).join(' ')+' '+((t.aliases||[]).join(' '))).toLowerCase(),
                 category:t.category
+            });
+        });
+        (C.guides||[]).forEach(function(g){
+            items.push({
+                title:g.title, cat:'Guide', emoji:'📖',
+                color:catColors.Guide.color, badge:'Guide', badgeColor:catColors.Guide.badgeColor,
+                url:g.url, desc:g.desc, tags:[g.category].concat(g.tags||[]).slice(0,3),
+                keywords:((g.title||'')+' '+(g.desc||'')+' '+(g.tags||[]).join(' ')+' '+(g.category||'')).toLowerCase(),
+                category:g.category, engine:g.engine||'', cover:g.cover
             });
         });
         (C.books||[]).forEach(function(b){
@@ -370,10 +380,37 @@
         });
     }
 
+    /* A3925: /browse shows the three catalogue sections, each entry in one place. */
+    function renderBrowseSections(){
+        var host = document.getElementById('browseSections');
+        if(!host) return;
+        var groups = [
+            { id:'workshops', cat:'Workshop', label:'Workshops', blurb:'Step-by-step tutorials you build along with.' },
+            { id:'tools', cat:'Tool', label:'Tools', blurb:'Browser utilities and sandboxes.' },
+            { id:'guides', cat:'Guide', label:'Guides', blurb:'References, cheat sheets, asset packs, planning packs and trackers.' }
+        ];
+        var seen = {};
+        var html = '<h2 id="browseSectionsTitle" class="browse-sections-title">Browse the catalogue</h2><p class="browse-sections-sub">Every entry lives in exactly one section: Workshops, Tools or Guides.</p><div class="browse-sections-grid">';
+        groups.forEach(function(g){
+            var items = ALL.filter(function(p){ return p.cat === g.cat && !seen[p.url]; });
+            items.forEach(function(p){ seen[p.url] = 1; });
+            html += '<section class="browse-section" id="browse-' + g.id + '" data-browse-section="' + g.id + '" aria-labelledby="browse-title-' + g.id + '">';
+            html += '<div class="browse-section-head"><h3 id="browse-title-' + g.id + '">' + g.label + ' <span class="browse-count">' + items.length + '</span></h3><p>' + g.blurb + '</p></div>';
+            html += '<ul class="browse-link-list">' + items.map(function(p){ return '<li><a href="' + esc(p.url) + '">' + esc(p.title) + '</a></li>'; }).join('') + '</ul>';
+            html += '</section>';
+        });
+        html += '</div>';
+        host.innerHTML = html;
+    }
+    renderBrowseSections();
+
     /* Default view: a short, welcoming shelf rather than 355 cards on a school
        laptop. "Show all" reveals the full set on demand. */
     function renderHome(){
         toggleStartHere(true);
+        var browseHost = document.getElementById('browseSections');
+        if(browseHost) browseHost.style.display = '';
+        renderBrowseSections();
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.remove('visible');
         var showAllBtn = document.getElementById('showAllProjectsBtn');
@@ -401,6 +438,8 @@
         var filtering = !!(q || activeType || activeEngine || activeDifficulty || activeAge);
         var resetBtn = document.getElementById('resultsReset');
         if(resetBtn) resetBtn.classList.toggle('visible', filtering);
+        var browseHost = document.getElementById('browseSections');
+        if(browseHost) browseHost.style.display = filtering ? 'none' : '';
         toggleStartHere(!filtering);
         var showAllBtn = document.getElementById('showAllProjectsBtn');
         if(showAllBtn) showAllBtn.style.display = 'none';
@@ -535,6 +574,7 @@
             'games':     { cat:'Game',    emoji:'🎮', color:'linear-gradient(135deg,#0a0a1a,#1a1035)', badgeColor:'#4e7d80' },
             'workshops': { cat:'Workshop',emoji:'🎓', color:'linear-gradient(135deg,#0a1628,#1a2640)', badgeColor:'#c47f00' },
             'books':     { cat:'Book',    emoji:'📚', color:'linear-gradient(135deg,#2a2838,#3d3952)', badgeColor:'#6b4fa0' },
+            'guides':    { cat:'Guide',   emoji:'📖', color:'linear-gradient(135deg,#0a1a14,#123028)', badgeColor:'#2f855a' },
             'tools':     { cat:'Tool',    emoji:'🛠️', color:'linear-gradient(135deg,#0a0a0c,#18101e)', badgeColor:'#7c3aed' },
             'pages':     { cat:'Page',    emoji:'📄', color:'linear-gradient(135deg,#1a1a24,#2a2838)', badgeColor:'#5a5449' }
         };
@@ -578,7 +618,7 @@
         syncMini();
         renderRecent();
         if(searchTimer) clearTimeout(searchTimer);
-        searchTimer = setTimeout(doSearch, 100);
+        searchTimer = setTimeout(doSearch, 50);
     });
     document.getElementById('searchInput').addEventListener('focus', renderRecent);
 
@@ -597,7 +637,7 @@
             document.getElementById('searchInput').value = miniInputEl.value;
             if(miniClearEl) miniClearEl.hidden = !miniInputEl.value;
             if(searchTimer) clearTimeout(searchTimer);
-            searchTimer = setTimeout(doSearch, 100);
+            searchTimer = setTimeout(doSearch, 50);
         });
         miniInputEl.addEventListener('keydown', function(e){
             if(e.key === 'Enter') saveRecent(miniInputEl.value);
