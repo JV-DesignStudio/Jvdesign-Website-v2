@@ -144,6 +144,9 @@ function goalsFor(e) {
   if (tags.includes('shooter') || /shooter|space|invader/.test(t)) out.push('shooter');
   if (tags.includes('rpg') || tags.includes('narrative') || /adventure|rpg|quest|dungeon|point.?and.?click/.test(t)) out.push('adventure');
   if (['Minecraft', 'Roblox', 'Stardew Valley', 'Terraria'].includes(e.engine) || /mod|datapack|plugin/.test(t)) out.push('mod');
+  // A3929: only shown while real cards match these tags/words.
+  if (tags.includes('cozy-sim') || tags.includes('tycoon') || tags.includes('simulator')) out.push('cozy-sim');
+  if (tags.includes('sandbox') || /sandbox|creator brief/.test(t)) out.push('sandbox');
   return out.join(' ');
 }
 

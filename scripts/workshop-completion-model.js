@@ -37,7 +37,8 @@ const REFERENCE_IDS = new Set([
   'my-first-fighting-game', 'my-first-gamemaker-game', 'my-first-gdevelop-game',
   'my-first-java-game', 'my-first-minecraft-mod', 'my-first-pico8-game',
   'my-first-python-game', 'my-first-roblox-studio-game', 'my-first-scratch-game',
-  'my-first-unity-game', 'my-first-unreal-game', 'my-first-video-game'
+  'my-first-unity-game', 'my-first-unreal-game', 'my-first-video-game',
+  'godot-my-first-fighter'
 ]);
 
 const ENGINE_HUBS = {

@@ -16,7 +16,7 @@ const fail = (m) => { fails++; console.log('  [FAIL] ' + m); };
 const tools = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'tools.json'), 'utf8'));
 const classify = (id) => {
   const l = id.toLowerCase();
-  if (/cheat|glossary|worksheet|shortcut|reference|starter-setup|starter-guide|guide|gallery/.test(l)) return 'reference';
+  if (/cheat|glossary|worksheet|shortcut|reference|starter-setup|starter-guide|starter-arcade|guide|gallery/.test(l)) return 'reference';
   if (/tracker|quest-board/.test(l)) return 'board';
   if (['asset-packs', 'certificate', 'code-snippet-generator', 'game-idea-generator', 'game-logo-maker'].includes(id)) return 'utility';
   return 'create';
@@ -44,7 +44,7 @@ for (const t of tools) {
     if (fs.existsSync(mod)) scan += '\n' + fs.readFileSync(mod, 'utf8');
   }
   checked++;
-  const kind = classify(t.id);
+  const kind = t.section === 'guides' ? 'reference' : classify(t.id);
   const noindex = /<meta\s+name=["']robots["'][^>]*noindex/i.test(html);
   if (noindex) problems.push(`${t.id}: catalogued but noindex (should be public or removed)`);
   const hasSave = /localStorage|IndexedDB|autosave|saveProject/i.test(scan);

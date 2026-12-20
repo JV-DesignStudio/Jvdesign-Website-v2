@@ -20,9 +20,9 @@ tools.forEach((t) => { byId[t.id] = t; });
 // Cheatsheets, glossaries and starter guides are reference material, not a maker
 // tool, so they must not land in a maker category.
 const refIds = [
-  'cpp-cheatsheet', 'java-cheatsheet', 'javascript-cheatsheet', 'python-cheatsheet',
+  'cpp-cheatsheet', 'javascript-cheatsheet', 'python-cheatsheet',
   'scratch-cheatsheet', 'gamemaker-cheatsheet', 'godot-cheatsheet', 'unity-cheatsheet',
-  'unreal-cheatsheet', 'gdevelop-cheatsheet', 'defold-cheatsheet', 'pico8-cheatsheet',
+  'unreal-cheatsheet', 'gdevelop-cheatsheet', 'pico8-cheatsheet',
   'minecraft-cheatsheet', 'roblox-cheatsheet', 'keyboard-shortcuts', 'glossary',
   'scratch-starter-guide', 'unity-starter-setup', 'gallery'
 ];

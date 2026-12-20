@@ -23,8 +23,7 @@ const ENTRY = new Set([
   'my-first-browser-game',
   'build-a-game-15-min',
   'blender-cheatsheet',
-  'blender-workshop',
-  'blender-world-workshop',
+  'my-first-3d-model',
   'my-first-scratch-game',
   'tinkercad-cheatsheet',
   'python-studio',
@@ -76,7 +75,7 @@ const NAMES = {
 
 const HUBS = {
   'js-flappy-workshop': 'my-first-browser-game',
-  'blender-cube-workshop': 'blender-workshop',
+  'blender-cube-workshop': 'my-first-3d-model',
   'defold-pong-workshop': 'engine-defold',
   'gdevelop-pong-workshop': 'engine-gdevelop',
   'gml-pong-workshop': 'engine-gml-gamemaker',

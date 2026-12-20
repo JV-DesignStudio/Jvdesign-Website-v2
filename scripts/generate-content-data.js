@@ -203,6 +203,9 @@ function generateWorkshops() {
     if (combined.includes('animation')) tags.push('animation');
     if (combined.includes('3d') || combined.includes('3D')) tags.push('3d');
     if (combined.includes('2d') || combined.includes('2D')) tags.push('2d');
+    // A3929: Cozy Sim and Sandbox filters only when a real card matches.
+    if (combined.includes('tycoon') || combined.includes('simulator') || combined.includes('cozy park') || combined.includes('cozy sim') || combined.includes('stardew')) tags.push('cozy-sim');
+    if (combined.includes('sandbox')) tags.push('sandbox');
     if (isSeries) tags.push('series');
 
     // cover from og:image or fallback

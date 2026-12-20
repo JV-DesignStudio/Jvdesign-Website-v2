@@ -314,6 +314,7 @@ function demoShell(rawHtml, kit, cfg, step) {
     '</head><body>' +
     '<main class="demo-shell">' +
       '<header class="demo-top"><div>' +
+        '<a class="demo-back" href="/workshops/' + escapeHtml(kit.id) + '.html">&larr; Back to the workshop</a>' +
         '<p class="demo-kicker">Pip\'s finished build</p>' +
         '<h1>' + title + '</h1>' +
         '<p class="demo-tip">Try it: ' + tip + '</p>' +

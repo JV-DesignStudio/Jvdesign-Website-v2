@@ -170,7 +170,7 @@ const SERIES = [
       { key: 'jvds-cpp-platformer2-v2', name: 'Platformer Part 2', url: 'cpp-platformer-part2-workshop.html', ep: 5, badge: '🌲' },
       { key: 'jvds-cpp-tower-part1-v2', name: 'Tower Defence Part 1', url: 'cpp-tower-part1-workshop.html', ep: 6, badge: '🏰' },
       { key: 'jvds-cpp-tower-part2-v2', name: 'Tower Defence Part 2', url: 'cpp-tower-part2-workshop.html', ep: 7, badge: '⚔️' },
-      { key: 'jvds-cpp-tower-defence-v2', name: 'Tower Defence Builder', url: 'cpp-tower-defence-builder.html', ep: 8, badge: '🏰' }
+      { key: 'jvds-cpp-tower-defence-v2', name: 'Tower Defence Builder', url: 'cpp-tower-part1-workshop.html', ep: 8, badge: '🏰' }
     ]
   },
   {
@@ -205,7 +205,7 @@ const SERIES = [
     icon: '🎨',
     color: '#ff70b8',
     tag: 'blender',
-    seriesPage: 'blender-world-workshop.html',
+    seriesPage: 'my-first-3d-model.html',
     desc: '3D modelling, materials, lighting & animation. No experience needed.',
     episodes: [
       { key: 'jvds-blender-cube-v2', name: 'Simple Cube Scene', url: 'blender-cube-workshop.html', ep: 1, badge: '📦' },
@@ -215,7 +215,7 @@ const SERIES = [
       { key: 'jvds-blender-materials-v2', name: 'Materials & Textures', url: 'blender-materials-workshop.html', ep: 5, badge: '🎨' },
       { key: 'jvds-blender-lighting-v2', name: 'Lighting & Effects', url: 'blender-lighting-workshop.html', ep: 6, badge: '💡' },
       { key: 'jvds-blender-scene-v2', name: 'Complete Scene', url: 'blender-scene-workshop.html', ep: 7, badge: '🌍' },
-      { key: 'jvds-blender-v2', name: 'Blender Beginners Course', url: 'blender-workshop.html', ep: 8, badge: '🐵' }
+      { key: 'jvds-blender-v2', name: 'Blender Beginners Course', url: 'my-first-3d-model.html', ep: 8, badge: '🐵' }
     ]
   },
   {

@@ -23,7 +23,8 @@ const GUIDE_TOOL_IDS = new Set([
   'javascript-cheatsheet', 'minecraft-cheatsheet', 'pico8-cheatsheet', 'python-cheatsheet',
   'roblox-cheatsheet', 'scratch-cheatsheet', 'unity-cheatsheet', 'unreal-cheatsheet',
   'glossary', 'keyboard-shortcuts', 'scratch-starter-guide', 'unity-starter-setup',
-  'gallery', 'error-guide', 'asset-packs', 'design-worksheet', 'accessibility'
+  'gallery', 'error-guide', 'asset-packs', 'design-worksheet', 'accessibility',
+  'code-ladder'
 ]);
 
 // Catalogue workshop pages that are references, packs or trackers rather than a tutorial.

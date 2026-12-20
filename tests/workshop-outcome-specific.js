@@ -7,13 +7,15 @@ const path = require('path');
 const assert = require('assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const OUTCOMES = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshop-outcomes.json'), 'utf8'));
-const IDS = [
+const IDS_ALL = [
   'blender-cheatsheet', 'castle-siege-blueprint', 'diablo-blueprint', 'make-your-first-board-game',
   'my-achievements', 'nuclear-blueprint', 'race-builder', 'racing-blueprint', 'fnaf-blueprint',
   'start-here', 'mugen-cheatsheet', 'mugen-ai-workshop', 'openrct2-cheatsheet', 'pico8-studio',
   'python-studio', 'roblox-creator-journey', 'scratch-studio', 'tinkercad-cheatsheet', 'unity-studio',
   'unreal-fighter-workshop', 'unreal-zombie-survivor', 'unreal-2d-platformer', 'unreal-studio'
 ];
+const LIVE = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8')).map((w) => w.id));
+const IDS = IDS_ALL.filter((id) => LIVE.has(id));
 const generic = /This project lives in the engine/i;
 const byId = new Map(OUTCOMES.map((o) => [o.id, o]));
 

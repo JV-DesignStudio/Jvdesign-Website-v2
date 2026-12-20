@@ -1,14 +1,14 @@
 /* Hub + series-nav checks for the Roblox Studio engine (My First Roblox Studio Game).
-   Verifies the hub reaches the Stardew bar (first-15 block, creator-journey linked
-   as Episode 8, all eight episodes linked) and that every episode carries the
-   shared prev / hub / next series navigation and Lumo presence. */
+   A3931: the hub lists only the six curated projects (eight guided modules) and
+   every remaining module carries the shared prev / hub / next series nav,
+   Lumo presence and the Server Script vs Local Script banner. */
 const http=require('http'),fs=require('fs'),path=require('path');
 const puppeteer=require('puppeteer');
 const root=path.resolve(__dirname,'..');
 const EPISODES=[
   'roblox-obby-workshop.html','roblox-tycoon-workshop.html','roblox-simulator-workshop.html',
-  'roblox-battle-workshop.html','roblox-horror-workshop.html','roblox-adventure-workshop.html',
-  'roblox-pirate-workshop.html','roblox-creator-journey.html'
+  'roblox-battle-workshop.html','roblox-horror-workshop.html',
+  'roblox-sim-lockdown-1-workshop.html','roblox-sim-lockdown-2-workshop.html','roblox-sim-lockdown-3-workshop.html'
 ];
 let failures=0;
 function check(name,ok,detail=''){console.log((ok?'PASS ':'FAIL ')+name+(detail?' , '+detail:''));if(!ok)failures++;}

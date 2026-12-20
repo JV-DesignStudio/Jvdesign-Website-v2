@@ -1,0 +1,106 @@
+{
+  "bridge": {
+    "headline": "GDevelop is the visual no-code bridge to Godot 4",
+    "blurb": "GDevelop events put the condition and the action side by side, so learners see the logic before they type it. The same ideas become typed code in Godot 4."
+  },
+  "lessons": {
+    "gdevelop-pong-workshop": {
+      "label": "Pong Clone",
+      "packName": "Pong starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Move a paddle and bounce the ball",
+      "rows": [
+        { "when": "KeyPressed(\"Left\")", "then": ["SetVariable(p1Y, p1Y - padSpeed)"] },
+        { "when": "BallCollides(LeftPaddle)", "then": ["Ball.ReverseX()", "SetVariable(bvx, bvx * 1.05)", "SetVariable(bvy, (by - p1Y) / 10)"] }
+      ],
+      "godot": "func _physics_process(delta):\n    if Input.is_action_pressed(\"ui_left\"):\n        p1_y -= pad_speed\n    if ball_box.overlaps_area(paddle_box):\n        bvx = -bvx * 1.05\n        bvy = (ball_y - p1_y) / 10.0",
+      "assets": [
+        { "file": "paddle.svg", "label": "Left paddle", "shape": "paddle", "color": "#00bfa5" },
+        { "file": "ball.svg", "label": "Bouncing ball", "shape": "circle", "color": "#ffd166" },
+        { "file": "court.svg", "label": "Court line", "shape": "line", "color": "#0d5c53" }
+      ]
+    },
+    "gdevelop-snake-workshop": {
+      "label": "Snake",
+      "packName": "Snake starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Change direction and grow on food",
+      "rows": [
+        { "when": "KeyPressed(\"Up\")", "then": ["SetVariable(nextDx, 0)", "SetVariable(nextDy, -1)"] },
+        { "when": "headX == foodX and headY == foodY", "then": ["AddSegment()", "SetVariable(foodX, Random(20))", "SetVariable(foodY, Random(20))"] }
+      ],
+      "godot": "func _unhandled_input(event):\n    if event.is_action_pressed(\"ui_up\") and direction.y == 0:\n        direction = Vector2i.UP\n\nfunc _on_step():\n    if head == food:\n        grow = true\n        food = Vector2i(randi_range(0, 19), randi_range(0, 19))",
+      "assets": [
+        { "file": "snake-head.svg", "label": "Snake head", "shape": "rounded", "color": "#4ade80" },
+        { "file": "food.svg", "label": "Food cube", "shape": "square", "color": "#ff5252" },
+        { "file": "grid-tile.svg", "label": "Grid tile", "shape": "square", "color": "#1f4d4a" }
+      ]
+    },
+    "gdevelop-platformer-workshop": {
+      "label": "Platformer",
+      "packName": "Platformer starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Gravity, running and jumping",
+      "rows": [
+        { "when": "KeyPressed(\"Right\")", "then": ["SetVariable(vx, speed)"] },
+        { "when": "KeyPressed(\"Space\") and Player.IsOnFloor()", "then": ["Player.Jump()"] },
+        { "when": "PlayerCollides(Platform)", "then": ["SetVariable(vy, 0)", "Player.PlaceOnTop(Platform)"] }
+      ],
+      "godot": "func _physics_process(delta):\n    if Input.is_action_pressed(\"ui_right\"):\n        velocity.x = speed\n    if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():\n        velocity.y = -jump_force\n    velocity.y += gravity * delta\n    move_and_slide()",
+      "assets": [
+        { "file": "player.svg", "label": "Player square", "shape": "rounded", "color": "#00bfa5" },
+        { "file": "platform.svg", "label": "Platform tile", "shape": "paddle", "color": "#8b6914" },
+        { "file": "coin.svg", "label": "Coin", "shape": "circle", "color": "#ffd166" }
+      ]
+    },
+    "gdevelop-shooter-workshop": {
+      "label": "Space Shooter",
+      "packName": "Space Shooter starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Fire bullets and spawn enemy waves",
+      "rows": [
+        { "when": "KeyPressed(\"Space\") and Variable(fireTimer) >= 12", "then": ["Create(\"Bullet\", sx + sw/2 - 2, sy - 12)", "SetVariable(fireTimer, 0)"] },
+        { "when": "Variable(waveTimer) >= 180", "then": ["SpawnWave()", "SetVariable(waveTimer, 0)"] }
+      ],
+      "godot": "func _process(delta):\n    fire_timer -= delta\n    if Input.is_action_pressed(\"ui_accept\") and fire_timer <= 0.0:\n        spawn_bullet(ship.position + Vector2(0, -12))\n        fire_timer = 0.2\n    wave_timer -= delta\n    if wave_timer <= 0.0:\n        spawn_wave()\n        wave_timer = 3.0",
+      "assets": [
+        { "file": "ship.svg", "label": "Player ship", "shape": "tri", "color": "#00bfa5" },
+        { "file": "bullet.svg", "label": "Bullet", "shape": "line", "color": "#ffd166" },
+        { "file": "enemy.svg", "label": "Enemy invader", "shape": "square", "color": "#ff5252" }
+      ]
+    },
+    "gdevelop-pointclick-workshop": {
+      "label": "Point and Click",
+      "packName": "Point and Click starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Hover, click and collect items",
+      "rows": [
+        { "when": "MouseOverObject()", "then": ["SetVariable(hoverLabel, object.label)", "HighlightObject(\"yellow\")"] },
+        { "when": "ClickedOnObject() and ObjectIsPickup()", "then": ["ShowMessage(\"You found a key.\")", "AddToInventory(\"Key\")"] }
+      ],
+      "godot": "func _unhandled_input(event):\n    if event is InputEventMouseButton and event.pressed:\n        var item = get_item_under_mouse(event.position)\n        if item and item.is_pickup:\n            show_message(\"You found a key.\")\n            inventory.append(\"Key\")",
+      "assets": [
+        { "file": "room.svg", "label": "Room background", "shape": "rounded", "color": "#1a2a3a" },
+        { "file": "pickup.svg", "label": "Pickup item", "shape": "circle", "color": "#ffd166" },
+        { "file": "cursor.svg", "label": "Hover ring", "shape": "ring", "color": "#00bfa5" }
+      ]
+    },
+    "gdevelop-adventure-workshop": {
+      "label": "Top-Down Adventure",
+      "packName": "Top-Down Adventure starter asset pack",
+      "color": "#00bfa5",
+      "eventName": "Move, collide and talk to NPCs",
+      "rows": [
+        { "when": "KeyPressed(\"Right\")", "then": ["SetVariable(px, px + speed)"] },
+        { "when": "PlayerCollidesWith(Wall)", "then": ["SetVariable(px, oldX)", "SetVariable(py, oldY)"] },
+        { "when": "PlayerTouches(NPC)", "then": ["ShowDialog(npc.name, npc.line)"] }
+      ],
+      "godot": "func _physics_process(delta):\n    var old_position = position\n    if Input.is_action_pressed(\"ui_right\"):\n        position.x += speed * delta\n    if test_move(global_transform, Vector2.ZERO) or is_touching_wall():\n        position = old_position\n    if touching_npc and Input.is_action_just_pressed(\"ui_accept\"):\n        show_dialog(current_npc)",
+      "assets": [
+        { "file": "hero.svg", "label": "Hero", "shape": "rounded", "color": "#00bfa5" },
+        { "file": "npc.svg", "label": "Villager NPC", "shape": "circle", "color": "#ffd166" },
+        { "file": "tile.svg", "label": "Grass tile", "shape": "square", "color": "#276749" }
+      ]
+    }
+  }
+}

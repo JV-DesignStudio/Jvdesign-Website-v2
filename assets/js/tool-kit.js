@@ -124,7 +124,7 @@
         if (!weights) return;
         document.querySelectorAll('.tool-card[data-tool-card]').forEach(function (card) {
           if (card.querySelector('.tool-card-readiness')) return;
-          var m = (card.getAttribute('href') || '').match(/\/(?:tools|workshops)\/([^/]+)\.html$/);
+          var m = (card.getAttribute('href') || '').match(/\/(?:tools|workshops)\/([^/]+)\.html(?:[?#].*)?$/);
           if (!m) return;
           var info = weights[m[1]];
           if (!info) return;

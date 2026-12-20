@@ -58,7 +58,7 @@ function check(name, ok, detail) {
     importBtns: document.querySelectorAll('.tool-import-btn').length,
     functions: ['applyTemplate','buildPitch','toggleMechanic','toggleMechanics','importFromPixelStudio','importFromBuildLab','showGddQr','exportPoster','lzwEncode','lzwDecode'].every(n => typeof window[n] === 'function'),
   }));
-  check('three starter templates present', ui.templates === 3, 'got ' + ui.templates);
+  check('five starter templates present', ui.templates === 5, 'got ' + ui.templates);
   check('pitch-o-matic present', ui.pitch);
   check('twelve mechanic cards present', ui.mechDeck === 12, 'got ' + ui.mechDeck);
   check('mechanics drawer present', ui.drawer);

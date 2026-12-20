@@ -93,6 +93,10 @@ const OVERRIDES = {
     project: 'Crestfall Royale: a low-poly 3D Battle Royale FPS in Godot 4',
     finish: 'your own playable browser Battle Royale with a working Godot project and export you can keep and share',
     extend: 'adding your own weapon, landmark, AI personality or storm twist'
+  },
+  'pico8-platformer-workshop': {
+    finish: 'your own version, with one feature, sprite or level you designed, ready to show someone',
+    extend: 'adding one more enemy, sound or level of your own'
   }
 };
 

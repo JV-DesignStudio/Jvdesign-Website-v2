@@ -388,6 +388,32 @@ function renderReadiness(engine) {
 // a locked-down school computer with nothing installed, then the local
 // toolchain for the full games at home.
 function renderSetup(engine) {
+  if (engine.id === 'roblox') {
+    return `<!-- ROBLOX-SETUP:START -->
+<section class="hub-setup" id="setup" aria-labelledby="s-setup">
+  <div class="hub-setup-head">
+    <p class="hub-setup-kicker">Before you build</p>
+    <h2 id="s-setup">Roblox Studio setup</h2>
+    <p class="hub-setup-sub">Every curated project can start in the browser with nothing installed. When you are ready to publish, open Roblox Studio with a free Roblox account.</p>
+  </div>
+  <div class="hub-setup-grid">
+    <article class="hub-setup-card">
+      <span class="hub-setup-icon" aria-hidden="true">🧩</span>
+      <h3>School computer: build in the page</h3>
+      <p>Open a guided workshop and follow the steps. The build canvases run in the browser, so there is no install and no account needed to start.</p>
+      <p class="hub-setup-links"><a href="roblox-obby-workshop.html">Open the first workshop</a></p>
+    </article>
+    <article class="hub-setup-card hub-setup-card--home">
+      <span class="hub-setup-icon" aria-hidden="true">🛠️</span>
+      <h3>Home computer: Roblox Studio</h3>
+      <p>Roblox Studio is a free download and you need a free Roblox account to publish. Create the account first, then open Studio and follow the same workshop side by side.</p>
+      <p class="hub-setup-links"><a href="https://www.roblox.com/" target="_blank" rel="noopener noreferrer">Create a Roblox account</a> or <a href="https://create.roblox.com/" target="_blank" rel="noopener noreferrer">open Roblox Studio</a></p>
+    </article>
+  </div>
+  <p class="hub-setup-note">Start with the Obby, then pick one of the other core projects: Simulator, Tycoon, Horror Maze, Battle Game or Party Game. Every module shows the Server Script vs Local Script banner.</p>
+</section>
+<!-- ROBLOX-SETUP:END -->`;
+  }
   if (engine.id === 'java') {
     return `<!-- JAVA-SETUP:START -->
 <section class="hub-setup" id="setup" aria-labelledby="s-setup">

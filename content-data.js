@@ -22,24 +22,6 @@ window.JVDS_CONTENT = {
       "needs": "install"
     },
     {
-      "id": "blender-workshop",
-      "title": "Blender Beginners, Learn 3D Modelling From Scratch",
-      "desc": "Learn Blender from scratch! Navigate the interface, model in 3D, add materials, lighting and render your very own scene. A parent and child workshop no experience needed. Ages 10+.",
-      "engine": "Blender",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#e8833a",
-      "cover": "/assets/workshop-covers/blender-workshop.webp",
-      "url": "/workshops/blender-workshop.html",
-      "section": "workshops",
-      "needs": "install"
-    },
-    {
       "id": "blender-cube-workshop",
       "title": "Blender for Beginners: Your First 3D Cube Scene (My First 3D Model, Episode 1)",
       "desc": "Start Blender from zero: navigate the view, add a cube and render your first 3D scene. Free beginner tutorial, ages 10+.",
@@ -90,24 +72,6 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/blender-materials-workshop.webp",
       "url": "/workshops/blender-materials-workshop.html",
-      "section": "workshops",
-      "needs": "install"
-    },
-    {
-      "id": "blender-world-workshop",
-      "title": "Blender World Workshop",
-      "desc": "A free Blender series for beginners: from your first cube to a rigged, animated and lit 3D scene. Sketch a blockout in your browser, then install the free Blender and build it for real. Ages 10+.",
-      "engine": "Blender",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#ff70b8",
-      "cover": "/og/blender-world-workshop.png",
-      "url": "/workshops/blender-world-workshop.html",
       "section": "workshops",
       "needs": "install"
     },
@@ -262,38 +226,6 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/cpp-tower-part1-workshop.webp",
       "url": "/workshops/cpp-tower-part1-workshop.html",
-      "section": "workshops"
-    },
-    {
-      "id": "cpp-tower-defence-builder",
-      "title": "Build a Tower Defence Game in C++: Free 20-Step Tutorial",
-      "desc": "Build a tower defence game in C++ step by step: grid, towers, enemies, upgrades and boss waves. Free browser build-along, ages 11+.",
-      "engine": "C++",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/TowerDefenceCover.webp",
-      "url": "/workshops/cpp-tower-defence-builder.html",
-      "section": "workshops"
-    },
-    {
-      "id": "cpp-world-workshop",
-      "title": "C++ World Workshop",
-      "desc": "A free C++ and SFML series for beginners: Pong, Snake, Breakout, Platformer and Tower Defence, step by step. Design your level in the browser, then build it with C++. Ages 12+.",
-      "engine": "C++",
-      "difficulty": "beginner",
-      "ageRange": "12+",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#00599c",
-      "cover": "/og/cpp-world-workshop.png",
-      "url": "/workshops/cpp-world-workshop.html",
       "section": "workshops"
     },
     {
@@ -512,7 +444,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-game",
       "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.6.0 release notes, try the five-stage workshop and download the project.",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.8.0 release notes, try the five-stage workshop and download the project.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -768,17 +700,17 @@ window.JVDS_CONTENT = {
     {
       "id": "my-first-roblox-studio-game",
       "title": "My First Roblox Studio Game",
-      "desc": "13 free grown-up & child Roblox Studio workshops. Build an obby, tycoon, simulator, battle game, horror maze, pirate adventure, RPG and a Fall Guys style party game, no experience needed. Ages 7+.",
+      "desc": "6 curated Roblox Studio projects (8 guided workshops). Build an obby, tycoon, simulator, battle game, horror maze and a Fall Guys style party game, no experience needed. Ages 7+.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "7+",
       "type": "series",
       "tags": [
-        "rpg",
         "horror",
         "tycoon",
         "simulator",
         "obby",
+        "cozy-sim",
         "series"
       ],
       "steps": 0,
@@ -806,24 +738,6 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-scratch-game.webp",
       "url": "/workshops/my-first-scratch-game.html",
       "section": "workshops"
-    },
-    {
-      "id": "my-first-series",
-      "title": "My First Series Grown-up & Child Game Building Workshops",
-      "desc": "Free grown-up & child game building workshops. No experience needed. Build real games together in Godot, Scratch, Roblox, Minecraft, Unity, Unreal & GameMaker. Ages 5+.",
-      "engine": "General",
-      "difficulty": "beginner",
-      "ageRange": "5+",
-      "type": "series",
-      "tags": [
-        "series"
-      ],
-      "steps": 0,
-      "themeColor": "#BC4749",
-      "cover": "/assets/workshop-covers/my-first-series.webp",
-      "url": "/workshops/my-first-series.html",
-      "section": "workshops",
-      "needs": "install"
     },
     {
       "id": "my-first-unity-game",
@@ -1154,7 +1068,8 @@ window.JVDS_CONTENT = {
       "ageRange": "8+",
       "type": "workshop",
       "tags": [
-        "tycoon"
+        "tycoon",
+        "cozy-sim"
       ],
       "steps": 7,
       "themeColor": "#c98a2e",
@@ -1222,7 +1137,8 @@ window.JVDS_CONTENT = {
       "type": "workshop",
       "tags": [
         "simulator",
-        "obby"
+        "obby",
+        "cozy-sim"
       ],
       "steps": 5,
       "themeColor": "#6b4fd8",
@@ -1583,6 +1499,23 @@ window.JVDS_CONTENT = {
         "title": "Godot Racing Build Canvas",
         "url": "/workshops/godot-racing-2-canvas.html"
       }
+    },
+    {
+      "id": "godot-my-first-fighter",
+      "title": "My First Fighter in Godot 4: Free Mini-Track for Beginners",
+      "desc": "A three-step Godot 4 mini-track for ages 10+: design a fighter with frames, build a sandbox arena with movement and attacks, then add hitboxes and rounds. Free, no account.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "sandbox"
+      ],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/godot-my-first-fighter.html",
+      "section": "workshops"
     },
     {
       "id": "stormcrest-royale-advance-online",
@@ -2327,26 +2260,6 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
-      "id": "roblox-pirate-workshop",
-      "title": "Build a Pirate Game in Roblox Studio: Free Beginner Tutorial",
-      "desc": "Build a pirate game in Roblox Studio step by step: ships, islands, treasure and a playable world. A free beginner tutorial, no experience needed.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/roblox-pirate-workshop.webp",
-      "url": "/workshops/roblox-pirate-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Pirate Build Canvas",
-        "url": "/workshops/roblox-pirate-canvas.html"
-      }
-    },
-    {
       "id": "roblox-obby-workshop",
       "title": "Build an Obby in Roblox Studio: Free Beginner Tutorial",
       "desc": "Build your first Roblox obby, a moving-platform obstacle course, in Roblox Studio. Free step-by-step beginner tutorial. No experience needed.",
@@ -2366,29 +2279,6 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Roblox Obby Build Canvas",
         "url": "/workshops/roblox-obby-canvas.html"
-      }
-    },
-    {
-      "id": "roblox-corruption-obby-workshop",
-      "title": "CORRUPTED: Build a Neon Glitch Obby in Roblox Studio",
-      "desc": "Build a 3rd-person neon jumping puzzle where the simulation fails behind you. Platforms delete themselves, a Corruption Zone chases you, and being caught glitches your screen. Free workshop for ages 10+.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "puzzle",
-        "obby"
-      ],
-      "steps": 6,
-      "themeColor": "#7c3aed",
-      "cover": "/assets/workshop-covers/roblox-corruption-obby-workshop.webp",
-      "url": "/workshops/roblox-corruption-obby-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Corruption Obby Build Canvas",
-        "url": "/workshops/roblox-corruption-obby-canvas.html"
       }
     },
     {
@@ -2414,28 +2304,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "roblox-adventure-workshop",
-      "title": "Island Quest! Build an RPG Adventure Game in Roblox Studio",
-      "desc": "Build a Roblox RPG island adventure! Talk to NPCs, complete quests, collect loot and defeat a final boss. Free grown-up & child workshop. Ages 9+.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "9+",
-      "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
-      "steps": 6,
-      "themeColor": "#0ea5e9",
-      "cover": "/og/roblox-adventure-workshop.webp",
-      "url": "/workshops/roblox-adventure-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Adventure Build Canvas",
-        "url": "/workshops/roblox-adventure-canvas.html"
-      }
-    },
-    {
       "id": "roblox-tycoon-workshop",
       "title": "Money Factory! Build a Tycoon in Roblox Studio",
       "desc": "Build your first Roblox Tycoon game! A free grown-up & child workshop. Droppers, collectors, buy pads and a cash GUI. No experience needed.",
@@ -2444,7 +2312,8 @@ window.JVDS_CONTENT = {
       "ageRange": "10+",
       "type": "workshop",
       "tags": [
-        "tycoon"
+        "tycoon",
+        "cozy-sim"
       ],
       "steps": 6,
       "themeColor": "#facc15",
@@ -2466,7 +2335,8 @@ window.JVDS_CONTENT = {
       "ageRange": "10+",
       "type": "workshop",
       "tags": [
-        "simulator"
+        "simulator",
+        "cozy-sim"
       ],
       "steps": 6,
       "themeColor": "#22c55e",
@@ -2478,23 +2348,6 @@ window.JVDS_CONTENT = {
         "title": "Roblox Simulator Build Canvas",
         "url": "/workshops/roblox-simulator-canvas.html"
       }
-    },
-    {
-      "id": "roblox-creator-journey",
-      "title": "Roblox Creator Journey, Learn to Build Cosmetics",
-      "desc": "An interactive step-by-step guide for ages 12+ to learn how to create Roblox cosmetics, t-shirts, clothing, and 3D accessories. No experience needed.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "12+",
-      "type": "workshop",
-      "tags": [
-        "3d"
-      ],
-      "steps": 6,
-      "themeColor": "#BC4749",
-      "cover": "/roblox-cover.webp",
-      "url": "/workshops/roblox-creator-journey.html",
-      "section": "workshops"
     },
     {
       "id": "roblox-sim-lockdown-1-workshop",
@@ -2559,27 +2412,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "roblox-smoothie-shop-workshop",
-      "title": "Smoothie Squad: Build a Shop Game in Roblox Studio",
-      "desc": "Build a Roblox smoothie shop where the ingredients you add to the blender decide which smoothie you make. Serve customers, earn cash and buy upgrades. Free beginner workshop, ages 10+.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 15,
-      "themeColor": "#ec4899",
-      "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-smoothie-shop-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Smoothie Squad Build Canvas",
-        "url": "/workshops/roblox-smoothie-shop-canvas.html"
-      },
-      "legacyOverride": true
-    },
-    {
       "id": "roblox-battle-workshop",
       "title": "Sword Fight! Build a Battle Arena in Roblox Studio",
       "desc": "Build a Roblox Sword Fight multiplayer battle arena! Health bars, kill leaderboard, respawn and weapon shop. Free grown-up & child workshop.",
@@ -2597,28 +2429,6 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Roblox Battle Build Canvas",
         "url": "/workshops/roblox-battle-canvas.html"
-      }
-    },
-    {
-      "id": "roblox-collapse-obby-workshop",
-      "title": "World Collapse! Build a Glitch Obby in Roblox Studio",
-      "desc": "Build a Roblox obby where the world crumbles behind you! 30-second collapse, coins, enemies, trampolines, time-freeze and a boss level. Free grown-up & child workshop. Ages 7+.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "7+",
-      "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 6,
-      "themeColor": "#ff3b30",
-      "cover": "/og/roblox-collapse-obby-workshop.webp",
-      "url": "/workshops/roblox-collapse-obby-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Collapse Obby Build Canvas",
-        "url": "/workshops/roblox-collapse-obby-canvas.html"
       }
     },
     {
@@ -2718,6 +2528,21 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
+      "id": "scratch-unplugged-planning-sheets",
+      "title": "Scratch Unplugged Planning Sheets: Printable Activities",
+      "desc": "Six printable unplugged planning activity sheets for the My First Scratch Game workshops. Plan sprites, events, variables and stories on paper before you open Scratch.",
+      "engine": "Scratch",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/learn.webp",
+      "url": "/workshops/run-sheets/scratch-unplugged-planning-sheets.html",
+      "section": "workshops"
+    },
+    {
       "id": "scratch-story-workshop",
       "title": "Your Story! Build an Interactive Adventure in Scratch",
       "desc": "Build a branching story game in Scratch! A free grown-up & child workshop. Add choices, animated characters and multiple endings. Ages 8+.",
@@ -2742,7 +2567,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2758,7 +2585,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2774,7 +2603,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2790,7 +2621,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2806,7 +2639,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2822,7 +2657,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2838,7 +2675,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2854,7 +2693,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2870,7 +2711,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2886,7 +2729,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2902,7 +2747,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2918,7 +2765,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -2934,7 +2783,9 @@ window.JVDS_CONTENT = {
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "steps": 6,
       "themeColor": "#3f7d3a",
       "cover": "/og/stardew-world-workshop.png",
@@ -3185,9 +3036,27 @@ window.JVDS_CONTENT = {
       "needs": "install"
     },
     {
+      "id": "tinkercad-maker-track",
+      "title": "3D Print Maker Track: Keyring, Fidget Toy and Desk Organiser",
+      "desc": "A three-part TinkerCAD maker track for ages 8+: design a Custom Name Keyring, a Fidget Toy and a Desk Organiser, then export an STL with a Bambu and 3D-print-ready checklist.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "3d"
+      ],
+      "steps": 3,
+      "themeColor": "#f2637a",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/tinkercad-maker-track.html",
+      "section": "workshops",
+      "legacyOverride": true
+    },
+    {
       "id": "tinkercad-ep7-keychain",
-      "title": "Custom Keychain",
-      "desc": "Design a personalized keychain with your name in TinkerCAD. Free grown-up & child workshop. Ages 8+.",
+      "title": "Custom Name Keyring",
+      "desc": "Design a personalized name keyring with your name in TinkerCAD. Free grown-up & child workshop. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
       "ageRange": "8+",
@@ -3201,9 +3070,27 @@ window.JVDS_CONTENT = {
       "needs": "install"
     },
     {
+      "id": "tinkercad-desk-organiser",
+      "title": "Desk Organiser: 3D Print a Desk Tidy in TinkerCAD",
+      "desc": "Design and 3D print a desk organiser in TinkerCAD with your child. Build a tray, dividers and pen pots, then export a Bambu-ready STL. Free workshop, ages 8+.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "3d"
+      ],
+      "steps": 8,
+      "themeColor": "#f2637a",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/tinkercad-desk-organiser.html",
+      "section": "workshops",
+      "legacyOverride": true
+    },
+    {
       "id": "tinkercad-ep1-spinner",
-      "title": "Fidget Spinner",
-      "desc": "Design a working fidget spinner in TinkerCAD with proper weight distribution and export it for 3D printing. Free grown-up & child workshop, no experience needed. Ages 8+.",
+      "title": "Fidget Toy",
+      "desc": "Design a working fidget toy in TinkerCAD with proper weight distribution and export it for 3D printing. Free grown-up & child workshop, no experience needed. Ages 8+.",
       "engine": "TinkerCAD",
       "difficulty": "beginner",
       "ageRange": "8+",
@@ -4215,6 +4102,21 @@ window.JVDS_CONTENT = {
       ]
     },
     {
+      "id": "godot-starter-arcade",
+      "title": "Godot Starter Arcade: Play and Download Godot 4 Starters",
+      "desc": "Play finished Godot 4 starters in the browser, then download the clean starter project. Includes the expanded Godot Starter Arcade and a JavaScript browser game path for the archiv",
+      "category": "Build & Ship",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/godot-starter-arcade.html",
+      "section": "tools",
+      "aliases": [
+        "godot starters",
+        "defold replacement",
+        "starter arcade"
+      ]
+    },
+    {
       "id": "icon-generator",
       "title": "Icon Generator: Free Game and App Icon Maker",
       "desc": "Make a game or app icon in the browser. Pick colours, shapes and text, then export your icon. Free, no install.",
@@ -4285,6 +4187,21 @@ window.JVDS_CONTENT = {
       ]
     },
     {
+      "id": "mini-park-logic",
+      "title": "Mini-Park Logic: A JavaScript Park Challenge",
+      "desc": "Build paths to connect park guests to every ride in three mini-park logic puzzles. A free browser challenge that teaches JavaScript grid search and a cosy park sim loop. No install",
+      "category": "General",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/mini-park-logic.html",
+      "section": "tools",
+      "aliases": [
+        "park logic",
+        "openrct2 replacement",
+        "cosy park sim"
+      ]
+    },
+    {
       "id": "particle-designer",
       "title": "Particle Designer: Free Game Effects Maker",
       "desc": "Create particle effects for your game in the browser: sparks, smoke and explosions. Tune and export them. Free, no install.",
@@ -4334,6 +4251,21 @@ window.JVDS_CONTENT = {
       ]
     },
     {
+      "id": "save-file-lab",
+      "title": "Save File and Anti-Cheat Lab: A JavaScript Mini-Lab",
+      "desc": "Learn how games save progress, spot a tampered score and pick a fair rule to validate saves. A free JavaScript mini-lab and smart-creator guide for young game makers. No install.",
+      "category": "General",
+      "tags": [],
+      "comingSoon": false,
+      "url": "/tools/save-file-lab.html",
+      "section": "tools",
+      "aliases": [
+        "save file",
+        "anti-cheat",
+        "cyber defender replacement"
+      ]
+    },
+    {
       "id": "sound-studio",
       "title": "Audio Studio: Free Game Sound Maker in Your Browser",
       "desc": "Make sound effects and music for your game in the browser. Design, preview and export audio. Free, no install.",
@@ -4373,6 +4305,23 @@ window.JVDS_CONTENT = {
       "aliases": [
         "sprite sheet animator",
         "Sprite Sheet Animator"
+      ]
+    },
+    {
+      "id": "sprite-frame-playground",
+      "title": "Sprite and Frame Playground: Build a Fighter's Moves",
+      "desc": "Play with animation frames for a pixel fighter. Pick a move, step through frames, tune the speed and read startup, active and recovery frame data. Free browser playground, no insta",
+      "category": "Make Art",
+      "tags": [
+        "Pixel Art"
+      ],
+      "comingSoon": false,
+      "url": "/tools/sprite-frame-playground.html",
+      "section": "tools",
+      "aliases": [
+        "sprite frames",
+        "fighter frames",
+        "mugen replacement"
       ]
     },
     {
@@ -5706,36 +5655,36 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-19T23:13:40.000Z",
-    "workshops": 218,
-    "workshopPages": 228,
+    "generated": "2026-12-20T09:22:17.000Z",
+    "workshops": 211,
+    "workshopPages": 220,
     "games": 34,
-    "tools": 54,
-    "guides": 33,
+    "tools": 59,
+    "guides": 34,
     "books": 5,
     "engines": {
-      "Blender": 10,
-      "C++": 9,
+      "Blender": 8,
+      "C++": 7,
       "GDevelop": 6,
-      "General": 40,
+      "General": 39,
       "GML/GameMaker": 5,
-      "Godot": 29,
+      "Godot": 30,
       "JavaScript": 7,
       "Minecraft": 17,
       "PICO-8": 7,
       "Python": 9,
-      "Roblox": 14,
-      "Scratch": 7,
+      "Roblox": 8,
+      "Scratch": 8,
       "Stardew Valley": 14,
       "Terraria": 16,
-      "TinkerCAD": 9,
+      "TinkerCAD": 11,
       "Unity": 9,
       "Unreal": 10
     },
     "toolCategories": {
-      "General": 7,
-      "Build & Ship": 3,
-      "Make Art": 8,
+      "General": 10,
+      "Build & Ship": 4,
+      "Make Art": 9,
       "Reference": 17,
       "Build Worlds": 14,
       "Plan & Write": 4,
@@ -5935,7 +5884,9 @@ window.JVDS_CONTENT = {
       "section": "guides",
       "source": "workshops",
       "category": "Cheat Sheet",
-      "tags": [],
+      "tags": [
+        "cozy-sim"
+      ],
       "engine": "Stardew Valley",
       "cover": "/og/stardew-world-workshop.png"
     },
@@ -6018,6 +5969,16 @@ window.JVDS_CONTENT = {
       "title": "Character-Driven Accessibility",
       "desc": "Accessibility settings with character voices. Screen reader, reduced motion, high contrast, font size - offline-first.",
       "url": "/tools/accessibility.html",
+      "section": "guides",
+      "source": "tools",
+      "category": "Reference",
+      "tags": []
+    },
+    {
+      "id": "code-ladder",
+      "title": "Code Ladder: JavaScript to GDScript to C# to C++",
+      "desc": "One clear coding ladder for the archived Java track: start in JavaScript, move to GDScript in Godot, then C# in Unity and C++ with SFML. See which workshop to open at every rung.",
+      "url": "/tools/code-ladder.html",
       "section": "guides",
       "source": "tools",
       "category": "Reference",
