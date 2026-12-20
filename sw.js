@@ -79,7 +79,9 @@
 // v77 - precache the 9 smaller arcade games (under 50KB) so they open offline
 //       without a prior visit; the 5 largest games still cache on first play.
 // v78 - precache the Low Poly Rally demo on demand so repeat plays start fast.
-const CACHE='jvds-v82';
+// v83 - A3926: precache the Godot browser companions (node canvas, GDScript
+//       checker, error fixer) and the active Godot episodes that embed them.
+const CACHE='jvds-v83';
 const CORE=[
   '/',
   '/offline.html',
@@ -233,6 +235,30 @@ const CORE=[
   '/workshops/my-first-browser-game.html',
   '/workshops/my-first-python-game.html',
   '/workshops/my-first-cpp-game.html',
+  // A3926: zero-install Godot browser companions and every active Godot episode.
+  '/assets/js/godot-companions.js',
+  '/assets/css/godot-companions.css',
+  '/workshops/space_invaders_tutorial.html',
+  '/workshops/jump-jump-mario-workshop.html',
+  '/workshops/barrel-blast-workshop.html',
+  '/workshops/godot-racing-workshop.html',
+  '/workshops/godot-racing-workshop-2.html',
+  '/workshops/nuclear-throne-guide.html',
+  '/workshops/fairy-survivors-guide.html',
+  '/workshops/pixel-quest-workshop.html',
+  '/workshops/godot-gatekeeper-3d-part1.html',
+  '/workshops/godot-gatekeeper-3d-part2.html',
+  '/workshops/night-watch-workshop.html',
+  '/workshops/night-watch-part2-workshop.html',
+  '/workshops/night-watch-part3-workshop.html',
+  '/workshops/godot-autoclicker-workshop.html',
+  '/workshops/godot-creator-brief.html',
+  '/workshops/godot-gdscript-essentials.html',
+  '/workshops/godot-rally-workshop.html',
+  '/workshops/godot-world-workshop.html',
+  '/workshops/godot_tutorial.html',
+  '/workshops/traffic-dash-workshop.html',
+  '/workshops/stormcrest-royale-workshop.html',
   '/style-workshop-bundle.css',
   '/style-workshop-hub.css',
   '/style-workshop-welcome.css',
