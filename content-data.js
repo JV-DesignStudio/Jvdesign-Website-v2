@@ -19,7 +19,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-animation-workshop.webp",
       "url": "/workshops/blender-animation-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-cube-workshop",
@@ -37,7 +41,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-cube-workshop.webp",
       "url": "/workshops/blender-cube-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-lighting-workshop",
@@ -55,7 +63,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-lighting-workshop.webp",
       "url": "/workshops/blender-lighting-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-materials-workshop",
@@ -73,7 +85,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-materials-workshop.webp",
       "url": "/workshops/blender-materials-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-scene-workshop",
@@ -91,7 +107,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-scene-workshop.webp",
       "url": "/workshops/blender-scene-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-character-workshop",
@@ -109,7 +129,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-character-workshop.webp",
       "url": "/workshops/blender-character-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "blender-rigging-workshop",
@@ -127,7 +151,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/blender-rigging-workshop.webp",
       "url": "/workshops/blender-rigging-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "cpp-platformer-part2-workshop",
@@ -145,6 +173,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/cpp-platformer-part2-workshop.webp",
       "url": "/workshops/cpp-platformer-part2-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -161,6 +193,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/cpp-breakout-workshop.webp",
       "url": "/workshops/cpp-breakout-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -179,6 +215,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/cpp-platformer-workshop.webp",
       "url": "/workshops/cpp-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -195,6 +235,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/cpp-pong-workshop.webp",
       "url": "/workshops/cpp-pong-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      },
       "legacyDuplicateOf": "course-pong"
     },
     {
@@ -211,6 +255,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/cpp-snake-workshop.webp",
       "url": "/workshops/cpp-snake-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Snake Archetype Demo",
+        "url": "/workshops/demos/archetype-snake.html"
+      },
       "legacyDuplicateOf": "course-snake"
     },
     {
@@ -226,7 +274,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/cpp-tower-part1-workshop.webp",
       "url": "/workshops/cpp-tower-part1-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "cpp-tower-part2-workshop",
@@ -241,7 +293,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/cpp-tower-part2-workshop.webp",
       "url": "/workshops/cpp-tower-part2-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "gdevelop-platformer-workshop",
@@ -259,6 +315,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/gdevelop-platformer-workshop.webp",
       "url": "/workshops/gdevelop-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -276,7 +336,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-pointclick-workshop.webp",
       "url": "/workshops/gdevelop-pointclick-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "gdevelop-pong-workshop",
@@ -292,6 +356,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/gdevelop-pong-workshop.webp",
       "url": "/workshops/gdevelop-pong-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      },
       "legacyDuplicateOf": "course-pong"
     },
     {
@@ -308,6 +376,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/gdevelop-snake-workshop.webp",
       "url": "/workshops/gdevelop-snake-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Snake Archetype Demo",
+        "url": "/workshops/demos/archetype-snake.html"
+      },
       "legacyDuplicateOf": "course-snake"
     },
     {
@@ -325,7 +397,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-shooter-workshop.webp",
       "url": "/workshops/gdevelop-shooter-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "gdevelop-adventure-workshop",
@@ -342,7 +418,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#00bfa5",
       "cover": "/assets/workshop-covers/gdevelop-adventure-workshop.webp",
       "url": "/workshops/gdevelop-adventure-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "world-builder-3d",
@@ -393,7 +473,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/barrel-blast-workshop.webp",
       "url": "/workshops/barrel-blast-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Barrel Blast Demo",
+        "url": "/workshops/demos/barrel-blast/index.html"
+      }
     },
     {
       "id": "build-a-game-15-min",
@@ -490,7 +574,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/jump-jump-mario-workshop.webp",
       "url": "/workshops/jump-jump-mario-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "make-a-trading-card",
@@ -577,7 +665,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ffd166",
       "cover": "/og/my-first-browser-game.webp",
       "url": "/workshops/my-first-browser-game.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "my-first-cpp-game",
@@ -596,7 +688,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-cpp-game.webp",
       "url": "/workshops/my-first-cpp-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "my-first-gamemaker-game",
@@ -618,7 +714,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-gamemaker-game.webp",
       "url": "/workshops/my-first-gamemaker-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "my-first-gdevelop-game",
@@ -638,7 +738,11 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/my-first-gdevelop-game.webp",
       "url": "/workshops/my-first-gdevelop-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "my-first-minecraft-mod",
@@ -676,7 +780,11 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/my-first-pico8-game.webp",
       "url": "/workshops/my-first-pico8-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Snake Archetype Demo",
+        "url": "/workshops/demos/archetype-snake.html"
+      }
     },
     {
       "id": "my-first-python-game",
@@ -695,7 +803,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-python-game.webp",
       "url": "/workshops/my-first-python-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Catch Archetype Demo",
+        "url": "/workshops/demos/archetype-catch.html"
+      }
     },
     {
       "id": "my-first-roblox-studio-game",
@@ -718,7 +830,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-roblox-studio-game.webp",
       "url": "/workshops/my-first-roblox-studio-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "my-first-scratch-game",
@@ -737,7 +853,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#FF7700",
       "cover": "/og/my-first-scratch-game.webp",
       "url": "/workshops/my-first-scratch-game.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Catch Archetype Demo",
+        "url": "/workshops/demos/archetype-catch.html"
+      }
     },
     {
       "id": "my-first-unity-game",
@@ -760,7 +880,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-unity-game.webp",
       "url": "/workshops/my-first-unity-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "my-first-unreal-game",
@@ -780,7 +904,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-unreal-game.webp",
       "url": "/workshops/my-first-unreal-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "my-first-video-game",
@@ -802,7 +930,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/my-first-video-game.webp",
       "url": "/workshops/my-first-video-game.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "night-watch-workshop",
@@ -820,7 +952,11 @@ window.JVDS_CONTENT = {
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "night-watch-part2-workshop",
@@ -836,7 +972,11 @@ window.JVDS_CONTENT = {
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-part2-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "night-watch-part3-workshop",
@@ -854,7 +994,11 @@ window.JVDS_CONTENT = {
       "cover": "/crypt-crawlers.webp",
       "url": "/workshops/night-watch-part3-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "nuclear-blueprint",
@@ -887,7 +1031,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/pixel-quest-workshop.webp",
       "url": "/workshops/pixel-quest-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Pixel Quest Demo",
+        "url": "/workshops/demos/pixel-quest/index.html"
+      }
     },
     {
       "id": "race-builder",
@@ -969,6 +1117,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/gml-breakout-workshop.webp",
       "url": "/workshops/gml-breakout-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -987,6 +1139,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/gml-platformer-workshop.webp",
       "url": "/workshops/gml-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -1003,6 +1159,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/gml-pong-workshop.webp",
       "url": "/workshops/gml-pong-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      },
       "legacyDuplicateOf": "course-pong"
     },
     {
@@ -1037,7 +1197,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/gml-rpg-workshop.webp",
       "url": "/workshops/gml-rpg-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "stormcrest-royale-advance",
@@ -1100,8 +1264,8 @@ window.JVDS_CONTENT = {
       "section": "workshops",
       "needs": "install",
       "alternative": {
-        "title": "Godot Racing Build Canvas",
-        "url": "/workshops/godot-racing-2-canvas.html"
+        "title": "Play a racing game in your browser",
+        "url": "/workshops/demos/archetype-racing.html"
       }
     },
     {
@@ -1436,7 +1600,7 @@ window.JVDS_CONTENT = {
     {
       "id": "godot_tutorial",
       "title": "How To Godot 4 Build Your First Platformer",
-      "desc": "A complete beginner guide to building a 2D platformer in Godot 4 with GDScript. 8 modules, free PDF, ages 10+. By JVDesignStudio.",
+      "desc": "A complete beginner guide to building a 2D platformer in Godot 4 with GDScript. 7 guided steps, free PDF, ages 10+. By JVDesignStudio.",
       "engine": "Godot",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -1445,15 +1609,15 @@ window.JVDS_CONTENT = {
         "platformer",
         "2d"
       ],
-      "steps": 6,
-      "themeColor": "#BC4749",
+      "steps": 7,
+      "themeColor": "#478cbf",
       "cover": "/how-to-godot.webp",
       "url": "/workshops/godot_tutorial.html",
       "section": "workshops",
       "needs": "install",
       "alternative": {
-        "title": "Godot Basics Build Canvas",
-        "url": "/workshops/godot-tutorial-canvas.html"
+        "title": "Play a platformer in your browser",
+        "url": "/workshops/demos/archetype-platformer.html"
       },
       "legacyDuplicateOf": "course-platformer"
     },
@@ -1570,7 +1734,7 @@ window.JVDS_CONTENT = {
       "tags": [
         "3d"
       ],
-      "steps": 6,
+      "steps": 10,
       "themeColor": "#0f1117",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-gatekeeper-3d-part1.html",
@@ -1590,7 +1754,7 @@ window.JVDS_CONTENT = {
       "ageRange": "8+",
       "type": "workshop",
       "tags": [],
-      "steps": 6,
+      "steps": 7,
       "themeColor": "#0f1117",
       "cover": "/godot-teaser.webp",
       "url": "/workshops/godot-gatekeeper-3d-part2.html",
@@ -1659,6 +1823,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/js-platformer-part2-workshop.webp",
       "url": "/workshops/js-platformer-part2-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -1675,6 +1843,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/js-breakout-workshop.webp",
       "url": "/workshops/js-breakout-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -1690,7 +1862,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/js-flappy-workshop.webp",
       "url": "/workshops/js-flappy-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "js-memory-workshop",
@@ -1705,7 +1881,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/js-memory-workshop.webp",
       "url": "/workshops/js-memory-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Match-3 Archetype Demo",
+        "url": "/workshops/demos/archetype-match3.html"
+      }
     },
     {
       "id": "js-platformer-builder",
@@ -1739,6 +1919,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/js-snake-workshop.webp",
       "url": "/workshops/js-snake-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Snake Archetype Demo",
+        "url": "/workshops/demos/archetype-snake.html"
+      },
       "legacyDuplicateOf": "course-snake"
     },
     {
@@ -1979,7 +2163,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/minecraft-world-workshop.png",
       "url": "/workshops/minecraft-world-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "minecraft-custom-tool-mod",
@@ -2010,7 +2198,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-dungeon-workshop.webp",
       "url": "/workshops/pico8-dungeon-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "pico8-match3-workshop",
@@ -2027,7 +2219,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-match3-workshop.webp",
       "url": "/workshops/pico8-match3-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Match-3 Archetype Demo",
+        "url": "/workshops/demos/archetype-match3.html"
+      }
     },
     {
       "id": "pico8-platformer-workshop",
@@ -2045,6 +2241,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/pico8-platformer-workshop.webp",
       "url": "/workshops/pico8-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -2061,6 +2261,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/pico8-pong-workshop.webp",
       "url": "/workshops/pico8-pong-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      },
       "legacyDuplicateOf": "course-pong"
     },
     {
@@ -2077,6 +2281,10 @@ window.JVDS_CONTENT = {
       "cover": "/assets/workshop-covers/pico8-snake-workshop.webp",
       "url": "/workshops/pico8-snake-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Snake Archetype Demo",
+        "url": "/workshops/demos/archetype-snake.html"
+      },
       "legacyDuplicateOf": "course-snake"
     },
     {
@@ -2094,7 +2302,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff004d",
       "cover": "/assets/workshop-covers/pico8-shooter-workshop.webp",
       "url": "/workshops/pico8-shooter-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      }
     },
     {
       "id": "pico8-studio",
@@ -2128,6 +2340,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/python-breakout-part2-workshop.webp",
       "url": "/workshops/python-breakout-part2-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -2144,6 +2360,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/python-breakout-workshop.webp",
       "url": "/workshops/python-breakout-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -2159,7 +2379,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/python-catch-workshop.webp",
       "url": "/workshops/python-catch-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Catch Archetype Demo",
+        "url": "/workshops/demos/archetype-catch.html"
+      }
     },
     {
       "id": "python-dodge-workshop",
@@ -2174,7 +2398,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/python-dodge-workshop.webp",
       "url": "/workshops/python-dodge-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Catch Archetype Demo",
+        "url": "/workshops/demos/archetype-catch.html"
+      }
     },
     {
       "id": "python-maze-workshop",
@@ -2189,7 +2417,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/python-maze-workshop.webp",
       "url": "/workshops/python-maze-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Maze Archetype Demo",
+        "url": "/workshops/demos/archetype-maze.html"
+      }
     },
     {
       "id": "python-platformer-part2-workshop",
@@ -2207,6 +2439,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/python-platformer-part2-workshop.webp",
       "url": "/workshops/python-platformer-part2-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -2240,6 +2476,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/python-platformer-workshop.webp",
       "url": "/workshops/python-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -2444,7 +2684,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/scratch-clicker-workshop.webp",
       "url": "/workshops/scratch-clicker-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Clicker Archetype Demo",
+        "url": "/workshops/demos/archetype-clicker.html"
+      }
     },
     {
       "id": "scratch-catch-workshop",
@@ -2459,7 +2703,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/scratch-catch-workshop.webp",
       "url": "/workshops/scratch-catch-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Catch Archetype Demo",
+        "url": "/workshops/demos/archetype-catch.html"
+      }
     },
     {
       "id": "scratch-maze-workshop",
@@ -2474,7 +2722,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/scratch-maze-workshop.webp",
       "url": "/workshops/scratch-maze-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Maze Archetype Demo",
+        "url": "/workshops/demos/archetype-maze.html"
+      }
     },
     {
       "id": "scratch-platformer-workshop",
@@ -2492,6 +2744,10 @@ window.JVDS_CONTENT = {
       "cover": "/og/scratch-platformer-workshop.webp",
       "url": "/workshops/scratch-platformer-workshop.html",
       "section": "workshops",
+      "alternative": {
+        "title": "Platformer Archetype Demo",
+        "url": "/workshops/demos/archetype-platformer.html"
+      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -2507,7 +2763,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/scratch-quiz-workshop.webp",
       "url": "/workshops/scratch-quiz-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Clicker Archetype Demo",
+        "url": "/workshops/demos/archetype-clicker.html"
+      }
     },
     {
       "id": "scratch-studio",
@@ -2557,7 +2817,11 @@ window.JVDS_CONTENT = {
       "themeColor": "#ff7700",
       "cover": "/og/scratch-story-workshop.webp",
       "url": "/workshops/scratch-story-workshop.html",
-      "section": "workshops"
+      "section": "workshops",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "stardew-world-workshop",
@@ -2575,7 +2839,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/stardew-world-workshop.png",
       "url": "/workshops/stardew-world-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "stardew-world-ep1-setup",
@@ -2808,6 +3076,10 @@ window.JVDS_CONTENT = {
       "url": "/workshops/terraria-mod-workshop.html",
       "section": "workshops",
       "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      },
       "legacyOverride": true
     },
     {
@@ -2841,7 +3113,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/terraria-world-workshop.png",
       "url": "/workshops/terraria-world-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "terraria-world-ep1-setup",
@@ -3222,6 +3498,10 @@ window.JVDS_CONTENT = {
       "url": "/workshops/unity-breakout-workshop.html",
       "section": "workshops",
       "needs": "install",
+      "alternative": {
+        "title": "Breakout Archetype Demo",
+        "url": "/workshops/demos/archetype-breakout.html"
+      },
       "legacyDuplicateOf": "course-breakout"
     },
     {
@@ -3239,6 +3519,10 @@ window.JVDS_CONTENT = {
       "url": "/workshops/unity-pong-workshop.html",
       "section": "workshops",
       "needs": "install",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      },
       "legacyDuplicateOf": "course-pong"
     },
     {
@@ -3257,7 +3541,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unity-action-rpg-workshop.webp",
       "url": "/workshops/unity-action-rpg-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "RPG Archetype Demo",
+        "url": "/workshops/demos/archetype-rpg.html"
+      }
     },
     {
       "id": "unity-ui-workshop",
@@ -3273,7 +3561,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unity-ui-workshop.webp",
       "url": "/workshops/unity-ui-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Clicker Archetype Demo",
+        "url": "/workshops/demos/archetype-clicker.html"
+      }
     },
     {
       "id": "unity-2d-platformer",
@@ -3330,7 +3622,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unity-multiplayer-workshop.webp",
       "url": "/workshops/unity-multiplayer-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      }
     },
     {
       "id": "unity-studio",
@@ -3384,7 +3680,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unreal-advanced-workshop.webp",
       "url": "/workshops/unreal-advanced-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "unreal-fighter-workshop",
@@ -3400,7 +3700,11 @@ window.JVDS_CONTENT = {
       "cover": "/UnrealFighter.webp",
       "url": "/workshops/unreal-fighter-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      }
     },
     {
       "id": "unreal-zombie-survivor",
@@ -3486,7 +3790,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unreal-basics-workshop.webp",
       "url": "/workshops/unreal-basics-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Adventure Archetype Demo",
+        "url": "/workshops/demos/archetype-adventure.html"
+      }
     },
     {
       "id": "unreal-multiplayer-workshop",
@@ -3502,7 +3810,11 @@ window.JVDS_CONTENT = {
       "cover": "/og/unreal-multiplayer-workshop.webp",
       "url": "/workshops/unreal-multiplayer-workshop.html",
       "section": "workshops",
-      "needs": "install"
+      "needs": "install",
+      "alternative": {
+        "title": "Pong Archetype Demo",
+        "url": "/workshops/demos/archetype-pong.html"
+      }
     },
     {
       "id": "unreal-top-down-shooter",
@@ -5655,7 +5967,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-20T09:22:17.000Z",
+    "generated": "2026-12-22T17:54:46.000Z",
     "workshops": 211,
     "workshopPages": 220,
     "games": 34,
