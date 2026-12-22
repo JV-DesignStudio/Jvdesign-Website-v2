@@ -13,10 +13,6 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<!-- Shared security fallbacks (A781): GitHub Pages ignores _headers, so every page
-     carries this meta CSP + referrer policy until hosting honours _headers.
-     Keep in sync with the Content-Security-Policy line in _headers, minus
-     frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xCCyGmwaBtIdKzWF5UVAq3sre8H/3Z1IqJPVbOZiJQI=' 'sha256-OWg1reMmeW5RLS6EY+XSBh3HxZiOFRUKqjf/+w+B5oM=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -41,9 +37,11 @@
 
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="../style-shared.css?v=17">
-<link rel="stylesheet" href="../workshop-canvas.css?v=2">
+<link rel="stylesheet" href="../style-workshop-gold.css?v=2">
 <link rel="stylesheet" href="../style-workshop.css?v=17">
 <link rel="stylesheet" href="../style-workshop-godot-gatekeeper.css?v=2">
+<link rel="stylesheet" href="/assets/css/engine-feel.css">
+<link rel="stylesheet" href="/assets/css/workshop-explain.css">
 <script defer src="../player-profile.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Course","name":"Who Goes There? Part 1: Build a 3D Co-op Checkpoint in Godot","description":"Part 1 of a free two-part Godot 4 workshop for ages 8+ with a grown-up. Build a 3D checkpoint base, connect players over the network, scan visitors with a thermometer and run the gate levers.","url":"https://jvdesignstudio.co.uk/workshops/godot-gatekeeper-3d-part1.html","provider":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"},"isAccessibleForFree":true,"educationalLevel":"Beginner","inLanguage":"en"}
@@ -57,7 +55,7 @@
 <link rel="stylesheet" href="/assets/css/godot-companions.css">
 <link rel="stylesheet" href="/assets/css/godot-ladder.css">
 </head>
-<body>
+<body class="gs-page" data-steps-key="jvds-godot-gatekeeper3d-p1-v2" data-workshop-total="10" data-profile-id="godot-gatekeeper-3d-part1">
 
 <!-- BUILD:nav-content -->
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -124,43 +122,115 @@
   <span style="color:var(--text)">Who Goes There?</span>
 </nav>
 
-<!-- STICKY PROGRESS -->
-<div class="progress-bar" id="progress-bar">
-  <div class="xp-block">
-    <span class="xp-label">XP</span>
-    <span class="xp-value" id="xp-count">0</span>
-    <span class="xp-unit">pts</span>
+<!-- GS-HERO -->
+<section class="gs-hero" aria-labelledby="gs-hero-title">
+  <p class="gs-hero-kicker">Godot 3D Workshop Series · Part 1</p>
+  <h1 id="gs-hero-title">Who Goes There?</h1>
+  <p class="gs-hero-sub">3D Co-op Edition: The Base &amp; Co-op Mechanics</p>
+  <div class="gs-hero-tags">
+    <span class="gs-tag">Age 8+ with grown-up</span>
+    <span class="gs-tag">2 - 3 hours</span>
+    <span class="gs-tag">Godot 4 · Free</span>
   </div>
-  <div class="dots-wrap" id="dots-wrap"></div>
-  <div class="day-label">PART <span>1 / 2</span></div>
-</div>
+  <svg class="gs-hero-deco" viewBox="0 0 120 60" aria-hidden="true"><rect x="10" y="30" width="30" height="20" rx="2" fill="rgba(71,140,191,.18)"/><rect x="45" y="20" width="25" height="30" rx="2" fill="rgba(71,140,191,.25)"/><rect x="75" y="10" width="35" height="40" rx="2" fill="rgba(71,140,191,.15)"/><circle cx="57" cy="35" r="4" fill="rgba(112,163,167,.35)"/></svg>
+</section>
 
-<!-- HERO -->
-<div class="page-wrap">
-<div class="hero">
-  <div class="hero-eyebrow">GODOT 3D WORKSHOP SERIES · PART 1</div>
-  <h1>WHO GOES<br><span>THERE?</span></h1>
-  <div class="hero-sub">3D Co-op Edition: The Base &amp; Co-op Mechanics</div>
-  <div class="hero-tags">
-    <span class="hero-tag age">Age 8+ with grown-up</span>
-    <span class="hero-tag time">⏱ 2 to 3 hours</span>
-    <span class="hero-tag eng">Godot 4 · Free!</span>
+<!-- GS-PROGRESS -->
+<nav class="gs-progress" aria-label="Step progress">
+  <ol class="gs-progress-list">
+    <li><a href="#step-1"><span>1</span></a></li>
+    <li><a href="#step-2"><span>2</span></a></li>
+    <li><a href="#step-3"><span>3</span></a></li>
+    <li><a href="#step-4"><span>4</span></a></li>
+    <li><a href="#step-5"><span>5</span></a></li>
+    <li><a href="#step-6"><span>6</span></a></li>
+    <li><a href="#step-7"><span>7</span></a></li>
+    <li><a href="#step-8"><span>8</span></a></li>
+    <li><a href="#step-9"><span>9</span></a></li>
+    <li><a href="#step-10"><span>10</span></a></li>
+  </ol>
+</nav>
+
+<!-- WS-OUTCOME:START -->
+<section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="godot-gatekeeper-3d-part1">
+  <div class="ws-outcome-inner">
+    <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
+    <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
+    <dl class="ws-outcome-list">
+      <div class="ws-outcome-item"><dt>Your project</dt><dd>Who Goes There? Part 1: Build a 3D Co-op Checkpoint in Godot</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Part 1 of a free two-part Godot 4 workshop for ages 8+ with a grown-up. Build a 3D checkpoint base, connect players over the network, scan visitors with a thermometer and run the gate levers.</dd></div>
+      <div class="ws-outcome-item"><dt>Finish with</dt><dd>a playable game you can show someone</dd></div>
+      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding one feature or level of your own</dd></div>
+    </dl>
   </div>
-</div>
+</section>
+<!-- WS-OUTCOME:END -->
+
+<!-- WS-RELEASE:START -->
+<section class="ws-release" aria-labelledby="ws-release-title" data-workshop-release="godot-gatekeeper-3d-part1">
+  <div class="ws-release-inner">
+    <p class="ws-release-kicker">Stardust's five moves</p>
+    <h2 class="ws-release-title" id="ws-release-title">Don't just copy it. Own it.</h2>
+    <p class="ws-release-intro">Copying the finished code proves it runs. Explaining and changing it proves you understand it. Work through these five moves.</p>
+    <ol class="ws-release-stages">
+      <li class="ws-release-stage" data-stage="see">
+        <strong>1. See it <span>Stardust</span></strong>
+        <span>Watch the finished build work before you type anything. Notice one thing it does that you want to keep. <a href="#step-1">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="understand">
+        <strong>2. Understand it <span>Lumo</span></strong>
+        <span>Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it. <a href="gdscript-cheatsheet.html">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="build">
+        <strong>3. Build it <span>Ember</span></strong>
+        <span>Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you. <a href="#step-1">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="fix">
+        <strong>4. Fix it <span>Pip</span></strong>
+        <span>Try Pip's Debug It challenge. Find the bug from the clues before you open the answer. <a href="engine-godot.html#ws-debug-title">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="own">
+        <strong>5. Own it <span>Echo</span></strong>
+        <span>Change one thing the guide never asked for: adding one feature or level of your own. If your version runs, it is yours. <a href="#ws-outcome-title">Open it</a></span>
+      </li>
+    </ol>
+  </div>
+</section>
+<!-- WS-RELEASE:END -->
+
+<!-- GS-SECTION: SESSION PLANNER -->
+<section class="gs-section" id="how">
+  <h2>Plan your session</h2>
+  <div class="gs-planner">
+    <div class="gs-planner-card">
+      <strong>Quick session (45 min)</strong>
+      <p>Steps 1 - 3: build the base, connect players, walk around.</p>
+    </div>
+    <div class="gs-planner-card">
+      <strong>Standard session (90 min)</strong>
+      <p>Steps 1 - 7: build, connect, spawn visitors, tools and gate.</p>
+    </div>
+    <div class="gs-planner-card">
+      <strong>Full build (2 - 3 hr)</strong>
+      <p>All 10 steps: complete checkpoint with day cycle and art swap.</p>
+    </div>
+  </div>
+  <p class="gs-section-note">Your progress saves automatically. Pick up where you left off.</p>
+</section>
 
 <!-- INTRO BRIEF -->
-<div class="intro-brief">
+<div class="intro-brief" style="max-width:900px;margin:0 auto 20px;padding:0 20px">
   <div class="brief-col child">
-    <h2>👶 FOR THE LITTLE CODER</h2>
+    <h2>For the little coder</h2>
     <p>Instead of flat paper on a desk, we're walking around a real 3D world! You can walk up to the gate, look at survivors face-to-face, and team up with your grown-up to run the base.</p>
   </div>
   <div class="brief-col parent">
-    <h2>👨‍👩‍👧 FOR THE GROWN-UP</h2>
+    <h2>For the grown-up</h2>
     <p>Moving from 2D UI to 3D requires <code>CharacterBody3D</code> nodes and Godot's built-in High-Level Multiplayer (<code>ENetMultiplayerPeer</code>) so players can connect and share the same checkpoint lobby.</p>
   </div>
 </div>
 
-<!-- PRACTICE: Echo's Incident Room (break it, then fix it) -->
+<!-- PRACTICE: Echo's Incident Room -->
 <section class="gk-practice" id="incident-room" aria-labelledby="incident-title" style="max-width:900px;margin:28px auto 0;padding:0 20px">
   <p class="gk-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's Incident Room</p>
   <h2 class="gk-h2" id="incident-title">Break it, then fix it</h2>
@@ -241,7 +311,7 @@ return <select class="gk-blank" data-answer="true" aria-label="Safe result"><opt
   </div>
 </section>
 
-<!-- PRACTICE: Lumo's Inspection Test (your turn) -->
+<!-- PRACTICE: Lumo's Inspection Test -->
 <section class="gk-practice" id="inspection-test" aria-labelledby="inspection-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
   <p class="gk-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's Inspection Test</p>
   <h2 class="gk-h2" id="inspection-title">Your turn: write the visitor check</h2>
@@ -282,7 +352,6 @@ func is_safe(stats, rule):
   </div>
 </section>
 
-<!-- STEPS -->
 <!-- LEAD-IN to the real 3D build -->
 <div class="cw-header" style="max-width:900px;margin:24px auto 0">
   <h2>Build the 3D checkpoint in ten steps</h2>
@@ -292,27 +361,588 @@ func is_safe(stats, rule):
 <!-- GCOMP:START -->
 <section class="gcomp" data-gcomp-episode="godot-gatekeeper-3d-part1" aria-label="Godot browser companions"></section>
 <!-- GCOMP:END -->
-<div class="steps-list" id="steps-list"></div>
 
-<noscript>
-  <section class="gk-noscript" aria-label="Who Goes There? Part 1 steps">
-    <h2>Who Goes There? Part 1: the ten steps</h2>
-    <p>These steps normally open in the interactive guide. With JavaScript off you can still read and follow them here, then open the project in Godot. The finished game is on the workshop page.</p>
-    <ol>
-      <li><strong>The 3D Base Environment</strong> &mdash; build a grey-box scene with a floor, walls and a checkpoint booth. Script: <code>world.gd</code>.</li>
-      <li><strong>Connecting Together (Local Co-op)</strong> &mdash; use Godot's multiplayer tools so players share one base. Script: <code>menu.gd</code>.</li>
-      <li><strong>Walking Around the Checkpoint</strong> &mdash; give the player 3D movement and a RayCast3D to interact. Script: <code>player.gd</code>.</li>
-      <li><strong>The 3D Survivor Spawner</strong> &mdash; spawn visitors that walk to the gate and stop. Script: <code>survivor_3d.gd</code>.</li>
-      <li><strong>Shared Tools, The 3D Thermometer</strong> &mdash; scan a visitor to reveal their temperature. Script: <code>thermometer.gd</code>.</li>
-      <li><strong>The Daily Rulebook</strong> &mdash; show the day's rule on a board in the booth. Script: <code>rulebook.gd</code>.</li>
-      <li><strong>The Co-op Gate Levers</strong> &mdash; green and red buttons that admit or deny a visitor. Script: <code>gate_controller.gd</code>.</li>
-      <li><strong>Base Health and Alarms</strong> &mdash; mistakes cost shared health and flash a red alarm. Script: <code>game_manager.gd</code>.</li>
-      <li><strong>The Day Cycle and Lobby</strong> &mdash; a day timer that sends players to the safe room. Script: <code>day_manager.gd</code>.</li>
-      <li><strong>From Grey Box to Final Art (Bonus)</strong> &mdash; swap the placeholders for real low-poly models. Script: <code>character_swap.gd</code>.</li>
-    </ol>
-    <p>Print this page if you want the steps on paper.</p>
-  </section>
-</noscript>
+<!-- ═══════════════ STEP 1 ═══════════════ -->
+<article class="gs-stage" id="step-1" data-step="1">
+<div class="gs-stage-head"><span class="gs-stage-num">1</span><h3>The 3D Base Environment</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Create a 3D scene with a ground floor, walls, and a checkpoint booth  -  your grey-box base!</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>We're building a giant 3D sandbox! Let's place a big floor block and build walls to protect our base.</p>
+<ol>
+<li>Open Godot and create a new project called <code>Gatekeeper_3D</code>.</li>
+<li>Create a new scene with a <code>Node3D</code> root, name it <strong>World</strong>.</li>
+<li>Add a <code>MeshInstance3D</code> child, set its mesh to <strong>PlaneMesh</strong>, and scale it up to make a big floor.</li>
+<li>Add a <code>CharacterBody3D</code> for the player, give it a <code>CollisionShape3D</code> and a <code>MeshInstance3D</code> (CapsuleMesh) so you can see your character.</li>
+<li>Add a <code>Camera3D</code> attached to the player so you can walk around.</li>
+<li>Press <code>Ctrl+S</code> and save as <code>world.tscn</code>.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>The grey-box stage keeps collision simple. Godot can build the collision for you: select a mesh, then use <strong>Mesh → Create Trimesh Static Body</strong> in the toolbar above the 3D view. No manual collision shapes needed yet.</p>
+<ul>
+<li>Select the floor MeshInstance3D, then choose <strong>Mesh → Create Trimesh Static Body</strong> from the 3D view toolbar so the player can stand on it.</li>
+<li>For walls, add more <code>MeshInstance3D</code> with <code>BoxMesh</code> shapes and repeat the Trimesh step.</li>
+<li>Attach <code>world.gd</code> (see code below) to the World node  -  it's minimal for now, just confirms the scene loaded.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>world.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># world.gd: Attach this script to your World Node3D</span>
+<span class="kw">extends</span> <span class="typ">Node3D</span>
+
+<span class="kw">func</span> <span class="fn">_ready</span>() -&gt; <span class="kw">void</span>:
+    <span class="fn">print</span>(<span class="str">"🛡️ Checkpoint is live, Day 1 begins!"</span>)</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Open world.tscn and press F5. Walk around with W A S D.</p>
+<p><strong>👀 You should see:</strong> A grey floor, walls and a booth. You can stand on the floor and bump into the walls.</p>
+<p><strong>✨ One tweak:</strong> Scale the floor PlaneMesh up to 40 and check the walls still reach the edge.</p>
+<details><summary>Need a hint?</summary><p>If you fall through, select the floor and use Mesh &gt; Create Trimesh Static Body so it has collision.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a second room behind the booth. Can you make a corridor that connects them?</p></div>
+</article>
+
+<!-- ═══════════════ STEP 2 ═══════════════ -->
+<article class="gs-stage" id="step-2" data-step="2">
+<div class="gs-stage-head"><span class="gs-stage-num">2</span><h3>Connecting Together  -  Local Co-op</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Use Godot's multiplayer tools so players on the same network can join the same 3D checkpoint.</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>No one survives alone! Let's connect players so you and your grown-up can both be inside the base at the same time.</p>
+<ol>
+<li>Create a new scene called <code>menu.tscn</code> with a <strong>Control</strong> root node.</li>
+<li>Add a <code>VBoxContainer</code>, inside it, add two <strong>Button</strong> nodes: one labelled <em>Host Game</em>, one <em>Join Game</em>.</li>
+<li>Attach <code>menu.gd</code> to the Control node.</li>
+<li>Connect each button's <code>pressed</code> signal to <code>menu.gd</code>.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>ENet is Godot's built-in reliable UDP wrapper. The host creates a server on port 7777; the joiner connects to the host's IP. For local testing, <code>127.0.0.1</code> works. On a real LAN, replace with the host computer's local IP.</p>
+<ul>
+<li>Port <strong>7777</strong> must be unblocked in Windows Firewall / macOS firewall for LAN play.</li>
+<li>To test on one computer, open <strong>Debug → Customize Run Instances</strong> (Godot 4.3+), tick <em>Enable Multiple Instances</em> and set it to 2. Press Host in one window and Join in the other.</li>
+<li>Both players must load from the same <code>world.tscn</code> after connecting, via <code>get_tree().change_scene_to_file()</code>.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>menu.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># menu.gd: Attach to your Control root in menu.tscn</span>
+<span class="kw">extends</span> <span class="typ">Control</span>
+
+<span class="kw">func</span> <span class="fn">_on_host_pressed</span>() -&gt; <span class="kw">void</span>:
+    <span class="kw">var</span> peer <span class="op">=</span> <span class="typ">ENetMultiplayerPeer</span>.<span class="fn">new</span>()
+    peer.<span class="fn">create_server</span>(<span class="num">7777</span>, <span class="num">4</span>)   <span class="cmt"># port 7777, max 4 players</span>
+    multiplayer.multiplayer_peer <span class="op">=</span> peer
+    <span class="fn">get_tree</span>().<span class="fn">change_scene_to_file</span>(<span class="str">"res://world.tscn"</span>)
+
+<span class="kw">func</span> <span class="fn">_on_join_pressed</span>() -&gt; <span class="kw">void</span>:
+    <span class="kw">var</span> peer <span class="op">=</span> <span class="typ">ENetMultiplayerPeer</span>.<span class="fn">new</span>()
+    peer.<span class="fn">create_client</span>(<span class="str">"127.0.0.1"</span>, <span class="num">7777</span>)  <span class="cmt"># same-machine test</span>
+    multiplayer.multiplayer_peer <span class="op">=</span> peer
+    <span class="fn">get_tree</span>().<span class="fn">change_scene_to_file</span>(<span class="str">"res://world.tscn"</span>)</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Open menu.tscn and press F6. Host in one window, Join in another (Debug &gt; Customize Run Instances, two instances).</p>
+<p><strong>👀 You should see:</strong> Both windows change to world.tscn and you can walk around the same base.</p>
+<p><strong>✨ One tweak:</strong> Change the port from 7777 to 7778 in menu.gd on both sides.</p>
+<details><summary>Need a hint?</summary><p>On one PC use 127.0.0.1. On a LAN use the host computer's local IP, and allow port 7777 through the firewall.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a Label that shows the player count after connecting.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 3 ═══════════════ -->
+<article class="gs-stage" id="step-3" data-step="3">
+<div class="gs-stage-head"><span class="gs-stage-num">3</span><h3>Walking Around the Checkpoint</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Write movement code for your 3D character, plus a RayCast3D so players can look at and interact with objects.</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>Time to explore the base! Use the arrow keys on your keyboard to walk forward, backward, and side-to-side. The camera follows your character everywhere.</p>
+<ol>
+<li>Click on your <code>CharacterBody3D</code> player node.</li>
+<li>Choose <strong>Attach Script</strong> and name it <code>player.gd</code>.</li>
+<li>Copy in the code below. It handles walking and gravity.</li>
+<li>Add a <code>RayCast3D</code> as a child of your Camera3D. This is your player's 'reach' to press buttons.</li>
+<li>Put the player in a group: open the <strong>Node</strong> tab → <strong>Groups</strong> → type <code>players</code> → Add.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>Standard Godot 4 CharacterBody3D movement. The RayCast3D lets players interact with gate buttons and tools without needing physics collision  -  <code>get_collider()</code> returns whatever the ray hits.</p>
+<ul>
+<li>Set <code>RayCast3D.target_position</code> to <code>Vector3(0, 0, -3)</code>  -  3 metres ahead of camera.</li>
+<li>Enable <code>RayCast3D.enabled = true</code> in the Inspector.</li>
+<li>In <code>_input()</code>, check <code>ray.is_colliding()</code> and call <code>ray.get_collider().interact()</code> when the player presses E/Space.</li>
+<li>For multiplayer, mark this node <code>set_multiplayer_authority(id)</code>  -  only the owner processes its own input.</li>
+<li>Want WASD? Open <em>Project → Project Settings → Input Map</em>, switch on <em>Show Built-in Actions</em>, and add W, A, S, D to the matching actions.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>player.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># player.gd: Attach to your CharacterBody3D</span>
+<span class="kw">extends</span> <span class="typ">CharacterBody3D</span>
+
+<span class="kw">const</span> SPEED <span class="op">=</span> <span class="num">5.0</span>
+<span class="kw">var</span> gravity: <span class="typ">float</span> <span class="op">=</span> <span class="typ">ProjectSettings</span>.<span class="fn">get_setting</span>(
+    <span class="str">"physics/3d/default_gravity"</span>
+)
+
+<span class="kw">func</span> <span class="fn">_physics_process</span>(delta: <span class="typ">float</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> <span class="kw">not</span> <span class="fn">is_on_floor</span>():
+        velocity.y <span class="op">-=</span> gravity <span class="op">*</span> delta
+
+    <span class="kw">var</span> input_dir <span class="op">:=</span> <span class="typ">Input</span>.<span class="fn">get_vector</span>(
+        <span class="str">"ui_left"</span>, <span class="str">"ui_right"</span>, <span class="str">"ui_up"</span>, <span class="str">"ui_down"</span>
+    )
+    <span class="kw">var</span> dir <span class="op">:=</span> (transform.basis <span class="op">*</span> <span class="typ">Vector3</span>(
+        input_dir.x, <span class="num">0</span>, input_dir.y
+    )).<span class="fn">normalized</span>()
+
+    <span class="kw">if</span> dir:
+        velocity.x <span class="op">=</span> dir.x <span class="op">*</span> SPEED
+        velocity.z <span class="op">=</span> dir.z <span class="op">*</span> SPEED
+    <span class="kw">else</span>:
+        velocity.x <span class="op">=</span> <span class="fn">move_toward</span>(velocity.x, <span class="num">0</span>, SPEED)
+        velocity.z <span class="op">=</span> <span class="fn">move_toward</span>(velocity.z, <span class="num">0</span>, SPEED)
+
+    <span class="fn">move_and_slide</span>()</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Open world.tscn and press F5, then hold W, A, S and D.</p>
+<p><strong>👀 You should see:</strong> The sphere walks in four directions and the camera follows. Space makes it hop.</p>
+<p><strong>✨ One tweak:</strong> Change SPEED in player.gd from 5.0 to 8.0 and press F5 again.</p>
+<details><summary>Need a hint?</summary><p>If the keys do nothing, open the player scene and check player.gd is attached to the CharacterBody3D.</p></details>
+<div class="gs-quiz"><p><strong>Quick check:</strong> Which Godot node lets a 3D character walk and collide?</p><details><summary>Show the answer</summary><p>CharacterBody3D, using move_and_slide(). A Camera3D only looks; it does not move the body.</p></details></div>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a sprint: hold Shift to double SPEED. Can you add a jump too?</p></div>
+</article>
+
+<!-- ═══════════════ STEP 4 ═══════════════ -->
+<article class="gs-stage" id="step-4" data-step="4">
+<div class="gs-stage-head"><span class="gs-stage-num">4</span><h3>The 3D Survivor Spawner</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Spawn 3D survivor blocks at the outer gate that walk up to the checkpoint window and stop.</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>Look! A visitor is walking down the path toward our gate. Let's check who they are! They carry secret stats we need to discover.</p>
+<ol>
+<li>Create a new scene with a <code>CharacterBody3D</code> root and call it <strong>Survivor3D</strong>.</li>
+<li>Add a <code>MeshInstance3D</code> with a tall <code>BoxMesh</code> so you can see the survivor.</li>
+<li>Add a <code>CollisionShape3D</code> to match the box size.</li>
+<li>Attach <code>survivor_3d.gd</code> and copy in the code below  -  it holds secret stats and walks toward the gate!</li>
+<li>Put the survivor in a group: <strong>Node</strong> tab → <strong>Groups</strong> → type <code>survivor</code> → Add.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>The <code>hidden_stats</code> dictionary holds the survivor's secret data. The rule-checking logic in Step 7 compares these values against the current day's rulebook.</p>
+<ul>
+<li>The group name must be exactly <code>survivor</code> (singular). The thermometer, magnifying glass and gate all check for it.</li>
+<li>Set <code>gate_pos</code> to match the real gate position in your world.</li>
+<li>For day-to-day variation, randomise <code>hidden_stats</code> values using <code>randf_range()</code> in <code>_ready()</code>.</li>
+<li>In multiplayer, spawn survivors only on the server (<code>if multiplayer.is_server()</code>) then sync via a spawner node.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>survivor_3d.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># survivor_3d.gd: Attach to your Survivor3D CharacterBody3D root</span>
+<span class="kw">extends</span> <span class="typ">CharacterBody3D</span>
+
+<span class="kw">var</span> hidden_stats: <span class="typ">Dictionary</span> <span class="op">=</span> {
+    <span class="str">"temperature"</span>: <span class="num">102.0</span>,
+    <span class="str">"has_spots"</span>:   <span class="kw">true</span>
+}
+
+<span class="kw">var</span> walk_speed: <span class="typ">float</span> <span class="op">=</span> <span class="num">2.0</span>
+<span class="kw">var</span> gate_pos: <span class="typ">Vector3</span> <span class="op">=</span> <span class="typ">Vector3</span>(<span class="num">0.0</span>, <span class="num">0.0</span>, <span class="num">2.0</span>)
+
+<span class="kw">func</span> <span class="fn">_process</span>(delta: <span class="typ">float</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> position.<span class="fn">distance_to</span>(gate_pos) <span class="op">&gt;</span> <span class="num">0.2</span>:
+        <span class="kw">var</span> dir <span class="op">:=</span> (gate_pos <span class="op">-</span> position).<span class="fn">normalized</span>()
+        position <span class="op">+=</span> dir <span class="op">*</span> walk_speed <span class="op">*</span> delta</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Add your Survivor3D to world.tscn near the gate, then press F5.</p>
+<p><strong>👀 You should see:</strong> A tall block walks from the far end of the path up to the gate and stops.</p>
+<p><strong>✨ One tweak:</strong> Change walk_speed in survivor_3d.gd from 2.0 to 4.0.</p>
+<details><summary>Need a hint?</summary><p>If it never stops, check gate_pos matches the gate's real position in your world.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a third hidden stat like <code>"district"</code> and randomise all stats in <code>_ready()</code>.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 5 ═══════════════ -->
+<article class="gs-stage" id="step-5" data-step="5">
+<div class="gs-stage-head"><span class="gs-stage-num">5</span><h3>Shared Tools  -  The 3D Thermometer</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Build a 3D thermometer players can pick up and carry. When it touches a survivor, reveal their secret temperature!</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>Grab the 3D thermometer tool, walk over to the visitor, and scan them to find their secret temperature! It will appear floating above their head.</p>
+<ol>
+<li>Create a small new <code>Node3D</code> scene, call the root <strong>Thermometer</strong>.</li>
+<li>Add a <code>MeshInstance3D</code> with a small <code>CylinderMesh</code> (paint it red!).</li>
+<li>Add an <code>Area3D</code> with a <code>CollisionShape3D</code>  -  this detects when the tool touches a survivor.</li>
+<li>Connect the <code>Area3D.body_entered</code> signal to <code>thermometer.gd</code>.</li>
+<li>Add a <code>Label3D</code> as a child  -  this shows the temperature float above the survivor's head.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>Area3D is ideal here  -  it triggers overlap events without applying physics. The Label3D floats in 3D world space, always facing camera if you set <code>billboard = BILLBOARD_ENABLED</code>.</p>
+<ul>
+<li>To let players pick up the thermometer, use <code>RayCast3D</code> from Step 3: on interact, reparent the thermometer to the player's hand node.</li>
+<li>In multiplayer, sync the thermometer's position via <code>@export var held_by: int</code> and an <code>@rpc</code> pickup call.</li>
+<li>Set <code>Label3D.pixel_size</code> small (0.005 to 0.01) so text is legible from a normal viewing distance.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>thermometer.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># thermometer.gd: Attach to your Thermometer Node3D</span>
+<span class="kw">extends</span> <span class="typ">Node3D</span>
+
+<span class="at">@onready</span> <span class="kw">var</span> floating_label: <span class="typ">Label3D</span> <span class="op">=</span> $FloatingLabel
+<span class="kw">var</span> is_held: <span class="typ">bool</span> <span class="op">=</span> <span class="kw">false</span>
+
+<span class="kw">func</span> <span class="fn">_ready</span>() -&gt; <span class="kw">void</span>:
+    floating_label.visible <span class="op">=</span> <span class="kw">false</span>
+
+<span class="kw">func</span> <span class="fn">_on_area_3d_body_entered</span>(body: <span class="typ">Node3D</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> body.<span class="fn">is_in_group</span>(<span class="str">"survivor"</span>):
+        <span class="kw">var</span> temp: <span class="typ">float</span> <span class="op">=</span> body.hidden_stats[<span class="str">"temperature"</span>]
+        floating_label.text    <span class="op">=</span> <span class="str">"🌡️ %.1f°F"</span> <span class="op">%</span> temp
+        floating_label.visible <span class="op">=</span> <span class="kw">true</span>
+
+<span class="kw">func</span> <span class="fn">_on_area_3d_body_exited</span>(body: <span class="typ">Node3D</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> body.<span class="fn">is_in_group</span>(<span class="str">"survivor"</span>):
+        floating_label.visible <span class="op">=</span> <span class="kw">false</span></code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Add the Thermometer next to the player and press F5. Walk it into the survivor.</p>
+<p><strong>👀 You should see:</strong> A label floats above the survivor showing a temperature like 102.0 F.</p>
+<p><strong>✨ One tweak:</strong> Set Label3D pixel_size to 0.01 so the text is bigger from far away.</p>
+<details><summary>Need a hint?</summary><p>Only bodies in the survivor group trigger the scan. Check Node &gt; Groups on the survivor.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Build a second tool  -  a magnifying glass that reads <code>has_spots</code> instead of temperature.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 6 ═══════════════ -->
+<article class="gs-stage" id="step-6" data-step="6">
+<div class="gs-stage-head"><span class="gs-stage-num">6</span><h3>The Daily Rulebook</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Spawn a 3D rulebook board inside the checkpoint booth. Day 1 rule: no one in with a temperature over 100°F!</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>What does the boss say we have to look out for today? The rulebook is right inside the booth  -  read it carefully before you stamp anyone!</p>
+<ol>
+<li>Create a flat <code>MeshInstance3D</code> with a <code>BoxMesh</code> inside your booth  -  this is the rulebook board.</li>
+<li>Add a <code>Label3D</code> as a child of it called <strong>RuleSign</strong> and set its text to the Day 1 rule.</li>
+<li>Attach <code>rulebook.gd</code> to the board node so the rules can change each day.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>The rulebook is a data-driven reference  -  new entries are added to the <code>daily_rules</code> dictionary as days increase.</p>
+<ul>
+<li>Call <code>rulebook.update_for_day(current_day)</code> from your DayManager whenever a new day starts.</li>
+<li>In multiplayer, the rulebook update should run on all clients, via an RPC call or by syncing <code>current_day</code>.</li>
+<li>Set <code>Label3D.billboard = BILLBOARD_DISABLED</code>  -  the rulebook should face one direction, not track the camera.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>rulebook.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># rulebook.gd: Attach to your 3D board node inside the booth</span>
+<span class="kw">extends</span> <span class="typ">Node3D</span>
+
+<span class="at">@onready</span> <span class="kw">var</span> rule_sign: <span class="typ">Label3D</span> <span class="op">=</span> $RuleSign
+
+<span class="kw">var</span> daily_rules: <span class="typ">Dictionary</span> <span class="op">=</span> {
+    <span class="num">1</span>: <span class="str">"DO NOT let anyone in\nwith temp over 100°F!"</span>,
+    <span class="num">2</span>: <span class="str">"DO NOT let anyone in\nwith green spots!\nAND: no temp over 100°F!"</span>,
+    <span class="num">3</span>: <span class="str">"ADMIT anyone from District 7.\nDeny all others with temp &gt; 100°F."</span>
+}
+
+<span class="kw">func</span> <span class="fn">_ready</span>() -&gt; <span class="kw">void</span>:
+    <span class="fn">update_for_day</span>(<span class="typ">GameManager</span>.current_day)
+
+<span class="kw">func</span> <span class="fn">update_for_day</span>(day: <span class="typ">int</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> day <span class="kw">in</span> daily_rules:
+        rule_sign.text <span class="op">=</span> daily_rules[day]
+    <span class="kw">else</span>:
+        rule_sign.text <span class="op">=</span> <span class="str">"Check ALL rules from previous days!"</span></code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Add the rule board inside the booth and press F5.</p>
+<p><strong>👀 You should see:</strong> The board shows today's rule in bold text.</p>
+<p><strong>✨ One tweak:</strong> Add a day 4 entry to daily_rules and set GameManager.current_day to 4.</p>
+<details><summary>Need a hint?</summary><p>If the text runs off the board, lower Label3D font_size or raise its width.</p></details>
+<div class="gs-quiz"><p><strong>Quick check:</strong> Why store the rule in a dictionary instead of typing it on the sign?</p><details><summary>Show the answer</summary><p>So one script can show a different rule each day. rulebook.gd reads daily_rules[current_day].</p></details></div>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Write a Day 5 rule that checks three things at once.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 7 ═══════════════ -->
+<article class="gs-stage" id="step-7" data-step="7">
+<div class="gs-stage-head"><span class="gs-stage-num">7</span><h3>The Co-op Gate Levers!</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Create physical green and red buttons that control the 3D gate  -  check the visitor's stats before opening!</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>Work with your team! Pull the green lever to open the gate for a safe visitor, or hit the red lever to sound the alarm and send them away!</p>
+<ol>
+<li>Build a 3D gate out of block meshes (<code>BoxMesh</code>), make it wide enough to block the path.</li>
+<li>Place a <strong>Green button</strong> mesh and a <strong>Red button</strong> mesh beside the gate.</li>
+<li>Give each button an <code>Area3D</code> (with a CollisionShape3D). Walking into it presses the button.</li>
+<li>Add one more <code>Area3D</code> right at the gate window called <strong>GateArea</strong>. It notices when a visitor arrives.</li>
+<li>Attach <code>gate_controller.gd</code> to a parent node, then connect each Area3D's <code>body_entered</code> signal.</li>
+<li>Don't worry if Godot underlines <code>GameManager</code> in red  -  you'll create it in the very next step!</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>The gate controller is the rule-checking brain. It reads the current survivor's <code>hidden_stats</code>, compares against the active rulebook, and drives the gate's animation via a Tween.</p>
+<ul>
+<li>The Tween lifts the gate 3 metres, waits 2 seconds, then lowers it again.</li>
+<li>For multiplayer, gate state should be an <code>@rpc("call_local")</code> function so all clients see the same gate position.</li>
+<li>Store a reference to the <em>current survivor</em> in a variable  -  the buttons read from it when pressed.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>gate_controller.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># gate_controller.gd: Attach to a Node3D near the gate</span>
+<span class="kw">extends</span> <span class="typ">Node3D</span>
+
+<span class="at">@onready</span> <span class="kw">var</span> gate_mesh:   <span class="typ">MeshInstance3D</span> <span class="op">=</span> $GateMesh
+<span class="at">@onready</span> <span class="kw">var</span> alarm_light: <span class="typ">OmniLight3D</span>    <span class="op">=</span> $AlarmLight
+<span class="kw">var</span> current_survivor: <span class="typ">Node3D</span> <span class="op">=</span> <span class="kw">null</span>
+
+<span class="cmt"># GateArea: notices when a visitor reaches the window</span>
+<span class="kw">func</span> <span class="fn">_on_gate_area_body_entered</span>(body: <span class="typ">Node3D</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> body.<span class="fn">is_in_group</span>(<span class="str">"survivor"</span>):
+        current_survivor <span class="op">=</span> body
+
+<span class="cmt"># The Day 1 rule: safe means 100°F or lower</span>
+<span class="kw">func</span> <span class="fn">is_safe</span>(survivor: <span class="typ">Node3D</span>) -&gt; <span class="typ">bool</span>:
+    <span class="kw">return</span> survivor.hidden_stats[<span class="str">"temperature"</span>] <span class="op">&lt;=</span> <span class="num">100.0</span>
+
+<span class="cmt"># GREEN button: let the visitor in</span>
+<span class="kw">func</span> <span class="fn">_on_green_area_body_entered</span>(body: <span class="typ">Node3D</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> <span class="kw">not</span> body.<span class="fn">is_in_group</span>(<span class="str">"players"</span>) <span class="kw">or</span> current_survivor <span class="op">==</span> <span class="kw">null</span>:
+        <span class="kw">return</span>
+    <span class="kw">if</span> <span class="kw">not</span> <span class="fn">is_safe</span>(current_survivor):
+        <span class="typ">GameManager</span>.<span class="fn">mistake_made</span>()
+    <span class="kw">var</span> y <span class="op">:=</span> gate_mesh.position.y
+    <span class="kw">var</span> tw <span class="op">:=</span> <span class="fn">create_tween</span>()
+    tw.<span class="fn">tween_property</span>(gate_mesh, <span class="str">"position:y"</span>, y <span class="op">+</span> <span class="num">3.0</span>, <span class="num">1.0</span>)
+    tw.<span class="fn">tween_interval</span>(<span class="num">2.0</span>)
+    tw.<span class="fn">tween_property</span>(gate_mesh, <span class="str">"position:y"</span>, y, <span class="num">1.0</span>)
+    <span class="fn">_finish_visitor</span>()
+
+<span class="cmt"># RED button: sound the alarm and send them away</span>
+<span class="kw">func</span> <span class="fn">_on_red_area_body_entered</span>(body: <span class="typ">Node3D</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">if</span> <span class="kw">not</span> body.<span class="fn">is_in_group</span>(<span class="str">"players"</span>) <span class="kw">or</span> current_survivor <span class="op">==</span> <span class="kw">null</span>:
+        <span class="kw">return</span>
+    <span class="kw">if</span> <span class="fn">is_safe</span>(current_survivor):
+        <span class="typ">GameManager</span>.<span class="fn">mistake_made</span>()
+    <span class="fn">_finish_visitor</span>()
+    alarm_light.visible <span class="op">=</span> <span class="kw">true</span>
+    <span class="kw">await</span> <span class="fn">get_tree</span>().<span class="fn">create_timer</span>(<span class="num">2.0</span>).timeout
+    alarm_light.visible <span class="op">=</span> <span class="kw">false</span>
+
+<span class="kw">func</span> <span class="fn">_finish_visitor</span>() -&gt; <span class="kw">void</span>:
+    current_survivor.<span class="fn">queue_free</span>()
+    current_survivor <span class="op">=</span> <span class="kw">null</span></code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Press F5 and walk into the green Area3D while a survivor is waiting.</p>
+<p><strong>👀 You should see:</strong> The gate lifts, waits, then lowers. A wrong choice flashes the red alarm.</p>
+<p><strong>✨ One tweak:</strong> Change the Tween lift from 3.0 to 5.0 and watch the gate rise higher.</p>
+<details><summary>Need a hint?</summary><p>If GameManager is red-underlined until step 8, that is expected. Create it next.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a sound effect when the alarm fires. Try <code>$AudioStreamPlayer.play()</code>.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 8 ═══════════════ -->
+<article class="gs-stage" id="step-8" data-step="8">
+<div class="gs-stage-head"><span class="gs-stage-num">8</span><h3>Base Health &amp; Alarms</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Lower shared base health and trigger a flashing red warning light whenever the team makes a mistake.</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>If we let someone sick inside, our base health drops and the alarm sounds! Watch the health meter  -  if it hits zero, the base is lost!</p>
+<ol>
+<li>Open your <strong>GameManager</strong> Autoload script (or create one via <em>Project → Autoloads</em>).</li>
+<li>Copy in the code below. It adds <code>base_health</code>, <code>current_day</code> and the <code>mistake_made()</code> and <code>game_over()</code> functions.</li>
+<li>Add an <code>OmniLight3D</code> to your world called <code>AlarmLight</code>, set its colour to red and <code>visible = false</code> to start.</li>
+<li>Add a <code>Label3D</code> on a wall inside the booth to show the base health, and put it in a group called <code>health_label</code>.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>GameManager is an Autoload singleton, accessible from any script as <code>GameManager.base_health</code>. Placing the mistake/health logic here keeps the Gate Controller clean.</p>
+<ul>
+<li>Register the Autoload: <em>Project → Project Settings → Autoloads</em> → add <code>res://game_manager.gd</code>, name it <code>GameManager</code>.</li>
+<li>For a flashing alarm, use a looping Tween on <code>AlarmLight.visible</code> with very short on/off intervals.</li>
+<li>Add a <code>game_over.tscn</code> scene now so the function has somewhere to go.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>game_manager.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># game_manager.gd: Register as an Autoload in Project Settings</span>
+<span class="kw">extends</span> <span class="typ">Node</span>
+
+<span class="kw">var</span> base_health: <span class="typ">int</span> <span class="op">=</span> <span class="num">100</span>
+<span class="kw">var</span> current_day: <span class="typ">int</span> <span class="op">=</span> <span class="num">1</span>
+
+<span class="kw">func</span> <span class="fn">mistake_made</span>() -&gt; <span class="kw">void</span>:
+    base_health <span class="op">-=</span> <span class="num">20</span>
+    <span class="fn">print</span>(<span class="str">"⚠️ Base Health: %d"</span> <span class="op">%</span> base_health)
+    <span class="fn">_update_health_display</span>()
+    <span class="kw">if</span> base_health <span class="op">&lt;=</span> <span class="num">0</span>:
+        <span class="fn">game_over</span>()
+
+<span class="kw">func</span> <span class="fn">_update_health_display</span>() -&gt; <span class="kw">void</span>:
+    <span class="kw">var</span> lbl <span class="op">=</span> <span class="fn">get_tree</span>().<span class="fn">get_first_node_in_group</span>(<span class="str">"health_label"</span>)
+    <span class="kw">if</span> lbl:
+        lbl.text <span class="op">=</span> <span class="str">"🛡️ Base: %d / 100"</span> <span class="op">%</span> base_health
+
+<span class="kw">func</span> <span class="fn">game_over</span>() -&gt; <span class="kw">void</span>:
+    <span class="fn">print</span>(<span class="str">"❌ GAME OVER, the base has fallen!"</span>)
+    <span class="fn">get_tree</span>().<span class="fn">change_scene_to_file</span>(<span class="str">"res://game_over.tscn"</span>)</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Make a wrong call, then press F5 again.</p>
+<p><strong>👀 You should see:</strong> Base Health drops by 20 and the red alarm light flashes.</p>
+<p><strong>✨ One tweak:</strong> Change the mistake penalty in GameManager.mistake_made() from 20 to 10.</p>
+<details><summary>Need a hint?</summary><p>Register game_manager.gd as an Autoload named GameManager or the calls fail.</p></details>
+<div class="gs-quiz"><p><strong>Quick check:</strong> Where should shared base health live so every scene can read it?</p><details><summary>Show the answer</summary><p>In the GameManager Autoload. Any script can read GameManager.base_health and call mistake_made().</p></details></div>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add a health-pack pickup that restores 10 HP when the player walks into it.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 9 ═══════════════ -->
+<article class="gs-stage" id="step-9" data-step="9">
+<div class="gs-stage-head"><span class="gs-stage-num">9</span><h3>The Day Cycle &amp; Lobby</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Add a 2-minute day timer. When time runs out, transport all players to a safe room to review their score.</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>When the line is empty or time runs out, the day ends! Everyone teleports to the safe room where you can see how you did before the next, harder day begins.</p>
+<ol>
+<li>Add a plain <code>Node</code> to your World scene called <strong>DayManager</strong>, and add a <code>Timer</code> called <strong>DayTimer</strong>.</li>
+<li>Add a <code>Label3D</code> called <strong>ClockLabel</strong> on the booth wall. This is your countdown clock.</li>
+<li>Create a <strong>safe room</strong> further inside the base and put a <code>Marker3D</code> called <strong>SafeRoomMarker</strong> in the middle.</li>
+<li>Right-click DayTimer, ClockLabel and SafeRoomMarker and pick <strong>Access as Unique Name</strong>. A % sign appears.</li>
+<li>Attach <code>day_manager.gd</code> to DayManager and connect DayTimer's <code>timeout</code> signal to it.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>The day manager runs the game's core loop: timer → end day → teleport → next day. In multiplayer, only the server runs the timer and calls an <code>@rpc("call_local")</code> to teleport simultaneously.</p>
+<ul>
+<li>Set a <code>Node3D</code> marker at the safe room position  -  use its <code>global_position</code> as the teleport destination.</li>
+<li>After teleport, pause <code>_process()</code> on surviving nodes while in the review phase.</li>
+<li>Connect a 'Next Day' button in the safe room to <code>day_manager.start_next_day()</code>.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>day_manager.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># day_manager.gd: Attach to the DayManager node in your World scene</span>
+<span class="kw">extends</span> <span class="typ">Node</span>
+
+<span class="at">@onready</span> <span class="kw">var</span> day_timer: <span class="typ">Timer</span>   <span class="op">=</span> %DayTimer
+<span class="at">@onready</span> <span class="kw">var</span> clock_lbl: <span class="typ">Label3D</span> <span class="op">=</span> %ClockLabel
+<span class="at">@onready</span> <span class="kw">var</span> safe_room: <span class="typ">Node3D</span>  <span class="op">=</span> %SafeRoomMarker
+
+<span class="kw">func</span> <span class="fn">_ready</span>() -&gt; <span class="kw">void</span>:
+    day_timer.wait_time <span class="op">=</span> <span class="num">120.0</span>
+    day_timer.one_shot <span class="op">=</span> <span class="kw">true</span>
+    day_timer.<span class="fn">start</span>()
+
+<span class="kw">func</span> <span class="fn">_process</span>(_delta: <span class="typ">float</span>) -&gt; <span class="kw">void</span>:
+    <span class="kw">var</span> s <span class="op">:=</span> <span class="typ">int</span>(day_timer.time_left)
+    clock_lbl.text <span class="op">=</span> <span class="str">"%02d:%02d"</span> <span class="op">%</span> [s <span class="op">/</span> <span class="num">60</span>, s <span class="op">%</span> <span class="num">60</span>]
+
+<span class="kw">func</span> <span class="fn">_on_day_timer_timeout</span>() -&gt; <span class="kw">void</span>:
+    <span class="fn">end_day</span>()
+
+<span class="kw">func</span> <span class="fn">end_day</span>() -&gt; <span class="kw">void</span>:
+    <span class="kw">for</span> player <span class="kw">in</span> <span class="fn">get_tree</span>().<span class="fn">get_nodes_in_group</span>(<span class="str">"players"</span>):
+        player.global_position <span class="op">=</span> safe_room.global_position
+    <span class="fn">print</span>(<span class="str">"Day %d complete! Rest up."</span> <span class="op">%</span> <span class="typ">GameManager</span>.current_day)
+    <span class="typ">GameManager</span>.current_day <span class="op">+=</span> <span class="num">1</span>
+
+<span class="kw">func</span> <span class="fn">start_next_day</span>() -&gt; <span class="kw">void</span>:
+    day_timer.<span class="fn">start</span>()</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Press F5 and wait for the day timer (or set it to 10 seconds for a quick test).</p>
+<p><strong>👀 You should see:</strong> Every player teleports to the safe room and the day number goes up.</p>
+<p><strong>✨ One tweak:</strong> Change day_timer.wait_time from 120 to 30 for a fast test day.</p>
+<details><summary>Need a hint?</summary><p>Mark DayTimer, ClockLabel and SafeRoomMarker as Unique Name (%) or the lookups return null.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Show a "Day Complete" banner in the safe room with a summary of mistakes.</p></div>
+</article>
+
+<!-- ═══════════════ STEP 10 ═══════════════ -->
+<article class="gs-stage" id="step-10" data-step="10">
+<div class="gs-stage-head"><span class="gs-stage-num">10</span><h3>From Grey Box to Final Art  -  Bonus!</h3></div>
+<p class="gs-stage-goal"><strong>Goal:</strong> Swap your placeholder 3D blocks for real low-poly models and bring your characters to life!</p>
+
+<div class="gs-callout see"><p class="gs-callout-label">See it  -  Stardust</p>
+<p>Time to trade our plain grey boxes for real 3D characters! Bring Lumo the purple fox, Echo the axolotl, Ember the tiger, or Pip the green turtle into your 3D world!</p>
+<ol>
+<li>In Godot: drag a <code>.glb</code> or <code>.obj</code> model file into the <strong>FileSystem</strong> panel.</li>
+<li>Drag it from the FileSystem into your scene to place it.</li>
+<li>In your Survivor3D or Player scene, hide the placeholder <code>MeshInstance3D</code> and show the imported model instead (see code below).</li>
+<li>Apply textures: drag an image into FileSystem → assign it as the <code>Albedo</code> in a <code>StandardMaterial3D</code>.</li>
+</ol></div>
+
+<div class="gs-callout understand"><p class="gs-callout-label">Understand it  -  Lumo</p>
+<p>Godot 4 imports .glb (recommended), .fbx, and .obj natively. Low-poly models with fewer than 2000 triangles keep performance smooth with multiple players.</p>
+<ul>
+<li>For characters, use the <strong>Skeleton3D</strong> import option to bring in rigs, then add an <code>AnimationPlayer</code> to play idle/walk animations.</li>
+<li>Set <code>mesh.surface_get_material(0)</code> to swap textures dynamically (e.g. different survivor 'skins' per day).</li>
+<li>If a model is too large, scale via <em>Scene → Import → Root Node Transform</em> instead of scaling the node at runtime.</li>
+</ul></div>
+
+<div class="gs-callout build"><p class="gs-callout-label">Build it  -  Ember</p>
+<div class="gs-code-block"><div class="gs-code-head"><span>character_swap.gd</span><button class="gs-copy">Copy</button></div>
+<pre><code><span class="cmt"># character_swap.gd: Attach to your Survivor3D or Player root</span>
+<span class="kw">extends</span> <span class="typ">Node3D</span>
+
+<span class="at">@onready</span> <span class="kw">var</span> placeholder: <span class="typ">MeshInstance3D</span> <span class="op">=</span> $PlaceholderBox
+<span class="at">@onready</span> <span class="kw">var</span> real_model:  <span class="typ">Node3D</span>         <span class="op">=</span> $LumoFoxModel
+
+<span class="kw">func</span> <span class="fn">_ready</span>() -&gt; <span class="kw">void</span>:
+    placeholder.visible <span class="op">=</span> <span class="kw">false</span>
+    real_model.visible  <span class="op">=</span> <span class="kw">true</span>
+    <span class="fn">print</span>(<span class="str">"🦊 Lumo is ready at the gate!"</span>)</code></pre>
+</div></div>
+
+<div class="gs-callout debug"><p class="gs-callout-label">Debug it  -  Pip</p>
+<p><strong>▶ Run it:</strong> Import a .glb, add it to the scene, and press F5.</p>
+<p><strong>👀 You should see:</strong> Your model stands in place of the grey placeholder box.</p>
+<p><strong>✨ One tweak:</strong> Scale the imported model so it is roughly 1.7 m tall next to the player.</p>
+<details><summary>Need a hint?</summary><p>Keep models under about 2000 triangles so several players stay smooth.</p></details>
+</div>
+
+<div class="gs-callout own"><p class="gs-callout-label">Own it  -  Echo</p>
+<p>Add an idle animation to your character model using AnimationPlayer.</p></div>
+</article>
 
 <!-- PRACTICE: build journal -->
 <section class="gk-practice" id="build-journal" aria-labelledby="journal-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
@@ -328,42 +958,6 @@ func is_safe(stats, rule):
     <p class="gk-feedback" id="gk-journal-status" role="status" aria-live="polite"></p>
   </div>
 </section>
-
-<!-- COMPLETION -->
-<div class="completion-banner" id="completion-banner">
-  <h2>🏆 BASE SECURED!</h2>
-  <p>You built a working 3D co-op checkpoint! Part 2 adds the 10-day economy, piggy banks, rent, escalating rules, and a win condition.</p>
-  <a class="part2-cta" href="godot-gatekeeper-3d-part2.html">CONTINUE TO PART 2 →</a>
-</div>
-
-<!-- OPTIONAL WARM-UP: 2D guard canvas (not the 3D build) -->
-<section class="gk-practice" id="warmup" aria-labelledby="warmup-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
-  <p class="gk-kicker">Optional warm-up · Part 1 stealth</p>
-  <h2 class="gk-h2" id="warmup-title">Want to try the guard logic in the browser first?</h2>
-  <p class="gk-lede">This 2D canvas is a quick preview of guards, patrols and vision cones. It is not the 3D checkpoint you build in the ten steps above, so skip it if you just want the real game.</p>
-  <div class="cw-layout">
-    <div class="cw-steps" id="stepsPanel"></div>
-    <div class="cw-canvas-panel" id="canvasPanel">
-      <div class="cw-progress">
-        <span id="cwProgressText">Step 1 / 6</span>
-        <div class="cw-progress-bar"><div class="cw-progress-fill" id="cwProgressFill" style="width:0%"></div></div>
-      </div>
-      <div class="cw-canvas-frame">
-        <iframe id="gameFrame" sandbox="allow-scripts" title="Optional warm-up: guard logic canvas"></iframe>
-      </div>
-      <div class="cw-canvas-hint" id="canvasHint">Write the code and watch your warm-up appear</div>
-      <button class="cw-btn-dl" data-on="CW.downloadGame" data-on-plain>Download My Game</button>
-      <p style="text-align:center;margin:10px 0 0"><a href="/workshops/godot-gatekeeper-3d-part1-canvas.html" style="font-size:.82rem;font-weight:700;color:var(--teal,#70A3A7)">Open the full-screen canvas &rarr;</a></p>
-    </div>
-  </div>
-</section>
-
-<div class="gk-footer">
-  <p>JVDesignStudio Workshop · Godot 3D Series · <a href="https://jvdesignstudio.co.uk">jvdesignstudio.co.uk</a></p>
-  <p style="margin-top:6px">Protect the base together! 🎮</p>
-</div>
-</div><!-- /page-wrap -->
-</main>
 
 <!-- INTERACTIVE: Parsons problem -->
 <div style="max-width:780px;margin:0 auto 40px;padding:0 20px">
@@ -390,6 +984,41 @@ func is_safe(stats, rule):
   </div>
 </div>
 
+<!-- WS-FINISH -->
+<section class="ws-finish" aria-labelledby="ws-finish-title">
+  <div class="ws-finish-inner">
+    <h2 id="ws-finish-title">Base secured!</h2>
+    <p>You built a working 3D co-op checkpoint! Part 2 adds the 10-day economy, piggy banks, rent, escalating rules, and a win condition.</p>
+    <a class="ws-finish-cta" href="godot-gatekeeper-3d-part2.html">Continue to Part 2 →</a>
+  </div>
+</section>
+
+<!-- OPTIONAL WARM-UP: 2D guard canvas (not the 3D build) -->
+<section class="gk-practice" id="warmup" aria-labelledby="warmup-title" style="max-width:900px;margin:32px auto 0;padding:0 20px">
+  <p class="gk-kicker">Optional warm-up · Part 1 stealth</p>
+  <h2 class="gk-h2" id="warmup-title">Want to try the guard logic in the browser first?</h2>
+  <p class="gk-lede">This 2D canvas is a quick preview of guards, patrols and vision cones. It is not the 3D checkpoint you build in the ten steps above, so skip it if you just want the real game.</p>
+  <div class="cw-layout">
+    <div class="cw-steps" id="stepsPanel"></div>
+    <div class="cw-canvas-panel" id="canvasPanel">
+      <div class="cw-progress">
+        <span id="cwProgressText">Step 1 / 6</span>
+        <div class="cw-progress-bar"><div class="cw-progress-fill" id="cwProgressFill" style="width:0%"></div></div>
+      </div>
+      <div class="cw-canvas-frame">
+        <iframe id="gameFrame" sandbox="allow-scripts" title="Optional warm-up: guard logic canvas"></iframe>
+      </div>
+      <div class="cw-canvas-hint" id="canvasHint">Write the code and watch your warm-up appear</div>
+      <button class="cw-btn-dl" data-on="CW.downloadGame" data-on-plain>Download My Game</button>
+      <p style="text-align:center;margin:10px 0 0"><a href="/workshops/godot-gatekeeper-3d-part1-canvas.html" style="font-size:.82rem;font-weight:700;color:var(--teal,#70A3A7)">Open the full-screen canvas &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<div class="gk-footer">
+  <p>JVDesignStudio Workshop · Godot 3D Series · <a href="https://jvdesignstudio.co.uk">jvdesignstudio.co.uk</a></p>
+  <p style="margin-top:6px">Protect the base together!</p>
+</div>
 
 <!-- A1363:canvas-callout:godot-gatekeeper-3d-part1-canvas.html -->
 <section style="max-width:780px;margin:0 auto 40px;padding:0 20px;">
@@ -405,146 +1034,6 @@ func is_safe(stats, rule):
   </div>
 </div>
 </section>
-
-<!-- WS-OUTCOME:START -->
-<section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="godot-gatekeeper-3d-part1">
-  <div class="ws-outcome-inner">
-    <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
-    <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
-    <dl class="ws-outcome-list">
-      <div class="ws-outcome-item"><dt>Your project</dt><dd>Who Goes There? Part 1: Build a 3D Co-op Checkpoint in Godot</dd></div>
-      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Part 1 of a free two-part Godot 4 workshop for ages 8+ with a grown-up. Build a 3D checkpoint base, connect players over the network, scan visitors with a thermometer and run the gate levers.</dd></div>
-      <div class="ws-outcome-item"><dt>Finish with</dt><dd>a playable game you can show someone</dd></div>
-      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>adding one feature or level of your own</dd></div>
-    </dl>
-  </div>
-</section>
-<!-- WS-OUTCOME:END -->
-
-<!-- WS-RELEASE:START -->
-<section class="ws-release" aria-labelledby="ws-release-title" data-workshop-release="godot-gatekeeper-3d-part1">
-  <div class="ws-release-inner">
-    <p class="ws-release-kicker">Stardust's five moves</p>
-    <h2 class="ws-release-title" id="ws-release-title">Don't just copy it. Own it.</h2>
-    <p class="ws-release-intro">Copying the finished code proves it runs. Explaining and changing it proves you understand it. Work through these five moves.</p>
-    <ol class="ws-release-stages">
-      <li class="ws-release-stage" data-stage="see">
-        <strong>1. See it <span>Stardust</span></strong>
-        <span>Watch the finished build work before you type anything. Notice one thing it does that you want to keep. <a href="#stepsPanel">Open it</a></span>
-      </li>
-      <li class="ws-release-stage" data-stage="understand">
-        <strong>2. Understand it <span>Lumo</span></strong>
-        <span>Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it. <a href="gdscript-cheatsheet.html">Open it</a></span>
-      </li>
-      <li class="ws-release-stage" data-stage="build">
-        <strong>3. Build it <span>Ember</span></strong>
-        <span>Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you. <a href="#stepsPanel">Open it</a></span>
-      </li>
-      <li class="ws-release-stage" data-stage="fix">
-        <strong>4. Fix it <span>Pip</span></strong>
-        <span>Try Pip's Debug It challenge. Find the bug from the clues before you open the answer. <a href="engine-godot.html#ws-debug-title">Open it</a></span>
-      </li>
-      <li class="ws-release-stage" data-stage="own">
-        <strong>5. Own it <span>Echo</span></strong>
-        <span>Change one thing the guide never asked for: adding one feature or level of your own. If your version runs, it is yours. <a href="#ws-outcome-title">Open it</a></span>
-      </li>
-    </ol>
-  </div>
-</section>
-<!-- WS-RELEASE:END -->
-
-<!-- GCHAP:START -->
-<section class="gchap" data-gchap-episode="godot-gatekeeper-3d-part1" data-gchap-tier="tier-3" aria-labelledby="gchap-title">
-  <div class="gchap-inner">
-    <p class="gchap-kicker">Godot 4 ladder / Tier 3 / episode 9 of 13</p>
-    <h2 class="gchap-title" id="gchap-title">Gatekeeper 3D Co-op Part 1</h2>
-    <p class="gchap-sub">Every chapter uses the same five moves: See it with Stardust, Understand it with Lumo, Build it with Ember, Fix it with Pip, Own it with Echo.</p>
-    <div class="gchap-tiers" aria-label="Godot ladder tracks">
-      <a class="gchap-tier" href="/workshops/engine-godot.html#tier-1">
-        <strong>Tier 1</strong>
-        <span>First 2D games</span>
-      </a>
-      <a class="gchap-tier" href="/workshops/engine-godot.html#tier-2">
-        <strong>Tier 2</strong>
-        <span>Build bigger 2D games</span>
-      </a>
-      <a class="gchap-tier is-current" href="/workshops/engine-godot.html#tier-3" aria-current="true">
-        <strong>Tier 3</strong>
-        <span>3D and bigger projects</span>
-      </a>
-    </div>
-    <details class="gchap-all">
-      <summary>All 13 builds in the Godot ladder</summary>
-        <div class="gchap-group">
-          <p class="gchap-group-title">Tier 1: First 2D games</p>
-          <ol>
-            <li><a href="/workshops/space_invaders_tutorial.html">Space Invaders in Godot 4</a></li>
-            <li><a href="/workshops/jump-jump-mario-workshop.html">Jump Jump!</a></li>
-            <li><a href="/workshops/barrel-blast-workshop.html">Barrel Blast!</a></li>
-          </ol>
-        </div>
-        <div class="gchap-group">
-          <p class="gchap-group-title">Tier 2: Build bigger 2D games</p>
-          <ol>
-            <li><a href="/workshops/godot-racing-workshop.html">2D Racing Part 1</a></li>
-            <li><a href="/workshops/godot-racing-workshop-2.html">2D Racing Part 2</a></li>
-            <li><a href="/workshops/nuclear-throne-guide.html">Bang Bang!</a></li>
-            <li><a href="/workshops/fairy-survivors-guide.html">Fairy Survivors!</a></li>
-            <li><a href="/workshops/pixel-quest-workshop.html">Top-Down Adventure</a></li>
-          </ol>
-        </div>
-        <div class="gchap-group">
-          <p class="gchap-group-title">Tier 3: 3D and bigger projects</p>
-          <ol>
-            <li><a href="/workshops/godot-gatekeeper-3d-part1.html" aria-current="page">Gatekeeper 3D Co-op Part 1</a></li>
-            <li><a href="/workshops/godot-gatekeeper-3d-part2.html">Gatekeeper 3D Co-op Part 2</a></li>
-            <li><a href="/workshops/night-watch-workshop.html">Atmospheric Horror Part 1</a></li>
-            <li><a href="/workshops/night-watch-part2-workshop.html">Atmospheric Horror Part 2</a></li>
-            <li><a href="/workshops/night-watch-part3-workshop.html">Atmospheric Horror Part 3</a></li>
-          </ol>
-        </div>
-    </details>
-    <div class="gchap-actions">
-      <a class="gchap-download" href="/downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip" download="godot-gatekeeper-3d-part1-starter.zip">Download this chapter starter (.zip)</a>
-      <a class="gchap-full" href="/workshops/engine-godot.html#godot-ladder">Open the full Godot ladder</a>
-    </div>
-  </div>
-</section>
-<!-- GCHAP:END -->
-
-<!-- WS-EXPORT:START -->
-<section class="ws-export" aria-labelledby="ws-export-title" style="max-width:860px;margin:0 auto 32px;padding:0 20px;">
-  <div style="background:rgba(71,140,191,.1);border:1px solid rgba(71,140,191,.32);border-radius:14px;padding:20px 22px;">
-    <p style="margin:0 0 6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7fb2d6">Finish in Godot</p>
-    <h2 id="ws-export-title" style="font-family:'Fredoka',cursive;font-size:1.3rem;margin:0 0 8px;color:#F0EAD6">Turn your preview into a game you can export</h2>
-    <p style="font-size:.9rem;line-height:1.65;margin:0 0 12px;color:rgba(240,234,214,.8)">The canvas is a live preview. To keep the game and play it on another computer, open the same project in Godot 4 and export it.</p>
-    <ol style="font-size:.88rem;line-height:1.75;margin:0;padding-left:20px;color:rgba(240,234,214,.8)">
-      <li>Download the starter project: <a href="/downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip" download style="color:#9CCFD2;font-weight:700">the Part 1 starter project</a>.</li>
-      <li>Unzip it, open Godot 4 from <strong>godotengine.org</strong>, choose <strong>Import</strong> and pick <code>project.godot</code>.</li>
-      <li>Copy each step's GDScript from the canvas into the script named in that step, then press <strong>F5</strong> to play.</li>
-      <li>Check the start, the win and the game over before you export.</li>
-      <li>Open <strong>Project &gt; Export</strong>, click <strong>Download Export Templates</strong> if asked, add a <strong>Windows Desktop</strong> or <strong>Web</strong> preset, then choose <strong>Export Project</strong>.</li>
-      <li>Keep the whole export folder, not just the .exe, so the game still runs when you copy it.</li>
-    </ol>
-  </div>
-</section>
-<!-- WS-EXPORT:END -->
-
-<!-- WS-NEXT:START -->
-<nav class="next-route" aria-label="Next step" data-workshop-next="godot-gatekeeper-3d-part1">
-  <a href="godot-gatekeeper-3d-part2.html" class="next-route-inner">
-    <span class="next-route-kicker">Up next in the series</span>
-    <div class="next-route-body">
-      <span class="next-route-title">Who Goes There? Part 2</span>
-      <span class="next-route-sub">Take on the 10-day challenge</span>
-    </div>
-    <span class="next-route-arrow" aria-hidden="true">&rarr;</span>
-  </a>
-</nav>
-<p class="ws-next-links">
-  <a href="engine-godot.html">All Godot workshops</a>
-</p>
-<!-- WS-NEXT:END -->
 
 <!-- WS-STUCK:START -->
 <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-gatekeeper-3d-part1">
@@ -650,6 +1139,101 @@ func is_safe(stats, rule):
 </section>
 <!-- WS-EXPLAIN:END -->
 
+<!-- WS-EXPORT:START -->
+<section class="ws-export" aria-labelledby="ws-export-title" style="max-width:860px;margin:0 auto 32px;padding:0 20px;">
+  <div style="background:rgba(71,140,191,.1);border:1px solid rgba(71,140,191,.32);border-radius:14px;padding:20px 22px;">
+    <p style="margin:0 0 6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7fb2d6">Finish in Godot</p>
+    <h2 id="ws-export-title" style="font-family:'Fredoka',cursive;font-size:1.3rem;margin:0 0 8px;color:#F0EAD6">Turn your preview into a game you can export</h2>
+    <p style="font-size:.9rem;line-height:1.65;margin:0 0 12px;color:rgba(240,234,214,.8)">The canvas is a live preview. To keep the game and play it on another computer, open the same project in Godot 4 and export it.</p>
+    <ol style="font-size:.88rem;line-height:1.75;margin:0;padding-left:20px;color:rgba(240,234,214,.8)">
+      <li>Download the starter project: <a href="/downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip" download style="color:#9CCFD2;font-weight:700">the Part 1 starter project</a>.</li>
+      <li>Unzip it, open Godot 4 from <strong>godotengine.org</strong>, choose <strong>Import</strong> and pick <code>project.godot</code>.</li>
+      <li>Copy each step's GDScript from the canvas into the script named in that step, then press <strong>F5</strong> to play.</li>
+      <li>Check the start, the win and the game over before you export.</li>
+      <li>Open <strong>Project &gt; Export</strong>, click <strong>Download Export Templates</strong> if asked, add a <strong>Windows Desktop</strong> or <strong>Web</strong> preset, then choose <strong>Export Project</strong>.</li>
+      <li>Keep the whole export folder, not just the .exe, so the game still runs when you copy it.</li>
+    </ol>
+  </div>
+</section>
+<!-- WS-EXPORT:END -->
+
+<!-- WS-NEXT:START -->
+<nav class="next-route" aria-label="Next step" data-workshop-next="godot-gatekeeper-3d-part1">
+  <a href="godot-gatekeeper-3d-part2.html" class="next-route-inner">
+    <span class="next-route-kicker">Up next in the series</span>
+    <div class="next-route-body">
+      <span class="next-route-title">Who Goes There? Part 2</span>
+      <span class="next-route-sub">Take on the 10-day challenge</span>
+    </div>
+    <span class="next-route-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</nav>
+<p class="ws-next-links">
+  <a href="engine-godot.html">All Godot workshops</a>
+</p>
+<!-- WS-NEXT:END -->
+
+<!-- GCHAP:START -->
+<section class="gchap" data-gchap-episode="godot-gatekeeper-3d-part1" data-gchap-tier="tier-3" aria-labelledby="gchap-title">
+  <div class="gchap-inner">
+    <p class="gchap-kicker">Godot 4 ladder / Tier 3 / episode 9 of 13</p>
+    <h2 class="gchap-title" id="gchap-title">Gatekeeper 3D Co-op Part 1</h2>
+    <p class="gchap-sub">Every chapter uses the same five moves: See it with Stardust, Understand it with Lumo, Build it with Ember, Fix it with Pip, Own it with Echo.</p>
+    <div class="gchap-tiers" aria-label="Godot ladder tracks">
+      <a class="gchap-tier" href="/workshops/engine-godot.html#tier-1">
+        <strong>Tier 1</strong>
+        <span>First 2D games</span>
+      </a>
+      <a class="gchap-tier" href="/workshops/engine-godot.html#tier-2">
+        <strong>Tier 2</strong>
+        <span>Build bigger 2D games</span>
+      </a>
+      <a class="gchap-tier is-current" href="/workshops/engine-godot.html#tier-3" aria-current="true">
+        <strong>Tier 3</strong>
+        <span>3D and bigger projects</span>
+      </a>
+    </div>
+    <details class="gchap-all">
+      <summary>All 13 builds in the Godot ladder</summary>
+        <div class="gchap-group">
+          <p class="gchap-group-title">Tier 1: First 2D games</p>
+          <ol>
+            <li><a href="/workshops/space_invaders_tutorial.html">Space Invaders in Godot 4</a></li>
+            <li><a href="/workshops/jump-jump-mario-workshop.html">Jump Jump!</a></li>
+            <li><a href="/workshops/barrel-blast-workshop.html">Barrel Blast!</a></li>
+          </ol>
+        </div>
+        <div class="gchap-group">
+          <p class="gchap-group-title">Tier 2: Build bigger 2D games</p>
+          <ol>
+            <li><a href="/workshops/godot-racing-workshop.html">2D Racing Part 1</a></li>
+            <li><a href="/workshops/godot-racing-workshop-2.html">2D Racing Part 2</a></li>
+            <li><a href="/workshops/nuclear-throne-guide.html">Bang Bang!</a></li>
+            <li><a href="/workshops/fairy-survivors-guide.html">Fairy Survivors!</a></li>
+            <li><a href="/workshops/pixel-quest-workshop.html">Top-Down Adventure</a></li>
+          </ol>
+        </div>
+        <div class="gchap-group">
+          <p class="gchap-group-title">Tier 3: 3D and bigger projects</p>
+          <ol>
+            <li><a href="/workshops/godot-gatekeeper-3d-part1.html" aria-current="page">Gatekeeper 3D Co-op Part 1</a></li>
+            <li><a href="/workshops/godot-gatekeeper-3d-part2.html">Gatekeeper 3D Co-op Part 2</a></li>
+            <li><a href="/workshops/night-watch-workshop.html">Atmospheric Horror Part 1</a></li>
+            <li><a href="/workshops/night-watch-part2-workshop.html">Atmospheric Horror Part 2</a></li>
+            <li><a href="/workshops/night-watch-part3-workshop.html">Atmospheric Horror Part 3</a></li>
+          </ol>
+        </div>
+    </details>
+    <div class="gchap-actions">
+      <a class="gchap-download" href="/downloads/godot-starters/godot-gatekeeper-3d-part1-starter.zip" download="godot-gatekeeper-3d-part1-starter.zip">Download this chapter starter (.zip)</a>
+      <a class="gchap-full" href="/workshops/engine-godot.html#godot-ladder">Open the full Godot ladder</a>
+    </div>
+  </div>
+</section>
+<!-- GCHAP:END -->
+
+</main>
+
 <!-- BUILD:footer-content -->
 <footer class="site-footer">
     <div class="footer-inner">
@@ -717,8 +1301,6 @@ func is_safe(stats, rule):
 <script defer src="/cookie-consent.js"></script>
 <!-- /BUILD:footer-content -->
 
-<script src="/assets/js/inline/workshops-godot-gatekeeper-3d-part1-4.js"></script>
-<script src="/assets/js/inline/workshops-godot-gatekeeper-3d-part1-5.js"></script>
 <script src="/assets/js/inline/workshops-godot-gatekeeper-3d-part1-canvas-1.js"></script>
 <script defer src="../workshop-canvas-engine.js?v=1"></script>
 <script defer src="workshop-interactive.js"></script>
@@ -728,9 +1310,9 @@ func is_safe(stats, rule):
 <script defer src="/feedback-widget.js"></script>
 <script defer src="/jvds-funnel.js"></script>
 <script defer src="/assets/js/workshop-kit.js"></script>
+<script defer src="/assets/js/engine-feel.js"></script>
+<script defer src="/assets/js/workshop-explain.js"></script>
 <script defer src="/assets/js/godot-companions.js"></script>
+<script defer src="/mascots.js"></script>
 </body>
 </html>
-
-
-
