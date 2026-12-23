@@ -238,23 +238,23 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Player Sprite',
       goal: 'Draw a yellow player square in the top-left corner of the maze.',
-      checkpoint: 'A yellow player square should sit in the top-left corner of the maze.',
+      checkpoint: 'A yellow player square sits in the top-left corner of the maze.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
-        intro: 'Open scratch.mit.edu or the Scratch app next to this page. Every step here maps to blocks you drag, so you can build both at once.',
+        intro: 'Open Scratch next to this page. Each step matches blocks you can drag, so you build both at the same time.',
         do: [
           'Open scratch.mit.edu and draw a small yellow square costume.',
-          'Make ps and pSpeed variables, then set ps to 16 and pSpeed to 3.',
-          'Add a go to block: x is 30 minus 240 and y is 180 minus 30.'
+          'Make two variables: ps (set to 16) and pSpeed (set to 3).',
+          'Add a go to block: x is 30 minus 240, y is 180 minus 30.'
         ],
         check: 'The yellow player sits in the top-left corner of the stage.'
       },
       points: [
-        'The player is a 16x16 yellow square - like a small Scratch sprite',
-        'It starts at position (30, 30) in the top-left corner',
-        'In Scratch you would use <code>go to x: [-200] y: [150]</code> for the top-left',
-        'The player speed is 3 pixels per frame for precise maze navigation'
+        'The player is a small yellow square, 16 pixels wide and tall',
+        'It starts at (30, 30) in the top-left corner',
+        'In Scratch: <code>go to x: [-200] y: [150]</code> puts it in the top-left',
+        'It moves 3 pixels each frame so it fits through tight gaps'
       ],
       challenge: '🐱 Set the player starting position:',
       starter: '// Place the player sprite\ngo to x: [___] y: [___]\nset [ps] to [16]\nset [pSpeed] to [3]',
@@ -268,9 +268,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why is the player speed only 3 pixels per frame?',
         options: [
-          'The canvas is slow',
-          'Slow speed gives precise control in tight corridors - too fast and you overshoot turns',
-          'Scratch sprites cannot go faster'
+          'The canvas is slow.',
+          'Moving slowly helps you steer through tight gaps. Too fast and you miss turns.',
+          'Scratch sprites cannot go faster.'
         ],
         correct: 1
       }
@@ -279,22 +279,22 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Four-Way Movement',
       goal: 'Move the player in all four directions with arrow keys.',
-      checkpoint: 'Press the arrow keys and the player should move in all four directions.',
+      checkpoint: 'Press the arrow keys and the player moves in all four directions.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
         do: [
           'Add four if blocks inside a forever loop.',
-          'Up arrow changes y by 3, down by -3, left changes x by -3 and right by 3.',
-          'Scratch y points up, so up is positive here even though the canvas counts down.'
+          'Up changes y by -3, down by 3, left changes x by -3, right by 3.',
+          'In Scratch y goes up; on the canvas y goes down. The code handles both.'
         ],
         check: 'All four arrow keys move the player and it stays on the stage.'
       },
       points: [
-        'In Scratch: check all four arrow keys with <code>if &lt;key [up arrow] pressed?&gt; then</code>',
-        'Up decreases y (toward the top), down increases y',
-        'Left decreases x, right increases x',
-        'The player must stay within the 480x360 stage bounds'
+        'In Scratch: check each arrow key with <code>if &lt;key [up arrow] pressed?&gt; then</code>',
+        'Pressing up moves the player toward the top of the screen',
+        'Left goes left, right goes right',
+        'The player must stay inside the stage'
       ],
       challenge: '🐱 Write four-way movement:',
       starter: '// Move with arrow keys\nif <key [up arrow] pressed?> then\n  change y by [___]\nend\nif <key [down arrow] pressed?> then\n  change y by [___]\nend\nif <key [left arrow] pressed?> then\n  change x by [-3]\nend\nif <key [right arrow] pressed?> then\n  change x by [3]\nend',
@@ -308,9 +308,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why does "up" require a negative y change?',
         options: [
-          'It is a Scratch bug',
-          'On screen, y=0 is the top and y grows downward - so moving up means decreasing y',
-          'Negative numbers are faster'
+          'It is a Scratch bug.',
+          'On screen, y = 0 is at the top and grows going down. Moving up means making y smaller.',
+          'Negative numbers are faster.'
         ],
         correct: 1
       }
@@ -318,8 +318,8 @@ window.CW_CONFIG = {
     {
       num: 3,
       title: 'Maze Walls',
-      goal: 'Add grey walls that block the player from passing through.',
-      checkpoint: 'Grey walls should block the player and stop it passing through.',
+      goal: 'Add grey walls that block the player.',
+      checkpoint: 'Grey walls block the player and stop it passing through.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -331,10 +331,10 @@ window.CW_CONFIG = {
         check: 'The player cannot walk through a wall; it slides back to where it was.'
       },
       points: [
-        'In Scratch: <code>if &lt;touching color [grey]?&gt; then</code> detects wall contact',
-        'Walls are grey rectangles placed across the stage forming corridors',
-        'When the player touches a wall, undo the movement (go back to previous position)',
-        'Each axis is checked separately so you can slide along walls'
+        'In Scratch: <code>if &lt;touching color [grey]?&gt; then</code> spots a wall hit.',
+        'Walls are grey blocks that form the corridors.',
+        'When the player hits a wall, put it back where it was.',
+        'Each direction is checked on its own so you can slide along walls.'
       ],
       challenge: '🐱 Write the wall collision:',
       starter: '// If touching a wall, undo the move\nif <touching color [grey]?> then\n  set x to [___]\n  set y to [___]\nend',
@@ -342,15 +342,15 @@ window.CW_CONFIG = {
       checks: ['touching', 'color', 'oldx', 'oldy'],
       height: 120,
       fills: {
-        text: 'When the player hits a wall, we restore the ___ position. This is called ___ collision response.',
+        text: 'When the player hits a wall, we go back to the ___ position. This is called ___ collision.',
         answers: ['previous', 'pushback']
       },
       quiz: {
         question: 'Why check each axis separately for wall collision?',
         options: [
-          'It is required by Scratch',
-          'Separate axis checks let you slide along walls - blocking both axes at once makes the player stick to corners',
-          'One check is faster'
+          'It is required by Scratch.',
+          'Checking each direction on its own lets you slide along walls. Blocking both at once makes you stick to corners.',
+          'One check is faster.'
         ],
         correct: 1
       }
@@ -359,7 +359,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'The Goal',
       goal: 'Add a green goal square in the bottom-right that the player must reach.',
-      checkpoint: 'A green goal square should wait in the bottom-right of the maze.',
+      checkpoint: 'A green goal square sits in the bottom-right of the maze.',
       engine: {
         name: 'Scratch 3',
         file: 'goal sprite',
@@ -371,10 +371,10 @@ window.CW_CONFIG = {
         check: 'The green goal sits in the bottom-right corner of the maze.'
       },
       points: [
-        'The goal is a 24x24 green square at position (432, 312)',
-        'In Scratch: <code>if &lt;touching [Goal]?&gt; then</code> checks if you reached it',
-        'The goal is larger than the player (24 vs 16) to make it easier to reach',
-        'It sits in the bottom-right corner - the opposite end of the maze from the start'
+        'The goal is a green square, 24 pixels wide, near the bottom-right.',
+        'In Scratch: <code>if &lt;touching [Goal]?&gt; then</code> checks if you reached it.',
+        'The goal is bigger than the player (24 vs 16) so it is easier to reach.',
+        'It sits in the bottom-right corner, as far from the start as possible.'
       ],
       challenge: '🐱 Set the goal position:',
       starter: '// Place the goal sprite\nset [gx] to [___]\nset [gy] to [___]\nset [gs] to [24]',
@@ -388,9 +388,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why place the goal opposite from the start?',
         options: [
-          'The bottom-right is the only valid position',
-          'Maximum distance means the player must navigate the entire maze, making the journey satisfying',
-          'Green looks better in corners'
+          'The bottom-right is the only valid position.',
+          'You have to cross the whole maze to reach it, so finishing feels great.',
+          'Green looks better in corners.'
         ],
         correct: 1
       }
@@ -399,7 +399,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Move Counter',
       goal: 'Track how many moves the player makes to reach the goal.',
-      checkpoint: 'A move counter should tick up with each step the player takes.',
+      checkpoint: 'A move counter ticks up with each step the player takes.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -411,10 +411,10 @@ window.CW_CONFIG = {
         check: 'The move counter goes up when you move and resets on a new game.'
       },
       points: [
-        'In Scratch: <code>change [moves] by [1]</code> each time the player moves',
-        'Only count frames where the player actually changed position',
-        'Display moves in the bottom-left and level in the bottom-right',
-        'Fewer moves = better score, encouraging players to find the optimal path'
+        'In Scratch: <code>change [moves] by [1]</code> each time the player moves.',
+        'Only count it when the player actually moves.',
+        'Show moves in the bottom-left and level in the bottom-right.',
+        'Fewer moves means a better score. Can you find the shortest path?'
       ],
       challenge: '🐱 Write the move counter:',
       starter: '// Count each movement\nchange [moves] by [___]\n\n// Reset on new game\nset [moves] to [___]',
@@ -428,9 +428,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why count only frames where position changed?',
         options: [
-          'Counting every frame is too fast',
-          'It accurately measures effort - standing still or being blocked by a wall should not penalise the player',
-          'Scratch cannot count every frame'
+          'Counting every frame is too fast.',
+          'It measures real effort. Standing still or bumping a wall should not count against you.',
+          'Scratch cannot count every frame.'
         ],
         correct: 1
       }
@@ -439,7 +439,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Win Screen and Restart',
       goal: 'Show a win message with the move count when you reach the goal.',
-      checkpoint: 'Reach the goal and a win message should show the number of moves.',
+      checkpoint: 'Reach the goal and a win message shows the number of moves.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -451,10 +451,10 @@ window.CW_CONFIG = {
         check: 'Reaching the goal shows the win message with your move count, and R restarts.'
       },
       points: [
-        'When the player touches the goal: <code>set [gameState] to [win]</code>',
-        'Display "YOU WIN!" with the total move count',
-        'Pressing R resets position to start and clears the move counter',
-        'Challenge friends to complete the maze in fewer moves'
+        'When the player touches the goal: <code>set [gameState] to [win]</code>.',
+        'Show "YOU WIN!" with the total move count.',
+        'Press R to go back to the start and reset the move count.',
+        'Challenge friends to finish the maze in fewer moves.'
       ],
       challenge: '🐱 Write the win detection:',
       starter: '// Check if player reached the goal\nset [gameState] to [___]\n\n// Reset for new attempt\ngo to x: [___] y: [30]\nset [moves] to [0]',
@@ -468,9 +468,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'What makes a maze game replayable?',
         options: [
-          'More walls',
-          'The move counter gives a score to beat - "can I do it in fewer moves?" creates the replay motivation',
-          'Bigger mazes only'
+          'More walls.',
+          'The move counter gives you a score to beat. Trying for fewer moves keeps you coming back.',
+          'Bigger mazes only.'
         ],
         correct: 1
       }

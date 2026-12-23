@@ -228,8 +228,8 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
     {
       num: 1,
       title: 'Room, Sprite & First Object',
-      goal: 'Set up the court: two paddles, dark background, dashed centre line. Move the left paddle with W/S.',
-      checkpoint: 'A dark court should show two paddles and a dashed centre line. W/S moves the left paddle.',
+      goal: 'Build the court with two paddles and a dark background. Move the left paddle with W and S.',
+      checkpoint: 'A dark court shows two paddles and a dashed centre line. W/S moves the left paddle.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -243,10 +243,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Set up the court: two paddles, dark background, dashed centre line. Move the left paddle with W/S.'
       },
       points: [
-        'GameMaker has three building blocks: <strong>Sprites</strong> (images), <strong>Objects</strong> (behaviour) and <strong>Rooms</strong> (levels)',
-        'spr_paddle is 16x96 pixels, white. obj_paddle uses it and lives in Room1 (800x500, dark background)',
-        'The <strong>Step event</strong> runs every frame (~60/s). <code>keyboard_check(ord("W"))</code> is true while held',
-        '<code>clamp(y, 48, room_height - 48)</code> keeps the paddle on screen in one call'
+        'GameMaker has three building blocks: <strong>Sprites</strong> (images), <strong>Objects</strong> (behaviour) and <strong>Rooms</strong> (levels).',
+        'spr_paddle is a 16 by 96 white rectangle. obj_paddle uses it and sits in Room1.',
+        'The <strong>Step event</strong> runs every frame (about 60 times per second). <code>keyboard_check(ord("W"))</code> is true while held.',
+        '<code>clamp(y, 48, room_height - 48)</code> stops the paddle from leaving the screen.'
       ],
       challenge: '🎯 Write the paddle Step event in GML:',
       starter: '// obj_paddle Step event\nif (keyboard_check(ord("W"))) y -= ___;\nif (keyboard_check(ord("S"))) y += ___;\n\n// Keep the paddle on screen\ny = clamp(y, 0, room_height - ___);',
@@ -260,9 +260,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'The difference between an object and an instance is...',
         options: [
-          'Spelling',
-          'The object is the blueprint; instances are copies living in the room - one obj_paddle, two paddles',
-          'Objects are bigger'
+          'Spelling.',
+          'The object is the blueprint. Instances are copies placed in the room - one obj_paddle, two paddles.',
+          'Objects are bigger.'
         ],
         correct: 1
       }
@@ -271,7 +271,7 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       num: 2,
       title: 'The Ball: hspeed & vspeed',
       goal: 'Launch a ball with built-in speed variables and bounce it off the top and bottom walls.',
-      checkpoint: 'A ball should launch and bounce off the top and bottom walls.',
+      checkpoint: 'A ball launches and bounces off the top and bottom walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -285,10 +285,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Launch a ball with built-in speed variables and bounce it off the top and bottom walls.'
       },
       points: [
-        'GameMaker objects have motion built in: set <code>hspeed</code> and <code>vspeed</code> in Create and the instance moves itself',
-        '<code>choose(-4, 4)</code> is GML\'s coin-flip: a random serve direction each run',
-        'Bounce off top/bottom: if the ball passes an edge, flip <code>vspeed</code>',
-        'No position code needed  -  the engine moves objects by their speed every frame'
+        'GameMaker has motion built in. Set <code>hspeed</code> and <code>vspeed</code> in Create and the ball moves on its own.',
+        '<code>choose(-4, 4)</code> is like flipping a coin. It picks a random serve direction.',
+        'When the ball hits the top or bottom edge, flip <code>vspeed</code> to bounce it back.',
+        'No movement code is needed in Step. The engine adds speed to position every frame.'
       ],
       challenge: '🎯 Write the ball Create + Step events in GML:',
       starter: '/// Create Event\nhspeed = choose(-4, 4);\nvspeed = choose(-3, 3);\n\n/// Step Event\nif (y < 8 || y > room_height - ___) {\n    vspeed = ___;\n}',
@@ -302,9 +302,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'Why does obj_ball move with NO movement code in Step?',
         options: [
-          'A bug',
-          'hspeed/vspeed are engine-integrated: GameMaker applies them to x/y automatically every frame',
-          'The room moves instead'
+          'A bug.',
+          'hspeed and vspeed are built into the engine. GameMaker adds them to x and y every frame automatically.',
+          'The room moves instead.'
         ],
         correct: 1
       }
@@ -312,8 +312,8 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
     {
       num: 3,
       title: 'Collision Events & Spin',
-      goal: 'Bounce the ball off both paddles with position-based spin using GameMaker collision events.',
-      checkpoint: 'The ball should rebound off both paddles with spin based on where it lands.',
+      goal: 'Make the ball bounce off both paddles. Where it hits decides the angle.',
+      checkpoint: 'The ball rebounds off both paddles with spin based on where it hits.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -327,10 +327,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Bounce the ball off both paddles with position-based spin using GameMaker collision events.'
       },
       points: [
-        'Add a <strong>Collision event</strong> to obj_ball targeting obj_paddle - the code runs exactly when they touch',
-        'Reverse and slightly grow <code>hspeed</code>: <code>hspeed = -hspeed * 1.05</code> for rally speed-up',
-        'Spin: <code>vspeed = (y - other.y) / 12</code> - hit the edge for sharp angles',
-        '<code>other</code> refers to the paddle instance in the collision - <code>other.y</code> is ITS position'
+        'Add a <strong>Collision event</strong> to obj_ball for obj_paddle. The code runs the moment they touch.',
+        'Reverse <code>hspeed</code> and speed it up a little: <code>hspeed = -hspeed * 1.05</code>.',
+        'Spin depends on where the ball hits. <code>vspeed = (y - other.y) / 12</code>. Hit the edge for sharp angles.',
+        '<code>other</code> means "the thing I just hit". <code>other.y</code> is that paddle\'s y position.'
       ],
       challenge: '🎯 Write the collision event in GML:',
       starter: '// obj_ball Collision with obj_paddle\nhspeed = -hspeed * ___;\n\n// Spin from hit position\nvspeed = (y - other.y) / ___;\n\n// Never fully flat\nif (vspeed == 0) vspeed = ___;',
@@ -344,9 +344,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'In a collision event, "other" means...',
         options: [
-          'Any random object',
-          'The specific instance you collided with - here, exactly which paddle got hit',
-          'The previous ball'
+          'Any random object.',
+          'The exact instance you collided with - here, the specific paddle the ball hit.',
+          'The previous ball.'
         ],
         correct: 1
       }
@@ -354,8 +354,8 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
     {
       num: 4,
       title: 'Scoring & the Controller Object',
-      goal: 'Track score with global variables in a controller object and re-serve after points.',
-      checkpoint: 'A controller object should keep score, and the ball should re-serve after each point.',
+      goal: 'Keep score with global variables and re-serve the ball after each point.',
+      checkpoint: 'Scores update when a point is scored, and the ball re-serves towards the loser.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -369,10 +369,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Track score with global variables in a controller object and re-serve after points.'
       },
       points: [
-        'Create <strong>obj_game</strong> with no sprite - invisible manager objects are a core GameMaker pattern',
-        '<code>global.score_l</code> and <code>global.score_r</code> are reachable from any object',
-        'Ball past left edge: <code>global.score_r++</code>, re-serve toward the loser',
-        '<strong>Draw GUI</strong> event draws both scores big and centred with <code>draw_text_transformed</code>'
+        'Create <strong>obj_game</strong> with no sprite. Invisible manager objects are a common GameMaker pattern.',
+        '<code>global.score_l</code> and <code>global.score_r</code> can be read from any object in the game.',
+        'Ball past the left edge? Add 1 to <code>global.score_r</code> and re-serve towards the loser.',
+        'The <strong>Draw GUI</strong> event draws both scores large and centred with <code>draw_text_transformed</code>.'
       ],
       challenge: '🎯 Write the scoring logic in obj_ball Step:',
       starter: '// Ball exits left side\nif (x < -20) {\n    global.___ ++;\n    serve(-1);\n}\n// Ball exits right side\nif (x > 620) {\n    global.___ ++;\n    serve(1);\n}',
@@ -386,9 +386,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'Why put score in a controller object instead of inside the ball?',
         options: [
-          'Balls cannot count',
-          'The ball resets/respawns - data that must outlive gameplay objects belongs in a persistent manager',
-          'GUI events need it'
+          'Balls cannot count.',
+          'The ball gets destroyed and recreated. Data that needs to survive goes in a manager object instead.',
+          'GUI events need it.'
         ],
         correct: 1
       }
@@ -396,8 +396,8 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
     {
       num: 5,
       title: 'AI Paddle with Dead Zone',
-      goal: 'Replace player 2 with an AI that chases the ball but can be beaten.',
-      checkpoint: 'The right paddle should chase the ball with a dead zone, still beatable with angles.',
+      goal: 'Add an AI paddle that chases the ball but can still be beaten.',
+      checkpoint: 'The right paddle chases the ball but misses sharp angles.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -411,10 +411,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Replace player 2 with an AI that chases the ball but can be beaten.'
       },
       points: [
-        'Compare paddle centre to ball centre: <code>var gap = obj_ball.y - y</code>',
-        '<code>abs(gap) > 12</code> is the dead zone - the AI ignores tiny differences, adding human-like hesitation',
-        '<code>sign(gap)</code> gives pure direction (-1 or 1), letting you cap chase speed at exactly 5',
-        '<code>instance_exists(obj_ball)</code> guards against the gap when the ball respawns'
+        'Find the gap between paddle and ball: <code>var gap = obj_ball.y - y</code>.',
+        'If <code>abs(gap) > 12</code> the AI moves. Below that it stays still, like a player hesitating.',
+        '<code>sign(gap)</code> gives the direction (-1 or 1) so the AI chases at a set speed of 5.',
+        '<code>instance_exists(obj_ball)</code> stops errors when the ball is being re-served.'
       ],
       challenge: '🎯 Write the AI chase in obj_paddle_ai Step:',
       starter: 'if (instance_exists(obj_ball)) {\n    var gap = obj_ball.y - y;\n    if (___(gap) > 12) {\n        y += ___(gap) * 5;\n    }\n    y = clamp(y, 48, room_height - 48);\n}',
@@ -428,9 +428,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'Why give the AI a speed limit and dead zone?',
         options: [
-          'To save CPU power',
-          'A flawless AI cannot be beaten - deliberate weakness is what makes it fun',
-          'GML timers require it'
+          'To save CPU power.',
+          'A perfect AI can never lose. Making it slightly slow is what keeps the game fun.',
+          'GML timers require it.'
         ],
         correct: 1
       }
@@ -438,8 +438,8 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
     {
       num: 6,
       title: 'Win Screen & Polish',
-      goal: 'Add a score flash, first-to-7 win condition, and a restart loop.',
-      checkpoint: 'Scores should flash, the first to 7 should win, and a restart should begin a new match.',
+      goal: 'Add a flash effect, a first-to-7 win screen, and press R to restart.',
+      checkpoint: 'Scores flash on update, first to 7 wins, and pressing R starts a new game.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -453,10 +453,10 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
         check: 'Add a score flash, first-to-7 win condition, and a restart loop.'
       },
       points: [
-        'When either score reaches 7: set <code>gameState = "over"</code> and show the winner',
-        'Flash effect: set <code>flash = 12</code> on every score - a white overlay fades each frame',
-        'Rally speed-up is already built in from step 3 (hspeed * 1.05 per hit, capped at 10)',
-        'Pressing R resets scores and serves fresh - the classic arcade loop via <code>keyboard_check_pressed(ord("R"))</code>'
+        'When either score hits 7: set <code>gameState = "over"</code> and show who won.',
+        'Flash effect: set <code>flash = 12</code> on each point. A white overlay fades out over a few frames.',
+        'The ball already speeds up each rally from step 3 (<code>hspeed * 1.05</code> per hit, max 10).',
+        'Press R to reset scores and serve again. This is the classic arcade restart loop.'
       ],
       challenge: '🎯 Write the scoring with flash and win detection:',
       starter: '// Score with flash\nif (x < -20) {\n    global.score_r++;\n    flash = ___;\n    serve(-1);\n}\nif (x > 620) {\n    global.score_l++;\n    flash = ___;\n    serve(1);\n}\n\n// Win condition\nif (global.score_l >= ___ || global.score_r >= ___) {\n    gameState = "___";\n}',
@@ -470,9 +470,9 @@ engineProject: { href: '/downloads/gml-pong-workshop-reference.zip', label: 'Dow
       quiz: {
         question: 'Which pattern from Pong appears in almost every commercial game?',
         options: [
-          'The dashed centre line',
-          'The MENU / PLAYING / GAME_OVER state machine and restart loop',
-          'The beep sound'
+          'The dashed centre line.',
+          'The MENU → PLAYING → GAME_OVER state machine and restart loop.',
+          'The beep sound.'
         ],
         correct: 1
       }

@@ -303,8 +303,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 1,
       title: '8-Way Movement & Depth',
-      goal: 'Set up a top-down RPG room with smooth 8-directional movement and wall collisions.',
-      checkpoint: 'A hero should walk smoothly in eight directions around a top-down room, blocked by walls.',
+      goal: 'Build a top-down RPG room where the hero walks in eight directions and is blocked by walls.',
+      checkpoint: 'The hero walks smoothly in all eight directions and stops at walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -318,10 +318,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Set up a top-down RPG room with smooth 8-directional movement and wall collisions.'
       },
       points: [
-        'Sprites: spr_player (28x28, orange), spr_wall (32x32, brown). Top-down origin at Middle Centre',
-        'Room: grass-green background tiled with two shades, walls define rooms and corridors',
-        '<code>var mx = keyboard_check(vk_right) - keyboard_check(vk_left)</code> - movement on each axis in one line',
-        'Diagonal normalisation: if both axes are non-zero, multiply each by 0.707 (1/√2) to prevent faster diagonals'
+        'Sprites: spr_player (28 by 28, orange) and spr_wall (32 by 32, brown). Set the origin to Middle Centre.',
+        'The room has a grass-green background. Walls mark out rooms and corridors.',
+        '<code>var mx = keyboard_check(vk_right) - keyboard_check(vk_left)</code> gives -1, 0 or 1 in one line.',
+        'Moving diagonally? Multiply each axis by 0.707 so the hero does not speed up when going at an angle.'
       ],
       challenge: '🎯 Write the player Step event for 8-way movement in GML:',
       starter: 'var mx = keyboard_check(vk_right) - keyboard_check(vk_left);\nvar my = keyboard_check(___) - keyboard_check(vk_up);\n\n// Diagonal normalisation\nif (mx != 0 && my != 0) {\n    mx *= ___;\n    my *= 0.707;\n}\n\nx += mx * spd;\ny += my * ___;',
@@ -335,9 +335,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'Without diagonal normalisation, moving diagonally is...',
         options: [
-          'Slower (speed splits between axes)',
-          'Faster by ~41% - you get full speed on BOTH axes, which adds up to √2 * normal speed',
-          'The same speed'
+          'Slower because the speed splits between axes.',
+          'About 41% faster. You get full speed on both axes at once, which adds up to √2 times normal speed.',
+          'The same speed.'
         ],
         correct: 1
       }
@@ -345,8 +345,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 2,
       title: 'Dialogue Box & Typewriter',
-      goal: 'Add NPCs with a dialogue box that reveals text character by character.',
-      checkpoint: 'Talk to an NPC and a dialogue box should fill its text one letter at a time.',
+      goal: 'Add NPCs with a dialogue box that types out text one letter at a time.',
+      checkpoint: 'Walk up to an NPC and press Space. Text appears letter by letter in a dialogue box.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -360,10 +360,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Add NPCs with a dialogue box that reveals text character by character.'
       },
       points: [
-        'obj_npc stores a <code>msg</code> string. Collision or proximity triggers the dialogue box',
-        'A controller draws a black rectangle at the screen bottom. Each frame, one more character is revealed',
-        '<code>string_copy(msg, 1, char_index)</code> returns a growing substring - typewriter in one line',
-        'Space press near an NPC: start the typewriter. Space again: show all text instantly or close the box'
+        'Each obj_npc stores a <code>msg</code> string. Get close and press Space to open the dialogue box.',
+        'A dark rectangle appears at the bottom of the screen. Each frame, one more letter shows up.',
+        '<code>string_copy(msg, 1, char_index)</code> returns a growing piece of the text. That is the typewriter trick.',
+        'Press Space again to show all the text at once, or to close the box.'
       ],
       challenge: '🎯 Write the typewriter dialogue variables in GML:',
       starter: 'dlg_text = "";\ndlg_full  = ___;\ndlg_char  = 0;\ndlg_timer = ___;\n\n/// Each frame:\nif (dlg_timer > 0) {\n    dlg_timer--;\n    if (dlg_char < string_length(dlg_full)) {\n        dlg_char++;\n        dlg_text = string_copy(dlg_full, 1, dlg_char);\n    }\n}',
@@ -377,9 +377,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'string_copy(msg, 1, char_index) is the GML equivalent of...',
         options: [
-          'Splitting into an array',
-          'A substring from position 1 to char_index - growing it by 1 each frame gives the typewriter effect',
-          'Copying the string to a new variable'
+          'Splitting into an array.',
+          'A substring from position 1 to char_index. Growing it by 1 each frame creates the typewriter effect.',
+          'Copying the string to a new variable.'
         ],
         correct: 1
       }
@@ -387,8 +387,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 3,
       title: 'Enemy States: Idle / Chase / Attack',
-      goal: 'Give enemies a state machine that switches between idling, wandering, and chasing the player.',
-      checkpoint: 'Enemies should switch between wandering and chasing when the hero comes close.',
+      goal: 'Give enemies a state machine so they idle, wander and chase the player.',
+      checkpoint: 'Enemies wander on their own. When the hero gets close, they chase.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -402,10 +402,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Give enemies a state machine that switches between idling, wandering, and chasing the player.'
       },
       points: [
-        '<code>state = "idle"</code> in Create. The Step event uses a <code>switch</code> on state',
-        'Idle: wait, then pick a random wander target. If player enters detection radius → chase',
-        'Chase: move toward the player. If player leaves range → return to idle',
-        '<code>point_distance(x, y, obj_player.x, obj_player.y)</code> measures how far the player is'
+        'Set <code>state = "idle"</code> in the Create event. The Step event uses a <code>switch</code> on state.',
+        'Idle: wait, then pick a random spot to wander to. If the player gets close, switch to chase.',
+        'Chase: move towards the player. If the player gets far enough away, go back to idle.',
+        '<code>point_distance(x, y, obj_player.x, obj_player.y)</code> tells you how far away the player is.'
       ],
       challenge: '🎯 Write the enemy state machine in GML:',
       starter: 'var dist = point_distance(x, y, obj_player.x, obj_player.y);\n\nswitch (state) {\n    case "idle":\n        timer--;\n        if (timer <= 0) state = "wander";\n        if (dist < ___) state = "chase";\n        break;\n    case "chase":\n        move_towards_point(obj_player.x, obj_player.y, spd);\n        if (dist > ___) state = "idle";\n        break;\n}',
@@ -419,9 +419,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'Why is the chase exit radius (200) larger than the enter radius (120)?',
         options: [
-          'A bug',
-          'Hysteresis - without the gap, an enemy at exactly the threshold would flicker between idle and chase every frame',
-          'Enemies have better eyesight when chasing'
+          'A bug.',
+          'Without a gap, an enemy at the edge would flip between idle and chase every frame. The gap stops that flicker.',
+          'Enemies have better eyesight when chasing.'
         ],
         correct: 1
       }
@@ -429,8 +429,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 4,
       title: 'Combat: Hearts & I-Frames',
-      goal: 'Add a health system with hearts, contact damage with invincibility frames, and a melee attack.',
-      checkpoint: 'Touch damage should empty a heart, then leave the hero briefly flashing and safe.',
+      goal: 'Add hearts for health, contact damage with brief invincibility, and a Z-key melee attack.',
+      checkpoint: 'Touching an enemy costs a heart. The hero flashes and is safe for a moment. Z swings an attack.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -444,10 +444,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Add a health system with hearts, contact damage with invincibility frames, and a melee attack.'
       },
       points: [
-        'Player Create: <code>hp = 3; max_hp = 3; iframes = 0;</code> Three hearts, classic RPG style',
-        'Enemy contact: if iframes == 0, lose a heart and set iframes = 45 (0.75s invincibility)',
-        'I-frames: decrement each frame, player blinks while > 0, enemies pass through harmlessly',
-        'Attack: press Z to swing. Check nearby enemies, subtract their HP. On 0 → destroy the enemy'
+        'In Create: <code>hp = 3; max_hp = 3; iframes = 0;</code> - three hearts, classic RPG style.',
+        'If an enemy touches you and iframes is 0, you lose a heart. Then iframes is set to 45 (about 0.75 seconds of safety).',
+        'While iframes counts down, the hero blinks and cannot be hurt again.',
+        'Press Z to attack. The game checks nearby enemies and subtracts their HP. At 0 the enemy is destroyed.'
       ],
       challenge: '🎯 Write the Z-key attack in GML:',
       starter: 'if (keyboard_check_pressed(ord("Z"))) {\n    // Attack in facing direction\n    var ax = x, ay = y;\n    if (facing == "up")    ay -= ___;\n    if (facing == "down")  ay += 30;\n    if (facing == "left")  ax -= 30;\n    if (facing == "right") ax += ___;\n\n    with (obj_enemy) {\n        if (point_distance(x, y, ax, ay) < 24) {\n            hp--;\n            if (hp <= 0) instance_destroy();\n        }\n    }\n}',
@@ -461,9 +461,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'What does with(obj_enemy) do inside the player\'s Step event?',
         options: [
-          'Deletes all enemies',
-          'Temporarily switches scope - code inside runs AS each obj_enemy instance, so self.x/.y are the enemy\'s position',
-          'Creates a new enemy'
+          'Deletes all enemies.',
+          'It switches scope. Code inside runs as each obj_enemy instance, so x and y become that enemy\'s position.',
+          'Creates a new enemy.'
         ],
         correct: 1
       }
@@ -471,8 +471,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 5,
       title: 'World & Room Warps',
-      goal: 'Connect rooms with warp objects that teleport the player between areas.',
-      checkpoint: 'Walk into a warp and the hero should reappear in the connected room.',
+      goal: 'Place warp objects at doorways to teleport the player between rooms.',
+      checkpoint: 'Walk into a warp and the hero appears in the connected room.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -486,10 +486,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Connect rooms with warp objects that teleport the player between areas.'
       },
       points: [
-        'obj_warp stores: <code>target_room, target_x, target_y</code>. Place it at doorways',
-        'Player collision with warp: <code>room_goto(target_room)</code>, set x/y to target coordinates',
-        'Room Start event: reset spawn, enemies, and local state per room',
-        'Each room is a self-contained area - enemies and pickups belong to THEIR room only'
+        'obj_warp stores <code>target_room</code>, <code>target_x</code> and <code>target_y</code>. Place one at each doorway.',
+        'When the player touches a warp: <code>room_goto(target_room)</code> and set x/y to the target spot.',
+        'The Room Start event resets enemies and local state for that room.',
+        'Each room is its own area. Enemies and pickups belong only to their room.'
       ],
       challenge: '🎯 Write the warp collision in GML:',
       starter: '/// obj_warp Collision with obj_player\nvar _target_room = target_room;\nvar _tx = ___;\nvar _ty = target_y;\n\nroom_goto(_target_room);\nobj_player.x = ___;\nobj_player.y = _ty;',
@@ -503,9 +503,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'Why save the warp\'s target coordinates into local variables before room_goto()?',
         options: [
-          'It runs faster',
-          'room_goto() destroys the warp instance (it belongs to the old room) - reading target_x AFTER the goto would fail because the warp no longer exists',
-          'A GML style convention'
+          'It runs faster.',
+          'room_goto() destroys the warp because it belongs to the old room. Reading target_x after the goto would fail.',
+          'A GML style convention.'
         ],
         correct: 1
       }
@@ -513,8 +513,8 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
     {
       num: 6,
       title: 'Save & Load with JSON',
-      goal: 'Persist the game state to a file using json_stringify and json_parse.',
-      checkpoint: 'Save the game and a message should confirm the JSON was written, then load it back.',
+      goal: 'Save the game to a file with json_stringify and load it back with json_parse.',
+      checkpoint: 'Press save and a message confirms the file was written. Load brings everything back.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -528,10 +528,10 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
         check: 'Persist the game state to a file using json_stringify and json_parse.'
       },
       points: [
-        'Build a save struct: <code>{ px: x, py: y, hp: hp, room: room }</code> - everything needed to restore',
-        '<code>json_stringify(save_struct)</code> → a JSON string. Write it with <code>file_text_write_string</code>',
-        'Load: read the string, <code>json_parse()</code> returns the struct, apply each field back',
-        'Same idea as saving to JSON in Python or JavaScript'
+        'Build a save struct: <code>{ px: x, py: y, hp: hp, room: room }</code> - everything needed to restore the game.',
+        '<code>json_stringify(save_struct)</code> turns it into a JSON string. Write that string to a file.',
+        'To load: read the string back, <code>json_parse()</code> returns the struct, then apply each field.',
+        'This is the same idea as saving to JSON in Python or JavaScript.'
       ],
       challenge: '🎯 Write the save and load functions in GML:',
       starter: '/// Save\nvar save_data = {\n    px: obj_player.x,\n    py: obj_player.y,\n    hp: obj_player.hp,\n    current_room: room\n};\nvar json = ___(save_data);\n\n/// Load\nvar loaded = ___(json);\nobj_player.x  = loaded.px;\nobj_player.y  = loaded.py;\nobj_player.hp = loaded.hp;\nroom_goto(loaded.current_room);',
@@ -545,9 +545,9 @@ engineProject: { href: '/downloads/gml-rpg-workshop-reference.zip', label: 'Down
       quiz: {
         question: 'What does json_stringify produce?',
         options: [
-          'A binary file',
-          'A human-readable JSON text string - the same format used by JavaScript, Python, and every web API',
-          'A compressed save file'
+          'A binary file.',
+          'A readable JSON text string. It is the same format used by JavaScript, Python and web APIs.',
+          'A compressed save file.'
         ],
         correct: 1
       }

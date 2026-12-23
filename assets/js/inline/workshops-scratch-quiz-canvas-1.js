@@ -249,10 +249,10 @@ window.CW_CONFIG = {
         check: 'The first question appears on stage with three answer choices.'
       },
       points: [
-        'Questions are stored in a list - each has a question, three answers, and which is correct',
-        'In Scratch: use a list variable for questions and <code>say</code> blocks to display them',
-        'Three coloured buttons show the answer choices: blue, purple, pink',
-        'The question number appears at the top: "Question 1 of 5"'
+        'Each question has the question text, three answers and which one is right.',
+        'In Scratch you store them in a list and show them with <code>say</code> blocks.',
+        'Three coloured buttons show the answer choices: blue, purple, pink.',
+        'The question number appears at the top: "Question 1 of 5".'
       ],
       challenge: '🐱 Set up the quiz data:',
       starter: '// Set up quiz variables\nset [qIndex] to [___]\nset [score] to [___]\nset [total] to [5]',
@@ -266,9 +266,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why use an index variable instead of just "question 1"?',
         options: [
-          'Indices sound more professional',
-          'An index lets you loop through any list of questions - change the questions without changing the code',
-          'Scratch requires indices'
+          'Indices sound more professional.',
+          'An index lets you step through the list. You can change the questions without changing the code.',
+          'Scratch requires indices.'
         ],
         correct: 1
       }
@@ -289,10 +289,10 @@ window.CW_CONFIG = {
         check: 'Clicking a button or pressing 1, 2 or 3 picks that answer.'
       },
       points: [
-        'In Scratch: <code>when this sprite clicked</code> handles button clicks',
-        'Keyboard shortcuts (1, 2, 3) give a faster way to answer',
-        'Both input methods work the same way - accessibility matters',
-        'The player can only answer once per question (no spam clicking)'
+        'In Scratch: <code>when this sprite clicked</code> runs when you click a button.',
+        'Pressing 1, 2 or 3 on the keyboard is a faster way to answer.',
+        'Click or press a key - both do the same thing, so everyone can play.',
+        'You can only answer once per question. No spam clicking!'
       ],
       challenge: '🐱 Set up answer input:',
       starter: '// Press 1, 2, or 3 to answer\nif <key [1] pressed?> then\n  say [Picked answer ___]\nend\nif <key [2] pressed?> then\n  say [Picked answer ___]\nend\nif <key [3] pressed?> then\n  say [Picked answer 3]\nend',
@@ -306,9 +306,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why offer both click and keyboard input?',
         options: [
-          'Keyboard is broken sometimes',
-          'Different people prefer different inputs - some find clicking easier, others prefer keys, and touch screens need clicks',
-          'It fills more code space'
+          'Keyboard is broken sometimes.',
+          'Some people prefer clicking, others prefer keys. Having both means everyone can play.',
+          'It fills more code space.'
         ],
         correct: 1
       }
@@ -329,10 +329,10 @@ window.CW_CONFIG = {
         check: 'A right answer turns the feedback green and a wrong one turns it red.'
       },
       points: [
-        'Compare the picked answer to the correct answer stored in the question data',
-        'Correct: <code>say [Correct!]</code> in green, add 1 to score',
-        'Wrong: show the right answer so the player learns',
-        'Feedback stays visible for 1 second then moves to the next question'
+        'Check the picked answer against the right answer for that question.',
+        'Got it right? Show <code>say [Correct!]</code> in green and add 1 to the score.',
+        'Got it wrong? Show the right answer so you learn for next time.',
+        'The message stays for 1 second, then the next question appears.'
       ],
       challenge: '🐱 Write the answer checking:',
       starter: '// Check if answer is correct\nchange [score] by [___]\nset [feedback] to [Correct!]\n\n// If wrong, show the right answer\nset [feedback] to [___]',
@@ -346,9 +346,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why show the correct answer when the player is wrong?',
         options: [
-          'To fill screen space',
-          'Immediate feedback teaches - the player learns the right answer and is more likely to remember it next time',
-          'Scratch requires showing answers'
+          'To fill screen space.',
+          'Seeing the right answer straight away helps you remember it next time.',
+          'Scratch requires showing answers.'
         ],
         correct: 1
       }
@@ -369,10 +369,10 @@ window.CW_CONFIG = {
         check: 'Each question starts at 10 and counts down to zero.'
       },
       points: [
-        'Each question gets 10 seconds - enough to read and think but creates urgency',
-        'The timer displays in the bottom-right: "Time: 10"',
-        'When time runs out, skip to the next question with no points',
-        'The timer resets to 10 for each new question'
+        'Each question gets 10 seconds. Enough to think, but it keeps things exciting!',
+        'The timer shows in the bottom-right corner: "Time: 10".',
+        'If time runs out, the quiz moves on with no points for that question.',
+        'The timer resets to 10 for every new question.'
       ],
       challenge: '🐱 Set up the timer:',
       starter: '// Timer for each question\nset [timeLeft] to [___]\n\n// Each second\nchange [timeLeft] by [___]',
@@ -386,9 +386,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why 10 seconds per question instead of unlimited time?',
         options: [
-          'Unlimited time crashes the browser',
-          'A time limit creates urgency and excitement - it tests quick thinking, not just knowledge',
-          'Scratch timers only go to 10'
+          'Unlimited time crashes the browser.',
+          'A timer makes it exciting and tests how fast you can think, not just what you know.',
+          'Scratch timers only go to 10.'
         ],
         correct: 1
       }
@@ -396,8 +396,8 @@ window.CW_CONFIG = {
     {
       num: 5,
       title: 'Score Tracking',
-      goal: 'Track and display the running score throughout the quiz.',
-      checkpoint: 'The running score should be displayed and update as answers are given.',
+      goal: 'Show the score on screen and update it after each answer.',
+      checkpoint: 'The score should show on screen and go up when you answer correctly.',
       engine: {
         name: 'Scratch 3',
         file: 'score sprite',
@@ -409,10 +409,10 @@ window.CW_CONFIG = {
         check: 'The score is always visible and goes up after a correct answer.'
       },
       points: [
-        'The score shows as "Score: 0" in the bottom-left corner',
-        'It updates instantly when a correct answer is given',
-        'In Scratch: the score variable can be shown on stage with "show variable"',
-        'Wrong answers and timeouts do not change the score'
+        'The score shows as "Score: 0" in the bottom-left corner.',
+        'It goes up straight away when you get an answer right.',
+        'In Scratch you can show a variable on stage with "show variable".',
+        'Wrong answers and running out of time do not change the score.'
       ],
       challenge: '🐱 Write the score display:',
       starter: '// Display score\nset [score] to [___]\nset [total] to [___]',
@@ -426,9 +426,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why show the score during the quiz instead of only at the end?',
         options: [
-          'It uses less memory at the end',
-          'A running score motivates the player - seeing progress builds excitement and encourages trying harder on remaining questions',
-          'Scratch always shows variables'
+          'It uses less memory at the end.',
+          'Seeing your score go up keeps you excited and makes you try harder on the next question.',
+          'Scratch always shows variables.'
         ],
         correct: 1
       }
@@ -436,8 +436,8 @@ window.CW_CONFIG = {
     {
       num: 6,
       title: 'Results and Restart',
-      goal: 'Show final results with a message based on score, press R to retry.',
-      checkpoint: 'At the end, a results message should show based on the score, with R to retry.',
+      goal: 'Show a results message at the end. Press R to try again.',
+      checkpoint: 'After the last question, a message should match your score. Press R to retry.',
       engine: {
         name: 'Scratch 3',
         file: 'question sprite',
@@ -449,10 +449,10 @@ window.CW_CONFIG = {
         check: 'The message matches the score, and R starts a new quiz.'
       },
       points: [
-        'After all questions: show "QUIZ COMPLETE!" with the final score',
-        'Score 4-5: "Amazing!" / Score 2-3: "Good try!" / Score 0-1: "Keep practising!"',
-        'Pressing R resets everything for a fresh attempt',
-        'Challenge: try to get a perfect score of 5/5'
+        'After all 5 questions: "QUIZ COMPLETE!" and your final score.',
+        '4-5 right: "Amazing!" / 2-3 right: "Good try!" / 0-1 right: "Keep practising!"',
+        'Press R to reset everything and try again.',
+        'Challenge: can you get a perfect 5 out of 5?'
       ],
       challenge: '🐱 Write the results screen:',
       starter: '// Show result message based on score\n// 4-5 correct:\nset [message] to [___]\n// 2-3 correct:\nset [message] to [Good try!]\n// 0-1 correct:\nset [message] to [___]',
@@ -466,9 +466,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why give different messages for different score ranges?',
         options: [
-          'One message is boring to code',
-          'Tiered feedback acknowledges effort at every level - even a low score gets encouragement rather than just "you failed"',
-          'Scratch requires three messages'
+          'One message is boring to code.',
+          'Different messages feel fair. Even a low score gets encouragement, not just "you failed".',
+          'Scratch requires three messages.'
         ],
         correct: 1
       }

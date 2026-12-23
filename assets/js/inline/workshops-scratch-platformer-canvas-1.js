@@ -253,10 +253,10 @@ window.CW_CONFIG = {
         check: 'The yellow player stands on the green ground platform.'
       },
       points: [
-        'The player is a 24x24 yellow square with two tiny eye dots',
-        'It starts on the ground platform at position (40, 280)',
-        'The ground spans the full width at y=320, 40 pixels tall',
-        'In Scratch you would create a sprite and place it with <code>go to x: [-200] y: [-100]</code>'
+        'The player is a small yellow square (24 by 24 pixels) with two tiny eyes.',
+        'It starts on the ground, near the left side of the stage.',
+        'The green ground stretches across the bottom of the stage.',
+        'In Scratch you place a sprite with <code>go to x: [-200] y: [-100]</code>.'
       ],
       challenge: '🐱 Set the player starting position:',
       starter: '// Place the player on the ground\ngo to x: [___] y: [___]\nset [pw] to [24]\nset [ph] to [24]',
@@ -270,9 +270,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why start the player near the left edge?',
         options: [
-          'Left is the only valid starting side',
-          'Starting at the left gives a natural left-to-right progression - the player explores rightward to find platforms and coins',
-          'The ground only exists on the left'
+          'Left is the only valid starting side.',
+          'Starting at the left lets the player explore to the right, finding platforms and coins along the way.',
+          'The ground only exists on the left.'
         ],
         correct: 1
       }
@@ -293,10 +293,10 @@ window.CW_CONFIG = {
         check: 'Left and right arrows run the player along the ground.'
       },
       points: [
-        'In Scratch: <code>if &lt;key [right arrow] pressed?&gt; then change x by [4]</code>',
-        'The player moves at 4 pixels per frame - fast enough to feel responsive',
-        'Releasing both keys stops horizontal movement immediately',
-        'The player stays within the stage bounds (0 to 456)'
+        'In Scratch: <code>if &lt;key [right arrow] pressed?&gt; then change x by [4]</code>.',
+        'The player moves 4 pixels each frame. That feels quick and smooth.',
+        'Let go of the keys and the player stops straight away.',
+        'The player cannot walk off the edge of the stage.'
       ],
       challenge: '🐱 Write horizontal movement:',
       starter: '// Move left and right\nif <key [left arrow] pressed?> then\n  change x by [___]\nend\nif <key [right arrow] pressed?> then\n  change x by [___]\nend',
@@ -304,15 +304,15 @@ window.CW_CONFIG = {
       checks: ['left arrow', 'right arrow', '-4', '4'],
       height: 180,
       fills: {
-        text: 'The player moves ___ pixels per frame. Negative x goes ___ on screen.',
+        text: 'The player moves ___ pixels each frame. A negative number moves it to the ___.',
         answers: ['4', 'left']
       },
       quiz: {
-        question: 'Why stop the player instantly when keys are released?',
+        question: 'Why stop the player instantly when you let go of the key?',
         options: [
-          'Gradual stopping is too complex',
-          'Instant stop gives tight control needed for precise platforming - missing a jump because of slide feels unfair',
-          'Scratch cannot do gradual stopping'
+          'Gradual stopping is too complex.',
+          'Stopping right away gives you tight control. Sliding past a platform feels unfair.',
+          'Scratch cannot do gradual stopping.'
         ],
         correct: 1
       }
@@ -320,8 +320,8 @@ window.CW_CONFIG = {
     {
       num: 3,
       title: 'Gravity and Platforms',
-      goal: 'Add gravity that pulls the player down and platforms that catch them.',
-      checkpoint: 'Gravity should pull the player down, and platforms should catch it.',
+      goal: 'Add gravity so the player falls, and platforms to land on.',
+      checkpoint: 'The player should fall when in the air and land on each platform.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -334,10 +334,10 @@ window.CW_CONFIG = {
         check: 'The player falls and stops on each platform instead of dropping through.'
       },
       points: [
-        'Gravity subtracts 0.5 from vertical speed each frame: <code>change [pvy] by [-0.5]</code>',
-        'When the player lands on a platform, stop falling: <code>set [pvy] to [0]</code>',
-        'Six platforms at different heights create a climbing path',
-        'If the player falls off screen, reset to the ground - no lives lost'
+        'Each frame, gravity pulls the player down a tiny bit: <code>change [pvy] by [-0.5]</code>.',
+        'When the player lands on a platform, stop falling: <code>set [pvy] to [0]</code>.',
+        'Six platforms sit at different heights, making a path to climb.',
+        'Fall off the bottom? The player resets to the ground. No lives lost.'
       ],
       challenge: '🐱 Write the gravity logic:',
       starter: '// Apply gravity each frame\nchange [pvy] by [___]\n\n// When landing on a platform\nset [pvy] to [___]\nset [onGround] to [true]',
@@ -345,15 +345,15 @@ window.CW_CONFIG = {
       checks: ['pvy', '-0.5', '0', 'onground', 'true'],
       height: 140,
       fills: {
-        text: 'Gravity changes the vertical speed by ___ each frame. This creates smooth acceleration, not constant falling speed. Landing sets onGround to ___.',
+        text: 'Gravity changes the speed by ___ each frame, so the player falls faster over time. Landing sets onGround to ___.',
         answers: ['-0.5', 'true']
       },
       quiz: {
-        question: 'Why use acceleration (0.5 per frame) instead of constant fall speed?',
+        question: 'Why does the player fall slowly at first, then faster?',
         options: [
-          'Constant speed is too slow',
-          'Acceleration creates a natural parabolic arc - the player rises slowly, hangs at the peak, then falls faster, which feels like real jumping',
-          'Scratch only supports acceleration'
+          'Constant speed is too slow.',
+          'Adding a little speed each frame makes the jump look smooth and natural, like a real ball thrown in the air.',
+          'Scratch only works this way.'
         ],
         correct: 1
       }
@@ -361,8 +361,8 @@ window.CW_CONFIG = {
     {
       num: 4,
       title: 'Jumping',
-      goal: 'Press space or up arrow to jump - but only when on the ground.',
-      checkpoint: 'Press Space or Up and the player should jump, but only from the ground.',
+      goal: 'Press space to jump, but only when standing on something.',
+      checkpoint: 'Press Space on the ground and the player should jump. It should not jump in mid-air.',
       engine: {
         name: 'Scratch 3',
         file: 'player sprite',
@@ -374,10 +374,10 @@ window.CW_CONFIG = {
         check: 'Space jumps from a platform, and pressing it in mid-air does nothing.'
       },
       points: [
-        'Jump by setting a positive vertical speed: <code>set [pvy] to [9]</code>',
-        'Only allow jumping when <code>onGround</code> is true - no double jumps',
-        'In Scratch: <code>if &lt;key [space] pressed?&gt; and &lt;onGround = true&gt; then</code>',
-        'The jump force of 9 combined with gravity of -0.5 creates a nice arc'
+        'Jump by pushing the player up: <code>set [pvy] to [9]</code>.',
+        'Only allow jumping when <code>onGround</code> is true. No double jumps!',
+        'In Scratch: <code>if &lt;key [space] pressed?&gt; and &lt;onGround = true&gt; then</code>.',
+        'A jump of 9 plus gravity of -0.5 makes a smooth arc up and back down.'
       ],
       challenge: '🐱 Write the jump logic:',
       starter: '// Jump when on ground\nif <key [space] pressed?> then\n  set [pvy] to [___]\nend',
@@ -385,15 +385,15 @@ window.CW_CONFIG = {
       checks: ['space', 'pvy', '9'],
       height: 120,
       fills: {
-        text: 'The jump force is ___ (positive means upward). Checking onGround prevents ___ jumping in mid-air.',
+        text: 'The jump power is ___ (a positive number pushes up). Checking onGround stops ___ jumping in mid-air.',
         answers: ['9', 'double']
       },
       quiz: {
-        question: 'Why is the jump force positive?',
+        question: 'Why is the jump number positive?',
         options: [
-          'Positive numbers are stronger',
-          'In Scratch, y increases upward - a positive velocity moves up, and gravity gradually reverses it for a smooth arc',
-          'Scratch requires positive jumps'
+          'Positive numbers are stronger.',
+          'Up is the positive direction. A positive push sends the player up, then gravity pulls it back down.',
+          'Scratch requires positive jumps.'
         ],
         correct: 1
       }
@@ -414,10 +414,10 @@ window.CW_CONFIG = {
         check: 'Touching a coin adds one to the score and the coin disappears.'
       },
       points: [
-        'Five gold coins float above different platforms',
-        'In Scratch: <code>if &lt;touching [Coin]?&gt; then hide, change score by 1</code>',
-        'When the player touches a coin, it disappears and score increases by 1',
-        'The coin counter shows "Coins: 0 / 5" in the top-left corner'
+        'Five gold coins sit on different platforms.',
+        'In Scratch: <code>if &lt;touching [Coin]?&gt; then hide, change score by 1</code>.',
+        'Touch a coin and it vanishes. Your score goes up by 1.',
+        'A counter in the corner shows how many coins you have out of 5.'
       ],
       challenge: '🐱 Write the coin collection:',
       starter: '// When touching a coin\nchange [score] by [___]\n\n// Total coins to collect\nset [totalCoins] to [___]',
@@ -431,9 +431,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why place coins on platforms instead of random positions?',
         options: [
-          'Random positions look messy',
-          'Coins on platforms reward exploration and guide the player upward - they show where to go next',
-          'Scratch sprites must touch platforms'
+          'Random positions look messy.',
+          'Coins on platforms guide the player where to go next and reward exploring.',
+          'Scratch sprites must touch platforms.'
         ],
         correct: 1
       }
@@ -454,10 +454,10 @@ window.CW_CONFIG = {
         check: 'Collecting the fifth coin shows the win message, and R starts a fresh game.'
       },
       points: [
-        'When score reaches 5: <code>set [gameState] to [win]</code>',
-        'Display "ALL COINS COLLECTED!" in gold text',
-        'Pressing R resets player position, score, and respawns all coins',
-        'Try to collect all coins in the fewest jumps possible'
+        'When the score reaches 5: <code>set [gameState] to [win]</code>.',
+        'A big gold message says "ALL COINS COLLECTED!"',
+        'Press R to put the player back at the start and bring all the coins back.',
+        'Challenge: can you collect every coin in the fewest jumps?'
       ],
       challenge: '🐱 Write the win condition:',
       starter: '// Check if all coins collected\nif <score = ___> then\n  set [gameState] to [___]\nend\n\n// Reset on R\nset [score] to [0]\ngo to x: [40] y: [280]',
@@ -471,9 +471,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'What makes platformers fun to replay?',
         options: [
-          'More platforms',
-          'Mastering the physics - each replay you jump better, find faster routes, and collect coins more efficiently',
-          'Changing the colours'
+          'More platforms.',
+          'Each time you play, you jump better and find faster routes to the coins.',
+          'Changing the colours.'
         ],
         correct: 1
       }

@@ -188,23 +188,23 @@ window.CW_CONFIG = {
       num: 1,
       title: 'The Paddle',
       goal: 'Place a white paddle at the bottom of the stage.',
-      checkpoint: 'A white paddle should sit at the bottom of the stage.',
+      checkpoint: 'A white paddle sits at the bottom of the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'paddle sprite',
-        intro: 'Open scratch.mit.edu or the Scratch app next to this page. Every step here maps to blocks you drag, so you can build both at once.',
+        intro: 'Open Scratch next to this page. Each step matches blocks you can drag, so you build both at once.',
         do: [
           'Open scratch.mit.edu and draw a wide white paddle costume.',
-          'Make padX, padY, padW and padH variables and set them to 190, 340, 100 and 12.',
-          'Place the paddle with x equal to padX minus 240 and y equal to 180 minus padY.'
+          'Make padX, padY, padW and padH variables. Set them to 190, 340, 100 and 12.',
+          'Place the paddle using x = padX minus 240 and y = 180 minus padY.'
         ],
-        check: 'The white paddle sits near the bottom of the stage.'
+        check: 'A white paddle sits near the bottom of the stage.'
       },
       points: [
-        'The Scratch stage is 480x360 pixels',
-        'The paddle is a white rectangle: 100 wide, 12 tall, at y=340',
-        'In Scratch you would use a sprite with <code>go to x: 190 y: 340</code>',
-        'The paddle starts near the centre: x = 190'
+        'The stage is 480 pixels wide and 360 tall',
+        'The paddle is a white rectangle: 100 wide and 12 tall, at y = 340',
+        'In Scratch: <code>go to x: 190 y: 340</code> puts it in place',
+        'The paddle starts near the middle: x = 190'
       ],
       challenge: '🐱 Set the paddle size and position:',
       starter: '// Set paddle position\nset [padX] to [___]\nset [padY] to [340]\nset [padW] to [___]\nset [padH] to [12]',
@@ -212,15 +212,15 @@ window.CW_CONFIG = {
       checks: ['190', '340', '100', '12'],
       height: 120,
       fills: {
-        text: 'The paddle starts at x = ___ and is ___ pixels wide for easy ball-catching.',
+        text: 'The paddle starts at x = ___ and is ___ pixels wide.',
         answers: ['190', '100']
       },
       quiz: {
         question: 'Why make the paddle wider than the ball?',
         options: [
-          'It fills the screen better',
-          'A wide paddle gives the player a forgiving hit zone - too narrow makes early play frustrating',
-          'The ball is invisible otherwise'
+          'It fills the screen better.',
+          'A wider paddle is easier to hit with. Too narrow and the game feels unfair.',
+          'The ball is invisible otherwise.'
         ],
         correct: 1
       }
@@ -229,7 +229,7 @@ window.CW_CONFIG = {
       num: 2,
       title: 'Paddle Movement',
       goal: 'Slide the paddle left and right with arrow keys.',
-      checkpoint: 'Press the arrow keys and the paddle should slide left and right.',
+      checkpoint: 'Press the arrow keys and the paddle slides left and right.',
       engine: {
         name: 'Scratch 3',
         file: 'paddle sprite',
@@ -242,9 +242,9 @@ window.CW_CONFIG = {
       },
       points: [
         'In Scratch: <code>if &lt;key [left arrow] pressed?&gt; then change x by [-7]</code>',
-        'Speed is 7 pixels per frame for responsive control',
-        'Clamp between 0 and 380 (480 minus paddle width) to stay on stage',
-        'The forever loop checks keys every frame for smooth movement'
+        'The paddle moves 7 pixels each frame, which feels quick',
+        'Keep x between 0 and 380 so it stays on screen',
+        'A forever loop checks the keys every frame for smooth sliding'
       ],
       challenge: '🐱 Write the paddle movement:',
       starter: '// Move paddle\nif <key [left arrow] pressed?> then\n  change x by [___]\nend\nif <key [right arrow] pressed?> then\n  change x by [___]\nend',
@@ -256,11 +256,11 @@ window.CW_CONFIG = {
         answers: ['7', '380']
       },
       quiz: {
-        question: 'Why is paddle speed (7) higher than typical catching games (5)?',
+        question: 'Why is the paddle speed (7) faster than in a catching game (5)?',
         options: [
-          'Higher numbers are always better',
-          'Pong needs faster reactions because the ball moves in two dimensions - the paddle must keep up',
-          'Scratch defaults to 7'
+          'Higher numbers are always better.',
+          'The ball moves in two directions, so the paddle needs to keep up.',
+          'Scratch defaults to 7.'
         ],
         correct: 1
       }
@@ -269,7 +269,7 @@ window.CW_CONFIG = {
       num: 3,
       title: 'Bouncing Ball',
       goal: 'Launch a ball that bounces off the top and side walls.',
-      checkpoint: 'A ball should launch and bounce off the top and side walls.',
+      checkpoint: 'A ball launches and bounces off the top and side walls.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -281,10 +281,10 @@ window.CW_CONFIG = {
         check: 'The ball moves and bounces off the top and both side walls.'
       },
       points: [
-        'The ball starts at the centre: bx=240, by=180',
-        'It moves by bdx (horizontal) and bdy (vertical) each frame',
-        'When it hits a side wall: <code>bdx *= -1</code> reverses horizontal direction',
-        'When it hits the top: <code>bdy *= -1</code> reverses vertical direction'
+        'The ball starts in the middle: bx = 240, by = 180.',
+        'Each frame it moves by bdx (left/right) and bdy (up/down).',
+        'Hitting a side wall: <code>bdx *= -1</code> flips it the other way.',
+        'Hitting the top: <code>bdy *= -1</code> sends it back down.'
       ],
       challenge: '🐱 Write the wall bounces:',
       starter: '// Bounce off side walls\nset [bdx] to [bdx * ___]\n\n// Bounce off top wall\nset [bdy] to [bdy * ___]',
@@ -292,15 +292,15 @@ window.CW_CONFIG = {
       checks: ['bdx', 'bdy', '-1'],
       height: 120,
       fills: {
-        text: 'Multiplying by ___ reverses direction. The ball starts moving at ___ pixels per frame.',
+        text: 'Multiplying by ___ flips the direction. The ball moves ___ pixels each frame.',
         answers: ['-1', '3']
       },
       quiz: {
         question: 'Why does the ball not bounce off the bottom?',
         options: [
-          'The bottom is broken',
-          'The bottom is where the paddle is - missing it should cost a life, not bounce for free',
-          'Only three walls fit on screen'
+          'The bottom is broken.',
+          'The bottom is where the paddle is. Missing should cost a life, not bounce for free.',
+          'Only three walls fit on screen.'
         ],
         correct: 1
       }
@@ -309,7 +309,7 @@ window.CW_CONFIG = {
       num: 4,
       title: 'Paddle Bounce',
       goal: 'Bounce the ball off the paddle and score a point.',
-      checkpoint: 'The ball should bounce off the paddle and a point should be scored.',
+      checkpoint: 'The ball bounces off the paddle and a point is scored.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -321,10 +321,10 @@ window.CW_CONFIG = {
         check: 'The ball bounces off the paddle and every hit adds a point.'
       },
       points: [
-        'Check: ball bottom reaches paddle top AND ball x is within paddle width',
-        'On bounce: <code>bdy *= -1</code> sends the ball back up, score += 1',
-        'The bounce angle changes based on where the ball hits the paddle',
-        'Hitting near the paddle edge sends the ball at a steeper angle'
+        'Check two things: the ball is at the paddle AND within its width',
+        'On a hit: <code>bdy *= -1</code> sends the ball back up and adds 1 to the score',
+        'Where the ball lands on the paddle changes the bounce angle',
+        'Hitting near the edge sends it at a sharper angle'
       ],
       challenge: '🐱 Write the paddle bounce:',
       starter: '// Ball hits paddle\nchange [score] by [___]\nset [bdy] to [bdy * ___]',
@@ -332,15 +332,15 @@ window.CW_CONFIG = {
       checks: ['score', '1', 'bdy', '-1'],
       height: 100,
       fills: {
-        text: 'Each paddle hit adds ___ to the score. The offset from paddle centre controls the ___.',
+        text: 'Each paddle hit adds ___ to the score. Where the ball lands on the paddle sets the ___.',
         answers: ['1', 'angle']
       },
       quiz: {
-        question: 'Why vary the bounce angle based on hit position?',
+        question: 'Why change the bounce angle based on where the ball hits?',
         options: [
-          'It is more realistic physics',
-          'Angled bounces give the player directional control over the ball, adding skill and strategy to each hit',
-          'Scratch requires variable angles'
+          'It is more realistic.',
+          'It lets the player aim the ball, which adds skill to each hit.',
+          'Scratch requires variable angles.'
         ],
         correct: 1
       }
@@ -349,7 +349,7 @@ window.CW_CONFIG = {
       num: 5,
       title: 'Lives System',
       goal: 'Lose a life when the ball passes the paddle, game over at zero.',
-      checkpoint: 'Miss the ball and a life should drop. At zero lives the game ends.',
+      checkpoint: 'Miss the ball and a life drops. At zero lives the game ends.',
       engine: {
         name: 'Scratch 3',
         file: 'ball sprite',
@@ -361,10 +361,10 @@ window.CW_CONFIG = {
         check: 'A missed ball costs a life, and the game ends at zero lives.'
       },
       points: [
-        'When <code>by + br >= 360</code> the ball has passed the bottom',
-        'Subtract 1 life and reset the ball to the centre',
-        'If lives reach 0: set game_state to "over"',
-        'Display lives in the top-right corner'
+        'When the ball reaches the bottom edge, it has gone past the paddle.',
+        'Take away 1 life and put the ball back in the middle.',
+        'If lives reach 0, the game is over.',
+        'Show the lives count in the top-right corner.'
       ],
       challenge: '🐱 Write the miss penalty:',
       starter: '// Ball missed!\nchange [lives] by [___]\n// Check game over\nif lives <= ___:\n  set [gameState] to [over]\nend',
@@ -378,9 +378,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why give 3 lives instead of 1?',
         options: [
-          'Three is a lucky number',
-          'Multiple lives let beginners learn from mistakes instead of restarting immediately after one miss',
-          'The ball moves too fast for one life'
+          'Three is a lucky number.',
+          'Extra lives let you learn from mistakes instead of starting over after one miss.',
+          'The ball moves too fast for one life.'
         ],
         correct: 1
       }
@@ -389,7 +389,7 @@ window.CW_CONFIG = {
       num: 6,
       title: 'Game Over & Restart',
       goal: 'Show the final score and restart with R.',
-      checkpoint: 'A final score should show, and R should restart the game.',
+      checkpoint: 'The final score shows, and R restarts the game.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',
@@ -401,10 +401,10 @@ window.CW_CONFIG = {
         check: 'The final score is shown, and R starts a fresh game.'
       },
       points: [
-        'In the "over" state: stop updating ball and paddle positions',
-        'Display "GAME OVER" with the final score at centre stage',
-        'Pressing R resets score, lives, ball position, and state',
-        'The state machine pattern keeps play and game-over logic separate'
+        'In the "over" state, stop the ball and paddle',
+        'Show "GAME OVER" and the final score in the middle of the stage',
+        'Pressing R resets score, lives, ball and state back to the start',
+        'Using "play" and "over" as separate states keeps the code clear'
       ],
       challenge: '🐱 Write the restart:',
       starter: '// Reset everything\nset [score] to [___]\nset [lives] to [___]\nset [gameState] to [play]',
@@ -416,11 +416,11 @@ window.CW_CONFIG = {
         answers: ['0', '3']
       },
       quiz: {
-        question: 'Why also reset ball position on restart?',
+        question: 'Why also reset the ball position on restart?',
         options: [
-          'The ball is invisible otherwise',
-          'Starting from centre gives the player a moment to position the paddle before the ball reaches them',
-          'Scratch deletes the ball on game over'
+          'The ball is invisible otherwise.',
+          'Starting from the middle gives you a moment to move the paddle before the ball arrives.',
+          'Scratch deletes the ball on game over.'
         ],
         correct: 1
       }

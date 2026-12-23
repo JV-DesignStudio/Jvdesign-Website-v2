@@ -221,8 +221,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 1,
       title: 'Player, Wall & the Grid',
-      goal: 'Set up the player and wall objects, lay out a room with platforms, and declare the movement variables.',
-      checkpoint: 'A player should stand on a platform in a room with walls, with movement variables set.',
+      goal: 'Create the player and wall objects, build a room with platforms, and set up movement variables.',
+      checkpoint: 'A player stands on a platform in a room with walls. Movement variables are set.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -236,10 +236,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Set up the player and wall objects, lay out a room with platforms, and declare the movement variables.'
       },
       points: [
-        'Sprites: spr_player (32x48, orange), spr_wall (32x32, green). Set player origin to Middle Centre',
-        'Room: dark background, a floor, and several ledges painted from obj_wall instances',
-        'obj_player Create: <code>move_speed, jump_force, grav, vsp, hsp</code> - foundations before motion',
-        'We use our OWN hsp/vsp instead of built-in hspeed/vspeed so we can test collisions BEFORE moving'
+        'Sprites: spr_player (32 by 48, orange) and spr_wall (32 by 32, green). Set the player origin to Middle Centre.',
+        'Build a room with a dark background, a floor, and platforms made from obj_wall.',
+        'In obj_player Create, set <code>move_speed, jump_force, grav, vsp, hsp</code> - these drive all movement.',
+        'We use our own hsp/vsp instead of the built-in ones so we can check for walls before moving.'
       ],
       challenge: '🎯 Write the player Create event variables in GML:',
       starter: 'move_speed = ___;\njump_force  = -11;\ngrav        = ___;\nvsp = 0;\nhsp = 0;',
@@ -253,9 +253,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'Why use our OWN hsp/vsp instead of built-in hspeed/vspeed?',
         options: [
-          'The built-ins are broken',
-          'We need to test collisions BEFORE applying movement - manual variables give us that control',
-          'They are faster to type'
+          'The built-ins are broken.',
+          'We need to check for collisions before moving. Custom variables let us do that.',
+          'They are faster to type.'
         ],
         correct: 1
       }
@@ -263,8 +263,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 2,
       title: 'place_meeting Movement',
-      goal: 'Add collision-safe movement  -  the most famous 10 lines in GameMaker.',
-      checkpoint: 'Press left and right and the player should move without sinking into walls or platforms.',
+      goal: 'Add collision-safe movement - the most famous 10 lines in GameMaker.',
+      checkpoint: 'The player moves left and right without sinking into walls or platforms.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -278,10 +278,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Add collision-safe movement  -  the most famous 10 lines in GameMaker.'
       },
       points: [
-        '<code>place_meeting(x, y, obj)</code>: "if I stood at this position, would I overlap that object?" - collision BEFORE moving',
-        'Horizontal: compute hsp from input; if ahead is blocked, inch pixel-by-pixel then zero the speed',
-        'Vertical: add gravity to vsp first, then the same place_meeting pattern',
-        'This exact Step code is in thousands of shipped games - learn it by heart'
+        '<code>place_meeting(x, y, obj)</code> asks: "would I overlap that object at this position?" It checks before you move.',
+        'Horizontal: work out hsp from input. If a wall is ahead, inch pixel-by-pixel then set speed to 0.',
+        'Vertical: add gravity to vsp first, then use the same place_meeting pattern.',
+        'This exact code is used in thousands of published games. Learn it by heart!'
       ],
       challenge: '🎯 Write the horizontal collision block in GML:',
       starter: 'if (place_meeting(x + hsp, y, obj_wall)) {\n    while (!place_meeting(x + ___(hsp), y, obj_wall))\n        x += sign(hsp);\n    hsp = ___;\n}\nx += hsp;',
@@ -295,9 +295,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'The while-loop that inches toward the wall gives you...',
         options: [
-          'Slower movement',
-          'Pixel-perfect landing flush against walls - no gaps, no overlaps, at any speed',
-          'Wall destruction'
+          'Slower movement.',
+          'Pixel-perfect landing right against the wall - no gaps, no overlaps, at any speed.',
+          'Wall destruction.'
         ],
         correct: 1
       }
@@ -305,8 +305,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 3,
       title: 'Jumping & Coyote Time',
-      goal: 'Add jumping with coyote time and jump buffering - the pro-level polish that makes jumps feel psychic.',
-      checkpoint: 'Press jump and the player should leap, with a little grace time after leaving a ledge.',
+      goal: 'Add jumping with coyote time and jump buffering so jumps feel perfectly timed.',
+      checkpoint: 'The player jumps on Space, with a small grace window after leaving a ledge.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -320,10 +320,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Add jumping with coyote time and jump buffering - the pro-level polish that makes jumps feel psychic.'
       },
       points: [
-        'Grounded test: <code>place_meeting(x, y + 1, obj_wall)</code> - is there floor one pixel below?',
-        'Coyote time: reset to 6 when grounded, count down in air; jump allowed while > 0 (0.1s forgiveness)',
-        'Jump buffering: remember a space press for 6 frames so pressing JUST before landing still fires',
-        'Both timers together = jumps that feel psychic, the same window you built in other engines'
+        'Ground check: <code>place_meeting(x, y + 1, obj_wall)</code> - is there floor one pixel below?',
+        'Coyote time: set to 6 on the ground, count down in the air. You can still jump for 6 frames after leaving a ledge.',
+        'Jump buffering: remember a Space press for 6 frames. Pressing just before you land still counts.',
+        'Both timers together make jumps feel perfectly timed. Pro platformers use the same trick.'
       ],
       challenge: '🎯 Write the coyote time and jump logic in GML:',
       starter: 'var on_ground = place_meeting(x, y + 1, obj_wall);\nif (on_ground) coyote = ___; else coyote--;\n\nif (keyboard_check_pressed(vk_space)) buffer = ___; else buffer--;\n\nif (buffer > 0 && coyote > 0) {\n    vsp = ___;\n    coyote = 0;\n    buffer = 0;\n}',
@@ -337,9 +337,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'Jump buffering handles the case where the player presses jump...',
         options: [
-          'Twice quickly',
-          'Slightly BEFORE landing - the press is remembered and fires on touchdown instead of being eaten',
-          'While paused'
+          'Twice quickly.',
+          'Slightly before landing. The press is saved and fires when you touch down instead of being lost.',
+          'While paused.'
         ],
         correct: 1
       }
@@ -347,8 +347,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 4,
       title: 'Camera & A Bigger World',
-      goal: 'Expand the room and add a smooth-follow camera using lerp.',
-      checkpoint: 'The room should be larger than the view, and the camera should ease along after the player.',
+      goal: 'Make the room bigger and add a smooth camera that follows the player using lerp.',
+      checkpoint: 'The room is wider than the screen, and the camera smoothly follows the player.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -362,10 +362,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Expand the room and add a smooth-follow camera using lerp.'
       },
       points: [
-        'Resize the room to 2400x500 and build a longer level with more platforms',
-        'Enable Viewport 0 in Room editor, camera 800x500',
-        '<code>lerp(a, b, 0.1)</code> moves a tenth of the way per frame - smooth chase, no snapping',
-        'Clamp the target inside the room so the camera never shows void'
+        'Resize the room to 2400x500 and add more platforms to fill the extra space.',
+        'Turn on Viewport 0 in the Room editor with a camera size of 800x500.',
+        '<code>lerp(a, b, 0.1)</code> moves a tenth of the way each frame. Smooth chase, no snapping.',
+        'Clamp the target inside the room so the camera never shows empty space.'
       ],
       challenge: '🎯 Write the smooth-follow camera in GML:',
       starter: 'var cam = view_camera[0];\nvar cx = camera_get_view_x(cam);\nvar target = clamp(obj_player.x - ___, 0, room_width - 800);\ncamera_set_view_pos(cam, ___(cx, target, 0.1),\n    camera_get_view_y(cam));',
@@ -379,9 +379,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'lerp(cx, target, 0.1) each frame produces...',
         options: [
-          'Instant snapping',
-          'An easing chase - fast when far, gentle when close, like a cameraman',
-          'A shaking camera'
+          'Instant snapping.',
+          'A smooth chase - fast when far away, gentle when close, like a real camera operator.',
+          'A shaking camera.'
         ],
         correct: 1
       }
@@ -389,8 +389,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 5,
       title: 'Coins, Spikes & Respawn',
-      goal: 'Add collectable coins and deadly spikes with a respawn point.',
-      checkpoint: 'Golden coins should be collectable, and red spikes should send the player back to the respawn point.',
+      goal: 'Add coins to collect and spikes that send you back to a respawn point.',
+      checkpoint: 'Coins disappear when collected. Touching a spike moves the player back to the start.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -404,10 +404,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Add collectable coins and deadly spikes with a respawn point.'
       },
       points: [
-        'obj_coin collision with player: <code>instance_destroy()</code> and <code>global.coins++</code> - pickups in two lines',
-        'obj_spike collision: move the player back to global respawn coordinates and zero vsp',
-        'Inside spike collision, <code>other</code> is the player - the event belongs to the spike',
-        'What took loops and lists in Python is one visual event here - engines trade control for speed'
+        'Coin collision: <code>instance_destroy()</code> removes the coin and <code>global.coins++</code> adds to the count.',
+        'Spike collision: move the player back to the respawn point and set vsp to 0.',
+        'Inside the spike collision, <code>other</code> is the player because the event belongs to the spike.',
+        'What takes loops and lists in other engines is one event in GameMaker.'
       ],
       challenge: '🎯 Write the coin and spike collision events in GML:',
       starter: '/// obj_coin Collision with obj_player\nglobal.coins += 1;\n___();\n\n/// obj_spike Collision with obj_player\nother.x = global.rx;\nother.y = global.ry;\nother.___ = 0;',
@@ -421,9 +421,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'In obj_spike\'s collision event, why is the player "other"?',
         options: [
-          'Players are always other',
-          'The event belongs to the spike - self is the spike, other is whoever collided with it',
-          'A GML quirk'
+          'Players are always other.',
+          'The event belongs to the spike. Self is the spike, other is whoever touched it.',
+          'A GML quirk.'
         ],
         correct: 1
       }
@@ -431,8 +431,8 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
     {
       num: 6,
       title: 'The Goal & Multiple Rooms',
-      goal: 'Add a goal flag that advances to the next room, completing the game loop.',
-      checkpoint: 'Touch the goal flag and the next room should load.',
+      goal: 'Add a goal flag that takes the player to the next level.',
+      checkpoint: 'Touching the flag loads the next room. The last room shows a win screen.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -446,10 +446,10 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
         check: 'Add a goal flag that advances to the next room, completing the game loop.'
       },
       points: [
-        'obj_flag collision with player: <code>room_goto_next()</code> - GameMaker rooms ARE your level system',
-        'Build rm_level2 by copying and redesigning. Room order in the asset browser IS the level order',
-        'Last room: rm_win with victory text, coin count, R to restart via <code>room_goto(rm_level1)</code>',
-        'Set respawn per room in a Room Start event so spawn points follow the level'
+        'Flag collision: <code>room_goto_next()</code> loads the next room. GameMaker rooms are your level system.',
+        'Copy rm_level1 to make rm_level2. The order in the asset browser sets the level order.',
+        'The last room is rm_win. Show victory text, coin count, and press R to restart with <code>room_goto(rm_level1)</code>.',
+        'Set each room\'s respawn point in a Room Start event so the player starts in the right place.'
       ],
       challenge: '🎯 Write the flag collision and room flow in GML:',
       starter: '/// obj_flag Collision with obj_player\nif (room != room_last) {\n    ___();\n} else {\n    room_goto(___);\n}',
@@ -463,9 +463,9 @@ engineProject: { href: '/downloads/gml-platformer-workshop-reference.zip', label
       quiz: {
         question: 'GameMaker rooms map naturally onto...',
         options: [
-          'Save files',
-          'Levels/screens - the engine gives you a level system for free where other tools needed load functions',
-          'Sprites'
+          'Save files.',
+          'Levels and screens. The engine gives you a level system for free - other tools need custom load code.',
+          'Sprites.'
         ],
         correct: 1
       }

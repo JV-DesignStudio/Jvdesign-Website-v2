@@ -206,25 +206,25 @@ window.CW_CONFIG = {
     {
       num: 1,
       title: 'The Target Sprite',
-      goal: 'Draw a colourful bullseye target in the centre of the stage.',
-      checkpoint: 'A colourful bullseye target should sit in the centre of the stage.',
+      goal: 'Draw a colourful bullseye target in the middle of the stage.',
+      checkpoint: 'A colourful bullseye target sits in the middle of the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
-        intro: 'Open scratch.mit.edu or the Scratch app next to this page. Every step here maps to blocks you drag, so you can build both at once.',
+        intro: 'Open Scratch next to this page. Each step here matches blocks you drag, so you can build both at once.',
         do: [
           'Open scratch.mit.edu in a new tab and draw a small bullseye costume.',
-          'Make tx, ty and tr variables.',
+          'Make three variables: tx, ty and tr.',
           'Set tx to 200, ty to 140 and tr to 35.',
-          'Scratch x is tx minus 240 and y is 180 minus ty, so use those sums in a go to block.'
+          'Use a go to block to place the sprite: x is tx minus 240, y is 180 minus ty.'
         ],
         check: 'The bullseye sits in the middle of the stage.'
       },
       points: [
-        'The target is three circles layered: gold outer, red middle, white centre',
-        'In Scratch this would be a sprite with a bullseye costume',
-        'The target starts at the centre: x=200, y=140 on a 480x360 stage',
-        'The outer radius is 35 pixels - big enough to click easily'
+        'The target is three circles on top of each other: gold, red, then white in the middle.',
+        'In Scratch this is a sprite with a bullseye costume.',
+        'It starts in the middle of a 480 by 360 stage: x = 200, y = 140.',
+        'The outer ring is 35 pixels wide, big enough to click easily.'
       ],
       challenge: '🐱 Set the target position and size:',
       starter: '// Place the target sprite\nset [tx] to [___]\nset [ty] to [___]\nset [tr] to [35]',
@@ -236,11 +236,11 @@ window.CW_CONFIG = {
         answers: ['200', '35']
       },
       quiz: {
-        question: 'Why use three layered circles for the target?',
+        question: 'Why use three circles for the target?',
         options: [
-          'One circle is too hard to draw',
-          'Layered circles create a bullseye effect that gives clear visual feedback on what to click',
-          'Scratch requires three sprites minimum'
+          'One circle is too hard to draw.',
+          'The rings make a bullseye that shows you exactly where to click.',
+          'Scratch needs at least three sprites.'
         ],
         correct: 1
       }
@@ -248,23 +248,23 @@ window.CW_CONFIG = {
     {
       num: 2,
       title: 'Click to Move',
-      goal: 'When clicked, the target jumps to a random position on stage.',
-      checkpoint: 'Click the target and it should jump to a random spot on the stage.',
+      goal: 'When you click the target, it jumps to a random spot.',
+      checkpoint: 'Click the target and it jumps to a random spot on the stage.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
         do: [
-          'Add a when this sprite clicked hat block.',
+          'Add a when this sprite clicked block.',
           'Set tx to pick random 50 to 430 and ty to pick random 50 to 310.',
-          'Move the sprite with the same go to sums you used in step 1.'
+          'Move the sprite with the same go to block you used in step 1.'
         ],
-        check: 'Clicking the target makes it jump somewhere new on the stage.'
+        check: 'Clicking the target makes it jump somewhere new.'
       },
       points: [
-        'In Scratch: <code>when this sprite clicked</code> starts the click handler',
-        'Use <code>go to x: (pick random -180 to 180) y: (pick random -120 to 120)</code> to move randomly',
-        'On canvas we check if the click is inside the circle using distance formula',
-        'The target stays within bounds: x from 50 to 430, y from 50 to 310'
+        'In Scratch: <code>when this sprite clicked</code> runs your code when the player clicks.',
+        'Use <code>go to x: (pick random -180 to 180) y: (pick random -120 to 120)</code> to move randomly.',
+        'On the canvas, we check if the click is inside the circle.',
+        'The target stays on screen: x from 50 to 430, y from 50 to 310.'
       ],
       challenge: '🐱 Write the random movement:',
       starter: '// When target clicked, move to random spot\nset [tx] to pick random [50] to [___]\nset [ty] to pick random [50] to [___]',
@@ -276,11 +276,11 @@ window.CW_CONFIG = {
         answers: ['430', 'visible']
       },
       quiz: {
-        question: 'Why add a 50-pixel margin instead of using the full stage?',
+        question: 'Why leave a 50-pixel gap at the edges?',
         options: [
-          'The edges are broken',
-          'A margin ensures the target circle is always fully visible and clickable, never cut off by the edge',
-          'Scratch does not allow edge positions'
+          'The edges are broken.',
+          'The gap keeps the whole target on screen so you can always click it.',
+          'Scratch does not allow edge positions.'
         ],
         correct: 1
       }
@@ -288,23 +288,23 @@ window.CW_CONFIG = {
     {
       num: 3,
       title: 'Score Counter',
-      goal: 'Add 1 to the score each time you successfully click the target.',
-      checkpoint: 'Each successful click should add 1 to the score.',
+      goal: 'Add 1 to the score each time you click the target.',
+      checkpoint: 'Each click on the target adds 1 to the score.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
         do: [
           'On the green flag, set score to 0.',
           'Inside the when this sprite clicked script, change score by 1.',
-          'Show the score with a variable readout or a label sprite.'
+          'Show the score on stage with a variable readout or a label.'
         ],
-        check: 'Every click adds one to the score, and the green flag resets it.'
+        check: 'Every click adds one to the score. The green flag resets it.'
       },
       points: [
-        'In Scratch: <code>change [score] by [1]</code> inside the click handler',
-        'The score displays in the top-left corner in white text',
-        'The score variable starts at 0 when the green flag is clicked',
-        'Only clicks inside the target circle count - clicking empty space does nothing'
+        'In Scratch: <code>change [score] by [1]</code> inside the click script.',
+        'The score shows in the top-left corner in white text.',
+        'Score starts at 0 when the green flag is clicked.',
+        'Only clicks on the target count. Clicking empty space does nothing.'
       ],
       challenge: '🐱 Write the scoring blocks:',
       starter: '// When green flag clicked\nset [score] to [___]\n\n// When target clicked\nchange [score] by [___]',
@@ -316,11 +316,11 @@ window.CW_CONFIG = {
         answers: ['0', '1']
       },
       quiz: {
-        question: 'Why only count clicks inside the circle?',
+        question: 'Why only count clicks on the target?',
         options: [
-          'The canvas ignores other clicks',
-          'Counting only accurate clicks rewards aim and makes the game a test of skill, not random clicking',
-          'Scratch cannot detect clicks outside sprites'
+          'The canvas ignores other clicks.',
+          'It rewards good aim and makes the game about skill, not random clicking.',
+          'Scratch cannot detect clicks outside sprites.'
         ],
         correct: 1
       }
@@ -328,24 +328,24 @@ window.CW_CONFIG = {
     {
       num: 4,
       title: 'Countdown Timer',
-      goal: 'Add a 30-second countdown. Game over when time runs out.',
-      checkpoint: 'A 30-second countdown should tick down on screen.',
+      goal: 'Add a 30-second countdown. When time runs out, the game is over.',
+      checkpoint: 'A 30-second countdown ticks down on screen.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',
         do: [
           'Make a timeLeft variable.',
-          'On the green flag set timeLeft to 30.',
-          'Add a repeat 30 block with wait 1 second and change timeLeft by -1.',
-          'When timeLeft reaches 0, set gameState to over and stop the other scripts.'
+          'On the green flag, set timeLeft to 30.',
+          'Add a repeat 30 block: wait 1 second, then change timeLeft by -1.',
+          'When timeLeft hits 0, set gameState to over and stop the other scripts.'
         ],
-        check: 'The timer counts from 30 to 0 and the round ends at zero.'
+        check: 'The timer counts from 30 to 0 and the game ends at zero.'
       },
       points: [
-        'In Scratch: use a <code>repeat until [timer > 30]</code> or a custom countdown variable',
-        'The timer ticks down once per second from 30 to 0',
-        'When time hits 0: <code>set [gameState] to [over]</code>',
-        'The timer displays in the top-right corner opposite the score'
+        'In Scratch: use a <code>repeat until [timer > 30]</code> or a countdown variable.',
+        'The timer goes down by one each second, from 30 to 0.',
+        'When time hits 0: <code>set [gameState] to [over]</code>.',
+        'The timer shows in the top-right corner, opposite the score.'
       ],
       challenge: '🐱 Set up the timer:',
       starter: '// When green flag clicked\nset [timeLeft] to [___]\n\n// Each second\nchange [timeLeft] by [___]',
@@ -357,11 +357,11 @@ window.CW_CONFIG = {
         answers: ['30', '-1']
       },
       quiz: {
-        question: 'Why use a countdown instead of counting up?',
+        question: 'Why count down instead of up?',
         options: [
-          'Counting up is harder to code',
-          'A countdown creates urgency - the player sees time running out and clicks faster, which is more exciting',
-          'Scratch timers only go down'
+          'Counting up is harder to code.',
+          'Seeing time run out makes you click faster. That is more exciting!',
+          'Scratch timers only go down.'
         ],
         correct: 1
       }
@@ -369,23 +369,23 @@ window.CW_CONFIG = {
     {
       num: 5,
       title: 'Shrinking Target',
-      goal: 'Make the target smaller as the score grows for increasing difficulty.',
-      checkpoint: 'The target should shrink as the score grows, making clicks harder.',
+      goal: 'Make the target shrink as your score grows, so the game gets harder.',
+      checkpoint: 'The target gets smaller as the score grows, making clicks harder.',
       engine: {
         name: 'Scratch 3',
         file: 'target sprite',
         do: [
-          'Set tr to 35 - score each time the score changes.',
-          'Keep tr at least 15 with a minimum block.',
-          'Set the sprite size to tr times a sensible scale so it shrinks on screen.'
+          'Set tr to 35 minus the score each time it changes.',
+          'Keep tr at least 15 so it never vanishes.',
+          'Set the sprite size to tr times a scale number so it shrinks on screen.'
         ],
-        check: 'The target gets smaller as your score climbs and never disappears.'
+        check: 'The target gets smaller as your score goes up, but never disappears.'
       },
       points: [
-        'In Scratch: <code>set size to (100 - score * 2) %</code> shrinks the costume',
-        'On canvas we reduce the radius: tr = 35 - score (minimum 15)',
-        'Smaller target = harder to click = more satisfying when you hit it',
-        'Capping at 15 pixels ensures it is always visible and clickable'
+        'In Scratch: <code>set size to (100 - score * 2) %</code> shrinks the costume.',
+        'On canvas we shrink the radius: tr = 35 minus score (smallest is 15).',
+        'A smaller target is harder to click, and more fun when you hit it!',
+        'Stopping at 15 pixels means you can always see and click it.'
       ],
       challenge: '🐱 Write the shrinking logic:',
       starter: '// Shrink target as score grows\nset [tr] to [35 - score]\n\n// But never smaller than\nset [minSize] to [___]',
@@ -399,9 +399,9 @@ window.CW_CONFIG = {
       quiz: {
         question: 'Why does a shrinking target make the game better?',
         options: [
-          'Big targets use too much memory',
-          'Dynamic difficulty keeps the game challenging as the player improves - each click is harder than the last',
-          'Scratch sprites must change size'
+          'Big targets use too much memory.',
+          'It gets harder as you improve. Each click is trickier than the last.',
+          'Scratch sprites must change size.'
         ],
         correct: 1
       }
@@ -409,23 +409,23 @@ window.CW_CONFIG = {
     {
       num: 6,
       title: 'Game Over and Restart',
-      goal: 'Show the final score when time runs out, press R to play again.',
-      checkpoint: 'When the timer hits zero, the final score should show and R should play again.',
+      goal: 'Show the final score when time runs out. Press R to play again.',
+      checkpoint: 'When the timer hits zero the final score shows, and R starts a new game.',
       engine: {
         name: 'Scratch 3',
         file: 'Stage',
         do: [
-          'When gameState becomes over, show a Game Over sprite with the final score.',
+          'When gameState becomes over, show a Game Over message with the final score.',
           'Add a when key R pressed script.',
           'Set score to 0, timeLeft to 30, tr to 35 and gameState to play.'
         ],
-        check: 'The final score is shown at the end, and R starts a fresh round.'
+        check: 'The final score shows at the end, and R starts a fresh round.'
       },
       points: [
-        'When gameState is "over": display "TIME UP!" and the final score',
-        'Pressing R resets score to 0, time to 30, target size to 35',
-        'The target moves back to centre on restart',
-        'This play-again loop is what makes a game replayable'
+        'When gameState is "over", show "TIME UP!" and the final score.',
+        'Pressing R resets score to 0, time to 30 and target size to 35.',
+        'The target moves back to the middle on restart.',
+        'This play-again loop is what makes the game fun to replay.'
       ],
       challenge: '🐱 Write the restart logic:',
       starter: '// Reset everything for a new game\nset [score] to [___]\nset [timeLeft] to [___]\nset [tr] to [___]\nset [gameState] to [play]',
@@ -437,11 +437,11 @@ window.CW_CONFIG = {
         answers: ['0', '30']
       },
       quiz: {
-        question: 'What makes a clicker game replayable?',
+        question: 'What makes a clicker game fun to play again?',
         options: [
-          'More sprites',
-          'The score gives you a number to beat - "one more try" to do better creates the replay hook',
-          'Longer timers'
+          'More sprites.',
+          'Your score gives you a number to beat. "One more try" keeps you coming back.',
+          'Longer timers.'
         ],
         correct: 1
       }

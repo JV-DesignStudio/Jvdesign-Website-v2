@@ -226,8 +226,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 1,
       title: 'Mouse Paddle & Ball',
-      goal: 'Set up a mouse-controlled paddle and a bouncing ball with wall bounces on three edges.',
-      checkpoint: 'A paddle should follow the mouse at the bottom, with a ball bouncing off three walls.',
+      goal: 'Create a paddle that follows the mouse and a ball that bounces off three walls.',
+      checkpoint: 'The paddle follows the mouse at the bottom. The ball bounces off the left, right and top walls.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -241,10 +241,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Set up a mouse-controlled paddle and a bouncing ball with wall bounces on three edges.'
       },
       points: [
-        'spr_paddle is 110x14, spr_ball 14x14, room 700x520 with a dark background',
-        '<code>x = clamp(mouse_x, 55, room_width - 55)</code> centres the paddle on the cursor (origin centred!)',
-        'Ball Create: <code>hspeed = choose(-4, 4); vspeed = -4</code> serves upward randomly',
-        'Wall bounces on left, right and top edges; the bottom is the losing zone'
+        'spr_paddle is 110 by 14 pixels. spr_ball is 14 by 14. The room is 700 by 520 with a dark background.',
+        '<code>x = clamp(mouse_x, 55, room_width - 55)</code> keeps the paddle centred on your cursor.',
+        'In Ball Create: <code>hspeed = choose(-4, 4); vspeed = -4</code> launches the ball upward in a random direction.',
+        'The ball bounces off the left, right and top edges. The bottom is the danger zone. Miss there and you lose a life.'
       ],
       challenge: '🎯 Write the paddle Step and ball bounce in GML:',
       starter: '// obj_paddle Step\nx = clamp(___, 55, room_width - 55);\n\n// obj_ball Step\nif (x < 8 || x > room_width - 8) hspeed = -___;\nif (y < 8) vspeed = -___;',
@@ -258,9 +258,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: 'Why must the paddle sprite origin be centred for x = mouse_x to feel right?',
         options: [
-          'Origins are decorative',
-          'The origin is the point that sits AT x - centred means the paddle centres on the cursor',
-          'GameMaker requires it'
+          'Origins are decorative.',
+          'The origin is the point that sits at x. A centred origin means the paddle centres on the cursor.',
+          'GameMaker requires it.'
         ],
         correct: 1
       }
@@ -268,8 +268,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 2,
       title: 'Spawning the Brick Wall',
-      goal: 'Build a 5×10 grid of coloured bricks from code.',
-      checkpoint: 'A 5x10 grid of coloured bricks should appear across the top.',
+      goal: 'Spawn a 5×10 grid of coloured bricks using code.',
+      checkpoint: 'A 5×10 grid of coloured bricks appears across the top of the room.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -283,10 +283,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Build a 5×10 grid of coloured bricks from code.'
       },
       points: [
-        'obj_brick: 64x22 sprite. Do NOT hand-place 50 bricks - spawn them with code!',
-        'Nested for loops in obj_game Create call <code>instance_create_layer</code> for each brick',
-        'Colour by row with <code>image_blend</code>: one white sprite, tinted per row - no extra art',
-        'Store points per brick: top rows are worth more'
+        'obj_brick uses a 64 by 22 sprite. Do NOT place 50 bricks by hand - spawn them with code!',
+        'Two nested for-loops in obj_game Create call <code>instance_create_layer</code> for each brick.',
+        '<code>image_blend</code> tints one white sprite a different colour per row. No extra art needed.',
+        'Top rows score more points. Store the value on each brick when you spawn it.'
       ],
       challenge: '🎯 Write the brick spawning loop in GML:',
       starter: 'var colors = [c_red, c_orange, c_yellow, c_lime, c_aqua];\n\nfor (var r = 0; r < ___; r++) {\n    for (var c = 0; c < ___; c++) {\n        var b = instance_create_layer(\n            c * 68 + 44, r * 26 + 60,\n            "Instances", obj_brick);\n        b.image_blend = colors[___];\n    }\n}',
@@ -300,9 +300,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: 'image_blend lets 5 brick colours come from...',
         options: [
-          '5 different sprites',
-          'ONE white sprite tinted at spawn time - less art, instant palette changes',
-          'The room background'
+          '5 different sprites.',
+          'One white sprite tinted at spawn time. Less art needed, and you can change colours instantly.',
+          'The room background.'
         ],
         correct: 1
       }
@@ -310,8 +310,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 3,
       title: 'Brick Breaking & Paddle Spin',
-      goal: 'Wire collision events: bricks die on hit, the paddle steers the ball with spin.',
-      checkpoint: 'Hitting a brick should remove it, and where the ball hits the paddle should steer its angle.',
+      goal: 'Add collision events so bricks break on hit and the paddle steers the ball.',
+      checkpoint: 'Hitting a brick removes it. Where the ball hits the paddle changes its angle.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -325,10 +325,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Wire collision events: bricks die on hit, the paddle steers the ball with spin.'
       },
       points: [
-        'obj_ball + obj_brick collision: flip vspeed, add points, <code>with (other) instance_destroy()</code>',
-        '<code>with</code> runs code AS another instance - the cleanest way to affect what you hit',
-        'obj_ball + obj_paddle collision: bounce up and steer via <code>hspeed = (x - other.x) / 12</code>',
-        'Guard the paddle bounce with <code>vspeed > 0</code> so edge clips cannot double-bounce'
+        'Ball hits brick: flip vspeed, add points, then <code>with (other) instance_destroy()</code> removes the brick.',
+        '<code>with</code> runs code as another instance. It is the best way to change what you just hit.',
+        'Ball hits paddle: bounce up and steer with <code>hspeed = (x - other.x) / 12</code>.',
+        'Only bounce when <code>vspeed > 0</code> (ball moving down). This stops double-bounces on edge clips.'
       ],
       challenge: '🎯 Write the two collision events in GML:',
       starter: '/// Collision with obj_brick\nvspeed = -vspeed;\nglobal.score += other.points;\n___ (other) instance_destroy();\n\n/// Collision with obj_paddle\nif (vspeed > 0) {\n    vspeed = -vspeed;\n    hspeed = (x - other.x) / ___;\n}',
@@ -342,9 +342,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: '"with (other) instance_destroy();" destroys...',
         options: [
-          'The ball',
-          'The brick that was hit - "with" switches who is running this code',
-          'All bricks'
+          'The ball.',
+          'The brick that was hit. "with" switches which instance runs the code.',
+          'All bricks.'
         ],
         correct: 1
       }
@@ -352,8 +352,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 4,
       title: 'Native Particles',
-      goal: 'Make bricks burst into sparks using GameMaker\'s particle system.',
-      checkpoint: 'Break a brick and a burst of sparks should spray from the spot.',
+      goal: 'Add a spark burst when bricks break using GameMaker\'s built-in particles.',
+      checkpoint: 'Breaking a brick sprays a burst of coloured sparks from where it was.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -367,10 +367,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Make bricks burst into sparks using GameMaker\'s particle system.'
       },
       points: [
-        'GameMaker has particles BUILT IN: create a system, define a type, emit bursts',
-        'obj_game Create: <code>part_system_create()</code> + <code>part_type_create()</code> with shape, size, speed, life',
-        'On brick death: <code>part_particles_create(ps, other.x, other.y, spark, 12)</code> - one call, 12 sparks',
-        'Tint the burst to match the brick colour with <code>part_type_color1</code>'
+        'GameMaker has particles built in. You create a system, define a type, then emit bursts.',
+        'In obj_game Create: <code>part_system_create()</code> and <code>part_type_create()</code> set up shape, size, speed and lifetime.',
+        'When a brick breaks: <code>part_particles_create(ps, other.x, other.y, spark, 12)</code> fires 12 sparks in one call.',
+        'Use <code>part_type_color1</code> to tint the sparks to match the brick\'s colour.'
       ],
       challenge: '🎯 Write the particle setup and burst call in GML:',
       starter: 'global.ps = part_system_create();\nglobal.pt_spark = part_type_create();\npart_type_shape(global.pt_spark, pt_shape_square);\npart_type_size(global.pt_spark, 0.08, 0.14, -0.005, 0);\npart_type_life(global.pt_spark, 20, ___);\n\n// on brick death:\npart_particles_create(global.ps, other.x, other.y,\n    global.pt_spark, ___);',
@@ -384,9 +384,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: 'The advantage of a defined particle TYPE reused for every burst is...',
         options: [
-          'Bigger particles',
-          'Configure once, emit thousands cheaply - the engine batches and animates them for you',
-          'It works without a room'
+          'Bigger particles.',
+          'Set it up once, then emit thousands cheaply. The engine draws and animates them for you.',
+          'It works without a room.'
         ],
         correct: 1
       }
@@ -394,8 +394,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 5,
       title: 'Screen Shake & Lives',
-      goal: 'Add camera shake on brick hits and the three-lives system.',
-      checkpoint: 'Hit a brick and the screen should shake, while a dropped ball costs one of three lives.',
+      goal: 'Add screen shake when bricks break and a three-lives system for missed balls.',
+      checkpoint: 'The screen shakes when a brick breaks. Losing the ball costs one of three lives.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -409,10 +409,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Add camera shake on brick hits and the three-lives system.'
       },
       points: [
-        'shake = 4 on brick death; each Step it decays by 0.3 and offsets the camera with <code>random_range</code>',
-        'Shake decaying smoothly creates a punch-then-settle feel, like real impacts',
-        'Ball past bottom: <code>lives--</code>, reset ball to centre; 0 lives triggers game over',
-        'Draw hearts in Draw GUI to show remaining lives'
+        'Set shake = 4 when a brick breaks. Each frame it shrinks by 0.3 and offsets the camera with <code>random_range</code>.',
+        'The shake fades smoothly. It starts sharp, then settles, like a real impact.',
+        'Ball past the bottom? Take away a life and reset the ball to the centre. At 0 lives, game over.',
+        'Draw hearts in the Draw GUI event to show how many lives are left.'
       ],
       challenge: '🎯 Write the shake decay and lives logic in GML:',
       starter: 'if (shake > 0) {\n    shake -= ___;\n    camera_set_view_pos(cam,\n        base_x + random_range(-shake, shake),\n        base_y + random_range(-shake, ___));\n}\n\n// Ball lost\nif (y > room_height + 10) {\n    ___--;\n}',
@@ -426,9 +426,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: 'Shake decaying by 0.3/frame (not instantly stopping) makes the effect...',
         options: [
-          'Longer and floatier',
-          'Snap hard then settle smoothly - a punch followed by recovery, like real impacts',
-          'Random forever'
+          'Longer and floatier.',
+          'It hits hard then settles smoothly - a quick punch followed by recovery, like a real impact.',
+          'Random forever.'
         ],
         correct: 1
       }
@@ -436,8 +436,8 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
     {
       num: 6,
       title: 'Win Condition & Polish',
-      goal: 'Detect the cleared wall, add alarms for serve delay, and complete the game loop.',
-      checkpoint: 'Clear the wall and the game should show its win state, with a short pause before each serve.',
+      goal: 'Detect when all bricks are gone, add a serve delay with alarms, and finish the game loop.',
+      checkpoint: 'Clearing every brick shows the win screen. The ball pauses briefly before each serve.',
       engine: {
         name: 'GameMaker (GML)',
         file: 'README.txt',
@@ -451,10 +451,10 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
         check: 'Detect the cleared wall, add alarms for serve delay, and complete the game loop.'
       },
       points: [
-        'Win check: <code>if (instance_number(obj_brick) == 0) room_goto(rm_win)</code>',
-        'Serve delay with Alarm events: set <code>alarm[0] = 60</code> in Create (fires in 1 second)',
-        'The Alarm 0 event fires once: <code>hspeed = choose(-4, 4); vspeed = -4</code>',
-        'Speed cap (bvx/bvy clamped to +/-7), sound effects on hits, and the restart loop'
+        'Win check: <code>if (instance_number(obj_brick) == 0) room_goto(rm_win)</code> - no bricks left means you won.',
+        'Alarm events add a serve delay. Set <code>alarm[0] = 60</code> in Create and it fires after 1 second.',
+        'The Alarm 0 event runs once: <code>hspeed = choose(-4, 4); vspeed = -4</code> launches the ball.',
+        'Cap ball speed at ±7 so rallies stay playable. Add sound effects and a restart loop to finish.'
       ],
       challenge: '🎯 Write the win check and alarm setup in GML:',
       starter: 'if (instance_number(___) == 0) {\n    room_goto(rm_win);\n}\n\n/// obj_ball Create:\nhspeed = 0; vspeed = 0;\nalarm[0] = ___;\n\n/// Alarm 0 event:\nhspeed = choose(-4, 4);\nvspeed = ___;',
@@ -468,9 +468,9 @@ engineProject: { href: '/downloads/gml-breakout-workshop-reference.zip', label: 
       quiz: {
         question: 'Alarm events are GameMaker\'s native version of which pattern you built manually elsewhere?',
         options: [
-          'The game loop',
-          'The frame-countdown timer - set a number, an event fires when it hits zero',
-          'Collision detection'
+          'The game loop.',
+          'The frame-countdown timer. Set a number and an event fires when it hits zero.',
+          'Collision detection.'
         ],
         correct: 1
       }
