@@ -629,8 +629,9 @@ move_and_slide()</div>
           <!-- ground -->
           <rect x="20" y="175" width="500" height="8" rx="4" fill="#c98a2e" opacity=".7"/>
           <text x="30" y="198" font-size="11" fill="currentColor" opacity=".6" font-family="monospace">platform (StaticBody2D)</text>
+          <style>@keyframes trace-arc{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}</style>
           <!-- jump arc path -->
-          <path d="M 90 175 Q 270 20 450 175" fill="none" stroke="#4e7d80" stroke-width="2.5" stroke-dasharray="6 3"/>
+          <path d="M 90 175 Q 270 20 450 175" fill="none" stroke="#4e7d80" stroke-width="2.5" stroke-dasharray="600" stroke-dashoffset="0" style="animation:trace-arc 2s ease both"/>
           <!-- character start -->
           <rect x="76" y="152" width="22" height="24" rx="4" fill="#70A3A7"/>
           <circle cx="87" cy="145" r="10" fill="#70A3A7"/>
@@ -746,6 +747,53 @@ move_and_slide()</div>
         <div class="col-box parent"><h2>👨‍👩‍👧 For the grown-up</h2><p>Level scene: Node2D root (save as <code>level.tscn</code>). Each platform is a StaticBody2D with a CollisionShape2D (RectangleShape2D) plus a ColorRect for the visual. Duplicate with Ctrl+D. Instance <code>player.tscn</code> and drop it above the ground. Godot will ask you to pick a main scene the first time you press F5, choose level.tscn.</p></div>
       </div>
       <div class="callout parent"><span class="callout-icon">👨‍👩‍👧⭐</span><div><strong>Grown-up note:</strong> Make the ColorRect and the RectangleShape2D the <strong>same size</strong>, or your child will land on invisible air (or fall through something that looks solid). It's the number one source of "why doesn't it work?" in platformers, and a good chance to talk about the difference between what a game <em>looks</em> like and what it <em>does</em>.</div></div>
+      <!-- A2524: animated platform-building guide -->
+      <div class="ws-diagram" aria-label="Diagram showing how to build platforms in Godot">
+        <svg viewBox="0 0 540 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Platform building guide" style="width:100%;max-width:540px;display:block;margin:0 auto">
+          <style>
+            @keyframes plat-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+            @keyframes plat-dup{0%{opacity:0}30%{opacity:0}100%{opacity:1}}
+            .plat-step1{animation:plat-appear .6s ease both}
+            .plat-step2{animation:plat-appear .6s .8s ease both}
+            .plat-step3{animation:plat-appear .6s 1.6s ease both}
+            .plat-step4{animation:plat-dup 2s 2.4s ease both}
+            .plat-step5{animation:plat-dup 2s 3s ease both}
+          </style>
+          <!-- node tree -->
+          <g class="plat-step1">
+            <rect x="20" y="12" width="140" height="28" rx="6" fill="#4e7d80" opacity=".85"/>
+            <text x="90" y="31" text-anchor="middle" font-size="12" fill="#fff" font-family="monospace" font-weight="700">Level (Node2D)</text>
+            <line x1="90" y1="40" x2="90" y2="56" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+          </g>
+          <g class="plat-step2">
+            <rect x="40" y="56" width="180" height="28" rx="6" fill="#c98a2e" opacity=".85"/>
+            <text x="130" y="75" text-anchor="middle" font-size="12" fill="#fff" font-family="monospace" font-weight="700">Ground (StaticBody2D)</text>
+            <line x1="130" y1="84" x2="90" y2="100" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+            <line x1="130" y1="84" x2="170" y2="100" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+          </g>
+          <g class="plat-step3">
+            <rect x="20" y="100" width="140" height="24" rx="5" fill="#59C059" opacity=".75"/>
+            <text x="90" y="116" text-anchor="middle" font-size="10" fill="#fff" font-family="monospace">ColorRect (green)</text>
+            <rect x="100" y="130" width="160" height="24" rx="5" fill="#5CB1D6" opacity=".75"/>
+            <text x="180" y="146" text-anchor="middle" font-size="10" fill="#fff" font-family="monospace">CollisionShape2D</text>
+            <text x="135" y="170" font-size="9" fill="currentColor" opacity=".5" font-family="monospace">same size!</text>
+          </g>
+          <!-- live preview of platforms -->
+          <g>
+            <rect x="300" y="230" width="220" height="12" rx="4" fill="#59C059" class="plat-step2"/>
+            <text x="410" y="260" text-anchor="middle" font-size="10" fill="currentColor" opacity=".5" font-family="monospace" class="plat-step2">ground</text>
+            <rect x="340" y="180" width="90" height="10" rx="4" fill="#59C059" class="plat-step4"/>
+            <rect x="440" y="140" width="70" height="10" rx="4" fill="#59C059" class="plat-step5"/>
+            <!-- player -->
+            <rect x="310" y="208" width="16" height="20" rx="3" fill="#70A3A7" class="plat-step2"/>
+            <circle cx="318" cy="203" r="7" fill="#70A3A7" class="plat-step2"/>
+            <!-- Ctrl+D label -->
+            <text x="385" y="175" font-size="10" fill="#f59e0b" font-family="monospace" font-weight="700" class="plat-step4">Ctrl+D</text>
+            <text x="385" y="135" font-size="10" fill="#f59e0b" font-family="monospace" font-weight="700" class="plat-step5">Ctrl+D</text>
+          </g>
+        </svg>
+        <p class="ws-diagram-caption">Each platform is a <code>StaticBody2D</code> with a <code>ColorRect</code> (what you see) and a <code>CollisionShape2D</code> (what you land on). Duplicate with <strong>Ctrl+D</strong> and drag to build your level!</p>
+      </div>
       <div class="what-to-do"><h2>What to do:</h2><ol class="steps-list">
         <li><span class="sn">1</span><span>Click <strong>Scene → New Scene</strong>, then <strong>"Other Node"</strong> and choose <strong>Node2D</strong>. Rename it <strong>Level</strong> and save it as <strong>level.tscn</strong>.</span></li>
         <li><span class="sn">2</span><span>Add a child <strong>StaticBody2D</strong> and rename it <strong>Ground</strong>.</span></li>
@@ -1178,6 +1226,12 @@ move_and_slide()</div>
       </div>
     </div>
   </div>
+      <!-- QUEST 01 (A2524): The Perfect Jump Arc -->
+      <div class="quest-entry" id="quest01" style="margin-top:28px;padding:22px 24px;border:2px solid rgba(245,158,11,.35);border-radius:18px;background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(245,158,11,.02))">
+        <span style="display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:#f59e0b;color:#1a0a00;margin-bottom:8px">Quest 01 - The Perfect Jump Arc</span>
+        <p style="font-size:.92rem;line-height:1.6;color:rgba(255,255,255,.72);margin:0 0 4px">Tune <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">GRAVITY</code> and <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">JUMP_FORCE</code> until the parabola clears a 3-block gap. Save your values to earn 30 XP!</p>
+      </div>
+
       <!-- JUMP LAB (A2585): tune gravity and jump force, watch the arc, save the XP -->
       <style>
         .jump-lab{margin-top:28px;padding:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px}
