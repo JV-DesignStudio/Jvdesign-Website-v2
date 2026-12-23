@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#a78bfa">
+<script defer src="../analytics-loader.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Match: Godot Puzzle Workshop | JVDesignStudio</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jvdesignstudio.co.uk/workshops/godot-puzzle-workshop.html">
+<meta name="description" content="Build a Memory Match puzzle in Godot 4 with a card grid, click-to-flip, pair matching, move counter, win screen and shuffle. Free browser build-along, ages 8+.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvdesignstudio.co.uk/workshops/godot-puzzle-workshop.html">
+<meta property="og:title" content="Memory Match: Godot Puzzle Workshop | JVDesignStudio">
+<meta property="og:description" content="Build a Memory Match puzzle in Godot 4 with card flipping, pair matching and a move counter.">
+<meta property="og:image" content="https://jvdesignstudio.co.uk/og/learn.png">
+<meta property="og:site_name" content="JVDesignStudio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memory Match: Godot Puzzle Workshop | JVDesignStudio">
+<meta name="twitter:description" content="Build a Memory Match puzzle in Godot 4: card grid, pair matching, move counter and shuffle.">
+<meta name="twitter:image" content="https://jvdesignstudio.co.uk/og/learn.png">
+<link rel="icon" href="../logo.png" type="image/png">
+<!-- BUILD:head-icons -->
+<meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<script defer src="/assets/js/ui-delegate.js"></script>
+<script defer src="/compat-badge.js"></script>
+<script defer src="/assets/js/tool-kit.js"></script>
+<!-- /BUILD:head-icons -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="../style-shared.css?v=17">
+<link rel="stylesheet" href="../style-workshop.css?v=17">
+<link rel="stylesheet" href="/style-mascots.css">
+<link rel="stylesheet" href="../style-workshop-gold.css?v=1">
+<link rel="stylesheet" href="../style-workshop-godot-puzzle.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Course","name":"Memory Match: Godot Puzzle Workshop","description":"Build a Memory Match puzzle in Godot 4 with a card grid, click-to-flip, pair matching, move counter, win screen and shuffle.","url":"https://jvdesignstudio.co.uk/workshops/godot-puzzle-workshop.html","provider":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"},"isAccessibleForFree":true,"educationalLevel":"Beginner","inLanguage":"en","hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT50M"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jvdesignstudio.co.uk/"},{"@type":"ListItem","position":2,"name":"Workshop","item":"https://jvdesignstudio.co.uk/workshop"},{"@type":"ListItem","position":3,"name":"Memory Match: Godot Puzzle Workshop","item":"https://jvdesignstudio.co.uk/workshops/godot-puzzle-workshop.html"}]}
+</script>
+<script defer src="../player-profile.js"></script>
+<link rel="stylesheet" href="/assets/css/engine-feel.css">
+<meta name="jvds-needs" content="browser">
+<meta name="jvds-engine" content="Godot">
+<meta name="jvds-alternative" content="/workshops/godot-puzzle-canvas.html">
+<meta name="jvds-alternative-title" content="Play Memory Match in your browser">
+<script defer src="../workshop-enhancements.js?v=21"></script>
+<link rel="stylesheet" href="/assets/css/godot-companions.css">
+</head>
+<body class="gs-page" data-steps-key="jvds-godot-puzzle-v1" data-workshop-total="6" data-profile-id="godot-puzzle-workshop">
+
+<!-- BUILD:nav-content -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div id="jvds-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/nav.js?v=20" defer></script>
+<header class="site-header" id="siteHeader">
+<div class="header-inner">
+ <a href="/" class="logo-link">
+  <img src="/logo.png" alt="JVDesignStudio" width="181" height="160" fetchpriority="high" decoding="async" data-fallback="https://placehold.co/38x38/403B33/F0EAD6?text=JV">
+ <span class="logo-name">JVDesignStudio</span>
+ </a>
+   <nav class="main-nav" id="mainNav" aria-label="Main">
+    <a href="/workshops/start-here.html" class="nav-link nav-link--start" data-page="start-here">Start Here</a>
+    <a href="/workshop" class="nav-link" data-page="workshop learn-hub learning-lab tiny-learners">Learn <img class="mascot-nav-badge" src="/assets/mascots/lumo-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/create" class="nav-link" data-page="create dev-tools freebies 3d-builders">Create <img class="mascot-nav-badge" src="/assets/mascots/ember-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/arcade.html" class="nav-link" data-page="games arcade">Play <span class="mascot-duo" aria-hidden="true"><img src="/assets/mascots/echo-badge.webp" alt="" loading="lazy" width="22" height="22"><img src="/assets/mascots/pip-badge.webp" alt="" loading="lazy" width="22" height="22"></span></a>
+    <a href="/books" class="nav-link" data-page="books">Read <img class="mascot-nav-badge" src="/assets/mascots/stardust-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+   <div class="nav-dropdown">
+    <button class="nav-link nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" id="moreDropdownBtn">More ▾</button>
+    <div class="nav-dropdown-menu" role="menu" aria-labelledby="moreDropdownBtn">
+     <div class="nav-menu-label" role="presentation">Your studio</div>
+     <a href="/me.html" class="nav-profile-chip" id="navProfileChip" role="menuitem">
+      <span class="nav-profile-icon" aria-hidden="true">&#9733;</span>
+      <span class="nav-profile-text">
+       <span class="nav-profile-label">My Studio</span>
+       <span class="nav-profile-meta"><span id="navProfileLevel">Lv 1</span> &middot; <span id="navProfileStreak">0</span> day streak</span>
+      </span>
+     </a>
+     <a href="/search" role="menuitem">Search</a>
+     <div class="nav-menu-label" role="presentation">Explore</div>
+     <a href="/workshop" role="menuitem">Workshops</a>
+     <a href="/create" role="menuitem">Tools</a>
+     <a href="/guides/" role="menuitem">Guides</a>
+     <a href="/pages/gallery.html" role="menuitem">Community Gallery</a>
+     <a href="/meet-the-crew.html" role="menuitem">Meet the Crew</a>
+     <div class="nav-menu-label" role="presentation">For grown-ups</div>
+     <a href="/newsletter.html" role="menuitem">Newsletter</a>
+     <a href="/about" role="menuitem">About the Studio</a>
+    </div>
+   </div>
+  </nav>
+ <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+ <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+</div>
+</header>
+<!-- /BUILD:nav-content -->
+<!-- BUILD:breadcrumb -->
+<script src="/assets/js/breadcrumb-inject.js" defer></script>
+<!-- /BUILD:breadcrumb -->
+
+<main id="main-content">
+
+<section class="gs-hero">
+  <div class="gs-wrap">
+    <p class="gs-eyebrow">Godot 4 &middot; browser build-along &middot; ages 8+ &middot; 6 steps &middot; about 50 minutes</p>
+    <h1>Memory Match<br><span>Godot Puzzle Workshop</span></h1>
+    <p class="gs-subtitle">A card-flipping puzzle with matching, moves and shuffle.</p>
+    <p class="gs-lede">Build a Memory Match game step by step in GDScript. Each step adds one feature: a card grid, click-to-flip, pair matching, a move counter, a win screen and a shuffle restart. By the end you have a complete puzzle game and you understand how grids, state tracking and the Fisher-Yates shuffle work.</p>
+    <div class="gs-pills">
+      <span class="gs-pill hot">6 guided steps</span>
+      <span class="gs-pill">Playable browser demo</span>
+      <span class="gs-pill">Godot starter project</span>
+      <span class="gs-pill">Ages 8+</span>
+    </div>
+    <div class="gs-actions">
+      <a class="gs-btn play" href="godot-puzzle-canvas.html" target="_blank" rel="noopener">Play Memory Match</a>
+      <a class="gs-btn" href="#steps">Start building</a>
+      <a class="gs-btn ghost" href="/workshops/godot-lab/projects/puzzle.zip" download="godot-puzzle.zip">Download the Godot project</a>
+    </div>
+  </div>
+</section>
+
+<!-- WS-OUTCOME:START -->
+<section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="godot-puzzle-workshop">
+  <div class="ws-outcome-inner">
+    <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
+    <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
+    <dl class="ws-outcome-list">
+      <div class="ws-outcome-item"><dt>Your project</dt><dd>Memory Match: a card-flipping puzzle game</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Grid layout, click-to-index conversion, state tracking, pair matching, move counting and the Fisher-Yates shuffle</dd></div>
+      <div class="ws-outcome-item"><dt>Finish with</dt><dd>a playable puzzle you can show someone</dd></div>
+      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>change the emoji set, add more pairs, or add a timer</dd></div>
+    </dl>
+  </div>
+</section>
+<!-- WS-OUTCOME:END -->
+
+<!-- WS-RELEASE:START -->
+<section class="ws-release" aria-labelledby="ws-release-title" data-workshop-release="godot-puzzle-workshop">
+  <div class="ws-release-inner">
+    <p class="ws-release-kicker">Stardust's five moves</p>
+    <h2 class="ws-release-title" id="ws-release-title">Don't just copy it. Own it.</h2>
+    <p class="ws-release-intro">Copying the finished code proves it runs. Explaining and changing it proves you understand it. Work through these five moves.</p>
+    <ol class="ws-release-stages">
+      <li class="ws-release-stage" data-stage="see"><strong>1. See it <span>Pip</span></strong><span>Play the finished game before you type anything. <a href="#wsFinish">Open it</a></span></li>
+      <li class="ws-release-stage" data-stage="understand"><strong>2. Understand it <span>Lumo</span></strong><span>Read why the important lines are there before you copy them. <a href="gdscript-cheatsheet.html">Open it</a></span></li>
+      <li class="ws-release-stage" data-stage="build"><strong>3. Build it <span>Ember</span></strong><span>Type the guided version yourself. Keep the reference closed unless a step stops you. <a href="#wsFinish">Open it</a></span></li>
+      <li class="ws-release-stage" data-stage="fix"><strong>4. Fix it <span>Echo</span></strong><span>Try Echo's Debug It challenge. <a href="engine-godot.html#ws-debug-title">Open it</a></span></li>
+      <li class="ws-release-stage" data-stage="own"><strong>5. Own it <span>Stardust</span></strong><span>Change one thing the guide never asked for. <a href="#ws-outcome-title">Open it</a></span></li>
+    </ol>
+  </div>
+</section>
+<!-- WS-RELEASE:END -->
+
+<div class="gs-wrap">
+
+<section class="gs-progress" aria-label="Workshop progress" data-steps-key="jvds-godot-puzzle-v1">
+  <div class="gs-progress-top">
+    <h2 class="gs-progress-title">Your progress</h2>
+    <span class="gs-progress-count" id="gsProgressCount" aria-live="polite">0 / 6 steps done</span>
+  </div>
+  <div class="gs-progress-track" role="progressbar" aria-label="Steps completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+    <div class="gs-progress-fill" id="gsProgressFill"></div>
+  </div>
+  <div class="gs-jump" aria-label="Jump to a step">
+    <a href="#step-1">1 Grid</a>
+    <a href="#step-2">2 Flip</a>
+    <a href="#step-3">3 Match</a>
+    <a href="#step-4">4 Moves</a>
+    <a href="#step-5">5 Win</a>
+    <a href="#step-6">6 Shuffle</a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <p class="gs-progress-note">Your ticks are saved on this device only. Come back any time and carry on.</p>
+    <button type="button" class="gs-reset" id="gsProgressReset">Reset progress</button>
+  </div>
+</section>
+
+<section class="gs-section" id="how">
+  <h2>How this workshop works</h2>
+  <p class="gs-lede">Each step adds one feature to the same game. Write the code in Godot, press F5 and play it straight away.</p>
+  <div class="gs-moves">
+    <div class="gs-move"><span class="who">See it &middot; Pip</span><strong>Play first</strong><span>Open the browser demo and try the feature before you build it.</span></div>
+    <div class="gs-move"><span class="who">Understand it &middot; Lumo</span><strong>Plain words</strong><span>Each step explains what the code does and why it is there.</span></div>
+    <div class="gs-move"><span class="who">Build it &middot; Ember</span><strong>Type it yourself</strong><span>Guided code blocks. Keep the reference closed unless you get stuck.</span></div>
+    <div class="gs-move"><span class="who">Debug it &middot; Echo</span><strong>Spot the bug</strong><span>Find the mistake from the clue before you open the answer.</span></div>
+    <div class="gs-move"><span class="who">Own it &middot; Stardust</span><strong>Change something</strong><span>Every step has a creative extension so your game is different from everyone else's.</span></div>
+  </div>
+  <div class="gs-sessions">
+    <div class="gs-session"><strong>One session &middot; about 50 minutes</strong>All 6 steps in one sitting. The grid and flipping take about 15 minutes, matching and scoring about 20, and the win screen and shuffle about 15.</div>
+  </div>
+  <div class="gs-note"><strong>For the learner:</strong> You do not need to finish in one go. Every step ends with something that runs, so stop whenever you like and save your Godot project.</div>
+  <div class="gs-note adult"><strong>For the grown-up:</strong> Godot 4 is free from godotengine.org and needs no account. The starter project has the grid and card scenes already built: the learner only writes the matching logic. The code block below each step is the reference solution.</div>
+  <div class="gs-note tech"><strong>Technical notes:</strong> GDScript only. The starter has the GridContainer, card buttons and signals already wired. The learner fills in flip, match, score and shuffle logic. The browser canvas is still available at <a href="godot-puzzle-canvas.html">godot-puzzle-canvas.html</a> for a browser-only preview.</div>
+  <div class="gs-links-row">
+    <a href="godot-puzzle-canvas.html" target="_blank" rel="noopener">Play the finished browser demo</a>
+    <a href="/workshops/godot-lab/projects/puzzle.zip" download="godot-puzzle.zip">Download the Godot starter project</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     STEPS
+     ═══════════════════════════════════════════ -->
+<section class="gs-section" id="steps">
+  <h2>Build Memory Match Step by Step</h2>
+  <p class="gs-lede">Each step adds one feature. Write the code, press F5 and play it straight away.</p>
+
+  <div class="gs-stages">
+
+    <!-- ── Step 1 ── -->
+    <!-- GCOMP:START -->
+<section class="gcomp" data-gcomp-episode="godot-puzzle-workshop" aria-label="Godot browser companions"></section>
+<!-- GCOMP:END -->
+<article class="step-card gs-stage" id="step-1" data-step="1">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">1</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 1 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">The Grid</h2>
+          <p class="gs-stage-goal">Draw a 4x4 grid of face-down cards.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="1"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>Open the <a href="godot-puzzle-canvas.html" target="_blank" rel="noopener">finished demo</a>. You should see 16 blue-grey squares arranged in four rows and four columns.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>A 4x4 grid holds 16 cards, which is 8 matching pairs. Each card is 80x80 pixels. An even total ensures every card has exactly one matching partner. In Godot you use a <code>GridContainer</code> with 4 columns and 16 <code>TextureButton</code> children.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Download and unzip the <a href="/workshops/godot-lab/projects/puzzle.zip" download="godot-puzzle.zip">starter project</a>, then import it in Godot 4.<br>
+          2. Open <code>main.tscn</code>. Select Grid and set columns to 4.<br>
+          3. Check that there are 16 card button children.<br>
+          4. Press F5. 16 blue-grey cards sit in a 4x4 grid.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code># Grid setup
+var cols := 4
+var rows := 4
+var cell_size := 80
+var total_cards := cols * rows  # 16
+
+# Card arrays
+var board: Array = []        # emoji for each card
+var flipped: Array = []      # true if face-up
+var matched: Array = []      # true if matched</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>cols * rows = 16</code> gives 8 pairs. If you change the grid size, make sure the total is even.</li>
+            <li><code>board</code> stores the emoji symbol for each card position after shuffling.</li>
+            <li><code>flipped</code> tracks which cards are currently face-up.</li>
+            <li><code>matched</code> tracks which cards have been permanently matched and cannot be flipped again.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Press F5. 16 blue-grey cards sit in a 4x4 grid with small gaps between them.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why are there only 12 cards?</summary>
+          <p><b>Symptom:</b> the grid shows 12 cards in 3 rows instead of 16 in 4 rows.</p>
+          <details><summary>Clue</summary><p>How many card children does the GridContainer have? Is columns set to 4?</p></details>
+          <details><summary>Show answer</summary><p>The GridContainer needs exactly 16 children and its columns property set to 4. Add or duplicate card nodes until there are 16.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the card back colour in the theme to your favourite colour.</div>
+        <div class="gs-checkpoint" data-checkpoint="1" data-answer="even">
+          <h3 class="gs-checkpoint-title">Checkpoint 1</h3>
+          <p class="gs-quiz-q">Why use an even grid size (4x4) for a memory game?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 1 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="required"> Even numbers are required by the engine</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="even"> An even total ensures every card has exactly one matching partner - an odd number would leave one card with no match</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="size"> 4x4 is the only size that fits on screen</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 2 ── -->
+    <article class="step-card gs-stage" id="step-2" data-step="2">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">2</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 2 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">Clicking to Flip</h2>
+          <p class="gs-stage-goal">Click a card to flip it and show the emoji.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="2"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, click any grey square. It flips over to reveal an emoji symbol.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Convert the click position to a grid column and row using integer division. The card index is <code>row * cols + col</code>. Set <code>flipped[index] = true</code> to show the card face. Already-flipped and matched cards should not respond.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open <code>main.gd</code>.<br>
+          2. Find <code>_flip_card(index)</code>.<br>
+          3. Check the card is not already flipped or matched.<br>
+          4. Set <code>flipped[index] = true</code> and show the emoji.<br>
+          5. Press F5 and click a card.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func _flip_card(index: int) -&gt; void:
+    if flipped[index] or matched[index]:
+        return
+    if lock_board:
+        return
+    flipped[index] = true
+    _show_card_face(index)</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li>The guard checks prevent flipping cards that are already face-up or matched.</li>
+            <li><code>lock_board</code> prevents clicking while two non-matching cards are being shown.</li>
+            <li><code>flipped[index] = true</code> marks the card as face-up so the renderer shows its emoji.</li>
+            <li><code>_show_card_face()</code> updates the visual: swaps the card back texture for the emoji.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Click a grey card. It flips to show an emoji. Click a matched or flipped card - nothing happens.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why do all cards flip at once?</summary>
+          <p><b>Symptom:</b> clicking one card flips all 16.</p>
+          <details><summary>Clue</summary><p>Are you flipping by index or flipping the whole array?</p></details>
+          <details><summary>Show answer</summary><p>Set <code>flipped[index] = true</code>, not <code>flipped.fill(true)</code>. Only the clicked card's index should change.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Add a flip sound effect or a scale animation to the card when it turns over.</div>
+        <div class="gs-checkpoint" data-checkpoint="2" data-answer="simpler">
+          <h3 class="gs-checkpoint-title">Checkpoint 2</h3>
+          <p class="gs-quiz-q">Why convert 2D grid position to a 1D array index?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 2 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="only"> The engine only works with 1D arrays</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="simpler"> A 1D array is simpler to shuffle, compare and iterate - a 2D array would require nested loops everywhere</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="memory"> 2D arrays use more memory</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 3 ── -->
+    <article class="step-card gs-stage" id="step-3" data-step="3">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">3</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 3 &middot; about 10 minutes</p>
+          <h2 class="gs-stage-title">Checking for Matches</h2>
+          <p class="gs-stage-goal">After flipping two cards, check if they match.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="3"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, flip two cards with the same emoji. They stay face-up. Flip two different emoji and they flip back after a second.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Track <code>first_pick</code> and <code>second_pick</code>. When both are set, compare <code>board[first_pick]</code> with <code>board[second_pick]</code>. If they match, mark both as permanently matched. If not, wait one second then flip both back. The delay is a core memory game mechanic: without it, the second card would vanish instantly.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Keep <code>main.gd</code> open.<br>
+          2. Find <code>_check_match()</code>.<br>
+          3. Compare <code>board[first_pick]</code> and <code>board[second_pick]</code>.<br>
+          4. Match: set both <code>matched</code> entries to true.<br>
+          5. No match: start a timer, then flip both back.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func _check_match() -&gt; void:
+    if board[first_pick] == board[second_pick]:
+        matched[first_pick] = true
+        matched[second_pick] = true
+        _reset_picks()
+    else:
+        lock_board = true
+        await get_tree().create_timer(1.0).timeout
+        flipped[first_pick] = false
+        flipped[second_pick] = false
+        _hide_card_face(first_pick)
+        _hide_card_face(second_pick)
+        _reset_picks()
+        lock_board = false</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li>Compare the board values at both indices. If the emoji is the same, it is a match.</li>
+            <li>Matching cards get <code>matched = true</code> so they stay face-up and cannot be clicked again.</li>
+            <li><code>lock_board = true</code> prevents clicking during the reveal delay.</li>
+            <li><code>await create_timer(1.0).timeout</code> waits one second so the player can see the second card.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Flip two matching cards - they stay up. Flip two different cards - they flip back after one second.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why do non-matching cards flip back instantly?</summary>
+          <p><b>Symptom:</b> you click the second card and both flip back immediately.</p>
+          <details><summary>Clue</summary><p>Is the timer/await present? Are you using <code>create_timer(1.0)</code>?</p></details>
+          <details><summary>Show answer</summary><p>Add <code>await get_tree().create_timer(1.0).timeout</code> before flipping the cards back. Without the delay, the second card is never visible.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the delay from 1.0 to 0.5 seconds and see if the game feels harder.</div>
+        <div class="gs-checkpoint" data-checkpoint="3" data-answer="reveal">
+          <h3 class="gs-checkpoint-title">Checkpoint 3</h3>
+          <p class="gs-quiz-q">Why add a delay before flipping non-matching cards back?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 3 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="animation"> The animation requires it</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="reveal"> Without a delay both cards would flip instantly and the player could not see what was on the second card - the brief reveal is a core memory game mechanic</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="required"> Timers are required by GDScript</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 4 ── -->
+    <article class="step-card gs-stage" id="step-4" data-step="4">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">4</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 4 &middot; about 6 minutes</p>
+          <h2 class="gs-stage-title">Move Counter</h2>
+          <p class="gs-stage-goal">Count the number of pairs attempted and display it.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="4"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, flip two cards. The move count at the top increases by 1 each time you select a second card.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Increment moves each time <code>second_pick</code> is set. One move equals one pair attempt. A lower count means better performance. Counting attempts rather than individual flips reflects decision quality.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. In <code>_check_match()</code>, add <code>moves += 1</code> at the top.<br>
+          2. Update the Moves label: <code>moves_label.text = "Moves: " + str(moves)</code>.<br>
+          3. Press F5 and try three pairs. The counter should read 3.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func _check_match() -&gt; void:
+    moves += 1
+    moves_label.text = "Moves: " + str(moves)
+    # ... match check from step 3 ...</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>moves += 1</code> increments once per pair attempt, not per individual card flip.</li>
+            <li>The label updates immediately so the player sees their count rise in real time.</li>
+            <li>The minimum possible moves for a 4x4 game is 8 (one attempt per pair, all correct).</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Flip three pairs. The counter reads 3 regardless of whether they matched.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the counter go up by 2 per pair?</summary>
+          <p><b>Symptom:</b> the move count doubles.</p>
+          <details><summary>Clue</summary><p>Are you incrementing moves on both the first and second card flip?</p></details>
+          <details><summary>Show answer</summary><p>Increment moves only when <code>second_pick</code> is set, not on every flip. The counter should go up once per pair attempt.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Add a "Best score" tracker that saves the lowest move count to a variable.</div>
+        <div class="gs-checkpoint" data-checkpoint="4" data-answer="decision">
+          <h3 class="gs-checkpoint-title">Checkpoint 4</h3>
+          <p class="gs-quiz-q">Why count pair attempts rather than individual card flips?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 4 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="easier"> It is easier to code</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="decision"> Counting attempts reflects decision quality - each attempt should be a deliberate choice, and counting individual flips would reward clicking fast</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="count"> The engine cannot count individual clicks</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 5 ── -->
+    <article class="step-card gs-stage" id="step-5" data-step="5">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">5</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 5 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">Win Screen</h2>
+          <p class="gs-stage-goal">Show a win screen when all 8 pairs are matched.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="5"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, match all 16 cards. A green overlay appears with your final move count.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>After each successful match, check whether every card is matched. If <code>matched.all(func(m): return m)</code> is true, show the win panel. The win condition makes the game finite: without it, the game would end silently after the last pair.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. In <code>_check_match()</code>, after marking a match, check if all cards are matched.<br>
+          2. If so, set <code>game_won = true</code> and show the win panel.<br>
+          3. Display the final move count in the win message.<br>
+          4. Press F5 and match every pair.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func _check_match() -&gt; void:
+    moves += 1
+    moves_label.text = "Moves: " + str(moves)
+    if board[first_pick] == board[second_pick]:
+        matched[first_pick] = true
+        matched[second_pick] = true
+        if matched.all(func(m): return m):
+            game_won = true
+            win_label.text = "You Win! Moves: " + str(moves)
+            win_panel.visible = true
+        _reset_picks()
+    else:
+        # ... flip back after delay ...</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>matched.all(func(m): return m)</code> returns true only when every entry in the array is true.</li>
+            <li>The win panel shows the final move count so the player can try to beat their score.</li>
+            <li>The minimum possible moves for 8 pairs is 8 (perfect memory on every attempt).</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Match all 16 cards. The green win overlay appears with your move count.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the win screen appear after only 4 matches?</summary>
+          <p><b>Symptom:</b> the win triggers too early.</p>
+          <details><summary>Clue</summary><p>Is the matched array the right length? Does it start as all false?</p></details>
+          <details><summary>Show answer</summary><p>Initialize <code>matched</code> as an array of 16 false values. If it is shorter, <code>.all()</code> returns true too early because it has fewer entries to check.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Add a star rating: 1 star for 20+ moves, 2 for 12-19, 3 for 8-11.</div>
+        <div class="gs-checkpoint" data-checkpoint="5" data-answer="eight">
+          <h3 class="gs-checkpoint-title">Checkpoint 5</h3>
+          <p class="gs-quiz-q">What is the minimum possible move count for a 4x4 memory game?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 5 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="four"> 4 moves</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="eight"> 8 moves - you need at least one attempt per pair, and if you remember every first flip you can match each on the second card</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="sixteen"> 16 moves</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 6 ── -->
+    <article class="step-card gs-stage" id="step-6" data-step="6">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">6</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 6 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">Shuffle &amp; Restart</h2>
+          <p class="gs-stage-goal">Click the win screen to shuffle the cards and start a new game.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="6"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, win a game, then click the screen. The cards reset in a different order.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>The Fisher-Yates shuffle loops backward through the array, swapping each element with a random earlier one. This guarantees every permutation is equally likely, giving fair replayability. After shuffling, reset all state arrays and counters.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Find <code>_new_game()</code>.<br>
+          2. Build the pairs array: 8 emoji duplicated to make 16 cards.<br>
+          3. Shuffle with <code>board.shuffle()</code> (built in to GDScript).<br>
+          4. Reset flipped, matched, picks, moves and the win panel.<br>
+          5. Win a game, click again, and check the new order.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func _new_game() -&gt; void:
+    var pairs := ["rocket", "star", "robot", "alien",
+                  "gem", "fries", "bird", "globe"]
+    board = pairs.duplicate()
+    board.append_array(pairs)
+    board.shuffle()
+    flipped.fill(false)
+    matched.fill(false)
+    first_pick = -1
+    second_pick = -1
+    lock_board = false
+    moves = 0
+    game_won = false
+    moves_label.text = "Moves: 0"
+    win_panel.visible = false
+    _hide_all_cards()</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>pairs.duplicate()</code> copies the array so <code>append_array</code> does not modify the original.</li>
+            <li><code>board.shuffle()</code> is GDScript's built-in Fisher-Yates shuffle - one line, fair randomness.</li>
+            <li>Resetting all arrays and counters gives a clean slate for the next game.</li>
+            <li><code>_hide_all_cards()</code> flips every card face-down visually.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Win a game and click to restart. The cards are in a different order. The move counter reads 0.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why is the new game in the same order?</summary>
+          <p><b>Symptom:</b> you restart but the cards are in the same positions.</p>
+          <details><summary>Clue</summary><p>Is <code>board.shuffle()</code> being called? Is the board rebuilt from the pairs array first?</p></details>
+          <details><summary>Show answer</summary><p>Rebuild the board from pairs before shuffling. If you shuffle the same array without rebuilding, matched cards are still missing from it. Call <code>board = pairs.duplicate()</code> then <code>board.append_array(pairs)</code> then <code>board.shuffle()</code>.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Replace the emoji set with your own symbols: animals, food, or game characters.</div>
+        <div class="gs-checkpoint" data-checkpoint="6" data-answer="fair">
+          <h3 class="gs-checkpoint-title">Checkpoint 6</h3>
+          <p class="gs-quiz-q">Why use Fisher-Yates instead of sorting with a random comparator?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 6 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="shorter"> Fisher-Yates is shorter code</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="fair"> The sort trick produces biased shuffles - Fisher-Yates guarantees every permutation is equally likely, giving fair replayability</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="sort"> Sort does not work on arrays</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+</div>
+
+<!-- WS-STUCK:START -->
+<section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-puzzle-workshop">
+  <div class="ws-stuck-inner">
+    <p class="ws-stuck-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's rescue kit</p>
+    <h2 class="ws-stuck-title" id="ws-stuck-title">Stuck? Try this</h2>
+    <p class="ws-stuck-intro">These are the mistakes this build actually causes. Each one has a small fix.</p>
+    <div class="gs-stuck-list">
+      <details class="ws-stuck-item">
+        <summary>All cards flip at once</summary>
+        <p>Set <code>flipped[index] = true</code>, not <code>flipped.fill(true)</code>. Only the clicked card's index should change.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>Non-matching cards flip back instantly</summary>
+        <p>Add <code>await get_tree().create_timer(1.0).timeout</code> before flipping them back. Without the delay the second card is never visible.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The move counter goes up by 2 per pair</summary>
+        <p>Increment moves only when <code>second_pick</code> is set, not on every flip.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The win screen appears too early</summary>
+        <p>Initialize <code>matched</code> as an array of 16 false values. If it is shorter, <code>.all()</code> returns true too early.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The restart gives the same card order</summary>
+        <p>Rebuild the board from pairs before shuffling. Call <code>board = pairs.duplicate()</code>, <code>board.append_array(pairs)</code>, then <code>board.shuffle()</code>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<!-- WS-STUCK:END -->
+
+<!-- BUILD:footer-content -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">JVDesignStudio</div>
+            <div class="footer-tagline">A free creative studio for young makers</div>
+            <p class="footer-blurb">Free, guided making for young creators: games, characters, stories and the skills behind them. Easy for families to start and easy to use at home.</p>
+            <div class="footer-newsletter">
+                <div class="footer-newsletter-label">Get studio news</div>
+                <p class="footer-newsletter-note">One email a week. No spam. Unsubscribe anytime.</p>
+                <a href="/newsletter.html#signup" class="footer-newsletter-cta">Sign up for the newsletter →</a>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <nav class="footer-col" aria-label="Studio">
+                <p class="footer-col-title" aria-hidden="true">Studio</p>
+                <a href="/workshops/start-here.html">Start Here</a>
+                <a href="/workshop">Learn</a>
+                <a href="/create">Create</a>
+                <a href="/arcade.html">Play</a>
+                <a href="/books">Read</a>
+            </nav>
+            <nav class="footer-col" aria-label="Community">
+                <p class="footer-col-title" aria-hidden="true">Community</p>
+                <a href="/me.html">My Studio</a>
+                <a href="/pages/gallery.html">Gallery</a>
+                <a href="/meet-the-crew.html">Meet the Crew</a>
+                <a href="/devlog">Dev Log</a>
+            </nav>
+            <nav class="footer-col" aria-label="Support">
+                <p class="footer-col-title" aria-hidden="true">Support</p>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/child-safety">Child Safety</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms-of-service">Terms</a>
+                <a href="/accessibility-statement">Accessibility</a>
+                <a href="#" data-cookie-settings>Cookie settings</a>
+            </nav>
+        </div>
+        <div class="footer-socials" aria-label="Social links">
+            <a href="https://discord.gg/wxbNQptdN" target="_blank" rel="noopener noreferrer" aria-label="Discord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+            <a href="https://www.instagram.com/jv_design.studio/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
+            <a href="https://www.youtube.com/@JV_DesignStudio" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+            <a href="https://joshhyyy.itch.io/" target="_blank" rel="noopener noreferrer" aria-label="Itch.io"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.07 2.41 2.11 2.41 1.23 0 2.27-.963 2.27-2.22 0 1.257 .93 2.22 2.16 2.22 1.23 0 2.12-.963 2.12-2.22 0 1.257 1.07 2.22 2.3 2.22h.08c1.23 0 2.3-.963 2.3-2.22 0 1.257.89 2.22 2.12 2.22 1.23 0 2.16-.963 2.16-2.22 0 1.257 1.04 2.22 2.27 2.22 1.04 0 2.11-1.107 2.11-2.41V4.95c-.02-.622-2.08-2.99-3.13-3.612H3.13zm-.35 7.09c-.32.56-.88.92-1.53 1.07v10.97c0 1.16.56 2.2 2.4 2.2h16.72c1.84 0 2.4-1.04 2.4-2.2V9.498c-.65-.15-1.21-.51-1.53-1.07-.45.57-1.2.94-2.02.94-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.57-.37-2.02-.94zM8.68 12.56h6.6v5.62h-6.6v-5.62z"/></svg></a>
+            <a href="https://buymeacoffee.com/jv_designstudio" target="_blank" rel="noopener noreferrer" aria-label="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.5h16v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9zm16 1.5h2a2.5 2.5 0 0 1 0 5h-2v-5zM7.5 2c0 1.5-1.5 2-1.5 3.5h2C8 4 9.5 3.5 9.5 2h-2zm4 0c0 1.5-1.5 2-1.5 3.5h2C12 4 13.5 3.5 13.5 2h-2z"/></svg></a>
+        </div>
+        <p class="footer-copy">© <span id="footerYear">2026</span> JVDesignStudio. All rights reserved.</p>
+        <script src="/assets/js/inline/partials-footer-content-1.js"></script>
+    </div>
+</footer>
+<script src="/assets/js/inline/partials-footer-content-2.js"></script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="/assets/js/inline/partials-footer-content-3.js"></script>
+<script defer src="/cookie-consent.js"></script>
+<!-- /BUILD:footer-content -->
+
+<!-- WS-FINISH:START -->
+<section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-puzzle-workshop">
+  <div class="ws-finish-inner">
+    <p class="ws-finish-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's finish line</p>
+    <h2 class="ws-finish-title" id="ws-finish-title">You're finished when...</h2>
+    <p class="ws-finish-condition">your build plays or downloads as a real project file.</p>
+    <p class="ws-finish-body">That is the proof you finished: the thing you made plays or opens outside this page. Save or download it, then show it to someone.</p>
+    <div class="ws-finish-actions">
+      <a class="ws-finish-next" href="engine-godot.html">Next step: All Godot workshops &rarr;</a>
+      <a class="ws-finish-progress" href="my-progress.html">See my progress</a>
+    </div>
+  </div>
+</section>
+<!-- WS-FINISH:END -->
+</main>
+
+<script defer src="workshop-track.js"></script>
+<script defer src="workshop-interactive.js"></script>
+<script defer src="/mascots.js"></script>
+<script defer src="/feedback-widget.js"></script>
+<script defer src="/jvds-funnel.js"></script>
+<link rel="stylesheet" href="/assets/css/workshop-explain.css">
+<script defer src="/assets/js/workshop-explain.js"></script>
+<script defer src="godot-puzzle-progress.js"></script>
+<script defer src="/assets/js/godot-companions.js"></script>
+</body>
+</html>
