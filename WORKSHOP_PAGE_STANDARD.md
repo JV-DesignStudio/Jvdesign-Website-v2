@@ -242,6 +242,164 @@ A slice is done when:
 6. `validate-a11y.js --area=workshops --strict` passes on the pages changed.
 7. The card evidence names the files and the test results.
 
+## Canvas retirement (the sixth block) - A3828 decision
+
+> Decision note added 23 December 2026. This section replaces the duplicate
+> preview canvas with a leaner step-only layout. The playable demo at the top
+> of each workshop page already carries the see-it and change-it moment; the
+> right-hand step canvas duplicates it, fakes each language through JS
+> transpilers, and has drifted from the page steps. It goes.
+
+### What stays
+
+The interactive **lesson widgets** inside `workshop-canvas-engine.js` stay and
+become standalone:
+
+| Widget | Purpose | Keep |
+|---|---|---|
+| Step cards (goal, explain, checkpoint, time) | Guided build-along | Yes |
+| Code editor (`<textarea>` per step) | Type / paste code | Yes |
+| Check my code / `runStepTest` | Verify learner code against `checks[]` | Yes |
+| Fill-in-the-blanks (`fills`) | Active recall | Yes |
+| Predict-before-you-run (`renderPredict`) | Metacognition | Yes |
+| Quiz gate (`renderQuiz` / `checkQuiz`) | Concept check | Yes |
+| Parsons problems (`renderParsons`) | Reorder shuffled lines | Yes |
+| Worked example (`<details>` with solution) | Compare after trying | Yes |
+| Explain-it-back (`saveExplain`) | Retrieval practice | Yes |
+| Spaced review (`mountReviewBlock`) | Revision cards | Yes |
+| XP, progress, passport, resume | Motivation and state | Yes |
+| Hint tiers (nudge → concept → next step) | Scaffolded help | Yes |
+| Engine parity panel (`renderEngine`) | Side-by-side real-engine steps | Yes |
+| Step images (`injectStepImages`) | Visual anchors per step | Yes |
+
+### What goes
+
+| Feature | Reason |
+|---|---|
+| Preview iframe (`#canvasPanel` / `.cw-canvas-panel`) | Duplicates the top demo; fakes languages via transpilers |
+| `showPreview` / `updateCanvas` / `updateLive` | Drives the preview iframe |
+| `transpileGDScript` / `cwLuaFix` / `cwLuaTablesFix` | Fake transpilers for install engines |
+| `polishPreview` / `injectHead` / `injectBody` / `withArtKit` | Preview HTML assembly |
+| `downloadGame` / `gameHtml` / `takeHome` | Download My Game / Take it home (the demo page serves this) |
+| `showPreviewError` / `ensureDebugPanel` / `cwConsoleLine` | Preview-only debug UI |
+| `cwCapturePreview` / `cwSettleCapture` | Screenshot capture of preview |
+| `ensureCanvasDesc` / `ensureWhat` / `updateWhat` | Preview description panel |
+| `offerRemix` / `ensurePreviewKeyboardExit` | Preview interaction helpers |
+| `runStage` / `expandStage` / `ensureStageTools` | Stage/prototype chip (moves to top demo) |
+| `.cw-layout` two-column CSS | Side-by-side step + canvas layout |
+| `CW_CONFIG.templates` (per-step HTML generators) | Only needed by the preview iframe |
+| `CANVAS_GUIDE_MAP` (canvas → workshop redirect) | Canvas pages become redirects or are retired |
+
+### New step layout
+
+After the hero and outcome panel, the page has:
+
+1. **Playable demo** (already exists at the top of most pages). Links to the
+   standalone `demos/*` page. This is the see-it moment.
+2. **Interactive steps** (the lesson widgets above). Full width, no second
+   column. The code editor, Check my code, fill-in-the-blanks, predict, quiz
+   and explain-it-back all render inline in the step card.
+3. **Engine parity panel** (where applicable). The real-engine lane stays
+   inside each step card, as it does today.
+4. **Outcome, Stuck, Creative extension, Next step** (blocks 1-4 from above).
+
+The `.cw-layout` two-column class is replaced by a single-column
+`.cw-steps-layout` class. Steps expand to full content width.
+
+### Code-to-result path per engine
+
+The preview canvas was the only place a learner could "run" code. Each engine
+replaces it with its real tool:
+
+| Engine family | Code-to-result path | Existing asset |
+|---|---|---|
+| **JavaScript** (browser games) | The demo page IS the result; devtools console | `demos/js-*.html` |
+| **Python** | Python Studio (browser) | `tools/python-studio.html` |
+| **Scratch** | Scratch Studio (browser) or scratch.mit.edu | `tools/scratch-studio.html` |
+| **Roblox** | Roblox Studio (installed) | Reference `.rbxl` projects |
+| **Godot** | Godot Lab (browser) or Godot editor | `tools/godot-lab.html`, starter `.zip` |
+| **PICO-8** | PICO-8 Education Edition (browser) or local | Starter `.p8` carts |
+| **C++** | Browser compiler (Compiler Explorer) or local | Reference source `.zip` |
+| **Java** | Java Tuning Bay (browser) or local JDK | `tools/java-tuning-bay.html` |
+| **Defold** | Defold editor (installed) | Reference project `.zip` |
+| **GDevelop** | GDevelop editor (browser or installed) | Reference `.json` projects |
+| **GML/GameMaker** | GameMaker editor (installed) | Reference `.yyp` projects |
+
+Each workshop page links its code-to-result tool at the top (beside the demo)
+and in step 1. The step text says "open your code in [tool]" not "click Run in
+the canvas".
+
+### Canvas page disposition
+
+The 60+ `*-canvas.html` pages in `CANVAS_GUIDE_MAP` become one of:
+
+- **Redirect** to the workshop page (most cases). A `<meta refresh>` and a
+  visible link. The canvas URL stays indexed briefly, then the redirect
+  settles.
+- **Retired** if no external links point to it (check `validate-links.js` and
+  Search Console). Remove from sitemap and add `noindex`.
+
+Do not keep canvas pages as a parallel experience. One page per workshop.
+
+### Resolution of related cards
+
+**A3204 (engine transpilers):** stays parked. The transpilers
+(`transpileGDScript`, `cwLuaFix`, etc.) are removed with the preview iframe.
+True code execution per engine (a real Lua VM, a GDScript parser) is a future
+project unrelated to the workshop page standard. A3204 can be closed or kept
+parked as a someday/maybe.
+
+**A3394 (Roblox canvas alignment):** resolved by retirement. The 12 Roblox
+canvas pages become redirects to their workshop pages. The drift between
+canvas steps and page steps is eliminated by removing the canvas steps. No
+alignment pass is needed; A3394 can be closed.
+
+### Refactor plan (A3829)
+
+`workshop-canvas-engine.js` (3,833 lines) is split into two modules:
+
+1. **`workshop-steps.js`** - the lesson widgets, progress, XP, hints, review,
+   engine parity, passport, step images. Everything in the "What stays" table.
+   Loads on every workshop page.
+2. **`workshop-canvas-legacy.js`** - the preview iframe, transpilers, download,
+   stage tools, debug panel, preview capture. Everything in the "What goes"
+   table. Loaded only by pages that have not yet been migrated, behind a
+   `CW_CONFIG.canvas: true` flag.
+
+The split is a refactor with no behaviour change. Pages load one or both
+scripts depending on migration status. Once all three waves (A3830-A3832) are
+done, `workshop-canvas-legacy.js` is deleted.
+
+### Migration waves
+
+| Wave | Card | Pages | Engine families |
+|---|---|---|---|
+| 1 | A3830 | 7 | Java |
+| 2 | A3831 | 26 | C++, Defold, GDevelop, JavaScript |
+| 3 | A3832 | 23 | Python, PICO-8, Scratch, GML |
+
+Roblox canvas pages (12) are handled as redirects, not a wave - they have no
+code editor steps to preserve, only the prototype preview.
+
+Godot canvas pages (7) already use the Godot Lab and engine parity panel
+heavily. They join wave 2 or get a small wave 2.5 if they need extra care.
+
+Each wave: remove `.cw-layout` / `#canvasPanel` / `CW_CONFIG.templates`,
+switch the script tag from `workshop-canvas-engine.js` to `workshop-steps.js`,
+update the Play CTA to point at the demo page, test interactive steps still
+gate and save progress.
+
+### Machine checks (updated)
+
+After retirement is complete (A3835), the workshop-page-standard test adds:
+
+- No live workshop page renders `#canvasPanel` or `.cw-canvas-panel`.
+- No live workshop page loads `workshop-canvas-legacy.js` or
+  `workshop-canvas-engine.js`.
+- Every workshop page with interactive steps loads `workshop-steps.js`.
+- Step count in the page matches the `CW_CONFIG.steps` array length.
+- No `#canvasPanel` appears in any Play CTA `href`.
+
 ## Anti-patterns
 
 - A new one-off panel per page. Use the shared classes.
@@ -250,3 +408,5 @@ A slice is done when:
 - A next step that is a list of ten unrelated links.
 - Editing a page owned by another open card.
 - Redefining the standard in a second document. Change this file instead.
+- Keeping a preview canvas "just in case". The demo page is the preview.
+- Adding a new transpiler. Use the real engine tool instead.
