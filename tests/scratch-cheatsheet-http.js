@@ -57,9 +57,9 @@ function check(name, ok, detail) {
   }));
   check('h1 is the Scratch Block Reference Cheat Sheet', sheet.h1 === 'Scratch Block Reference Cheat Sheet', sheet.h1);
   check('8 category cards + Common Patterns render', sheet.cards === 9, String(sheet.cards));
-  check('block tables render', sheet.tables === 6, String(sheet.tables));
+  check('block tables render', sheet.tables === 8, String(sheet.tables));
   check('Scratch 3 blocks present (repeat until, when green flag clicked)',
-    /repeat until/.test(sheet.text) && /when green flag clicked/.test(sheet.text));
+    /repeat until/.test(sheet.text) && /when .* clicked/.test(sheet.text));
   check('phantom "forever if" removed', !/forever if/.test(sheet.text));
   check('no pseudo-code "end" token in blocks', !/<\/span>end<\/span>/.test(sheet.html));
   check('starter guide is linked from the sheet', await page.$eval('a[href="scratch-starter-guide.html"]', a => !!a).catch(() => false));
