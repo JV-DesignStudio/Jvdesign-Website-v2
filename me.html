@@ -21,7 +21,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5CRCkOgUFRX7e36bdeE9mKZCEKtaZCdJghmkxuAZmJU=' 'sha256-+afO2TOVGFIYiGmpBynQODVWsPk8UpDZQPJp7ZyyW/o=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5CRCkOgUFRX7e36bdeE9mKZCEKtaZCdJghmkxuAZmJU=' 'sha256-nTq37bMDBqPpvkvz8fTTB6GRUfHG30fX2uqh66mqY44=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -73,6 +73,12 @@
 .arcade-card .work-thumb{width:100%;max-width:150px;image-rendering:pixelated;border-radius:8px;background:rgba(0,0,0,.06)}
 .arcade-card .work-swatches{max-width:150px}
 .arcade-card .work-swatch{width:26px;height:26px}
+.skill-dim{display:flex;flex-direction:column;gap:4px}
+.skill-dim-head{display:flex;align-items:center;gap:8px}
+.skill-dim-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;color:#fff;flex-shrink:0}
+.skill-bar{height:10px;background:var(--jv-line);border-radius:5px;overflow:hidden}
+.skill-fill{height:100%;border-radius:5px;transition:width .4s ease}
+.skill-label{font-size:.78rem}
 @media(max-width:640px){.report-body{grid-template-columns:1fr}.report-art img{max-width:120px}}
 @media print{
   body.report-printing *{visibility:hidden!important}
@@ -124,6 +130,9 @@
      </a>
      <a href="/search" role="menuitem">Search</a>
      <div class="nav-menu-label" role="presentation">Explore</div>
+     <a href="/workshop" role="menuitem">Workshops</a>
+     <a href="/create" role="menuitem">Tools</a>
+     <a href="/guides/" role="menuitem">Guides</a>
      <a href="/pages/gallery.html" role="menuitem">Community Gallery</a>
      <a href="/meet-the-crew.html" role="menuitem">Meet the Crew</a>
      <div class="nav-menu-label" role="presentation">For grown-ups</div>
@@ -203,6 +212,20 @@
     <div class="stat"><div class="stat-icon">🎮</div><strong id="sGames">0</strong><span>Games Played</span></div>
     <div class="stat"><div class="stat-icon">🎓</div><strong id="sWorkshops">0</strong><span>Workshops Done</span></div>
     <div class="stat"><div class="stat-icon">🏅</div><strong id="sAchievements">0</strong><span>Achievements</span></div>
+  </div>
+
+  <div id="skillsSection" style="background:var(--jv-surface);border:1.5px solid var(--jv-line);border-radius:var(--jv-radius-md);padding:16px;margin:16px 0;box-shadow:var(--jv-shadow-1)">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px;">
+      <strong style="font-size:1rem;color:var(--jv-text);">Skills breakdown</strong>
+      <span class="muted" style="font-size:.8rem;">What you have demonstrated, not just attempted</span>
+    </div>
+    <div id="skillBars" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+      <div class="skill-dim"><div class="skill-dim-head"><span class="skill-dim-icon" style="background:#4E7D80;">P</span><strong>Participation</strong></div><div class="skill-bar"><div class="skill-fill" id="skPartFill" style="width:0%;background:#4E7D80;"></div></div><span class="skill-label muted" id="skPartLabel">0 steps</span></div>
+      <div class="skill-dim"><div class="skill-dim-head"><span class="skill-dim-icon" style="background:#FFD93D;color:#333;">K</span><strong>Knowledge</strong></div><div class="skill-bar"><div class="skill-fill" id="skKnowFill" style="width:0%;background:#FFD93D;"></div></div><span class="skill-label muted" id="skKnowLabel">0 checks</span></div>
+      <div class="skill-dim"><div class="skill-dim-head"><span class="skill-dim-icon" style="background:#BC4749;">A</span><strong>Application</strong></div><div class="skill-bar"><div class="skill-fill" id="skAppFill" style="width:0%;background:#BC4749;"></div></div><span class="skill-label muted" id="skAppLabel">0 challenges</span></div>
+      <div class="skill-dim"><div class="skill-dim-head"><span class="skill-dim-icon" style="background:#6A4C93;">I</span><strong>Independence</strong></div><div class="skill-bar"><div class="skill-fill" id="skIndFill" style="width:0%;background:#6A4C93;"></div></div><span class="skill-label muted" id="skIndLabel">0%</span></div>
+    </div>
+    <p class="muted" style="margin:10px 0 0;font-size:.78rem;">Participation = steps finished. Knowledge = quizzes and concept checks passed. Application = code challenges completed. Independence = answered correctly on the first try.</p>
   </div>
 
   <div id="badgeCardSection" style="background:var(--jv-surface);border:1.5px solid var(--jv-line);border-radius:var(--jv-radius-md);padding:16px;margin:16px 0;box-shadow:var(--jv-shadow-1)">
@@ -465,9 +488,7 @@
     'scratch-maze-workshop':'Scratch Maze','scratch-platformer-workshop':'Scratch Platformer',
     'scratch-quiz-workshop':'Scratch Quiz','scratch-story-workshop':'Scratch Story',
     'jump-jump-mario-workshop':'Jump Jump Mario','godot-racing-workshop':'Godot Racing',
-    'gml-shooter-trainer':'GML Shooter Trainer','mugen-workshop':'MUGEN Workshop',
-    'mugen-ai-workshop':'MUGEN AI Workshop','add-your-own-stage':'Add Your Own Stage'
-  };
+    'gml-shooter-trainer':'GML Shooter Trainer',};
   function wsName(id){ return WS_NAMES[id]||id.replace(/-/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();}); }
 
   /* ── Game Name Map ── */
@@ -507,6 +528,22 @@
     document.getElementById('sGames').textContent=countGames();
     document.getElementById('sWorkshops').textContent=s.workshopsCompleted;
     document.getElementById('sAchievements').textContent=s.achievementsUnlocked;
+    // A2032: skill dimensions
+    if(s.skills){
+      var sk=s.skills;
+      var partPct=sk.participationTotal>0?Math.round(100*sk.participation/sk.participationTotal):0;
+      document.getElementById('skPartFill').style.width=partPct+'%';
+      document.getElementById('skPartLabel').textContent=sk.participation+' of '+sk.participationTotal+' steps ('+partPct+'%)';
+      var knowBar=Math.min(100,sk.knowledge*5);
+      document.getElementById('skKnowFill').style.width=knowBar+'%';
+      document.getElementById('skKnowLabel').textContent=sk.knowledge+' check'+(sk.knowledge!==1?'s':'')+' passed';
+      var appBar=Math.min(100,sk.application*10);
+      document.getElementById('skAppFill').style.width=appBar+'%';
+      document.getElementById('skAppLabel').textContent=sk.application+' challenge'+(sk.application!==1?'s':'')+' completed';
+      var indPct=sk.independenceTotal>0?Math.round(100*sk.independence/sk.independenceTotal):0;
+      document.getElementById('skIndFill').style.width=indPct+'%';
+      document.getElementById('skIndLabel').textContent=sk.independenceTotal>0?(indPct+'% first-try ('+sk.independence+'/'+sk.independenceTotal+')'):'No quiz attempts yet';
+    }
     var sf=document.getElementById('streakFlame');
     if(s.dailyStreak>0){sf.style.display='inline-flex';document.getElementById('heroStreak').textContent=s.dailyStreak;}else{sf.style.display='none';}
   }

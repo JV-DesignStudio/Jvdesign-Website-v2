@@ -625,6 +625,36 @@ class PlayerProfile {
     return true;
   }
 
+  /* --- SKILL DIMENSIONS (A2032) ---
+     Scan every workshop progress key and tally four dimensions:
+       Participation  - steps attempted out of total steps
+       Knowledge      - quiz gates + concept fills answered correctly
+       Application    - code challenges completed
+       Independence   - first-try correct answers out of total quiz attempts
+     Returns raw counts so consumers can show numbers, percentages or bars. */
+  scanSkillDimensions() {
+    var d = { participation: 0, participationTotal: 0,
+              knowledge: 0, application: 0,
+              independence: 0, independenceTotal: 0 };
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf('jvds-') !== 0 || key === this.storageKey) continue;
+        var w = null;
+        try { w = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { w = null; }
+        if (!w || !Array.isArray(w.completed) || typeof w.total !== 'number') continue;
+        d.participation += w.completed.length;
+        d.participationTotal += w.total;
+        if (Array.isArray(w.quizzesPassed)) d.knowledge += w.quizzesPassed.length;
+        if (Array.isArray(w.fillsPassed)) d.knowledge += w.fillsPassed.length;
+        if (Array.isArray(w.challengesPassed)) d.application += w.challengesPassed.length;
+        if (typeof w.correctFirst === 'number') d.independence += w.correctFirst;
+        if (typeof w.totalQuizzes === 'number') d.independenceTotal += w.totalQuizzes;
+      }
+    } catch (e) {}
+    return d;
+  }
+
   getStats() {
     return {
       level: this.state.level,
@@ -637,7 +667,8 @@ class PlayerProfile {
       achievementsUnlocked: this.state.achievements.length,
       dailyStreak: this.state.dailyStreak,
       totalPlayTime: this.state.totalPlayTime,
-      questsCompleted: Object.values(this.state.questProgress).filter(q => q.completed).length
+      questsCompleted: Object.values(this.state.questProgress).filter(q => q.completed).length,
+      skills: this.scanSkillDimensions()
     };
   }
 

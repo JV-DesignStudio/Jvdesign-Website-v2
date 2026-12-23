@@ -114,6 +114,40 @@ window.JVDSCert = {
   return { title: '', engine: '', ids: [] };
  }
 
+ /* A2032: scan skill dimensions for the workshops in this course */
+ function courseSkills(courseIds) {
+  var d = { knowledge: 0, application: 0, independence: 0, independenceTotal: 0 };
+  try {
+   var keyToId = window.WORKSHOP_KEY_TO_ID || {};
+   var idToKey = {};
+   for (var k in keyToId) if (keyToId.hasOwnProperty(k)) idToKey[keyToId[k]] = k;
+   courseIds.forEach(function(id) {
+    var key = idToKey[id];
+    if (!key) return;
+    var w = null;
+    try { w = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { w = null; }
+    if (!w) return;
+    if (Array.isArray(w.quizzesPassed)) d.knowledge += w.quizzesPassed.length;
+    if (Array.isArray(w.fillsPassed)) d.knowledge += w.fillsPassed.length;
+    if (Array.isArray(w.challengesPassed)) d.application += w.challengesPassed.length;
+    if (typeof w.correctFirst === 'number') d.independence += w.correctFirst;
+    if (typeof w.totalQuizzes === 'number') d.independenceTotal += w.totalQuizzes;
+   });
+  } catch (e) {}
+  return d;
+ }
+
+ function renderSkillLine(dims) {
+  var parts = [];
+  if (dims.knowledge > 0) parts.push(dims.knowledge + ' concept check' + (dims.knowledge !== 1 ? 's' : '') + ' passed');
+  if (dims.application > 0) parts.push(dims.application + ' code challenge' + (dims.application !== 1 ? 's' : '') + ' completed');
+  if (dims.independenceTotal > 0) {
+   var pct = Math.round(100 * dims.independence / dims.independenceTotal);
+   parts.push(pct + '% first-try success');
+  }
+  return parts.length ? 'Demonstrated skill: ' + parts.join(', ') + '.' : '';
+ }
+
  function updateStatus(course, done, total, complete) {
   var known = total > 0;
   var msg = '', cls = '';
@@ -127,6 +161,12 @@ window.JVDSCert = {
    msg = 'Incomplete: ' + done + ' of ' + total + ' workshops finished. This certificate lists only the steps you have actually passed.';
    cls = 'is-incomplete';
   }
+  // A2032: append demonstrated skill line
+  var dims = courseSkills(course.ids || []);
+  var skillLine = renderSkillLine(dims);
+  if (skillLine) msg += ' ' + skillLine;
+  var skillEl = $('certSkillLine');
+  if (skillEl) { skillEl.textContent = skillLine; skillEl.hidden = !skillLine; }
   if (statusEl) {
    statusEl.hidden = false;
    statusEl.className = 'cert-status no-print ' + cls;
