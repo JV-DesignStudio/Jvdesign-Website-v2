@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#60a5fa">
+<script defer src="../analytics-loader.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Collector: Godot Basics Tutorial | JVDesignStudio</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jvdesignstudio.co.uk/workshops/godot-tutorial-workshop.html">
+<meta name="description" content="Learn Godot fundamentals by building Star Collector: scenes, nodes, input, movement, rotation, trails and collectibles. Free browser build-along, ages 8+.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvdesignstudio.co.uk/workshops/godot-tutorial-workshop.html">
+<meta property="og:title" content="Star Collector: Godot Basics Tutorial | JVDesignStudio">
+<meta property="og:description" content="Learn Godot fundamentals by building Star Collector: scenes, nodes, input, movement, rotation, trails and collectibles.">
+<meta property="og:image" content="https://jvdesignstudio.co.uk/og/learn.png">
+<meta property="og:site_name" content="JVDesignStudio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Star Collector: Godot Basics Tutorial | JVDesignStudio">
+<meta name="twitter:description" content="Learn Godot fundamentals by building Star Collector in this free browser build-along.">
+<meta name="twitter:image" content="https://jvdesignstudio.co.uk/og/learn.png">
+<link rel="icon" href="../logo.png" type="image/png">
+<!-- BUILD:head-icons -->
+<meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<script defer src="/assets/js/ui-delegate.js"></script>
+<script defer src="/compat-badge.js"></script>
+<script defer src="/assets/js/tool-kit.js"></script>
+<!-- /BUILD:head-icons -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="../style-shared.css?v=17">
+<link rel="stylesheet" href="../style-workshop.css?v=17">
+<link rel="stylesheet" href="/style-mascots.css">
+<link rel="stylesheet" href="../style-workshop-gold.css?v=1">
+<link rel="stylesheet" href="../style-workshop-godot-tutorial.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Course","name":"Star Collector: Godot Basics Tutorial","description":"Learn Godot fundamentals by building Star Collector: scenes, nodes, input, movement, rotation, trails and collectibles. Free browser build-along.","url":"https://jvdesignstudio.co.uk/workshops/godot-tutorial-workshop.html","provider":{"@type":"Organization","name":"JVDesignStudio","url":"https://jvdesignstudio.co.uk"},"isAccessibleForFree":true,"educationalLevel":"Beginner","inLanguage":"en","hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT1H"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jvdesignstudio.co.uk/"},{"@type":"ListItem","position":2,"name":"Workshop","item":"https://jvdesignstudio.co.uk/workshop"},{"@type":"ListItem","position":3,"name":"Star Collector: Godot Basics Tutorial","item":"https://jvdesignstudio.co.uk/workshops/godot-tutorial-workshop.html"}]}
+</script>
+<script defer src="../player-profile.js"></script>
+<link rel="stylesheet" href="/assets/css/engine-feel.css">
+<meta name="jvds-needs" content="browser">
+<meta name="jvds-engine" content="Godot">
+<meta name="jvds-alternative" content="/workshops/demos/godot-tutorial-canvas.html">
+<meta name="jvds-alternative-title" content="Play Star Collector in your browser">
+<script defer src="../workshop-enhancements.js?v=21"></script>
+<link rel="stylesheet" href="/assets/css/godot-companions.css">
+</head>
+<body class="gs-page" data-steps-key="jvds-godot-tutorial-v1" data-workshop-total="7" data-profile-id="godot-tutorial-workshop">
+
+<!-- BUILD:nav-content -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div id="jvds-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/nav.js?v=20" defer></script>
+<header class="site-header" id="siteHeader">
+<div class="header-inner">
+ <a href="/" class="logo-link">
+  <img src="/logo.png" alt="JVDesignStudio" width="181" height="160" fetchpriority="high" decoding="async" data-fallback="https://placehold.co/38x38/403B33/F0EAD6?text=JV">
+ <span class="logo-name">JVDesignStudio</span>
+ </a>
+   <nav class="main-nav" id="mainNav" aria-label="Main">
+    <a href="/workshops/start-here.html" class="nav-link nav-link--start" data-page="start-here">Start Here</a>
+    <a href="/workshop" class="nav-link" data-page="workshop learn-hub learning-lab tiny-learners">Learn <img class="mascot-nav-badge" src="/assets/mascots/lumo-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/create" class="nav-link" data-page="create dev-tools freebies 3d-builders">Create <img class="mascot-nav-badge" src="/assets/mascots/ember-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/arcade.html" class="nav-link" data-page="games arcade">Play <span class="mascot-duo" aria-hidden="true"><img src="/assets/mascots/echo-badge.webp" alt="" loading="lazy" width="22" height="22"><img src="/assets/mascots/pip-badge.webp" alt="" loading="lazy" width="22" height="22"></span></a>
+    <a href="/books" class="nav-link" data-page="books">Read <img class="mascot-nav-badge" src="/assets/mascots/stardust-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+   <div class="nav-dropdown">
+    <button class="nav-link nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" id="moreDropdownBtn">More ▾</button>
+    <div class="nav-dropdown-menu" role="menu" aria-labelledby="moreDropdownBtn">
+     <div class="nav-menu-label" role="presentation">Your studio</div>
+     <a href="/me.html" class="nav-profile-chip" id="navProfileChip" role="menuitem">
+      <span class="nav-profile-icon" aria-hidden="true">&#9733;</span>
+      <span class="nav-profile-text">
+       <span class="nav-profile-label">My Studio</span>
+       <span class="nav-profile-meta"><span id="navProfileLevel">Lv 1</span> &middot; <span id="navProfileStreak">0</span> day streak</span>
+      </span>
+     </a>
+     <a href="/search" role="menuitem">Search</a>
+     <div class="nav-menu-label" role="presentation">Explore</div>
+     <a href="/workshop" role="menuitem">Workshops</a>
+     <a href="/create" role="menuitem">Tools</a>
+     <a href="/guides/" role="menuitem">Guides</a>
+     <a href="/pages/gallery.html" role="menuitem">Community Gallery</a>
+     <a href="/meet-the-crew.html" role="menuitem">Meet the Crew</a>
+     <div class="nav-menu-label" role="presentation">For grown-ups</div>
+     <a href="/newsletter.html" role="menuitem">Newsletter</a>
+     <a href="/about" role="menuitem">About the Studio</a>
+    </div>
+   </div>
+  </nav>
+ <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+ <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+</div>
+</header>
+<!-- /BUILD:nav-content -->
+<!-- BUILD:breadcrumb -->
+<script src="/assets/js/breadcrumb-inject.js" defer></script>
+<!-- /BUILD:breadcrumb -->
+
+<main id="main-content">
+
+<section class="gs-hero">
+  <div class="gs-wrap">
+    <p class="gs-eyebrow">Godot 4 &middot; browser build-along &middot; ages 8+ &middot; 7 steps &middot; about 60 minutes</p>
+    <h1>Star Collector<br><span>Learn Godot Basics</span></h1>
+    <p class="gs-subtitle">Scenes, nodes, input, movement, rotation, trails and collectibles.</p>
+    <p class="gs-lede">Build a Star Collector game step by step in GDScript. Each step adds one feature: a scene, keyboard movement, rotation, a motion trail, coin pickups, a win condition and a rainy day challenge. By the end you have a playable game and you understand how Godot works.</p>
+    <div class="gs-pills">
+      <span class="gs-pill hot">7 guided steps</span>
+      <span class="gs-pill">Playable browser demo</span>
+      <span class="gs-pill">Godot starter project</span>
+      <span class="gs-pill">Ages 8+</span>
+    </div>
+    <div class="gs-actions">
+      <a class="gs-btn play" href="demos/godot-tutorial-canvas.html" target="_blank" rel="noopener">Play Star Collector</a>
+      <a class="gs-btn" href="#steps">Start building</a>
+      <a class="gs-btn ghost" href="/workshops/godot-lab/projects/godot-tutorial.zip" download="star-collector-godot.zip">Download the Godot project</a>
+    </div>
+  </div>
+</section>
+
+<!-- WS-OUTCOME:START -->
+<section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="godot-tutorial-workshop">
+  <div class="ws-outcome-inner">
+    <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
+    <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
+    <dl class="ws-outcome-list">
+      <div class="ws-outcome-item"><dt>Your project</dt><dd>Star Collector: a Godot basics tutorial game</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>Scenes, nodes, keyboard input, movement, rotation, trails and collectible pickups in Godot 4</dd></div>
+      <div class="ws-outcome-item"><dt>Finish with</dt><dd>a playable game you can show someone</dd></div>
+      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>change one thing and make the game yours</dd></div>
+    </dl>
+  </div>
+</section>
+<!-- WS-OUTCOME:END -->
+
+<!-- WS-RELEASE:START -->
+<section class="ws-release" aria-labelledby="ws-release-title" data-workshop-release="godot-tutorial-workshop">
+  <div class="ws-release-inner">
+    <p class="ws-release-kicker">Stardust's five moves</p>
+    <h2 class="ws-release-title" id="ws-release-title">Don't just copy it. Own it.</h2>
+    <p class="ws-release-intro">Copying the finished code proves it runs. Explaining and changing it proves you understand it. Work through these five moves.</p>
+    <ol class="ws-release-stages">
+      <li class="ws-release-stage" data-stage="see">
+        <strong>1. See it <span>Pip</span></strong>
+        <span>Watch the finished build work before you type anything. Notice one thing it does that you want to keep. <a href="#wsFinish">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="understand">
+        <strong>2. Understand it <span>Lumo</span></strong>
+        <span>Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it. <a href="gdscript-cheatsheet.html">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="build">
+        <strong>3. Build it <span>Ember</span></strong>
+        <span>Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you. <a href="#wsFinish">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="fix">
+        <strong>4. Fix it <span>Echo</span></strong>
+        <span>Try Echo's Debug It challenge. Find the bug from the clues before you open the answer. <a href="engine-godot.html#ws-debug-title">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="own">
+        <strong>5. Own it <span>Stardust</span></strong>
+        <span>Change one thing the guide never asked for: change one thing and make the game yours. If your version runs, it is yours. <a href="#ws-outcome-title">Open it</a></span>
+      </li>
+    </ol>
+  </div>
+</section>
+<!-- WS-RELEASE:END -->
+
+<div class="gs-wrap">
+
+<section class="gs-progress" aria-label="Workshop progress" data-steps-key="jvds-godot-tutorial-v1">
+  <div class="gs-progress-top">
+    <h2 class="gs-progress-title">Your progress</h2>
+    <span class="gs-progress-count" id="gsProgressCount" aria-live="polite">0 / 7 steps done</span>
+  </div>
+  <div class="gs-progress-track" role="progressbar" aria-label="Steps completed" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+    <div class="gs-progress-fill" id="gsProgressFill"></div>
+  </div>
+  <div class="gs-jump" aria-label="Jump to a step">
+    <a href="#step-1">1 First scene</a>
+    <a href="#step-2">2 Input</a>
+    <a href="#step-3">3 Rotation</a>
+    <a href="#step-4">4 Trail</a>
+    <a href="#step-5">5 Collect</a>
+    <a href="#step-6">6 Win</a>
+    <a href="#step-7">7 Challenge</a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <p class="gs-progress-note">Your ticks are saved on this device only. Come back any time and carry on.</p>
+    <button type="button" class="gs-reset" id="gsProgressReset">Reset progress</button>
+  </div>
+</section>
+
+<section class="gs-section" id="how">
+  <h2>How this workshop works</h2>
+  <p class="gs-lede">Each step adds one feature to the same game. Write the code in Godot, test it with F5, then move on. The browser demo shows what each step looks like when it is finished.</p>
+  <div class="gs-moves">
+    <div class="gs-move"><span class="who">See it &middot; Pip</span><strong>Play first</strong><span>Open the browser demo and try the feature before you build it.</span></div>
+    <div class="gs-move"><span class="who">Understand it &middot; Lumo</span><strong>Plain words</strong><span>Each step explains what the code does and why it is there.</span></div>
+    <div class="gs-move"><span class="who">Build it &middot; Ember</span><strong>Type it yourself</strong><span>Guided code blocks. Keep the reference closed unless you get stuck.</span></div>
+    <div class="gs-move"><span class="who">Debug it &middot; Echo</span><strong>Spot the bug</strong><span>Find the mistake from the clue before you open the answer.</span></div>
+    <div class="gs-move"><span class="who">Own it &middot; Stardust</span><strong>Change something</strong><span>Every step has a creative extension so your game is different from everyone else's.</span></div>
+  </div>
+  <div class="gs-sessions">
+    <div class="gs-session"><strong>One session &middot; about 60 minutes</strong>All 7 steps in one sitting. Steps 1 to 3 take about 25 minutes, collectibles and win about 20, and the rainy day challenge about 10.</div>
+  </div>
+  <div class="gs-note"><strong>For the learner:</strong> You do not need to finish in one go. Every step ends with something that runs, so stop whenever you like and save your Godot project.</div>
+  <div class="gs-note adult"><strong>For the grown-up:</strong> Godot 4 is free from godotengine.org and needs no account. The starter project has the scene tree already built: the learner only writes the scripts. If a step gets stuck, the code block below each step is the reference solution.</div>
+  <div class="gs-note tech"><strong>Technical notes:</strong> The project uses GDScript only. The starter has the Player, Coins, UI and signals already connected. The learner fills in movement, rotation, trail and collection logic. The browser build canvas is still available at <a href="godot-tutorial-canvas.html">godot-tutorial-canvas.html</a> for a browser-only preview.</div>
+  <div class="gs-links-row">
+    <a href="demos/godot-tutorial-canvas.html" target="_blank" rel="noopener">Play the finished browser demo</a>
+    <a href="/workshops/godot-lab/projects/godot-tutorial.zip" download="star-collector-godot.zip">Download the Godot starter project</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     STEPS
+     ═══════════════════════════════════════════ -->
+<section class="gs-section" id="steps">
+  <h2>Build Star Collector Step by Step</h2>
+  <p class="gs-lede">Each step adds one feature. Write the code in Godot, press F5 and play it straight away.</p>
+
+  <div class="gs-stages">
+
+    <!-- ── Step 1 ── -->
+    <!-- GCOMP:START -->
+<section class="gcomp" data-gcomp-episode="godot-tutorial-workshop" aria-label="Godot browser companions"></section>
+<!-- GCOMP:END -->
+<article class="step-card gs-stage" id="step-1" data-step="1">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">1</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 1 &middot; about 9 minutes</p>
+          <h2 class="gs-stage-title">Your First Scene</h2>
+          <p class="gs-stage-goal">Place your sprite and coins on the canvas.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="1"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>Open the <a href="demos/godot-tutorial-canvas.html" target="_blank" rel="noopener">finished demo</a> and look at the screen. You should see a blue arrow in the centre and eight yellow coins spread around the scene.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>The sprite is a triangle pointing right: a simple arrow shape. Coins are random yellow circles placed on a grid. In Godot your first scene would have a <code>Node2D</code> root with child nodes for the sprite and coins. The player starts at the centre so it has equal distance to all corners.</div>
+        <h3>What you're building</h3>
+        <p>A Godot scene with a <code>CharacterBody2D</code> player at position (200, 200) and 8 coin pickups scattered around the level.</p>
+        <div class="gs-two-col">
+          <div class="gs-mini">
+            <h4>Godot nodes you need</h4>
+            <ul>
+              <li><code>Node2D</code> for the scene root</li>
+              <li><code>CharacterBody2D</code> for the player</li>
+              <li><code>Sprite2D</code> for the arrow shape</li>
+              <li><code>CollisionShape2D</code> for the player hitbox</li>
+              <li><code>Node2D</code> (Coins) with 8 <code>Area2D</code> children</li>
+            </ul>
+          </div>
+          <div class="gs-mini">
+            <h4>Scene structure</h4>
+<pre class="gs-tree">Main (Node2D)
+&#x251C;&#x2500; Player (CharacterBody2D)
+&#x2502;  &#x251C;&#x2500; Arrow (Sprite2D)
+&#x2502;  &#x2514;&#x2500; CollisionShape2D
+&#x2514;&#x2500; Coins (Node2D)
+   &#x251C;&#x2500; Coin1 (Area2D)
+   &#x251C;&#x2500; Coin2 (Area2D)
+   &#x2514;&#x2500; ... (8 total)</pre>
+          </div>
+        </div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Download and unzip the <a href="/workshops/godot-lab/projects/godot-tutorial.zip" download="star-collector-godot.zip">starter project</a>, then import <code>project.godot</code> in Godot 4.<br>
+          2. Open <code>main.tscn</code>. Select the Player and set its position to (200, 200) in the Inspector.<br>
+          3. Check that the Coins node has eight <code>Area2D</code> children.<br>
+          4. Press F5 to run. You should see a blue arrow in the centre and yellow coin dots scattered around.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code># main.tscn (the important lines)
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(200, 200)
+
+[node name="Coins" type="Node2D" parent="."]
+# eight Area2D children</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>CharacterBody2D</code> is a node that handles movement and collisions. It is a solid body you can move in code.</li>
+            <li><code>position = Vector2(200, 200)</code> puts the player at the centre of a 400 &times; 400 scene.</li>
+            <li><code>Area2D</code> nodes detect overlap without blocking movement. Perfect for pickups.</li>
+            <li>The scene tree is the backbone: every visible or interactive thing is a node in the tree.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Press F5. The Scene panel shows Main &gt; Player and Main &gt; Coins with eight children. The player appears at the centre.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why is the player invisible?</summary>
+          <p><b>Symptom:</b> you press F5 and the coins are there, but no player arrow.</p>
+          <details><summary>Clue</summary><p>Does the Player have a <code>Sprite2D</code> child? A <code>CharacterBody2D</code> on its own is invisible.</p></details>
+          <details><summary>Show answer</summary><p>The Player node needs a <code>Sprite2D</code> child with a texture or polygon. The starter project already has one called Arrow. If it is missing, add a <code>Sprite2D</code> and assign a triangle polygon.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Move the start position to a corner and see how the game feels. Put it back when you are done.</div>
+        <div class="gs-checkpoint" data-checkpoint="1" data-answer="explore">
+          <h3 class="gs-checkpoint-title">Checkpoint 1</h3>
+          <p class="gs-quiz-q">Why start the player in the centre of the map?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 1 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="default"> Centre is the default position</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="explore"> Centre placement gives equal distance to all corners, so coins spread around the edges require the player to explore the full map</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-1" value="godot"> Godot places nodes at the centre by default</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 2 ── -->
+    <article class="step-card gs-stage" id="step-2" data-step="2">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">2</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 2 &middot; about 10 minutes</p>
+          <h2 class="gs-stage-title">Input &amp; Movement</h2>
+          <p class="gs-stage-goal">Move the sprite with WASD or arrow keys.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="2"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, press the arrow keys or WASD. The blue arrow should move around the canvas and stay inside the boundary.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Movement works by checking which keys are held, building a velocity vector, and adding it to the position each frame. In Godot you would use <code>Input.get_vector()</code> to build the direction in one call, then multiply by speed. <code>move_and_slide()</code> handles the actual movement and collisions.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open <code>player.gd</code> on the Player node.<br>
+          2. In <code>_physics_process()</code>, read direction with <code>Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")</code>.<br>
+          3. Set <code>velocity = direction * speed</code>.<br>
+          4. Call <code>move_and_slide()</code>.<br>
+          5. Press F5 and drive the player with the arrow keys.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>extends CharacterBody2D
+
+@export var speed := 180.0
+
+func _physics_process(_delta: float) -&gt; void:
+    var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    velocity = direction * speed
+    move_and_slide()</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>@export</code> puts speed in the Inspector so you can tweak it without editing code.</li>
+            <li><code>Input.get_vector()</code> returns a normalised direction from the four actions. Diagonal movement is the same speed as straight.</li>
+            <li><code>velocity</code> is a built-in property of <code>CharacterBody2D</code>. Setting it tells Godot how fast and which way you want to move.</li>
+            <li><code>move_and_slide()</code> applies the velocity and handles collisions with walls.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Press F5 and use arrow keys or WASD. The player moves smoothly and stays inside the scene boundary.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the player not move?</summary>
+          <p><b>Symptom:</b> you press the arrow keys and nothing happens.</p>
+          <details><summary>Clue</summary><p>Check the Output panel for errors. Is the script attached to the Player node? Did you spell <code>_physics_process</code> correctly?</p></details>
+          <details><summary>Show answer</summary><p>The function must be called <code>_physics_process</code> (with underscore), not <code>physics_process</code>. Godot only calls functions that start with underscore automatically. Also check the script is attached to the CharacterBody2D, not a child node.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change speed to 320 and see how different the game feels. Put it back to 180 when you are done.</div>
+        <div class="gs-checkpoint" data-checkpoint="2" data-answer="velocity">
+          <h3 class="gs-checkpoint-title">Checkpoint 2</h3>
+          <p class="gs-quiz-q">Why build a velocity vector instead of moving the position directly?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 2 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="memory"> Vectors use less memory</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="velocity"> A velocity variable makes it easy to add friction, acceleration or clamping without rewriting the movement logic</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-2" value="required"> Godot requires velocity variables</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 3 ── -->
+    <article class="step-card gs-stage" id="step-3" data-step="3">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">3</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 3 &middot; about 6 minutes</p>
+          <h2 class="gs-stage-title">Rotation</h2>
+          <p class="gs-stage-goal">Rotate the sprite to face the direction it is moving.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="3"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, move in different directions. The arrow always points the way it is going.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong><code>atan2(vy, vx)</code> returns the angle from the positive X axis to the point (vx, vy). Only update the angle when actually moving, otherwise the arrow snaps to zero when you stop. In Godot: <code>rotation = direction.angle()</code> does this in one line.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open <code>player.gd</code>.<br>
+          2. After setting velocity, check that the direction is not zero.<br>
+          3. Set <code>rotation = direction.angle()</code>.<br>
+          4. Press F5 and move in a new direction.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>if direction.length() &gt; 0.1:
+    rotation = direction.angle()</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>direction.length() &gt; 0.1</code> checks whether you are actually moving. Without this guard the arrow would snap to point right every time you stop.</li>
+            <li><code>direction.angle()</code> returns the angle in radians from the positive X axis. Right is 0, down is half pi, left is pi.</li>
+            <li>Rotation is in radians in Godot. If you think in degrees, use <code>deg_to_rad()</code>.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Press F5, hold left, and watch the arrow point left. Try all four directions.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the arrow always point right?</summary>
+          <p><b>Symptom:</b> the player moves but the arrow never turns.</p>
+          <details><summary>Clue</summary><p>Are you setting <code>rotation</code> after checking direction is not zero? Is the check inside <code>_physics_process</code>?</p></details>
+          <details><summary>Show answer</summary><p>Add the rotation code after <code>velocity = direction * speed</code> and before <code>move_and_slide()</code>. The two lines must be inside the same function.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the arrow shape in the Player's polygon. Try a triangle that points up instead of right.</div>
+        <div class="gs-checkpoint" data-checkpoint="3" data-answer="convention">
+          <h3 class="gs-checkpoint-title">Checkpoint 3</h3>
+          <p class="gs-quiz-q">Why pass (vy, vx) to atan2 rather than (vx, vy)?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 3 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="typo"> It is a typo</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="convention"> atan2 takes (y, x) by convention: the y argument comes first. Reversing them gives the wrong angle</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-3" value="gdscript"> vy must always come before vx in GDScript</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 4 ── -->
+    <article class="step-card gs-stage" id="step-4" data-step="4">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">4</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 4 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">Motion Trail</h2>
+          <p class="gs-stage-goal">Leave a fading trail of dots behind the sprite as it moves.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="4"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, move around. A glowing blue trail follows the arrow and fades as it gets older.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Push the current position to a trail array each frame. Limit trail length to 20 points by shifting off the oldest when exceeded. Render older points more transparent using the index as opacity. The trail gives the feeling of speed and makes the movement path visible. In Godot the trail is a <code>Line2D</code> child of the Player.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. In <code>player.gd</code>, add the current position to <code>trail_points</code>.<br>
+          2. Remove the oldest point when the list is longer than 20.<br>
+          3. Send the points to the Trail <code>Line2D</code>.<br>
+          4. Press F5 and move in a loop. The line follows your path and keeps only the last 20 points.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>trail_points.push_front(position)
+if trail_points.size() &gt; 20:
+    trail_points.pop_back()
+trail.points = PackedVector2Array(trail_points)</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>push_front()</code> adds the newest position at the start. The trail draws from newest to oldest.</li>
+            <li><code>pop_back()</code> removes the oldest point. This keeps the array at most 20 entries long.</li>
+            <li><code>PackedVector2Array</code> is a Godot type that <code>Line2D</code> expects for its points property.</li>
+            <li>Older points are drawn fainter because <code>Line2D</code> supports a gradient from opaque to transparent.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Move in a loop. The trail follows your path and fades behind you.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the trail stay forever?</summary>
+          <p><b>Symptom:</b> the trail draws but never fades or shortens.</p>
+          <details><summary>Clue</summary><p>Are you removing the oldest point? Check that <code>pop_back()</code> is called when the size exceeds 20.</p></details>
+          <details><summary>Show answer</summary><p>The <code>if trail_points.size() > 20: trail_points.pop_back()</code> line must be present. Without it, the array grows forever and the trail fills the screen.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the trail limit from 20 to 40 and watch the trail get longer.</div>
+        <div class="gs-checkpoint" data-checkpoint="4" data-answer="queue">
+          <h3 class="gs-checkpoint-title">Checkpoint 4</h3>
+          <p class="gs-quiz-q">Why use a fixed-length queue (push/shift) instead of clearing the array each frame?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 4 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="clear"> Arrays cannot be cleared in GDScript</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="queue"> A queue preserves the last N positions across frames: clearing each frame would give a single-frame trail with no fade</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-4" value="memory"> Fixed-length queues use less memory</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 5 ── -->
+    <article class="step-card gs-stage" id="step-5" data-step="5">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">5</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 5 &middot; about 10 minutes</p>
+          <h2 class="gs-stage-title">Collectibles</h2>
+          <p class="gs-stage-goal">Collect coins by moving over them and increase the score.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="5"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, drive over a yellow coin. It should disappear and your score should increase.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Each coin is an <code>Area2D</code> node. When the player's body enters the coin's area, the <code>body_entered</code> signal fires. The coin calls <code>add_coin()</code> on the player, then removes itself with <code>queue_free()</code>. The score label updates to show the new total.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open <code>coin.gd</code> on a Coin node.<br>
+          2. Connect <code>body_entered</code> in <code>_ready()</code>.<br>
+          3. In the callback, call <code>body.add_coin()</code> then <code>queue_free()</code>.<br>
+          4. Press F5 and touch a coin. The score goes up.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>extends Area2D
+
+func _ready() -&gt; void:
+    body_entered.connect(_on_body_entered)
+
+func _on_body_entered(body: Node2D) -&gt; void:
+    if body.has_method("add_coin"):
+        body.add_coin()
+    queue_free()</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>body_entered</code> fires when a physics body overlaps this area. The player is a <code>CharacterBody2D</code>, which is a physics body.</li>
+            <li><code>has_method("add_coin")</code> is a safety check. If something else touches the coin (like a wall), it will not crash.</li>
+            <li><code>queue_free()</code> removes the coin from the scene at the end of the frame. It is gone.</li>
+            <li>The score goes up inside <code>add_coin()</code> on the player script.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Drive over a yellow coin. It disappears and the score in the top right goes up by one.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the coin not disappear?</summary>
+          <p><b>Symptom:</b> you drive over the coin and nothing happens.</p>
+          <details><summary>Clue</summary><p>Does the Coin <code>Area2D</code> have a <code>CollisionShape2D</code> child? An area without a shape cannot detect anything.</p></details>
+          <details><summary>Show answer</summary><p>Add a <code>CollisionShape2D</code> with a <code>CircleShape2D</code> to each Coin <code>Area2D</code>. Also check that the Player's collision layer overlaps the Coin's mask.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the collection distance by resizing the coin's <code>CollisionShape2D</code>. A bigger shape makes coins easier to grab.</div>
+        <div class="gs-checkpoint" data-checkpoint="5" data-answer="flag">
+          <h3 class="gs-checkpoint-title">Checkpoint 5</h3>
+          <p class="gs-quiz-q">Why use an active flag (or queue_free) instead of removing the coin from an array?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 5 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="loop"> Arrays cannot be modified in loops</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="flag"> Removing from an array mid-loop causes index drift bugs: a flag or queue_free is simpler and avoids off-by-one errors</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-5" value="required"> Flags are required by GDScript</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 6 ── -->
+    <article class="step-card gs-stage" id="step-6" data-step="6">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">6</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 6 &middot; about 8 minutes</p>
+          <h2 class="gs-stage-title">Win Condition</h2>
+          <p class="gs-stage-goal">Show a win screen when all 8 coins are collected.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="6"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>In the demo, collect all 8 coins. A green overlay appears with a congratulations message.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Check <code>score &gt;= 8</code> after each coin collection. When the score reaches the total, show the win label and stop movement. In Godot you would show a <code>CanvasLayer</code> with a <code>Control</code> scene on top of the game.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open <code>player.gd</code>.<br>
+          2. In <code>add_coin()</code>, increase the score and update the score label.<br>
+          3. When score reaches the coin total, show the Win label.<br>
+          4. Press F5 and collect the last coin. The Win label appears.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code>func add_coin() -&gt; void:
+    score += 1
+    score_label.text = game_name + "  Coins: " + str(score) + " / " + str(total_coins)
+    if score &gt;= total_coins:
+        win_label.text = game_name + " complete!"
+        win_label.visible = true</code></pre></div>
+        <details class="gs-lines"><summary>Line by line (Lumo)</summary>
+          <ul>
+            <li><code>score += 1</code> adds one to the running total every time a coin is collected.</li>
+            <li>The score label updates immediately so the player sees their progress.</li>
+            <li><code>total_coins</code> is the number of coin nodes in the scene. If you add more coins, the win condition adjusts automatically.</li>
+            <li>Making the win label visible creates a clear moment of celebration.</li>
+          </ul>
+        </details>
+        <div class="gs-test"><strong>Practical test:</strong> Collect all 8 coins. A green overlay appears with the game name and a completion message.</div>
+        <details class="gs-debug"><summary>Debug it &middot; Echo: why does the win screen never appear?</summary>
+          <p><b>Symptom:</b> you collect all 8 coins but nothing happens.</p>
+          <details><summary>Clue</summary><p>Is the win check comparing score to <code>total_coins</code> or to a hardcoded number? Does your score label say 8/8?</p></details>
+          <details><summary>Show answer</summary><p>Check that <code>add_coin()</code> is being called (the score label should count up). If the score reaches the total but the label does not appear, check the Win label node is in the scene tree and its <code>visible</code> property is <code>false</code> by default.</p></details>
+        </details>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the win message to your own words, then play it again.</div>
+        <div class="gs-checkpoint" data-checkpoint="6" data-answer="feedback">
+          <h3 class="gs-checkpoint-title">Checkpoint 6</h3>
+          <p class="gs-quiz-q">What makes a win condition satisfying to the player?</p>
+          <div class="gs-quiz-options" role="radiogroup" aria-label="Checkpoint 6 question">
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="number"> A large number on screen</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="feedback"> Clear visual feedback that confirms achievement: the green overlay and message create a moment of celebration</label>
+            <label class="gs-quiz-opt"><input type="radio" name="gsq-6" value="ending"> The game ending immediately</label>
+          </div>
+          <p class="gs-quiz-fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── Step 7 ── -->
+    <article class="step-card gs-stage" id="step-7" data-step="7">
+      <header class="gs-stage-head">
+        <div class="gs-stage-num">7</div>
+        <div class="gs-stage-heading">
+          <p class="gs-stage-kicker">STEP 7 &middot; about 10 minutes</p>
+          <h2 class="gs-stage-title">Rainy Day Challenge</h2>
+          <p class="gs-stage-goal">Make the game yours in the Godot Lab.</p>
+        </div>
+        <label class="gs-stage-check"><input type="checkbox" data-step-check="7"> Step done</label>
+      </header>
+      <div class="gs-stage-body">
+        <div class="gs-callout see"><strong>See it &middot; Pip</strong>Open the finished game one last time. Everything you built is working: movement, rotation, trail, pickups and a win screen.</div>
+        <div class="gs-callout learn"><strong>Understand it &middot; Lumo</strong>Making the game yours means changing something the guide never asked for. Pick one change: colour, name, speed or one more coin. If your version runs, it is yours.</div>
+        <div class="gs-callout build"><strong>Build it &middot; Ember</strong>
+          1. Open the <a href="/workshops/godot-lab/index.html?project=godot-tutorial" target="_blank" rel="noopener">Godot Lab</a> and load the Star Collector project.<br>
+          2. Change one thing in the Player Inspector: colour, name or speed.<br>
+          3. Press Play and see what happens.<br>
+          4. Show someone your version. That is the rainy day game.
+        </div>
+        <div class="gs-code-wrap"><pre class="gs-code"><code># The full project is in workshops/godot-lab/godot-tutorial/
+# Player, Coins, UI and the same scripts.
+# Change player_colour, game_name or speed in the Inspector.</code></pre></div>
+        <div class="gs-test"><strong>Practical test:</strong> The Lab opens Star Collector and your change is in the game. Play through and collect all 8 coins with your version.</div>
+        <div class="gs-own-box"><strong>Own it &middot; Stardust:</strong> Change the player colour or name, add a coin, then play it in the Lab. If it runs, it is yours.</div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+</div>
+
+<!-- WS-STUCK:START -->
+<section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-tutorial-workshop">
+  <div class="ws-stuck-inner">
+    <p class="ws-stuck-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's rescue kit</p>
+    <h2 class="ws-stuck-title" id="ws-stuck-title">Stuck? Try this</h2>
+    <p class="ws-stuck-intro">These are the mistakes this build actually causes. Each one has a small fix.</p>
+    <div class="gs-stuck-list">
+      <details class="ws-stuck-item">
+        <summary>The player does not move</summary>
+        <p>Check that <code>_physics_process</code> starts with an underscore and is in <code>player.gd</code> attached to the <code>CharacterBody2D</code>. Also check the Output panel for script errors.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The arrow does not rotate</summary>
+        <p>The rotation code must be after <code>velocity = direction * speed</code> and inside the <code>direction.length() > 0.1</code> check. If it is outside the function, it will not run.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>Coins do not disappear when touched</summary>
+        <p>Each <code>Area2D</code> coin needs a <code>CollisionShape2D</code> child. Without a shape, the area cannot detect overlaps. Also check the collision layer and mask settings.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The win screen never appears</summary>
+        <p>Check that <code>add_coin()</code> increases the score and that the win label check compares score to <code>total_coins</code>. The Win label must be in the scene tree with <code>visible = false</code> as default.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>The trail fills the whole screen</summary>
+        <p>The <code>if trail_points.size() > 20: trail_points.pop_back()</code> line is missing. Without it the array grows every frame and the trail never shortens.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<!-- WS-STUCK:END -->
+
+<!-- BUILD:footer-content -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">JVDesignStudio</div>
+            <div class="footer-tagline">A free creative studio for young makers</div>
+            <p class="footer-blurb">Free, guided making for young creators: games, characters, stories and the skills behind them. Easy for families to start and easy to use at home.</p>
+            <div class="footer-newsletter">
+                <div class="footer-newsletter-label">Get studio news</div>
+                <p class="footer-newsletter-note">One email a week. No spam. Unsubscribe anytime.</p>
+                <a href="/newsletter.html#signup" class="footer-newsletter-cta">Sign up for the newsletter →</a>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <nav class="footer-col" aria-label="Studio">
+                <p class="footer-col-title" aria-hidden="true">Studio</p>
+                <a href="/workshops/start-here.html">Start Here</a>
+                <a href="/workshop">Learn</a>
+                <a href="/create">Create</a>
+                <a href="/arcade.html">Play</a>
+                <a href="/books">Read</a>
+            </nav>
+            <nav class="footer-col" aria-label="Community">
+                <p class="footer-col-title" aria-hidden="true">Community</p>
+                <a href="/me.html">My Studio</a>
+                <a href="/pages/gallery.html">Gallery</a>
+                <a href="/meet-the-crew.html">Meet the Crew</a>
+                <a href="/devlog">Dev Log</a>
+            </nav>
+            <nav class="footer-col" aria-label="Support">
+                <p class="footer-col-title" aria-hidden="true">Support</p>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/child-safety">Child Safety</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms-of-service">Terms</a>
+                <a href="/accessibility-statement">Accessibility</a>
+                <a href="#" data-cookie-settings>Cookie settings</a>
+            </nav>
+        </div>
+        <div class="footer-socials" aria-label="Social links">
+            <a href="https://discord.gg/wxbNQptdN" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/jv_design.studio/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@JV_DesignStudio" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://joshhyyy.itch.io/" target="_blank" rel="noopener noreferrer" aria-label="Itch.io">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.07 2.41 2.11 2.41 1.23 0 2.27-.963 2.27-2.22 0 1.257 .93 2.22 2.16 2.22 1.23 0 2.12-.963 2.12-2.22 0 1.257 1.07 2.22 2.3 2.22h.08c1.23 0 2.3-.963 2.3-2.22 0 1.257.89 2.22 2.12 2.22 1.23 0 2.16-.963 2.16-2.22 0 1.257 1.04 2.22 2.27 2.22 1.04 0 2.11-1.107 2.11-2.41V4.95c-.02-.622-2.08-2.99-3.13-3.612H3.13zm-.35 7.09c-.32.56-.88.92-1.53 1.07v10.97c0 1.16.56 2.2 2.4 2.2h16.72c1.84 0 2.4-1.04 2.4-2.2V9.498c-.65-.15-1.21-.51-1.53-1.07-.45.57-1.2.94-2.02.94-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.57-.37-2.02-.94zM8.68 12.56h6.6v5.62h-6.6v-5.62z"/></svg>
+            </a>
+            <a href="https://buymeacoffee.com/jv_designstudio" target="_blank" rel="noopener noreferrer" aria-label="Buy Me a Coffee">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.5h16v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9zm16 1.5h2a2.5 2.5 0 0 1 0 5h-2v-5zM7.5 2c0 1.5-1.5 2-1.5 3.5h2C8 4 9.5 3.5 9.5 2h-2zm4 0c0 1.5-1.5 2-1.5 3.5h2C12 4 13.5 3.5 13.5 2h-2z"/></svg>
+            </a>
+        </div>
+        <p class="footer-copy">© <span id="footerYear">2026</span> JVDesignStudio. All rights reserved.</p>
+        <script src="/assets/js/inline/partials-footer-content-1.js"></script>
+    </div>
+</footer>
+<script src="/assets/js/inline/partials-footer-content-2.js"></script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="/assets/js/inline/partials-footer-content-3.js"></script>
+<script defer src="/cookie-consent.js"></script>
+<!-- /BUILD:footer-content -->
+
+
+<!-- WS-FINISH:START -->
+<section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-tutorial-workshop">
+  <div class="ws-finish-inner">
+    <p class="ws-finish-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's finish line</p>
+    <h2 class="ws-finish-title" id="ws-finish-title">You're finished when...</h2>
+    <p class="ws-finish-condition">your build plays or downloads as a real project file.</p>
+    <p class="ws-finish-body">That is the proof you finished: the thing you made plays or opens outside this page. Save or download it, then show it to someone.</p>
+    <div class="ws-finish-actions">
+      <a class="ws-finish-next" href="engine-godot.html">Next step: All Godot workshops &rarr;</a>
+      <a class="ws-finish-progress" href="my-progress.html">See my progress</a>
+    </div>
+  </div>
+</section>
+<!-- WS-FINISH:END -->
+</main>
+
+<script defer src="workshop-track.js"></script>
+<script defer src="workshop-interactive.js"></script>
+<script defer src="/mascots.js"></script>
+<script defer src="/feedback-widget.js"></script>
+<script defer src="/jvds-funnel.js"></script>
+<link rel="stylesheet" href="/assets/css/workshop-explain.css">
+<script defer src="/assets/js/workshop-explain.js"></script>
+
+<script defer src="godot-tutorial-progress.js"></script>
+<script defer src="/assets/js/godot-companions.js"></script>
+</body>
+</html>
