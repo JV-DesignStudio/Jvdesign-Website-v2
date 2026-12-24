@@ -300,129 +300,101 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "gdevelop-platformer-workshop",
-      "title": "Platformer: Build a Platformer in GDevelop",
-      "desc": "Build a Platformer game in GDevelop! A free grown-up & child workshop. Platforms, player, enemies. No coding needed. Ages 8+.",
+      "id": "gdevelop-adventure-workshop",
+      "title": "GDevelop Adventure Workshop - JV Design Studio",
+      "desc": "Build a gdevelop adventure game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "/assets/workshop-covers/gdevelop-adventure-workshop.webp",
+      "url": "/workshops/gdevelop-adventure-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "gdevelop-platformer-workshop",
+      "title": "GDevelop Platformer Workshop - JV Design Studio",
+      "desc": "Build a gdevelop platformer game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
+      "engine": "GDevelop",
+      "difficulty": "beginner",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer"
       ],
       "steps": 6,
-      "themeColor": "#00bfa5",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/gdevelop-platformer-workshop.webp",
       "url": "/workshops/gdevelop-platformer-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "gdevelop-pointclick-workshop",
-      "title": "Point & Click: Build an Adventure in GDevelop",
-      "desc": "Build a Point & Click adventure in GDevelop! A free grown-up & child workshop. Inventory, puzzles, dialogue. No coding needed. Ages 8+.",
+      "title": "GDevelop Point & Click Workshop - JV Design Studio",
+      "desc": "Build a gdevelop point & click game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
-      "tags": [
-        "puzzle"
-      ],
+      "tags": [],
       "steps": 6,
-      "themeColor": "#00bfa5",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/gdevelop-pointclick-workshop.webp",
       "url": "/workshops/gdevelop-pointclick-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Adventure Archetype Demo",
-        "url": "/workshops/demos/archetype-adventure.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "gdevelop-pong-workshop",
-      "title": "Pong Clone: Build a Pong Game in GDevelop",
-      "desc": "Build your first GDevelop game! A free grown-up & child workshop. Create paddles, a bouncing ball and score tracking. No coding needed. Ages 8+.",
+      "title": "GDevelop Pong Workshop - JV Design Studio",
+      "desc": "Build a gdevelop pong game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#00bfa5",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/gdevelop-pong-workshop.webp",
       "url": "/workshops/gdevelop-pong-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Pong Archetype Demo",
-        "url": "/workshops/demos/archetype-pong.html"
-      },
       "legacyDuplicateOf": "course-pong"
     },
     {
-      "id": "gdevelop-snake-workshop",
-      "title": "Snake: Build a Snake Game in GDevelop",
-      "desc": "Build a Snake game in GDevelop! A free grown-up & child workshop. Direction, growth and game over. No coding needed. Ages 8+.",
-      "engine": "GDevelop",
-      "difficulty": "beginner",
-      "ageRange": "8+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#00bfa5",
-      "cover": "/assets/workshop-covers/gdevelop-snake-workshop.webp",
-      "url": "/workshops/gdevelop-snake-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Snake Archetype Demo",
-        "url": "/workshops/demos/archetype-snake.html"
-      },
-      "legacyDuplicateOf": "course-snake"
-    },
-    {
       "id": "gdevelop-shooter-workshop",
-      "title": "Space Shooter: Build a Shooter in GDevelop",
-      "desc": "Build a Space Shooter in GDevelop! A free grown-up & child workshop. Bullets, spawning, waves. No coding needed. Ages 8+.",
+      "title": "GDevelop Shooter Workshop - JV Design Studio",
+      "desc": "Build a gdevelop shooter game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
       ],
       "steps": 6,
-      "themeColor": "#00bfa5",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/gdevelop-shooter-workshop.webp",
       "url": "/workshops/gdevelop-shooter-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      }
+      "section": "workshops"
     },
     {
-      "id": "gdevelop-adventure-workshop",
-      "title": "Top-Down Adventure: Build an RPG in GDevelop",
-      "desc": "Build a Top-Down Adventure in GDevelop! A free grown-up & child workshop. Movement, NPCs, quests. No coding needed. Ages 8+.",
+      "id": "gdevelop-snake-workshop",
+      "title": "GDevelop Snake Workshop - JV Design Studio",
+      "desc": "Build a gdevelop snake game in GDevelop. 6 steps with events, checkpoint quizzes and progress tracking.",
       "engine": "GDevelop",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
-      "tags": [
-        "rpg"
-      ],
+      "tags": [],
       "steps": 6,
-      "themeColor": "#00bfa5",
-      "cover": "/assets/workshop-covers/gdevelop-adventure-workshop.webp",
-      "url": "/workshops/gdevelop-adventure-workshop.html",
+      "themeColor": "#BC4749",
+      "cover": "/assets/workshop-covers/gdevelop-snake-workshop.webp",
+      "url": "/workshops/gdevelop-snake-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Adventure Archetype Demo",
-        "url": "/workshops/demos/archetype-adventure.html"
-      }
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "world-builder-3d",
@@ -1558,6 +1530,29 @@ window.JVDS_CONTENT = {
       }
     },
     {
+      "id": "godot-platformer-workshop",
+      "title": "Godot 2D Platformer Workshop",
+      "desc": "Build a 2D platformer in Godot 4 with gravity, jumping, coins, enemies and a win screen. Free browser build-along, ages 8+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "platformer",
+        "2d"
+      ],
+      "steps": 6,
+      "themeColor": "#22c55e",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/godot-platformer-workshop.html",
+      "section": "workshops",
+      "needs": "browser",
+      "alternative": {
+        "title": "Play the platformer in your browser",
+        "url": "/workshops/godot-platformer-canvas.html"
+      }
+    },
+    {
       "id": "godot-creator-brief",
       "title": "Godot Creator: Build a Level from a Brief (Advanced)",
       "desc": "An advanced Godot Creator brief for ages 10+. Plan a small level, build it independently in the browser or the Godot editor, test it, write a design note and share it. No step-by-step instructions.",
@@ -1665,6 +1660,28 @@ window.JVDS_CONTENT = {
       }
     },
     {
+      "id": "godot-puzzle-workshop",
+      "title": "Memory Match: Godot Puzzle Workshop",
+      "desc": "Build a Memory Match puzzle in Godot 4 with a card grid, click-to-flip, pair matching, move counter, win screen and shuffle. Free browser build-along, ages 8+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "puzzle"
+      ],
+      "steps": 6,
+      "themeColor": "#a78bfa",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/godot-puzzle-workshop.html",
+      "section": "workshops",
+      "needs": "browser",
+      "alternative": {
+        "title": "Play Memory Match in your browser",
+        "url": "/workshops/godot-puzzle-canvas.html"
+      }
+    },
+    {
       "id": "godot-my-first-fighter",
       "title": "My First Fighter in Godot 4: Free Mini-Track for Beginners",
       "desc": "A three-step Godot 4 mini-track for ages 10+: design a fighter with frames, build a sandbox arena with movement and attacks, then add hitboxes and rounds. Free, no account.",
@@ -1677,7 +1694,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 6,
       "themeColor": "#478cbf",
-      "cover": "/og/learn.webp",
+      "cover": "/og/godot-my-first-fighter.webp",
       "url": "/workshops/godot-my-first-fighter.html",
       "section": "workshops"
     },
@@ -1701,6 +1718,26 @@ window.JVDS_CONTENT = {
       "alternative": {
         "title": "Play Crestfall Royale in your browser",
         "url": "/workshops/demos/stormcrest-royale/index.html"
+      }
+    },
+    {
+      "id": "godot-tutorial-workshop",
+      "title": "Star Collector: Godot Basics Tutorial",
+      "desc": "Learn Godot fundamentals by building Star Collector: scenes, nodes, input, movement, rotation, trails and collectibles. Free browser build-along, ages 8+.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 7,
+      "themeColor": "#60a5fa",
+      "cover": "/og/learn.webp",
+      "url": "/workshops/godot-tutorial-workshop.html",
+      "section": "workshops",
+      "needs": "browser",
+      "alternative": {
+        "title": "Play Star Collector in your browser",
+        "url": "/workshops/demos/godot-tutorial-canvas.html"
       }
     },
     {
@@ -1808,86 +1845,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "js-platformer-part2-workshop",
-      "title": "Add Coins and Enemies to Your JavaScript Platformer (My First Browser Game, Episode 6)",
-      "desc": "Add coins, enemies and health to your JavaScript platformer. Free browser tutorial.",
-      "engine": "JavaScript",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/js-platformer-part2-workshop.webp",
-      "url": "/workshops/js-platformer-part2-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
-      "legacyDuplicateOf": "course-platformer"
-    },
-    {
-      "id": "js-breakout-workshop",
-      "title": "Build a Breakout Game in JavaScript (My First Browser Game, Episode 3)",
-      "desc": "Build Breakout on the HTML canvas with JavaScript: paddle, ball and bricks. Free browser tutorial.",
-      "engine": "JavaScript",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/js-breakout-workshop.webp",
-      "url": "/workshops/js-breakout-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Breakout Archetype Demo",
-        "url": "/workshops/demos/archetype-breakout.html"
-      },
-      "legacyDuplicateOf": "course-breakout"
-    },
-    {
-      "id": "js-flappy-workshop",
-      "title": "Build a Flappy Bird Clone in JavaScript: Free Beginner Tutorial",
-      "desc": "Build a Flappy Bird clone in JavaScript on HTML canvas. Free step-by-step tutorial with quizzes and code challenges. No install, no account.",
-      "engine": "JavaScript",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/js-flappy-workshop.webp",
-      "url": "/workshops/js-flappy-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      }
-    },
-    {
-      "id": "js-memory-workshop",
-      "title": "Build a Memory Match Game in JavaScript (My First Browser Game, Episode 2)",
-      "desc": "Build a memory match game in JavaScript: cards, flipping and matching. Free browser tutorial.",
-      "engine": "JavaScript",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/js-memory-workshop.webp",
-      "url": "/workshops/js-memory-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Match-3 Archetype Demo",
-        "url": "/workshops/demos/archetype-match3.html"
-      }
-    },
-    {
       "id": "js-platformer-builder",
       "title": "Build a Platformer in JavaScript (My First Browser Game, Episode 5)",
       "desc": "Build a JavaScript platformer: gravity, jumping and platforms on the canvas. Free browser tutorial.",
@@ -1906,24 +1863,20 @@ window.JVDS_CONTENT = {
       "legacyDuplicateOf": "course-platformer"
     },
     {
-      "id": "js-snake-workshop",
-      "title": "Build a Snake Game in JavaScript (My First Browser Game, Episode 4)",
-      "desc": "Build Snake in JavaScript on the canvas: grid movement, food and growth. Free browser tutorial.",
+      "id": "js-breakout-workshop",
+      "title": "JavaScript Breakout Workshop - JV Design Studio",
+      "desc": "Build a javascript breakout game with HTML5 Canvas and JavaScript. 6 steps with code, checkpoint quizzes and progress tracking.",
       "engine": "JavaScript",
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/js-snake-workshop.webp",
-      "url": "/workshops/js-snake-workshop.html",
+      "themeColor": "#BC4749",
+      "cover": "og/js-breakout-workshop.webp",
+      "url": "/workshops/js-breakout-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Snake Archetype Demo",
-        "url": "/workshops/demos/archetype-snake.html"
-      },
-      "legacyDuplicateOf": "course-snake"
+      "legacyDuplicateOf": "course-breakout"
     },
     {
       "id": "js-builder-second-level",
@@ -1940,6 +1893,70 @@ window.JVDS_CONTENT = {
       "url": "/workshops/js-builder-second-level.html",
       "section": "workshops",
       "needs": "browser"
+    },
+    {
+      "id": "js-flappy-workshop",
+      "title": "JavaScript Flappy Workshop - JV Design Studio",
+      "desc": "Build a javascript flappy game with HTML5 Canvas and JavaScript. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/js-flappy-workshop.webp",
+      "url": "/workshops/js-flappy-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "js-memory-workshop",
+      "title": "JavaScript Memory Workshop - JV Design Studio",
+      "desc": "Build a javascript memory game with HTML5 Canvas and JavaScript. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/js-memory-workshop.webp",
+      "url": "/workshops/js-memory-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "js-platformer-part2-workshop",
+      "title": "JavaScript Platformer Part 2 Workshop - JV Design Studio",
+      "desc": "Build a javascript platformer part 2 game with HTML5 Canvas and JavaScript. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "JavaScript",
+      "difficulty": "intermediate",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "platformer"
+      ],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/js-platformer-part2-workshop.webp",
+      "url": "/workshops/js-platformer-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
+    },
+    {
+      "id": "js-snake-workshop",
+      "title": "JavaScript Snake Workshop - JV Design Studio",
+      "desc": "Build a javascript snake game with HTML5 Canvas and JavaScript. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/js-snake-workshop.webp",
+      "url": "/workshops/js-snake-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "minecraft-custom-block-mod",
@@ -2187,126 +2204,100 @@ window.JVDS_CONTENT = {
     },
     {
       "id": "pico8-dungeon-workshop",
-      "title": "Build a Dungeon Crawler in Pico-8",
-      "desc": "Build a dungeon crawler in Pico-8! A free grown-up & child workshop. Explore rooms, fight enemies, manage health with real Lua code. Ages 8+.",
+      "title": "PICO-8 Dungeon Workshop - JV Design Studio",
+      "desc": "Build a pico-8 dungeon game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff004d",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/pico8-dungeon-workshop.webp",
       "url": "/workshops/pico8-dungeon-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "RPG Archetype Demo",
-        "url": "/workshops/demos/archetype-rpg.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "pico8-match3-workshop",
-      "title": "Build a Match-3 Game in Pico-8",
-      "desc": "Build a Match-3 puzzle game in Pico-8! A free grown-up & child workshop. Swap gems, create combos, race the clock with real Lua code. Ages 8+.",
+      "title": "PICO-8 Match 3 Workshop - JV Design Studio",
+      "desc": "Build a pico-8 match 3 game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
-      "tags": [
-        "puzzle"
-      ],
+      "tags": [],
       "steps": 6,
-      "themeColor": "#ff004d",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/pico8-match3-workshop.webp",
       "url": "/workshops/pico8-match3-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Match-3 Archetype Demo",
-        "url": "/workshops/demos/archetype-match3.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "pico8-platformer-workshop",
-      "title": "Build a Platformer in Pico-8",
-      "desc": "Build a platformer in Pico-8! A free grown-up & child workshop. Gravity, jumping, enemies, coins and a finish flag with real Lua code. Ages 8+.",
+      "title": "PICO-8 Platformer Workshop - JV Design Studio",
+      "desc": "Build a pico-8 platformer game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer"
       ],
       "steps": 6,
-      "themeColor": "#ff004d",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/pico8-platformer-workshop.webp",
       "url": "/workshops/pico8-platformer-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "pico8-pong-workshop",
-      "title": "Build a Pong Clone in Pico-8",
-      "desc": "Build your first Pico-8 game! A free grown-up & child workshop. Create paddles, a bouncing ball and score tracking with real Lua code. Ages 8+.",
+      "title": "PICO-8 Pong Workshop - JV Design Studio",
+      "desc": "Build a pico-8 pong game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff004d",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/pico8-pong-workshop.webp",
       "url": "/workshops/pico8-pong-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Pong Archetype Demo",
-        "url": "/workshops/demos/archetype-pong.html"
-      },
       "legacyDuplicateOf": "course-pong"
     },
     {
-      "id": "pico8-snake-workshop",
-      "title": "Build a Snake Game in Pico-8",
-      "desc": "Build a Snake game in Pico-8! A free grown-up & child workshop. Learn grid movement, growth mechanics and collision detection with real Lua code. Ages 8+.",
-      "engine": "PICO-8",
-      "difficulty": "beginner",
-      "ageRange": "8+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff004d",
-      "cover": "/assets/workshop-covers/pico8-snake-workshop.webp",
-      "url": "/workshops/pico8-snake-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Snake Archetype Demo",
-        "url": "/workshops/demos/archetype-snake.html"
-      },
-      "legacyDuplicateOf": "course-snake"
-    },
-    {
       "id": "pico8-shooter-workshop",
-      "title": "Build a Space Shooter in Pico-8",
-      "desc": "Build a space shooter in Pico-8! A free grown-up & child workshop. Pilot a ship, fire bullets, defeat enemies with real Lua code. Ages 8+.",
+      "title": "PICO-8 Shooter Workshop - JV Design Studio",
+      "desc": "Build a pico-8 shooter game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "PICO-8",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "shooter"
       ],
       "steps": 6,
-      "themeColor": "#ff004d",
+      "themeColor": "#BC4749",
       "cover": "/assets/workshop-covers/pico8-shooter-workshop.webp",
       "url": "/workshops/pico8-shooter-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "pico8-snake-workshop",
+      "title": "PICO-8 Snake Workshop - JV Design Studio",
+      "desc": "Build a pico-8 snake game in PICO-8. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "PICO-8",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "/assets/workshop-covers/pico8-snake-workshop.webp",
+      "url": "/workshops/pico8-snake-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      }
+      "legacyDuplicateOf": "course-snake"
     },
     {
       "id": "pico8-studio",
@@ -2327,125 +2318,6 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
-      "id": "python-breakout-part2-workshop",
-      "title": "Add Power-Ups to Your Python Breakout Game (My First Python Game, Episode 6)",
-      "desc": "Add power-ups, levels and score to your Python Breakout game. Free tutorial.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-breakout-part2-workshop.webp",
-      "url": "/workshops/python-breakout-part2-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Breakout Archetype Demo",
-        "url": "/workshops/demos/archetype-breakout.html"
-      },
-      "legacyDuplicateOf": "course-breakout"
-    },
-    {
-      "id": "python-breakout-workshop",
-      "title": "Build a Breakout Game in Python with Pygame (My First Python Game, Episode 5)",
-      "desc": "Build Breakout in Python with Pygame: paddle, ball and bricks. Free beginner tutorial.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-breakout-workshop.webp",
-      "url": "/workshops/python-breakout-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Breakout Archetype Demo",
-        "url": "/workshops/demos/archetype-breakout.html"
-      },
-      "legacyDuplicateOf": "course-breakout"
-    },
-    {
-      "id": "python-catch-workshop",
-      "title": "Build a Catch Game in Python with Pygame (My First Python Game, Episode 1)",
-      "desc": "Build a fruit catch game in Python with Pygame: the window, a basket and falling fruit. Free beginner tutorial.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-catch-workshop.webp",
-      "url": "/workshops/python-catch-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Catch Archetype Demo",
-        "url": "/workshops/demos/archetype-catch.html"
-      }
-    },
-    {
-      "id": "python-dodge-workshop",
-      "title": "Build a Dodge and Collect Game in Python (My First Python Game, Episode 3)",
-      "desc": "Build a dodge game in Python with Pygame: falling obstacles and pickups. Free beginner tutorial.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-dodge-workshop.webp",
-      "url": "/workshops/python-dodge-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Catch Archetype Demo",
-        "url": "/workshops/demos/archetype-catch.html"
-      }
-    },
-    {
-      "id": "python-maze-workshop",
-      "title": "Build a Maze Game in Python with Pygame (My First Python Game, Episode 4)",
-      "desc": "Build a maze explorer in Python with Pygame: grid movement and collision. Free beginner tutorial.",
-      "engine": "Python",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-maze-workshop.webp",
-      "url": "/workshops/python-maze-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Maze Archetype Demo",
-        "url": "/workshops/demos/archetype-maze.html"
-      }
-    },
-    {
-      "id": "python-platformer-part2-workshop",
-      "title": "Build a Platformer in Python with Pygame, Part 2 (My First Python Game, Episode 7)",
-      "desc": "Add enemies, scrolling and levels to your Python platformer. Free tutorial finale.",
-      "engine": "Python",
-      "difficulty": "intermediate",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [
-        "platformer"
-      ],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-platformer-part2-workshop.webp",
-      "url": "/workshops/python-platformer-part2-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
-      "legacyDuplicateOf": "course-platformer"
-    },
-    {
       "id": "python-game-builder",
       "title": "Build a Python Game: Dodge & Collect",
       "desc": "Fill in the numbers, make the decisions, and watch your game run live. Build a dodge and collect game. Ages 11+. Free.",
@@ -2461,9 +2333,104 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
+      "id": "python-breakout-part2-workshop",
+      "title": "Python Breakout Part 2 Workshop - JV Design Studio",
+      "desc": "Build a python breakout part 2 game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "intermediate",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-breakout-part2-workshop.webp",
+      "url": "/workshops/python-breakout-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
+    },
+    {
+      "id": "python-breakout-workshop",
+      "title": "Python Breakout Workshop - JV Design Studio",
+      "desc": "Build a python breakout game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-breakout-workshop.webp",
+      "url": "/workshops/python-breakout-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-breakout"
+    },
+    {
+      "id": "python-catch-workshop",
+      "title": "Python Catch Workshop - JV Design Studio",
+      "desc": "Build a python catch game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-catch-workshop.webp",
+      "url": "/workshops/python-catch-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "python-dodge-workshop",
+      "title": "Python Dodge Workshop - JV Design Studio",
+      "desc": "Build a python dodge game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-dodge-workshop.webp",
+      "url": "/workshops/python-dodge-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "python-maze-workshop",
+      "title": "Python Maze Workshop - JV Design Studio",
+      "desc": "Build a python maze game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-maze-workshop.webp",
+      "url": "/workshops/python-maze-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "python-platformer-part2-workshop",
+      "title": "Python Platformer Part 2 Workshop - JV Design Studio",
+      "desc": "Build a python platformer part 2 game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
+      "engine": "Python",
+      "difficulty": "intermediate",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "platformer"
+      ],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/python-platformer-part2-workshop.webp",
+      "url": "/workshops/python-platformer-part2-workshop.html",
+      "section": "workshops",
+      "legacyDuplicateOf": "course-platformer"
+    },
+    {
       "id": "python-platformer-workshop",
-      "title": "Build a Python Platformer in Pygame: Free Beginner Tutorial",
-      "desc": "Build a Python platformer in Pygame with gravity, jumping and platforms. Free step-by-step beginner tutorial. No install beyond Python.",
+      "title": "Python Platformer Workshop - JV Design Studio",
+      "desc": "Build a python platformer game with Python and Pygame. 6 steps with code, checkpoint quizzes and progress tracking.",
       "engine": "Python",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2472,14 +2439,10 @@ window.JVDS_CONTENT = {
         "platformer"
       ],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/python-platformer-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/python-platformer-workshop.webp",
       "url": "/workshops/python-platformer-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
@@ -2500,9 +2463,40 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
-      "id": "roblox-obby-workshop",
-      "title": "Build an Obby in Roblox Studio: Free Beginner Tutorial",
-      "desc": "Build your first Roblox obby, a moving-platform obstacle course, in Roblox Studio. Free step-by-step beginner tutorial. No experience needed.",
+      "id": "roblox-adventure-workshop",
+      "title": "Roblox Adventure Workshop - JV Design Studio",
+      "desc": "Build a roblox adventure in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-adventure-workshop.webp",
+      "url": "/workshops/roblox-adventure-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "roblox-battle-workshop",
+      "title": "Roblox Battle Arena Workshop - JV Design Studio",
+      "desc": "Build a roblox battle arena in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-battle-workshop.webp",
+      "url": "/workshops/roblox-battle-workshop.html",
+      "section": "workshops",
+      "needs": "install"
+    },
+    {
+      "id": "roblox-collapse-obby-workshop",
+      "title": "Roblox Collapse Obby Workshop - JV Design Studio",
+      "desc": "Build a roblox collapse obby in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2511,20 +2505,32 @@ window.JVDS_CONTENT = {
         "obby"
       ],
       "steps": 6,
-      "themeColor": "#00b4ff",
-      "cover": "/og/roblox-obby-workshop.webp",
-      "url": "/workshops/roblox-obby-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Obby Build Canvas",
-        "url": "/workshops/roblox-obby-canvas.html"
-      }
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-collapse-obby-workshop.webp",
+      "url": "/workshops/roblox-collapse-obby-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "roblox-corruption-obby-workshop",
+      "title": "Roblox Corruption Obby Workshop - JV Design Studio",
+      "desc": "Build a roblox corruption obby in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [
+        "obby"
+      ],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "/assets/workshop-covers/roblox-corruption-obby-workshop.webp",
+      "url": "/workshops/roblox-corruption-obby-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "roblox-horror-workshop",
-      "title": "Haunted Escape! Build a Horror Maze in Roblox Studio",
-      "desc": "Build a Roblox horror maze game! Dark corridors, a chasing ghost, key collecting and a countdown timer. Free grown-up & child workshop. Ages 10+.",
+      "title": "Roblox Horror Workshop - JV Design Studio",
+      "desc": "Build a roblox horror in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2533,43 +2539,97 @@ window.JVDS_CONTENT = {
         "horror"
       ],
       "steps": 6,
-      "themeColor": "#a78bfa",
-      "cover": "/og/roblox-horror-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-horror-workshop.webp",
       "url": "/workshops/roblox-horror-workshop.html",
       "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Horror Build Canvas",
-        "url": "/workshops/roblox-horror-canvas.html"
-      }
+      "needs": "install"
     },
     {
-      "id": "roblox-tycoon-workshop",
-      "title": "Money Factory! Build a Tycoon in Roblox Studio",
-      "desc": "Build your first Roblox Tycoon game! A free grown-up & child workshop. Droppers, collectors, buy pads and a cash GUI. No experience needed.",
+      "id": "roblox-obby-workshop",
+      "title": "Roblox Obby Workshop - JV Design Studio",
+      "desc": "Build a roblox obby in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
       "tags": [
-        "tycoon",
-        "cozy-sim"
+        "obby"
       ],
       "steps": 6,
-      "themeColor": "#facc15",
-      "cover": "/og/roblox-tycoon-workshop.webp",
-      "url": "/workshops/roblox-tycoon-workshop.html",
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-obby-workshop.webp",
+      "url": "/workshops/roblox-obby-workshop.html",
       "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Tycoon Build Canvas",
-        "url": "/workshops/roblox-tycoon-canvas.html"
-      }
+      "needs": "install"
+    },
+    {
+      "id": "roblox-pirate-workshop",
+      "title": "Roblox Pirate Workshop - JV Design Studio",
+      "desc": "Build a roblox pirate in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-pirate-workshop.webp",
+      "url": "/workshops/roblox-pirate-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "roblox-sim-lockdown-1-workshop",
+      "title": "Roblox Sim Lockdown 1 Workshop - JV Design Studio",
+      "desc": "Build a roblox sim lockdown 1 in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/learn.webp",
+      "url": "/workshops/roblox-sim-lockdown-1-workshop.html",
+      "section": "workshops",
+      "needs": "install"
+    },
+    {
+      "id": "roblox-sim-lockdown-2-workshop",
+      "title": "Roblox Sim Lockdown 2 Workshop - JV Design Studio",
+      "desc": "Build a roblox sim lockdown 2 in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/learn.webp",
+      "url": "/workshops/roblox-sim-lockdown-2-workshop.html",
+      "section": "workshops",
+      "needs": "install"
+    },
+    {
+      "id": "roblox-sim-lockdown-3-workshop",
+      "title": "Roblox Sim Lockdown 3 Workshop - JV Design Studio",
+      "desc": "Build a roblox sim lockdown 3 in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "engine": "Roblox",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#BC4749",
+      "cover": "og/learn.webp",
+      "url": "/workshops/roblox-sim-lockdown-3-workshop.html",
+      "section": "workshops",
+      "needs": "install"
     },
     {
       "id": "roblox-simulator-workshop",
-      "title": "Pet Clicker! Build a Simulator in Roblox Studio",
-      "desc": "Build a Roblox Pet Simulator! Click to earn coins, hatch egg pets and level up. Free grown-up & child workshop in Roblox Studio.",
+      "title": "Roblox Simulator Workshop - JV Design Studio",
+      "desc": "Build a roblox simulator in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2579,195 +2639,108 @@ window.JVDS_CONTENT = {
         "cozy-sim"
       ],
       "steps": 6,
-      "themeColor": "#22c55e",
-      "cover": "/og/roblox-simulator-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-simulator-workshop.webp",
       "url": "/workshops/roblox-simulator-workshop.html",
       "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Simulator Build Canvas",
-        "url": "/workshops/roblox-simulator-canvas.html"
-      }
+      "needs": "install"
     },
     {
-      "id": "roblox-sim-lockdown-1-workshop",
-      "title": "SIM LOCKDOWN Ep 1: Build a Fall Guys Roblox Game",
-      "desc": "Build a Fall Guys style Roblox party game in Roblox Studio. Episode 1 sets up the lobby and the match loop that runs round after round. Free beginner-friendly workshop, ages 9+.",
+      "id": "roblox-tycoon-workshop",
+      "title": "Roblox Tycoon Workshop - JV Design Studio",
+      "desc": "Build a roblox tycoon in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
       "engine": "Roblox",
       "difficulty": "beginner",
-      "ageRange": "9+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
-        "obby"
+        "tycoon",
+        "cozy-sim"
       ],
       "steps": 6,
-      "themeColor": "#ff3b5c",
-      "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-1-workshop.html",
+      "themeColor": "#BC4749",
+      "cover": "og/roblox-tycoon-workshop.webp",
+      "url": "/workshops/roblox-tycoon-workshop.html",
       "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Sim Lockdown Part 1 Build Canvas",
-        "url": "/workshops/roblox-sim-lockdown-1-canvas.html"
-      }
+      "needs": "install"
     },
     {
-      "id": "roblox-sim-lockdown-2-workshop",
-      "title": "SIM LOCKDOWN Ep 2: 3 Procedural Roblox Maps",
-      "desc": "Build three themed Roblox race maps that are completely different every time you play. Random layout archetypes, palettes and obstacles in Roblox Studio. Free tutorial, ages 9+.",
-      "engine": "Roblox",
-      "difficulty": "advanced",
-      "ageRange": "9+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff3b5c",
-      "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-2-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Sim Lockdown Part 2 Build Canvas",
-        "url": "/workshops/roblox-sim-lockdown-2-canvas.html"
-      }
-    },
-    {
-      "id": "roblox-sim-lockdown-3-workshop",
-      "title": "SIM LOCKDOWN Ep 3: Shove, Eliminate & the Final",
-      "desc": "Add a shove-people-off gauntlet, elimination rounds and a top-5 last-one-standing final to your Roblox party game. Free Roblox Studio tutorial, ages 9+.",
-      "engine": "Roblox",
-      "difficulty": "beginner",
-      "ageRange": "9+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff3b5c",
-      "cover": "/og/my-first-roblox-studio-game.webp",
-      "url": "/workshops/roblox-sim-lockdown-3-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Sim Lockdown Part 3 Build Canvas",
-        "url": "/workshops/roblox-sim-lockdown-3-canvas.html"
-      }
-    },
-    {
-      "id": "roblox-battle-workshop",
-      "title": "Sword Fight! Build a Battle Arena in Roblox Studio",
-      "desc": "Build a Roblox Sword Fight multiplayer battle arena! Health bars, kill leaderboard, respawn and weapon shop. Free grown-up & child workshop.",
-      "engine": "Roblox",
+      "id": "scratch-catch-workshop",
+      "title": "Scratch Catch Workshop - JV Design Studio",
+      "desc": "Build a Scratch catch game step by step. Move a basket with arrow keys to catch falling fruit, track lives and ramp up speed.",
+      "engine": "Scratch",
       "difficulty": "beginner",
       "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ef4444",
-      "cover": "/og/roblox-battle-workshop.webp",
-      "url": "/workshops/roblox-battle-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Roblox Battle Build Canvas",
-        "url": "/workshops/roblox-battle-canvas.html"
-      }
+      "themeColor": "#BC4749",
+      "cover": "og/scratch-catch-workshop.webp",
+      "url": "/workshops/scratch-catch-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "scratch-clicker-workshop",
-      "title": "Click Frenzy! Build an Idle Clicker Game in Scratch",
-      "desc": "Build an idle clicker game in Scratch! A free grown-up & child workshop. Click for coins, buy upgrades and unlock auto-earners. Ages 8+.",
+      "title": "Scratch Clicker Workshop - JV Design Studio",
+      "desc": "Build a Scratch clicker game step by step. Click the shrinking target, track your score with a 30-second countdown timer.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "8+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/scratch-clicker-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/scratch-clicker-workshop.webp",
       "url": "/workshops/scratch-clicker-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Clicker Archetype Demo",
-        "url": "/workshops/demos/archetype-clicker.html"
-      }
-    },
-    {
-      "id": "scratch-catch-workshop",
-      "title": "Don't Drop It! Build a Fruit Catch Game in Scratch",
-      "desc": "Build your first Scratch game! A free grown-up & child workshop. Move a basket to catch falling fruit, add a score counter and game-over screen. Ages 7+.",
-      "engine": "Scratch",
-      "difficulty": "beginner",
-      "ageRange": "7+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/scratch-catch-workshop.webp",
-      "url": "/workshops/scratch-catch-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Catch Archetype Demo",
-        "url": "/workshops/demos/archetype-catch.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "scratch-maze-workshop",
-      "title": "Find the Exit! Build a Maze Game in Scratch",
-      "desc": "Build a maze game in Scratch! A free grown-up & child workshop. Draw walls, collect keys, unlock exits across 3 levels. Ages 7+.",
+      "title": "Scratch Maze Workshop - JV Design Studio",
+      "desc": "Build a Scratch maze game step by step. Navigate a player through walls to reach the green goal, with a move counter and restart.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/scratch-maze-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/scratch-maze-workshop.webp",
       "url": "/workshops/scratch-maze-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Maze Archetype Demo",
-        "url": "/workshops/demos/archetype-maze.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "scratch-platformer-workshop",
-      "title": "Jump & Run! Build a Platformer in Scratch",
-      "desc": "Build a side-scrolling platformer in Scratch! A free grown-up & child workshop. Gravity, jumping, platforms, coins and a finish flag. Ages 7+.",
+      "title": "Scratch Platformer Workshop - JV Design Studio",
+      "desc": "Build a Scratch platformer step by step. Run, jump, land on platforms and collect all 5 coins to win.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [
         "platformer"
       ],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/scratch-platformer-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/scratch-platformer-workshop.webp",
       "url": "/workshops/scratch-platformer-workshop.html",
       "section": "workshops",
-      "alternative": {
-        "title": "Platformer Archetype Demo",
-        "url": "/workshops/demos/archetype-platformer.html"
-      },
       "legacyDuplicateOf": "course-platformer"
     },
     {
       "id": "scratch-quiz-workshop",
-      "title": "Know It All! Build a Quiz Game in Scratch",
-      "desc": "Build a quiz game in Scratch! A free grown-up & child workshop. 10 questions, timer, score and results screen. Ages 7+.",
+      "title": "Scratch Quiz Workshop - JV Design Studio",
+      "desc": "Build a Scratch quiz game step by step. Show questions, answer by clicking or pressing keys, track score with a countdown timer.",
       "engine": "Scratch",
       "difficulty": "beginner",
-      "ageRange": "7+",
+      "ageRange": "10+",
       "type": "workshop",
       "tags": [],
       "steps": 6,
-      "themeColor": "#ff7700",
-      "cover": "/og/scratch-quiz-workshop.webp",
+      "themeColor": "#BC4749",
+      "cover": "og/scratch-quiz-workshop.webp",
       "url": "/workshops/scratch-quiz-workshop.html",
-      "section": "workshops",
-      "alternative": {
-        "title": "Clicker Archetype Demo",
-        "url": "/workshops/demos/archetype-clicker.html"
-      }
+      "section": "workshops"
     },
     {
       "id": "scratch-studio",
@@ -2798,7 +2771,7 @@ window.JVDS_CONTENT = {
       "tags": [],
       "steps": 6,
       "themeColor": "#BC4749",
-      "cover": "og/learn.webp",
+      "cover": "og/scratch-unplugged-planning-sheets.webp",
       "url": "/workshops/run-sheets/scratch-unplugged-planning-sheets.html",
       "section": "workshops"
     },
@@ -3324,7 +3297,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 3,
       "themeColor": "#f2637a",
-      "cover": "/og/learn.webp",
+      "cover": "/og/tinkercad-maker-track.webp",
       "url": "/workshops/tinkercad-maker-track.html",
       "section": "workshops",
       "legacyOverride": true
@@ -3358,7 +3331,7 @@ window.JVDS_CONTENT = {
       ],
       "steps": 8,
       "themeColor": "#f2637a",
-      "cover": "/og/learn.webp",
+      "cover": "/og/tinkercad-desk-organiser.webp",
       "url": "/workshops/tinkercad-desk-organiser.html",
       "section": "workshops",
       "legacyOverride": true
@@ -5967,9 +5940,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-23T17:15:48.000Z",
-    "workshops": 211,
-    "workshopPages": 220,
+    "generated": "2026-12-24T10:06:35.000Z",
+    "workshops": 218,
+    "workshopPages": 227,
     "games": 34,
     "tools": 59,
     "guides": 34,
@@ -5980,12 +5953,12 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 39,
       "GML/GameMaker": 5,
-      "Godot": 30,
+      "Godot": 33,
       "JavaScript": 7,
       "Minecraft": 17,
       "PICO-8": 7,
       "Python": 9,
-      "Roblox": 8,
+      "Roblox": 12,
       "Scratch": 8,
       "Stardew Valley": 14,
       "Terraria": 16,
