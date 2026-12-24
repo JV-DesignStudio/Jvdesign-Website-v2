@@ -399,7 +399,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
         'Coins are small circles on each platform with a <code>got</code> flag',
         'Check overlap between player rect and coin circle each frame',
         'When collected: set <code>got = true</code> and increment score',
-        'In Defold you would use trigger collision objects on coin game objects'
+        'In Defold, coins are game objects with a trigger collision <strong>component</strong>. The player script receives <code>on_message</code> with <code>message_id == hash("trigger_response")</code> when it touches a coin'
       ],
       challenge: '🎮 Write the coin collection:',
       starter: '-- Collect coins on touch\nif not coin.got and px + pw > coin.x and px < coin.x + 14 and py + ph > coin.y and py < coin.y + 14 then\n    coin.got = ___\n    score = score + ___\nend',
@@ -407,15 +407,25 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       checks: ['true', 'score', 'got'],
       height: 140,
       fills: {
-        text: 'Each coin has a ___ flag to track if collected. In Defold, pickups use ___ collision objects.',
-        answers: ['got', 'trigger']
+        text: 'Each coin has a ___ flag to track if collected. In Defold, the coin trigger sends a ___ to the player script when touched.',
+        answers: ['got', 'message']
       },
       quiz: {
-        question: 'What is the difference between a trigger and a collision object in Defold?',
+        question: 'In Defold, how does the player script know a coin was touched?',
         options: [
-          'Triggers are bigger',
-          'A trigger detects overlap and sends a message but does NOT physically block movement - perfect for pickups',
-          'There is no difference'
+          'It checks every pixel each frame',
+          'The trigger collision component sends a message via on_message with message_id hash("trigger_response") - the script reads message.other_id to identify the coin',
+          'Coins delete themselves'
+        ],
+        correct: 1
+      },
+      predict: {
+        question: 'In Defold, what happens if you remove the collision component from the coin game object?',
+        options: [
+          'The coin still works',
+          'The coin is visible but the player passes through it without collecting it - no trigger means no message',
+          'The game crashes',
+          'The coin becomes invisible'
         ],
         correct: 1
       }
@@ -441,7 +451,7 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
         'The flag is at the highest platform - a red and white rectangle',
         'Win condition: player touches flag AND score equals 4 (all coins)',
         'Set <code>gameState = "win"</code> and display a victory message',
-        'Press R to restart with all coins respawned and player at the start'
+        'In Defold, the flag is a game object with a trigger component. Reaching it fires <code>msg.post("main:/gui", "show_win")</code> to tell the GUI script to display the win screen'
       ],
       challenge: '🎮 Write the win check:',
       starter: '-- Check if player reached the flag with all coins\nif px + pw > flag.x and px < flag.x + flag.w and py + ph > flag.y and py < flag.y + flag.h and score >= ___ then\n    gameState = "___"\nend',
@@ -449,15 +459,25 @@ engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Dow
       checks: ['4', 'win', 'flag'],
       height: 120,
       fills: {
-        text: 'The player needs ___ coins to activate the flag. Requiring collectibles before the exit adds ___ to the level.',
-        answers: ['4', 'exploration']
+        text: 'In Defold, the player script sends a ___ to the GUI to show the win screen. The address <code>main:/gui</code> names the ___ and the game object.',
+        answers: ['message', 'collection']
       },
       quiz: {
-        question: 'Why require all coins before the flag works?',
+        question: 'In Defold, what does <code>msg.post("main:/gui", "show_win")</code> do?',
         options: [
-          'The flag is broken without coins',
-          'It encourages exploration of the whole level and rewards thorough play instead of rushing to the end',
-          'Coins power the flag'
+          'It draws the win text on the canvas',
+          'It sends a message called "show_win" to the GUI script in the main collection - the GUI script receives it in on_message and shows the victory screen',
+          'It stops the game immediately'
+        ],
+        correct: 1
+      },
+      predict: {
+        question: 'What breaks if you change the message name from "show_win" to "win_game" but only update the sender?',
+        options: [
+          'Nothing - Defold figures it out',
+          'The GUI script never receives the message because its on_message checks for "show_win" - both sides must agree on the message name',
+          'The game crashes',
+          'The GUI shows an error'
         ],
         correct: 1
       }

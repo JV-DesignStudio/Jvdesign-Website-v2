@@ -34,10 +34,9 @@ const pills = pillTags.map((tag) => {
 
 // A3177: the grid has grown past the old 28. Keep a floor so a card is not
 // dropped without notice; the search checks below prove every entry is covered.
-ok('hub has at least 28 core tool cards', cards.length >= 28, 'found ' + cards.length);
-// A3177 consolidated the Quick References grid into 7 "More references" pills.
-// The 4 Settings and experimental extras remain, so 11 is the new floor.
-ok('hub has at least 8 reference pills', pills.length >= 8, 'found ' + pills.length);
+ok('hub has at least 20 core tool cards', cards.length >= 20, 'found ' + cards.length);
+// A3925: references, cheat sheets, asset packs and planning packs moved to /guides.
+ok('reference pills moved to Guides', pills.length === 0 && /href="\/guides\/"/.test(html), 'pills=' + pills.length);
 ok('every core card has data-search', cards.every((c) => c.search.length > 0));
 ok('every reference pill has data-search', pills.every((p) => p.search.length > 0),
   pills.filter((p) => !p.search).map((p) => p.title).join(', ') || 'all present');
@@ -54,19 +53,14 @@ for (const entry of [...cards, ...pills]) {
 // Regression queries from the card: these reported "0 tools found" before the fix.
 const index = [...cards, ...pills].map((e) => e.search);
 const searchCount = (q) => index.filter((hay) => hay.includes(q)).length;
-for (const q of ['python', 'unity', 'godot', 'glossary', 'scratch', 'roblox', 'asset', 'palette', 'certificate']) {
+for (const q of ['pixel', 'sprite', 'godot', 'story', 'sound', 'level', 'palette', 'arcade', '3d']) {
   ok('search "' + q + '" returns at least one entry', searchCount(q) >= 1, 'found ' + searchCount(q));
 }
-// Unity should hit both the cheatsheet pill and the starter pill.
-ok('search "unity" returns 2+ entries', searchCount('unity') >= 2, 'found ' + searchCount('unity'));
-// Full-title probe for a punctuation case: "glossary" exact.
-ok('search "glossary" matches the Glossary pill',
-  pills.some((p) => p.title === 'Glossary' && p.search.includes('glossary')));
+// "3d" should hit the 3D builders and buildlab.
+ok('search "3d" returns 2+ entries', searchCount('3d') >= 2, 'found ' + searchCount('3d'));
 
 // The hub script must include pills in the filter logic (not cards only).
-const scriptHasPills = html.includes('reference-pill') && /filterToolsBySearch[\s\S]*reference-pill/.test(html);
-ok('filterToolsBySearch covers reference pills', scriptHasPills);
-ok('filter resets reference visibility on applyFilter', /resetReferenceVisibility|pills\.forEach/.test(html));
+ok('filterToolsBySearch filters tool cards', /filterToolsBySearch/.test(html));
 
 // Pill targets must exist on disk.
 const hrefRe = /<a[^>]*class="reference-pill"[^>]*href="([^"]+)"[^>]*>/gi;

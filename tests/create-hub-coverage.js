@@ -15,11 +15,13 @@ const ROOT = path.resolve(__dirname, '..');
 
 const tools = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'tools.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(ROOT, 'pages', 'dev-tools.html'), 'utf8');
-
 const norm = (href) => String(href || '')
   .split('#')[0].split('?')[0]
   .replace(/^\.\.\//, '')
   .replace(/^\//, '');
+const guidesHub = fs.readFileSync(path.join(ROOT, 'guides', 'index.html'), 'utf8');
+const guideLinks = new Set([...guidesHub.matchAll(/href="([^"]+)"/g)].map((m) => norm(m[1])));
+const linkedGuide = (target) => guideLinks.has(target) || [...guideLinks].some((l) => l === target || l.endsWith('/' + target));
 
 const hubLinks = new Set();
 for (const m of hub.matchAll(/href="([^"]+)"/g)) {
@@ -55,10 +57,15 @@ function check(name, ok, detail) {
   if (!ok) failures++;
 }
 
-let covered = 0;
+let covered = 0, guideTools = 0;
 for (const t of tools) {
   const id = t.id;
   const target = norm(t.href || t.url) || ('tools/' + id + '.html');
+  if (t.section === 'guides') {
+    guideTools++;
+    check(id + ' is linked from the Guides hub', linkedGuide(target), target);
+    continue;
+  }
 
   if (GROUPED[id]) {
     const mapped = GROUPED[id];
@@ -82,6 +89,6 @@ for (const href of hubLinks) {
 }
 check('every Create hub tool link exists', broken.length === 0, broken.slice(0, 5).join(', '));
 
-console.log(`\ncreate-hub-coverage: ${tools.length} catalogue tools, ${covered} linked directly, ${Object.keys(GROUPED).length} grouped, ${Object.keys(UNLISTED).length} unlisted`);
+console.log(`\ncreate-hub-coverage: ${tools.length} catalogue entries, ${guideTools} guides checked on /guides, ${covered} tools linked directly, ${Object.keys(GROUPED).length} grouped, ${Object.keys(UNLISTED).length} unlisted`);
 console.log(failures ? failures + ' FAILURE(S)' : 'PASS create-hub-coverage');
 process.exit(failures ? 1 : 0);

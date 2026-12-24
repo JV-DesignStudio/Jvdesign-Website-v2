@@ -11,7 +11,7 @@ const puppeteer = require('puppeteer');
 
 const PAGES = [
   '/workshops/roblox-obby-workshop.html',
-  '/workshops/blender-workshop.html',
+  '/workshops/blender-cube-workshop.html',
   '/workshops/minecraft-custom-block-mod.html'
 ];
 

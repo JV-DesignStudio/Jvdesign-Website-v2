@@ -38,8 +38,8 @@ PUBLIC_WORKSHOP_FILES.forEach(file => {
 });
 
 const CONVERTED = [
-  'add-your-own-stage.html', 'barrel-blast-workshop.html', 'blender-workshop.html',
-  'cpp-tower-defence-builder.html', 'fairy-survivors-guide.html', 'fnaf-blueprint.html',
+  'add-your-own-stage.html', 'barrel-blast-workshop.html',
+  'fairy-survivors-guide.html', 'fnaf-blueprint.html',
   'gml_shooter_trainer_project.html',
   'godot-gatekeeper-3d-part1.html', 'godot-gatekeeper-3d-part2.html', 'jump-jump-mario-workshop.html',
   'minecraft-custom-block-mod.html', 'minecraft-custom-food-mod.html', 'minecraft-custom-mob-mod.html',
@@ -71,7 +71,7 @@ const CONVERTED = [
 // them against the checkbox pattern produced a permanent false-positive
 // "Missing Functions" list that drowned out real regressions in the noise.
 const BUILDER_STYLE = [
-  'cpp-tower-defence-builder.html', 'fairy-survivors-guide.html', 'fnaf-blueprint.html',
+  'fairy-survivors-guide.html', 'fnaf-blueprint.html',
   'gml_shooter_trainer_project.html',
   'godot-gatekeeper-3d-part1.html', 'godot-gatekeeper-3d-part2.html', 'nuclear-blueprint.html', 'nuclear-throne-guide.html',
   'openrct2-swim-rescue.html', 'python-game-builder.html', 'race-builder.html', 'racing-blueprint.html',

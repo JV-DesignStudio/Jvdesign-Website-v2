@@ -7,7 +7,7 @@ const path = require('path');
 const assert = require('assert/strict');
 const ROOT = path.resolve(__dirname, '..');
 const ALLOW = new Set([
-  'blender-workshop','minecraft-custom-block-mod','minecraft-custom-food-mod',
+  'minecraft-custom-block-mod','minecraft-custom-food-mod',
   'minecraft-custom-mob-mod','minecraft-custom-tool-mod','minecraft-lucky-mod',
   'roblox-sim-lockdown-3-workshop','unreal-blueprint-shooter'
 ]);

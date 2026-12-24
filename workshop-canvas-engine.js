@@ -219,6 +219,7 @@ var CANVAS_STUDIO_MAP = {
 var CFG = window.CW_CONFIG;
 var stepImageMap = null;
 if (!CFG) return;
+var HAS_CANVAS = CFG.canvas !== false && !!document.getElementById('gameFrame');
 
 var STEPS = CFG.steps;
 var TEMPLATES = CFG.templates;
@@ -1033,7 +1034,7 @@ function bringPassportForward(p) {
     if (code == null && prev[i] && prevCode[prev[i].num] != null) code = prevCode[prev[i].num];
     if (code != null && editors[s.num]) { editors[s.num].value = code; filled++; }
   });
-  if (filled) { saveState(); updateCanvas(); }
+  if (filled) { saveState(); if (HAS_CANVAS) updateCanvas(); }
   return filled;
 }
 
@@ -1522,8 +1523,10 @@ function renderSteps() {
       (actions || ta).insertAdjacentElement('afterend', live);
       ta.addEventListener('input', function() {
         if (CFG.studio) syncStudioGutters();
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(updateCanvas, 350);
+        if (HAS_CANVAS) {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(updateCanvas, 350);
+        }
       });
       if (CFG.studio) ta.addEventListener('scroll', syncStudioGutters);
       // A2292: a big paste is allowed, but it asks one short question before
@@ -2157,7 +2160,7 @@ function checkStep(num) {
     return;
   }
 
-  if (step.test) { runStepTest(num, step); return; }
+  if (step.test && HAS_CANVAS) { runStepTest(num, step); return; }
   passStep(num, step);
 }
 
@@ -2250,7 +2253,7 @@ function advanceStep(num) {
   if (currentStep < STEPS.length - 1) currentStep++;
   updateProgress();
   renderSteps();
-  updateCanvas();
+  if (HAS_CANVAS) updateCanvas();
   if (firstTime) {
     wsAwardXp(wsXpPerStep(), 'Build step ' + num);
     wsSaveShared();
@@ -2495,7 +2498,7 @@ function showSolution(num) {
   editors[num].value = step.solution;
   solutionSeen[num] = true;
   saveState();
-  updateCanvas();
+  if (HAS_CANVAS) updateCanvas();
   renderSteps();
   var fb = document.getElementById('feedback-' + num);
   if (fb) {
@@ -2508,7 +2511,7 @@ function resetStep(num) {
   var step = STEPS.find(function(s) { return s.num === num; });
   editors[num].value = step.starter;
   delete pasteNudge[num];
-  updateCanvas();
+  if (HAS_CANVAS) updateCanvas();
   var fb = document.getElementById('feedback-' + num);
   fb.className = 'cw-feedback';
   fb.style.display = 'none';
@@ -2535,33 +2538,37 @@ function downloadGame() {
 }
 
 /* Focus iframe on click so keyboard input works */
-document.getElementById('canvasPanel').addEventListener('click', function(e) {
-  if (e.target.tagName !== 'BUTTON') {
-    var f = document.getElementById('gameFrame');
-    if (f) f.focus();
-  }
-});
+if (HAS_CANVAS) {
+  var _cpEl = document.getElementById('canvasPanel');
+  if (_cpEl) _cpEl.addEventListener('click', function(e) {
+    if (e.target.tagName !== 'BUTTON') {
+      var f = document.getElementById('gameFrame');
+      if (f) f.focus();
+    }
+  });
+}
 
 /* Expose public API for onclick handlers */
+var cwNoop = function() {};
 window.CW = {
   checkStep: checkStep,
   answerPaste: answerPaste,
   showSolution: showSolution,
-  refresh: updateCanvas,
-  previewStep: function(num) {
+  refresh: HAS_CANVAS ? updateCanvas : cwNoop,
+  previewStep: HAS_CANVAS ? function(num) {
     var step = STEPS.find(function(s) { return s.num === num; });
     if (!step || !editors[num]) return false;
     showPreview(polishPreview(TEMPLATES[num](editors[num].value)));
     updateWhat(step);
     return true;
-  },
+  } : cwNoop,
   resetStep: resetStep,
   selectQuiz: selectQuiz,
   checkQuiz: checkQuiz,
   checkFills: checkFills,
-  downloadGame: downloadGame,
-  gameHtml: gameHtml,
-  capturePreview: cwCapturePreview,
+  downloadGame: HAS_CANVAS ? downloadGame : cwNoop,
+  gameHtml: HAS_CANVAS ? gameHtml : cwNoop,
+  capturePreview: HAS_CANVAS ? cwCapturePreview : cwNoop,
   shareInfo: function () { return { done: Object.keys(completed).length, total: (STEPS || []).length }; },
   goToStep: function (num) {
     var index = -1;
@@ -2571,7 +2578,7 @@ window.CW = {
     if (index < 0) return false;
     currentStep = index;
     renderSteps();
-    try { updateCanvas(); } catch (e) {}
+    if (HAS_CANVAS) { try { updateCanvas(); } catch (e) {} }
     var card = document.getElementById('card-' + num);
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return true;
@@ -3123,36 +3130,38 @@ ensureLiveStyle();
 loadState();
 courseStartedAt = Date.now();
 ensureProgressStrip();
-ensureStageTools();
-ensureDebugPanel();
+if (HAS_CANVAS) ensureStageTools();
+if (HAS_CANVAS) ensureDebugPanel();
 renderSteps();
 loadStepImages();
 mountVersionNotice();
-updateCanvas();
-/* A3260:demo-preview: ?demo=1 opens the finished build so a learner can play
-   the game before starting step 1. It never changes saved progress. */
-(function cwDemoPreview() {
-  try {
-    var wantDemo = (new URLSearchParams(location.search)).get('demo');
-    if (!wantDemo || !STEPS || !STEPS.length) return;
-    var last = STEPS[STEPS.length - 1];
-    if (!last || !TEMPLATES[last.num] || !last.solution || hasUnfilled(last.solution)) return;
-    showPreview(polishPreview(TEMPLATES[last.num](last.solution)));
-    var hint = document.getElementById('canvasHint');
-    if (hint) {
-      hint.hidden = false;
-      hint.textContent = 'Preview of the finished game. Open step 1 to build it yourself.';
-    }
-  } catch (e) {}
-})();
-var cwFrame = document.getElementById('gameFrame');
-if (cwFrame) {
-  cwFrame.setAttribute('aria-label', 'Your game canvas');
-  cwFrame.setAttribute('aria-describedby', 'cwCanvasDesc');
+if (HAS_CANVAS) {
+  updateCanvas();
+  /* A3260:demo-preview: ?demo=1 opens the finished build so a learner can play
+     the game before starting step 1. It never changes saved progress. */
+  (function cwDemoPreview() {
+    try {
+      var wantDemo = (new URLSearchParams(location.search)).get('demo');
+      if (!wantDemo || !STEPS || !STEPS.length) return;
+      var last = STEPS[STEPS.length - 1];
+      if (!last || !TEMPLATES[last.num] || !last.solution || hasUnfilled(last.solution)) return;
+      showPreview(polishPreview(TEMPLATES[last.num](last.solution)));
+      var hint = document.getElementById('canvasHint');
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = 'Preview of the finished game. Open step 1 to build it yourself.';
+      }
+    } catch (e) {}
+  })();
+  var cwFrame = document.getElementById('gameFrame');
+  if (cwFrame) {
+    cwFrame.setAttribute('aria-label', 'Your game canvas');
+    cwFrame.setAttribute('aria-describedby', 'cwCanvasDesc');
+  }
+  ensureCanvasDesc();
+  ensurePreviewKeyboardExit();
+  ensureEngineProjectLink();
 }
-ensureCanvasDesc();
-ensurePreviewKeyboardExit();
-ensureEngineProjectLink();
 updateProgress();
 maybeOfferContinue();
 maybeShowResume();

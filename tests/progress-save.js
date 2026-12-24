@@ -19,7 +19,7 @@ const SAVED = /localStorage|saved in your browser|stored in your browser|this br
 const WORKSHOPS = [
   'workshops/barrel-blast-workshop.html',
   'workshops/js-platformer-builder.html',
-  'workshops/blender-workshop.html',
+  'workshops/blender-cube-workshop.html',
   'workshops/my-first-scratch-game.html',
 ];
 for (const p of WORKSHOPS) {

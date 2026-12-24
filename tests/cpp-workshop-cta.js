@@ -45,16 +45,10 @@ for (const page of PAGES) {
 }
 
 {
+  // A3928: C++ World Workshop folded into My First C++ Game, so the old URL is a redirect stub.
   const page = 'cpp-world-workshop.html';
   const src = fs.readFileSync(path.join(WORKSHOPS, page), 'utf8');
-  ok(page + ': has one two-path CTA', (src.match(/Two ways to follow along/g) || []).length === 1);
-  ok(page + ': links a finished demo', src.includes('href="demos/cpp-pong-workshop.html"') && fs.existsSync(path.join(WORKSHOPS, 'demos', 'cpp-pong-workshop.html')));
-  ok(page + ': demo link marks a new tab', src.includes('Play the finished game ↗'));
-  const worldDemo = fs.readFileSync(path.join(WORKSHOPS, 'demos', 'cpp-pong-workshop.html'), 'utf8');
-  ok(page + ': demo has a way back', worldDemo.includes('class="demo-back"'));
-  ok(page + ': links the coding set-up path', src.includes('href="engine-cpp.html#setup"'));
-  ok(page + ': has the build-your-own CTA', /Now build your own version/.test(src) && src.indexOf('Now build your own version') < src.indexOf('</main>') && src.includes('/tools/pixel-studio.html'));
-  ok(page + ': CTA copy has no em or en dashes', !/[\u2013\u2014]/.test(src));
+  ok(page + ': redirects to My First C++ Game', /http-equiv="refresh"[^>]*url=my-first-cpp-game\.html/.test(src) && /name="robots" content="noindex, follow"/.test(src));
 }
 
 const hub = fs.readFileSync(path.join(WORKSHOPS, 'engine-cpp.html'), 'utf8');

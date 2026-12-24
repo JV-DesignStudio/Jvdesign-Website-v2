@@ -47,7 +47,7 @@ const CASES = [
   { page: 'workshops/pixel-quest-workshop.html', next: 'night-watch-workshop.html' },
   { page: 'workshops/add-your-own-stage.html', next: 'mugen-workshop.html' },
   { page: 'workshops/cyber-security.html', next: 'engine-general.html' },
-  { page: 'workshops/world-builder-3d.html', next: 'blender-workshop.html' },
+  { page: 'workshops/world-builder-3d.html', next: 'my-first-3d-model.html' },
   { page: 'workshops/make-a-trading-card.html', next: '../tools/trading-card-designer.html' },
   { page: 'workshops/openrct2-swim-rescue.html', next: 'openrct2-world-workshop.html' }
 ];

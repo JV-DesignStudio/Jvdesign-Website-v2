@@ -295,6 +295,54 @@
         <div class="big-goal-text"><strong>Goal for this step</strong><p>Learn what AI is in MUGEN and where the AI code lives inside your character files.</p></div>
       </div>
 
+      <!-- A2527: State machine diagram - core MUGEN character states -->
+      <figure class="ws-diagram" role="img" aria-label="State machine diagram showing the five core MUGEN character states: Stand, Walk, Crouch, Jump and Attack, with labelled transitions between them.">
+        <svg viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:540px;display:block;margin:0 auto 20px;font-family:Inter,system-ui,sans-serif;overflow:visible">
+          <style>
+            .sm-box{fill:var(--beige,#F0EAD6);stroke:var(--teal-dk,#457175);stroke-width:2;rx:12}
+            .sm-box-active{fill:var(--teal-dk,#457175);stroke:var(--teal-dk,#457175)}
+            .sm-label{font-size:13px;font-weight:700;fill:var(--charcoal,#1a1208);text-anchor:middle;dominant-baseline:central}
+            .sm-label-light{fill:#fff}
+            .sm-edge{fill:none;stroke:var(--charcoal-lt,#3d3224);stroke-width:1.5;marker-end:url(#smArrow)}
+            .sm-elabel{font-size:9.5px;fill:var(--charcoal-lt,#3d3224);text-anchor:middle;dominant-baseline:central}
+          </style>
+          <defs><marker id="smArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--charcoal-lt,#3d3224)"/></marker></defs>
+          <!-- Stand (centre) -->
+          <rect class="sm-box sm-box-active" x="210" y="120" width="120" height="44"/>
+          <text class="sm-label sm-label-light" x="270" y="142">Stand (Idle)</text>
+          <!-- Walk -->
+          <rect class="sm-box" x="20" y="120" width="110" height="44"/>
+          <text class="sm-label" x="75" y="142">Walk</text>
+          <!-- Jump -->
+          <rect class="sm-box" x="215" y="16" width="110" height="44"/>
+          <text class="sm-label" x="270" y="38">Jump</text>
+          <!-- Crouch -->
+          <rect class="sm-box" x="215" y="254" width="110" height="44"/>
+          <text class="sm-label" x="270" y="276">Crouch</text>
+          <!-- Attack -->
+          <rect class="sm-box" x="410" y="120" width="110" height="44"/>
+          <text class="sm-label" x="465" y="142">Attack</text>
+          <!-- Edges -->
+          <line class="sm-edge" x1="210" y1="138" x2="138" y2="138"/>
+          <text class="sm-elabel" x="174" y="128">press ← / →</text>
+          <line class="sm-edge" x1="130" y1="150" x2="210" y2="150"/>
+          <text class="sm-elabel" x="170" y="162">release</text>
+          <line class="sm-edge" x1="260" y1="120" x2="260" y2="68"/>
+          <text class="sm-elabel" x="244" y="94">↑</text>
+          <line class="sm-edge" x1="280" y1="60" x2="280" y2="120"/>
+          <text class="sm-elabel" x="300" y="94">land</text>
+          <line class="sm-edge" x1="260" y1="164" x2="260" y2="254"/>
+          <text class="sm-elabel" x="244" y="210">↓</text>
+          <line class="sm-edge" x1="280" y1="254" x2="280" y2="164"/>
+          <text class="sm-elabel" x="300" y="210">release</text>
+          <line class="sm-edge" x1="330" y1="138" x2="402" y2="138"/>
+          <text class="sm-elabel" x="366" y="128">punch / kick</text>
+          <line class="sm-edge" x1="410" y1="150" x2="330" y2="150"/>
+          <text class="sm-elabel" x="370" y="162">anim done</text>
+        </svg>
+        <figcaption style="text-align:center;font-size:.82rem;color:var(--charcoal-lt,#3d3224);margin-bottom:18px"><strong>State machine:</strong> every MUGEN character is always in one of these states. Inputs and AI triggers cause transitions.</figcaption>
+      </figure>
+
       <p>When a player is not controlling a character, MUGEN takes over and runs it as a CPU opponent. The rules for what that CPU does are called the AI Artificial Intelligence.</p>
       <p>Without AI code, a CPU character will literally do nothing. It just stands there. Your job is to write simple rules that tell it when to attack, jump, block, or throw a special move.</p>
       <p>All the AI code lives in one place your character's <strong>.CMD file</strong>. It's a plain text file you can open in Notepad or Fighter Factory 3.</p>
@@ -360,6 +408,53 @@
         <div class="big-goal-icon">🎯</div>
         <div class="big-goal-text"><strong>Goal for this step</strong><p>Add the [AILevel] header and [Statedef -3] block to the bottom of your .CMD file.</p></div>
       </div>
+
+      <!-- A2527: Flowchart -how MUGEN reads AI code top-to-bottom -->
+      <figure class="ws-diagram" role="img" aria-label="Flowchart showing how MUGEN reads AI rules from top to bottom each game tick: it checks the AILevel header, enters Statedef minus 3, then evaluates each rule in order, stopping at the first rule whose triggers all pass.">
+        <svg viewBox="0 0 360 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:360px;display:block;margin:0 auto 20px;font-family:Inter,system-ui,sans-serif;overflow:visible">
+          <defs><marker id="fcArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--charcoal-lt,#3d3224)"/></marker></defs>
+          <style>
+            .fc-box{fill:var(--beige,#F0EAD6);stroke:var(--teal-dk,#457175);stroke-width:2;rx:10}
+            .fc-diamond{fill:var(--gold-lt,#faf1e0);stroke:var(--gold,#c98a2e);stroke-width:2}
+            .fc-end{fill:var(--teal-dk,#457175);stroke:var(--teal-dk,#457175);stroke-width:2;rx:10}
+            .fc-txt{font-size:12px;font-weight:700;fill:var(--charcoal,#1a1208);text-anchor:middle;dominant-baseline:central}
+            .fc-txt-lt{fill:#fff}
+            .fc-line{stroke:var(--charcoal-lt,#3d3224);stroke-width:1.5;fill:none;marker-end:url(#fcArrow)}
+            .fc-note{font-size:9.5px;fill:var(--charcoal-lt,#3d3224);text-anchor:middle;dominant-baseline:central}
+          </style>
+          <!-- Game Tick -->
+          <rect class="fc-box" x="110" y="10" width="140" height="36"/>
+          <text class="fc-txt" x="180" y="28">Game Tick (60/s)</text>
+          <line class="fc-line" x1="180" y1="46" x2="180" y2="72"/>
+          <!-- AILevel check -->
+          <polygon class="fc-diamond" points="180,72 240,100 180,128 120,100"/>
+          <text class="fc-txt" x="180" y="100" font-size="11">AILevel &gt; 0?</text>
+          <line class="fc-line" x1="180" y1="128" x2="180" y2="156"/>
+          <text class="fc-note" x="196" y="144">Yes</text>
+          <line class="fc-line" x1="240" y1="100" x2="310" y2="100"/>
+          <text class="fc-note" x="286" y="92">No → skip AI</text>
+          <!-- Statedef -3 -->
+          <rect class="fc-box" x="110" y="156" width="140" height="36"/>
+          <text class="fc-txt" x="180" y="174">Enter Statedef -3</text>
+          <line class="fc-line" x1="180" y1="192" x2="180" y2="218"/>
+          <!-- Rule 1 -->
+          <polygon class="fc-diamond" points="180,218 250,250 180,282 110,250"/>
+          <text class="fc-txt" x="180" y="246" font-size="10.5">Rule 1 triggers</text>
+          <text class="fc-txt" x="180" y="258" font-size="10.5">all pass?</text>
+          <line class="fc-line" x1="250" y1="250" x2="310" y2="250"/>
+          <text class="fc-note" x="286" y="242">Yes</text>
+          <rect class="fc-end" x="310" y="236" width="40" height="28" rx="6"/>
+          <text class="fc-txt fc-txt-lt" x="330" y="250" font-size="10">Act!</text>
+          <line class="fc-line" x1="180" y1="282" x2="180" y2="308"/>
+          <text class="fc-note" x="196" y="296">No</text>
+          <!-- Rule 2… -->
+          <rect class="fc-box" x="120" y="308" width="120" height="32" rx="8" stroke-dasharray="5,3"/>
+          <text class="fc-txt" x="180" y="324" font-size="11">Rule 2, 3, 4 …</text>
+          <line class="fc-line" x1="180" y1="340" x2="180" y2="362"/>
+          <text class="fc-note" x="180" y="374" font-size="10">(repeat until a match or end)</text>
+        </svg>
+        <figcaption style="text-align:center;font-size:.82rem;color:var(--charcoal-lt,#3d3224);margin-bottom:18px"><strong>AI code flow:</strong> each tick MUGEN reads your rules top-to-bottom and <em>stops at the first match</em>. Order matters!</figcaption>
+      </figure>
 
       <p>Before you write any moves, you need to tell MUGEN that everything below is AI code. You do this with a special header block.</p>
       <p>Scroll to the very bottom of your .CMD file and add this:</p>
@@ -432,6 +527,58 @@
         <div class="big-goal-icon">🎯</div>
         <div class="big-goal-text"><strong>Goal for this step</strong><p>Write your first AI trigger block that makes the CPU throw a punch when the opponent is close.</p></div>
       </div>
+
+      <!-- A2527: Trigger evaluation flowchart -AND logic for one AI rule -->
+      <figure class="ws-diagram" role="img" aria-label="Flowchart showing how a single AI trigger is evaluated: AILevel greater than 0, then ctrl equals true, then p2bodydist X less than 80, then Random less than 300. All must pass (AND logic) for ChangeState 200 to fire.">
+        <svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:0 auto 20px;font-family:Inter,system-ui,sans-serif;overflow:visible">
+          <defs><marker id="tgArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--charcoal-lt,#3d3224)"/></marker></defs>
+          <style>
+            .tg-dia{fill:var(--gold-lt,#faf1e0);stroke:var(--gold,#c98a2e);stroke-width:2}
+            .tg-act{fill:var(--teal-dk,#457175);stroke:var(--teal-dk,#457175);stroke-width:2;rx:10}
+            .tg-skip{fill:none;stroke:#e57373;stroke-width:1.5;rx:8;stroke-dasharray:5,3}
+            .tg-txt{font-size:11px;font-weight:700;fill:var(--charcoal,#1a1208);text-anchor:middle;dominant-baseline:central}
+            .tg-txt-lt{fill:#fff}
+            .tg-line{stroke:var(--charcoal-lt,#3d3224);stroke-width:1.5;fill:none;marker-end:url(#tgArrow)}
+            .tg-note{font-size:9px;fill:var(--charcoal-lt,#3d3224);dominant-baseline:central}
+          </style>
+          <!-- Diamond 1: AILevel -->
+          <polygon class="tg-dia" points="160,16 230,42 160,68 90,42"/>
+          <text class="tg-txt" x="160" y="42" font-size="10">AILevel &gt; 0?</text>
+          <line class="tg-line" x1="160" y1="68" x2="160" y2="90"/>
+          <text class="tg-note" x="168" y="82" text-anchor="start" font-size="9" fill="#22c55e">Yes ✓</text>
+          <line class="tg-line" x1="230" y1="42" x2="310" y2="42"/>
+          <text class="tg-note" x="260" y="34" text-anchor="middle">No → skip</text>
+          <!-- Diamond 2: ctrl -->
+          <polygon class="tg-dia" points="160,90 230,116 160,142 90,116"/>
+          <text class="tg-txt" x="160" y="116" font-size="10">ctrl = true?</text>
+          <line class="tg-line" x1="160" y1="142" x2="160" y2="164"/>
+          <text class="tg-note" x="168" y="156" text-anchor="start" font-size="9" fill="#22c55e">Yes ✓</text>
+          <line class="tg-line" x1="230" y1="116" x2="310" y2="116"/>
+          <text class="tg-note" x="260" y="108" text-anchor="middle">No → skip</text>
+          <!-- Diamond 3: distance -->
+          <polygon class="tg-dia" points="160,164 240,194 160,224 80,194"/>
+          <text class="tg-txt" x="160" y="190" font-size="10">p2bodydist X</text>
+          <text class="tg-txt" x="160" y="202" font-size="10">&lt; 80?</text>
+          <line class="tg-line" x1="160" y1="224" x2="160" y2="246"/>
+          <text class="tg-note" x="168" y="238" text-anchor="start" font-size="9" fill="#22c55e">Yes ✓</text>
+          <line class="tg-line" x1="240" y1="194" x2="310" y2="194"/>
+          <text class="tg-note" x="270" y="186" text-anchor="middle">No → skip</text>
+          <!-- Diamond 4: Random -->
+          <polygon class="tg-dia" points="160,246 230,272 160,298 90,272"/>
+          <text class="tg-txt" x="160" y="272" font-size="10">Random &lt; 300?</text>
+          <line class="tg-line" x1="160" y1="298" x2="160" y2="320"/>
+          <text class="tg-note" x="168" y="312" text-anchor="start" font-size="9" fill="#22c55e">Yes ✓</text>
+          <line class="tg-line" x1="230" y1="272" x2="310" y2="272"/>
+          <text class="tg-note" x="260" y="264" text-anchor="middle">No → skip</text>
+          <!-- Action -->
+          <rect class="tg-act" x="100" y="320" width="120" height="28"/>
+          <text class="tg-txt tg-txt-lt" x="160" y="334">ChangeState 200</text>
+          <!-- Skip boxes -->
+          <rect class="tg-skip" x="310" y="30" width="68" height="224" rx="8"/>
+          <text class="tg-note" x="344" y="148" text-anchor="middle" font-size="10" fill="#e57373" font-weight="700">Skip rule</text>
+        </svg>
+        <figcaption style="text-align:center;font-size:.82rem;color:var(--charcoal-lt,#3d3224);margin-bottom:18px"><strong>Trigger evaluation:</strong> all conditions on <code>trigger1</code> must pass (AND). One failure skips the whole rule.</figcaption>
+      </figure>
 
       <p>Each AI action is a State Controller that uses a <code>ChangeState</code> type. You tell MUGEN: <em>"If these conditions are true, switch to this state (do this move)."</em></p>
       <p>Here's the basic template for one AI action:</p>
@@ -524,6 +671,54 @@ trigger1 = Random < <input class="cc-blank" aria-label="Fill in the blank" data-
         <div class="big-goal-icon">🎯</div>
         <div class="big-goal-text"><strong>Goal for this step</strong><p>Build a layered attack priority system: supers first, specials second, normals last.</p></div>
       </div>
+
+      <!-- A2527: Priority tiers diagram -evaluation order -->
+      <figure class="ws-diagram" role="img" aria-label="Diagram showing AI attack priority tiers evaluated top to bottom: Tier 1 Super moves (rare, full power), then Tier 2 Special moves (medium range), then Tier 3 Normal attacks (close range, high chance). First match wins.">
+        <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:0 auto 20px;font-family:Inter,system-ui,sans-serif;overflow:visible">
+          <defs><marker id="prArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--charcoal-lt,#3d3224)"/></marker></defs>
+          <style>
+            .pr-tier{stroke-width:2;rx:12}
+            .pr-t1{fill:#fef3c7;stroke:#d97706}
+            .pr-t2{fill:#dbeafe;stroke:#3b82f6}
+            .pr-t3{fill:#dcfce7;stroke:#22c55e}
+            .pr-txt{font-size:12px;font-weight:700;fill:var(--charcoal,#1a1208);dominant-baseline:central}
+            .pr-sub{font-size:10px;fill:var(--charcoal-lt,#3d3224);dominant-baseline:central}
+            .pr-num{font-size:22px;font-weight:800;dominant-baseline:central;text-anchor:middle}
+            .pr-line{stroke:var(--charcoal-lt,#3d3224);stroke-width:1.5;fill:none;marker-end:url(#prArrow)}
+            .pr-badge{font-size:9px;font-weight:700;fill:#fff;dominant-baseline:central;text-anchor:middle}
+          </style>
+          <!-- Tier 1 -->
+          <rect class="pr-tier pr-t1" x="40" y="20" width="340" height="56"/>
+          <text class="pr-num" x="80" y="50" fill="#d97706">1</text>
+          <text class="pr-txt" x="110" y="40">Super Moves</text>
+          <text class="pr-sub" x="110" y="56">power &gt;= 3000, life &lt; 200, Random &lt; 500</text>
+          <circle cx="380" cy="48" r="12" fill="#d97706"/>
+          <text class="pr-badge" x="380" y="49">RARE</text>
+          <!-- Arrow 1→2 -->
+          <line class="pr-line" x1="210" y1="76" x2="210" y2="96"/>
+          <text style="font-size:9px;fill:var(--charcoal-lt,#3d3224);text-anchor:middle" x="230" y="90">miss → try next</text>
+          <!-- Tier 2 -->
+          <rect class="pr-tier pr-t2" x="40" y="96" width="340" height="56"/>
+          <text class="pr-num" x="80" y="126" fill="#3b82f6">2</text>
+          <text class="pr-txt" x="110" y="116">Special Moves (Fireball)</text>
+          <text class="pr-sub" x="110" y="132">p2bodydist X &gt; 80, Random &lt; 150</text>
+          <circle cx="380" cy="124" r="12" fill="#3b82f6"/>
+          <text class="pr-badge" x="380" y="125">MED</text>
+          <!-- Arrow 2→3 -->
+          <line class="pr-line" x1="210" y1="152" x2="210" y2="172"/>
+          <text style="font-size:9px;fill:var(--charcoal-lt,#3d3224);text-anchor:middle" x="230" y="166">miss → try next</text>
+          <!-- Tier 3 -->
+          <rect class="pr-tier pr-t3" x="40" y="172" width="340" height="56"/>
+          <text class="pr-num" x="80" y="202" fill="#22c55e">3</text>
+          <text class="pr-txt" x="110" y="192">Normal Attacks (Jab)</text>
+          <text class="pr-sub" x="110" y="208">p2bodydist X &lt; 80, Random &lt; 300</text>
+          <circle cx="380" cy="200" r="12" fill="#22c55e"/>
+          <text class="pr-badge" x="380" y="201">HIGH</text>
+          <!-- First-match label -->
+          <text style="font-size:11px;font-weight:700;fill:var(--teal-dk,#457175);text-anchor:middle" x="210" y="250">First rule that passes → character acts, rest skipped</text>
+        </svg>
+        <figcaption style="text-align:center;font-size:.82rem;color:var(--charcoal-lt,#3d3224);margin-bottom:18px"><strong>Priority tiers:</strong> put your rarest, most powerful moves first. MUGEN stops at the first match.</figcaption>
+      </figure>
 
       <p>A good AI mixes different attacks normals when close, special moves at range, supers when conditions are right. The key is <strong>order</strong> put the most important rules first, because MUGEN stops reading as soon as one fires.</p>
 
@@ -621,6 +816,67 @@ trigger1 = Random < <input class="cc-blank" aria-label="Fill in the blank" data-
         <div class="big-goal-icon">🎯</div>
         <div class="big-goal-text"><strong>Goal for this step</strong><p>Add movement and blocking rules so the AI can dodge, approach, and defend.</p></div>
       </div>
+
+      <!-- A2527: AI behaviour decision tree - attack / defend / move -->
+      <figure class="ws-diagram" role="img" aria-label="AI behaviour decision tree: each game tick the AI checks health first. If health is low and the opponent is close, it jumps away. Otherwise it checks distance: if the opponent is far it walks forward or throws a fireball; if the opponent is close and attacking, it blocks; if the opponent is close and not attacking, it jabs or kicks.">
+        <svg viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:500px;display:block;margin:0 auto 20px;font-family:Inter,system-ui,sans-serif;overflow:visible">
+          <defs><marker id="dtArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="var(--charcoal-lt,#3d3224)"/></marker></defs>
+          <style>
+            .dt-dia{fill:var(--gold-lt,#faf1e0);stroke:var(--gold,#c98a2e);stroke-width:2}
+            .dt-act{stroke-width:2;rx:10}
+            .dt-atk{fill:#fecaca;stroke:#ef4444}
+            .dt-def{fill:#dbeafe;stroke:#3b82f6}
+            .dt-mov{fill:#dcfce7;stroke:#22c55e}
+            .dt-esc{fill:#fef3c7;stroke:#d97706}
+            .dt-txt{font-size:11px;font-weight:700;fill:var(--charcoal,#1a1208);text-anchor:middle;dominant-baseline:central}
+            .dt-line{stroke:var(--charcoal-lt,#3d3224);stroke-width:1.5;fill:none;marker-end:url(#dtArrow)}
+            .dt-note{font-size:9px;fill:var(--charcoal-lt,#3d3224);text-anchor:middle;dominant-baseline:central}
+          </style>
+          <!-- Root: AI Tick -->
+          <rect style="fill:var(--teal-dk,#457175);stroke:var(--teal-dk,#457175);stroke-width:2;rx:10" x="190" y="8" width="120" height="32"/>
+          <text class="dt-txt" x="250" y="24" fill="#fff">AI Tick</text>
+          <line class="dt-line" x1="250" y1="40" x2="250" y2="62"/>
+          <!-- Health check -->
+          <polygon class="dt-dia" points="250,62 320,88 250,114 180,88"/>
+          <text class="dt-txt" x="250" y="88" font-size="10">life &lt; 150?</text>
+          <!-- Low health → escape -->
+          <line class="dt-line" x1="320" y1="88" x2="410" y2="88"/>
+          <text class="dt-note" x="370" y="80">Yes</text>
+          <rect class="dt-act dt-esc" x="410" y="74" width="80" height="28"/>
+          <text class="dt-txt" x="450" y="88" font-size="10">Jump Away</text>
+          <!-- Health OK → distance check -->
+          <line class="dt-line" x1="250" y1="114" x2="250" y2="140"/>
+          <text class="dt-note" x="266" y="130">No</text>
+          <polygon class="dt-dia" points="250,140 330,170 250,200 170,170"/>
+          <text class="dt-txt" x="250" y="166" font-size="10">p2bodydist X</text>
+          <text class="dt-txt" x="250" y="178" font-size="10">&lt; 80?</text>
+          <!-- Far → walk/fireball -->
+          <line class="dt-line" x1="170" y1="170" x2="70" y2="170"/>
+          <text class="dt-note" x="124" y="162">No (far)</text>
+          <rect class="dt-act dt-mov" x="10" y="156" width="60" height="28"/>
+          <text class="dt-txt" x="40" y="170" font-size="10">Walk →</text>
+          <rect class="dt-act dt-atk" x="10" y="196" width="78" height="28"/>
+          <text class="dt-txt" x="49" y="210" font-size="10">Fireball</text>
+          <line class="dt-line" x1="40" y1="184" x2="40" y2="196"/>
+          <!-- Close → opponent attacking? -->
+          <line class="dt-line" x1="250" y1="200" x2="250" y2="228"/>
+          <text class="dt-note" x="266" y="216">Yes (close)</text>
+          <polygon class="dt-dia" points="250,228 340,258 250,288 160,258"/>
+          <text class="dt-txt" x="250" y="254" font-size="10">opponent</text>
+          <text class="dt-txt" x="250" y="266" font-size="10">attacking?</text>
+          <!-- Attacking → block -->
+          <line class="dt-line" x1="340" y1="258" x2="410" y2="258"/>
+          <text class="dt-note" x="380" y="250">Yes</text>
+          <rect class="dt-act dt-def" x="410" y="244" width="68" height="28"/>
+          <text class="dt-txt" x="444" y="258" font-size="10">Block</text>
+          <!-- Not attacking → jab/kick -->
+          <line class="dt-line" x1="250" y1="288" x2="250" y2="310"/>
+          <text class="dt-note" x="266" y="300">No</text>
+          <rect class="dt-act dt-atk" x="200" y="310" width="100" height="28"/>
+          <text class="dt-txt" x="250" y="324" font-size="10">Jab / Kick</text>
+        </svg>
+        <figcaption style="text-align:center;font-size:.82rem;color:var(--charcoal-lt,#3d3224);margin-bottom:18px"><strong>AI decision tree:</strong> a smart fighter checks health first, then distance, then what the opponent is doing before choosing an action.</figcaption>
+      </figure>
 
       <p>A character that only attacks is easy to beat. Real AI also knows when to jump away, back off, or activate blocking. Let's add some defensive behaviour.</p>
 

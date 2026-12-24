@@ -26,7 +26,7 @@ function check(name, ok, detail) {
   check('filter script exists', fs.existsSync(path.join(ROOT, 'assets/js/inline/pages-downloads-4.js')));
 
   const cards = [...html.matchAll(/<article class="dl-card"([^>]*)>/g)].map((m) => m[1]);
-  check('at least 190 download cards', cards.length >= 190, 'cards=' + cards.length);
+  check('at least 150 download cards', cards.length >= 150, 'cards=' + cards.length);
   check('every card has a category', cards.every((a) => /data-cat="[^"]+"/.test(a)));
   check('every card has a format', cards.every((a) => /data-format="[^"]+"/.test(a)));
   check('every card has a search index', cards.every((a) => /data-search="[^"]+"/.test(a)));

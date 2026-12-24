@@ -438,7 +438,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
         'The key is a gold square at (18, 1) - walk over it to collect',
         'The door at (18, 18) shows red when locked, green when the key is held',
         'Check <code>keyItem.got</code> flag to know if the player has the key',
-        'In Defold you would use <code>msg.post()</code> to notify the door when the key is collected'
+        'In Defold, picking up the key sends <code>msg.post("main:/door", "unlock")</code> - the door script receives this in <code>on_message</code> and changes its sprite from red to green'
       ],
       challenge: '🎮 Write the key collection:',
       starter: '-- Pick up the key\nif not keyItem.got and playerX == keyItem.___ and playerY == keyItem.___ then\n    keyItem.got = ___\nend',
@@ -446,15 +446,25 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       checks: ['keyitem', 'got', 'true'],
       height: 120,
       fills: {
-        text: 'The key sets a ___ flag when collected. The door changes from ___ to green when unlocked.',
-        answers: ['got', 'red']
+        text: 'In Defold, the player sends a ___ to the door script when the key is collected. The door receives it in its ___ function.',
+        answers: ['message', 'on_message']
       },
       quiz: {
-        question: 'Why use a flag instead of removing the key object?',
+        question: 'In Defold, why does the player use msg.post() to notify the door instead of setting door.unlocked directly?',
         options: [
-          'Flags are faster',
-          'The flag lets other objects check if the player has the key - the door reads keyItem.got to decide its colour and whether to open',
-          'You cannot remove objects in Lua'
+          'msg.post is faster',
+          'Game objects in Defold communicate through messages - each script only controls its own state, so the player sends "unlock" and the door script decides how to react',
+          'You cannot change variables in Lua'
+        ],
+        correct: 1
+      },
+      predict: {
+        question: 'What happens if the door game object has no script component attached?',
+        options: [
+          'The door still unlocks',
+          'The message arrives but nothing handles it - the door stays red because there is no on_message to process the "unlock" message',
+          'The game crashes',
+          'Defold adds a default script'
         ],
         correct: 1
       }
@@ -480,7 +490,7 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
         'Win: player on door tile AND keyItem.got is true',
         'Lose: HP drops to 0 from enemy contact (player respawns at start on each hit)',
         'Show "ESCAPED!" or "DEFEATED!" with R to restart',
-        'In Defold you would load a results screen via collection proxy'
+        'In Defold, enemies are spawned with <code>factory.create("#enemy_factory")</code> - each factory component creates game objects from a prototype. The results screen loads via <code>collectionproxy.load()</code> and <code>msg.post()</code>'
       ],
       challenge: '🎮 Write the win condition:',
       starter: '-- Check if player reached the door with the key\nif keyItem.got and playerX == door.___ and playerY == door.___ then\n    gameState = "___"\nend',
@@ -488,15 +498,25 @@ engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Downlo
       checks: ['keyitem.got', 'door', 'win'],
       height: 120,
       fills: {
-        text: 'The win requires both reaching the ___ and having the ___. This lock-and-key pattern appears in almost every adventure game.',
-        answers: ['door', 'key']
+        text: 'In Defold, enemies are created at runtime using a ___. Each one is a copy of a prototype game object with its own components and ___.',
+        answers: ['factory', 'scripts']
       },
       quiz: {
-        question: 'What design pattern does the key-and-door mechanic represent?',
+        question: 'In Defold, what does <code>factory.create("#enemy_factory", pos)</code> do?',
         options: [
-          'A random reward',
-          'A gate - progress is blocked until the player earns a specific item, guiding exploration and pacing',
-          'A visual effect'
+          'It draws an enemy sprite at that position',
+          'It spawns a new game object from the factory prototype at the given position - the new object has its own components, scripts, and lifecycle, and it starts receiving update() calls immediately',
+          'It clones the player'
+        ],
+        correct: 1
+      },
+      predict: {
+        question: 'An enemy is spawned by <code>factory.create()</code> but never moves. The enemy prototype has a sprite and a collision shape. What is missing?',
+        options: [
+          'A bigger sprite',
+          'A script component - without one, the game object has no update() to run movement logic, so it just sits there',
+          'More collision shapes',
+          'A second factory'
         ],
         correct: 1
       }

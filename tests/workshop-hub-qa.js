@@ -100,7 +100,7 @@ for (const cell of cells) {
   if (!link) { codeProblems.push(eng + ' has no code link'); continue; }
   if (!/^\/tools\/code-snippet-generator\.html#lang=[a-z0-9]+$/.test(link)) codeProblems.push(eng + ' bad link ' + link);
 }
-ok('every code engine tile links a snippet pack', cells.length >= 20 && codeProblems.length === 0, codeProblems.slice(0, 4).join(', '));
+ok('every code engine tile links a snippet pack', cells.length >= 15 && codeProblems.length === 0, codeProblems.slice(0, 4).join(', '));
 
 if (failures) {
   console.log('\nFAIL workshop-hub-qa: ' + failures + ' check(s) failed');

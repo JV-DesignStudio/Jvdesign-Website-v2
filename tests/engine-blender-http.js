@@ -38,11 +38,11 @@ const MIME = {
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
 
   const expectedStages = [
-    ['blender-workshop.html', 'Start here'],
+    ['my-first-3d-model.html', 'Start here'],
     ['blender-character-workshop.html', 'Beginner'],
     ['blender-rigging-workshop.html', 'Improver'],
     ['blender-scene-workshop.html', 'Advanced'],
-    ['blender-world-workshop.html', 'Capstone']
+    ['my-first-3d-model.html', 'Capstone']
   ];
 
   try {
@@ -103,7 +103,7 @@ const MIME = {
       assert.ok(/brief/i.test(info.ladder[4].note), width + 'px stage 5 names the brief');
 
       assert.equal(info.checks, 5, width + 'px checkpoint has five skills, one per stage');
-      assert.equal(info.nextHref, 'blender-workshop.html', width + 'px checkpoint starts at stage 1');
+      assert.equal(info.nextHref, 'my-first-3d-model.html', width + 'px checkpoint starts at stage 1 and the My First 3D Model hub');
       assert.ok(/Stage 1/i.test(info.nextText), width + 'px checkpoint names stage 1');
 
       await page.evaluate(() => {
@@ -135,7 +135,7 @@ const MIME = {
         text: document.querySelector('[data-next-text]').textContent.replace(/\s+/g, ' ').trim(),
         href: document.querySelector('[data-next-link]').getAttribute('href')
       }));
-      assert.equal(afterAll.href, 'blender-world-workshop.html', width + 'px next after all skills');
+      assert.equal(afterAll.href, 'my-first-3d-model.html', width + 'px next after all skills');
       assert.ok(/independent/i.test(afterAll.text), width + 'px next text after all skills');
 
       await page.reload({ waitUntil: 'load' });
@@ -146,7 +146,7 @@ const MIME = {
         href: document.querySelector('[data-next-link]').getAttribute('href')
       }));
       assert.equal(restored.checked, 5, width + 'px checkpoint restores the ticks');
-      assert.equal(restored.href, 'blender-world-workshop.html', width + 'px checkpoint restores the recommendation');
+      assert.equal(restored.href, 'my-first-3d-model.html', width + 'px checkpoint restores the recommendation');
 
       assert.ok(info.overflow <= 2, width + 'px horizontal overflow ' + info.overflow);
       assert.deepEqual(errors, [], width + 'px console or page errors: ' + errors.slice(0, 2).join(' | '));

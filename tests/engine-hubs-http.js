@@ -18,6 +18,9 @@ const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'engine-hub
 const hubs = config.engines.map((e) => 'engine-' + e.id + '.html');
 const workshops = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8'));
 const known = new Set(workshops.map((w) => w.id));
+for (const f of fs.readdirSync(path.join(ROOT, 'workshops'))) {
+  if (f.endsWith('.html')) known.add(f.replace(/\.html$/, ''));
+}
 
 (async () => {
   const server = http.createServer((req, res) => {

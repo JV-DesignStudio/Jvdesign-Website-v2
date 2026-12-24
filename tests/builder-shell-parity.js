@@ -17,7 +17,6 @@ function check(name, ok, detail = '') {
 }
 
 const PAGES = [
-  { page: 'cpp-tower-defence-builder.html', wb: 'cpp' },
   { page: 'js-platformer-builder.html', wb: 'js' },
   { page: 'python-game-builder.html', wb: 'python' },
   { page: 'sci-fi-runner-builder.html', wb: 'sci' },

@@ -6,6 +6,17 @@
 
 const POSTS = [
     {
+        id: 744,
+        date: '18 December 2026',
+        tag: 'games',
+        emoji: '🎮',
+        title: 'Crestfall Royale (Stormcrest): rename, menu/HUD overhaul, character customisation, models, grenades, ammo, healing and bag',
+        excerpt: 'The game is now Crestfall Royale, with a calmer menu, a cleaner bag and HUD, more character and crosshair options, better models, a warmer island look and stronger grenades.',
+        image: '/assets/devlog/2026-12-18-workshops-stormcrest-royale-game-html.webp',
+        content: 'Crestfall Royale now has compact control badges, clearer damage direction and vignette, weapon chips, NEW cosmetic pulses, mantle and ledge grab, grenade arc preview and cooking, f'
+    },
+
+    {
         id: 742,
         date: '17 December 2026',
         tag: 'update',
