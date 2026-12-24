@@ -110,106 +110,11 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-my-first-pico8-canvas',
-  downloadName: 'my-first-pico8-game.html',
 engineProject: { href: '/downloads/my-first-pico8-starter.p8', label: 'Download the PICO-8 starter cart' },
   nextStep: { url: '/workshops/pico8-platformer-canvas.html', label: 'Pico-8 Platformer' },
 
-  hints: [
-    'A blue catcher sits at the bottom of a black screen',
-    'The catcher slides left and right with arrow keys',
-    'A yellow star falls from the top of the screen',
-    'Catching the star adds a point and spawns a new one',
-    'Stars that miss just respawn - no punishment',
-    'Stars speed up as your score grows'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + KEYS,
-        p8ToJs(u),
-        'function loop(){' +
-        MOVE_CATCHER +
-        DRAW_BG + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + KEYS,
-        'window.cwStep=function(){' + p8ToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        'cx=Math.max(0,Math.min(128-cw,cx));' +
-        DRAW_BG + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + p8ToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER +
-        'if(window.cwStep)cwStep();' +
-        'if(sy>130)resetStar();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + p8ToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL +
-        'if(window.cwStep)cwStep();' +
-        'if(sy>130)resetStar();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + p8ToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL + STAR_CATCH +
-        'if(window.cwStep)cwStep();' +
-        STAR_MISS +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + p8ToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL + STAR_CATCH + STAR_MISS +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

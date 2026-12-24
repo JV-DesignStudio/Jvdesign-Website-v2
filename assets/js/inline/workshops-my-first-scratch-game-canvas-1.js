@@ -81,110 +81,12 @@ function wbWrap(presetup, blobSrc, afterBlob) {
 }
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-my-first-scratch-canvas',
-  downloadName: 'my-first-scratch-game.html',
   engineProject: { href: '/downloads/my-first-scratch-workshop-reference.zip', label: 'Download the reference guide' },
   previewSolutionWhenBlank: true,
   nextStep: { url: '/workshops/scratch-platformer-canvas.html', label: 'Scratch Platformer' },
 
-  hints: [
-    'A yellow basket at the bottom of the stage',
-    'The basket slides left and right with arrow keys',
-    'A green star falls from the top of the stage',
-    'Catching the star scores a point and drops a new one',
-    'The star falls faster as your score grows',
-    'Score display and restart with the R key'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + SPRITE + KEYS,
-        scratchToJs(u),
-        'function loop(){' +
-        DRAW_BG + DRAW_BASKET +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    2: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + SPRITE + KEYS,
-        'window.cwStep=function(){' + scratchToJs(u) + '};',
-        'function loop(){' +
-        'if(typeof cwStep==="function")cwStep();' +
-        'bx=Math.max(0,Math.min(400,bx));' +
-        DRAW_BG + DRAW_BASKET +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    3: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + STAR_VARS + SPRITE + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + scratchToJs(u) + '};',
-        'function loop(){' +
-        'if(leftHeld)bx-=speed;if(rightHeld)bx+=speed;' +
-        'bx=Math.max(0,Math.min(400,bx));' +
-        'if(typeof cwStep==="function")cwStep();' +
-        'if(sy>370)resetStar();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    4: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + SPRITE + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + scratchToJs(u) + '};',
-        'function loop(){' +
-        'if(leftHeld)bx-=speed;if(rightHeld)bx+=speed;' +
-        'bx=Math.max(0,Math.min(400,bx));' +
-        'sy+=fallSpeed;' +
-        'if(typeof cwStep==="function")cwStep();' +
-        'if(sy>370)resetStar();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    5: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + SPRITE + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + scratchToJs(u) + '};',
-        'function loop(){' +
-        'if(leftHeld)bx-=speed;if(rightHeld)bx+=speed;' +
-        'bx=Math.max(0,Math.min(400,bx));' +
-        'sy+=fallSpeed;' +
-        'if(sy+sh>=by&&sy<=by+bh&&sx+sw>=bx&&sx<=bx+bw){score++;resetStar();fallSpeed=Math.min(7,2+score/5)}' +
-        'if(typeof cwStep==="function")cwStep();' +
-        'if(sy>370)resetStar();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    6: function(u) {
-      return wbWrap(
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + STATE_VARS + SPRITE + KEYS +
-        STAR_RESET +
-        'document.addEventListener("keydown",function(e){if(e.code==="KeyR"){score=0;fallSpeed=2;resetStar();gameState="play"}});',
-        'window.cwStep=function(){' + scratchToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        'if(leftHeld)bx-=speed;if(rightHeld)bx+=speed;' +
-        'bx=Math.max(0,Math.min(400,bx));' +
-        'sy+=fallSpeed;' +
-        'if(sy+sh>=by&&sy<=by+bh&&sx+sw>=bx&&sx<=bx+bw){score++;resetStar();fallSpeed=Math.min(7,2+score/5)}' +
-        'if(sy>370)resetStar();' +
-        'if(typeof cwStep==="function")cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 32px monospace";ctx.textAlign="center";' +
-        'ctx.fillText("GAME OVER",240,160);ctx.font="18px monospace";ctx.fillText("Score: "+score,240,195);' +
-        'ctx.fillText("Press R to play again",240,225)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    }
-  },
 
   steps: [
     {

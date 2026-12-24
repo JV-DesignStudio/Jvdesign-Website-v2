@@ -93,109 +93,11 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-my-first-cpp-canvas',
-  downloadName: 'my-first-cpp-game.html',
 engineProject: { href: '/downloads/my-first-cpp-starter.cpp', label: 'Download the C++ starter file' },
   nextStep: { url: '/workshops/cpp-platformer-canvas.html', label: 'C++ Platformer' },
 
-  hints: [
-    'A blue catcher at the bottom of a dark sky',
-    'The catcher slides left and right with the arrow keys',
-    'Golden stars fall from the sky',
-    'Stars that hit the catcher are caught  -  missed stars cost a life',
-    'Score and lives are shown at the top of the screen',
-    'A game-over screen appears when lives run out  -  press R to restart'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + KEYS,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'if(window.cwStep)cwStep();' +
-        'function loop(){' +
-        MOVE_CATCHER +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + KEYS,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + KEYS,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER + DRAW_STARS +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + KEYS,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + SPAWN_STAR + MOVE_STARS +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER + DRAW_STARS + DRAW_SCORE + DRAW_LIVES +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_CATCHER + SPAWN_STAR + MOVE_STARS +
-        CATCH_CHECK +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER + DRAW_STARS + DRAW_SCORE + DRAW_LIVES +
-        GAME_OVER_DRAW +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + STAR_VARS + SCORE_VARS + STATE_VARS + KEYS +
-        RESTART_KEY,
-        'window.cwStep=function(){' + cppToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_CATCHER + SPAWN_STAR + MOVE_STARS +
-        CATCH_CHECK +
-        'if(lives<=0){if(score>highScore)highScore=score;gameState="over"}' +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_GROUND + DRAW_CATCHER + DRAW_STARS + DRAW_SCORE + DRAW_LIVES + DRAW_HIGH +
-        GAME_OVER_DRAW +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

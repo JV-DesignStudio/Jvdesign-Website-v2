@@ -92,106 +92,11 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-my-first-python-canvas',
-  downloadName: 'my-first-python-game.html',
 engineProject: { href: '/downloads/python-catch-workshop-reference.zip', label: 'Download the reference project' },
   nextStep: { url: '/workshops/python-platformer-canvas.html', label: 'Python Platformer' },
 
-  hints: [
-    'A blue catcher at the bottom of a dark sky',
-    'The catcher slides left and right with the arrow keys',
-    'A yellow star falls from the top of the sky',
-    'Catching the star scores a point and a new star appears',
-    'The score is shown at the top of the screen with a congratulations at 10',
-    'The game has your own custom colours, sizes or speed'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + KEYS,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'if(window.cwStep)cwStep();' +
-        'function loop(){' +
-        MOVE_CATCHER +
-        DRAW_BG + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + KEYS,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        'cx=Math.max(0,Math.min(600-cw,cx));' +
-        DRAW_BG + DRAW_CATCHER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + STAR_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER +
-        'if(window.cwStep)cwStep();' +
-        'if(sy>410)resetStar();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + STAR_VARS + SCORE_VAR + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL +
-        'if(window.cwStep)cwStep();' +
-        'if(sy>410)resetStar();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + STAR_VARS + SCORE_VAR + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL + STAR_CATCH + STAR_MISS +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + CATCHER_VARS + SPEED_VAR + STAR_VARS + SCORE_VAR + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + pyToJs(u) + '};',
-        'function loop(){' +
-        MOVE_CATCHER + STAR_FALL + STAR_CATCH + STAR_MISS +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_CATCHER + DRAW_STAR + DRAW_SCORE + DRAW_CONGRATS +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

@@ -90,111 +90,11 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-my-first-gdevelop-canvas',
-  downloadName: 'my-first-gdevelop-game.html',
   engineProject: { href: '/downloads/my-first-gdevelop-workshop-reference.zip', label: 'Download the reference guide' },
   nextStep: { url: '/workshops/gdevelop-platformer-canvas.html', label: 'GDevelop Platformer' },
 
-  hints: [
-    'A green basket at the bottom of a dark screen',
-    'The basket slides left and right with arrow keys',
-    'A yellow star falls from the top of the screen',
-    'Catching the star adds a point and spawns a new one',
-    'Missing the star costs a life - three lives total',
-    'Speed increases as you score, press R to restart'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + KEYS,
-        gdToJs(u),
-        'function loop(){' +
-        MOVE_BASKET +
-        DRAW_BG + DRAW_BASKET +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + KEYS,
-        'window.cwStep=function(){' + gdToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        'basketx=Math.max(0,Math.min(400-basketw,basketx));' +
-        DRAW_BG + DRAW_BASKET +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + STAR_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + gdToJs(u) + '};',
-        'function loop(){' +
-        MOVE_BASKET +
-        'if(window.cwStep)cwStep();' +
-        'if(stary>420)resetStar();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + gdToJs(u) + '};',
-        'function loop(){' +
-        MOVE_BASKET + STAR_FALL +
-        'if(window.cwStep)cwStep();' +
-        'if(stary>420)resetStar();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + KEYS +
-        STAR_RESET,
-        'window.cwStep=function(){' + gdToJs(u) + '};',
-        'function loop(){' +
-        MOVE_BASKET + STAR_FALL + STAR_CATCH +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE + DRAW_LIVES +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + BASKET_VARS + STAR_VARS + SCORE_VARS + STATE_VARS + KEYS +
-        STAR_RESET +
-        'document.addEventListener("keydown",function(e){if(e.code==="KeyR"&&gameState==="over"){score=0;lives=3;fallSpeed=3;resetStar();gameState="play"}});',
-        'window.cwStep=function(){' + gdToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_BASKET + STAR_FALL + STAR_CATCH + STAR_MISS +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_BASKET + DRAW_STAR + DRAW_SCORE + DRAW_LIVES +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 32px monospace";ctx.textAlign="center";' +
-        'ctx.fillText("GAME OVER",200,170);ctx.font="18px monospace";ctx.fillText("Score: "+score,200,210);' +
-        'ctx.fillText("Press R to play again",200,245)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {
