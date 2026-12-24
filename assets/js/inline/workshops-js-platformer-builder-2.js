@@ -64,96 +64,13 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-platformer-canvas',
-  downloadName: 'my-platformer-game.html',
   engineProject: {
     href: '/downloads/js-platformer-starter.zip',
     label: 'Download the platformer starter project'
   },
 
-  hints: [
-    'Your player appears and falls with gravity - the ground catches them',
-    'Arrow keys move left and right, Up or Space to jump',
-    'Platforms appear - the player can land on them',
-    'Golden coins sparkle - run into them to collect',
-    'Blue enemies patrol the platforms - watch your hearts!',
-    'The camera follows the player through a wider world'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ +
-        'function loop(){try{' + u + '}catch(e){}' +
-        DRAW_BG + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    2: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ + KEYS_OBJ +
-        'function loop(){' +
-        'try{' + u + '}catch(e){}' +
-        PHYSICS +
-        'if(player.y+player.h>370){player.y=370-player.h;player.vy=0;player.onGround=true}else{player.onGround=false}' +
-        DRAW_BG + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    3: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ + KEYS_OBJ + PLATFORMS_ARR +
-        MOVE_LOGIC.replace('if((keys','function handleInput(){if((keys') + '}' +
-        'function loop(){handleInput();' +
-        PHYSICS +
-        'try{' + u + '}catch(e){}' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    4: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ + KEYS_OBJ + PLATFORMS_ARR + COINS_ARR +
-        PLAT_COLLISION_FN +
-        'function handleInput(){' + MOVE_LOGIC + '}' +
-        'function loop(){handleInput();' + PHYSICS +
-        'checkPlatforms();' +
-        'try{' + u + '}catch(e){}' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_COINS + DRAW_PLAYER + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    5: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ + KEYS_OBJ + PLATFORMS_ARR + COINS_ARR + ENEMIES_ARR +
-        PLAT_COLLISION_FN +
-        'function handleInput(){' + MOVE_LOGIC + '}' +
-        'function loop(){handleInput();' + PHYSICS +
-        'checkPlatforms();' + COIN_COLLECT +
-        'try{' + u + '}catch(e){}' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_COINS + DRAW_ENEMIES + DRAW_PLAYER_BLINK + DRAW_SCORE + DRAW_HEALTH +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    },
-    6: function(u) {
-      return wrap(
-        SETUP_BASIC + PLAYER_OBJ + KEYS_OBJ +
-        'const platforms=[{x:0,y:370,w:1200,h:30},{x:100,y:280,w:120,h:16},{x:300,y:220,w:120,h:16},{x:480,y:300,w:100,h:16},{x:50,y:160,w:100,h:16},{x:250,y:120,w:140,h:16},{x:450,y:160,w:120,h:16},{x:650,y:250,w:120,h:16},{x:850,y:180,w:140,h:16},{x:1050,y:280,w:100,h:16}];' +
-        'const coins=[{x:140,y:255,r:8,collected:false},{x:340,y:195,r:8,collected:false},{x:510,y:275,r:8,collected:false},{x:80,y:135,r:8,collected:false},{x:300,y:95,r:8,collected:false},{x:490,y:135,r:8,collected:false},{x:700,y:225,r:8,collected:false},{x:900,y:155,r:8,collected:false},{x:1080,y:255,r:8,collected:false}];let score=0;' +
-        ENEMIES_ARR +
-        PLAT_COLLISION_FN +
-        'function handleInput(){' + MOVE_LOGIC + '}' +
-        'let camera=0;' +
-        'function loop(){handleInput();' + PHYSICS_WIDE +
-        'checkPlatforms();' + COIN_COLLECT + ENEMY_PATROL + ENEMY_HIT +
-        'try{' + u + '}catch(e){}' +
-        DRAW_BG + 'ctx.save();ctx.translate(-camera,0);' +
-        DRAW_PLATFORMS + DRAW_COINS + DRAW_ENEMIES + DRAW_PLAYER_BLINK +
-        DRAW_SCORE_CAMERA + DRAW_HEALTH_CAMERA +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      );
-    }
-  },
 
   steps: [
     {

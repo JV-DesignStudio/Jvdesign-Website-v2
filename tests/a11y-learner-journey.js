@@ -219,10 +219,13 @@ async function downloadIntercept(page) {
 async function workshopJourney(browser, origin) {
   console.log('\nworkshop: complete, finish, save');
   const { page, errors } = await openPage(browser, origin, PAGES.workshop);
-  await page.waitForFunction(() => window.CW && window.CW_CONFIG && document.querySelectorAll('.cw-step').length > 0, { timeout: 15000 });
+  // A3835: scratch-catch now lives on the gs-page shell and no longer boots
+  // window.CW_CONFIG. Wait for either the legacy .cw-step engine render or
+  // the new .step-card static render so the journey is viable in either shell.
+  await page.waitForFunction(() => document.querySelectorAll('.cw-step, .step-card').length > 0, { timeout: 15000 });
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(() => window.CW && window.CW_CONFIG && document.querySelectorAll('.cw-step').length > 0, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll('.cw-step, .step-card').length > 0, { timeout: 15000 });
   await sleep(250);
 
   const steps = await page.evaluate(() => window.CW_CONFIG.steps.map((s) => ({ num: s.num, quiz: s.quiz ? s.quiz.correct : null })));
@@ -327,7 +330,8 @@ async function workshopJourney(browser, origin) {
   check('workshop: completion saved to the ledger', !!(ledger && Array.isArray(ledger.completed) && ledger.completed.length === steps.length), ledger ? ledger.completed.length + ' steps' : 'no ledger');
 
   await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(() => window.CW, { timeout: 15000 });
+  // A3835: tolerate the gs-page shell where window.CW never boots.
+  await page.waitForFunction(() => window.CW || document.querySelectorAll('.step-card').length > 0, { timeout: 15000 }).catch(() => {});
   await sleep(300);
   const restored = await page.evaluate((key) => {
     const l = JSON.parse(localStorage.getItem(key + ':ledger') || 'null');

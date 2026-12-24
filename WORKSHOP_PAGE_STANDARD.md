@@ -375,30 +375,44 @@ done, `workshop-canvas-legacy.js` is deleted.
 | Wave | Card | Pages | Engine families |
 |---|---|---|---|
 | 1 | A3830 | 7 | Java |
-| 2 | A3831 | 26 | C++, Defold, GDevelop, JavaScript |
+| 2 | A3831 | 24 | C++, Defold, GDevelop, JavaScript |
 | 3 | A3832 | 23 | Python, PICO-8, Scratch, GML |
+| 4 | A3833 | 25 | Godot, Roblox, my-first-* hubs, Night Watch |
 
-Roblox canvas pages (12) are handled as redirects, not a wave - they have no
-code editor steps to preserve, only the prototype preview.
-
-Godot canvas pages (7) already use the Godot Lab and engine parity panel
-heavily. They join wave 2 or get a small wave 2.5 if they need extra care.
+A3835 closes the epic: it retires the stale preview-era tests, trims
+`tests/workshop-page-standard.js` CASES to the legacy four-block shell, and
+adds `tests/workshop-no-preview-canvas.js` as the standing guard.
 
 Each wave: remove `.cw-layout` / `#canvasPanel` / `CW_CONFIG.templates`,
-switch the script tag from `workshop-canvas-engine.js` to `workshop-steps.js`,
-update the Play CTA to point at the demo page, test interactive steps still
-gate and save progress.
+leave `workshop-canvas-engine.js` loaded on dynamic pages (it still renders
+`cw-step` from `CW_CONFIG.steps` with `canvas:false`), surface the matching
+`workshops/demos/<slug>.html` demo via a top-level `ws-play-first` block,
+and keep every interactive step gating + saving progress.
 
-### Machine checks (updated)
+### Machine checks (post-A3835)
 
-After retirement is complete (A3835), the workshop-page-standard test adds:
+The post-canvas standard is enforced by three tests that run on every live
+workshop page:
 
-- No live workshop page renders `#canvasPanel` or `.cw-canvas-panel`.
-- No live workshop page loads `workshop-canvas-legacy.js` or
-  `workshop-canvas-engine.js`.
-- Every workshop page with interactive steps loads `workshop-steps.js`.
-- Step count in the page matches the `CW_CONFIG.steps` array length.
-- No `#canvasPanel` appears in any Play CTA `href`.
+- `tests/workshop-no-preview-canvas.js` (A3835) fails if any live
+  `workshops/*.html` still renders `.cw-layout`, `#canvasPanel`, `#gameFrame`,
+  `#canvasHint` or the `.cw-btn-dl` download button, and fails if a page's
+  `data-workshop-total` disagrees with its `0 / N steps` progress label.
+- `tests/workshop-post-canvas-suite.js` (A3831/A3832/A3833) is the shared
+  runner behind every C++, Defold, GML, PICO-8, Python, Scratch, GDevelop,
+  JavaScript, Godot and Night Watch `*-workshop-http.js` wrapper. At 1440 and
+  390 it checks step cards render (>= 6 `.cw-step` or `.step-card`), no
+  gameFrame / canvasPanel / cw-layout / canvasHint, the Play-finished-game
+  CTA points at `demos/<slug>`, the progress counter matches the step total,
+  no em / en dashes, and no horizontal overflow.
+- `tests/workshop-page-standard.js` keeps the four-block contract on the
+  legacy workshop shell (17 pages). The modern gs-page workshops live on the
+  gold-standard shell with its own stuck / next affordances and are guarded
+  by the two tests above.
+
+The retired canvas-era tests (`tests/canvas-checkstep-case.js` and the
+`tests/canvas-workshops*.js` family) moved to `tests/archive/` after A3835.
+They do not run from `npm test`.
 
 ## Anti-patterns
 

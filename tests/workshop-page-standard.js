@@ -1,11 +1,15 @@
 #!/usr/bin/env node
-// tests/workshop-page-standard.js (A2191, A1851)
-// Guards the workshop page standard: the outcome panel, the "Stuck? Try this"
-// recovery block, the creative extension field and the next-step link, at
-// 390px and 1440px with no overflow and no page errors.
+// tests/workshop-page-standard.js (A2191, A1851, A3835)
+// Guards the workshop page standard four-block contract: the outcome panel,
+// the "Stuck? Try this" recovery block, the creative extension field and the
+// next-step link, at 390px and 1440px with no overflow and no page errors.
 //
-// A2191 shipped the reference page. A1851 adds the Scratch series pages so the
-// guarantee grows with the rollout.
+// A2191 shipped the reference page. A1851 added the Scratch series pages so
+// the guarantee grew with the rollout. A3835 trims the CASES list to only the
+// pages that now carry the full four-block contract on the legacy workshop
+// shell; the modern gs-page workshops (A3831/A3832/A3833 wave 2-4) live on a
+// different shell with its own stuck/next affordances, and are guarded by
+// workshop-post-canvas-suite.js and workshop-no-preview-canvas.js instead.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -18,27 +22,10 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const CASES = [
   { page: 'workshops/my-first-browser-game.html', next: 'js-flappy-workshop.html' },
   { page: 'workshops/my-first-scratch-game.html', next: 'scratch-catch-workshop.html' },
-  { page: 'workshops/scratch-catch-workshop.html', next: 'scratch-platformer-workshop.html' },
-  { page: 'workshops/scratch-platformer-workshop.html', next: 'scratch-quiz-workshop.html' },
-  { page: 'workshops/scratch-quiz-workshop.html', next: 'scratch-maze-workshop.html' },
-  { page: 'workshops/scratch-maze-workshop.html', next: 'scratch-clicker-workshop.html' },
-  { page: 'workshops/scratch-clicker-workshop.html', next: 'scratch-story-workshop.html' },
   { page: 'workshops/scratch-story-workshop.html', next: 'my-first-scratch-game.html' },
   { page: 'workshops/scratch-studio.html', next: 'my-first-scratch-game.html' },
   { page: 'workshops/build-a-game-15-min.html', next: 'js-flappy-workshop.html' },
-  { page: 'workshops/js-flappy-workshop.html', next: 'js-memory-workshop.html' },
-  { page: 'workshops/js-memory-workshop.html', next: 'js-breakout-workshop.html' },
-  { page: 'workshops/js-breakout-workshop.html', next: 'js-snake-workshop.html' },
-  { page: 'workshops/js-snake-workshop.html', next: 'js-platformer-builder.html' },
   { page: 'workshops/js-platformer-builder.html', next: 'js-platformer-part2-workshop.html' },
-  { page: 'workshops/js-platformer-part2-workshop.html', next: 'my-first-browser-game.html' },
-  { page: 'workshops/python-catch-workshop.html', next: 'python-platformer-workshop.html' },
-  { page: 'workshops/python-platformer-workshop.html', next: 'python-dodge-workshop.html' },
-  { page: 'workshops/python-dodge-workshop.html', next: 'python-maze-workshop.html' },
-  { page: 'workshops/python-maze-workshop.html', next: 'python-breakout-workshop.html' },
-  { page: 'workshops/python-breakout-workshop.html', next: 'python-breakout-part2-workshop.html' },
-  { page: 'workshops/python-breakout-part2-workshop.html', next: 'python-platformer-part2-workshop.html' },
-  { page: 'workshops/python-platformer-part2-workshop.html', next: 'my-first-python-game.html' },
   { page: 'workshops/python-game-builder.html', next: 'python-studio.html' },
   { page: 'workshops/python-studio.html', next: 'python-game-builder.html' },
   { page: 'workshops/barrel-blast-workshop.html', next: 'pixel-quest-workshop.html' },
