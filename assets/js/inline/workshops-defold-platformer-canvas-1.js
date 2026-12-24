@@ -107,107 +107,10 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-defold-platformer-canvas',
-  downloadName: 'my-defold-platformer.html',
 engineProject: { href: '/downloads/defold-platformer-reference.zip', label: 'Download the reference project' },
 
-  hints: [
-    'A blue player square standing on a green ground platform',
-    'The player runs left and right with smooth movement',
-    'The player jumps with gravity pulling them back down',
-    'Floating platforms at different heights to climb',
-    'Yellow coins appear on platforms to collect',
-    'A red-and-white flag at the top - reach it with all coins to win'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + KEYS,
-        defoldToJs(u),
-        'function loop(){' +
-        MOVE_PLAYER + APPLY_GRAVITY +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        'px+=pvx;if(px<0)px=0;if(px+pw>600)px=600-pw;' +
-        APPLY_GRAVITY +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_PLAYER +
-        'if(window.cwStep)cwStep();' +
-        'py+=pvy;onGround=false;' +
-        'for(var pi=0;pi<platforms.length;pi++){var pl=platforms[pi];' +
-        'if(px+pw>pl.x&&px<pl.x+pl.w&&py+ph>=pl.y&&py+ph<=pl.y+12&&pvy>=0){py=pl.y-ph;pvy=0;onGround=true}}' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_PLAYER + APPLY_GRAVITY + JUMP +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_PLAYER +
-        'if(window.cwStep)cwStep();' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + COIN_VARS + SCORE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_PLAYER + APPLY_GRAVITY + JUMP +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_COINS + DRAW_PLAYER + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + PLAYER_VARS + PLATFORM_VARS + COIN_VARS + FLAG_VARS + SCORE_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_PLAYER + APPLY_GRAVITY + JUMP + COIN_COLLECT +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_PLATFORMS + DRAW_COINS + DRAW_FLAG + DRAW_PLAYER + DRAW_SCORE +
-        'if(gameState==="win"){ctx.fillStyle="#fff";ctx.font="bold 32px monospace";ctx.textAlign="center";' +
-        'ctx.fillText("YOU WIN!",300,180);ctx.font="18px monospace";ctx.fillText("All coins collected!",300,210);' +
-        'ctx.fillText("Press R to play again",300,240)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

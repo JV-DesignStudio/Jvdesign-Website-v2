@@ -146,107 +146,10 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-defold-dungeon-canvas',
-  downloadName: 'my-defold-dungeon.html',
 engineProject: { href: '/downloads/defold-dungeon-reference.zip', label: 'Download the reference project' },
 
-  hints: [
-    'A green player square in a dark dungeon room with grey walls',
-    'The player moves tile-by-tile with arrow keys, blocked by walls',
-    'Red enemies patrol back and forth through the rooms',
-    'Press Space to swing the sword and defeat adjacent enemies',
-    'A golden key unlocks the exit door in the corner',
-    'Reach the green door with the key to escape the dungeon'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + STATE_VARS + KEYS,
-        defoldToJs(u),
-        'function loop(){' +
-        MOVE_PLAYER +
-        DRAW_BG + DRAW_MAP + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_MAP + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + ENEMY_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_PLAYER +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_MAP + DRAW_ENEMIES + DRAW_PLAYER +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + ENEMY_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_PLAYER + ENEMY_MOVE + ENEMY_HIT +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_MAP + DRAW_ENEMIES + DRAW_PLAYER + DRAW_HUD +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("DEFEATED!",200,190);ctx.font="16px monospace";ctx.fillText("Press R to retry",200,220)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + ENEMY_VARS + KEY_VARS + DOOR_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_PLAYER + ENEMY_MOVE + ENEMY_HIT + ATTACK + KEY_COLLECT +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_MAP + DRAW_KEY + DRAW_DOOR + DRAW_ENEMIES + DRAW_PLAYER + DRAW_HUD +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("DEFEATED!",200,190);ctx.font="16px monospace";ctx.fillText("Press R to retry",200,220)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + MAP_DATA + PLAYER_VARS + ENEMY_VARS + KEY_VARS + DOOR_VARS + STATE_VARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_PLAYER + ENEMY_MOVE + ENEMY_HIT + ATTACK + KEY_COLLECT + DOOR_CHECK +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_MAP + DRAW_KEY + DRAW_DOOR + DRAW_ENEMIES + DRAW_PLAYER + DRAW_HUD +
-        'if(gameState==="win"){ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("ESCAPED!",200,190);ctx.font="16px monospace";ctx.fillText("Press R to play again",200,220)}' +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("DEFEATED!",200,190);ctx.font="16px monospace";ctx.fillText("Press R to retry",200,220)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

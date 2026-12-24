@@ -122,105 +122,10 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-defold-shooter-canvas',
-  downloadName: 'my-defold-shooter.html',
 engineProject: { href: '/downloads/defold-shooter-reference.zip', label: 'Download the reference project' },
 
-  hints: [
-    'A cyan ship at the bottom of a dark starfield',
-    'The ship moves left and right and fires yellow bullets upward',
-    'Red enemies fill three rows at the top of the screen',
-    'Bullets destroy enemies on contact, scoring 10 points each',
-    'Enemies march side to side and drop down when they hit an edge',
-    'Clear all enemies for a faster wave, game over if they reach you'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + STARS + KEYS,
-        defoldToJs(u),
-        'function loop(){' +
-        MOVE_SHIP +
-        DRAW_BG + DRAW_STARS + DRAW_SHIP +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + BULLET_VARS + STARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_SHIP +
-        'if(window.cwStep)cwStep();' +
-        MOVE_BULLETS +
-        DRAW_BG + DRAW_STARS + DRAW_BULLETS + DRAW_SHIP +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + BULLET_VARS + ENEMY_VARS + STARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_SHIP + SHOOT + MOVE_BULLETS +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_STARS + DRAW_ENEMIES + DRAW_BULLETS + DRAW_SHIP +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + BULLET_VARS + ENEMY_VARS + SCORE_VARS + STARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        MOVE_SHIP + SHOOT + MOVE_BULLETS + MOVE_ENEMIES +
-        'if(window.cwStep)cwStep();' +
-        DRAW_BG + DRAW_STARS + DRAW_ENEMIES + DRAW_BULLETS + DRAW_SHIP + DRAW_HUD +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + BULLET_VARS + ENEMY_VARS + SCORE_VARS + STATE_VARS + STARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_SHIP + SHOOT + MOVE_BULLETS + MOVE_ENEMIES + BULLET_HIT +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_STARS + DRAW_ENEMIES + DRAW_BULLETS + DRAW_SHIP + DRAW_HUD +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 32px monospace";ctx.textAlign="center";ctx.fillText("GAME OVER",200,230);ctx.font="18px monospace";ctx.fillText("Score: "+score,200,260);ctx.fillText("Press R to retry",200,290)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + SHIP_VARS + BULLET_VARS + ENEMY_VARS + SCORE_VARS + STATE_VARS + STARS + KEYS,
-        'window.cwStep=function(){' + defoldToJs(u) + '};',
-        'function loop(){' +
-        'if(gameState==="play"){' +
-        MOVE_SHIP + SHOOT + MOVE_BULLETS + MOVE_ENEMIES + BULLET_HIT + ENEMY_REACH + WAVE_CHECK +
-        'if(window.cwStep)cwStep();' +
-        '}' +
-        DRAW_BG + DRAW_STARS + DRAW_ENEMIES + DRAW_BULLETS + DRAW_SHIP + DRAW_HUD +
-        'if(gameState==="over"){ctx.fillStyle="#fff";ctx.font="bold 32px monospace";ctx.textAlign="center";ctx.fillText("GAME OVER",200,230);ctx.font="18px monospace";ctx.fillText("Score: "+score,200,260);ctx.fillText("Press R to retry",200,290)}' +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {

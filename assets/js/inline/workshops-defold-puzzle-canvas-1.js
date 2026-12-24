@@ -100,105 +100,10 @@ function wrap(code) {
    =================================================== */
 
 window.CW_CONFIG = {
+  canvas: false,
   storageKey: 'jvds-defold-puzzle-canvas',
-  downloadName: 'my-defold-puzzle.html',
 engineProject: { href: '/downloads/defold-puzzle-reference.zip', label: 'Download the reference project' },
 
-  hints: [
-    'An 8x8 grid of coloured tiles on a dark background',
-    'Click a tile to select it - a white border highlights it',
-    'Click an adjacent tile to swap the two',
-    'Three or more matching colours in a row or column are cleared',
-    'Tiles above drop down to fill gaps, new tiles appear at the top',
-    'Score grows with each tile cleared - chain combos for bonus points'
-  ],
-
-  templates: {
-    1: function(u) {
-      return wbWrap(
-        
-        SETUP + COLORS + GRID_INIT + SELECT_VARS,
-        defoldToJs(u),
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    2: function(u) {
-      return wbWrap(
-        SETUP + COLORS + GRID_INIT + SELECT_VARS,
-        'window.cwStep=function(mx,my){' + defoldToJs(u) + '};',
-        'canvas.addEventListener("click",function(e){var rect=canvas.getBoundingClientRect();' +
-        'var mx=e.clientX-rect.left,my=e.clientY-rect.top;' +
-        'if(typeof cwStep==="function")cwStep(mx,my);});' +
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      )
-    },
-    3: function(u) {
-      return wbWrap(
-        
-        SETUP + COLORS + GRID_INIT + SELECT_VARS +
-        'canvas.addEventListener("click",function(e){var rect=canvas.getBoundingClientRect();' +
-        'var mx=e.clientX-rect.left,my=e.clientY-rect.top;' +
-        'var c=Math.floor(mx/TILE),r=Math.floor(my/TILE);' +
-        'if(r<0||r>=ROWS||c<0||c>=COLS)return;' +
-        'if(selR===-1){selR=r;selC=c}else{' +
-        'var dr=Math.abs(r-selR),dc=Math.abs(c-selC);',
-        defoldToJs(u),
-        'selR=-1;selC=-1}});' +
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    4: function(u) {
-      return wbWrap(
-        
-        SETUP + COLORS + GRID_INIT + SELECT_VARS + SCORE_VARS +
-        MATCH_FN +
-        CLICK_HANDLER,
-        defoldToJs(u),
-        'function clearMatches(m){for(var i=0;i<m.length;i++){grid[m[i][0]][m[i][1]]=-1;score++}}' +
-        'function dropTiles(){}function refill(){for(var r=0;r<ROWS;r++){for(var c=0;c<COLS;c++){if(grid[r][c]===-1)grid[r][c]=Math.floor(Math.random()*5)}}}' +
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    5: function(u) {
-      return wbWrap(
-        
-        SETUP + COLORS + GRID_INIT + SELECT_VARS + SCORE_VARS +
-        MATCH_FN + CLEAR_FN +
-        CLICK_HANDLER,
-        defoldToJs(u),
-        DROP_FN +
-        'function refill(){for(var r=0;r<ROWS;r++){for(var c=0;c<COLS;c++){if(grid[r][c]===-1)grid[r][c]=Math.floor(Math.random()*5)}}}' +
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    },
-    6: function(u) {
-      return wbWrap(
-        
-        SETUP + COLORS + GRID_INIT + SELECT_VARS + SCORE_VARS +
-        MATCH_FN + CLEAR_FN + DROP_FN + REFILL_FN +
-        CLICK_HANDLER,
-        defoldToJs(u),
-        'function loop(){' +
-        DRAW_BG + DRAW_GRID + DRAW_SCORE +
-        'requestAnimationFrame(loop)}requestAnimationFrame(loop);'
-      
-      )
-    }
-  },
 
   steps: [
     {
