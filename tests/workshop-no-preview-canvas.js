@@ -55,7 +55,7 @@ for (const file of files) {
 
   // Step-count drift: if the page carries both a body data-workshop-total and
   // a visible "0 / N steps" progress label, the two must agree. This is the
-  // clearest learner-facing drift — a page that says "0 / 12 steps" while its
+  // clearest learner-facing drift - a page that says "0 / 12 steps" while its
   // engine only knows about 6 lies to the learner. Other step-count sources
   // (CW_CONFIG, br-page stages) live in different shells; the workshop-post-
   // canvas-suite runner does the full round-trip count there.
