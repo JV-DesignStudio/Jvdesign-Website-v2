@@ -1,2 +1,2 @@
-const {run}=require('./canvas-workshop-suite');
-run('/workshops/roblox-smoothie-shop-canvas.html',{steps:7}).catch(e=>{console.error(e);process.exit(1);});
+const { run } = require('./retired-canvas-redirect-check');
+run('roblox-smoothie-shop-canvas.html', 'roblox-smoothie-shop-workshop.html');

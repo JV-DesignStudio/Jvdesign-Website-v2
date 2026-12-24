@@ -1,2 +1,2 @@
-const {run}=require('./canvas-workshop-suite');
-run('/workshops/roblox-adventure-canvas.html',{steps:6}).catch(e=>{console.error(e);process.exit(1);});
+const { run } = require('./retired-canvas-redirect-check');
+run('roblox-adventure-canvas.html', 'roblox-adventure-workshop.html');

@@ -1,2 +1,2 @@
-const {run}=require('./canvas-workshop-suite');
-run('/workshops/roblox-collapse-obby-canvas.html',{steps:6}).catch(e=>{console.error(e);process.exit(1);});
+const { run } = require('./retired-canvas-redirect-check');
+run('roblox-collapse-obby-canvas.html', 'roblox-collapse-obby-workshop.html');

@@ -1,2 +1,2 @@
-const {run}=require('./canvas-workshop-suite');
-run('/workshops/roblox-sim-lockdown-2-canvas.html',{steps:6}).catch(e=>{console.error(e);process.exit(1);});
+const { run } = require('./retired-canvas-redirect-check');
+run('roblox-sim-lockdown-2-canvas.html', 'roblox-sim-lockdown-2-workshop.html');
