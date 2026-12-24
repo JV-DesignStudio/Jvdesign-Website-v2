@@ -235,7 +235,7 @@ async function workshopJourney(browser, origin) {
   if (!hasCwConfig) {
     const gs = await page.evaluate(() => ({
       stepCards: document.querySelectorAll('.step-card').length,
-      stepChecks: document.querySelectorAll('.step-check').length,
+      stepChecks: document.querySelectorAll('.step-check, [data-step-check], input[type="checkbox"][data-step-check]').length,
       finish: !!document.getElementById('wsFinish'),
       playFirst: !!document.querySelector('.ws-play-first a[href*="demos/"]'),
     }));
@@ -383,13 +383,21 @@ async function zoomJourney(browser, origin) {
     check('zoom 200% ' + url + ': no sideways scrolling', scroll.width <= scroll.view + 2, scroll.width + ' > ' + scroll.view);
     await skipLink(page, 'zoom 200% ' + url);
     if (url === PAGES.workshop) {
-      // Trigger 2 failed attempts to unlock Show Solution for step 1
-      for (let attempt = 0; attempt < 2; attempt++) {
-        if (!(await isCw(page, 'checkStep', 1))) await tabToCw(page, 'checkStep', 1, null, 60);
-        if (await isCw(page, 'checkStep', 1)) { await page.keyboard.press('Enter'); await sleep(200); }
+      // A3835: the gs-page shell exposes no window.CW. Tab to the first step
+      // checkbox instead and tick it from the keyboard.
+      const hasCwConfig = await page.evaluate(() => !!(window.CW_CONFIG && window.CW_CONFIG.steps));
+      if (hasCwConfig) {
+        // Trigger 2 failed attempts to unlock Show Solution for step 1
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (!(await isCw(page, 'checkStep', 1))) await tabToCw(page, 'checkStep', 1, null, 60);
+          if (await isCw(page, 'checkStep', 1)) { await page.keyboard.press('Enter'); await sleep(200); }
+        }
+        const show = await tabToCw(page, 'showSolution', 1, null, 120);
+        check('zoom 200% workshop: first step controls reachable', show.ok, show.ok ? 'after ' + show.tabs + ' tabs' : 'not reached');
+      } else {
+        const reached = await tabUntil(page, 'input[type="checkbox"][data-step-check="1"], .step-check:first-of-type', 120);
+        check('zoom 200% workshop: first step controls reachable', reached.ok, reached.ok ? 'after ' + reached.tabs + ' tabs' : 'not reached in ' + reached.tabs + ' tabs');
       }
-      const show = await tabToCw(page, 'showSolution', 1, null, 120);
-      check('zoom 200% workshop: first step controls reachable', show.ok, show.ok ? 'after ' + show.tabs + ' tabs' : 'not reached');
     }
     await auditFocusRing(page, 'zoom 200% ' + url, 25);
     await page.close();
