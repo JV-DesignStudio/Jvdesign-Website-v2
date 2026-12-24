@@ -73,7 +73,7 @@ async function run(pagePath, opts) {
           cwLayout: !!document.querySelector('.cw-layout'),
           canvasHint: !!document.getElementById('canvasHint'),
           playBtn: !!document.querySelector('a[href="demos/' + href + '"]'),
-          progressCount: ((document.getElementById('progressCount') || document.querySelector('.progress-text') || {}).textContent) || '',
+          progressCount: ((document.getElementById('progressCount') || document.querySelector('.progress-text') || document.querySelector('.gs-progress') || {}).textContent) || '',
           dashCount: (document.body.innerText.match(/[\u2013\u2014]/g) || []).length,
           scrollWidth: document.documentElement.scrollWidth,
         };
