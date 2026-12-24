@@ -77,6 +77,7 @@ function wbWrap(presetup, blobSrc, afterBlob) {
 window.CW_CONFIG = {
   storageKey: 'jvds-scratch-pong-canvas',
   downloadName: 'my-scratch-pong.html',
+  engineProject: { href: '/downloads/scratch-pong-workshop-reference.zip', label: 'Download the reference guide' },
   previewSolutionWhenBlank: true,
 
   hints: [

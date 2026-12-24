@@ -83,6 +83,7 @@ function wbWrap(presetup, blobSrc, afterBlob) {
 window.CW_CONFIG = {
   storageKey: 'jvds-my-first-scratch-canvas',
   downloadName: 'my-first-scratch-game.html',
+  engineProject: { href: '/downloads/my-first-scratch-workshop-reference.zip', label: 'Download the reference guide' },
   previewSolutionWhenBlank: true,
   nextStep: { url: '/workshops/scratch-platformer-canvas.html', label: 'Scratch Platformer' },
 
@@ -191,6 +192,17 @@ window.CW_CONFIG = {
       title: 'The Basket',
       goal: 'Place a yellow basket at the bottom of the Scratch stage.',
       checkpoint: 'A yellow basket should sit at the bottom of the Scratch stage.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'basket sprite',
+        intro: 'Open scratch.mit.edu or the Scratch app next to this page. Each step matches blocks you can drag in Scratch.',
+        do: [
+          'Open scratch.mit.edu and draw a yellow rectangle costume (80x20 pixels).',
+          'Create variables bx, by and bw. Set bx to 200, by to 320 and bw to 80.',
+          'Add a go to block so the basket appears at the bottom of the stage.'
+        ],
+        check: 'A yellow basket sits at the bottom of the stage.'
+      },
       points: [
         'The Scratch stage is 480x360 pixels',
         'The basket is a bright yellow rectangle: 80 wide, 20 tall',
@@ -221,6 +233,16 @@ window.CW_CONFIG = {
       title: 'Arrow Key Movement',
       goal: 'Move the basket left and right with arrow keys.',
       checkpoint: 'Press the arrow keys and the basket should move left and right.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'basket sprite',
+        do: [
+          'Add a forever loop with an if block for the left arrow key.',
+          'Change bx by -5 for left and by 5 for right.',
+          'Keep bx between 0 and 400 so the basket stays on stage.'
+        ],
+        check: 'Left and right arrows slide the basket and it stops at both edges.'
+      },
       points: [
         'In Scratch: <code>if &lt;key [left arrow] pressed?&gt; then</code> checks held keys',
         'Move 5 pixels each frame while the key is held',
@@ -251,6 +273,16 @@ window.CW_CONFIG = {
       title: 'A Falling Star',
       goal: 'Drop a green star from a random spot at the top.',
       checkpoint: 'A green star should drop from a random spot at the top.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'star sprite',
+        do: [
+          'Add a second sprite for the star and draw a green circle (20x20).',
+          'Create variables sx, sy and fallSpeed. In a forever loop, change sy by fallSpeed.',
+          'When sy exceeds 370, reset to a random x at the top with sy = -20.'
+        ],
+        check: 'The star falls from a random spot and respawns at the top.'
+      },
       points: [
         'The star starts above the stage at sy = -20',
         'Each frame: <code>change [sy] by [fallSpeed]</code> moves it down',
@@ -281,6 +313,16 @@ window.CW_CONFIG = {
       title: 'Catching the Star',
       goal: 'Score a point when the star touches the basket.',
       checkpoint: 'Catch the star in the basket and a point should be scored.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'star sprite',
+        do: [
+          'In the star script, check each frame if the star overlaps the basket.',
+          'On overlap, change score by 1 and reset the star to the top.',
+          'Create a score variable and make sure it shows on stage.'
+        ],
+        check: 'Catching the star scores a point and the star respawns.'
+      },
       points: [
         'In Scratch you use <code>if &lt;touching [Basket]?&gt;</code>',
         'On canvas we check if rectangles overlap',
@@ -311,6 +353,16 @@ window.CW_CONFIG = {
       title: 'Speed Ramp',
       goal: 'Make the star fall faster as the score grows.',
       checkpoint: 'The star should fall faster as the score grows.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'star sprite',
+        do: [
+          'Set fallSpeed to 2 + score / 5 each frame.',
+          'Cap fallSpeed at 7 so the game stays playable.',
+          'Run and check that the star falls faster as the score grows.'
+        ],
+        check: 'The star falls faster as the score increases, capped at a fair speed.'
+      },
       points: [
         'Formula: <code>fallSpeed = 2 + score / 5</code>',
         'Every 5 catches the speed increases by 1',
@@ -341,6 +393,16 @@ window.CW_CONFIG = {
       title: 'Score Display & Restart',
       goal: 'Show the score and let R restart the game.',
       checkpoint: 'The score should show, and R should restart the game.',
+      engine: {
+        name: 'Scratch 3',
+        file: 'Stage',
+        do: [
+          'Show the score variable on stage at the top-left.',
+          'Add a when-key-R-pressed block that resets score to 0 and fallSpeed to 2.',
+          'Set gameState to play on restart so the game loop runs again.'
+        ],
+        check: 'The score shows and pressing R starts a fresh game.'
+      },
       points: [
         'The score is drawn in white text at the top-left',
         'Pressing R resets score to 0, speed to 2, and repositions the star',

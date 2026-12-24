@@ -92,6 +92,7 @@ function wrap(code) {
 window.CW_CONFIG = {
   storageKey: 'jvds-my-first-gdevelop-canvas',
   downloadName: 'my-first-gdevelop-game.html',
+  engineProject: { href: '/downloads/my-first-gdevelop-workshop-reference.zip', label: 'Download the reference guide' },
   nextStep: { url: '/workshops/gdevelop-platformer-canvas.html', label: 'GDevelop Platformer' },
 
   hints: [
@@ -201,6 +202,17 @@ window.CW_CONFIG = {
       title: 'Place the Basket',
       goal: 'Create a green basket object at the bottom of the screen.',
       checkpoint: 'A green basket should sit at the bottom of the screen.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        intro: 'The reference guide is in the download. Open it beside the engine and follow the step.',
+        do: [
+          'Download the reference guide and open README.txt.',
+          'Create a new GDevelop project at 400x400 pixels.',
+          'Add a Sprite object called Basket, paint a green rectangle 90x24 pixels and place it at x=155, y=355.'
+        ],
+        check: 'A green basket sits at the bottom of the screen.'
+      },
       points: [
         'In GDevelop, you create <strong>objects</strong> and place them in <strong>scenes</strong>',
         'Our basket is 90 pixels wide and 24 pixels tall, sitting near y=355',
@@ -231,6 +243,16 @@ window.CW_CONFIG = {
       title: 'Move with Arrow Keys',
       goal: 'Use keyboard events to move the basket left and right.',
       checkpoint: 'Press the arrow keys and the basket should move left and right.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        do: [
+          'Open the Events Sheet for your scene.',
+          'Add an event with Condition Key pressed Left and Action change Basket X by -6.',
+          'Add another event for Right that changes Basket X by +6, and clamp so it stays on screen.'
+        ],
+        check: 'Left and right arrows slide the basket and it stops at the edges.'
+      },
       points: [
         'GDevelop uses <strong>events</strong>: a Condition triggers an Action',
         'Condition: <code>KeyPressed("Left")</code> checks if the left arrow is held',
@@ -261,6 +283,16 @@ window.CW_CONFIG = {
       title: 'Falling Star',
       goal: 'Create a star that falls from a random position at the top.',
       checkpoint: 'A star should fall from a random position at the top.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        do: [
+          'Add a Sprite object called Star, paint a yellow circle 20x20 pixels.',
+          'In the events, change Star Y by fallSpeed (3) each frame.',
+          'When Star Y exceeds 420, reset it to a random X between 20 and 380 at Y = -20.'
+        ],
+        check: 'A star falls from a random spot at the top and respawns when it passes the bottom.'
+      },
       points: [
         'The star starts above the screen at y = -20 so it slides in smoothly',
         'Each frame the star moves down by <code>fallSpeed</code> (3 pixels)',
@@ -291,6 +323,16 @@ window.CW_CONFIG = {
       title: 'Catch the Star',
       goal: 'Detect when the star touches the basket and add a point.',
       checkpoint: 'Catch the star in the basket and a point should be added.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        do: [
+          'Add a collision condition between Star and Basket in the events.',
+          'On collision, add 1 to the Score scene variable and reset the star to the top.',
+          'Add a Text object to display the score at the top-left of the scene.'
+        ],
+        check: 'Catching the star adds a point and the score is displayed.'
+      },
       points: [
         'In GDevelop, you use <strong>collision conditions</strong> between two objects',
         'Here we check if the star rectangle overlaps the basket rectangle',
@@ -321,6 +363,16 @@ window.CW_CONFIG = {
       title: 'Lives System',
       goal: 'Lose a life when the star hits the ground. Game over at zero.',
       checkpoint: 'Let the star hit the ground and a life should drop. At zero lives the game ends.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        do: [
+          'Create a Lives scene variable set to 3.',
+          'When the star passes the bottom without being caught, subtract 1 from Lives.',
+          'If Lives reaches 0, set a gameState variable to over and display lives at the top-right.'
+        ],
+        check: 'Missing the star costs a life and the game ends at zero lives.'
+      },
       points: [
         'When the star passes the bottom without being caught, subtract a life',
         'If lives reach 0, change the game state to "over"',
@@ -351,6 +403,16 @@ window.CW_CONFIG = {
       title: 'Speed Up & Restart',
       goal: 'Make stars fall faster as score grows. Press R to play again.',
       checkpoint: 'The stars should fall faster as the score grows, and R should play again.',
+      engine: {
+        name: 'GDevelop 5',
+        file: 'README.txt',
+        do: [
+          'Set fallSpeed to 3 + score / 5 each frame, capped at 8.',
+          'Add a key-pressed event for R that resets score, lives, speed and star position.',
+          'Run the preview and check that stars speed up and R restarts the game.'
+        ],
+        check: 'Stars fall faster as the score grows and pressing R restarts.'
+      },
       points: [
         'Increase fallSpeed every few catches: <code>fallSpeed = 3 + score / 5</code>',
         'Cap it at 8 so the game stays playable',
