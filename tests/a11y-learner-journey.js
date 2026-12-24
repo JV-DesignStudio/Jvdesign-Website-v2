@@ -228,6 +228,24 @@ async function workshopJourney(browser, origin) {
   await page.waitForFunction(() => document.querySelectorAll('.cw-step, .step-card').length > 0, { timeout: 15000 });
   await sleep(250);
 
+  // A3835: the gs-page shell does not boot window.CW_CONFIG. The hub still
+  // routes the learner journey here, so skip the CW-only assertions and
+  // check the shared keyboard affordances the shell actually exposes.
+  const hasCwConfig = await page.evaluate(() => !!(window.CW_CONFIG && window.CW_CONFIG.steps));
+  if (!hasCwConfig) {
+    const gs = await page.evaluate(() => ({
+      stepCards: document.querySelectorAll('.step-card').length,
+      stepChecks: document.querySelectorAll('.step-check').length,
+      finish: !!document.getElementById('wsFinish'),
+      playFirst: !!document.querySelector('.ws-play-first a[href*="demos/"]'),
+    }));
+    check('workshop (gs-page): step cards render', gs.stepCards >= 4, String(gs.stepCards));
+    check('workshop (gs-page): each step has a keyboard-reachable checkbox', gs.stepChecks === gs.stepCards, gs.stepChecks + '/' + gs.stepCards);
+    check('workshop (gs-page): finish overlay element is present', gs.finish, 'id=wsFinish');
+    check('workshop (gs-page): Play-first CTA links the finished demo', gs.playFirst);
+    check('workshop (gs-page): no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    return;
+  }
   const steps = await page.evaluate(() => window.CW_CONFIG.steps.map((s) => ({ num: s.num, quiz: s.quiz ? s.quiz.correct : null })));
   const storageKey = await page.evaluate(() => window.CW_CONFIG.storageKey);
   // #progressCount is a completed-step count ("3 / 6"); #cwProgressText shows
