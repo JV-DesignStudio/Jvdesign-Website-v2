@@ -141,6 +141,11 @@ var BOSS4_LEG=[['s','#4a2c00'],['S','#e09000'],['w','#fff088']];
 /* Update: Ion Serpent boss, a coiled electric worm with a sweeping volley. */
 var BOSS5_ROWS=['..iiiiii..','.iIIIIIIi.','iIIwwwwIIi','iIwWccWwIi','iIIwwwwIIi','.iIIIIIIi.','..iiiiii..','.iIIIIIIi.','iIIwwwwIIi','iIwWccWwIi','iIIwwwwIIi','.iIIIIIIi.','..iiiiii..'];
 var BOSS5_LEG=[['i','#0a2a3a'],['I','#2a9ac0'],['w','#bfefff'],['W','#7ef0ff'],['c','#ffffff']];
+/* Boss 6: Void Prism - a crystal hex that fires rotating shards plus a tracking
+   crystal every third volley. First appearance stage 10 (see spawnBoss type
+   selector). Phase 2 fires more shards per volley. */
+var BOSS6_ROWS=['....dppd....','...dpPPpd...','..dpPPPPpd..','.dpPwwwwPpd.','dpPwccccwPpd','dpPwcCCCcwPd','dpPwcCCCcwPd','dpPwccccwPpd','.dpPwwwwPpd.','..dpPPPPpd..','...dpPPpd...','....dppd....'];
+var BOSS6_LEG=[['d','#1a0540'],['p','#4a1a80'],['P','#8a42ff'],['w','#d0a0ff'],['c','#4ad5ff'],['C','#b0f5ff']];
 /* A3363 harder pass: a quick weaving drone, a fast kamikaze charger and a
    tanky hovering sentinel that fires a spread. */
 var WEAVER_ROWS=['..p...p..','.pPp.pPp.','pPPp.pPPp','pPPPwPPPp','.pPPPPPp.','..pPPPp..','...pPp...','....p....'];
@@ -161,16 +166,21 @@ var HULLS=[
  {name:'Voidcraft',t:'#2a0a6a',l:'#7744cc',d:'#0a0428',cost:6500,perk:'+2 blaster damage',bonus:{damage:2}},
  {name:'Phoenix',t:'#cc3300',l:'#ff8833',d:'#661100',cost:9500,perk:'Revive once per run at 1 HP',bonus:{revive:1}},
  {name:'Nebula',t:'#1a4a6a',l:'#44aacc',d:'#0a1e44',cost:14000,perk:'+2 extra cannons',bonus:{shots:2}},
- {name:'Specter',t:'#4a4a66',l:'#9a9ac0',d:'#20203a',cost:18000,perk:'+1 shot pierce',bonus:{pierce:1}}];
+ {name:'Specter',t:'#4a4a66',l:'#9a9ac0',d:'#20203a',cost:18000,perk:'+1 shot pierce',bonus:{pierce:1}},
+ /* Aurora Prime: late-game crit hull for players chasing high-stage scores.
+    Hull crit stacks with the roguelike Overcharge crit upgrade and the Railgun
+    evolution, so it shines when combined with either but is not strictly
+    required to beat the Classic run. */
+ {name:'Aurora',t:'#ff4fb3',l:'#ffb3dd',d:'#7a1f58',cost:25000,perk:'+20% crit chance (2x hit damage)',bonus:{crit:0.2}}];
 function shipSprite(h){
   var leg=SHIP_LEG.map(function(p){return p;});
   var l=[];for(var i=0;i<SHIP_LEG.length;i++){l.push([SHIP_LEG[i][0],SHIP_LEG[i][1]]);}
   l[0][1]=h.t;l[1][1]=h.l;l[2][1]=h.d;
   return build(SHIP_ROWS,l);
 }
-var SPR={ufo:build(UFO_ROWS,UFO_LEG),dart:build(DART_ROWS,DART_LEG),purp:build(PURP_ROWS,PURP_LEG),star:build(STAR_ROWS,STAR_LEG),orb:build(ORB_ROWS,ORB_LEG),plus:build(PLUS_ROWS,PLUS_LEG),boss:build(BOSS_ROWS,BOSS_LEG),diver:build(DIVER_ROWS,DIVER_LEG),gunner:build(GUNNER_ROWS,GUNNER_LEG),splitter:build(SPLIT_ROWS,SPLIT_LEG),bomber:build(BOMBER_ROWS,BOMBER_LEG),boss2:build(BOSS2_ROWS,BOSS2_LEG),boss3:build(BOSS3_ROWS,BOSS3_LEG),raider:build(RAIDER_ROWS,RAIDER_LEG),cruiser:build(CRUISER_ROWS,CRUISER_LEG),boss4:build(BOSS4_ROWS,BOSS4_LEG),shielder:build(SHIELDER_ROWS,SHIELDER_LEG),boss5:build(BOSS5_ROWS,BOSS5_LEG),weaver:build(WEAVER_ROWS,WEAVER_LEG),charger:build(CHARGER_ROWS,CHARGER_LEG),sentinel:build(SENTINEL_ROWS,SENTINEL_LEG),miniboss:build(MINI_ROWS,MINI_LEG)};
-var BOSS_SPR=[SPR.boss,SPR.boss2,SPR.boss3,SPR.boss4,SPR.boss5];
-var BOSS_NAME=['GATE WARDEN','NOVA SPINNER','SWARM HIVE','SOLAR STRIKER','ION SERPENT'];
+var SPR={ufo:build(UFO_ROWS,UFO_LEG),dart:build(DART_ROWS,DART_LEG),purp:build(PURP_ROWS,PURP_LEG),star:build(STAR_ROWS,STAR_LEG),orb:build(ORB_ROWS,ORB_LEG),plus:build(PLUS_ROWS,PLUS_LEG),boss:build(BOSS_ROWS,BOSS_LEG),diver:build(DIVER_ROWS,DIVER_LEG),gunner:build(GUNNER_ROWS,GUNNER_LEG),splitter:build(SPLIT_ROWS,SPLIT_LEG),bomber:build(BOMBER_ROWS,BOMBER_LEG),boss2:build(BOSS2_ROWS,BOSS2_LEG),boss3:build(BOSS3_ROWS,BOSS3_LEG),raider:build(RAIDER_ROWS,RAIDER_LEG),cruiser:build(CRUISER_ROWS,CRUISER_LEG),boss4:build(BOSS4_ROWS,BOSS4_LEG),shielder:build(SHIELDER_ROWS,SHIELDER_LEG),boss5:build(BOSS5_ROWS,BOSS5_LEG),boss6:build(BOSS6_ROWS,BOSS6_LEG),weaver:build(WEAVER_ROWS,WEAVER_LEG),charger:build(CHARGER_ROWS,CHARGER_LEG),sentinel:build(SENTINEL_ROWS,SENTINEL_LEG),miniboss:build(MINI_ROWS,MINI_LEG)};
+var BOSS_SPR=[SPR.boss,SPR.boss2,SPR.boss3,SPR.boss4,SPR.boss5,SPR.boss6];
+var BOSS_NAME=['GATE WARDEN','NOVA SPINNER','SWARM HIVE','SOLAR STRIKER','ION SERPENT','VOID PRISM'];
 var SHIPS=HULLS.map(shipSprite);
 /* ============================ SAVE / META ============================ */
 var KEY='jvds-nova-siege-v1';
@@ -178,7 +188,13 @@ var MODES={classic:{name:'Classic'},daily:{name:'Daily Challenge'},bossrush:{nam
 var MODE_IDS=['classic','daily','bossrush','zen'];
 var DIFFS={assist:{name:'Assist',spd:0.78,fire:1.34,hp:2,ehp:-1,bspd:0.78,shield:1},cadet:{name:'Cadet',spd:0.9,fire:1.06,hp:0,ehp:0,bspd:0.9},pilot:{name:'Pilot',spd:1.06,fire:0.88,hp:0,ehp:0,bspd:1.06},ace:{name:'Ace',spd:1.2,fire:0.76,hp:0,ehp:1,bspd:1.18}};
 var DIFF_IDS=['assist','cadet','pilot','ace'];
-function fresh(){return{credits:0,hull:0,up:{damage:0,rate:0,multishot:0,speed:0,shield:0,magnet:0,life:0},quests:{kills:0,bosses:0,waves:0,best:0,runs:0,powerups:0,bestCombo:0,bestStage:0},completed:{},hulls:[0],tutDone:false,cb:prefersContrast(),mode:'classic',diff:'assist',mute:false,showTut:true,firstShopDone:false,shake:true,contrast:false,oneHand:false,dailyBest:0,dailyDate:'',leaderboard:[]};}
+function fresh(){return{credits:0,hull:0,up:{damage:0,rate:0,multishot:0,speed:0,shield:0,magnet:0,life:0},quests:{kills:0,bosses:0,waves:0,best:0,runs:0,powerups:0,bestCombo:0,bestStage:0},completed:{},hulls:[0],tutDone:false,cb:prefersContrast(),mode:'classic',diff:'assist',mute:false,showTut:true,firstShopDone:false,shake:true,contrast:false,oneHand:false,dailyBest:0,dailyDate:'',leaderboard:[],prestige:0};}
+/* Prestige layer: at PRESTIGE_THRESHOLD credits the player can trade in
+   their total credits for a permanent +5% credit-earn bonus per prestige
+   level. Credits reset but all unlocked hulls stay. Multiplier applies to
+   every credit source (kills, waves, bosses, drops, ad 2x). */
+var PRESTIGE_THRESHOLD=50000;
+function prestigeMult(){return 1+(meta.prestige||0)*0.05;}
 function loadMeta(){
  try{
   var s=JSON.parse(localStorage.getItem(KEY));if(!s||typeof s!=='object')return fresh();
@@ -198,6 +214,7 @@ function loadMeta(){
   if(typeof s.showTut!=='boolean')s.showTut=!s.tutDone;
   if(typeof s.dailyBest!=='number')s.dailyBest=0;
   if(typeof s.dailyDate!=='string')s.dailyDate='';
+  if(typeof s.prestige!=='number'||s.prestige<0)s.prestige=0;
   return s;
  }catch(e){return fresh()}
 }
@@ -353,7 +370,7 @@ function runRate(){return Math.max(4,10-(meta.up.rate||0)-upLv('rate'))}
 function runShots(){return 1+(meta.up.multishot||0)+hullBonus('shots')+upLv('multishot')+(hasEvo('spread')?2:0)}
 function runSpeed(){return 3.4+((meta.up.speed||0)+upLv('speed'))*0.5+hullBonus('speed')}
 function runMagnet(){return (meta.up.magnet||0)+upLv('magnet')}
-function runCrit(){return upLv('crit')*0.15+(hasEvo('railgun')?0.1:0)}
+function runCrit(){var hb=(HULLS[meta.hull]||HULLS[0]).bonus;var hullCrit=(hb&&hb.crit)||0;return upLv('crit')*0.15+(hasEvo('railgun')?0.1:0)+hullCrit}
 function runPierce(){return upLv('pierce')+hullBonus('pierce')+(hasEvo('railgun')?1:0)}
 /* A1617 evolutions: taking certain run upgrades together unlocks a stronger
    synergy. Each one is a real mechanical change, announced once per run. */
@@ -415,10 +432,49 @@ function endRun(win){
   var rcb=document.getElementById('runCardBtn');if(rcb)rcb.style.display='';
   saveLastRun();renderTitleStats();
   document.getElementById('overlay').classList.remove('hidden');
+  /* Wire the rewarded-ad 2x-credits button if the report rendered one.
+     Must happen each time the report re-renders (one-shot per run). */
+  var adDbl=document.getElementById('adDoubleBtn');
+  if(adDbl){
+    adDbl.onclick=function(){
+      if(run.credits2xUsed||!window.JVDS||!window.JVDS.ads)return;
+      adDbl.disabled=true;adDbl.textContent='Loading ad\u2026';
+      window.JVDS.ads.rewarded('nova-siege-2x',function(granted){
+        if(granted){
+          run.credits2xUsed=true;
+          var bonus=run.credits|0;meta.credits+=bonus;saveMeta();
+          renderCredits();renderTitleStats();
+          // Re-render the report so the +bonus total and the "✓ Credits doubled" line show.
+          document.getElementById('ovText').innerHTML=runReportHTML(win?'success':(run.stage>1?'partial':'fail'));
+        } else {
+          adDbl.disabled=false;adDbl.textContent='\ud83d\udcfa Ad not finished \u2014 try again';
+        }
+      });
+    };
+  }
   /* A1617: the game's own end screen (with the run report and run card) is the
      death screen, so the shared story modal would only duplicate it. Show the
      story result inside the report and drop the modal. */
   if(window.__storyRun){window.__storyRun.finish(win?'success':(run.stage>1?'partial':'fail'),run.score);var sm=document.querySelector('.storyrun.sr-modal');if(sm&&sm.parentNode)sm.parentNode.removeChild(sm);}
+}
+/* Rewarded-ad continue flow: shows a short overlay offering to revive at 1 HP
+   in return for watching a rewarded video. On grant we resume the run; on
+   dismiss or failure we fall through to the normal end-run so the game never
+   gets stuck. Only called from hurtPlayer() when JVDS.ads is available. */
+function offerAdRevive(){
+  run.paused=true;cancelAnimationFrame(raf);updatePauseBtn();
+  var ov=document.getElementById('adReviveOverlay');
+  if(!ov){endRun(false);return;}
+  var btn=document.getElementById('adReviveYes');
+  if(btn){btn.disabled=false;btn.textContent='\ud83d\udcfa Watch ad to continue';}
+  ov.classList.remove('hidden');
+}
+function hideAdRevive(){var ov=document.getElementById('adReviveOverlay');if(ov)ov.classList.add('hidden');}
+function resumeAfterAdRevive(){
+  run.health=1;run.inv=200;run.paused=false;
+  burst(run.px,run.py,'#4cc9f0',60);deathRing(run.px,run.py,'#4cc9f0',80);
+  float(run.px,run.py-30,'CONTINUE!','#4cc9f0');shake(14);sfx('boss');
+  lastT=0;raf=requestAnimationFrame(loop);updatePauseBtn();
 }
 function rnd(a,b){return a+Math.random()*(b-a)}
 /* A1617 run report, saved run summary and shareable run card. */
@@ -429,7 +485,12 @@ function runReportHTML(outcome){
   var hull=(HULLS[meta.hull]||HULLS[0]).name,ups=runUpsText(),evos=runEvosText(),story='';
   try{if(window.__storyRun&&window.__storyRun.result)story=window.__storyRun.result[outcome]||'';}catch(e){}
   var kcr=run.killCredits||0,wcr=run.waveCredits||0,bcr=run.bossCredits||0,qcr=Math.max(0,run.credits-kcr-wcr-bcr);
-  return '<b>Run report</b><br>Score <b>'+run.score.toLocaleString()+'</b> &middot; Stage '+run.stage+' &middot; Wave '+run.wave+' &middot; Level '+(run.level||1)+'<br>Hull '+hull+' &middot; Credits banked <b>'+run.credits+'</b> &middot; Total <b>'+meta.credits+'</b>'+'<br><small>Credits: kills '+kcr+' + waves '+wcr+(bcr?' + bosses '+bcr:'')+(qcr>0?' + quests/other '+qcr:'')+'</small>'+(ups?'<br>Upgrades: '+ups+'.':'')+(evos?'<br>Evolutions: <b>'+evos+'</b>.':'')+(story?'<br><em>'+story+'</em>':'')+'<br>Best '+(Number(bestScore())||0).toLocaleString()+'.';
+  /* Ad-rewarded 2x credits: one chance per run, only when JVDS.ads is wired
+     and the run actually earned something. Falls out entirely on the public
+     website, where window.JVDS.ads is undefined. */
+  var canDouble=!run.credits2xUsed&&run.credits>0&&window.JVDS&&window.JVDS.ads&&window.JVDS.ads.isAvailable();
+  var dblBtn=canDouble?'<br><button class="btn primary" id="adDoubleBtn" type="button" style="margin-top:8px">\ud83d\udcfa Watch ad: double this run\'s credits (+'+run.credits+')</button>':(run.credits2xUsed?'<br><small style="color:#7fe3f2">\u2713 Credits doubled</small>':'');
+  return '<b>Run report</b><br>Score <b>'+run.score.toLocaleString()+'</b> &middot; Stage '+run.stage+' &middot; Wave '+run.wave+' &middot; Level '+(run.level||1)+'<br>Hull '+hull+' &middot; Credits banked <b>'+run.credits+'</b> &middot; Total <b>'+meta.credits+'</b>'+'<br><small>Credits: kills '+kcr+' + waves '+wcr+(bcr?' + bosses '+bcr:'')+(qcr>0?' + quests/other '+qcr:'')+'</small>'+(ups?'<br>Upgrades: '+ups+'.':'')+(evos?'<br>Evolutions: <b>'+evos+'</b>.':'')+(story?'<br><em>'+story+'</em>':'')+'<br>Best '+(Number(bestScore())||0).toLocaleString()+'.'+dblBtn;
 }
 function saveLastRun(){try{localStorage.setItem(LASTKEY,JSON.stringify({score:run.score,stage:run.stage,wave:run.wave,level:run.level||1,hull:(HULLS[meta.hull]||HULLS[0]).name,credits:run.credits,evos:run.evos.slice(),ups:run.runUps,date:new Date().toISOString()}));}catch(e){}}
 function recordLeaderboard(){try{var l=(meta.leaderboard||[]).slice();l.push({score:run.score|0,mode:run.mode||'classic',stage:run.stage||1,date:new Date().toISOString().slice(0,10)});l.sort(function(a,b){return (b.score|0)-(a.score|0)});if(l.length>5)l.length=5;meta.leaderboard=l;}catch(e){}}
@@ -448,7 +509,13 @@ function renderSettings(){var s=document.getElementById('pauseShake');if(s)s.tex
 function toggleSetting(key){meta[key]=!meta[key];saveMeta();renderSettings();sfx('tap');}
 function renderTitleStats(){
   var el=document.getElementById('titleStats');if(!el)return;
-  el.textContent='Best '+(Number(bestScore())||0).toLocaleString()+'  \u00b7  Credits '+meta.credits.toLocaleString()+'  \u00b7  Hulls '+meta.hulls.length+'/'+HULLS.length;
+  var line='Best '+(Number(bestScore())||0).toLocaleString()+'  \u00b7  Credits '+meta.credits.toLocaleString()+'  \u00b7  Hulls '+meta.hulls.length+'/'+HULLS.length;
+  /* Prestige line appears once the player has prestiged OR has enough to.
+     Shows the current multiplier so the perk stays visible after it's earned. */
+  if((meta.prestige|0)>0){line+='  \u00b7  Prestige '+meta.prestige+' (+'+(meta.prestige*5)+'% credits)';}
+  el.textContent=line;
+  var pb=document.getElementById('prestigeBtn');
+  if(pb)pb.style.display=(meta.credits>=PRESTIGE_THRESHOLD)?'':'none';
   renderModes();renderDiff();renderDaily();renderLeaderboard();renderMute();
 }
 function makeRunCard(){
@@ -493,7 +560,7 @@ function addCombo(x,y){
   }
   return comboMult();
 }
-function addCredits(n,x,y){if(powerKind==='double')n*=2;run.credits+=n;if(x!=null)float(x,y,'+'+n,'#ffd166')}
+function addCredits(n,x,y){if(powerKind==='double')n*=2;n=Math.max(1,Math.round(n*prestigeMult()));run.credits+=n;if(x!=null)float(x,y,'+'+n,'#ffd166')}
 function shieldOn(){return run.shield>0}
 /* ----- spawn ----- */
 function gr(a,b){return a+rng()*(b-a);}
@@ -560,9 +627,12 @@ function spawnFormation(){
 }
 function spawnBoss(){
   run.bossActive=true;
-  var type=run.stage>=9?[4,0,1,2,3][(run.stage-9)%5]:(run.stage-1)%4;
+  /* Boss roster. Stage 1-8 cycles types 0..3 (the original quartet). Stage 9+
+     rotates through all six, with Ion Serpent (4) at stage 9 and Void Prism (5)
+     introducing at stage 10, then the cycle starts over. */
+  var type=run.stage>=9?[4,5,0,1,2,3][(run.stage-9)%6]:(run.stage-1)%4;
   var fire=70*diffCfg().fire;
-  boss={x:W/2,y:-70,vy:0.9*VS*Math.max(0.75,diffCfg().spd),hp:38+run.stage*22,maxhp:38+run.stage*22,t:0,dir:1,fire:fire,r:type===4?26:type===3?24:22,type:type,ang:0,grace:45};
+  boss={x:W/2,y:-70,vy:0.9*VS*Math.max(0.75,diffCfg().spd),hp:38+run.stage*22,maxhp:38+run.stage*22,t:0,dir:1,fire:fire,r:type===5?28:type===4?26:type===3?24:22,type:type,ang:0,grace:45};
   float(W/2,H/2-58,BOSS_NAME[type],'#ff4d5e');float(W/2,H/2-40,'WARNING!','#ff4d5e');announce('Boss incoming: '+BOSS_NAME[type]+'.');sfx('boss');
 }
 /* A3363: a mid-stage mini-boss that guards the wave before the boss. */
@@ -634,6 +704,12 @@ function update(dt){
         boss.fire=Math.max(16,38-run.stage*3);boss.ang+=0.55;
         var ba=Math.atan2(run.py-boss.y,run.px-boss.x);
         for(var ik=0;ik<5;ik++){var ia=ba+Math.sin(boss.t*0.07+ik*0.9)*0.32;run.bullets.push({eb:1,x:boss.x,y:boss.y+14,vx:Math.cos(ia)*3*VS,vy:Math.sin(ia)*3*VS,dmg:1});}
+      }else if(boss.type===5){ /* Void Prism: rotating hex ring, plus a tracking shard every third volley. Phase 2 fattens the ring. */
+        boss.fire=Math.max(16,36-run.stage*3);boss.ang+=0.42;
+        boss.vol=((boss.vol||0)+1)%3;
+        var vn=boss.phase2?8:6;
+        for(var vk=0;vk<vn;vk++){var va=boss.ang+vk*(Math.PI*2/vn);run.bullets.push({eb:1,x:boss.x,y:boss.y+10,vx:Math.cos(va)*2.1*VS,vy:Math.sin(va)*2.1*VS+0.35*VS,dmg:1});}
+        if(boss.vol===2){var vba=Math.atan2(run.py-boss.y,run.px-boss.x);run.bullets.push({eb:1,x:boss.x,y:boss.y+14,vx:Math.cos(vba)*3.6*VS,vy:Math.sin(vba)*3.6*VS,dmg:1});}
       }else{ /* Gate Warden: 3-way spread */
         boss.fire=Math.max(24,58-run.stage*4);
         for(var k=-1;k<=1;k++){run.bullets.push({eb:1,x:boss.x,y:boss.y+22,vx:k*1.6,vy:3.2*VS,dmg:1});}
@@ -776,7 +852,7 @@ function nextThreat(stage){
 function showIntro(main,sub){run.introMain=main;run.introSub=sub||'';run.introT=170;}
 function killBoss(){
   var bx=boss.x,by=boss.y,bt=boss.type||0;
-  var bossCol=bt===1?'#c060ff':bt===2?'#3fae3f':bt===3?'#e09000':bt===4?'#2a9ac0':'#e04040';
+  var bossCol=bt===1?'#c060ff':bt===2?'#3fae3f':bt===3?'#e09000':bt===4?'#2a9ac0':bt===5?'#8a42ff':'#e04040';
   burst(bx,by,bossCol,90);deathRing(bx,by,bossCol,120);var bCr=150+run.stage*60;run.bossCredits=(run.bossCredits||0)+bCr;addCredits(bCr,bx,by);
   run.score+=1200+run.stage*400;float(bx,by,'BOSS DOWN!','#ffd166');
   run.beat=BOSS_NAME[bt]+' DEFEATED!';run.beatT=130;announce(BOSS_NAME[bt]+' defeated. Stage '+run.stage+'.');
@@ -873,7 +949,16 @@ function hurtPlayer(){
   if(run.zen){run.inv=70;burst(run.px,run.py,'#7ef0ff',18);float(run.px,run.py-20,'ZEN','#7ef0ff');return;}
   if(shieldOn()){run.shield=Math.max(0,run.shield-1);run.inv=70;burst(run.px,run.py,'#4cc9f0',22);float(run.px,run.py,'SHIELD','#4cc9f0');try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}return}
   run.health--;run.inv=110;run.hitFlash=14;run.waveHits=(run.waveHits||0)+1;burst(run.px,run.py,'#ff4d5e',44);shake(18);sfx('bad');try{navigator.vibrate&&navigator.vibrate(35)}catch(e){};
-  if(run.health<=0){if(!run.reviveUsed&&(HULLS[meta.hull]||HULLS[0]).bonus&&(HULLS[meta.hull]||HULLS[0]).bonus.revive){run.reviveUsed=true;run.health=1;run.inv=200;burst(run.px,run.py,'#ff8833',60);deathRing(run.px,run.py,'#ff8833',80);float(run.px,run.py-30,'PHOENIX REVIVE!','#ff8833');shake(14);sfx('boss');return;}endRun(false);}
+  if(run.health<=0){
+    if(!run.reviveUsed&&(HULLS[meta.hull]||HULLS[0]).bonus&&(HULLS[meta.hull]||HULLS[0]).bonus.revive){run.reviveUsed=true;run.health=1;run.inv=200;burst(run.px,run.py,'#ff8833',60);deathRing(run.px,run.py,'#ff8833',80);float(run.px,run.py-30,'PHOENIX REVIVE!','#ff8833');shake(14);sfx('boss');return;}
+    /* Ad-rewarded continue: one chance per run, only when JVDS.ads is wired
+       (arcade app, native build). Pauses the field and shows the offer; the
+       Yes/No buttons wire up at the bottom of the file alongside other menus.
+       On the public website window.JVDS.ads is undefined and this falls
+       through to the normal end-run, so the game plays identically there. */
+    if(!run.adRevived&&window.JVDS&&window.JVDS.ads&&window.JVDS.ads.isAvailable()){run.adRevived=true;offerAdRevive();return;}
+    endRun(false);
+  }
 }
 /* ----- render ----- */
 function drawSpr(sp,cx,cy){var w=sp.width*SS,h=sp.height*SS;ctx.drawImage(sp,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}
@@ -909,10 +994,11 @@ function render(){
     else if(boss.type===2){/* Swarm Hive: aim line to player */ctx.globalAlpha=0.5;ctx.strokeStyle='#3fae3f';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(boss.x,boss.y+18);ctx.lineTo(run.px,run.py);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
     else if(boss.type===3){/* Solar Striker: 4-spoke preview */ctx.globalAlpha=0.5;ctx.strokeStyle='#e09000';ctx.lineWidth=2;for(var st4=0;st4<4;st4++){var sa4=boss.ang+st4*Math.PI/2;ctx.beginPath();ctx.moveTo(boss.x,boss.y);ctx.lineTo(boss.x+Math.cos(sa4)*56,boss.y+Math.sin(sa4)*56);ctx.stroke();}ctx.globalAlpha=1;}
     else if(boss.type===4){/* Ion Serpent: fan preview toward the ship */ctx.globalAlpha=0.5;ctx.strokeStyle='#2a9ac0';ctx.lineWidth=2;var ba4=Math.atan2(run.py-boss.y,run.px-boss.x);for(var ik4=0;ik4<5;ik4++){var ia4=ba4+Math.sin(boss.t*0.07+ik4*0.9)*0.32;ctx.beginPath();ctx.moveTo(boss.x,boss.y+14);ctx.lineTo(boss.x+Math.cos(ia4)*54,boss.y+14+Math.sin(ia4)*54);ctx.stroke();}ctx.globalAlpha=1;}
+    else if(boss.type===5){/* Void Prism: hex-ring preview */ctx.globalAlpha=0.5;ctx.strokeStyle='#8a42ff';ctx.lineWidth=2;var vn5=boss.phase2?8:6;for(var vk5=0;vk5<vn5;vk5++){var va5=boss.ang+vk5*(Math.PI*2/vn5);ctx.beginPath();ctx.moveTo(boss.x,boss.y);ctx.lineTo(boss.x+Math.cos(va5)*58,boss.y+Math.sin(va5)*58);ctx.stroke();}ctx.globalAlpha=1;}
     else{ctx.globalAlpha=0.45+0.55*Math.abs(Math.sin(boss.t*0.7));ctx.strokeStyle='#ff4d5e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(boss.x,boss.y,boss.r+16,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   }
     if(boss.phase2){ctx.globalAlpha=0.3+0.25*Math.abs(Math.sin(nowMs*0.006));ctx.strokeStyle='#ff1a1a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(boss.x,boss.y,boss.r+28+6*Math.abs(Math.sin(nowMs*0.008)),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
-    var bsp=BOSS_SPR[boss.type||0];drawSpr(bsp,boss.x,boss.y);if(boss.flash>0){var bw=bsp.width*SS,bh=bsp.height*SS;ctx.globalAlpha=Math.min(0.8,boss.flash/6*0.8);ctx.fillStyle='#fff';ctx.fillRect(Math.round(boss.x-bw/2),Math.round(boss.y-bh/2),bw,bh);ctx.globalAlpha=1;}ctx.fillStyle='#2a0505';ctx.fillRect(boss.x-84,boss.y-78,168,11);ctx.fillStyle=(boss.type===1?'#c060ff':boss.type===2?'#3fae3f':boss.type===3?'#e09000':boss.type===4?'#2a9ac0':'#ff4d5e');ctx.fillRect(boss.x-84,boss.y-78,168*Math.max(0,boss.hp/boss.maxhp),11)}
+    var bsp=BOSS_SPR[boss.type||0];drawSpr(bsp,boss.x,boss.y);if(boss.flash>0){var bw=bsp.width*SS,bh=bsp.height*SS;ctx.globalAlpha=Math.min(0.8,boss.flash/6*0.8);ctx.fillStyle='#fff';ctx.fillRect(Math.round(boss.x-bw/2),Math.round(boss.y-bh/2),bw,bh);ctx.globalAlpha=1;}ctx.fillStyle='#2a0505';ctx.fillRect(boss.x-84,boss.y-78,168,11);ctx.fillStyle=(boss.type===1?'#c060ff':boss.type===2?'#3fae3f':boss.type===3?'#e09000':boss.type===4?'#2a9ac0':boss.type===5?'#8a42ff':'#ff4d5e');ctx.fillRect(boss.x-84,boss.y-78,168*Math.max(0,boss.hp/boss.maxhp),11)}
   /* player bullets: paired cyan orbs with glow trail */
   for(var b=0;b<run.bullets.length;b++){var sb=run.bullets[b];
     if(!sb.eb){ctx.globalAlpha=0.18;ctx.fillStyle='#8fe6ff';ctx.beginPath();ctx.arc(sb.x,sb.y,10,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
@@ -1062,7 +1148,46 @@ document.addEventListener('visibilitychange',function(){
   if(run&&!run.over){saveLastRun();saveMeta();if(!run.paused&&!pauseModalOpen()){run.paused=true;lastT=0;updatePauseBtn();showPauseMenu();}}
 });
 window.addEventListener('pagehide',function(){if(run&&!run.over){saveLastRun();saveMeta();}});
-document.getElementById('startBtn').onclick=function(){if(helpOpen())toggleHelp(false);storyBegin();startRun()};
+document.getElementById('startBtn').onclick=function(){
+  if(helpOpen())toggleHelp(false);
+  var go=function(){storyBegin();startRun();};
+  /* Interstitial between runs only: first launch of a session runs straight.
+     The facade enforces its own cooldown + session warm-up, so we just call
+     it and continue regardless of outcome. On the public site this is a
+     straight no-op (window.JVDS.ads is undefined). */
+  if((meta.quests&&meta.quests.runs>0)&&window.JVDS&&window.JVDS.ads&&window.JVDS.ads.isAvailable()){
+    try{window.JVDS.ads.interstitial('nova-siege-run-start').then(go).catch(go);}catch(e){go();}
+  } else { go(); }
+};
+/* Ad-rewarded continue button handlers. The overlay element itself is
+   injected by nova-siege.html; these handlers wire its two buttons. The
+   existence check lets the game still boot on older site builds that
+   haven't been re-deployed with the new overlay. */
+var adReviveYesEl=document.getElementById('adReviveYes');
+if(adReviveYesEl)adReviveYesEl.onclick=function(){
+  if(!window.JVDS||!window.JVDS.ads||!window.JVDS.ads.isAvailable()){hideAdRevive();endRun(false);return;}
+  adReviveYesEl.disabled=true;adReviveYesEl.textContent='Loading ad\u2026';
+  window.JVDS.ads.rewarded('nova-siege-continue',function(granted){
+    hideAdRevive();
+    if(granted)resumeAfterAdRevive();
+    else endRun(false);
+  });
+};
+var adReviveNoEl=document.getElementById('adReviveNo');
+if(adReviveNoEl)adReviveNoEl.onclick=function(){hideAdRevive();endRun(false);};
+/* Prestige button: trades all current credits for a permanent +5% earn
+   bonus per level. Confirms before wiping credits. Hulls and upgrades
+   stay, so only the credit bank resets. */
+var prestigeBtnEl=document.getElementById('prestigeBtn');
+if(prestigeBtnEl)prestigeBtnEl.onclick=function(){
+  if(meta.credits<PRESTIGE_THRESHOLD){sfx('tap');return;}
+  var next=(meta.prestige|0)+1;
+  var msg='Trade '+meta.credits.toLocaleString()+' credits for Prestige '+next+'?\n\nYour hulls and upgrades stay. All credits go back to zero, and every future credit earns +'+(next*5)+'% from now on.';
+  if(!window.confirm(msg)){return;}
+  meta.prestige=next;meta.credits=0;saveMeta();
+  renderUpgrades();renderCredits();renderTitleStats();renderSkins();
+  sfx('boss');
+};
 document.getElementById('menuUpBtn').onclick=openMenu;
 document.getElementById('menuBack').onclick=closeMenu;
 document.getElementById('shopLeave').onclick=leaveShop;
