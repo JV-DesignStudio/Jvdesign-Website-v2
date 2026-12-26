@@ -2465,7 +2465,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-adventure-workshop",
       "title": "Roblox Adventure Workshop - JV Design Studio",
-      "desc": "Build a roblox adventure in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox adventure in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2480,7 +2480,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-battle-workshop",
       "title": "Roblox Battle Arena Workshop - JV Design Studio",
-      "desc": "Build a roblox battle arena in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox battle arena in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2530,7 +2530,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-horror-workshop",
       "title": "Roblox Horror Workshop - JV Design Studio",
-      "desc": "Build a roblox horror in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox horror in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2548,7 +2548,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-obby-workshop",
       "title": "Roblox Obby Workshop - JV Design Studio",
-      "desc": "Build a roblox obby in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox obby in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2566,7 +2566,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-pirate-workshop",
       "title": "Roblox Pirate Workshop - JV Design Studio",
-      "desc": "Build a roblox pirate in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox pirate in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2629,7 +2629,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-simulator-workshop",
       "title": "Roblox Simulator Workshop - JV Design Studio",
-      "desc": "Build a roblox simulator in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox simulator in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -2648,7 +2648,7 @@ window.JVDS_CONTENT = {
     {
       "id": "roblox-tycoon-workshop",
       "title": "Roblox Tycoon Workshop - JV Design Studio",
-      "desc": "Build a roblox tycoon in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking.",
+      "desc": "Build a roblox tycoon in Roblox Studio. 6 steps with Lua code, checkpoint quizzes and progress tracking. Ages 10+.",
       "engine": "Roblox",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -5940,7 +5940,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-24T10:06:35.000Z",
+    "generated": "2026-12-26T13:01:37.000Z",
     "workshops": 218,
     "workshopPages": 227,
     "games": 34,
