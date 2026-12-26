@@ -1930,4 +1930,201 @@
     },
     reset: () => { resetRun(); hideStart(); hidePause(); }
   };
+
+  /* =====================================================
+     PHASE 5: Rewarded ads + Firefly Mastery (A3953)
+     -----------------------------------------------------
+     Three ad hooks (revive at the lantern, run-end score
+     bonus, interstitial on Play Again) and a 3-tier
+     Firefly Mastery system keyed on localStorage. Same
+     pattern as Nova Siege / Citadel / Gem Match. On the
+     public website window.JVDS.ads is undefined and every
+     path falls through to the normal flow.
+     ===================================================== */
+  const FF_MASTERY_KEY = 'jvds_lumo_firefly_mastery';
+  let ffAdRevived = false, ffAdBonusUsed = false, ffRunCounted = false;
+  function ffAdsReady(){
+    return !!(window.JVDS && window.JVDS.ads && window.JVDS.ads.isAvailable());
+  }
+  function ffMastery(){
+    try { return parseInt(localStorage.getItem(FF_MASTERY_KEY) || '0', 10) || 0; }
+    catch(e){ return 0; }
+  }
+  function ffSetMastery(n){
+    try { localStorage.setItem(FF_MASTERY_KEY, String(n)); } catch(e){}
+  }
+  function ffMasteryTier(){
+    const n = ffMastery();
+    return n >= 25 ? 3 : n >= 10 ? 2 : n >= 3 ? 1 : 0;
+  }
+  // Start-of-run score seed (visible on the HUD) rewarded by mastery tier.
+  function ffMasteryScoreBonus(){
+    const t = ffMasteryTier();
+    return t === 3 ? 50 : t === 2 ? 25 : t === 1 ? 10 : 0;
+  }
+  function ffRenderMasteryLine(){
+    const el = document.getElementById('ffMasteryLine');
+    if (!el) return;
+    const n = ffMastery(), t = ffMasteryTier();
+    if (t === 0) {
+      el.textContent = n > 0 ? ('Mastery: ' + (3 - n) + ' runs to Tier 1 (+10 score)') : '';
+      return;
+    }
+    const next = t === 1 ? ('+10 score \u00b7 ' + Math.max(0, 10 - n) + ' to Tier 2')
+               : t === 2 ? ('+25 score \u00b7 ' + Math.max(0, 25 - n) + ' to Tier 3')
+               :           '+50 score \u00b7 mastered';
+    el.textContent = '\u2605 Mastery ' + t + ' \u00b7 ' + next;
+  }
+
+  // Wrap resetRun: seed score with the mastery bonus and reset per-run flags.
+  const _origResetRun = resetRun;
+  resetRun = function(){
+    ffAdRevived = false;
+    ffAdBonusUsed = false;
+    ffRunCounted = false;
+    _origResetRun.apply(this, arguments);
+    const bonus = ffMasteryScoreBonus();
+    if (bonus > 0) {
+      score = bonus;
+      try { updateHud(true); } catch(e){}
+    }
+  };
+
+  // Build the revive offer overlay lazily so the site never ships extra
+  // DOM to pages that never trigger it.
+  function ensureFFReviveOverlay(){
+    let ov = document.getElementById('ffAdRevive');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'ffAdRevive';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.style.cssText = 'display:none;position:fixed;inset:0;z-index:100070;align-items:center;justify-content:center;background:rgba(12,7,22,.85);backdrop-filter:blur(6px);padding:20px';
+    ov.innerHTML = ''
+      + '<div style="max-width:380px;width:100%;background:#1a1035;border:1px solid rgba(255,209,102,.4);border-radius:18px;padding:22px 20px;text-align:center;color:#efe6ff;font-family:inherit;box-shadow:0 20px 40px rgba(0,0,0,.5)">'
+      + '<div style="font-size:3rem;margin-bottom:8px;line-height:1">\ud83d\udd36</div>'
+      + '<div style="font-size:1.2rem;font-weight:800;color:#ffd166;margin-bottom:6px">Lantern Dimming</div>'
+      + '<div style="font-size:.9rem;color:#dcd0ff;margin-bottom:14px">Watch a short vision and Lumo relights the lantern to 60%.</div>'
+      + '<button type="button" id="ffAdReviveYes" style="display:block;width:100%;padding:12px;border-radius:10px;border:0;background:linear-gradient(135deg,#9040ee,#5b21b6);color:#fff;font:800 .95rem inherit;cursor:pointer;margin-bottom:8px">\ud83d\udcfa Watch ad to revive</button>'
+      + '<button type="button" id="ffAdReviveNo" style="display:block;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#dcd0ff;font:700 .85rem inherit;cursor:pointer">Let the garden dim</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    document.getElementById('ffAdReviveYes').addEventListener('click', ffHandleAdRevive);
+    document.getElementById('ffAdReviveNo').addEventListener('click', ffHandleAdDecline);
+    return ov;
+  }
+  function showFFReviveOverlay(){ ensureFFReviveOverlay().style.display = 'flex'; }
+  function hideFFReviveOverlay(){
+    const ov = document.getElementById('ffAdRevive');
+    if (ov) ov.style.display = 'none';
+  }
+
+  // Wrap finishRun: intercept 'fail' before the storyRun modal shows so the
+  // player can trade an ad for a half-glow revive. One revive per run.
+  const _origFinishRun = finishRun;
+  let _ffPendingFail = false;
+  finishRun = function(outcome){
+    if (outcome === 'fail' && !ffAdRevived && !finished && run && ffAdsReady()) {
+      ffAdRevived = true;
+      _ffPendingFail = true;
+      paused = true;
+      try { updateHud(true); } catch(e){}
+      const yes = document.getElementById('ffAdReviveYes');
+      if (yes) { yes.disabled = false; yes.textContent = '\ud83d\udcfa Watch ad to revive'; }
+      showFFReviveOverlay();
+      return;
+    }
+    _origFinishRun.apply(this, arguments);
+  };
+  function ffHandleAdRevive(){
+    const btn = document.getElementById('ffAdReviveYes');
+    if (!ffAdsReady() || !window.JVDS.ads.rewarded) { hideFFReviveOverlay(); paused = false; _ffPendingFail = false; _origFinishRun('fail'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Loading ad\u2026'; }
+    window.JVDS.ads.rewarded('lumo-firefly-continue', function(granted){
+      hideFFReviveOverlay();
+      if (granted) {
+        glow = 60;
+        paused = false;
+        _ffPendingFail = false;
+        try { updateHud(true); } catch(e){}
+      } else {
+        paused = false;
+        _ffPendingFail = false;
+        _origFinishRun('fail');
+      }
+    });
+  }
+  function ffHandleAdDecline(){
+    hideFFReviveOverlay();
+    paused = false;
+    _ffPendingFail = false;
+    _origFinishRun('fail');
+  }
+
+  // Wrap addModalResult: mark the run against mastery once, and inject a
+  // +50% score ad button into the storyRun result modal alongside the
+  // existing Save / Change setup buttons.
+  const _origAddModalResult = addModalResult;
+  addModalResult = function(){
+    _origAddModalResult.apply(this, arguments);
+    if (!ffRunCounted) {
+      ffRunCounted = true;
+      ffSetMastery(ffMastery() + 1);
+      ffRenderMasteryLine();
+    }
+    const card = document.querySelector('.sr-modal.show .sr-modal-card');
+    if (!card || card.querySelector('.ff-ad-bonus')) return;
+    if (ffAdBonusUsed || !ffAdsReady() || !window.JVDS.ads.rewarded || score <= 0) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ff-run-card ff-ad-bonus';
+    btn.textContent = '\ud83d\udcfa Watch ad: +50% score (' + Math.round(score * 0.5) + ')';
+    btn.addEventListener('click', function(){
+      if (ffAdBonusUsed) return;
+      btn.disabled = true;
+      btn.textContent = 'Loading ad\u2026';
+      window.JVDS.ads.rewarded('lumo-firefly-bonus', function(granted){
+        if (granted) {
+          ffAdBonusUsed = true;
+          const bonus = Math.round(score * 0.5);
+          score += bonus;
+          best = Math.max(best, score);
+          try { lsSet('jvds_lumo_best', String(best)); } catch(e){}
+          const stats = card.querySelector('.ff-modal-extra');
+          if (stats) {
+            stats.textContent = starText(starsFor(score)) + ' \u00b7 Best ' + best + ' \u00b7 ' + wavesCleared + ' board' + (wavesCleared === 1 ? '' : 's') + ' \u00b7 ' + fireflies + ' firefly rescue' + (fireflies === 1 ? '' : 's');
+          }
+          btn.textContent = '\u2713 Score boosted! +' + bonus;
+        } else {
+          btn.disabled = false;
+          btn.textContent = '\ud83d\udcfa Ad not finished - try again';
+        }
+      });
+    });
+    card.insertBefore(btn, card.querySelector('.sr-again') || null);
+  };
+
+  // Interstitial on Play Again. Capture-phase so we gate on the facade
+  // first; on the web we don't intercept and the StoryRun's own handler
+  // restarts normally. The bypass flag lets the re-dispatched click reach
+  // the StoryRun handler without re-triggering this interstitial path.
+  document.addEventListener('click', function(e){
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const again = t.closest('.sr-modal.show .sr-again');
+    if (!again) return;
+    if (again._ffBypass) { again._ffBypass = false; return; }
+    if (!ffAdsReady() || !window.JVDS.ads.interstitial) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const go = function(){
+      again._ffBypass = true;
+      again.click();
+    };
+    try { window.JVDS.ads.interstitial('lumo-firefly-run-start').then(go).catch(go); }
+    catch(_){ go(); }
+  }, true);
+
+  // Boot: show the mastery line on the start screen before the first run.
+  ffRenderMasteryLine();
 })();

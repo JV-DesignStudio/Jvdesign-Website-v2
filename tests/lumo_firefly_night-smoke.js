@@ -104,7 +104,15 @@ async function viewport(browser, base, width, height) {
   if (!again) await page.evaluate(() => window.__lumoFirefly.restart());
   await sleep(500);
   const restarted = await page.evaluate(() => window.__lumoFirefly.state());
-  check(tag + ': restart starts a fresh run', restarted.running && restarted.score === 0, JSON.stringify({ running: restarted.running, score: restarted.score }));
+  // A3954 Firefly Mastery seeds the next run's score with a tier bonus
+  // (tier 1 = 10, tier 2 = 25, tier 3 = 50), so "fresh" means score equals
+  // whatever that bonus is, not necessarily 0.
+  const masteryBonus = await page.evaluate(() => {
+    const n = parseInt(localStorage.getItem('jvds_lumo_firefly_mastery') || '0', 10) || 0;
+    const tier = n >= 25 ? 3 : n >= 10 ? 2 : n >= 3 ? 1 : 0;
+    return tier === 3 ? 50 : tier === 2 ? 25 : tier === 1 ? 10 : 0;
+  });
+  check(tag + ': restart starts a fresh run', restarted.running && restarted.score === masteryBonus, JSON.stringify({ running: restarted.running, score: restarted.score, masteryBonus }));
 
   // Fail path.
   await page.evaluate(() => window.__lumoFirefly.finish('fail'));
