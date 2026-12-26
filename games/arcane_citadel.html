@@ -16,7 +16,7 @@
      Keep in sync with the Content-Security-Policy line in _headers, minus
      frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NrMiHUurA+TJDKUj1/kB4c0gbYlfz4Csk7+1CNPpNKk=' 'sha256-S/e7LvW4FXpF4fnVkw077kYNv4+LAPLTW4NjbSN2Ynw=' 'sha256-wYQGHM4FzbPRgKe0d72BPWo92papS7I44hhF6slMt5c=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5ZS1og6Bjw/ORUeDsQOvhE5hOcql7b5QJqBQF0F2IUs=' 'sha256-S/e7LvW4FXpF4fnVkw077kYNv4+LAPLTW4NjbSN2Ynw=' 'sha256-mibWBzgu4jbgdR8c7oNrMUKyIFQSYNDlWu6c2Nhy3bo=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <script defer src="/assets/js/ui-delegate.js"></script>
 <script defer src="/compat-badge.js"></script>
@@ -267,6 +267,15 @@ body.citadel-in-play #oneNightBanner{opacity:0;visibility:hidden}
     <button class="rune-btn" style="background:rgba(60,0,120,.4);margin-top:4px" data-on="openLB" data-on-plain>🏆 Best Runs</button>
 </div>
 
+<!-- AD REVIVE OFFER (shown instead of game-over when JVDS.ads is wired) -->
+<div id="screen-ad-revive" class="screen hidden">
+    <div class="screen-glyph">⚔️</div>
+    <div class="screen-title">Hold the Gate?</div>
+    <div class="screen-sub" style="margin-bottom:12px">Watch a short vision - Ember will stand again at 40% of the Citadel's strength.</div>
+    <button id="citadel-ad-revive-yes" class="rune-btn" data-on="citadelAdRevive" data-on-plain style="margin-bottom:10px">📺 Watch ad to continue</button>
+    <button class="rune-btn" style="background:rgba(60,0,120,.4);margin-top:4px" data-on="citadelAdDeclineRevive" data-on-plain>Let the Citadel fall</button>
+</div>
+
 <!-- WAVE COMPLETE + SHOP -->
 <div id="screen-wave">
     <div class="wave-panel">
@@ -285,6 +294,7 @@ body.citadel-in-play #oneNightBanner{opacity:0;visibility:hidden}
             <div class="shop-coins">You have <span id="shop-coins-display">0</span> ✦ coins</div>
             <div class="shop-grid" id="shop-grid"></div>
         </div>
+        <button id="wc-ad-2x" class="rune-btn" data-on="citadelAd2xCoins" data-on-plain style="display:none;margin:4px 0 6px;width:100%;background:rgba(60,0,120,.45);font-size:.85rem;padding:10px 14px">📺 Watch ad: double this wave's coins</button>
         <button class="shop-skip" data-on="startNextWave" data-on-plain>→ Enter Wave <span id="wc-next">2</span></button>
     </div>
 </div>
@@ -345,6 +355,17 @@ const SPELLS = {
         borderColor:'rgba(80,180,255,.5)',
         fireRate:580, dmg:2, projectileColor:'#80d0ff',
         fire(px,py,target,player){ fireIceShard(px,py,target,player); },
+    },
+    // Radiant: piercing light beam that trickle-heals the gate on repeated hits.
+    // Baseline pierces one more foe than Water, slower than Wind but faster than Water.
+    // Distinguished by the per-N-hit heal pulse, which no other element offers.
+    radiant: {
+        id:'radiant', name:'Radiant', emoji:'✨', color:'#ffe9b0', glowColor:'rgba(255,220,120,.8)',
+        flavor:'Pierces ranks. Mends the gate as it burns.',
+        tag:'Heal', tagBg:'rgba(220,180,40,.3)', tagColor:'#ffe080',
+        borderColor:'rgba(255,220,120,.5)',
+        fireRate:420, dmg:1, projectileColor:'#ffe9b0',
+        fire(px,py,target,player){ fireRadiant(px,py,target,player); },
     },
 };
 
@@ -499,6 +520,14 @@ const ELEMENT_UPGRADES = {
         {id:'iceRange',   icon:'🏔️',name:'Mountain\'s Reach', desc:'Shard range +35%',                      baseCost:4, maxOwned:6, stat:'rangeBonus',   inc:0.35},
         {id:'iceRate',    icon:'⛄', name:'Blizzard Tempo',    desc:'Cast speed +25%',                       baseCost:4, maxOwned:6, stat:'fireRateBonus',inc:0.25},
     ],
+    radiant:[
+        {id:'radiantDmg',   icon:'🌟', name:'Dawnbreaker',     desc:'Radiant beam damage +2',            baseCost:4, maxOwned:99,stat:'dmg',           inc:2},
+        {id:'radiantHeal',  icon:'💛', name:'Blessed Light',   desc:'Heal pulse restores +1 extra HP',   baseCost:5, maxOwned:3, stat:'radiantHeal',   inc:1},
+        {id:'radiantFast',  icon:'✨', name:'Twin Suns',       desc:'Heal pulse triggers every 3rd hit', baseCost:7, maxOwned:1, stat:'radiantFast',   inc:1},
+        {id:'radiantPierce',icon:'🔆', name:'Divine Pierce',   desc:'Beam pierces +2 more foes',         baseCost:4, maxOwned:6, stat:'pierceCount',   inc:2},
+        {id:'radiantRange', icon:'🌞', name:'Noon\'s Gaze',    desc:'Spell range +35%',                  baseCost:4, maxOwned:6, stat:'rangeBonus',    inc:0.35},
+        {id:'radiantRate',  icon:'⏳', name:'Sunlit Cadence',  desc:'Cast speed +25%',                   baseCost:4, maxOwned:6, stat:'fireRateBonus', inc:0.25},
+    ],
 };
 
 // ══════════════════════════════════════════════════════════
@@ -548,6 +577,7 @@ const SFX={
     poison:    ()=>{ playTone(120,'sawtooth',0.1,0.25,0.02,0.2,80); },
     wind:      ()=>{ playNoise(0.09,0.14,1200); playTone(600,'sine',0.05,0.1,0.01,0.08,400); },
     ice:       ()=>{ playTone(1200,'sine',0.1,0.18,0.005,0.15,600); playNoise(0.04,0.1,5000); },
+    radiant:   ()=>{ playTone(1200,'triangle',0.1,0.22,0.01,0.18,900); playTone(1800,'sine',0.06,0.14,0.005,0.11,1400); },
     hit:       ()=>{ playNoise(0.07,0.06,600); },
     killEnemy: ()=>{ playTone(280,'square',0.06,0.1,0.005,0.08,140); },
     bossHit:   ()=>{ playNoise(0.15,0.12,400); playTone(100,'sawtooth',0.12,0.15,0.01,0.12); },
@@ -771,6 +801,8 @@ function initGame(){
         pushForce:1,cyclone:0,windTriple:0,
         // ice
         freezeDuration:1,shatterBonus:0,iceNova:0,
+        // radiant
+        radiantHeal:0,radiantFast:0,_radiantHits:0,
         // universal extras
         wardBonus:0, soulHarvest:0, coinBonus:0,
     };
@@ -1472,6 +1504,21 @@ function fireIceShard(px,py,target,pl){
     SFX.ice(); lastShot=Date.now();
 }
 
+// RADIANT, piercing light beam; collision branch applies a periodic heal
+// pulse to the gate so the spell trickles healing while it damages.
+function fireRadiant(px,py,target,pl){
+    const targets=[target];
+    if(pl.multiTarget){const{enemy:t2}=nearestEnemy(px,py,[target]);if(t2)targets.push(t2);}
+    for(const t of targets){
+        const a=Math.atan2(t.y-py,t.x-px);
+        projectiles.push({x:px,y:py,vx:Math.cos(a)*12,vy:Math.sin(a)*12,
+            life:1,decay:.009,r:6,color:'#ffe9b0',glow:'#ffcf6a',
+            type:'radiant',dmg:pl.dmg,pl,pierceLeft:pl.pierceCount+1,hitSet:new Set(),
+        });
+    }
+    SFX.radiant(); lastShot=Date.now();
+}
+
 // ══════════════════════════════════════════════════════════
 // UPDATE
 // ══════════════════════════════════════════════════════════
@@ -1931,6 +1978,22 @@ function update(dt){
                     en.slowTimer=Math.max(en.slowTimer,120);
                     spawnParticles(p.x,p.y,'#80d0ff',6,4);
                     shakeAmt=Math.max(shakeAmt,3+p.dmg);
+                }else if(p.type==='radiant'){
+                    en.hp-=p.dmg*dmgMult;
+                    // Heal cadence: every 5th radiant hit restores HP to the gate.
+                    // Twin Suns shortens the cadence to every 3rd. Blessed Light
+                    // stacks add extra HP per pulse. _radiantHits lives on the
+                    // player object so it survives upgrade re-renders.
+                    p.pl._radiantHits=(p.pl._radiantHits||0)+1;
+                    const period=p.pl.radiantFast?3:5;
+                    if(p.pl._radiantHits%period===0&&tower.hp<tower.maxHp){
+                        const heal=1+(p.pl.radiantHeal||0);
+                        tower.hp=Math.min(tower.hp+heal,tower.maxHp);
+                        try{updateHUD();}catch(e){}
+                        spawnParticles(tower.x,tower.y,'#ffe9b0',5,3);
+                    }
+                    spawnParticles(p.x,p.y,'#ffe9b0',5,4);
+                    shakeAmt=Math.max(shakeAmt,2+p.dmg);
                 }
 
                 if(en.hp<=0)killEnemy(en);
@@ -2680,6 +2743,140 @@ function restartGame(){
 // ══════════════════════════════════════════════════════════
 function loop(ts=0){draw(ts);animID=requestAnimationFrame(loop);}
 resize();loop();syncMuteBtn();
+
+// ══════════════════════════════════════════════════════════
+// PHASE 3 AD HOOKS (A3947)
+// Wraps gameOver/restartGame/showWaveComplete to offer rewarded
+// video at three income-lever moments: revive at the gate, 2x
+// coins after a boss-wave clear, and an interstitial on run start.
+// window.JVDS.ads is injected only inside the packaged JVDS Arcade
+// native app, so on the public website this is all guarded no-ops.
+// ══════════════════════════════════════════════════════════
+(function(){
+    var adReviveOffered = false;
+    var waveCoins2xDone = {};
+    function adsReady(){
+        return !!(window.JVDS && window.JVDS.ads && window.JVDS.ads.isAvailable())
+            && window.__citadelMode !== 'practice';
+    }
+    function hideAdRevive(){
+        var ov = document.getElementById('screen-ad-revive');
+        if(ov) ov.classList.add('hidden');
+    }
+    function resumeAfterRevive(){
+        // Clear enemies on screen so the revive isn't an instadeath; keep the
+        // active boss (if any) so the fight resumes mid-wave instead of skipping.
+        enemies = enemies.filter(function(e){ return e && e.type==='megaboss'; });
+        projectiles = []; arcs = []; scorchPools = []; vortexZones = []; poisonClouds = [];
+        if(tower){ tower.hp = Math.max(Math.round((tower.maxHp||100)*0.4), 20); }
+        playerHp = Math.max(playerHp, Math.round(playerMaxHp*0.5));
+        gameState = 'playing';
+        try{ updateHUD(); }catch(e){}
+        try{ updatePlayerHpBar(); }catch(e){}
+        try{ SFX.waveComplete(); }catch(e){}
+    }
+    function finalizeGameOver(){
+        // Clear the ad-revive sentinel so the guard in _origGameOver
+        // doesn't bounce the call straight back out.
+        gameState = 'start';
+        _origGameOver();
+    }
+
+    // Wrap gameOver: offer ad-rewarded revive once per run.
+    var _origGameOver = gameOver;
+    gameOver = function(){
+        if(gameState==='dead' || gameState==='ad-revive') return;
+        if(!adReviveOffered && adsReady()){
+            adReviveOffered = true;
+            gameState = 'ad-revive';
+            var ov = document.getElementById('screen-ad-revive');
+            if(ov){ ov.classList.remove('hidden'); return; }
+            // No overlay element (older site build): fall through to normal death.
+            adReviveOffered = false;
+        }
+        _origGameOver.apply(this, arguments);
+    };
+
+    // Reset per-run flags whenever a new run starts.
+    var _origStartGame = startGame;
+    startGame = function(){
+        adReviveOffered = false;
+        waveCoins2xDone = {};
+        _origStartGame.apply(this, arguments);
+    };
+
+    // Chain an interstitial before restartGame, only on the arcade native
+    // app and only when the facade's cooldown allows. Falls straight through
+    // on the web.
+    var _origRestartGame = restartGame;
+    restartGame = function(){
+        var args = arguments;
+        var go = function(){ _origRestartGame.apply(this, args); };
+        if(adsReady() && window.JVDS.ads.interstitial){
+            try{ window.JVDS.ads.interstitial('arcane-citadel-run-start').then(go).catch(go); return; }
+            catch(e){}
+        }
+        go();
+    };
+
+    // Surface the 2x-coins button only on boss-wave completions.
+    var _origShowWaveComplete = showWaveComplete;
+    showWaveComplete = function(){
+        _origShowWaveComplete.apply(this, arguments);
+        var btn = document.getElementById('wc-ad-2x');
+        if(!btn) return;
+        var earned = waveCoinsEarned|0;
+        var canOffer = isBossWave(wave) && adsReady() && earned>0 && !waveCoins2xDone[wave];
+        btn.style.display = canOffer ? '' : 'none';
+        if(canOffer){
+            btn.disabled = false;
+            btn.textContent = '\ud83d\udcfa Watch ad: double this wave\'s coins (+' + earned + ')';
+        }
+    };
+
+    // Data-on handlers (wired via ui-delegate.js on the buttons above).
+    window.citadelAdRevive = function(){
+        var btn = document.getElementById('citadel-ad-revive-yes');
+        if(!adsReady() || !window.JVDS.ads.rewarded){
+            hideAdRevive(); finalizeGameOver(); return;
+        }
+        if(btn){ btn.disabled = true; btn.textContent = 'Loading ad\u2026'; }
+        window.JVDS.ads.rewarded('arcane-citadel-continue', function(granted){
+            hideAdRevive();
+            if(btn){ btn.disabled = false; btn.textContent = '\ud83d\udcfa Watch ad to continue'; }
+            if(granted) resumeAfterRevive();
+            else finalizeGameOver();
+        });
+    };
+    window.citadelAdDeclineRevive = function(){
+        hideAdRevive();
+        finalizeGameOver();
+    };
+    window.citadelAd2xCoins = function(){
+        var btn = document.getElementById('wc-ad-2x');
+        if(!btn || waveCoins2xDone[wave]) return;
+        if(!adsReady() || !window.JVDS.ads.rewarded){ btn.style.display = 'none'; return; }
+        btn.disabled = true;
+        btn.textContent = 'Loading ad\u2026';
+        window.JVDS.ads.rewarded('arcane-citadel-2x', function(granted){
+            if(granted){
+                waveCoins2xDone[wave] = true;
+                var bonus = waveCoinsEarned|0;
+                coins += bonus;
+                var earnedEl = document.getElementById('wc-earned');
+                if(earnedEl) earnedEl.textContent = bonus * 2;
+                var coinsDisplay = document.getElementById('shop-coins-display');
+                if(coinsDisplay) coinsDisplay.textContent = coins;
+                try{ buildShop(); }catch(e){}
+                try{ updateHUD(); }catch(e){}
+                btn.textContent = '\u2713 Doubled!';
+            } else {
+                btn.disabled = false;
+                btn.textContent = '\ud83d\udcfa Ad not finished \u2014 try again';
+            }
+        });
+    };
+})();
 </script>
 <script src="../assets/js/strip-toggle.js"></script>
 
@@ -3049,11 +3246,40 @@ window.addEventListener('beforeunload', () => {
   var _spawnBoss=spawnBoss;
   window.spawnBoss=function(){ _spawnBoss.apply(this,arguments); if(calm&&activeBoss){ activeBoss.chargeSpeed*=0.8; activeBoss.chargeInterval*=1.25; } };
 
-  // ── MASTERY (now pays: coins at 3 clears, a free relic at 10) ──
+  // ── MASTERY (3 tiers: coins at 3 clears, a free relic at 10, the spell's
+  //    signature upgrade at 25). The signature is the "ultimate" one-shot
+  //    upgrade from that spell's shop pool - the one that most changes how
+  //    the element plays, so earning Tier 3 feels like unlocking a build. ──
+  var MASTERY_SIGNATURE={
+    lightning:'aoe',         // Runic Detonation (shockwave on every hit)
+    fire:     'burnSpread',  // Funeral Pyre (flames leap to nearby demons)
+    water:    'waterSplit',  // Tidewraith Fork (bolt splits on kill)
+    poison:   'contagion',   // The Spreading Rot (infection passes between foes)
+    wind:     'windCyclone', // Vortex Prison (traps foes in cyclones)
+    ice:      'frozenAoe',   // Glacial Nova (frozen death explodes)
+    radiant:  'radiantFast'  // Twin Suns (heal every 3rd hit)
+  };
+  function signatureFor(id){
+    var ups=(typeof ELEMENT_UPGRADES!=='undefined'&&ELEMENT_UPGRADES[id])||[];
+    var sigId=MASTERY_SIGNATURE[id];
+    for(var i=0;i<ups.length;i++){ if(ups[i].id===sigId) return ups[i]; }
+    return null;
+  }
+  function applySignatureUpgrade(sig){
+    if(!sig||!player) return;
+    shopOwned[sig.id]=(shopOwned[sig.id]||0)+1;
+    if(sig.stat==='wardBonus') player.wardBonus=(player.wardBonus||0)+sig.inc;
+    else if(sig.stat==='multiTarget') player.multiTarget=(player.multiTarget||0)+sig.inc;
+    else player[sig.stat]=(player[sig.stat]||0)+sig.inc;
+  }
   function mastery(){ return LS.json('jvds_citadel_mastery',{})||{}; }
   function markMastery(id){ var m=mastery(); m[id]=(m[id]||0)+1; LS.set('jvds_citadel_mastery',JSON.stringify(m)); }
-  function masteryTier(id){ var n=mastery()[id]||0; return n>=10?2:n>=3?1:0; }
-  function masteryLine(id){ var t=masteryTier(id); return t>=2?'Mastery 2: starts with a relic':t>=1?'Mastery 1: starts with +5 coins':''; }
+  function masteryTier(id){ var n=mastery()[id]||0; return n>=25?3:n>=10?2:n>=3?1:0; }
+  function masteryLine(id){
+    var t=masteryTier(id);
+    if(t>=3){ var sig=signatureFor(id); return 'Mastery 3: starts with '+(sig?sig.name:'a signature rune'); }
+    return t>=2?'Mastery 2: starts with a relic':t>=1?'Mastery 1: starts with +5 coins':'';
+  }
   function applyMasteryPerk(){
     if(!chosenSpell||isPractice()||isDaily()) return;
     var t=masteryTier(chosenSpell.id);
@@ -3067,6 +3293,7 @@ window.addEventListener('beforeunload', () => {
         markSeen(pick.id);
       }
     }
+    if(t>=3){ applySignatureUpgrade(signatureFor(chosenSpell.id)); }
   }
 
   // ── RELIC CHOICE + CODEX ──

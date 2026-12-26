@@ -835,3 +835,162 @@ updateDailyBadge();
 renderLB();
 
 function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// =====================================================
+// PHASE 4: Rewarded ads + Gem Mastery (A3951)
+// -----------------------------------------------------
+// Three ad hooks (plus-15s revive, 2x score, interstitial
+// on restart) and a persistent 3-tier mastery system that
+// mirrors the Nova Siege / Arcane Citadel pattern. All ad
+// paths check window.JVDS.ads.isAvailable() first and fall
+// through on the public website where the facade is
+// undefined.
+// =====================================================
+let gmAdExtendUsed = false, gmAd2xUsed = false, gmRunCounted = false;
+const GM_MASTERY_KEY = 'jvds_gem_match_mastery';
+function gmAdsReady(){
+  return !!(window.JVDS && window.JVDS.ads && window.JVDS.ads.isAvailable());
+}
+function gmMastery(){
+  try { return parseInt(localStorage.getItem(GM_MASTERY_KEY) || '0', 10) || 0; }
+  catch(e){ return 0; }
+}
+function gmSetMastery(n){
+  try { localStorage.setItem(GM_MASTERY_KEY, String(n)); } catch(e){}
+}
+function gmMasteryTier(){
+  const n = gmMastery();
+  return n >= 25 ? 3 : n >= 10 ? 2 : n >= 3 ? 1 : 0;
+}
+// Starting-timer bonus from mastery (seconds added to DURATION on init).
+function gmMasteryBonus(){
+  const t = gmMasteryTier();
+  return t === 3 ? 30 : t === 2 ? 20 : t === 1 ? 10 : 0;
+}
+function gmRenderMasteryLine(){
+  const el = document.getElementById('ssMasteryLine');
+  if (!el) return;
+  const t = gmMasteryTier(), n = gmMastery();
+  if (t === 0) {
+    el.textContent = n > 0 ? ('Mastery: ' + (3 - n) + ' plays to Tier 1 (+10s start)') : '';
+    return;
+  }
+  const next = t === 1 ? ('+10s start - ' + Math.max(0, 10 - n) + ' to Tier 2')
+             : t === 2 ? ('+20s start - ' + Math.max(0, 25 - n) + ' to Tier 3')
+             :           '+30s start - mastered';
+  el.textContent = '\u2605 Mastery ' + t + ' \u00b7 ' + next;
+}
+
+// Wrap init to reset per-run ad flags and apply the mastery starting bonus.
+const _gmOrigInit = init;
+init = function(){
+  gmAdExtendUsed = false;
+  gmAd2xUsed = false;
+  gmRunCounted = false;
+  _gmOrigInit.apply(this, arguments);
+  const bonus = gmMasteryBonus();
+  if (bonus > 0) {
+    timeLeft = DURATION + bonus;
+    try { updHUD(); } catch(e){}
+  }
+};
+
+// Wrap endGame to mark a completed play against mastery (once), re-render
+// the mastery line, and surface the two rewarded-ad buttons when applicable.
+const _gmOrigEndGame = endGame;
+endGame = function(){
+  _gmOrigEndGame.apply(this, arguments);
+  if (!gmRunCounted) {
+    gmRunCounted = true;
+    gmSetMastery(gmMastery() + 1);
+  }
+  gmRenderMasteryLine();
+  const extBtn = document.getElementById('gmAdExtend');
+  const dblBtn = document.getElementById('gmAd2x');
+  if (extBtn) {
+    const canExt = !gmAdExtendUsed && gmAdsReady();
+    extBtn.style.display = canExt ? '' : 'none';
+    extBtn.disabled = false;
+    extBtn.textContent = '\ud83d\udcfa Watch ad: +15 seconds';
+  }
+  if (dblBtn) {
+    const canDbl = !gmAd2xUsed && gmAdsReady() && score > 0;
+    dblBtn.style.display = canDbl ? '' : 'none';
+    dblBtn.disabled = false;
+    dblBtn.textContent = '\ud83d\udcfa Watch ad: double final score (+' + score.toLocaleString() + ')';
+  }
+};
+
+// +15 seconds rewarded: hides the game-over overlay, sets a short extension
+// timer and resumes. Available once per run.
+function gmHandleAdExtend(){
+  const btn = document.getElementById('gmAdExtend');
+  if (gmAdExtendUsed || !gmAdsReady() || !window.JVDS.ads.rewarded) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'Loading ad\u2026'; }
+  window.JVDS.ads.rewarded('gem-match-extend', function(granted){
+    if (granted) {
+      gmAdExtendUsed = true;
+      timeLeft = 15;
+      gameOn = true;
+      goOverlay.classList.remove('show');
+      try { updHUD(); } catch(e){}
+      startTimer();
+    } else if (btn) {
+      btn.disabled = false;
+      btn.textContent = '\ud83d\udcfa Ad not finished - try again';
+    }
+  });
+}
+
+// 2x final score rewarded: re-counts the score display and writes the new
+// value into bestScore if it climbs past it. One-shot per run.
+function gmHandleAd2x(){
+  const btn = document.getElementById('gmAd2x');
+  if (gmAd2xUsed || !gmAdsReady() || !window.JVDS.ads.rewarded) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'Loading ad\u2026'; }
+  window.JVDS.ads.rewarded('gem-match-2x', function(granted){
+    if (granted) {
+      gmAd2xUsed = true;
+      const bonus = score;
+      score += bonus;
+      if (score > bestScore) {
+        bestScore = score;
+        try { bestEl.textContent = bestScore.toLocaleString(); } catch(e){}
+      }
+      try { GameUI.countUp(goScore, score); }
+      catch(e){ try { goScore.textContent = score.toLocaleString(); } catch(_){} }
+      if (btn) { btn.textContent = '\u2713 Score doubled!'; btn.disabled = true; }
+    } else if (btn) {
+      btn.disabled = false;
+      btn.textContent = '\ud83d\udcfa Ad not finished - try again';
+    }
+  });
+}
+
+const _gmExtendBtn = document.getElementById('gmAdExtend');
+if (_gmExtendBtn) _gmExtendBtn.addEventListener('click', gmHandleAdExtend);
+const _gmDblBtn = document.getElementById('gmAd2x');
+if (_gmDblBtn) _gmDblBtn.addEventListener('click', gmHandleAd2x);
+
+// Chain an interstitial before btnAgain restarts the run. Capture-phase so
+// we can swallow the existing click and re-invoke init() after the ad settles.
+// On the web (no facade) we don't intercept and the existing listener runs.
+const _gmAgainBtn = document.getElementById('btnAgain');
+if (_gmAgainBtn) {
+  _gmAgainBtn.addEventListener('click', function(e){
+    if (!gmAdsReady() || !window.JVDS.ads.interstitial) return;
+    if (_gmAgainBtn._gmInterstitialInFlight) return;
+    e.stopImmediatePropagation();
+    _gmAgainBtn._gmInterstitialInFlight = true;
+    const go = function(){
+      _gmAgainBtn._gmInterstitialInFlight = false;
+      init();
+    };
+    try { window.JVDS.ads.interstitial('gem-match-run-start').then(go).catch(go); }
+    catch(_){ go(); }
+  }, true);
+}
+
+// Boot: show the mastery line on the start screen so returning players
+// see their tier before the first run of the session.
+gmRenderMasteryLine();
