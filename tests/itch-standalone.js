@@ -9,7 +9,14 @@ const SLUGS = [
   'stardust-snake', 'bread-blocks', 'ember-smash', 'bubble-pop-galaxy',
   'paper-toss-deluxe', 'pip_star_connect', 'dungeon-delve', 'voidrush',
   'arcane-citadel', 'call-of-the-cards', 'cozy-creatures', 'cozy-biscuit-clicker',
-  'cozy-cafe-match', 'rustfall', 'sky-high-with-friends', 'tower-defence'
+  'cozy-cafe-match', 'rustfall', 'sky-high-with-friends', 'tower-defence',
+  'backpack-quest', 'beat-builder-battle', 'candy-kingdom', 'creature-rescue-clinic',
+  'critter-whack', 'crossy-crew', 'crypt-crawlers', 'dough-dash', 'echo-fruit-catch',
+  'echo-casebook', 'echos-flight', 'garden-defense', 'gem-match', 'highway-dodge',
+  'little-steps', 'lumo-firefly-night', 'lumo-dash', 'lumo-hive', 'marble-run-lab',
+  'millionaire-quiz', 'mini-theme-park-builder', 'neon-tiles', 'nibble-quest',
+  'pastry-match', 'pips-bakery-empire', 'pixel-pet-arena', 'stack-attack', 'star-chef',
+  'stardust-collection', 'stardust-ruins'
 ];
 
 let failures = 0;

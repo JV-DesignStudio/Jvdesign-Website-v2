@@ -37,7 +37,37 @@ const GAMES = {
   'cozy-cafe-match': { src: 'games/cozy-cafe-match-game.html', title: 'Cozy Cafe Match: Morning Rush', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
   'rustfall': { src: 'games/rustfall.html', title: 'Rustfall: Free Wasteland Roguelike Shooter', viewport: '960x720' },
   'sky-high-with-friends': { src: 'games/sky_high_with_friends.html', title: 'Sky High With Friends', viewport: '960x720' },
-  'tower-defence': { src: 'games/tower-defence.html', title: 'Tower Defence: Free Cosy Strategy Game', viewport: '960x720' }
+  'tower-defence': { src: 'games/tower-defence.html', title: 'Tower Defence: Free Cosy Strategy Game', viewport: '960x720' },
+  'backpack-quest': { src: 'games/backpack-quest.html', title: 'Backpack Quest', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'beat-builder-battle': { src: 'games/beat-builder-battle.html', title: 'Beat Builder Battle', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'candy-kingdom': { src: 'games/candy_kingdom.html', title: 'Candy Kingdom Adventure Online', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'creature-rescue-clinic': { src: 'games/creature-rescue-clinic.html', title: 'Creature Rescue Clinic', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'critter-whack': { src: 'games/critter-whack.html', title: 'Critter Whack: Free Ranger Sort Game', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'crossy-crew': { src: 'games/crossy-crew.html', title: 'Crossy Crew: Free Road-Hopping Arcade Game', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'crypt-crawlers': { src: 'games/crypt-crawlers.html', title: 'Crypt Crawlers', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'dough-dash': { src: 'games/dough-dash.html', title: 'Dough Dash', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'echo-fruit-catch': { src: 'games/echo_fruit_catch.html', title: "Echo's Fruit Catch: Rainbow Picnic", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'echo-casebook': { src: 'games/echo-casebook.html', title: "Echo's Casebook", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'echos-flight': { src: 'games/echos-flight.html', title: "Echo's Swim: Free Axolotl Arcade Game", viewport: '960x720' },
+  'garden-defense': { src: 'games/garden-defense.html', title: "Lumo's Garden Defense", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'gem-match': { src: 'games/gem_match.html', title: 'Gem Match: Free Match-3 Puzzle Game', viewport: '960x720' },
+  'highway-dodge': { src: 'games/highway-dodge.html', title: 'Highway Dodge: Free Traffic Arcade Game', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'little-steps': { src: 'games/little_steps.html', title: 'Little Steps', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'lumo-firefly-night': { src: 'games/lumo_firefly_night.html', title: "Lumo's Firefly Shooter", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'lumo-dash': { src: 'games/lumo-dash.html', title: "Lumo's Dash", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'lumo-hive': { src: 'games/lumo-hive.html', title: "Lumo's Hive Strike", viewport: '960x720' },
+  'marble-run-lab': { src: 'games/marble-run-lab.html', title: '3D Marble Run Creator', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'millionaire-quiz': { src: 'games/millionaire-quiz.html', title: 'Quiz Quest', viewport: '960x720' },
+  'mini-theme-park-builder': { src: 'games/mini-theme-park-builder.html', title: 'Mini Theme Park Builder', viewport: '960x720' },
+  'neon-tiles': { src: 'games/neon-tiles.html', title: 'Neon Tiles: Beat Builder', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'nibble-quest': { src: 'games/nibble-quest.html', title: 'Nibble Quest: Orchard Routes', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'pastry-match': { src: 'games/pastry-match.html', title: 'Pastry Match: One Order', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'pips-bakery-empire': { src: 'games/pips-bakery-empire.html', title: "Pip's Bakery Rush", viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'pixel-pet-arena': { src: 'games/pixel-pet-arena.html', title: 'Pixel Pet Arena', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'stack-attack': { src: 'games/stack-attack.html', title: 'Stack Attack', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'star-chef': { src: 'games/star-chef.html', title: 'Star Chef: Recipe Queue', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] },
+  'stardust-collection': { src: 'games/stardust_collection.html', title: 'Stardust Constellation Rescue', viewport: '960x720' },
+  'stardust-ruins': { src: 'games/stardust-ruins.html', title: 'Stardust Ruins', viewport: '960x720', keepScripts: [/story-run\.js/i], keepStyles: [/story-run\.css/i] }
 };
 
 const DROP_SCRIPTS = [
@@ -45,7 +75,7 @@ const DROP_SCRIPTS = [
   /game-shell\.js/i, /story-run\.js/i, /game-showcase\.js/i,
   /games-registry\.js/i, /game-onboarding\.js/i, /game-handoff\.js/i,
   /jvds-funnel\.js/i, /feedback-widget\.js/i, /report-issue/i,
-  /sw-register\.js/i, /tool-kit\.js/i,
+  /sw-register\.js/i, /tool-kit\.js/i, /game-learn\.js/i,
   /(?:^|\/)nav\.js/i, /partials-footer/i, /partials-nav/i, /breadcrumb-inject\.js/i
 ];
 const DROP_STYLES = [/story-run\.css/i, /style-mascots\.css/i, /style-shared\.css/i];
@@ -120,6 +150,9 @@ function patchEngine(rel, code) {
     // chrome. The game page already has its own controls, so skip them here.
     code = code.split('initFullscreenToggle(); initMutePauseChrome(); initArcadeMenu(); initErrorBoundary();')
       .join('initErrorBoundary();');
+    // An inlined script has no currentScript src, so the sibling script lookups
+    // fall back to /game-learn.js and 404 inside the itch build. Skip them.
+    code = code.replace(/(function ensureLearnScript\(\)\s*\{\s*if \(window\.__JVDS_GAME_LEARN__\) return;)/, '$1\n    if (!scriptSrc) return;');
   }
   return code;
 }
@@ -155,10 +188,24 @@ function stripChrome(html) {
   // Empty story-run mount point.
   html = html.replace(/<div[^>]*data-storyrun-host[^>]*>\s*<\/div>\s*/gi, '');
   html = html.replace(/\sdata-storyrun-host\b/g, '');
-  // Site header / footer if a game carries them.
-  html = html.replace(/<header class="site-header"[\s\S]*?<\/header>\s*/i, '');
-  html = html.replace(/<footer class="site-footer"[\s\S]*?<\/footer>\s*/i, '');
-  html = html.replace(/<nav class="top"[\s\S]*?<\/nav>\s*/i, '');
+  // Site header / footer if a game carries them. Remember the ids that were
+  // inside the stripped markup: some game pages still bind listeners to the nav
+  // toggle by id, so keep inert hidden placeholders instead of a null crash.
+  const removedIds = [];
+  const strip = (re) =>
+    html.replace(re, (chunk) => {
+      for (const m of chunk.matchAll(/\bid="([^"]+)"/g)) removedIds.push(m[1]);
+      return '';
+    });
+  html = strip(/<header class="site-header"[\s\S]*?<\/header>\s*/i);
+  html = strip(/<footer class="site-footer"[\s\S]*?<\/footer>\s*/i);
+  html = strip(/<nav class="top"[\s\S]*?<\/nav>\s*/i);
+  const placeholders = [...new Set(removedIds)].filter(
+    (id) => !new RegExp('\\bid="' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"').test(html)
+  );
+  if (placeholders.length) {
+    html = html.replace(/<\/body>/i, '<div hidden>' + placeholders.map((id) => '<span id="' + id + '"></span>').join('') + '</div>\n</body>');
+  }
   // The site service worker must not be registered inside an itch frame.
   html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi, (block) =>
     /serviceWorker\s*\.\s*register/.test(block) ? '' : block);
@@ -189,6 +236,22 @@ function patchInlineScripts(html) {
       if (/^(?:https?:|\/\/|\/)/i.test(dir)) return mm;
       const copied = copyDir(resolveLocal(dir, game.src));
       return copied ? `${q}${copied}/${q}` : mm;
+    });
+    // Quoted ../ paths that a script builds at runtime: copy the asset, or
+    // point the string at the live site when it is a page link.
+    code = code.replace(/(['"])(\.\.\/[^'"]+)\1/g, (mm, q, rel) => {
+      const sitePath = resolveLocal(rel, game.src);
+      if (ASSET_EXT.test(sitePath)) {
+        const copied = copyAsset(sitePath);
+        if (copied) return `${q}${copied}${q}`;
+      }
+      return `${q}${SITE}${sitePath}${q}`;
+    });
+    // Quoted relative asset paths with a filename (for example 'chars/lumo.png').
+    code = code.replace(/(['"])((?:[\w.-]+\/)+[\w.-]+\.(?:png|jpe?g|webp|avif|gif|svg|mp3|ogg|wav|m4a|woff2?))(?:\?[^'"]*)?\1/gi, (mm, q, rel) => {
+      if (/^(?:https?:|\/\/|\/)/i.test(rel)) return mm;
+      const copied = copyAsset(resolveLocal(rel, game.src));
+      return copied ? `${q}${copied}${q}` : mm;
     });
     return open + code + close;
   });
@@ -231,6 +294,9 @@ function rewriteUrls(html) {
     return `${attr}="${SITE}${sitePath}"`;
   };
   html = html.replace(/\b(src|href|poster|action|data-go)="([^"]+)"/gi, (m, attr, url) => swap(attr, url) || m);
+  // Other data-* attributes (for example data-kit-build) can carry a site path
+  // too; point them at the live site so no ../ reference ships in the build.
+  html = html.replace(/\b(data-[a-z0-9-]+)="(\.\.\/[^"]*)"/gi, (m, attr, url) => `${attr}="${SITE}${resolveLocal(url, game.src)}"`);
   html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, open, css, close) =>
     open + rewriteCss(css, game.src) + close);
   html = html.replace(/\bsrcset="([^"]+)"/gi, (m, value) => {    const parts = value.split(',').map((entry) => {
@@ -345,12 +411,87 @@ async function captureShots() {
   }
 }
 
+function crc32(buf) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) {
+    crc ^= buf[i];
+    for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// Minimal zip writer: deflate entries with forward-slash names. PowerShell's
+// Compress-Archive and .NET Framework ZipFile write backslashes on Windows,
+// which itch.io unpacks as literal filenames instead of folders.
+function writeZip(entries, outFile) {
+  const zlib = require('zlib');
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  for (const { name, abs } of entries) {
+    const data = fs.readFileSync(abs);
+    const crc = crc32(data);
+    const comp = zlib.deflateRawSync(data, { level: 9 });
+    const nameBuf = Buffer.from(name.replace(/\\/g, '/'), 'utf8');
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt16LE(0, 10);
+    local.writeUInt16LE(0, 12);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(comp.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    local.writeUInt16LE(0, 28);
+    chunks.push(local, nameBuf, comp);
+    const cen = Buffer.alloc(46);
+    cen.writeUInt32LE(0x02014b50, 0);
+    cen.writeUInt16LE(20, 4);
+    cen.writeUInt16LE(20, 6);
+    cen.writeUInt16LE(0x0800, 8);
+    cen.writeUInt16LE(8, 10);
+    cen.writeUInt16LE(0, 12);
+    cen.writeUInt16LE(0, 14);
+    cen.writeUInt32LE(crc, 16);
+    cen.writeUInt32LE(comp.length, 20);
+    cen.writeUInt32LE(data.length, 24);
+    cen.writeUInt16LE(nameBuf.length, 28);
+    cen.writeUInt16LE(0, 30);
+    cen.writeUInt16LE(0, 32);
+    cen.writeUInt16LE(0, 34);
+    cen.writeUInt16LE(0, 36);
+    cen.writeUInt32LE(0, 38);
+    cen.writeUInt32LE(offset, 42);
+    central.push(cen, nameBuf);
+    offset += local.length + nameBuf.length + comp.length;
+  }
+  const centralBuf = Buffer.concat(central);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(centralBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  eocd.writeUInt16LE(0, 20);
+  fs.writeFileSync(outFile, Buffer.concat([...chunks, centralBuf, eocd]));
+}
+
 function zipBuild() {
   if (fs.existsSync(ZIP)) fs.unlinkSync(ZIP);
-  execFileSync('powershell.exe', [
-    '-NoProfile', '-Command',
-    "Compress-Archive -LiteralPath '" + INDEX.replace(/'/g, "''") + "' -DestinationPath '" + ZIP.replace(/'/g, "''") + "' -Force"
-  ], { stdio: 'inherit' });
+  // index.html plus any copied asset folders, without the itch page images.
+  const entries = [{ name: 'index.html', abs: INDEX }];
+  (function walk(dir, rel) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { walk(path.join(dir, e.name), rel + e.name + '/'); continue; }
+      if (rel === '' && (e.name === 'index.html' || /^(cover-|screenshot-)/.test(e.name))) continue;
+      entries.push({ name: rel + e.name, abs: path.join(dir, e.name) });
+    }
+  })(OUT, '');
+  writeZip(entries, ZIP);
 }
 
 (async () => {
