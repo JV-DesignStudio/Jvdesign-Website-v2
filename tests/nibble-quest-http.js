@@ -40,6 +40,36 @@ const server = http.createServer((req, res) => {
     ok('title names Nibble Quest', /Nibble/i.test(info.title + ' ' + info.body), info.title);
     ok('no horizontal overflow', info.overflow <= 2, 'overflow=' + info.overflow);
     ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+
+    // Mute control (A3975): visible, toggles the shared jvds_sound key and persists.
+    const mute = await page.evaluate(() => {
+      const b = document.getElementById('muteBtn');
+      if (!b) return { present: false };
+      const before = b.getAttribute('aria-pressed');
+      const visible = !!(b.offsetWidth && b.offsetHeight);
+      const box = b.getBoundingClientRect();
+      b.click();
+      return { present: true, visible: visible && box.width >= 40 && box.height >= 40, before, after: b.getAttribute('aria-pressed'), stored: localStorage.getItem('jvds_sound'), text: b.textContent };
+    });
+    ok('mute button present and visible with a 40px target', mute.present && mute.visible, JSON.stringify(mute));
+    ok('mute toggles aria-pressed', mute.before === 'false' && mute.after === 'true', mute.before + ' -> ' + mute.after);
+    ok('mute writes jvds_sound=0', mute.stored === '0', String(mute.stored));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await new Promise((r) => setTimeout(r, 500));
+    const persisted = await page.evaluate(() => {
+      const b = document.getElementById('muteBtn');
+      const pressed = b && b.getAttribute('aria-pressed');
+      if (b) b.click();
+      return { pressed, stored: localStorage.getItem('jvds_sound') };
+    });
+    ok('mute state survives a reload', persisted.pressed === 'true', String(persisted.pressed));
+    ok('unmute restores jvds_sound=1', persisted.stored === '1', String(persisted.stored));
+    await page.setViewport({ width: 1440, height: 900 });
+    const wide = await page.evaluate(() => {
+      const b = document.getElementById('muteBtn');
+      return { visible: !!(b && b.offsetWidth && b.offsetHeight), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    ok('mute button visible at 1440 with no overflow', wide.visible && wide.overflow <= 2, JSON.stringify(wide));
     await page.close();
   } finally { await browser.close(); await new Promise((r) => server.close(r)); }
   console.log(failures ? ('\n' + failures + ' FAILED') : '\nALL PASS');
