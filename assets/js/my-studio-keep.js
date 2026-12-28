@@ -296,13 +296,15 @@
 
   function levelItems() {
     var d = readJSON(LEVEL_KEY, null);
-    if (!d || typeof d !== 'object' || !d.gridW || !Array.isArray(d.layers)) return [];
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return [];
+    var gw = Number(d.gridW), gh = Number(d.gridH);
+    if (!(gw > 0) || !(gh > 0) || !Array.isArray(d.layers)) return [];
     return [{
       type: 'level',
       source: 'level',
       ref: 0,
       id: 'level',
-      name: d.name || 'My level',
+      name: typeof d.name === 'string' && d.name ? d.name : 'My level',
       added: d.ts ? fmtDate(new Date(d.ts).toISOString()) : '',
       payload: d,
       tool: 'Level Designer',
@@ -312,13 +314,13 @@
 
   function gddItems() {
     var d = readJSON(GDD_KEY, null);
-    if (!d || typeof d !== 'object') return [];
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return [];
     return [{
       type: 'gdd',
       source: 'gdd',
       ref: 0,
       id: 'gdd',
-      name: d.title || 'My game plan',
+      name: typeof d.title === 'string' && d.title ? d.title : 'My game plan',
       added: d.ts ? fmtDate(new Date(d.ts).toISOString()) : '',
       payload: d,
       tool: 'Game Design Builder',
@@ -581,8 +583,8 @@
 
   function addProject(file) {
     if (!file) return;
-    if (!/\.json$/i.test(file.name) && file.type !== 'application/json') {
-      if (el('arcadeMsg')) el('arcadeMsg').textContent = 'Choose a .json project file from Arcade Game Maker or Pixel Studio.';
+    if (!/\.(json|jvds)$/i.test(file.name) && file.type !== 'application/json') {
+      if (el('arcadeMsg')) el('arcadeMsg').textContent = 'Choose a .json or .jvds project file from Arcade Game Maker or Pixel Studio.';
       return;
     }
     if (file.size > MAX_BYTES) {
@@ -597,17 +599,23 @@
         return;
       }
       var item = null;
+      var project = data;
       if (data.app === 'jvds-tool-bundle' && data.tool === 'arcade-game-maker') {
         item = { type: 'game', payload: data };
+      } else if (data.app === 'jvds-tool-bundle' && data.tool === 'pixel-studio' && data.project && typeof data.project === 'object') {
+        project = data.project;
+        if (project.cW && project.cH && Array.isArray(project.frames)) item = { type: 'sprite', payload: project };
       } else if (data.cW && data.cH && Array.isArray(data.frames) && Array.isArray(data.layers)) {
         item = { type: 'sprite', payload: data };
-      } else {
+      }
+      if (!item) {
         if (el('arcadeMsg')) el('arcadeMsg').textContent = 'That file is not a Pixel Studio or Arcade Game Maker project.';
         return;
       }
       var list = loadArcade();
       item.id = 'g' + Date.now();
-      item.name = String(data.name || data.title || file.name.replace(/\.json$/i, '')).slice(0, 60);
+      var fallback = file.name.replace(/\.(json|jvds)$/i, '');
+      item.name = String(data.name || (project && (project.title || project.name)) || fallback).slice(0, 60);
       item.added = new Date().toISOString();
       list.unshift(item);
       if (list.length > MAX_GAMES) list = list.slice(0, MAX_GAMES);

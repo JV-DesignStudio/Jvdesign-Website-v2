@@ -7,7 +7,7 @@
    synchronous readers and the legacy key keep working; once the store is ready
    the bus merges any IndexedDB-only items back in.
 
-   Kinds: 'sprite', 'sound', 'level'.
+   Kinds: 'sprite', 'sound', 'level', 'palette', 'doc', 'story'.
 
    API:
      JVDSAssetBus.publish({ kind, name, tool, payload, meta })

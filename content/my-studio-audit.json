@@ -1,0 +1,208 @@
+{
+  "note": "A3603 V6 P1: My Studio improvements. Audit of /me.html and its storage layer with real data, an empty profile and corrupt storage at 390px and 1440px, plus XP/badge single awards, backup export/restore, import overwrite behaviour and the My Work panel. Run tests/my-studio-improvements.js for every scenario.",
+  "storageKeys": {
+    "jvds_profile": "PlayerProfile state: globalXP, level, workshopXP, gameXP, bonusXP, completedWorkshops, achievements, dailyStreak, questProgress, dailyActivity, weeklyActivity, xpSchema.",
+    "jvds_profile_recovered": "Raw copy of an unreadable jvds_profile kept before a fresh profile can replace it (added by A3603).",
+    "jvds_profile_recovered_at": "ISO timestamp when the unreadable profile copy was saved.",
+    "jvds-scratch-catch-v2": "Per-workshop progress fingerprint (completed array, total, xp) that player-profile.js reconciles into completedWorkshops and workshopXP.",
+    "jvds-defold-dungeon-v2": "Per-workshop progress fingerprint used by the My Studio audit seed.",
+    "jvds_game_*": "Game state keys scanned for game XP (xp number) and counted as games played.",
+    "echo-fruit-catch_best": "Game best score key scanned for Favourite games and Best scores.",
+    "jvds-player-name": "Learner display name shown on the hero and badge card.",
+    "jvds_pixel_keepsake": "Recent Pixel Studio keepsakes shown in the portfolio and My Work.",
+    "jvds.project.python-platformer.l1": "Workshop project passport shown in Recent creations and My Work.",
+    "jvds_palettes": "Saved Colour Palette list shown in My Work and the portfolio save count.",
+    "jvds_story_slots": "Saved Story Editor slots shown in My Work.",
+    "jvds_level_autosave": "World Builder autosave shown in My Work with a level preview.",
+    "jvds_gdd_last": "Latest Game Design Studio plan shown in My Work.",
+    "jvds_my_arcade": "Projects added in My Work (Add a project) for sprite play or Game Maker play.",
+    "jvds_last_activity": "Last tool page used for the Continue next-step card.",
+    "jvds_last_workshop": "Last workshop path for the Continue row.",
+    "jvds_backpack_last": "Timestamp of the last backpack download; clears the backup reminder for 7 days.",
+    "jvds_maker_profiles": "Two makers on one device: keeps each maker's save pack and active maker id.",
+    "jvds-cookie-consent": "Consent choice kept per device; not part of a learner profile pack."
+  },
+  "checks": [
+    {
+      "id": "MYS-01",
+      "area": "emptyStates",
+      "where": "/me.html fresh profile at 390 and 1440",
+      "expected": "Invite shows Make your first character CTA, stats read 1/0/0, My Work says Nothing saved yet, workshop and game panels show empty states, no recovery notice, no overflow, no runtime errors",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js empty-state loop"
+    },
+    {
+      "id": "MYS-02",
+      "area": "empty",
+      "where": "/me.html empty tabs",
+      "expected": "Tabs switch between My Work, Parent and Overview on mobile with no horizontal overflow",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js mobile tabs check"
+    },
+    {
+      "id": "MYS-03",
+      "area": "realData",
+      "where": "/me.html with seeded real saves at 390 and 1440",
+      "expected": "Level 3, 275 total XP (workshop 210 + game 40 + bonus 25), streak 3, 3 workshops done, 1 achievement, 2 games",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js real-data loop"
+    },
+    {
+      "id": "MYS-04",
+      "area": "workshops",
+      "where": "player-profile.js ledger reconciliation shown on /me.html",
+      "expected": "completedWorkshops includes reconciled per-workshop keys; certificates list Scratch Fruit Catch and Defold Dungeon; parent list matches the same ledger",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js and tests/my-studio-portfolio.js"
+    },
+    {
+      "id": "MYS-05",
+      "area": "realData",
+      "where": "/me.html badge card and skills breakdown",
+      "expected": "Badge card shows the player name, level and XP; skill bars show 6 of 6 steps and 2 checks passed",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js badge and skills assertions"
+    },
+    {
+      "id": "MYS-06",
+      "area": "reopen",
+      "where": "/me.html My Work grid",
+      "expected": "Lists sprite, palette, story, level and game plan (6 items) with Open/Play and Remove buttons; palette, sprite and story reopen in the preview or play modal and close again",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js My Work checks; tests/my-work.js and tests/keep-show-play.js"
+    },
+    {
+      "id": "MYS-07",
+      "area": "realData",
+      "where": "/me.html portfolio cards",
+      "expected": "Recent creations include the Pixel Studio keepsake and workshop project; Favourite games shows 420; next step resumes Sprite Animator",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js and tests/my-studio-portfolio.js"
+    },
+    {
+      "id": "MYS-08",
+      "area": "xpSingleAward",
+      "where": "player-profile.js addXP / markWorkshopCompleted / unlockAchievement and quest-system.js awardQuest",
+      "expected": "addXP(25) adds exactly 25; completing a workshop or badge twice reports the second call as already done and stores one entry; awardQuest pays its key once even when called again",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js single-award check"
+    },
+    {
+      "id": "MYS-09",
+      "area": "xpSingleAward",
+      "where": "/me.html after reload",
+      "expected": "XP stays 375 after reload (workshop 210 + game 40 + bonus 125) with no double count from addXP or quest rewards",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js reload check"
+    },
+    {
+      "id": "MYS-10",
+      "area": "backupRestore",
+      "where": "/me.html Download my backpack and Open a backpack file on a fresh profile",
+      "expected": "Backpack is named my-jvds-backpack-<date>.json, includes jvds_profile and the player name, sets jvds_backpack_last, and restores name, XP, level, workshops, streak and all 6 My Work creations on a fresh profile",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js backup checks; tests/unified-backup.js"
+    },
+    {
+      "id": "MYS-11",
+      "area": "importOverwrite",
+      "where": "/me.html backpack restore with unrelated local save",
+      "expected": "Matching saves are replaced while unrelated saves on the device stay; a corrupt backpack file explains nothing was changed and leaves XP alone",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js and tests/unified-backup.js"
+    },
+    {
+      "id": "MYS-12",
+      "area": "corruptProfile",
+      "where": "player-profile.js when jvds_profile is not valid JSON",
+      "expected": "Page does not crash; raw text is kept under jvds_profile_recovered with a timestamp; a visible notice explains the fresh profile; the recovered copy is carried in the backpack; after a new save the fresh profile reloads normally and the old copy stays",
+      "result": "pass",
+      "evidence": "A3603 fix; tests/my-studio-improvements.js corrupt-profile scenario"
+    },
+    {
+      "id": "MYS-13",
+      "area": "corruptShapes",
+      "where": "player-profile.js when jvds_profile is valid JSON with wrong types",
+      "expected": "Strings where lists belong, non-numeric XP, bad activity objects and bad questProgress are repaired to safe defaults; no NaN, no page errors, no overflow",
+      "result": "pass",
+      "evidence": "A3603 fix; tests/my-studio-improvements.js wrong-shapes scenario"
+    },
+    {
+      "id": "MYS-14",
+      "area": "corruptShapes",
+      "where": "me.html and assets/js/my-studio-keep.js with corrupt creation saves",
+      "expected": "Broken keepsake, palette, story, level, game plan, My Arcade, sound, score and project keys are ignored instead of shown as fake work; empty invite stays visible",
+      "result": "pass",
+      "evidence": "A3603 fix; tests/my-studio-improvements.js corrupt-creations scenario"
+    },
+    {
+      "id": "MYS-15",
+      "area": "addProject",
+      "where": "My Studio My Work Add a project",
+      "expected": "Accepts Arcade Game Maker and Pixel Studio .jvds bundles as well as raw .json projects; a broken or non-project .jvds file explains why it was not added",
+      "result": "pass",
+      "evidence": "A3603 fix; tests/my-studio-improvements.js add-project scenario"
+    },
+    {
+      "id": "MYS-16",
+      "area": "mobile",
+      "where": "/me.html at 390x844 with real work",
+      "expected": "No horizontal overflow on the dashboard, panels and opened work modals; tabs and Play/Open/Close controls work by touch",
+      "result": "pass",
+      "evidence": "tests/my-studio-improvements.js mobile loop"
+    },
+    {
+      "id": "MYS-17",
+      "area": "empty",
+      "where": "screen reader and recovery messaging",
+      "expected": "Recovery notice uses role=status; backup and My Work messages are aria-live; errors name what happened and what to do",
+      "result": "pass",
+      "evidence": "me.html recovery notice markup and tests/my-studio-improvements.js"
+    }
+  ],
+  "fixes": [
+    {
+      "id": "MYS-F1",
+      "severity": "high",
+      "file": "player-profile.js",
+      "problem": "A profile stored as valid JSON with wrong field types (for example completedWorkshops as a string) crashed My Studio on render with 'slice(...).reverse is not a function' and displayed NaN for level and XP.",
+      "fix": "Added sanitizeProfile() so every number, list, quest map and activity object is repaired to a safe default before use."
+    },
+    {
+      "id": "MYS-F2",
+      "severity": "high",
+      "file": "player-profile.js",
+      "problem": "An unreadable jvds_profile was silently replaced by a brand-new empty profile: progress looked wiped with no message and the raw text could be overwritten without a trace.",
+      "fix": "Keep the raw text under jvds_profile_recovered (plus timestamp) and mark playerProfile.recovered so My Studio can explain what happened; the copy is included in the backpack."
+    },
+    {
+      "id": "MYS-F3",
+      "severity": "medium",
+      "file": "me.html",
+      "problem": "My Studio did not explain a recovered profile, trusted completedWorkshops to be a list, and counted corrupt tool saves and array-shaped game plans as real creations.",
+      "fix": "Added a role=status recovery notice, guarded the workshop ledger getter and name read, required valid JSON objects for tool saves, drilled into getSavedToolWork, and rejected array-shaped level and game plan saves."
+    },
+    {
+      "id": "MYS-F4",
+      "severity": "medium",
+      "file": "assets/js/my-studio-keep.js",
+      "problem": "My Studio Add a project only accepted .json raw projects, so .jvds bundles downloaded from Arcade Game Maker or Pixel Studio were rejected, and malformed level or game plan saves could show as fake work.",
+      "fix": "Accept .json and .jvds, unpack Pixel Studio and Arcade Game Maker bundles (and raw Pixel projects), reject non-project files with a clear message, and validate level and game plan shapes before listing them."
+    },
+    {
+      "id": "MYS-F5",
+      "severity": "low",
+      "file": "me.html",
+      "problem": "The Add a project file picker only offered .json in the browser file dialog.",
+      "fix": "Extended the accept list to .json,.jvds,application/json."
+    }
+  ],
+  "openDefects": [
+    {
+      "id": "MYS-D1",
+      "severity": "medium",
+      "card": "A3974",
+      "summary": "My Work Remove deletes a saved creation on one tap with no confirmation or undo, an easy way for a child to lose work by accident."
+    }
+  ]
+}

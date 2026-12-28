@@ -82,26 +82,44 @@ recoverable prompt with Save .jvds backup, Free old pieces, Try again and Dismis
 
 ## Tool inputs, outputs and destinations
 
+Every studio tool card on the Create hub states what it produces and where the
+output can be used. `content/tool-integration-map.json` holds the same map in
+machine-readable form with the handoff keys and the tests that prove each
+transfer; `tests/cross-tool-integration.js` checks the table and map stay in
+step and runs the live bundle, asset-bus and audio handoffs.
+
 | Tool | Main outputs | Goes into |
 | --- | --- | --- |
-| Pixel Studio | PNG, GIF, spritesheet, JSON, `.jvds` | Sprite Animator, Arcade Game Maker, Trading Card Designer, Game Design Studio |
-| Sprite Animator | PNG sheet, GIF, JSON, ZIP, `.jvds` | Arcade Game Maker, Pixel Studio |
-| Audio Studio | WAV, OGG, loop, game pack | Arcade Game Maker |
-| World Builder | Level JSON, tilemap PNG, Godot data, handoff JSON | Arcade Game Maker |
-| Tileset Builder | PNG, JSON, Tiled `.tsx/.tsj`, Godot `.tres`, per-tile ZIP | World Builder |
-| Palette Studio | HEX, CSS, PNG, GPL, `.tres` | Pixel Studio, Arcade Game Maker |
-| Game Design Studio | PDF, JSON, `.jvds` game data | Arcade Game Maker |
-| Story Editor | Story JSON, playable HTML | Story Player, Arcade Game Maker |
-| Bitmap Font Maker | PNG atlas, BMFont XML, JSON | Game engines and Arcade Game Maker |
-| Trading Card Designer | PNG, 300 DPI print PNG, JSON | Print, gallery |
-| Minecraft Skin Editor | 64x64 PNG skin | Minecraft |
-| BuildLab | OBJ, GLTF, RBXM | 3D tools and Roblox |
-| Particle Designer | Godot, Unity, raw JSON, PNG, WebM | Game engines |
-| Arcade Game Maker | `.jvds`, HTML export, share link | Play, gallery, My Stuff |
-| Icon Generator | 32x32 PNG icon | Apps and games |
-| Launch Studio | Logo PNG, screenshots, store copy | Store pages and releases |
-| Export Doctor | Check report and fix list | Any exported file |
+| Pixel Studio | PNG, GIF, Spritesheet, JSON, `.jvds` | Sprite Animator, Arcade Game Maker, Trading Card Designer, Game Design Studio, My Studio |
+| Sprite Animator | GIF, PNG, JSON, ZIP, `.jvds` | Pixel Studio, Arcade Game Maker, My Studio |
+| Bitmap Font Maker | PNG, JSON, BMFont, ZIP | Godot, Unity, Phaser and LibGDX via BMFont |
+| Trading Card Designer | PNG, Print, JSON | Print, gallery, My Studio |
+| Minecraft Skin Editor | PNG | Minecraft |
+| Palette Studio | PNG, CSS, HEX, JSON, GPL, Godot `.tres` | Pixel Studio, Arcade Game Maker, Godot, Aseprite |
+| Sound Studio (Audio Studio) | WAV, OGG, MP3 input, Loop, game pack | Arcade Game Maker, Godot, Unity, Scratch |
+| BuildLab | OBJ, GLTF, RBXM | Roblox Studio, Blender, Godot, Unity, Unreal Engine |
+| World Builder | JSON, Tilemap, PNG, Tiled `.tmj`, Godot data | Arcade Game Maker, Tiled, Godot |
+| Tileset Builder | PNG, JSON, Tiled, Godot | World Builder, Tiled, Godot |
+| Tabletop Studio | PNG, JSON, SVG, playable HTML | Print, table play, 3D print, My Studio |
+| Particle Designer | JSON, Godot, Unity, PNG | Godot 3 or 4, Unity, GameMaker Engine |
+| Game Design Studio | PDF, JSON, GDD | Arcade Game Maker, My Studio |
+| Story Editor | JSON, Dialog, Export | Story Player, Arcade Game Maker, Godot, Unity, Ink |
+| Arcade Game Maker | Share, HTML, Phaser, `.jvds` | Play links, gallery, My Studio, My Stuff |
+| Code Snippet Generator | Snippet, JS, Copy | Any game engine or code editor |
+| Game Planner | Quests, JSON, Plan | QuestLog app, My Stuff |
+| Icon Generator | PNG, Icon, 32x32 | Apps and games |
+| Export Doctor | Fix, Guide | Any exported file |
+| Launch Studio | PNG, Copy | Store pages and releases |
+| 3D Builder | OBJ, GLB, FBX, STL | Game engines, Blender, 3D printing |
+| Story Player | Play, Read | Classroom and share links |
+| Sprite Frame Playground | JSON, PNG | Pixel Studio, Sprite Animator, Arcade Game Maker |
+| Mini Park Logic | Progress on this device | Saved on this device and My Stuff backup |
+| Save File Lab | Progress on this device | Saved on this device and My Stuff backup |
+| Godot Starter Arcade | ZIP starters, Browser previews | Godot 4 editor and the Godot workshops |
 
 Sprites, sounds, levels, palettes, docs and stories also travel in the
 `JVDS_AssetStore` IndexedDB store (`jvds_asset_store`) so a large asset does not
-depend on the small localStorage quota.
+depend on the small localStorage quota. Small handoff keys still mirror into
+localStorage (`jvds_sprite_player`, `jvds_palette_last`, `jvds_level_handoff`,
+`jvds_music_last`, `jvds_sfx_last`, `jvds_gdd_last`, `jvds_story_last`,
+`jvds_tool_bundle`) so older readers and cross-tab listeners keep working.

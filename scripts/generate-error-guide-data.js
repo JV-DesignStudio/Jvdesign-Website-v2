@@ -29,6 +29,12 @@ const meta = {
     plain: 'The score is being set back to zero, or the sprite changing it is not the one showing it.',
     symptoms: ['logic-score']
   },
+  'lives-not-decreasing': {
+    raw: /(lives|hearts|health).*(not (decreasing|going down|dropping|changing)|stays? (at|full)|won'?t (go down|decrease))/i,
+    ip: 'Echo',
+    plain: 'The lives or health value is not being changed, or the hitting sprite and the display are reading two different copies of it.',
+    symptoms: ['logic-score']
+  },
   'clone-issues': {
     raw: /clone(s)?.*(not appearing|won'?t go away|same thing|issues?)/i,
     ip: 'Echo',

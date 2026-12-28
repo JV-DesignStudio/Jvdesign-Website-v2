@@ -356,13 +356,17 @@ function buildPoseRow(){const row=document.getElementById('poseRowUnified');row.
 function buildBgRow(){ensureCharCtx();const row=document.getElementById('bgOpts');row.innerHTML='';BG_OPTIONS.forEach(bg=>{const opt=document.createElement('div');opt.className='bg-opt'+(bg.val===charBg?' on':'');opt.style.background=bg.style;opt.addEventListener('click',()=>{charBg=bg.val;if(charCanvasUnified) charCanvasUnified.style.background=bg.style;document.querySelectorAll('.bg-opt').forEach(o=>o.classList.toggle('on',o===opt));renderCharacter();queueAutosave();});row.appendChild(opt);});}
 function randomCharacter(){tpl().parts.forEach(p=>{charState[p.id]={variant:Math.floor(Math.random()*p.variants.length),colour:p.colours[Math.floor(Math.random()*p.colours.length)]};});activeArchetype=null;renderCharacter();buildAll();}
 function resetCharacter(){initCharState();renderCharacter();buildAll();}
-function sendToGameMaker(){
+function sendCharacterToGameMaker(){
   try{
     const dataUrl=charCanvasUnified.toDataURL('image/png');
     localStorage.setItem('jvds_sprite_player',dataUrl);
-    showToast('Sent to Game Maker. Open Arcade Game Maker > Assets > Import from Character Designer');
+    try{
+      if(window.JVDSAssetBus) window.JVDSAssetBus.publishSprite({name:'Pixel Studio character',tool:'pixel-studio',dataUrl:dataUrl,frameW:BASE,frameH:BASE,frameCount:1});
+    }catch(busErr){}
+    showToast('Sent to Game Maker. Open Arcade Game Maker > Assets > Import from Pixel Studio');
   }catch(e){showToast('Export failed');}
 }
+if(typeof window!=='undefined') window.sendCharacterToGameMaker=sendCharacterToGameMaker;
 function saveCharacter(){const name=document.getElementById('charName').value.trim()||'Character';const thumb=document.createElement('canvas');thumb.width=BASE;thumb.height=BASE;thumb.getContext('2d').drawImage(charCanvasUnified,0,0);while(saveSlots.length<4) saveSlots.push(null);let slot=saveSlots.findIndex(s=>!s);const replaced=slot<0;if(slot<0) slot=0;saveSlots[slot]={name,template:currentTemplate,state:normalizeState(charState),thumb:thumb.toDataURL(),pose:currentPose};try{localStorage.setItem('jvds_chars',JSON.stringify(saveSlots));renderSaveSlots();showToast(replaced?'Slots full - replaced slot 1':'Saved to slot '+(slot+1)+'!');}catch(e){renderSaveSlots();showToast('This device blocks browser storage. Use Export to keep your character.');}}
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderSaveSlots(){const c=document.getElementById('saveSlots');c.innerHTML='';for(let i=0;i<4;i++){const slot=saveSlots[i],el=document.createElement('div');el.className='save-slot'+(slot?' filled':'');if(slot){const safeName=escapeHtml(slot.name||'Character');el.innerHTML='<img loading="lazy" src="'+slot.thumb+'" alt="Character thumbnail" class="ss-thumb"><div class="ss-name">'+safeName+'</div>';el.addEventListener('click',()=>{if(slot.template&&slot.template!==currentTemplate){const btn=document.querySelector('.tpl-'+slot.template);if(btn) switchTemplate(slot.template,btn);}charState=normalizeState(slot.state);currentPose=slot.pose||'idle';document.getElementById('charName').value=slot.name;renderCharacter();buildAll();showToast('Loaded: '+(slot.name||'Character'));});}else el.innerHTML='<span class="ss-empty">Slot '+(i+1)+'</span>';c.appendChild(el);}}

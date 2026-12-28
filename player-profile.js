@@ -229,11 +229,21 @@ var WORKSHOP_KEY_TO_ID = {
 class PlayerProfile {
   constructor() {
     this.storageKey = 'jvds_profile';
+    this.recovered = false;
     // Read the RAW stored profile before defaults are merged: a legacy
     // profile has no xpSchema field, but createDefaultProfile() supplies
     // xpSchema:2 during the merge , which would silently skip migration.
     var storedRaw = null;
-    try { storedRaw = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch (e) { storedRaw = null; }
+    var rawText = null;
+    try { rawText = localStorage.getItem(this.storageKey); } catch (e) { rawText = null; }
+    if (rawText) {
+      try { storedRaw = JSON.parse(rawText); } catch (e) { storedRaw = null; }
+      if (storedRaw === null || typeof storedRaw !== 'object' || Array.isArray(storedRaw)) {
+        storedRaw = null;
+        this.recovered = true;
+        this.keepRecoveredProfile(rawText);
+      }
+    }
     var isLegacy = !!storedRaw && storedRaw.xpSchema === undefined;
     this.state = this.loadProfile() || this.createDefaultProfile();
     this.migrateXP(isLegacy);
@@ -241,6 +251,18 @@ class PlayerProfile {
     if (isLegacy) this.saveProfile(); // persist the migration
     // A791: reconcile already-complete progress keys into the single ledger.
     if (this.syncWorkshopCompletions()) this.saveProfile();
+  }
+
+  // A3603: a profile that cannot be read must never silently vanish. Keep the
+  // unreadable text under its own key before a new profile can overwrite it,
+  // so My Studio can explain what happened and the backpack still carries it.
+  keepRecoveredProfile(rawText) {
+    try {
+      if (!localStorage.getItem('jvds_profile_recovered')) {
+        localStorage.setItem('jvds_profile_recovered', String(rawText));
+        localStorage.setItem('jvds_profile_recovered_at', new Date().toISOString());
+      }
+    } catch (e) { /* storage blocked or full: the fresh profile still works */ }
   }
 
   /* --- UNIFIED XP LEDGER ---
@@ -350,11 +372,46 @@ class PlayerProfile {
       // Merge over defaults: profiles saved by older versions (or truncated
       // by a full disk / private-mode eviction) must never crash consumers.
       // A missing questProgress alone used to break getStats() everywhere.
-      return parsed ? Object.assign(this.createDefaultProfile(), parsed) : null;
+      // A3603: also repair wrong types (a string where a list belongs, a tiny
+      // activity object) so one bad field cannot show NaN or stop My Studio.
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? this.sanitizeProfile(parsed) : null;
     } catch (e) {
       console.error('Failed to load player profile:', e);
       return null;
     }
+  }
+
+  sanitizeProfile(profile) {
+    var d = this.createDefaultProfile();
+    var out = Object.assign({}, d);
+    ['globalXP', 'workshopXP', 'gameXP', 'bonusXP', 'totalPlayTime', 'dailyStreak'].forEach(function (k) {
+      var n = Number(profile[k]);
+      out[k] = isFinite(n) && n >= 0 ? Math.floor(n) : d[k];
+    });
+    ['completedWorkshops', 'unlockedGameModes', 'unlockedGames', 'achievements'].forEach(function (k) {
+      out[k] = Array.isArray(profile[k]) ? profile[k].filter(function (x) { return typeof x === 'string' || typeof x === 'number'; }) : d[k];
+    });
+    var quests = {};
+    if (profile.questProgress && typeof profile.questProgress === 'object' && !Array.isArray(profile.questProgress)) {
+      Object.keys(profile.questProgress).forEach(function (id) {
+        var q = profile.questProgress[id];
+        if (q && typeof q === 'object' && !Array.isArray(q)) quests[id] = q;
+      });
+    }
+    out.questProgress = quests;
+    ['dailyActivity', 'weeklyActivity'].forEach(function (k) {
+      var v = profile[k] && typeof profile[k] === 'object' && !Array.isArray(profile[k]) ? profile[k] : {};
+      var activity = Object.assign({}, d[k], v);
+      activity.games = Array.isArray(activity.games) ? activity.games : [];
+      ['runs', 'workshops', 'xp'].forEach(function (n) { activity[n] = isFinite(Number(activity[n])) && Number(activity[n]) >= 0 ? Math.floor(Number(activity[n])) : 0; });
+      out[k] = activity;
+    });
+    out.xpSchema = isFinite(Number(profile.xpSchema)) ? Number(profile.xpSchema) : d.xpSchema;
+    out.playerId = typeof profile.playerId === 'string' && profile.playerId ? profile.playerId : d.playerId;
+    out.lastPlayedDate = typeof profile.lastPlayedDate === 'string' ? profile.lastPlayedDate : null;
+    out.createdAt = typeof profile.createdAt === 'string' && profile.createdAt ? profile.createdAt : d.createdAt;
+    out.shareCode = typeof profile.shareCode === 'string' ? profile.shareCode : null;
+    return out;
   }
 
   saveProfile() {
