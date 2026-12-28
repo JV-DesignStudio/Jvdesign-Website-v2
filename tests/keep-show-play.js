@@ -163,6 +163,9 @@ assert.ok(!toolXp.includes('jvds-take-home'), 'tool-xp.js has no floating take-h
       const card = [...document.querySelectorAll('.arcade-card')].find((c) => /My Game/.test(c.textContent));
       const remove = [...card.querySelectorAll('button')].find((b) => /Remove/.test(b.textContent));
       remove.click();
+      const confirm = [...card.querySelectorAll('button')].find((b) => /Tap again to remove/.test(b.textContent));
+      if (!confirm) throw new Error('Remove did not ask for confirmation');
+      confirm.click();
     });
     await page.waitForFunction(() => document.querySelectorAll('.arcade-card').length === 2);
     assert.equal(await page.evaluate(() => (JSON.parse(localStorage.getItem('jvds_my_arcade') || '[]') || []).length), 1, 'remove clears one saved project');

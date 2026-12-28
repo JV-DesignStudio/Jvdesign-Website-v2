@@ -522,7 +522,8 @@
       remove.type = 'button';
       remove.className = 'tab';
       remove.textContent = 'Remove';
-      remove.addEventListener('click', function () { removeItem(item); });
+      remove.setAttribute('aria-label', 'Remove ' + (item.name || 'creation'));
+      remove.addEventListener('click', function () { askRemove(item, remove); });
       actions.appendChild(remove);
       card.appendChild(title);
       card.appendChild(when);
@@ -531,27 +532,62 @@
     });
   }
 
-  function removeItem(item) {
+  // A3974: deleting a creation takes two taps and the first tap names it, so a
+  // child cannot lose work by clicking Remove once by mistake.
+  function askRemove(item, btn) {
     var msg = el('arcadeMsg');
-    if (item.source === 'keepsake') {
-      var keep = readJSON(PIXEL_KEEP_KEY, []);
-      if (Array.isArray(keep)) writeJSON(PIXEL_KEEP_KEY, keep.filter(function (k) { return String(k.id) !== String(item.ref); }));
-    } else if (item.source === 'palettes') {
-      var pals = readJSON(PALETTE_KEY, []);
-      if (Array.isArray(pals)) { pals.splice(item.ref, 1); writeJSON(PALETTE_KEY, pals); }
-    } else if (item.source === 'story-slots') {
-      var slots = readJSON(STORY_SLOTS_KEY, []);
-      if (Array.isArray(slots)) { slots[item.ref] = null; writeJSON(STORY_SLOTS_KEY, slots); }
-    } else if (item.source === 'level') {
-      try { localStorage.removeItem(LEVEL_KEY); } catch (e) {}
-    } else if (item.source === 'gdd') {
-      try { localStorage.removeItem(GDD_KEY); } catch (e) {}
-    } else if (item.source === 'arcade') {
-      removeGame(item.id);
+    var name = item.name || 'creation';
+    if (btn.getAttribute('data-armed') === '1') {
+      if (btn._armTimer) clearTimeout(btn._armTimer);
+      removeItem(item);
       return;
     }
+    if (btn._armTimer) clearTimeout(btn._armTimer);
+    btn.setAttribute('data-armed', '1');
+    btn.textContent = 'Tap again to remove';
+    btn.setAttribute('aria-label', 'Confirm remove ' + name);
+    btn.style.borderColor = '#BC4749';
+    btn.style.color = '#BC4749';
+    if (msg) msg.textContent = 'Remove "' + name + '"? Tap "Tap again to remove" to delete it. This cannot be undone.';
+    btn._armTimer = setTimeout(function () {
+      if (!btn.isConnected) return;
+      btn.removeAttribute('data-armed');
+      btn.textContent = 'Remove';
+      btn.setAttribute('aria-label', 'Remove ' + name);
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      var current = el('arcadeMsg');
+      if (current && /^Remove "/.test(current.textContent || '')) current.textContent = '';
+    }, 5000);
+  }
+
+  function removeItem(item) {
+    var msg = el('arcadeMsg');
+    var name = item.name || 'creation';
+    var ok = true;
+    if (item.source === 'keepsake') {
+      var keep = readJSON(PIXEL_KEEP_KEY, []);
+      if (Array.isArray(keep)) ok = writeJSON(PIXEL_KEEP_KEY, keep.filter(function (k) { return String(k.id) !== String(item.ref); }));
+    } else if (item.source === 'palettes') {
+      var pals = readJSON(PALETTE_KEY, []);
+      if (Array.isArray(pals)) { pals.splice(item.ref, 1); ok = writeJSON(PALETTE_KEY, pals); }
+    } else if (item.source === 'story-slots') {
+      var slots = readJSON(STORY_SLOTS_KEY, []);
+      if (Array.isArray(slots)) { slots[item.ref] = null; ok = writeJSON(STORY_SLOTS_KEY, slots); }
+    } else if (item.source === 'level') {
+      try { localStorage.removeItem(LEVEL_KEY); } catch (e) { ok = false; }
+    } else if (item.source === 'gdd') {
+      try { localStorage.removeItem(GDD_KEY); } catch (e) { ok = false; }
+    } else if (item.source === 'arcade') {
+      ok = removeGame(item.id);
+    }
+    if (!ok) {
+      if (msg) msg.textContent = 'Could not remove "' + name + '". Try again.';
+      return false;
+    }
     renderArcade();
-    if (msg) msg.textContent = 'Removed "' + (item.name || 'creation') + '".';
+    if (msg) msg.textContent = 'Removed "' + name + '".';
+    return true;
   }
 
   function buildArchive() {
@@ -704,9 +740,7 @@
 
   function removeGame(id) {
     var list = loadArcade().filter(function (g) { return g.id !== id; });
-    saveArcade(list);
-    renderArcade();
-    if (el('arcadeMsg')) el('arcadeMsg').textContent = 'Project removed.';
+    return saveArcade(list);
   }
 
   /* ---------- init ---------- */

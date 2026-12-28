@@ -133,13 +133,43 @@ assert.ok(/window\.MyWork/.test(keep), 'the keep script exposes MyWork');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.getElementById('workModal').hidden);
 
-    await page.evaluate(() => {
+    const beforeRemove = await page.$$eval('.arcade-card', (l) => l.length);
+    const ask = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.arcade-card')].find((c) => c.getAttribute('data-work-type') === 'story');
       [...card.querySelectorAll('button')].find((b) => /Remove/.test(b.textContent)).click();
+      const btn = [...card.querySelectorAll('button')].find((b) => /Tap again to remove/.test(b.textContent));
+      return {
+        armed: !!btn,
+        label: btn ? btn.getAttribute('aria-label') : '',
+        cards: document.querySelectorAll('.arcade-card').length,
+        msg: (document.getElementById('arcadeMsg') || {}).textContent || '',
+        slot: JSON.parse(localStorage.getItem('jvds_story_slots') || '[]')[1]
+      };
     });
-    await page.waitForFunction(() => document.querySelectorAll('.arcade-card').length === 3);
-    const slotAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('jvds_story_slots'))[1]);
-    assert.equal(slotAfter, null, 'Remove clears just that saved story');
+    assert.ok(ask.armed, 'first Remove tap asks for confirmation');
+    assert.ok(/Confirm remove Moon Story/.test(ask.label), 'confirmation names the creation (' + ask.label + ')');
+    assert.equal(ask.cards, beforeRemove, 'first tap does not delete the card');
+    assert.ok(ask.slot && ask.slot.name === 'Moon Story', 'first tap keeps the saved story');
+    assert.ok(/Remove "Moon Story"\?/.test(ask.msg) && /cannot be undone/.test(ask.msg), 'first tap explains what deleting does (' + ask.msg + ')');
+    await page.evaluate(() => {
+      const card = [...document.querySelectorAll('.arcade-card')].find((c) => c.getAttribute('data-work-type') === 'story');
+      [...card.querySelectorAll('button')].find((b) => /Tap again to remove/.test(b.textContent)).click();
+    });
+    await page.waitForFunction((n) => document.querySelectorAll('.arcade-card').length === n - 1, {}, beforeRemove);
+    const removed = await page.evaluate(() => ({
+      slot: JSON.parse(localStorage.getItem('jvds_story_slots') || '[]')[1],
+      msg: (document.getElementById('arcadeMsg') || {}).textContent || ''
+    }));
+    assert.equal(removed.slot, null, 'confirmed Remove clears just that saved story');
+    assert.ok(/Removed "Moon Story"\./.test(removed.msg), 'confirmation status says what was removed (' + removed.msg + ')');
+
+    await page.reload({ waitUntil: 'load', timeout: 30000 });
+    await page.evaluate(() => document.querySelector('.tab[data-tab="keep"]').click());
+    await page.waitForFunction(() => document.getElementById('panel-keep').classList.contains('active'));
+    await page.waitForSelector('.arcade-card');
+    const afterReload = await page.$$eval('.arcade-card', (l) => l.map((c) => c.getAttribute('data-work-type') + ':' + c.textContent));
+    assert.equal(afterReload.length, beforeRemove - 1, 'the removed creation stays gone after reload');
+    assert.ok(!afterReload.some((t) => /Moon Story/.test(t)), 'Moon Story is not listed after reload');
 
     const archive = await page.evaluate(() => window.MyWork.buildArchive());
     assert.equal(archive.format, 'jvds-backpack', 'the archive fits the existing backpack restore');
