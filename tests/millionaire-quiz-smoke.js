@@ -102,10 +102,19 @@ const server = http.createServer((req, res) => {
       await page.close();
     }
     const html = fs.readFileSync(path.join(ROOT,'games','millionaire-quiz.html'),'utf8');
+    // The quiz script lives in linked inline files (A1485/A1510), so read those
+    // too or the static crown check never sees the questions.
+    let code = html;
+    for (const m of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js)["']/gi)) {
+      const src = m[1].split(/[?#]/)[0];
+      if (/^(https?:)?\/\//.test(src)) continue;
+      const target = src.startsWith('/') ? path.join(ROOT, src) : path.resolve(path.join(ROOT, 'games'), src);
+      try { code += '\n' + fs.readFileSync(target, 'utf8'); } catch (e) { /* missing script, ignore */ }
+    }
     ok('no builder ladder left in page', !/Custom Quiz Builder/.test(html) || /One Crown/.test(html));
-    ok('no 15-prize ladder left', !/£125,000|£250,000|£500,000/.test(html));
+    ok('no 15-prize ladder left', !/€125,000|€250,000|€500,000/.test(html));
     ok('no 20s timer left', !/setInterval\(\(\)=>\{if\(state\.view/.test(html) || /A605 untimed/.test(html));
-    ok('crown questions present', /CROWN_QUESTIONS/.test(html));
+    ok('crown questions present', /CROWN_QUESTIONS/.test(code));
     ok('no em dash in touched game file', !/\u2014/.test(html));
   } finally {
     await browser.close();
