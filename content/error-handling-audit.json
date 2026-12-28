@@ -1,0 +1,261 @@
+{
+  "note": "A3626 V6 checklist: Error handling. Audited save, export and import failure paths, malformed files, storage quota errors, offline fallback and learner-facing error messages across the shared modules and tool pages, 28 December 2026. Claims checked against the repo and real headless browsers; tests/error-handling-audit.js repeats every scenario.",
+  "scenarioAreas": {
+    "save": "Failed localStorage or IndexedDB writes (quota full, blocked storage, private mode) must not throw into the UI or silently look saved.",
+    "export": "A failed download or export must tell the learner and suggest another route, never fail silently.",
+    "import": "A bad or foreign file must be rejected before anything is written, with a message that says nothing was changed.",
+    "malformedFiles": "Corrupt JSON, wrong shape and unreadable files must keep existing work intact and explain what happened.",
+    "offline": "The service worker falls back to a cached offline page with a retry, and offline media requests fail cleanly.",
+    "messages": "Errors name what happened and what to do next in plain learner-facing words, through a visible status or aria-live region."
+  },
+  "scenarios": [
+    {
+      "id": "EH-01",
+      "area": "save",
+      "where": "assets/js/studio-core.js quota hook",
+      "file": "assets/js/studio-core.js",
+      "expected": "A QuotaExceededError fires jvds:quota-exceeded and shows the 'Storage is nearly full' toast on tool pages",
+      "result": "pass",
+      "evidence": "tests/error-handling-audit.js fills localStorage on tools/colour-palette.html and reads the .jvs-toast text."
+    },
+    {
+      "id": "EH-02",
+      "area": "save",
+      "where": "tools/quest-board.html save()",
+      "file": "tools/quest-board.html",
+      "expected": "A full storage box returns false, does not throw, marks the saved line 'Storage is full - export a backup' and toasts what to do",
+      "result": "pass",
+      "evidence": "A3626 fix; simulated QuotaExceededError in tests/error-handling-audit.js."
+    },
+    {
+      "id": "EH-03",
+      "area": "save",
+      "where": "tool-project-code.js load()",
+      "file": "tool-project-code.js",
+      "expected": "Loading a project code into full storage rolls back the partial write and throws a storage-full message",
+      "result": "pass",
+      "evidence": "A3626 fix; simulated failure on the second key in tests/error-handling-audit.js."
+    },
+    {
+      "id": "EH-04",
+      "area": "save",
+      "where": "jvds-store.js restoreKeys()",
+      "file": "jvds-store.js",
+      "expected": "A full storage box restores the previous keys and reports 'Storage is full or blocked, so nothing was changed'",
+      "result": "pass",
+      "evidence": "Live backup restore on me.html with a forced QuotaExceededError in tests/error-handling-audit.js."
+    },
+    {
+      "id": "EH-05",
+      "area": "save",
+      "where": "tools/pixel-studio.html saveProject()",
+      "file": "tools/pixel-studio.html",
+      "expected": "A quota failure falls back to IndexedDB and shows a visible backup prompt when it cannot save",
+      "result": "pass",
+      "evidence": "Existing tests/pixel-studio-storage.js and tests/asset-store-idb.js cover the fallback and quota prompt."
+    },
+    {
+      "id": "EH-06",
+      "area": "export",
+      "where": "assets/js/my-stuff.js myStuffExportAll / myStuffExportItem",
+      "file": "assets/js/my-stuff.js",
+      "expected": "Empty export says there is no saved work; a blocked download says it could not export and points to Backup & Restore",
+      "result": "pass",
+      "evidence": "A3626 fix; tests/error-handling-audit.js checks both messages and that no download starts when empty."
+    },
+    {
+      "id": "EH-07",
+      "area": "export",
+      "where": "tools/quest-board.html exportData()",
+      "file": "tools/quest-board.html",
+      "expected": "A failed backup export shows a visible error; a successful export appends the link and revokes its URL after the download starts",
+      "result": "pass",
+      "evidence": "A3626 fix; tests/error-handling-audit.js forces URL.createObjectURL to throw."
+    },
+    {
+      "id": "EH-08",
+      "area": "import",
+      "where": "assets/js/my-stuff.js myStuffImportFile",
+      "file": "assets/js/my-stuff.js",
+      "expected": "A partial import rolls back on quota failure and says storage is full; unknown keys are ignored; the result is visible in an aria-live status",
+      "result": "pass",
+      "evidence": "A3626 fix; tests/error-handling-audit.js checks rollback, unknown keys and the status element."
+    },
+    {
+      "id": "EH-09",
+      "area": "import",
+      "where": "jvds-store.js extract() / restoreFull()",
+      "file": "jvds-store.js",
+      "expected": "A random JSON file is rejected before any write; valid backups still replace matching saves and keep unrelated ones",
+      "result": "pass",
+      "evidence": "tests/my-stuff-backup.js and tests/unified-backup.js."
+    },
+    {
+      "id": "EH-10",
+      "area": "import",
+      "where": "tools/quest-board.html importData()",
+      "file": "tools/quest-board.html",
+      "expected": "Bad JSON or a non-Game Planner file leaves the board unchanged and says why",
+      "result": "pass",
+      "evidence": "Inspected handler and exercised in A3626; valid import path covered by tests/quest-board-http.js."
+    },
+    {
+      "id": "EH-11",
+      "area": "malformedFiles",
+      "where": "assets/js/my-stuff.js myStuffImportFile",
+      "file": "assets/js/my-stuff.js",
+      "expected": "Corrupt JSON says it is not valid JSON and nothing was changed; existing saves stay intact",
+      "result": "pass",
+      "evidence": "tests/my-stuff-backup.js and tests/error-handling-audit.js."
+    },
+    {
+      "id": "EH-12",
+      "area": "malformedFiles",
+      "where": "jvds-store.js restoreFile()",
+      "file": "jvds-store.js",
+      "expected": "Malformed backup JSON rejects with 'That file is not valid JSON, so nothing was changed'",
+      "result": "pass",
+      "evidence": "A3626 fix; tests/error-handling-audit.js on me.html."
+    },
+    {
+      "id": "EH-13",
+      "area": "malformedFiles",
+      "where": "tools/icon-generator.html, tools/game-logo-maker.html, tools/screenshot-generator.html importDesignFile",
+      "file": "tools/icon-generator.html",
+      "expected": "A not-valid design file toast appears and a FileReader error says the file could not be read",
+      "result": "pass",
+      "evidence": "A3626 added FileReader onerror messages; tests/icon-generator-http.js and tests/game-logo-maker-http.js."
+    },
+    {
+      "id": "EH-14",
+      "area": "malformedFiles",
+      "where": "tools/story-player.html, tools/particle-designer.html, tools/screenshot-generator.html readers",
+      "file": "tools/story-player.html",
+      "expected": "Unreadable story, effect or image files show a message instead of doing nothing",
+      "result": "pass",
+      "evidence": "A3626 added FileReader onerror handlers; page tests tests/story-player-http.js, tests/particle-designer-http.js and tests/screenshot-generator-http.js."
+    },
+    {
+      "id": "EH-15",
+      "area": "offline",
+      "where": "sw.js navigation fallback",
+      "file": "sw.js",
+      "expected": "A navigation request that cannot reach the network falls back to the precached /offline.html; other failed requests return a clean 504 response",
+      "result": "pass",
+      "evidence": "Static checks in tests/error-handling-audit.js; offline flow also covered by tests/offline.js and the offline behaviour card A3630."
+    },
+    {
+      "id": "EH-16",
+      "area": "messages",
+      "where": "pages/dev-tools.html and create/index.html My Stuff status",
+      "file": "assets/js/my-stuff.js",
+      "expected": "Import and export feedback is visible on the page through a role=status aria-live paragraph, with or without a showToast helper",
+      "result": "pass",
+      "evidence": "A3626 fix; before the fix these pages had no showToast, so every import/export message was silent. tests/error-handling-audit.js checks the live status element."
+    },
+    {
+      "id": "EH-17",
+      "area": "messages",
+      "where": "tools/quest-board.html saved line and toast",
+      "file": "tools/quest-board.html",
+      "expected": "Storage-full, export-failed and file-read errors name what happened and what to do in plain words",
+      "result": "pass",
+      "evidence": "A3626 fix; tests/error-handling-audit.js reads the saved line and toast text."
+    },
+    {
+      "id": "EH-18",
+      "area": "save",
+      "where": "tools/lap-pad.html, tools/sprite-frame-playground.html, tools/save-file-lab.html autosaves",
+      "file": "tools/lap-pad.html",
+      "expected": "Autosave quota errors should be shown to the learner, not swallowed by an empty catch",
+      "result": "pass",
+      "evidence": "A3971 fix: each save reports a storage-full message with a next step (download PNG, copy frame data or download safe save starter); tests/error-handling-audit.js simulates QuotaExceededError on all three pages."
+    },
+    {
+      "id": "EH-19",
+      "area": "import",
+      "where": "jvds-asset-store.js importBundle()",
+      "file": "jvds-asset-store.js",
+      "expected": "A backup import whose IndexedDB writes fail should not report full success",
+      "result": "pass",
+      "evidence": "A3972 fix: importBundle now returns ok:false with keysFailed, assetsFailed and failed counts and shows the quota prompt; jvds-store restoreFull, My Stuff and Backup and Restore report storage full instead of success. tests/asset-store-idb.js forces IDBObjectStore.put to throw QuotaExceededError."
+    }
+  ],
+  "fixed": [
+    {
+      "id": "EH-F1",
+      "severity": "high",
+      "file": "assets/js/my-stuff.js",
+      "problem": "My Stuff import/export feedback used window.showToast, which does not exist on the Create and dev-tools pages, so success and failure messages were invisible. Any random JSON with an items object could write arbitrary localStorage keys, quota failures showed 'Imported', a partial import was left half-written and file read errors were ignored.",
+      "fix": "Added a visible role=status aria-live status line, validated the backup shape, limited keys to known tool saves, rolled back partial writes on quota failure with a storage-full message, handled reader.onerror and reported export failures and empty exports."
+    },
+    {
+      "id": "EH-F2",
+      "severity": "high",
+      "file": "tool-project-code.js",
+      "problem": "Loading a project code wrote keys one by one and showed a raw quota exception, leaving a half-loaded project.",
+      "fix": "Load now snapshots previous values, rolls back on failure and throws a friendly storage-full message."
+    },
+    {
+      "id": "EH-F3",
+      "severity": "high",
+      "file": "tools/quest-board.html",
+      "problem": "save() had no try/catch so a full storage box threw out of every add, edit, move and complete action before render. exportData() revoked the object URL immediately, could fail silently, and importData() ignored FileReader errors.",
+      "fix": "save() catches quota errors and shows a storage-full saved line and toast; exportData() appends the link, revokes later and toasts on failure; importData() handles reader errors and reports when a loaded backup could not be saved."
+    },
+    {
+      "id": "EH-F4",
+      "severity": "medium",
+      "file": "jvds-store.js",
+      "problem": "restoreFile() rejected malformed JSON with the raw browser SyntaxError message.",
+      "fix": "Rejects with 'That file is not valid JSON, so nothing was changed'."
+    },
+    {
+      "id": "EH-F5",
+      "severity": "medium",
+      "file": "tools/story-player.html",
+      "problem": "File input and drag-and-drop readers had no onerror, so an unreadable story file did nothing.",
+      "fix": "Both FileReaders report a read error through showErr."
+    },
+    {
+      "id": "EH-F6",
+      "severity": "medium",
+      "file": "tools/particle-designer.html",
+      "problem": "Texture and effect JSON readers had no onerror, so unreadable files failed silently.",
+      "fix": "Both FileReaders toast a read error and reset the input."
+    },
+    {
+      "id": "EH-F7",
+      "severity": "medium",
+      "file": "tools/screenshot-generator.html",
+      "problem": "Design import and screenshot readers had no onerror, and a failed image decode was ignored.",
+      "fix": "FileReader and Image error handlers announce a clear message."
+    },
+    {
+      "id": "EH-F8",
+      "severity": "medium",
+      "file": "tools/icon-generator.html",
+      "problem": "Design import reader had no onerror.",
+      "fix": "FileReader.onerror toasts 'Could not read that file. Try choosing it again.'"
+    },
+    {
+      "id": "EH-F9",
+      "severity": "medium",
+      "file": "tools/game-logo-maker.html",
+      "problem": "Design import reader had no onerror.",
+      "fix": "FileReader.onerror toasts 'Could not read that file. Try choosing it again.'"
+    }
+  ],
+  "openDefects": [],
+  "readers": {
+    "tools/icon-generator.html": "design JSON import reports read errors",
+    "tools/game-logo-maker.html": "logo design import reports read errors",
+    "tools/screenshot-generator.html": "screenshot and design import report read errors",
+    "tools/story-player.html": "story file picker and drop zone report read errors",
+    "tools/particle-designer.html": "texture and effect JSON imports report read errors",
+    "tools/quest-board.html": "Game Planner backup import reports read errors",
+    "assets/js/my-stuff.js": "My Stuff backup import reports read errors",
+    "tool-project-code.js": "project code file import reports read errors",
+    "jvds-store.js": "My Studio backpack import reports read errors"
+  }
+}

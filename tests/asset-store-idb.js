@@ -244,6 +244,87 @@ function watchErrors(page, errors) {
       check('reload keeps the asset bus pieces', after.sprites >= 1 && after.assets >= 1, JSON.stringify({ sprites: after.sprites, assets: after.assets }));
       await page.close();
     }
+
+    // ---- A3972: a failed IndexedDB write during import fails loudly ------
+    {
+      const page = await browser.newPage();
+      await page.goto(base + '/tools/colour-palette.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForFunction('!!window.JVDS_AssetStore', { timeout: 20000 });
+      const failed = await page.evaluate(async () => {
+        await window.JVDS_AssetStore.ready;
+        const realPut = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); };
+        let res = null, err = '';
+        try {
+          res = await window.JVDS_AssetStore.importBundle({
+            app: 'jvds-asset-store', v: 1,
+            handoff: { jvds_palette_last: JSON.stringify({ name: 'Quota import' }) },
+            assets: [{ id: 'a1', kind: 'sprite', name: 'Lost art', payload: { dataUrl: 'data:image/png;base64,AA' } }]
+          });
+        } catch (e) { err = e.message; }
+        IDBObjectStore.prototype.put = realPut;
+        const prompt = document.getElementById('jvds-quota-prompt');
+        const out = {
+          res, err,
+          prompt: !!prompt,
+          promptText: prompt ? prompt.textContent.slice(0, 80) : ''
+        };
+        if (prompt) prompt.remove();
+        return out;
+      });
+      check('importBundle reports ok:false and counts failed keys/assets', !!failed.res && failed.res.ok === false && failed.res.keysFailed === 1 && failed.res.assetsFailed === 1 && failed.res.failed === 2, JSON.stringify(failed));
+      check('failed importBundle shows the recoverable quota prompt', failed.prompt && /Storage/.test(failed.promptText), failed.promptText);
+
+      const me = await browser.newPage();
+      await me.goto(base + '/me.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await me.waitForFunction('!!(window.JVDS && JVDS.backpack && JVDS_AssetStore)', { timeout: 20000 });
+      const restored = await me.evaluate(async () => {
+        await window.JVDS_AssetStore.ready;
+        localStorage.setItem('jvds_gdd', 'OLD');
+        const realPut = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); };
+        let msg = '';
+        try {
+          await window.JVDS.backpack.restoreFull({
+            format: 'jvds-backpack', v: 1,
+            keys: { jvds_gdd: '"NEW"' },
+            store: { app: 'jvds-asset-store', v: 1, handoff: { jvds_gdd_last: '{"title":"New"}' }, assets: [] }
+          });
+        } catch (e) { msg = e.message; }
+        IDBObjectStore.prototype.put = realPut;
+        const prompt = document.getElementById('jvds-quota-prompt');
+        if (prompt) prompt.remove();
+        return { msg, gdd: localStorage.getItem('jvds_gdd'), prompt: !!prompt };
+      });
+      check('backpack restore reports a store failure as storage full and leaves keys alone', /storage is full/i.test(restored.msg) && restored.gdd === 'OLD', JSON.stringify(restored));
+      await me.close();
+
+      const shelf = await browser.newPage();
+      await shelf.goto(base + '/pages/dev-tools.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await shelf.waitForFunction('typeof window.myStuffImportFile === "function"', { timeout: 15000 });
+      const shelfOut = await shelf.evaluate(async () => {
+        localStorage.clear();
+        const realPut = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); };
+        const file = new File([JSON.stringify({
+          v: 1, app: 'jvds-my-stuff', items: { jvds_pixel: { cW: 4 } },
+          store: { app: 'jvds-asset-store', v: 1, handoff: { jvds_gdd_last: '{"title":"New"}' }, assets: [] }
+        })], 'full.jvds', { type: 'application/json' });
+        window.myStuffImportFile({ files: [file], value: '' });
+        for (let i = 0; i < 40; i++) {
+          const el = document.getElementById('myStuffStatus');
+          if (el && /artwork and sounds could not be restored/i.test(el.textContent)) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        IDBObjectStore.prototype.put = realPut;
+        const prompt = document.getElementById('jvds-quota-prompt');
+        if (prompt) prompt.remove();
+        return { msg: (document.getElementById('myStuffStatus') || {}).textContent || '', pixel: !!localStorage.getItem('jvds_pixel') };
+      });
+      check('My Stuff import says artwork could not be restored when the store is full', /artwork and sounds could not be restored/i.test(shelfOut.msg) && /storage is full/i.test(shelfOut.msg) && shelfOut.pixel, shelfOut.msg);
+      await shelf.close();
+      await page.close();
+    }
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

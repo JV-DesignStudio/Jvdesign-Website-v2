@@ -77,7 +77,7 @@
     /^ga4_/, /^_ga/,                       // analytics ids
     /^jvds-cookie-consent$/,               // consent is asked per device
     /^jvds-keys-migrated/,                 // one-off migration flags
-    /^teacher_mode$/,                      // a teacher's device setting
+    /^grownup_mode$/,                      // a grown-up device setting
     /^jvds_maker_profiles$/                // family maker profiles on this device
   ];
   var MAX_BYTES = 8 * 1024 * 1024;
@@ -199,7 +199,12 @@
     if (parsed.store) {
       step = loadAssetStore().then(function (st) {
         if (!st || !st.importBundle) throw new Error('The artwork store is not available, so nothing was changed');
-        return st.importBundle(parsed.store);
+        return st.importBundle(parsed.store).then(function (res) {
+          if (res && res.ok === false) {
+            throw new Error('Storage is full, so ' + (res.failed || 1) + ' artwork/sound item(s) could not be restored. Export your current work, free some space, then try again');
+          }
+          return res;
+        });
       });
     }
     return step.then(function () {
@@ -233,7 +238,8 @@
         var r = new FileReader();
         r.onload = function () {
           var data;
-          try { data = JSON.parse(r.result); } catch (e) { return reject(e); }
+          try { data = JSON.parse(r.result); }
+          catch (e) { return reject(new Error('That file is not valid JSON, so nothing was changed')); }
           restoreFull(data).then(resolve, reject);
         };
         r.onerror = function () { reject(new Error('Could not read that file')); };

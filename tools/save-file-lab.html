@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://jvdesignstudio.co.uk/tools/save-file-lab.html">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hTWX6Rwppe3i7IVZtTxOImNizAFqgDM5oA7UoJmht2E=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.googletagmanager.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/yqVp2OVa51gXBLTW32s0oiuYcWtdZ7BZxjHVR14b1Q=' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.googletagmanager.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
 <link rel="icon" href="../logo.png" type="image/png">
 <!-- BUILD:head-icons -->
 <meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
@@ -261,7 +261,12 @@
   var STORE='jvds-save-file-lab';
   var done={};
   try{done=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){done={};}
-  function saveDone(key){done[key]=true;try{localStorage.setItem(STORE,JSON.stringify(done));}catch(e){}}
+  function saveDone(key){
+    done[key]=true;
+    try{localStorage.setItem(STORE,JSON.stringify(done));return true;}
+    catch(e){return false;}
+  }
+  var SAVE_FULL_MSG=' Storage is full, so this step cannot be saved on this device. Free some space or use Download safe save starter.';
   var STEPS=[
     {id:'create',label:'Create a save object'},
     {id:'json',label:'Turn it into JSON text'},
@@ -296,7 +301,7 @@
     var list=document.getElementById('saveOrderStatus');
     if(chosen.length<ORDER.length){list.textContent='Add all five steps first. You have '+chosen.length+' of '+ORDER.length+'.';list.dataset.tone='fix';return;}
     var ok=chosen.every(function(id,i){return id===ORDER[i];});
-    if(ok){list.textContent='Correct! Create, turn into JSON, store, parse, then check every value.';list.dataset.tone='good';saveDone('order');}
+    if(ok){var saved=saveDone('order');list.textContent='Correct! Create, turn into JSON, store, parse, then check every value.'+(saved?'':SAVE_FULL_MSG);list.dataset.tone='good';}
     else{list.textContent='Not quite. A save must exist before it can be turned into text, and it must be stored before it can be read back.';list.dataset.tone='bad';}
   });
   document.getElementById('saveReset').addEventListener('click',function(){chosen=[];renderOrder();});
@@ -306,8 +311,9 @@
     btn.addEventListener('click',function(){
       var el=document.getElementById('saveSpotStatus');
       if(btn.getAttribute('data-save')==='b'){
-        el.textContent='Yes. Save B claims 999999 points in 5 seconds with a best of 12. The numbers do not match, so a rule should reject it.';
-        el.dataset.tone='good';saveDone('spot');
+        var saved=saveDone('spot');
+        el.textContent='Yes. Save B claims 999999 points in 5 seconds with a best of 12. The numbers do not match, so a rule should reject it.'+(saved?'':SAVE_FULL_MSG);
+        el.dataset.tone='good';
       } else {
         el.textContent='Save A looks fair: score 420, best 420 and 600 seconds played. Look for numbers that cannot happen together.';
         el.dataset.tone='fix';
@@ -336,8 +342,9 @@
     b.addEventListener('click',function(){
       var el=document.getElementById('saveRuleStatus');
       if(rule.id==='validate'){
-        el.textContent='That is the fair rule. Clamp numbers, reject impossible values and never delete honest players.';
-        el.dataset.tone='good';saveDone('rule');
+        var saved=saveDone('rule');
+        el.textContent='That is the fair rule. Clamp numbers, reject impossible values and never delete honest players.'+(saved?'':SAVE_FULL_MSG);
+        el.dataset.tone='good';
       } else if(rule.id==='trust'){el.textContent='If you trust the file, an edited score will show as real.';el.dataset.tone='fix';}
       else if(rule.id==='delete'){el.textContent='Deleting high scores punishes honest players. Validate the value instead.';el.dataset.tone='fix';}
       else {el.textContent='A secret in the browser is not secret: anyone can open the files. Validate the values instead.';el.dataset.tone='fix';}

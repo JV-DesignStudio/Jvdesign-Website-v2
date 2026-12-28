@@ -378,7 +378,8 @@
       if (!data || data.app !== 'jvds-asset-store' || (!data.handoff && !data.assets)) {
         return Promise.reject(new Error('That file is not a JVDS backup'));
       }
-      var writes = [];
+      var keyWrites = [];
+      var assetWrites = [];
       var keys = 0;
       var handoff = data.handoff || {};
       Object.keys(handoff).forEach(function (k) {
@@ -387,17 +388,23 @@
         var text = typeof v === 'string' ? v : JSON.stringify(v);
         memoryKv[k] = text;
         mirrorKey(k, text);
-        writes.push(putKvRecord(k, text));
+        keyWrites.push(putKvRecord(k, text));
         keys++;
       });
       var assets = Array.isArray(data.assets) ? data.assets.filter(validAsset) : [];
       assets.forEach(function (item) {
         memoryAssets = sortAssets([item].concat(memoryAssets.filter(function (x) { return x.id !== item.id; })));
-        writes.push(putRecord(STORE_ASSETS, item).catch(function () { return false; }));
+        assetWrites.push(putRecord(STORE_ASSETS, item).catch(function (err) {
+          if (isQuota(err)) showQuotaPrompt('assets', err);
+          return false;
+        }));
       });
-      return Promise.all(writes).then(function () {
+      return Promise.all([Promise.all(keyWrites), Promise.all(assetWrites)]).then(function (res) {
         try { if (window.JVDSAssetBus && window.JVDSAssetBus.reloadFromStore) window.JVDSAssetBus.reloadFromStore(); } catch (e) {}
-        return { ok: true, keys: keys, assets: assets.length };
+        var keysFailed = res[0].filter(function (ok) { return ok === false; }).length;
+        var assetsFailed = res[1].filter(function (ok) { return ok === false; }).length;
+        var failed = keysFailed + assetsFailed;
+        return { ok: failed === 0, keys: keys, assets: assets.length, keysFailed: keysFailed, assetsFailed: assetsFailed, failed: failed };
       });
     });
   }

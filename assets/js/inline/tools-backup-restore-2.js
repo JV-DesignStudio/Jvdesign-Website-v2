@@ -93,7 +93,7 @@ async function importZip(f){
   for(const [name,entry] of Object.entries(zip.files)){
     if(entry.dir||/^manifest\.json$/i.test(name))continue;
     if(/^store\.json$/i.test(name)){
-      try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const data=JSON.parse(await entry.async('string')); await JVDS_AssetStore.importBundle(data); storeRestored=true; } }catch(e){ log('Could not restore artwork store from ZIP'); }
+      try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const data=JSON.parse(await entry.async('string')); const res=await JVDS_AssetStore.importBundle(data); if(res&&res.ok===false) throw new Error((res.failed||1)+' item(s) could not be saved because storage is full'); storeRestored=true; } }catch(e){ log('Could not restore artwork store from ZIP'+(e&&e.message?': '+e.message:'.')); }
       continue;
     }
     if(!/\.json$/i.test(name)){skipped++;continue;}
@@ -130,8 +130,8 @@ async function doImport(){
   }
   let storeMsg='';
   if(parsed&&parsed.store){
-    try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const info=await JVDS_AssetStore.importBundle(parsed.store); storeMsg=', restored '+info.keys+' artwork/sound key(s) and '+info.assets+' item(s)'; log('Restored artwork and sounds'); } }
-    catch(e){storeMsg=', artwork store not restored: '+e.message;log('Could not restore artwork store: '+e.message);}
+    try{ if(window.JVDS_AssetStore&&JVDS_AssetStore.importBundle){ const info=await JVDS_AssetStore.importBundle(parsed.store); if(info&&info.ok===false) throw new Error('storage is full, so '+(info.failed||1)+' item(s) could not be restored. Free some space, then try again'); storeMsg=', restored '+info.keys+' artwork/sound key(s) and '+info.assets+' item(s)'; log('Restored artwork and sounds'); } }
+    catch(e){storeMsg=', artwork store not fully restored: '+e.message;log('Could not restore artwork store: '+e.message);}
   }
   log('Imported '+n+' of '+names.length+' save(s)'+(bundle.skipped?', skipped '+bundle.skipped+' entry that is not a JVDS save':'')+storeMsg+'.');
   announce(n?'Restored '+n+' save(s)':'Nothing restored');renderKV();
