@@ -15,6 +15,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 8-12",
     "controls": "Tap a room to step in. Each step costs one torch.",
     "objective": "Read the clues, find the key and reach the exit.",
+    "learning": "Logic · Route planning · Reading clues",
     "tip": "Use Lumo's hint when two routes look equally safe.",
     "learnHref": "/workshops/scratch-maze-workshop.html",
     "learnLabel": "Build a maze game in Scratch"
@@ -35,6 +36,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-10",
     "controls": "Tap to drop a block. Read the clue before you drop.",
     "objective": "Build a 30-floor maths tower.",
+    "learning": "Mental maths · Timing · Careful aiming",
     "tip": "Perfect drops earn repair beams, so wait for the right moment.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own stacking game"
@@ -55,6 +57,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Pick a plant, then tap a tile. Tap sun to collect it.",
     "objective": "Plant defenders and hold five waves of garden pests.",
+    "learning": "Planning · Timing · Resource choices",
     "tip": "Collect sun early so you can place a second guard before wave two.",
     "learnHref": "/tools/gdd-builder.html",
     "learnLabel": "Plan your own defence game"
@@ -75,6 +78,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-10",
     "controls": "Tap star 1, then follow the glowing stars in order.",
     "objective": "Trace Orion in order before the sky darkens.",
+    "learning": "Sequencing · Pattern reading · Focus",
     "tip": "A clean trace with no wrong taps and no hints earns three stars.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own constellation puzzle"
@@ -95,6 +99,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Tap a cluster of 2 or more matching bubbles.",
     "objective": "Light the Lantern Nebula in 14 moves.",
+    "learning": "Pattern matching · Planning · Combo planning",
     "tip": "Big clusters make specials; chain them for stars.",
     "learnHref": "/workshops/pico8-match3-workshop.html",
     "learnLabel": "Build a match-3 game in PICO-8"
@@ -115,6 +120,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Drag from the paper ball and flick upward toward the bin.",
     "objective": "Score 300 in 8 throws.",
+    "learning": "Timing · Estimating angles · Patience",
     "tip": "Curve the flick into the wind for a clean bonus.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own paper-toss game"
@@ -135,6 +141,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Space, Up or Tap to jump. Down or Swipe down to slide.",
     "objective": "Run as far as you can and collect stardust.",
+    "learning": "Timing · Quick decisions · Hand-eye coordination",
     "tip": "Collect stardust to keep the glow alive.",
     "learnHref": "/workshops/scratch-platformer-workshop.html",
     "learnLabel": "Build a platformer in Scratch"
@@ -155,6 +162,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 5-9",
     "controls": "Arrow keys, WASD, tap or swipe to move one step.",
     "objective": "Guide Pip through the trail to camp.",
+    "learning": "Route planning · Careful choices · Patience",
     "tip": "Collect stars without stepping in puddles.",
     "learnHref": "/workshops/scratch-maze-workshop.html",
     "learnLabel": "Build a maze game in Scratch"
@@ -176,6 +184,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 8-14",
     "controls": "A/D or arrows steer. W/S or drag to fly high or skim low.",
     "objective": "Reach the Dawn Gate across five void sectors.",
+    "learning": "Reflexes · Risk and reward · Timing",
     "tip": "Low flight builds risky score; climb before a storm.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own endless runner"
@@ -196,6 +205,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Arrow keys, WASD, swipe or the on-screen pad.",
     "objective": "Collect the order ingredients, then dive into the oven.",
+    "learning": "Quick decisions · Route planning · Reflexes",
     "tip": "Only ingredients on the order card score big.",
     "learnHref": "/workshops/scratch-catch-workshop.html",
     "learnLabel": "Build a catch game in Scratch"
@@ -216,6 +226,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Watch the sequence, then tap the symbols in the same order.",
     "objective": "Repeat each glowing sequence and clear the ruin.",
+    "learning": "Memory · Pattern spotting · Focus",
     "tip": "Say the symbols out loud while they glow to hold the order.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own memory game"
@@ -236,6 +247,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-12",
     "controls": "Tap, click or press Space to drop the platform.",
     "objective": "Build the tallest tower you can.",
+    "learning": "Timing · Accuracy · Patience",
     "tip": "Land dead centre to repair the tower and keep more width.",
     "learnHref": "/tools/arcade-game-maker.html",
     "learnLabel": "Make your own stacking game"
@@ -256,6 +268,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 5-9",
     "controls": "Move Echo left and right, then catch the fruit in the order card.",
     "objective": "Fill the picnic basket with the right fruit.",
+    "learning": "Sorting · Reaction · Left and right",
     "tip": "Leave rocks and wrong fruit to fall into the grass.",
     "learnHref": "/workshops/scratch-catch-workshop.html",
     "learnLabel": "Build a catch game in Scratch"
@@ -276,6 +289,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-11",
     "controls": "Arrow keys, WASD or the direction buttons to move one step.",
     "objective": "Collect the fruit in order and reach the gate.",
+    "learning": "Route planning · Reading a grid · Looking ahead",
     "tip": "Leave yourself an exit before you turn into a corner.",
     "learnHref": "/workshops/scratch-maze-workshop.html",
     "learnLabel": "Build a route puzzle in Scratch"
@@ -296,6 +310,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 7-12",
     "controls": "Read the clue, pick a hero, then roll the d6.",
     "objective": "Finish the short Candy Kingdom adventure.",
+    "learning": "Reading clues · Decision making · Chance",
     "tip": "Match the clue to the hero's strongest stat to earn +1.",
     "learnHref": "/tools/gdd-builder.html",
     "learnLabel": "Plan a tabletop adventure"
@@ -316,6 +331,7 @@ window.JVDS_EXTRA_GAMES = [
     "age": "Ages 6-11",
     "controls": "Tap or click two neighbouring pieces to swap them.",
     "objective": "Serve each guest by matching the snacks they ask for.",
+    "learning": "Matching · Planning · Keeping calm",
     "tip": "Swap near the centre early so falling pieces set up free matches.",
     "learnHref": "/workshops/pico8-match3-workshop.html",
     "learnLabel": "Build a match-3 game in PICO-8"
