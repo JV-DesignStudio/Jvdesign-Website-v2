@@ -1,3 +1,6 @@
+// JVDesignStudio Service Worker v85 - A3283: precache the nine newer Bug Hunter
+// Guide engine dictionaries (cpp, java, gml, gdevelop, defold, pico8, unreal,
+// blender, minecraft) so error searches work offline.
 // JVDesignStudio Service Worker v80 - A3312: re-encode the oversized mascot PNGs
 // (stardust, pip and the character sheets) so the cache picks up the smaller art.
 // JVDesignStudio Service Worker v79 - A3435: unified search page with covers,
@@ -82,7 +85,7 @@
 // v83 - A3926: precache the Godot browser companions (node canvas, GDScript
 //       checker, error fixer) and the active Godot episodes that embed them.
 // v84 - A3927: precache the Godot ladder stylesheet and chapter starter links.
-const CACHE='jvds-v84';
+const CACHE='jvds-v85';
 const CORE=[
   '/',
   '/offline.html',
@@ -182,6 +185,17 @@ const CORE=[
   '/data/error-guide/errors-unity.json',
   '/data/error-guide/errors-python.json',
   '/data/error-guide/errors-javascript.json',
+  // A3283: the newer engine dictionaries are precached so Bug Hunter searches
+  // for these engines work offline after one online visit.
+  '/data/error-guide/errors-cpp.json',
+  '/data/error-guide/errors-java.json',
+  '/data/error-guide/errors-gml.json',
+  '/data/error-guide/errors-gdevelop.json',
+  '/data/error-guide/errors-defold.json',
+  '/data/error-guide/errors-pico8.json',
+  '/data/error-guide/errors-unreal.json',
+  '/data/error-guide/errors-blender.json',
+  '/data/error-guide/errors-minecraft.json',
   // A2774: the Code Snippet Generator uses its own zero-dependency tokenizer,
   // so the old Prism bundles are no longer precached.
   // A781: self-hosted export libraries so precached tools work offline with no CDN.

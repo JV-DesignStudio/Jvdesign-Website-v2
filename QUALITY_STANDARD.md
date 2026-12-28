@@ -39,6 +39,45 @@ The four required blocks (outcome panel, `Stuck? Try this`, creative extension
 and next step), their markup and the series rollout order are defined in
 `WORKSHOP_PAGE_STANDARD.md` (A2191).
 
+#### Parent badges, platform badge, character stages and voice (A3933)
+
+Every active workshop page and listing card carries:
+
+- the four parent evaluation badges: **Reading Demand**, **Typing Requirements**,
+  **Recommended Adult Support** and **Hardware/Platform Profile**;
+- the high-visibility **Chromebook-Friendly** or **Desktop Install Required**
+  badge, matching `content/workshop-quality.json`;
+- the five character stages: See it (Pip), Understand it (Lumo), Build it
+  (Ember), Fix it (Echo) and Own it (Stardust).
+
+Visitor content, metadata and navigation are framed as free self-guided creative
+resources for parents and young builders. The voice audit (`scripts/audit-voice.js`)
+must report zero uses of teacher, mentor, tutor or tutoring in
+`content/voice-audit.json`. Pages are checked at 768px touch with a low-memory
+heap as well as 390px and 1440px.
+
+#### Signature touches (A3934)
+
+Five reusable studio touches sit alongside the parent badges and the five moves.
+They are configured per workshop in `content/workshop-signature.json`, stamped
+into pages by `scripts/apply-workshop-signature.js` and checked by
+`tests/workshop-signature.js`:
+
+- **Family Fridge finish card**: a printable card (client-side PNG or SVG) with
+  the project title, date and stage character. No account and no network call.
+- **Grown-Up's 2-Minute Brief**: a collapsible `<details>` block on the Episode 1
+  page, closed by default.
+- **See It in the Wild**: links to playable JVDS pages and keepable sheets.
+- **Pack for the Road**: an offline-first zip built by
+  `scripts/build-workshop-road-zips.js` (START-HERE.html, README.txt and the
+  finished game or model) for browser-friendly tracks.
+- **Break It on Purpose**: a small collapsible experiment placed before the Pip
+  (See it) stage.
+
+The pilot workshop is `workshops/js-flappy-workshop.html`, checked at 390, 768
+and 1440. `npm run build:workshop-signature` stamps pages and rebuilds zips;
+`npm run check:workshop-signature` verifies both.
+
 #### Structural (machine-checked by `validate-workshops.js`)
 
 - `STORAGE_KEY` is defined and progress saves under it; the progress hub reflects it.

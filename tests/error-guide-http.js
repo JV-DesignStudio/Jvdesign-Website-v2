@@ -300,6 +300,12 @@ function check(name, ok, detail) {
   vis = await page.evaluate(() => [...document.querySelectorAll('.engine-section.visible')].map(s => s.id));
   check('mobile engine picker switches engine', vis.length === 1 && vis[0] === 'engine-minecraft', JSON.stringify(vis));
 
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const engineChunks = ['cpp', 'java', 'gml', 'gdevelop', 'defold', 'pico8', 'unreal', 'blender', 'minecraft'];
+  const missingChunks = engineChunks.filter((e) => !swSrc.includes("'/data/error-guide/errors-" + e + ".json'"));
+  check('offline cache lists the nine newer engine dictionaries', missingChunks.length === 0, missingChunks.join(', '));
+  check('offline cache version is bumped for the new chunks', /const CACHE='jvds-v85'/.test(swSrc));
+
   check('zero uncaught JS errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   await browser.close();
