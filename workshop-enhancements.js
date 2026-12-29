@@ -1,7 +1,7 @@
 /**
  * workshop-enhancements.js
  * Shared enhancements for all My First Minecraft Mod workshop pages.
- * Features: copy buttons, localStorage progress, teacher mode, sticky progress, Stuck? collapsibles, reset.
+ * Features: copy buttons, localStorage progress, grown-up mode, sticky progress, Stuck? collapsibles, reset.
  */
 (function () {
   'use strict';
@@ -33,8 +33,8 @@
     .copy-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
     .copy-btn.copied { background: rgba(6,214,160,.18); border-color: rgba(6,214,160,.35); color: #06d6a0; }
 
-    /* Teacher mode toggle */
-    .teacher-toggle-btn {
+    /* Grown-up mode toggle */
+    .grownup-toggle-btn {
       background: rgba(255,209,102,.08);
       border: 1px solid rgba(255,209,102,.22);
       color: rgba(255,209,102,.7);
@@ -47,15 +47,15 @@
       white-space: nowrap;
       font-family: 'Inter',sans-serif;
     }
-    .teacher-toggle-btn:hover,
-    .teacher-toggle-btn.active { background: rgba(255,209,102,.16); border-color: rgba(255,209,102,.45); color: #ffd166; }
-    @media(max-width:860px){ .teacher-toggle-btn { display: none !important; } }
+    .grownup-toggle-btn:hover,
+    .grownup-toggle-btn.active { background: rgba(255,209,102,.16); border-color: rgba(255,209,102,.45); color: #ffd166; }
+    @media(max-width:860px){ .grownup-toggle-btn { display: none !important; } }
     /* A802 lesson plan link stays visible on small screens (it is a link, not a toggle) */
-    a.teacher-toggle-btn.lesson-plan-btn { text-decoration: none; }
-    @media(max-width:860px){ a.teacher-toggle-btn.lesson-plan-btn { display: inline-block !important; } }
+    a.grownup-toggle-btn.lesson-plan-btn { text-decoration: none; }
+    @media(max-width:860px){ a.grownup-toggle-btn.lesson-plan-btn { display: inline-block !important; } }
 
-    /* Teacher notes */
-    .teacher-note {
+    /* Grown-up notes */
+    .grownup-note {
       display: none;
       background: rgba(255,209,102,.05);
       border: 1px solid rgba(255,209,102,.18);
@@ -67,7 +67,7 @@
       line-height: 1.65;
       color: rgba(255,230,150,.85);
     }
-    .teacher-note > strong {
+    .grownup-note > strong {
       display: block;
       font-size: .7rem;
       letter-spacing: .09em;
@@ -75,7 +75,7 @@
       color: #ffd166;
       margin-bottom: 5px;
     }
-    body.teacher-mode .teacher-note { display: block; }
+    body.grownup-mode .grownup-note { display: block; }
 
     /* Stuck? collapsible */
     .stuck-section {
@@ -505,12 +505,12 @@
     document.body.removeChild(ta);
   }
 
-  // ── TEACHER MODE ─────────────────────────────────────────────────────────────
+  // ── GROWN-UP MODE ─────────────────────────────────────────────────────────────
   function initTeacherMode() {
-    // No header button, teacher notes are opt-in via body.teacher-mode only
+    // No header button, grown-up notes are opt-in via body.grownup-mode only
     if (siteChrome()) return;
-    var active = localStorage.getItem('teacher_mode') === '1';
-    if (active) document.body.classList.add('teacher-mode');
+    var active = localStorage.getItem('grownup_mode') === '1';
+    if (active) document.body.classList.add('grownup-mode');
   }
 
 

@@ -24,6 +24,7 @@ const MIME = {
 const entries = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8'));
 const needs = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshop-needs.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(ROOT, 'pages', 'workshop.html'), 'utf8');
+const cardsSrc = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'workshop-catalogue-cards.js'), 'utf8');
 const needsByUrl = new Map(needs.map((n) => [n.url, n]));
 const { collapsedSeries } = require(path.join(ROOT, 'scripts', 'lib', 'workshop-series'));
 const { stepIds: collapsedSteps } = collapsedSeries(path.join(ROOT, 'content', 'courses.json'));
@@ -35,7 +36,7 @@ const urlSet = new Set(entries.map((e) => e.url));
 assert.ok(needs.every((n) => urlSet.has(n.url)), 'every needs url is a real workshop');
 
 // 2. every catalogue card carries data-needs that matches the manifest
-const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->'));
+const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->')) + '\n' + cardsSrc;
 const cardTags = [...catHtml.matchAll(/<a href="([^"]+)" class="course-card"([^>]*)>/g)];
 assert.equal(cardTags.length, expectedCards, 'catalogue has one card per workshop or series');
 let badCards = [];
@@ -199,7 +200,9 @@ execFileSync(process.execPath, ['scripts/generate-workshop-catalogue.js', '--che
         };
       });
       assert.ok(/Blender/i.test(banner.text), 'banner names the install');
-      assert.ok(/\/pages\/workshop\.html\?works-here=1$/.test(banner.href), 'banner points at browser-only workshops');
+      const cubeNeed = needsByUrl.get('/workshops/blender-cube-workshop.html');
+      const expectedBanner = cubeNeed && cubeNeed.alternative ? cubeNeed.alternative.url : '/pages/workshop.html?works-here=1';
+      assert.equal(banner.href, expectedBanner, 'banner points at the browser alternative or browser-only workshops');
       assert.ok(banner.overflow <= 2, 'banner fits 390px (' + banner.overflow + ')');
       assert.deepEqual(errors, [], 'no errors on the install page');
       await page.close();

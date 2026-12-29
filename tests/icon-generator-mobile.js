@@ -42,6 +42,7 @@ async function tap(page, selector) {
     await page.evaluateOnNewDocument(() => {
       try {
         localStorage.setItem('jvds_icon_seen', '1');
+        localStorage.setItem('jvds-cookie-consent', 'accepted');
         localStorage.setItem('jvds_studio_settings', JSON.stringify({ seenWalkthrough: true }));
       } catch (e) {}
     });

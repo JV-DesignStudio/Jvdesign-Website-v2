@@ -16572,7 +16572,12 @@ window.__playerReady=(async function(){await load(await inflate(P));await load(a
         }
     } catch (e) { console.warn('export: inline CSS', e); }
     // Drop every remaining local script tag: those files are not shipped beside it.
-    root.querySelectorAll('script[src]').forEach(sc => { if (_isLocalFile(sc.getAttribute('src'))) sc.remove(); });
+    // A3252: keep the external module bootstrap long enough to inline it below.
+    root.querySelectorAll('script[src]').forEach(sc => {
+        if (!_isLocalFile(sc.getAttribute('src'))) return;
+        if (sc.getAttribute('type') === 'module' && /arcade-game-maker-part-\d+\.js(?:\?|#|$)/.test(sc.getAttribute('src') || '')) return;
+        sc.remove();
+    });
     // A3280: the live maker imports src/arcade-maker/*.js as ES modules. A file
     // downloaded and opened from disk cannot fetch those, so fold the module
     // bodies into the app module and drop its import statements. Each module is
@@ -16580,8 +16585,25 @@ window.__playerReady=(async function(){await load(await inflate(P));await load(a
     // PRESETS, which is renamed while keeping the public Chiptune.PRESETS.
     try {
         const _modFiles = ['liveConfig','GameAudio','genres','achievements','bus','SaveState','LevelData','UIController','Engine','WorkerSandbox','AssetPipeline','SingleFileExporter','CanvasRecorder','Chiptune'];
-        const _appModule = Array.from(root.querySelectorAll('script[type="module"]'))
+        let _appModule = Array.from(root.querySelectorAll('script[type="module"]'))
             .find(s => /(?:^|\n)\s*import\b[^\n]*arcade-maker\//.test(s.textContent || ''));
+        if (!_appModule) {
+            const _extModule = Array.from(root.querySelectorAll('script[type="module"][src]'))
+                .find(s => /arcade-game-maker-part-\d+\.js(?:\?|#|$)/.test(s.getAttribute('src') || ''));
+            if (_extModule) {
+                try {
+                    const _er = await fetch(new URL(_extModule.getAttribute('src'), location.href).href);
+                    if (_er.ok) {
+                        const _et = await _er.text();
+                        if (/(?:^|\n)\s*import\b[^\n]*arcade-maker\//.test(_et)) {
+                            _extModule.removeAttribute('src');
+                            _extModule.textContent = _et;
+                            _appModule = _extModule;
+                        }
+                    }
+                } catch (e) { console.warn('export: fetch module bootstrap', e); }
+            }
+        }
         if (_appModule) {
             const _modParts = [];
             for (const _mf of _modFiles) {

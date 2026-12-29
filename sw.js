@@ -224,6 +224,7 @@ const CORE=[
   // A1691: core entry and hub pages, precached so the whole site opens offline
   // after one online visit (school-computer rule). Heavy game pages stay out.
   '/pages/workshop.html',
+  '/assets/js/workshop-catalogue-cards.js',
   // v81: Pit Pass offline route: hub spec/taster, car art, Scratch route and My Progress stamps.
   '/pit-pass-spec.js',
   '/workshop-taster.js',
@@ -363,6 +364,16 @@ const MAKER_DEPS=[
   '/src/arcade-maker/balance.js',
   '/src/arcade-maker/bus.js',
   '/assets/js/arcade-game-maker-runtime.js?v=1',
+  // A3252: the maker's page scripts and focus styles moved out of the HTML.
+  '/tools/arcade-game-maker-part-1.js',
+  '/tools/arcade-game-maker-part-2.js',
+  '/tools/arcade-game-maker-part-3.js',
+  '/tools/arcade-game-maker-part-4.js',
+  '/tools/arcade-game-maker-part-5.js',
+  '/tools/arcade-game-maker-part-6.js',
+  '/tools/arcade-game-maker-part-7.js',
+  '/tools/arcade-game-maker-part-8.js',
+  '/assets/css/arcade-game-maker-focus.css',
   // A2676: the rest of the maker shell, so a dropped connection still leaves a
   // usable editor rather than an unstyled page with unclickable controls.
   '/assets/js/theme-init.js',

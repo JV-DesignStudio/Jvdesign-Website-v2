@@ -7,6 +7,7 @@ const path = require('path');
 const SITE = path.resolve(__dirname, '..');
 const entries = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'workshops.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8');
+const cardsSrc = fs.readFileSync(path.join(SITE, 'assets', 'js', 'workshop-catalogue-cards.js'), 'utf8');
 const { collapsedSeries } = require(path.join(SITE, 'scripts', 'lib', 'workshop-series'));
 const { stepIds: collapsedSteps } = collapsedSeries(path.join(SITE, 'content', 'courses.json'));
 // Long series collapse into one hub card, so episodes are linked from the
@@ -21,12 +22,12 @@ const ok = (name, cond, extra) => {
 
 // 1. every JSON url is linked from the hub (series episodes are linked from
 // their series page instead of appearing as their own card)
-const missing = renderEntries.filter((e) => !hub.includes('href="../' + e.url.replace(/^\//, '') + '"'));
+const missing = renderEntries.filter((e) => !(hub + cardsSrc).includes('href="../' + e.url.replace(/^\//, '') + '"'));
 ok('every workshop or series has a hub link (' + renderEntries.length + ' cards)', missing.length === 0,
   missing.slice(0, 5).map((e) => e.id).join(', '));
 
 // 2. catalogue cards carry data matching their JSON entry
-const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->'));
+const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->')) + '\n' + cardsSrc;
 // A2621: a cover thumb may sit between the card and the body, so allow it.
 const cards = [...catHtml.matchAll(/<a href="([^"]+)" class="course-card" data-engine="([^"]*)" data-difficulty="([^"]*)" data-age="([^"]*)"[^>]*>(?:\s*<div class="course-thumb[^>]*>[\s\S]*?<\/div>)?\s*<div class="course-body">\s*<div class="course-tag">([^<]*)<\/div>\s*<div class="course-title">([^<]*)<\/div>/g)]
   .map((m) => ({ href: m[1], engine: m[2], difficulty: m[3], age: m[4], badge: m[5], title: m[6] }));

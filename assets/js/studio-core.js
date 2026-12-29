@@ -43,7 +43,7 @@
   // Progress, profile and device choices are not part of a project. Keeping
   // them out of links, snapshots and bundles avoids sending a learner's name
   // or history to whoever receives a share link.
-  var PERSONAL = /(profile|cosmetic|progress|visited|streak|challenge|daily|weekly|funnel|activity|accessibility|first.creation|teacher_mode|session)/i;
+  var PERSONAL = /(profile|cosmetic|progress|visited|streak|challenge|daily|weekly|funnel|activity|accessibility|first.creation|grownup_mode|session)/i;
 
   var W = window;
   var D = document;

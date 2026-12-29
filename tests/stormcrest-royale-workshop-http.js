@@ -122,7 +122,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
               courseCards: [...document.querySelectorAll('#course-map a.br-course-card')].map((a) => a.getAttribute('href')),
               stageCards: document.querySelectorAll('#course-map a.br-course-card[data-stage-link]').length,
               demos: [...document.querySelectorAll('a[href="demos/stormcrest-royale/index.html"]')].length,
-              teacherNotes: !!document.querySelector('#teacher-notes') && /Teacher notes/.test(text(document.querySelector('#teacher-notes'))),
+              grownupNotes: !!document.querySelector('#grown-up-notes') && /Grown-up notes/.test(text(document.querySelector('#grown-up-notes'))),
               sessions: document.querySelectorAll('#how .br-session').length,
               gallery: [...document.querySelectorAll('#demo .br-shot img')].map((img) => img.getAttribute('src')),
               kitLinks: [...document.querySelectorAll('#kit a[href]')].map((a) => a.getAttribute('href')),
@@ -145,7 +145,7 @@ async function newPage(browser, base, width, { clearStorage = false } = {}) {
           check('hub course map links five stage pages and the full game handoff ' + where, hub.hasCourseMap && hub.stageCards === 5 && [1,2,3,4,5].every((n) => hub.courseCards.includes('stormcrest-royale-stage-' + n + '.html')) && !hub.courseCards.some((h) => /stage-[6-9]\.html/.test(h)) && hub.courseCards.includes('demos/stormcrest-royale/index.html'), hub.courseCards.join(','));
           check('hub course map ends at Stage 5 ' + where, !hub.courseCards.includes('stormcrest-royale-labs.html') && !hub.courseCards.includes('stormcrest-royale-advance.html') && hub.courseCards.includes('demos/stormcrest-royale/index.html'));
           check('hub has demo section and play link ' + where, hub.demos >= 1);
-          check('hub has two time sessions and teacher notes ' + where, hub.sessions === 2 && hub.teacherNotes, 'sessions ' + hub.sessions);
+          check('hub has two time sessions and grown-up notes ' + where, hub.sessions === 2 && hub.grownupNotes, 'sessions ' + hub.sessions);
           check('hub kit has starter downloads and five checkpoint zips ' + where, hub.starterLinks.length >= 2 && hub.starterLinks.every(Boolean) && new Set(hub.checkpointLinks).size === 5 && !hub.checkpointLinks.some((h) => /checkpoint-[6-9]/.test(h || '')) && hub.kitLinks.some((h) => /godot-lab\/index\.html\?project=stormcrest-royale/.test(h || '')), hub.kitLinks.join(','));
           check('hub keeps labs and debugging off the course page ' + where, hub.labCanvases === 0 && hub.dbgCards === 0);
           check('hub gallery shows refreshed menu, gameplay, map, lobby and skins screenshots ' + where, ['menu.webp', 'gameplay.webp', 'map.webp', 'lobby.webp', 'skins.webp'].every((f) => hub.gallery.some((src) => (src || '').endsWith('/' + f))), hub.gallery.join(','));

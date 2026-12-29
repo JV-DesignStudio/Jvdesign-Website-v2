@@ -69,7 +69,7 @@ check(/URLSearchParams\(location\.search\)\.get\('starter'\)/.test(level), 'Worl
 check(/LD_TEMPLATES\[pick\]/.test(level), 'World Builder applies the named template');
 const sound = read('tools/sound-studio.html');
 check(/get\('starter'\)/.test(sound) && /_loadSoundTemplate\(pick\)/.test(sound), 'Audio Studio reads ?starter=');
-const arcade = read('tools/arcade-game-maker.html');
+const arcade = read('tools/arcade-game-maker.html') + read('tools/arcade-game-maker-part-7.js');
 check(/key === 'random'/.test(arcade), 'Arcade Game Maker randomises ?template=');
 const snippet = read('tools/code-snippet-generator.html');
 check(/get\('starter'\)==='random'/.test(snippet) && /surpriseMe/.test(snippet), 'Code snippets randomise ?starter=random');

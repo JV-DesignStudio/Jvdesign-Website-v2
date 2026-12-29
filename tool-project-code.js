@@ -31,7 +31,7 @@
     /^ga4_/, /^_ga/,
     /^jvds-cookie-consent$/,
     /^jvds-keys-migrated/,
-    /^teacher_mode$/,
+    /^grownup_mode$/,
     /^jvds-theme$/
   ];
 
@@ -72,10 +72,19 @@
   function load(code) {
     var keys = parse(code);
     var s = ls();
-    if (!s) throw new Error('Storage is blocked in this browser.');
+    if (!s) throw new Error('Storage is blocked in this browser, so nothing was loaded.');
     var names = Object.keys(keys).filter(packable);
     names.forEach(function (k) { if (typeof keys[k] !== 'string') throw new Error('That is not a JVDS project code.'); });
-    names.forEach(function (k) { s.setItem(k, keys[k]); });
+    var prev = {}, written = [];
+    names.forEach(function (k) { try { prev[k] = s.getItem(k); } catch (e) { prev[k] = null; } });
+    try {
+      names.forEach(function (k) { s.setItem(k, keys[k]); written.push(k); });
+    } catch (e) {
+      written.reverse().forEach(function (k) {
+        try { if (prev[k] === null) s.removeItem(k); else s.setItem(k, prev[k]); } catch (e2) {}
+      });
+      throw new Error('Storage is full or blocked, so nothing was loaded. Export a backup or free some space, then try again.');
+    }
     return names.length;
   }
 

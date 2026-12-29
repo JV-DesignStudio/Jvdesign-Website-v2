@@ -8,6 +8,7 @@ const path = require('path');
 const SITE = path.resolve(__dirname, '..');
 const entries = JSON.parse(fs.readFileSync(path.join(SITE, 'content', 'workshops.json'), 'utf8'));
 const hub = fs.readFileSync(path.join(SITE, 'pages', 'workshop.html'), 'utf8');
+const cardsSrc = fs.readFileSync(path.join(SITE, 'assets', 'js', 'workshop-catalogue-cards.js'), 'utf8');
 const css = fs.readFileSync(path.join(SITE, 'style-workshop-hub.css'), 'utf8');
 const { collapsedSeries } = require(path.join(SITE, 'scripts', 'lib', 'workshop-series'));
 const { stepIds: collapsedSteps } = collapsedSeries(path.join(SITE, 'content', 'courses.json'));
@@ -19,7 +20,7 @@ const ok = (name, cond, extra) => {
   if (!cond) failures++;
 };
 
-const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->'));
+const catHtml = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->')) + '\n' + cardsSrc;
 const cards = [...catHtml.matchAll(/<a href="([^"]+)" class="course-card"([^>]*)>([\s\S]*?)<\/a>/g)]
   .map((m) => {
     const attrs = {};

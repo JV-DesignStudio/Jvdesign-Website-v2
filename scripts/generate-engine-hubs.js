@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { qualityFor } = require('./lib/workshop-quality');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = path.join(ROOT, 'content', 'engine-hubs.json');
@@ -155,6 +156,18 @@ function coverFor(w, engine) {
     + epChip + '</div>';
 }
 
+let QUALITY_CACHE = null;
+function qualityOf(w) {
+  if (!QUALITY_CACHE) {
+    try {
+      QUALITY_CACHE = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshop-quality.json'), 'utf8')).map((q) => [q.id, q]));
+    } catch (e) {
+      QUALITY_CACHE = new Map();
+    }
+  }
+  return QUALITY_CACHE.get(w.id) || qualityFor(w);
+}
+
 function card(w, engine, opts) {
   const href = w.id + '.html';
   const meta = [engine.engine, w.levelLabel || cap(w.difficulty), 'Ages ' + w.ageRange].filter(Boolean).join(' · ');
@@ -162,12 +175,24 @@ function card(w, engine, opts) {
   const desc = (w.desc && w.desc.trim()) ? w.desc : (opts.note || ('A guided ' + engine.name + ' build-along.'));
   const install = opts.install === true ? 'true' : 'false';
   const title = (engine.rename && engine.rename[w.id]) || w.title;
-  return '      <a href="' + esc(href) + '" class="course-card" data-engine="' + esc(engine.engine) + '" data-install="' + install + '" data-level="' + esc(w.difficulty) + '">\n'
+  const q = qualityOf(w);
+  const qualityHtml = q
+    ? '          <div class="hub-quality" aria-label="Parent evaluation badges">\n'
+      + '            <span class="hub-platform hub-platform--' + esc(q.platformKey) + '">' + esc(q.platformBadge) + '</span>\n'
+      + '            <span class="hub-qbadge"><b>Reading Demand</b> ' + esc(q.readingDemand) + '</span>\n'
+      + '            <span class="hub-qbadge"><b>Typing Requirements</b> ' + esc(q.typingRequirements) + '</span>\n'
+      + '            <span class="hub-qbadge"><b>Recommended Adult Support</b> ' + esc(q.adultSupport) + '</span>\n'
+      + '            <span class="hub-qbadge"><b>Hardware/Platform Profile</b> ' + esc(q.hardwareProfile) + '</span>\n'
+      + '          </div>\n'
+      + '          <div class="hub-stages" aria-label="Five character stages">' + q.stages.map((s) => '<span class="hub-stage">' + esc(s.label) + ' (' + esc(s.character) + ')</span>').join(' ') + '</div>\n'
+    : '';
+  return '      <a href="' + esc(href) + '" class="course-card" data-engine="' + esc(engine.engine) + '" data-install="' + install + '" data-level="' + esc(w.difficulty) + '" data-platform="' + esc(q ? q.platformKey : '') + '">\n'
     + '        ' + coverFor(w, engine) + '\n'
     + '        <div class="course-body">\n'
     + '          <div class="course-tag">' + esc(tag) + '</div>\n'
     + '          <div class="course-title">' + esc(title) + '</div>\n'
     + '          <div class="course-desc">' + esc(desc) + '</div>\n'
+    + qualityHtml
     + '        </div>\n'
     + '      </a>';
 }
@@ -966,6 +991,14 @@ ${labCss}<style>
 .hub-install--app{border-color:var(--tan)}
 .courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
 .course-card[hidden]{display:none}
+.hub-quality{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-width:0}
+.hub-platform{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.64rem;font-weight:800;line-height:1.3;color:#fff}
+.hub-platform--chromebook-friendly{background:#1f6b45}
+.hub-platform--desktop-install-required{background:#8a5d17}
+.hub-qbadge{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px 7px;border-radius:8px;background:var(--bg-secondary);border:1px solid var(--border-lt);font-size:.62rem;line-height:1.3;color:var(--text-secondary);min-width:0;overflow-wrap:anywhere}
+.hub-qbadge b{font-weight:800;color:var(--teal-dk)}
+.hub-stages{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.hub-stage{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--bg-tertiary);border:1px solid var(--border-lt);font-size:.62rem;font-weight:700;line-height:1.3;color:var(--text-primary)}
 .hub-foot{max-width:820px;margin:26px auto 44px;padding:0 20px;text-align:center;color:var(--text-secondary)}
 .hub-foot a{color:var(--teal);font-weight:800}
 ${legacyCss ? legacyCss + '\n' : ''}${pickerCss ? pickerCss + '\n' : ''}.hub-checkpoint{max-width:820px;margin:18px auto 0;padding:14px 18px;background:var(--bg-secondary);border:1.5px solid var(--border-lt);border-radius:12px}

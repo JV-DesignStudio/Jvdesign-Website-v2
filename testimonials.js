@@ -4,7 +4,7 @@
  * The studio does not invent reviews. This file renders a testimonials strip
  * from a hand-curated list and, until real notes exist, shows an honest invite
  * that points at a lightweight collection form. A note only appears here once
- * a family, learner or teacher has given permission and it has been added to
+ * a family, learner or grown-up has given permission and it has been added to
  * the list below by hand. Full names, emails and anything about a child are
  * never published.
  *
@@ -99,7 +99,7 @@
   function inviteHTML(anchor) {
     return '<div class="jvds-testimonial-invite">' +
       '<span class="jvds-testimonial-echo">Echo here. No notes to show yet, and that is fine.</span>' +
-      '<p>We only share words from real families, learners and teachers, and only with permission. If something here helped you, a short note would mean a lot and could help someone else find their way in.</p>' +
+      '<p>We only share words from real families, learners and grown-ups, and only with permission. If something here helped you, a short note would mean a lot and could help someone else find their way in.</p>' +
       '<a class="jvds-testimonial-btn" href="' + anchor + '">Share your story</a>' +
       '</div>';
   }

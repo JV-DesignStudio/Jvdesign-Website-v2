@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { collapsedSeries } = require('./lib/workshop-series');
+const { qualityFor } = require('./lib/workshop-quality');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'content', 'workshops.json');
@@ -23,6 +24,8 @@ const NEEDS = path.join(ROOT, 'content', 'workshop-needs.json');
 const MULTI_COURSES = path.join(ROOT, 'content', 'multi-engine-courses.json');
 const CANVAS_ENGINE = path.join(ROOT, 'workshop-canvas-engine.js');
 const HUB = path.join(ROOT, 'pages', 'workshop.html');
+const CARDS = path.join(ROOT, 'assets', 'js', 'workshop-catalogue-cards.js');
+const CARDS_SRC = '/assets/js/workshop-catalogue-cards.js';
 const START = '<!-- CATALOGUE:START -->';
 const END = '<!-- CATALOGUE:END -->';
 const BROWSE_START = '<!-- BROWSE:START -->';
@@ -119,11 +122,11 @@ function loadCourses() {
 // content/workshops.json can override any entry with an explicit "needs" field.
 const BROWSER_ENGINES = new Set(['Scratch', 'JavaScript', 'General', 'TinkerCAD']);
 function needsFor(entry, isStudio) {
+  // Browser studios and in-page build canvases always run in the browser.
+  if (isStudio || /-(?:mod-)?studio$/.test((entry && entry.id) || '')) return 'browser';
+  if (/-canvas$/.test((entry && entry.id) || '')) return 'browser';
   const explicit = entry && entry.needs;
   if (explicit === 'browser' || explicit === 'install' || explicit === 'account') return explicit;
-  // In-page build canvases always run in the browser, whatever engine they teach.
-  if (/-canvas$/.test((entry && entry.id) || '')) return 'browser';
-  if (isStudio) return 'browser';
   if (BROWSER_ENGINES.has(entry && entry.engine)) return 'browser';
   return 'install';
 }
@@ -204,43 +207,29 @@ function taughtEngine(e) {
 }
 
 function fitFor(e, needs) {
-  const install = needs === 'install';
-  const account = needs === 'account';
-  const engine = install ? taughtEngine(e) : (e.engine || 'General');
-  const level = String(e.difficulty || 'beginner').toLowerCase();
-  const reading = DRAG_ENGINES.has(engine)
-    ? 'Pictures and short words'
-    : (level === 'advanced' || ['C++', 'Unreal', 'Java', 'Unity'].includes(engine))
-      ? 'Reads some code'
-      : 'Short sentences';
-  const typing = DRAG_ENGINES.has(engine)
-    ? 'No typing'
-    : CODE_ENGINES.has(engine)
-      ? 'Types code'
-      : 'A few words and numbers';
-  const adult = install
-    ? 'A grown-up helps with the install'
-    : account
-      ? 'A grown-up may help with the account'
-      : 'No grown-up needed';
-  const app = e.app || APP_TEXT[engine] || (engine === 'General' ? 'A free app' : 'Free ' + engine);
-  const software = install
-    ? app + (e.alternative ? ', or the browser build' : '')
-    : account
-      ? 'Browser and a free account'
-      : 'Browser only';
-  return { reading, typing, adult, software };
+  return qualityFor(e, needs);
+}
+
+function platformBadge(e, needs) {
+  const q = qualityFor(e, needs);
+  return '          <span class="course-platform-badge course-platform-badge--' + esc(q.platformKey) + '" data-platform="' + esc(q.platformBadge) + '">' + esc(q.platformBadge) + '</span>\n';
 }
 
 function fitRow(e, needs) {
   const f = fitFor(e, needs);
   const item = (label, value) => '          <span class="course-fit-item"><b>' + label + '</b> ' + esc(value) + '</span>\n';
-  return '        <div class="course-fit" data-reading="' + esc(f.reading) + '" data-typing="' + esc(f.typing) + '" data-adult="' + esc(f.adult) + '" data-software="' + esc(f.software) + '">\n'
-    + item('Reading', f.reading)
-    + item('Typing', f.typing)
-    + item('Grown-up', f.adult)
-    + item('Software', f.software)
+  return '        <div class="course-fit" data-reading="' + esc(f.reading) + '" data-typing="' + esc(f.typing) + '" data-adult="' + esc(f.adult) + '" data-software="' + esc(f.software) + '" data-platform="' + esc(f.platformBadge) + '" aria-label="Parent evaluation badges">\n'
+    + item('Reading Demand', f.readingDemand)
+    + item('Typing Requirements', f.typingRequirements)
+    + item('Recommended Adult Support', f.adultSupport)
+    + item('Hardware/Platform Profile', f.hardwareProfile)
     + '        </div>\n';
+}
+
+function stagesRow(e, needs) {
+  const q = qualityFor(e, needs);
+  const chips = q.stages.map((s) => '<span class="course-stage" data-stage="' + esc(s.key) + '">' + esc(s.label) + ' (' + esc(s.character) + ')</span>').join('');
+  return '        <div class="course-stages" aria-label="Five character stages"><span class="course-stages-label">Character stages</span> ' + chips + '</div>\n';
 }const NEEDS_LABEL = {
   browser: { text: 'Runs in browser', title: 'No install. Opens in a normal browser.' },
   install: { text: 'Needs install', title: 'Needs a free app on a desktop or laptop.' },
@@ -270,6 +259,7 @@ function metaRow(e, isStudio, series) {
     ? '          <span class="course-pill course-pill--legacy" title="This project now has a multi-engine course. This page stays online.">Legacy copy</span>\n'
     : '';
   return '        <div class="course-meta">\n'
+    + platformBadge(e, needs)
     + '          <span class="course-pill course-pill--time" title="About ' + mins + ' minutes">~' + mins + ' min</span>\n'
     + '          <span class="course-pill course-pill--level course-pill--' + esc(String(e.difficulty || 'beginner').toLowerCase()) + '" title="' + esc(level) + ' level">' + esc(level) + '</span>\n'
     + '          <span class="course-pill course-pill--needs course-pill--' + esc(needs) + '" title="' + esc(need.title) + '">' + esc(need.text) + '</span>\n'
@@ -319,6 +309,7 @@ function card(e, outcomes, courses, buildAlong, series) {
     + ' data-age="' + esc(e.ageRange) + '"'
     + ' data-goal="' + esc(goalsFor(e)) + '"'
     + ' data-needs="' + needsFor(e, isStudio) + '"'
+    + ' data-platform="' + esc(qualityFor(e, needsFor(e, isStudio)).platformKey) + '"'
     + ' data-minutes="' + minutesFor(e) + '"'
     + (isStudio ? ' data-studio="true"' : '')
     + ' data-cat="tutorial"'
@@ -333,6 +324,7 @@ function card(e, outcomes, courses, buildAlong, series) {
     + (series ? '        <div class="course-series">A <strong>' + series.total + '-part series</strong>. Open it to see every episode.</div>\n' : '')
     + metaRow(e, isStudio, series)
     + fitRow(e, needsFor(e, isStudio))
+    + stagesRow(e, needsFor(e, isStudio))
     + prereqRow(e, courses)
     + outcomeLine
     + '      </div>\n'
@@ -369,10 +361,14 @@ function multiCourseStrip() {
     + '  </div>\n';
 }
 
-function section(entries, outcomes, courses, seriesByHub) {
+function cardsHtml(entries, outcomes, courses, seriesByHub) {
+  return entries.map((e) => card(e, outcomes, courses, false, seriesByHub && seriesByHub.get(e.id))).join('\n');
+}
+
+function section(entries) {
   return '<section class="courses-section" id="catalogue" data-format="courses">\n'
     + '  <div class="ws-section-head reveal">\n'
-    + '    <span class="ws-section-icon">📖</span>\n'
+    + '    <span class="ws-section-icon">✦</span>\n'
     + '    <div>\n'
     + '      <h2 class="ws-section-label">All workshops</h2>\n'
     + '      <div class="ws-section-sub">Every workshop in one place. Long series are grouped into one card. Use the finder above to narrow it down by tool, level or age.</div>\n'
@@ -380,13 +376,19 @@ function section(entries, outcomes, courses, seriesByHub) {
     + '    <span class="ws-section-count">' + entries.length + ' Workshops</span>\n'
     + '  </div>\n'
     + '  <div class="ws-fit-legend" role="note">\n'
-    + '    <p><strong>For grown-ups:</strong> every card says the reading, typing, grown-up help and software it needs. Ages are guidance, not a rule. A workshop that needs an install also shows the browser build when one exists, and every card links to the next step in its course.</p>\n'
+    + '    <p><strong>For grown-ups:</strong> every card shows the four parent evaluation badges (Reading Demand, Typing Requirements, Recommended Adult Support, Hardware/Platform Profile), the Chromebook-Friendly or Desktop Install Required badge and the five character stages. Ages are guidance, not a rule. A workshop that needs an install also shows the browser build when one exists, and every card links to the next step in its course.</p>\n'
     + '  </div>\n'
     + multiCourseStrip()
-    + '  <div class="courses-grid" id="catalogueGrid">\n'
-    + entries.map((e) => card(e, outcomes, courses, false, seriesByHub && seriesByHub.get(e.id))).join('\n')
-    + '\n  </div>\n'
+    + '  <div class="courses-grid" id="catalogueGrid"></div>\n'
+    + '  <script src="' + CARDS_SRC + '"></script>\n'
     + '</section>';
+}
+
+function cardsScript(cards) {
+  if (cards.includes('`') || cards.includes('${') || cards.includes('\\')) {
+    throw new Error('catalogue card markup has a template-literal character');
+  }
+  return "(function(){var grid=document.getElementById('catalogueGrid');if(grid)grid.innerHTML=String.raw`" + cards + "`;})();\n";
 }
 
 function loadCanvasTwins(entries) {
@@ -570,9 +572,19 @@ function generate({ checkOnly = false } = {}) {
   const { stepIds: collapsedSteps, byHubId: seriesByHub } = collapsedSeries(COURSES);
   const renderEntries = entries.filter((e) => !collapsedSteps.has(e.id));
 
+  const cards = cardsHtml(renderEntries, outcomes, courses, seriesByHub);
+  const wantCards = cardsScript(cards);
+  let haveCards = '';
+  try { haveCards = fs.readFileSync(CARDS, 'utf8'); } catch { haveCards = ''; }
+  const cardsChanged = haveCards !== wantCards;
+  if (cardsChanged) {
+    changed = true;
+    if (!checkOnly) fs.writeFileSync(CARDS, wantCards);
+  }
+
   const blocks = [
     [BROWSE_START, BROWSE_END, BROWSE_START + '\n' + browse(entries) + '\n' + BROWSE_END],
-    [START, END, START + '\n' + section(renderEntries, outcomes, courses, seriesByHub) + '\n' + END]
+    [START, END, START + '\n' + section(renderEntries) + '\n' + END]
   ];
 
   for (const [s, e, want] of blocks) {

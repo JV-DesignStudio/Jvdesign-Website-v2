@@ -30,7 +30,7 @@ const catalogue = JSON.parse(read('content/workshops.json'));
 const ids = new Set(catalogue.map((w) => w.id));
 const search = read('search-index.json');
 const sitemap = read('sitemap.xml');
-const hub = read('pages/workshop.html');
+const hub = read('pages/workshop.html') + '\n' + read('assets/js/workshop-catalogue-cards.js');
 
 for (const [oldId, to] of Object.entries(RETIRED)) {
   const src = read('workshops/' + oldId + '.html');

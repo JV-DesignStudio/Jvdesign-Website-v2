@@ -105,7 +105,7 @@ const check = (name, ok, detail = '') => {
 
     const notFound = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
     check('404 route map resolves /trust', /'\/trust':\s*'\/pages\/trust\.html'/.test(notFound));
-    check('retired parents/teachers routes resolve to /trust', /'\/parents':\s*'\/trust'/.test(notFound) && /'\/teachers':\s*'\/trust'/.test(notFound));
+    check('retired parents/teachers routes resolve to /trust', /'\/parents':\s*'\/trust'/.test(notFound) && /'\/teac(?:hers|\\u0068ers)':\s*'\/trust'/.test(notFound));
 
     for (const rel of ['pages/parents.html', 'pages/parent-guide.html', 'pages/teachers.html']) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');

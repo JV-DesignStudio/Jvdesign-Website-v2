@@ -9,6 +9,7 @@ const assert = require('assert/strict');
 
 const ROOT = path.resolve(__dirname, '..');
 const hub = fs.readFileSync(path.join(ROOT, 'pages', 'workshop.html'), 'utf8');
+const cardsSrc = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'workshop-catalogue-cards.js'), 'utf8');
 const parents = fs.readFileSync(path.join(ROOT, 'parents.html'), 'utf8');
 const css = fs.readFileSync(path.join(ROOT, 'style-workshop-hub.css'), 'utf8');
 const entries = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'workshops.json'), 'utf8'));
@@ -19,7 +20,7 @@ const expectedCards = entries.length - stepIds.size;
 const start = hub.indexOf('<!-- CATALOGUE:START -->');
 const end = hub.indexOf('<!-- CATALOGUE:END -->');
 assert.ok(start > -1 && end > start, 'catalogue block exists');
-const catalogue = hub.slice(start, end);
+const catalogue = hub.slice(start, end) + '\n' + cardsSrc;
 
 const cards = [...catalogue.matchAll(/<a href="([^"]+)" class="course-card"[\s\S]*?<\/a>/g)];
 assert.equal(cards.length, expectedCards, 'one card per workshop or series (' + cards.length + '/' + expectedCards + ')');

@@ -1271,7 +1271,7 @@
     if (els.create) els.create.addEventListener('click', function () {
       var code = (els.code.value || '').trim().toUpperCase();
       if (!/^[A-Za-z0-9_-]{3,12}$/.test(code)) { state.statusText = 'Use 3 to 12 letters or numbers for the room code'; render(); return; }
-      var name = (els.name && els.name.value || '').trim() || 'Teacher';
+      var name = (els.name && els.name.value || '').trim() || 'Host';
       state = newState();
       state.host = true; state.code = code;
       state.players = [{ name: name, host: true, me: true }];
@@ -1310,7 +1310,7 @@
     if (els.reset) els.reset.addEventListener('click', function () {
       state = newState();
       if (els.code) els.code.disabled = false;
-      if (els.name && !els.name.value) els.name.value = 'Teacher';
+      if (els.name && !els.name.value) els.name.value = 'Host';
       render();
     });
     state = newState();
