@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jiN93c0lE2buuOeyeXpGNFmHj0DG0PToOI80PMrWj4A=' 'sha256-hD8aW4YU79mSzqMrS3Mk4x9spxEwDDotuSoYPjimPKg=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jiN93c0lE2buuOeyeXpGNFmHj0DG0PToOI80PMrWj4A=' 'sha256-83Q8K/34FU3ebPNSZc1MZ6twsHyLtAmNXDoMgUmysbA=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
 <meta name="description" content="Play Sky High With Friends, a fun free browser game by JVDesignStudio.">
 <link rel="icon" href="../logo.png" type="image/png">
 <meta name="theme-color" content="#BC4749">
@@ -269,6 +269,8 @@
     gap: 7px;
     margin-top: 8px;
   }
+  .mode-row { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .album-chip span { opacity: 0.7; font-size: 10px; font-weight: 800; }
   .mode-chip {
     pointer-events: auto;
     background: rgba(92, 219, 255, 0.12);
@@ -295,6 +297,17 @@
     min-height: 14px;
     letter-spacing: 0.3px;
   }
+  .album-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .album-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+  .album-grid::-webkit-scrollbar { width: 6px; }
+  .album-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+  .postcard { border-radius: 14px; padding: 12px; border: 1.5px solid var(--ui-stroke); background: rgba(255,255,255,0.05); min-height: 116px; display: flex; flex-direction: column; gap: 4px; }
+  .postcard.unlocked { border-color: var(--accent); background: rgba(255,210,63,0.10); }
+  .postcard.locked { opacity: 0.5; filter: grayscale(0.6); }
+  .postcard-emoji { font-size: 26px; line-height: 1; }
+  .postcard-title { font-size: 13px; font-weight: 800; color: var(--accent); }
+  .postcard-flavour { font-size: 11px; line-height: 1.35; opacity: 0.8; flex: 1; }
+  .postcard-hint { font-size: 10px; font-weight: 700; color: var(--accent-3); opacity: 0.9; }
 
   .menu-corner-grid {
     display: grid;
@@ -1360,7 +1373,10 @@ button:focus-visible, input:focus-visible, .char-btn:focus-visible, .shop-item:f
       <div class="event-banner menu-anim hidden" id="event-banner" style="animation-delay:.15s"></div>
       <div class="daily-mod-badge menu-anim" id="dailyModBadge" style="animation-delay:.2s"></div>
       <div class="streak-badge menu-anim" id="streak-badge" style="animation-delay:.26s">🔥 <span id="streak-num">0</span> day streak</div>
-      <button class="mode-chip menu-anim" id="dash-btn" aria-label="Start Sky Dash sixty second challenge">⚡ Sky Dash · 60s</button>
+      <div class="mode-row menu-anim" style="animation-delay:.3s">
+        <button class="mode-chip" id="dash-btn" aria-label="Start Sky Dash sixty second challenge">⚡ Sky Dash · 60s</button>
+        <button class="mode-chip album-chip" id="album-btn" aria-label="Open Sky Postcards">✉️ Postcards <span id="album-chip-count">0/14</span></button>
+      </div>
     </div>
   </div>
 
@@ -1586,13 +1602,31 @@ button:focus-visible, input:focus-visible, .char-btn:focus-visible, .shop-item:f
   </div>
 </div>
 
+<!-- ===== SKY POSTCARDS ===== -->
+<div class="overlay hidden" id="album">
+  <div class="panel shop-panel">
+    <div class="shop-header">
+      <h2>Sky Postcards</h2>
+      <div class="shop-coins" id="album-count">0 / 14</div>
+    </div>
+    <div class="album-tabs">
+      <button class="shop-tab active" data-album="zones">Worlds</button>
+      <button class="shop-tab" data-album="friends">Friends</button>
+    </div>
+    <div class="album-grid" id="album-grid"></div>
+    <div class="btn-row" style="margin-top: 18px;">
+      <button class="btn secondary" id="album-back-btn">Back</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================================
    SKY HIGH WITH FRIENDS
    Version lives in /version.json (single source of truth) and is stamped
    here by release.mjs - `node release.mjs --notes "..."` does a full release.
    ============================================================================ */
-const GAME_VERSION = { v: '4.8', code: 23, date: '2026-12-29', codename: 'Wild Skies' };
+const GAME_VERSION = { v: '4.9', code: 24, date: '2026-12-29', codename: 'Wish You Were Here' };
 const GAME_VERSION_STR = 'v' + GAME_VERSION.v + (GAME_VERSION.codename ? ' "' + GAME_VERSION.codename + '" ' : ' ') + '(build ' + GAME_VERSION.code + ')';
 
 const canvas = document.getElementById('game');
@@ -2917,7 +2951,7 @@ const keys = { left: false, right: false };
 function gameHotkeysBlocked() {
   const el = document.activeElement;
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return true;
-  return ['nickname-prompt', 'leaderboard-panel', 'shop', 'settings', 'missions', 'achievements', 'modchooser', 'daily-wheel', 'ftue'].some(id => {
+  return ['nickname-prompt', 'leaderboard-panel', 'shop', 'settings', 'missions', 'achievements', 'album', 'modchooser', 'daily-wheel', 'ftue'].some(id => {
     const n = document.getElementById(id);
     return n && !n.classList.contains('hidden');
   });
@@ -2929,6 +2963,7 @@ window.addEventListener('keydown', e => {
       ['settings', closeSettings],
       ['missions', closeMissions],
       ['achievements', closeAchievements],
+      ['album', closeAlbum],
       ['modchooser', closeModChooser],
       ['leaderboard-panel', () => { const b = document.getElementById('lb-close-btn'); if (b) b.click(); }],
     ];
@@ -6113,7 +6148,7 @@ function startGame(weekly, dash) {
     badge.classList.add('hidden');
   }
 
-  ['menu', 'gameover', 'shop', 'pause', 'modchooser', 'missions', 'achievements', 'settings', 'nickname-prompt', 'leaderboard-panel', 'daily-wheel', 'ftue'].forEach(id => {
+  ['menu', 'gameover', 'shop', 'pause', 'modchooser', 'missions', 'achievements', 'album', 'settings', 'nickname-prompt', 'leaderboard-panel', 'daily-wheel', 'ftue'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
@@ -6522,6 +6557,8 @@ function refreshMenu() {
 
   const dashBtn = document.getElementById('dash-btn');
   if (dashBtn) dashBtn.textContent = save.dashBest > 0 ? `⚡ Sky Dash · Best ${save.dashBest}m` : '⚡ Sky Dash · 60s';
+  const albumChip = document.getElementById('album-chip-count');
+  if (albumChip) { const ap = albumProgress(); albumChip.textContent = ap.unlocked + '/' + ap.total; }
 
   // Weekly challenge entry shows this week's best (span only - the button
   // is a corner tile: emoji + label)
@@ -6533,6 +6570,90 @@ function refreshMenu() {
 
 let shopTab = 'hat';
 let shopChar = 'turtle';
+
+/* ---------- Sky Postcards ----------
+   A collection album: 8 world cards unlocked by height, 6 friend cards
+   unlocked with the character roster. Everything derives from existing save
+   fields so there is no migration. */
+const ZONE_POSTCARD_ICONS = { Meadow: '🌱', Dusk: '🌇', 'Night Sky': '🌙', Aurora: '🌌', Cosmos: '🪐', Void: '🕳️', Infinity: '♾️', Infinite: '✨' };
+const ZONE_POSTCARD_FLAVOUR = {
+  Meadow: 'Where every climb begins with one brave bounce.',
+  Dusk: 'The sky turns warm as the platforms start to move.',
+  'Night Sky': 'Stars come out for the high climbers.',
+  Aurora: 'Ribbons of light dance behind the platforms.',
+  Cosmos: 'Planets drift past while the sky holds its breath.',
+  Void: 'Dark, quiet and full of comets.',
+  Infinity: 'The climb keeps going and so do you.',
+  Infinite: 'The top of the map is only the start.',
+};
+const FRIEND_POSTCARD_FLAVOUR = {
+  turtle: 'Pip packed snacks and a plan: one good bounce at a time.',
+  fox: 'Lumo always knows the quickest way through the sky.',
+  tiger: 'Ember brings the biggest springs and the loudest cheers.',
+  axolotl: 'Echo never loses a coin, even the sneaky ones.',
+  stardust: 'Stardust leaves a little sparkle wherever they climb.',
+  prism: 'Prism turns clean landings and combos into rainbows.',
+};
+let albumTab = 'zones';
+function albumCards() {
+  const zones = ZONES.map((z, i) => ({
+    id: 'zone-' + i,
+    title: z.name,
+    emoji: ZONE_POSTCARD_ICONS[z.name] || '🏞️',
+    flavour: ZONE_POSTCARD_FLAVOUR[z.name] || '',
+    unlocked: save.bestHeight >= z.minM,
+    hint: save.bestHeight >= z.minM ? 'Collected' : `Reach ${z.minM}m (best ${save.bestHeight}m)`,
+  }));
+  const friends = CHAR_ORDER.map(id => {
+    const c = CHARS[id];
+    const unlocked = save.unlockedChars.includes(id);
+    return {
+      id: 'friend-' + id,
+      title: c.name,
+      emoji: c.emoji,
+      flavour: FRIEND_POSTCARD_FLAVOUR[id] || '',
+      unlocked,
+      secret: !!c.secret && !unlocked,
+      hint: unlocked ? 'Collected' : `Unlock at ${c.unlockM}m`,
+    };
+  });
+  return { zones, friends };
+}
+function albumProgress() {
+  const a = albumCards();
+  const all = [...a.zones, ...a.friends];
+  return { unlocked: all.filter(c => c.unlocked).length, total: all.length };
+}
+function renderAlbum() {
+  const cards = albumCards();
+  const list = albumTab === 'zones' ? cards.zones : cards.friends;
+  const prog = albumProgress();
+  document.getElementById('album-count').textContent = prog.unlocked + ' / ' + prog.total;
+  const grid = document.getElementById('album-grid');
+  grid.innerHTML = '';
+  document.querySelectorAll('.album-tabs .shop-tab').forEach(t => t.classList.toggle('active', t.dataset.album === albumTab));
+  for (const card of list) {
+    const d = document.createElement('div');
+    d.className = 'postcard ' + (card.unlocked ? 'unlocked' : 'locked');
+    const emoji = document.createElement('div'); emoji.className = 'postcard-emoji'; emoji.textContent = card.secret ? '❔' : card.emoji;
+    const title = document.createElement('div'); title.className = 'postcard-title'; title.textContent = card.secret ? 'Secret friend' : card.title;
+    const flavour = document.createElement('div'); flavour.className = 'postcard-flavour'; flavour.textContent = card.secret ? 'Keep climbing to meet this friend.' : card.flavour;
+    const hint = document.createElement('div'); hint.className = 'postcard-hint'; hint.textContent = card.hint;
+    d.append(emoji, title, flavour, hint);
+    grid.appendChild(d);
+  }
+}
+function openAlbum() {
+  SFX.click();
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('album').classList.remove('hidden');
+  renderAlbum();
+}
+function closeAlbum() {
+  document.getElementById('album').classList.add('hidden');
+  document.getElementById('menu').classList.remove('hidden');
+  refreshMenu();
+}
 
 function openShop() {
   shopChar = state.character;
@@ -7220,6 +7341,11 @@ function refreshAchievements() {
 
 document.getElementById('ach-btn').addEventListener('click', openAchievements);
 document.getElementById('ach-back-btn').addEventListener('click', closeAchievements);
+document.getElementById('album-btn').addEventListener('click', openAlbum);
+document.getElementById('album-back-btn').addEventListener('click', () => { SFX.click(); closeAlbum(); });
+document.querySelectorAll('.album-tabs .shop-tab').forEach(t => {
+  t.addEventListener('click', () => { SFX.click(); albumTab = t.dataset.album; renderAlbum(); });
+});
 
 /* ---------- Daily missions wiring ---------- */
 document.getElementById('missions-btn').addEventListener('click', openMissions);
