@@ -6,6 +6,17 @@
 
 const POSTS = [
     {
+        id: 745,
+        date: '29 December 2026',
+        tag: 'workshops',
+        emoji: '🛠️',
+        title: 'Workshop catalogue overhaul: new tracks, clearer cards and a Godot Fix-It arc',
+        excerpt: 'Every workshop now shows who it suits, what you need and how long it takes, and there are two new tracks: Design, Print and Play Your First Card Game, and Pip\'s Cozy Cove in Godot and JavaScript.',
+        image: '/assets/devlog/745-workshops-tabletop-card-game-track.webp',
+        content: 'The workshop pages and tools are now sorted into Workshops, Tools and Guides, so you can pick the right next step faster. Every workshop card shows the reading demand, typing needs, grown-up help and whether it runs on a Chromebook or needs a desktop install, plus five clear stages with Pip, Lumo, Ember, Echo and Stardust. Two brand new tracks have arrived: Design, Print and Play Your First Card Game, with a printable card pack, and Pip\'s Cozy Cove, a cosy mini-game series in Godot 4 and JavaScript covering fishing, inventory, a day and night cycle and particle polish. TinkerCAD fans can follow the new TinkerCAD to Bambu Studio track for three models that are ready to slice, and the Godot Fix-It arc lets you break and repair real GDScript bugs in the browser.'
+    },
+
+    {
         id: 744,
         date: '18 December 2026',
         tag: 'games',
@@ -24,7 +35,7 @@ const POSTS = [
         title: 'Stormcrest Royale: visuals pass - HUD, compass, minimap, map, zoom, attachments and world polish',
         excerpt: 'Stormcrest Royale looks sharper with taller pines, grounded landmark signs, a clearer HUD, compass and map, proper aiming for every weapon, and a laser beam you can actually see.',
         image: '/assets/devlog/2026-12-17-workshops-demos-stormcrest-royale-index-html.webp',
-        content: 'The Stormcrest Royale menus are cleaner and clearer, your ranger name and outfit now travel with you into online rooms, and a teacher can open a 32-student class room with one copy'
+        content: 'The Stormcrest Royale menus are cleaner and clearer, your ranger name and outfit now travel with you into online rooms, and a host can open a 32-player group room with one copy'
     },
 
     {
@@ -652,7 +663,7 @@ const POSTS = [
         links: [
             { label: 'Open the Press Kit', href: '/pages/press.html' }
         ],
-        content: 'The Press and Media Kit has a new look that matches the rest of the studio. The page is easier to read, with quick facts, ready-to-use bios, books and games, brand colours and typefaces all in one place. There is a new Logos and Downloads section, so a journalist, librarian or teacher can grab our logo and preview image in one click. Stardust is there too, to say hello at the top. Everything that was on the page before is still here, and it works on a phone as well as a big screen.'
+        content: 'The Press and Media Kit has a new look that matches the rest of the studio. The page is easier to read, with quick facts, ready-to-use bios, books and games, brand colours and typefaces all in one place. There is a new Logos and Downloads section, so a journalist, librarian or grown-up can grab our logo and preview image in one click. Stardust is there too, to say hello at the top. Everything that was on the page before is still here, and it works on a phone as well as a big screen.'
     },
 
     {
@@ -1242,10 +1253,10 @@ const POSTS = [
         date: '20 October 2026',
         tag: 'site',
         emoji: '🍎',
-        title: 'For Teachers: a curriculum map and a safeguarding sheet',
-        excerpt: 'A new For Teachers home gathers free, no-install lessons, maps workshops to the KS2 and KS3 curriculum, and adds a printable safeguarding sheet.',
+        title: 'For Grown-ups: a curriculum map and a safeguarding sheet',
+        excerpt: 'A new For Grown-ups home gathers free, no-install lessons, maps workshops to the KS2 and KS3 curriculum, and adds a printable safeguarding sheet.',
         links: [],
-        content: 'Teachers now have a home of their own. The For Teachers page gathers ready-made lesson plans, each with an age range, a time estimate and a printable copy, and links straight into the workshop it uses.\n\nAlongside the plans there is a curriculum map that lines each workshop up against the KS2 and KS3 computing curriculum, so it is quick to see where a session fits. There is also a printable safeguarding sheet for the IT lead or DSL, in plain language. It sets out exactly what the site does and does not do: no accounts, no personal data needed to learn, work saved in the browser only, and no adverts on the website.\n\nThe For Teachers link now sits in the main menu, and a parent and teacher guide covers how to get started at home or in class. As ever, everything is free and works on school computers with no install and no admin rights.'
+        content: 'Grown-ups now have a home of their own. The For Grown-ups page gathers ready-made lesson plans, each with an age range, a time estimate and a printable copy, and links straight into the workshop it uses.\n\nAlongside the plans there is a curriculum map that lines each workshop up against the KS2 and KS3 computing curriculum, so it is quick to see where a session fits. There is also a printable safeguarding sheet for the IT lead or DSL, in plain language. It sets out exactly what the site does and does not do: no accounts, no personal data needed to learn, work saved in the browser only, and no adverts on the website.\n\nThe For Grown-ups link now sits in the main menu, and a parent and grown-up guide covers how to get started at home or in a group. As ever, everything is free and works on school computers with no install and no admin rights.'
     },
 
     {
@@ -1379,7 +1390,7 @@ const POSTS = [
         emoji: '📚',
         title: 'New beginner guides: Minecraft, Roblox, Unity and more',
         excerpt: 'Five new free guides help a complete beginner build their first real game, from Scratch and Minecraft to Roblox, Python, Godot and Unity.',
-        content: 'We have added a set of free beginner guides, each one taking a complete beginner from a blank screen to something they can play. There is a guide for Minecraft modding, one for Roblox Studio, and one for Unity, plus a friendly guide called How to Make a Game for Kids that helps a parent or teacher choose a first step.\n\nThere is also Coding for Kids, which shows the path from drag-and-drop blocks in Scratch all the way to real code in Python and C#. And if you cannot decide between the two big ones, Roblox vs Minecraft explains how they differ and which to try first.\n\nAll of the guides now live together on one page. Open the Guides link in the menu, or visit the Guides hub, and pick the path that matches what you already love. No installs, and no account needed to start.'
+        content: 'We have added a set of free beginner guides, each one taking a complete beginner from a blank screen to something they can play. There is a guide for Minecraft modding, one for Roblox Studio, and one for Unity, plus a friendly guide called How to Make a Game for Kids that helps a parent or grown-up choose a first step.\n\nThere is also Coding for Kids, which shows the path from drag-and-drop blocks in Scratch all the way to real code in Python and C#. And if you cannot decide between the two big ones, Roblox vs Minecraft explains how they differ and which to try first.\n\nAll of the guides now live together on one page. Open the Guides link in the menu, or visit the Guides hub, and pick the path that matches what you already love. No installs, and no account needed to start.'
     },
 
     {
