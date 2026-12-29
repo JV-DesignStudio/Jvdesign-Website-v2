@@ -11,6 +11,7 @@
 
 
 
+
 <link rel="icon" href="../logo.png" type="image/png">
 <link rel="canonical" href="https://jvdesignstudio.co.uk/games/cozy-biscuit-clicker.html">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -18,6 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Biscuit Tin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://pagead2.googlesyndication.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net">
 <title>Biscuit Tin Clicker | JVDesignStudio</title>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
@@ -54,7 +56,7 @@ html body{font-family:'Nunito',system-ui,sans-serif;color:var(--cocoa);backgroun
 .brand em{font-style:italic;font-weight:400;color:var(--rose-deep)}
 .topbar-stats{display:flex;gap:6px}
 .stat-pill{background:var(--milk);border:2px solid var(--cream-deep);padding:5px 11px;border-radius:100px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;box-shadow:var(--shadow-soft)}
-.prestige-badge{background:var(--sun);border:2px solid #E8B840;color:var(--cocoa);padding:5px 10px;border-radius:100px;font-size:12px;font-weight:800;display:none;align-items:center;gap:3px;box-shadow:var(--shadow-soft);cursor:pointer}
+.prestige-badge{background:var(--sun);border:2px solid #E8B840;color:var(--cocoa);padding:5px 10px;border-radius:100px;font-size:12px;font-weight:800;display:none;align-items:center;gap:3px;box-shadow:var(--shadow-soft);cursor:pointer;min-height:34px;box-sizing:border-box}
 .prestige-badge.visible{display:flex}
 
 /* SCENE */
@@ -535,7 +537,6 @@ button:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
 <script>window.__biscuitSys = (typeof GameSystem !== 'undefined') ? new GameSystem('biscuit-clicker','Biscuit Tin Clicker','Pip') : null;</script>
 <script defer src="../games-registry.js"></script>
 <script defer src="../assets/js/game-onboarding.js"></script>
-<script defer src="/assets/js/kiosk-mode.js"></script>
 </head>
 <body>
 
@@ -660,7 +661,7 @@ button:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
         <div class="char-label">Ember</div>
       </div>
       </div>
-      <div class="biscuit-tin" id="tinBtn" role="button" aria-label="Tap to bake biscuits">
+      <div class="biscuit-tin" id="tinBtn" role="button" tabindex="0" aria-label="Tap to bake biscuits">
         <div class="tin-glow"></div>
         <div class="cookie-fx" id="cookieFx"></div>
         <div class="tin-hint" id="tinHint">👆</div>
@@ -807,11 +808,11 @@ button:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
     <div class="cab-count"><span id="cabCount">0</span> butter · <span id="cabPending">0</span> setting</div>
     <p style="font-size:11.5px;color:var(--cocoa-soft);text-align:center;margin:4px 0 10px;line-height:1.5">A new pat sets every 8 hours (up to 3 waiting).<br>Butter keeps the crew extra keen - but only until midnight.</p>
     <div style="background:var(--cream-deep);border-radius:100px;height:9px;overflow:hidden;margin-bottom:12px"><div id="cabBar" style="height:100%;width:0%;background:linear-gradient(90deg,#FFE9A8,#E8BC4E);border-radius:100px;transition:width .4s"></div></div>
-    <div class="prestige-btn" id="harvestBtn" role="button" style="width:100%">Harvest 🧈</div>
+    <div class="prestige-btn" id="harvestBtn" role="button" tabindex="0" style="width:100%">Harvest 🧈</div>
     <div class="quest-section-title" style="margin-top:14px">Feed a friend <span style="text-transform:none;letter-spacing:0">(🧈2 - their treat & Focus are doubled today)</span></div>
     <div class="feed-grid" id="feedGrid"></div>
     <div class="quest-section-title" style="margin-top:14px">Golden Batch <span style="text-transform:none;letter-spacing:0">(🧈7)</span></div>
-    <div class="prestige-btn" id="goldenBatchBtn" role="button" style="width:100%;background:linear-gradient(135deg,var(--sun),var(--rose-deep));color:#fff">Bake the Golden Batch ✨</div>
+    <div class="prestige-btn" id="goldenBatchBtn" role="button" tabindex="0" style="width:100%;background:linear-gradient(135deg,var(--sun),var(--rose-deep));color:#fff">Bake the Golden Batch ✨</div>
   </div>
 </div>
 
@@ -822,7 +823,7 @@ button:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="event-banner" id="eventBanner">
   <div class="event-banner-emoji" id="eventEmoji">🌟</div>
   <div class="event-banner-title" id="eventTitle">Golden Biscuit!</div>
@@ -1115,6 +1116,7 @@ const Sfx = (() => {
 // (which begins as a pointerdown) could buy an item, toggle a setting, or
 // close the modal under your thumb. onTap fires only on a clean release:
 // press + lift in basically the same spot. Scroll gestures are ignored.
+const _NATIVE_FOCUS=['BUTTON','A','INPUT','TEXTAREA','SELECT','SUMMARY'];
 function onTap(el,fn){
   if(!el)return el;
   let sx=0,sy=0,armed=false;
@@ -1130,6 +1132,19 @@ function onTap(el,fn){
   });
   el.addEventListener('pointercancel',()=>{armed=false;});
   el.addEventListener('pointerleave',()=>{armed=false;});
+  // Keyboard parity for custom controls: make non-native tap targets focusable
+  // and activate them on Enter/Space, the way a real button works.
+  if(!_NATIVE_FOCUS.includes(el.tagName)&&!el.classList.contains('modal-backdrop')){
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','button');
+  }
+  el.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;
+    if(e.target!==el)return;
+    e.preventDefault();
+    if(e.repeat)return;
+    fn(e);
+  });
   return el;
 }
 
@@ -1146,7 +1161,7 @@ function defaultVault(){
     btStats:{found:0,lumps:0,gamblesWon:0,gamblesLost:0,bestLump:0,frenzies:0,recharges:0,rushHours:0,starsEarned:0},
     charMilestones:{fox:[],tiger:[],turtle:[],axolotl:[]},
     seasonLog:[],
-    biscuit:{total:0,lifetime:0,clicks:0,crits:0,helpers:{},upgrades:[],repeatUpgrades:{},charTaps:{fox:0,tiger:0,turtle:0,axolotl:0},helpersOwned:0,prestige:0,prestigeBonus:1,bestSessionEarn:0,sessionStartEarn:0,lastSave:Date.now(),stars:0,starPerks:{},wishes:{},seasonClicks:0,journalClaimed:[],questsClaimed:[],charQuests:{},charPerks:{},secretQuests:0,firstPlayTs:0,challenge:null,seasonChallenge:null,helperMilestones:{},butter:{count:0,pending:0,lastTick:Date.now()},fedToday:null,regular:null,regularWall:[],cupboard:['classic'],seasonal:{},streak:0,bestStreak:0,dailyCount:0,legendary:0,rushMarks:[],kit:null}};
+    biscuit:{total:0,lifetime:0,clicks:0,crits:0,helpers:{},upgrades:[],repeatUpgrades:{},charTaps:{fox:0,tiger:0,turtle:0,axolotl:0},helpersOwned:0,prestige:0,prestigeBonus:1,bestSessionEarn:0,sessionStartEarn:0,lastSave:Date.now(),stars:0,starPerks:{},wishes:{},seasonClicks:0,journalClaimed:[],questsClaimed:[],charQuests:{},charPerks:{},secretQuests:0,firstPlayTs:0,challenge:null,seasonChallenge:null,helperMilestones:{},butter:{count:0,pending:0,lastTick:Date.now()},fedToday:null,regular:null,regularWall:[],cupboard:['classic'],seasonal:{},streak:0,bestStreak:0,dailyCount:0,legendary:0,rushMarks:[],kit:null,kitMastery:{},dailyChallenge:null,weeklyChallenge:null,dailyRerolls:null,weeklyRerolls:null,regRerolls:null}};
 }
 // Escape anything that came from a save file before it is put into innerHTML.
 // Save codes are meant to be shared, so a pasted/imported save is untrusted
@@ -1179,8 +1194,8 @@ function migrateVault(v){
   for(const k of Object.keys(out.biscuit.starPerks))out.biscuit.starPerks[k]=_num(out.biscuit.starPerks[k]);
   out.biscuit.helperMilestones=_obj(b.helperMilestones);
   for(const k of Object.keys(out.biscuit.helperMilestones))out.biscuit.helperMilestones[k]=_arr(out.biscuit.helperMilestones[k],[]).map(n=>_num(n)).filter(n=>n>0);
-  out.biscuit.charTaps={fox:0,tiger:0,turtle:0,axolotl:0,..._obj(b.charTaps)};
-  for(const k of Object.keys(out.biscuit.charTaps))out.biscuit.charTaps[k]=_num(out.biscuit.charTaps[k]);
+  const _ct=_obj(b.charTaps);
+  out.biscuit.charTaps={fox:_num(_ct.fox),tiger:_num(_ct.tiger),turtle:_num(_ct.turtle),axolotl:_num(_ct.axolotl)};
   out.biscuit.charQuests=_obj(b.charQuests);
   for(const k of Object.keys(out.biscuit.charQuests))out.biscuit.charQuests[k]=_num(out.biscuit.charQuests[k]);
   out.biscuit.upgrades=_arr(b.upgrades,[]).filter(x=>typeof x==='string');
@@ -1188,11 +1203,23 @@ function migrateVault(v){
   out.biscuit.questsClaimed=_arr(b.questsClaimed,[]).filter(x=>typeof x==='string');
   out.biscuit.cupboard=_arr(b.cupboard,['classic']).filter(x=>typeof x==='string');
   out.biscuit.regularWall=_arr(b.regularWall,[]).filter(x=>x&&typeof x==='object').map(x=>({d:String(x.d==null?'':x.d),line:String(x.line==null?'':x.line)}));
-  out.biscuit.regular=(b.regular&&typeof b.regular==='object')?{...b.regular,who:String(b.regular.who==null?'':b.regular.who),type:String(b.regular.type||''),target:_num(b.regular.target),progress:_num(b.regular.progress),ready:!!b.regular.ready,claimed:!!b.regular.claimed,date:String(b.regular.date||'')}:null;
+  out.biscuit.regular=(b.regular&&typeof b.regular==='object')?{...b.regular,who:String(b.regular.who==null?'':b.regular.who),type:String(b.regular.type||''),target:Math.max(1,_num(b.regular.target,1)),progress:_num(b.regular.progress),ready:!!b.regular.ready,claimed:!!b.regular.claimed,date:String(b.regular.date||'')}:null;
   out.biscuit.butter={count:_num(_obj(b.butter).count),pending:_num(_obj(b.butter).pending),lastTick:_num(_obj(b.butter).lastTick,Date.now())};
   out.biscuit.fedToday=(b.fedToday&&typeof b.fedToday==='object')?{date:String(b.fedToday.date||''),who:String(b.fedToday.who||'')}:null;
-  out.biscuit.challenge=(typeof b.challenge==='string')?b.challenge:null;
-  out.biscuit.seasonChallenge=(typeof b.seasonChallenge==='string')?b.seasonChallenge:null;
+  // Daily/weekly progress and reroll counts live in the biscuit block; without
+  // these the game silently reset a claimed daily on every reload (and lost
+  // in-progress challenges and ad-reroll history).
+  const _dc=(b.dailyChallenge&&typeof b.dailyChallenge==='object')?b.dailyChallenge:null;
+  out.biscuit.dailyChallenge=_dc?{date:String(_dc.date||''),progress:_num(_dc.progress),claimed:!!_dc.claimed}:null;
+  const _wc=(b.weeklyChallenge&&typeof b.weeklyChallenge==='object')?b.weeklyChallenge:null;
+  out.biscuit.weeklyChallenge=_wc?{week:String(_wc.week||''),progress:_num(_wc.progress),claimed:!!_wc.claimed}:null;
+  const _reroll=x=>{if(!x||typeof x!=='object')return null;const o=_obj(x);return {key:String(o.key||''),n:Math.min(999,_num(o.n))};};
+  out.biscuit.dailyRerolls=_reroll(b.dailyRerolls);
+  out.biscuit.weeklyRerolls=_reroll(b.weeklyRerolls);
+  out.biscuit.regRerolls=_reroll(b.regRerolls);
+  const _ch=x=>x==='nohelpers'||x==='comboking'?x:null;
+  out.biscuit.challenge=_ch(b.challenge);
+  out.biscuit.seasonChallenge=_ch(b.seasonChallenge);
   // Compatibility: saves from before challenges became season-scoped only had
   // `challenge`. Treat that as the challenge in effect this season (it was),
   // rather than silently dropping it until the next prestige.
@@ -1200,21 +1227,36 @@ function migrateVault(v){
   out.biscuit.seasonal=_obj(b.seasonal);
   out.biscuit.legendary=Math.min(1,_num(b.legendary));
   out.biscuit.rushMarks=_arr(b.rushMarks,[]).filter(x=>typeof x==='number');
-  out.biscuit.kit=(typeof b.kit==='string')?b.kit:null;
+  out.biscuit.kit=(typeof b.kit==='string'&&['classic','artisan','owl','sugar'].includes(b.kit))?b.kit:null;
+  const _km=_obj(b.kitMastery);
+  out.biscuit.kitMastery={};
+  for(const k of ['classic','artisan','owl','sugar'])out.biscuit.kitMastery[k]=Math.min(5,_num(_km[k]));
   out.stats=_obj(v.stats);
   out.stats.guests_served=_num(out.stats.guests_served);
   out.stats.max_combo=_num(out.stats.max_combo);
   out.stats.max_streak=_num(out.stats.max_streak);
   out.stats.guests_each=_obj(v.stats&&v.stats.guests_each);
-  out.crewEquipped=_obj(v.crewEquipped);
+  const _ce=_obj(v.crewEquipped);
+  out.crewEquipped={};
+  for(const k of ['fox','tiger','turtle','axolotl'])if(_ce[k])out.crewEquipped[k]=true;
   out.happiness=_num(out.happiness);
   out.achievements=_arr(v.achievements,[]).filter(x=>typeof x==='string');
   out.btSecrets=_arr(v.btSecrets,[]).filter(x=>typeof x==='string');
   out.btStats={found:0,lumps:0,gamblesWon:0,gamblesLost:0,bestLump:0,frenzies:0,recharges:0,rushHours:0,starsEarned:0,..._obj(v.btStats)};
   for(const k of Object.keys(out.btStats))out.btStats[k]=_num(out.btStats[k]);
-  out.charMilestones={fox:[],tiger:[],turtle:[],axolotl:[],..._obj(v.charMilestones)};
-  for(const k of Object.keys(out.charMilestones))out.charMilestones[k]=_arr(out.charMilestones[k],[]).filter(x=>typeof x==='number');
-  out.seasonLog=_arr(v.seasonLog,[]).filter(x=>x&&typeof x==='object');
+  const _cm=_obj(v.charMilestones);
+  out.charMilestones={};
+  for(const k of ['fox','tiger','turtle','axolotl'])out.charMilestones[k]=_arr(_cm[k],[]).filter(x=>typeof x==='number');
+  out.seasonLog=_arr(v.seasonLog,[]).filter(x=>x&&typeof x==='object').map(x=>({season:_num(x.season),lifetime:_num(x.lifetime),maxCombo:_num(x.maxCombo),rushHours:_num(x.rushHours),frenzies:_num(x.frenzies),kit:typeof x.kit==='string'?x.kit:'classic',challenge:(x.challenge==='nohelpers'||x.challenge==='comboking')?x.challenge:null,topChar:typeof x.topChar==='string'?x.topChar:null})).slice(-50);
+  // Top-level cosmetic collections: keep them arrays/objects so a crafted or
+  // legacy save can never crash the style shop or character render.
+  out.btOwnedBgs=_arr(v.btOwnedBgs,['cream']).filter(x=>typeof x==='string');
+  out.btOwnedHats=_arr(v.btOwnedHats,['none']).filter(x=>typeof x==='string');
+  out.btOwnedAccs=_arr(v.btOwnedAccs,['none']).filter(x=>typeof x==='string');
+  out.btOwnedTrails=_arr(v.btOwnedTrails,['trail_none','trail_petal']).filter(x=>typeof x==='string');
+  out.charHats=_obj(v.charHats);
+  out.charAccs=_obj(v.charAccs);
+  out.equipped=_obj(v.equipped);
   return out;
 }
 function validateVault(v){
@@ -1228,7 +1270,7 @@ function tryRestoreBackup(){
   for(const k of ['bt_bak_a','bt_bak_b','bt_bak_c']){
     try{const raw=localStorage.getItem(k);if(!raw)continue;
       const snap=JSON.parse(raw);if(snap&&snap.data&&validateVault(snap.data))return snap.data;
-    }catch{}
+    }catch(e){console.warn('[vault] corrupt backup in',k,e);}
   }
   return null;
 }
@@ -1261,6 +1303,26 @@ function saveNow(){trackSessionEarn();bv().lastSave=Date.now();clearTimeout(save
 let vault=loadVault();
 const bv=()=>vault.biscuit;
 
+// ══ SEASON DIFFICULTY: helpers and upgrades cost a little more each New Season ══
+// Without this, the permanent prestige bonus made later seasons finish faster
+// than the first, so the 8x season gate never felt like a climb (pacing sim).
+const SEASON_COST_RISE=0.6;
+function seasonCostMult(){return 1+SEASON_COST_RISE*(bv().prestige||0);}
+// Bonus payouts (quests, journal tiers, dailies, streaks, treasures, butter
+// batches, event banners) credit the tin only. Lifetime is the season progress
+// meter, so it counts only what the bakery actually produces: taps, helpers,
+// character treats and offline/away baking. That keeps the season gate a clean
+// production benchmark and stops rewards feeding the next reward.
+function isRepeatUpgrade(up){return /^repeat_/.test((up&&up.type)||'');}
+function upgradeCost(up,lvl){
+  const lv=lvl||0;
+  const base=isRepeatUpgrade(up)?Math.floor(up.cost*Math.pow(up.costMult||2,lv)):up.cost;
+  return Math.floor(base*seasonCostMult());
+}
+function helperUnitCost(h,owned){
+  return Math.floor(h.baseCost*Math.pow(h.costMult+0.03,owned||0)*seasonCostMult());
+}
+
 // ══ SEASON STARS & PERK TREE ══
 const STAR_PERKS=[
  {id:'eager_hands',  emoji:'👆',name:'Eager Hands',  max:5,cost:1,desc:'+20% tap power each level'},
@@ -1271,15 +1333,20 @@ const STAR_PERKS=[
  {id:'golden_combo', emoji:'🔥',name:'Golden Combo', max:3,cost:2,desc:'Combo window lasts +15% longer each level'},
  {id:'slow_bake',    emoji:'🌙',name:'Slow Bake',    max:3,cost:1,desc:'Away helpers bake better (+5% each level)'},
  {id:'family_recipe',emoji:'📖',name:'Family Recipe',max:5,cost:2,desc:'+3% ALL biscuit production each level'},
- {id:'star_magnet',  emoji:'🌟',name:'Star Magnet',  max:2,cost:3,desc:'+1 Season Star from every prestige'},
- {id:'keeper',       emoji:'🧷',name:'Recipe Keeper',max:1,cost:3,desc:'Keep your first tap upgrade through prestige'},
+ {id:'star_magnet',  emoji:'🌟',name:'Star Magnet',  max:2,cost:3,desc:'+1 Season Star from every New Season'},
+ {id:'keeper',       emoji:'🧷',name:'Recipe Keeper',max:1,cost:3,desc:'Keep your first tap upgrade through a New Season'},
+ {id:'golden_touch', emoji:'💥',name:'Golden Touch', max:2,cost:3,desc:'Critical hits are 10% more likely each level'},
+ {id:'slow_burn',    emoji:'🔥',name:'Slow Burn',    max:2,cost:2,desc:'Tin Frenzy lasts +4s each level'},
+ {id:'second_chance',emoji:'🎲',name:'Second Chance',max:1,cost:4,desc:'A lost treasure gamble returns half the safe crumbs'},
+ {id:'frenzy_fever', emoji:'⏱️',name:'Frenzy Fever', max:2,cost:3,desc:'Tin Frenzy cooldown is 8s shorter each level'},
+ {id:'double_treat', emoji:'🍬',name:'Double Treat', max:2,cost:3,desc:'Character treats are worth +50% each level'},
 ];
 function starLv(id){return (bv().starPerks&&bv().starPerks[id])||0;}
 function buyStarPerk(id){
  const p=STAR_PERKS.find(x=>x.id===id); if(!p)return;
  const lv=starLv(id);
  if(lv>=p.max){showToast('⭐ Already mastered!');return;}
- if((bv().stars||0)<p.cost){showToast('Not enough Season Stars - prestige to earn more!');return;}
+ if((bv().stars||0)<p.cost){showToast('Not enough Season Stars - start a New Season to earn more!');return;}
  if(!bv().starPerks)bv().starPerks={};
  bv().stars-=p.cost; bv().starPerks[id]=lv+1;
  Sfx.sfxPurchase();
@@ -1296,6 +1363,9 @@ const WISHES=[
  {id:'tap',    emoji:'🌟',name:'Warm Wish',  desc:'+3% biscuits per tap, forever',  base:10, unlock:()=>true,                                   hint:'Always available'},
  {id:'global', emoji:'🕯️',name:'Cosy Wish',  desc:'+3% all production, forever',    base:12, unlock:()=>vault.achievements.includes('bt_upgrade3'), hint:'Unlock: earn the "Upgraded!" goal (buy 3 upgrades)'},
  {id:'luck',   emoji:'🍀',name:'Lucky Wish', desc:'+4% treasure frequency, forever',base:15, unlock:()=>vault.achievements.includes('bt_crit1'),     hint:'Unlock: earn the "Lucky Baker" goal (land a critical hit)'},
+ {id:'combo',  emoji:'🧤',name:'Steady Hands Wish', desc:'+5% combo window, forever', base:20, unlock:()=>vault.achievements.includes('bt_prestige'),  hint:'Unlock: earn the "New Season" goal (start a New Season)'},
+ {id:'frenzy', emoji:'🔥',name:'Fever Wish',        desc:'Tin Frenzy lasts +1s, forever', base:25, unlock:()=>vault.achievements.includes('bt_prestige3'), hint:'Unlock: earn the "Seasoned Baker" goal (start 3 New Seasons)'},
+ {id:'away',   emoji:'🏡',name:'Hearth Wish',       desc:'Away efficiency +3%, forever', base:20, unlock:()=>vault.achievements.includes('bt_prestige5'), hint:'Unlock: earn the "Veteran Baker" goal (start 5 New Seasons)'},
 ];
 function wishLv(id){return (bv().wishes&&bv().wishes[id])||0;}
 function wishCost(id){const w=WISHES.find(x=>x.id===id);return w?Math.floor(w.base*Math.pow(1.6,wishLv(id))):Infinity;}
@@ -1319,18 +1389,41 @@ function buyWish(id){
 // (tapMult/helperMult/globalMult), comboWindowMs (comboMult), treasureLuck
 // (treasureFreq), offlineEff (offlineBonus) and doClick (critBonus).
 const SEASON_KITS=[
- {id:'classic', emoji:'🥣', name:'Classic Batch', desc:'Ovens start warm and everything bakes 5% faster.', mod:{startHelpers:{oven:50,kettle:10},globalMult:1.05}},
- {id:'artisan', emoji:'👆', name:'Tap Artisan',   desc:'Taps are ×2.5, but helpers only manage 65%.',        mod:{tapMult:2.5,helperMult:0.65}},
- {id:'owl',     emoji:'🦉', name:'Night Owl',     desc:'Away baking +15%, treasures twice as common, all output 85%.', mod:{offlineBonus:0.15,treasureFreq:2,globalMult:0.85}},
- {id:'sugar',   emoji:'🍬', name:'Sugar Rush',    desc:'Combo window +60% and critical hits land more often.', mod:{comboMult:1.6,critBonus:0.03}},
+  {id:'classic', emoji:'🥣', name:'Classic Batch', desc:'Ovens start warm and everything bakes 5% faster.', mod:{startHelpers:{oven:50,kettle:10},globalMult:1.05}},
+  {id:'artisan', emoji:'👆', name:'Tap Artisan',   desc:'Taps are ×2.5 (including the production tap floor), helpers manage 80%.', mod:{tapMult:2.5,helperMult:0.8}},
+  {id:'owl',     emoji:'🦉', name:'Night Owl',     desc:'Away baking +15%, treasures twice as common, all output 90%.', mod:{offlineBonus:0.15,treasureFreq:2,globalMult:0.9}},
+  {id:'sugar',   emoji:'🍬', name:'Sugar Rush',    desc:'Combo window +60% and critical hits land more often.', mod:{comboMult:1.6,critBonus:0.03}},
 ];
+// Every season you finish trains that Starter Kit: +2% all output per Mastery
+// level (max Lv5), and Lv3 unlocks a rule-changing signature twist.
+const KIT_MASTERY_MAX=5, KIT_MASTERY_PER_LEVEL=0.02;
+const KIT_MASTERY_UNLOCK={
+  classic:'starts each season with the Tin Tapper installed',
+  artisan:'every 10th tap is a guaranteed Golden crit',
+  owl:'the away pot holds twice as much',
+  sugar:'critical hits hold your combo 2s longer',
+};
+const KIT_MASTERY_UNLOCK5={
+  classic:'begin each season with 50 extra Cookie Jars and 15 extra Kettles',
+  artisan:'every 5th tap is a guaranteed Golden crit',
+  owl:'the away pot holds 4× as much',
+  sugar:'critical hits also add +1 combo',
+};
+function kitMastery(id){return Math.min(KIT_MASTERY_MAX,(bv().kitMastery&&bv().kitMastery[id])||0);}
 function seasonKit(){return bv().kit?SEASON_KITS.find(k=>k.id===bv().kit)||null:null;}
-function seasonKitMod(){const k=seasonKit();return k?k.mod:{};}
+function seasonKitMod(){
+  const k=seasonKit();if(!k)return {};
+  const mod=Object.assign({},k.mod);
+  mod.masteryGlobal=1+KIT_MASTERY_PER_LEVEL*kitMastery(k.id);
+  return mod;
+}
 
 // ══ CHALLENGE SEASONS ══
 const CHALLENGES=[
  {id:'nohelpers',emoji:'🧑‍🍳',name:'Bare Bake',   desc:'Hiring is disabled all season. Pure tapping.', reward:'🏆 Trophy accessory + 2 bonus stars'},
  {id:'comboking',emoji:'👑',name:'Combo Royalty', desc:'Combos never cool down, but taps bake half as much base.', reward:'🥇 Laurel Crown hat + 2 bonus stars'},
+ {id:'slowrise',emoji:'🐌',name:'Slow Rise', desc:'Everything bakes at half speed (×0.5 output) all season.', reward:'⏳ Hourglass Charm accessory + 2 bonus stars'},
+ {id:'notreasure',emoji:'🤫',name:'Quiet Bakery', desc:'Treasure biscuits never drift by all season. Make do with what you bake.', reward:'🌙 Moon Cap hat + 2 bonus stars'},
 ];
 // A challenge only pays out for a season you actually finish, so arming one
 // and immediately prestiging no longer grants the reward for free. The
@@ -1350,10 +1443,18 @@ function grantChallengeRewards(chId){
    if(!vault.btOwnedAccs)vault.btOwnedAccs=['none'];
    if(!vault.btOwnedAccs.includes('trophy'))vault.btOwnedAccs.push('trophy');
    showToast('🏆 Golden Whisk earned! Find it in Style → Accessories','milestone');
- } else {
+ } else if(chId==='comboking'){
    if(!vault.btOwnedHats)vault.btOwnedHats=['none'];
    if(!vault.btOwnedHats.includes('laurel'))vault.btOwnedHats.push('laurel');
    showToast('🥇 Laurel Crown earned! Find it in Style → Wardrobe','milestone');
+ } else if(chId==='slowrise'){
+   if(!vault.btOwnedAccs)vault.btOwnedAccs=['none'];
+   if(!vault.btOwnedAccs.includes('hourglass'))vault.btOwnedAccs.push('hourglass');
+   showToast('⏳ Hourglass Charm earned! Find it in Style → Accessories','milestone');
+ } else if(chId==='notreasure'){
+   if(!vault.btOwnedHats)vault.btOwnedHats=['none'];
+   if(!vault.btOwnedHats.includes('mooncap'))vault.btOwnedHats.push('mooncap');
+   showToast('🌙 Moon Cap earned! Find it in Style → Wardrobe','milestone');
  }
 }
 
@@ -1472,8 +1573,8 @@ function toggleCrew(id){
 }
 
 // ══ SHARED MATH (offline / combo / treasure luck / featured helper) ══
-function offlineEff(){const m=fedTodayId()==='turtle'?2:1;let e=0.6;if(crewOn('turtle'))e=0.6+0.2*m;e+=0.05*starLv('slow_bake');e+=tinSelection('offline');e+=seasonKitMod().offlineBonus||0;return Math.min(0.95,e);}
-function comboWindowMs(){const m=fedTodayId()==='tiger'?2:1;let w=1300;if(crewOn('tiger'))w*=1+(0.45*m);w*=1+0.15*starLv('golden_combo');w*=1+tinSelection('combo');w*=seasonKitMod().comboMult||1;if(activeChallenge()==='comboking')w*=3;return w;}
+function offlineEff(){const m=fedTodayId()==='turtle'?2:1;let e=0.6;if(crewOn('turtle'))e=0.6+0.2*m;e+=0.05*starLv('slow_bake');e+=tinSelection('offline');e+=seasonKitMod().offlineBonus||0;e+=0.03*wishLv('away');return Math.min(0.95,e);}
+function comboWindowMs(){const m=fedTodayId()==='tiger'?2:1;let w=1300;if(crewOn('tiger'))w*=1+(0.45*m);w*=1+0.15*starLv('golden_combo');w*=1+tinSelection('combo');w*=1+0.05*wishLv('combo');w*=seasonKitMod().comboMult||1;if(activeChallenge()==='comboking')w*=3;return w;}
 function treasureLuck(){const m=fedTodayId()==='axolotl'?2:1;let l=1-0.15*starLv('lucky_tin');l-=0.10*((bv().repeatUpgrades&&bv().repeatUpgrades.lucky_dip)||0);if(crewOn('axolotl'))l-=0.18*m;l-=tinSelection('luck');l-=0.04*wishLv('luck');const tf=seasonKitMod().treasureFreq;if(tf)l/=tf;return Math.max(0.1,l);}
 function getFeaturedHelper(){
  const d=new Date(),day=(d.getDay()+6)%7,mon=new Date(d);
@@ -1535,7 +1636,7 @@ function goldenBatch(){
   if(b.count<BATCH_COST){showToast('A Golden Batch needs '+BATCH_COST+' butter 🧈');return;}
   b.count-=BATCH_COST;
   const amount=Math.max(Math.floor(clickPower*250),Math.floor(productionRate*500+4000));
-  bv().total+=amount;bv().lifetime+=amount;
+  bv().total+=amount;
   trackDailyProgress('earn',amount);
   startFrenzy('✨ GOLDEN BATCH! 2x for 30 seconds!',30000);
   jackpotFx();
@@ -1570,7 +1671,7 @@ const REG_ORDER_TYPES=[
 function regularState(){
   const today=localDateStr();
   let r=bv().regular;
-  if(!r||r.date!==today){
+  if(!r||r.date!==today||!REG_ORDER_TYPES.some(t=>t.key===r.type)||!r.target||r.target<1){
     const seed=today.split('-').reduce((a,b)=>a*33+parseInt(b),0);
     const rr=bv().regRerolls;
     const off=(rr&&rr.key===today)?rr.n*3:0;
@@ -1601,7 +1702,7 @@ function claimRegular(){
   const b=butterState();
   b.count+=2;
   const amount=Math.max(Math.floor(clickPower*80),Math.floor(productionRate*150+300));
-  bv().total+=amount;bv().lifetime+=amount;
+  bv().total+=amount;
   trackDailyProgress('earn',amount);
   if(!bv().regularWall)bv().regularWall=[];
   bv().regularWall.unshift({d:r.date,line:npc.thanks});
@@ -1618,7 +1719,7 @@ function claimRegular(){
 // ── Noticeboard ──
 function noticeLine(){
   const st=btStats(),days=Math.max(1,Math.ceil((Date.now()-(bv().firstPlayTs||Date.now()))/86400000));
-  const top=(()=>{const e=Object.entries(bv().charTaps).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>0?CHARACTERS[e[0]].name:null;})();
+  const top=(()=>{const e=Object.entries(bv().charTaps).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>0&&CHARACTERS[e[0]]?CHARACTERS[e[0]].name:null;})();
   const L=[
     'Local paper reports a worldwide biscuit surplus. The crew look personally responsible.',
     'Weather forecast: zero percent chance of running out of biscuits.',
@@ -1704,6 +1805,8 @@ const HELPERS=[
   {id:'nebula_forge',emoji:'🌠',name:'Nebula Forge', desc:'Bakes whole constellations of biscuits',baseCost:50000000000,baseRate:12000000,costMult:1.19, prestige:2},
   {id:'supernova',   emoji:'💥',name:'Supernova Bakery', desc:'Bakes with the fury of a dying star',  baseCost:80000000000000,baseRate:80000000000,costMult:1.20, prestige:5},
   {id:'blackhole',   emoji:'🕳️',name:'Singularity Oven', desc:'Nothing escapes, not even crumbs',     baseCost:5000000000000000,baseRate:5000000000000,costMult:1.20, prestige:10},
+  {id:'time_oven',   emoji:'⏳',name:'Time-Bender Oven', desc:'Bakes tomorrow\'s batch yesterday',     baseCost:200000000000000000,baseRate:200000000000000,costMult:1.20, prestige:15},
+  {id:'bigbang_oven',emoji:'🔆',name:'Big Bang Bakery',  desc:'Starts every batch with a tiny universe',baseCost:5000000000000000000,baseRate:5000000000000000,costMult:1.20, prestige:20},
 ];
 const UPGRADES=[
   // ── One-time click upgrades ──
@@ -1748,6 +1851,8 @@ const UPGRADES=[
   {id:'nova_pulse',    emoji:'💥',name:'Nova Pulse',      desc:'2x Supernova Bakery output',       cost:200000000000000,type:'helper',target:'supernova',mult:2, prestige:5},
   {id:'event_horizon', emoji:'🕳️',name:'Event Horizon',   desc:'2x Singularity Oven output',       cost:1000000000000000000,type:'helper',target:'blackhole',mult:2, prestige:10},
   {id:'cosmic_ascendance',emoji:'👑',name:'Cosmic Ascendance',desc:'8x all biscuit output',         cost:5000000000000000,type:'global',mult:8, prestige:15},
+  {id:'hourglass_core',emoji:'⌛',name:'Hourglass Core',  desc:'2x Time-Bender Oven output',       cost:400000000000000000,type:'helper',target:'time_oven',mult:2, prestige:15},
+  {id:'origin_spark',  emoji:'✨',name:'Origin Spark',    desc:'2x Big Bang Bakery output',        cost:10000000000000000000,type:'helper',target:'bigbang_oven',mult:2, prestige:20},
   {id:'cosmic_kneading',emoji:'🌌',name:'Cosmic Kneading', desc:'+30% biscuits per tap each time',  cost:10000000,type:'repeat_click',mult:1.3,costMult:3.5},
   // ── Repeatable upgrades (can be bought multiple times, cost scales) ──
   {id:'flour_sack',    emoji:'🌾',name:'Flour Sack',       desc:'+10% biscuits per tap each time',  cost:300,     type:'repeat_click', mult:1.1, costMult:2.2},
@@ -1769,6 +1874,15 @@ const UPGRADES=[
   {id:'biscuit_crumb',   emoji:'🐰',name:"Professor's Crumb Shortbread",desc:"Professor Crumb's favourite - +5% treasure frequency",cost:50000000,type:'biscuit',group:'🍪 The Tin Selection',prestige:1,bonus:{type:'luck',amt:0.05}},
   {id:'biscuit_flapjack',emoji:'🚣',name:'Ferry Flapjack',           desc:"The Ferry Mouse's favourite - +5% away-baking",     cost:80000000, type:'biscuit',group:'🍪 The Tin Selection',prestige:1,bonus:{type:'offline',amt:0.05}},
   {id:'biscuit_polar',   emoji:'🐻‍❄️',name:'Polar Paw Print',         desc:"Beatrice Bear's favourite - +5% all output",        cost:120000000,type:'biscuit',group:'🍪 The Tin Selection',prestige:1,bonus:{type:'global',amt:0.05}},
+  // ── The Tin Selection II: second favourites, unlocked at Season 6 (prestige 5) ──
+  {id:'biscuit2_honey', emoji:'🍯',name:'Hedgehog Honey Roll',     desc:"Mrs. Bramble's second favourite - +10% biscuits per tap",  cost:1000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'tap',amt:0.10}},
+  {id:'biscuit2_bourbon',emoji:'🍫',name:'Midnight Bourbon Cream', desc:"Old Tom's second favourite - combo window +10%",           cost:2000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'combo',amt:0.10}},
+  {id:'biscuit2_maple', emoji:'🍁',name:'Maple Acorn Crisp',       desc:"Snap & Syrup's second favourite - +10% all output",        cost:4000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'global',amt:0.10}},
+  {id:'biscuit2_poppy', emoji:'🌺',name:'Poppy Seed Parcel',       desc:"Postman Pigeon's second favourite - +10% all output",      cost:7000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'global',amt:0.10}},
+  {id:'biscuit2_lemon', emoji:'🍋',name:'Lemon Curd Sunshine',     desc:"Auntie Marigold's second favourite - +10% all output",     cost:10000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'global',amt:0.10}},
+  {id:'biscuit2_toffee',emoji:'🍮',name:'Toffee Telescope Tart',   desc:"Professor Crumb's second favourite - +10% treasure frequency",cost:20000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'luck',amt:0.10}},
+  {id:'biscuit2_river', emoji:'🚣',name:'Riverboat Oat Flapjack',  desc:"The Ferry Mouse's second favourite - +10% away baking",    cost:35000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'offline',amt:0.10}},
+  {id:'biscuit2_paw',   emoji:'🐾',name:'Honey Paw Shortbread',    desc:"Beatrice Bear's second favourite - +10% all output",       cost:50000000000000,type:'biscuit',group:'🍪 The Tin Selection II',prestige:5,bonus:{type:'global',amt:0.10}},
 ];
 // Total bonus from the Tin Selection for one kind: 'tap' | 'global' | 'combo' | 'luck' | 'offline'.
 function tinSelection(kind){
@@ -1777,12 +1891,18 @@ function tinSelection(kind){
   return n;
 }
 function offlineCapHours(){return 3+1*((bv().repeatUpgrades&&bv().repeatUpgrades.pantry)||0)+1*starLv('deep_pantry');}
-// The pot is a hard cap on biscuits banked per away period. Time alone would let a
-// high-output bakery bank an enormous lump, so the lump is limited until you upgrade
-// the pot (and the Deep Pantry season perk widens it further).
-const OFFLINE_POT_BASE=5000, OFFLINE_POT_GROWTH=5;
+// The pot is the cap on biscuits banked per away period. It used to be a flat
+// 5,000, which became a hard wall as soon as a bakery passed ~0.5/s. It now
+// holds 30 minutes of current production (with a 5,000 floor for new bakers),
+// and each Bigger Pot multiplies that by 5, so upgrading stays worthwhile at
+// every stage instead of hitting an abrupt cliff.
+const OFFLINE_POT_BASE=5000, OFFLINE_POT_GROWTH=5, OFFLINE_POT_MINUTES=30;
 function offlinePotLv(){return (bv().repeatUpgrades&&bv().repeatUpgrades.big_pot)||0;}
-function offlinePot(){return Math.floor(OFFLINE_POT_BASE*Math.pow(OFFLINE_POT_GROWTH,offlinePotLv())*(1+0.5*starLv('deep_pantry')));}
+function offlinePot(){
+  let base=Math.max(OFFLINE_POT_BASE,Math.floor(productionRate*OFFLINE_POT_MINUTES*60));
+  if(bv().kit==='owl'){const ml=kitMastery('owl');if(ml>=5)base*=4;else if(ml>=3)base*=2;} // Night Owl Lv3 Moon Pot / Lv5 Full Moon
+  return Math.floor(base*Math.pow(OFFLINE_POT_GROWTH,offlinePotLv())*(1+0.5*starLv('deep_pantry')));
+}
 // ══ HELPER MILESTONES: 25/50/100/250/500 owned → +8% output each, forever ══
 const HELPER_MS=[25,50,100,250,500];
 function helperMilestones(id){bv().helperMilestones=bv().helperMilestones||{};return bv().helperMilestones[id]||(bv().helperMilestones[id]=[]);}
@@ -1808,7 +1928,7 @@ const MILESTONES=[
   {n:50000,  msg:'50,000 biscuits! The tin never empties. ✨'},
   {n:100000, msg:'100,000 biscuits! The tin hums with pride. 🌟'},
   {n:500000, msg:'500,000 biscuits! A biscuit empire! 💎'},
-  {n:1e6,    msg:'One million biscuits! A New Season awaits! 👑'},
+  {n:1e6,    msg:'One million biscuits! The whole town can smell them! 👑'},
   {n:5e6,    msg:'Five million! The whole town smells of biscuits. 🌆'},
   {n:10e6,   msg:'Ten million biscuits! You are a biscuit deity. 🌟'},
   {n:50e6,   msg:'Fifty million! A golden age of biscuits. 🥇'},
@@ -1840,7 +1960,7 @@ const ACHIEVEMENTS=[
   {id:'bt_helpers50',  emoji:'🏘️',name:'Full Bakery',      desc:'Have 50 helpers working',              coins:50,  check:v=>Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=50},
   {id:'bt_helpers100', emoji:'🌆',name:'Biscuit Town',     desc:'Have 100 helpers working',             coins:100, check:v=>Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=100},
   {id:'bt_helpers200', emoji:'🌍',name:'Biscuit Nation',   desc:'Have 200 helpers working',             coins:200, check:v=>Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=200},
-  {id:'bt_allhelpers', emoji:'🎪',name:'Full Crew',        desc:'Own at least one of every helper',     coins:150, check:v=>['oven','kettle','mixer','cat','bee','recipe','fox_bake','sparkle','bakery','wizard','factory'].every(id=>(bv().helpers[id]||0)>=1)},
+  {id:'bt_allhelpers', emoji:'🎪',name:'Full Crew',        desc:'Own at least one of every helper',     coins:150, check:v=>HELPERS.filter(h=>!h.prestige).every(h=>(bv().helpers[h.id]||0)>=1)},
   // Upgrades
   {id:'bt_upgrade3',   emoji:'⚡',name:'Upgraded!',         desc:'Buy 3 upgrades',                       coins:15,  check:v=>bv().upgrades.length>=3},
   {id:'bt_upgrade8',   emoji:'✨',name:'Fully Kitted',      desc:'Buy 8 upgrades',                       coins:40,  check:v=>bv().upgrades.length>=8},
@@ -1856,10 +1976,10 @@ const ACHIEVEMENTS=[
   {id:'bt_turtlefan',  emoji:'🐢',name:'Pip Superfan',  desc:'Tap Pip 100 times',             coins:30,  check:v=>(bv().charTaps.turtle||0)>=100},
   {id:'bt_axofan',     emoji:'🌸',name:'Echo Superfan', desc:'Tap Echo 100 times',            coins:30,  check:v=>(bv().charTaps.axolotl||0)>=100},
   // Prestige
-  {id:'bt_prestige',   emoji:'🌟',name:'New Season',       desc:'Prestige for the first time',          coins:50,  check:v=>(bv().prestige||0)>=1},
-  {id:'bt_prestige3',  emoji:'💎',name:'Seasoned Baker',   desc:'Prestige 3 times',                     coins:100, check:v=>(bv().prestige||0)>=3},
-  {id:'bt_prestige5',  emoji:'🏅',name:'Veteran Baker',    desc:'Prestige 5 times',                     coins:200, check:v=>(bv().prestige||0)>=5},
-  {id:'bt_prestige10', emoji:'🌌',name:'Eternal Baker',    desc:'Prestige 10 times',                    coins:500, check:v=>(bv().prestige||0)>=10},
+  {id:'bt_prestige',   emoji:'🌟',name:'New Season',       desc:'Start your first New Season',          coins:50,  check:v=>(bv().prestige||0)>=1},
+  {id:'bt_prestige3',  emoji:'💎',name:'Seasoned Baker',   desc:'Start 3 New Seasons',                  coins:100, check:v=>(bv().prestige||0)>=3},
+  {id:'bt_prestige5',  emoji:'🏅',name:'Veteran Baker',    desc:'Start 5 New Seasons',                  coins:200, check:v=>(bv().prestige||0)>=5},
+  {id:'bt_prestige10', emoji:'🌌',name:'Eternal Baker',    desc:'Start 10 New Seasons',                 coins:500, check:v=>(bv().prestige||0)>=10},
   // Daily
   {id:'bt_daily3',     emoji:'📅',name:'Creature of Habit',desc:'Collect 3 daily bonuses',              coins:20,  check:v=>(bv().dailyCount||0)>=3},
   {id:'bt_daily10',    emoji:'🗓️',name:'Regular',          desc:'Collect 10 daily bonuses',             coins:50,  check:v=>(bv().dailyCount||0)>=10},
@@ -1874,8 +1994,8 @@ const ACHIEVEMENTS=[
   {id:'bt_100kc',      emoji:'💥',name:'Unstoppable',       desc:'Tap 100,000 times',                    coins:200, check:v=>bv().clicks>=100000},
   {id:'bt_helpers300', emoji:'🌏',name:'Biscuit World',     desc:'Have 300 helpers working',             coins:300, check:v=>Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=300},
   {id:'bt_upgrade25',  emoji:'🛠️',name:'Master Kitted',     desc:'Buy 25 upgrades',                      coins:200, check:v=>bv().upgrades.length>=25},
-  {id:'bt_prestige20', emoji:'♾️',name:'Timeless Baker',    desc:'Prestige 20 times',                    coins:1000,check:v=>(bv().prestige||0)>=20},
-  {id:'bt_prestige25', emoji:'🪞',name:'Beyond Timeless',   desc:'Prestige 25 times',                    coins:1500,check:v=>(bv().prestige||0)>=25},
+  {id:'bt_prestige20', emoji:'♾️',name:'Timeless Baker',    desc:'Start 20 New Seasons',                 coins:1000,check:v=>(bv().prestige||0)>=20},
+  {id:'bt_prestige25', emoji:'🪞',name:'Beyond Timeless',   desc:'Start 25 New Seasons',                 coins:1500,check:v=>(bv().prestige||0)>=25},
   // Style boutique
   {id:'bt_bg',         emoji:'🖼️',name:'Interior Designer', desc:'Equip a new cafe background',          coins:25,  check:v=>v.btBg&&v.btBg!=='cream'},
   {id:'bt_acc',        emoji:'👓',name:'Accessorised',      desc:'Own an accessory',                     coins:25,  check:v=>(v.btOwnedAccs||['none']).length>=2},
@@ -1890,6 +2010,12 @@ const ACHIEVEMENTS=[
   {id:'bt_crit10',     emoji:'🌟',name:'Golden Fingers',    desc:'Land 10 critical hits',                coins:50,  check:v=>(bv().crits||0)>=10},
   {id:'bt_crit50',     emoji:'👑',name:'Crit Machine',      desc:'Land 50 critical hits',                coins:150, check:v=>(bv().crits||0)>=50},
   {id:'bt_autotap',    emoji:'🤖',name:'Hands Free',        desc:'Unlock the Tin Tapper',                coins:30,  check:v=>bv().upgrades.includes('auto_tap')},
+  // Deeper systems
+  {id:'bt_mastery3',   emoji:'🎓',name:'Kit Master',        desc:'Reach Starter Kit Mastery Lv3',         coins:150, check:v=>Object.values(bv().kitMastery||{}).some(n=>(n||0)>=3)},
+  {id:'bt_sel_all',    emoji:'🍪',name:'Full Tin Selection',desc:'Own all 8 original Tin Selection biscuits',coins:200,check:v=>UPGRADES.filter(u=>/^biscuit_/.test(u.id)).every(u=>bv().upgrades.includes(u.id))},
+  {id:'bt_sel2_all',   emoji:'🍯',name:'Second Helpings',   desc:'Own all 8 Tin Selection II biscuits',   coins:400, check:v=>UPGRADES.filter(u=>/^biscuit2_/.test(u.id)).every(u=>bv().upgrades.includes(u.id))},
+  {id:'bt_timeoven',   emoji:'⏳',name:'Time Taster',       desc:'Own a Time-Bender Oven',                coins:500, check:v=>(bv().helpers.time_oven||0)>=1},
+  {id:'bt_bigbang',    emoji:'🔆',name:'Big Bang Baker',    desc:'Own a Big Bang Bakery',                 coins:1000,check:v=>(bv().helpers.bigbang_oven||0)>=1},
 ];
 // ══ CUPBOARD: collectible tin wall (12 tins, each +2% global when collected) ══
 const CUPBOARD_TINS=[
@@ -1912,7 +2038,7 @@ function checkCupboard(){
   let changed=false;
   for(const t of CUPBOARD_TINS){
     if(bv().cupboard.includes(t.id))continue;
-    try{if(t.check()){bv().cupboard.push(t.id);changed=true;showToast(t.emoji+' Cupboard: '+t.name+' collected! +2% forever','achievement');Sfx.sfxAchievement();}}catch{}
+    try{if(t.check()){bv().cupboard.push(t.id);changed=true;showToast(t.emoji+' Cupboard: '+t.name+' collected! +2% forever','achievement');Sfx.sfxAchievement();}}catch(e){console.warn('[cupboard] check failed for',t.id,e);}
   }
   if(changed)recalc();
 }
@@ -1942,20 +2068,20 @@ function trackSeasonal(n){
     recalc();
   }
 }
-function seasonalBonus(){try{const {ev,data}=seasonalProgress();return data.claimed?1.05:1;}catch{return 1;}}
-const HAT_EMOJIS={beanie:'🧢',sun_hat:'👒',wizard_hat:'🎩',flower:'🌸',party:'🎉',top_hat:'🎩',crown:'👑',chef:'🍳',graduation:'🎓',witch_hat:'🧙',halo:'😇',cowboy:'🤠',headphones:'🎧',mushroom:'🍄',pumpkin:'🎃',bunny:'🐰',snowman:'⛄',unicorn:'🦄',knit:'🧶',legend_crown:'👑',guest_crown:'👑',candy_corn:'🍬',laurel:'🥇'};
-const ACC_EMOJIS={none:'',glasses:'👓',bow_tie:'🎀',flower_pin:'🌷',scarf:'🧣',sunglasses:'🕶️',monocle:'🧐',medal:'🎖️',sparkle:'⭐',butterfly:'🦋',beads:'📿',ring:'💍',mittens:'🧤',trophy:'🏆'};
+function seasonalBonus(){try{const {ev,data}=seasonalProgress();return data.claimed?1.05:1;}catch(e){console.warn('[seasonal] bonus calc failed',e);return 1;}}
+const HAT_EMOJIS={beanie:'🧢',sun_hat:'👒',wizard_hat:'🎩',flower:'🌸',party:'🎉',top_hat:'🎩',crown:'👑',chef:'🍳',graduation:'🎓',witch_hat:'🧙',halo:'😇',cowboy:'🤠',headphones:'🎧',mushroom:'🍄',pumpkin:'🎃',bunny:'🐰',snowman:'⛄',unicorn:'🦄',knit:'🧶',legend_crown:'👑',guest_crown:'👑',candy_corn:'🍬',laurel:'🥇',mooncap:'🌙'};
+const ACC_EMOJIS={none:'',glasses:'👓',bow_tie:'🎀',flower_pin:'🌷',scarf:'🧣',sunglasses:'🕶️',monocle:'🧐',medal:'🎖️',sparkle:'⭐',butterfly:'🦋',beads:'📿',ring:'💍',mittens:'🧤',trophy:'🏆',hourglass:'⏳'};
 
 // ══ VERSION (keep in sync with android/app/build.gradle - see RELEASE.md §3,
 //    and add every release to RELEASES.md so the history stays) ══
 const APP={
-  version:'2.6.0',
-  build:26,
-  codename:'Pink Wafer',
+  version:'2.7.0',
+  build:27,
+  codename:'Jaffa Cake',
 };
 
 // ══ RUNTIME ══
-let clickPower=1,productionRate=0,lastTick=Date.now(),buyQty=1;
+let clickPower=1,productionRate=0,helperRateMult=1,lastTick=Date.now(),buyQty=1;
 let recentTaps=[];
 const charReady={fox:0,tiger:0,turtle:0,axolotl:0};
 const charWasCD={fox:false,tiger:false,turtle:false,axolotl:false};
@@ -1997,6 +2123,7 @@ function fmt(n){
 function recalc(){
   const _rush=typeof rushHourMult==='function'?rushHourMult():1;
   const km=typeof seasonKitMod==='function'?seasonKitMod():{};
+  const _chal=activeChallenge()==='slowrise'?0.5:1; // Slow Rise challenge season
   let cp=1;
   for(const up of UPGRADES){
     if(up.type==='click'&&bv().upgrades.includes(up.id))cp*=up.mult;
@@ -2006,9 +2133,10 @@ function recalc(){
   cp*=(1+0.03*wishLv('tap'));
   cp*=(1+tinSelection('tap'));
   cp*=(km.tapMult||1); // Season Starter Kit
+  cp*=(km.masteryGlobal||1); // Starter Kit Mastery levels
   // Focused Lumo: +25%; fed Lumo doubles the bonus (+50%).
   if(crewOn('fox')){const fm=fedTodayId()==='fox'?2:1;cp*=1+(0.25*fm);}
-  clickPower=cp*(bv().prestigeBonus||1)*rushMult*_rush;
+  clickPower=cp*(bv().prestigeBonus||1)*rushMult*_rush*_chal;
   let gm=1;
   for(const up of UPGRADES){
     if(up.type==='global'&&bv().upgrades.includes(up.id))gm*=up.mult;
@@ -2018,6 +2146,7 @@ function recalc(){
   gm*=(1+0.03*wishLv('global'));
   gm*=(1+tinSelection('global'));
   gm*=(km.globalMult||1); // Season Starter Kit
+  gm*=(km.masteryGlobal||1); // Starter Kit Mastery levels
   let rate=0;
   const featuredId=getFeaturedHelper();
   for(const h of HELPERS){
@@ -2028,8 +2157,10 @@ function recalc(){
     if(h.id===featuredId)hm*=1.5;
     rate+=h.baseRate*cnt*hm;
   }
-  rate*=(km.helperMult||1); // Season Starter Kit
-  productionRate=rate*gm*(bv().prestigeBonus||1)*(1+(bv().legendary||0))*rushMult*_rush*cupboardBonus()*seasonalBonus();
+  // Same multiplier chain as before, kept in one value so the Bakery rows can
+  // show the real per-second output instead of a partial figure.
+  helperRateMult=(km.helperMult||1)*gm*(bv().prestigeBonus||1)*(1+(bv().legendary||0))*rushMult*_rush*cupboardBonus()*seasonalBonus()*_chal;
+  productionRate=rate*helperRateMult;
 }
 
 // ══ TICK ══
@@ -2046,6 +2177,18 @@ function tick(){
 // HUD/achievement polling on a light interval instead of every frame.
 setInterval(()=>{if(document.hidden)return;checkMilestones();checkCupboard();updateHUD();updatePrestigeBar();spawnProdParticle();if(typeof checkRushHour==='function')checkRushHour();if(typeof updateRushBadge==='function')updateRushBadge();},200);
 
+// ══ TAP FLOOR ══
+// Taps always stay a little useful, but at 0.25% of production per tap they no
+// longer compete with an idle bakery (3 taps/sec ≈ 0.75% of output before
+// combo/crit). Starter Kit tap bonuses scale the floor too, so Tap Artisan
+// keeps its identity at every stage instead of fading out late.
+const TAP_FLOOR_RATE=0.0025;
+function tapBaseValue(){
+  const km=typeof seasonKitMod==='function'?seasonKitMod():{};
+  const floor=Math.ceil(productionRate*TAP_FLOOR_RATE*(km.tapMult||1));
+  return Math.max(clickPower,floor);
+}
+
 // ══ AUTO-TAPPER ══
 let autoTapAcc=0;
 function autoTapRate(){
@@ -2057,7 +2200,7 @@ setInterval(()=>{
   autoTapAcc+=rate*0.2;
   while(autoTapAcc>=1){
     autoTapAcc-=1;
-    const gained=Math.round(Math.max(clickPower,Math.ceil(productionRate*0.01)));
+    const gained=Math.round(tapBaseValue());
     bv().total+=gained; bv().lifetime+=gained;
     trackDailyProgress('earn',gained);
   }
@@ -2193,13 +2336,21 @@ function doClick(x,y){
   if(bv().starPerks&&bv().starPerks.first_press&&bv().seasonClicks<100)seasonMult=2;
   bv().seasonClicks=(bv().seasonClicks||0)+1;
   if(activeChallenge()==='comboking')seasonMult*=0.5;
-  let base=Math.round(Math.max(clickPower,Math.ceil(productionRate*0.01))*c.mult*seasonMult);
+  let base=Math.round(tapBaseValue()*c.mult*seasonMult);
   // ── Critical hits ──
   let critType=0;
   const critRoll=Math.random();
-  const cb=(typeof seasonKitMod==='function'?seasonKitMod().critBonus:0)||0;
-  if(critRoll<0.01+cb)critType=2;       // GOLDEN! 10x
+  const cb=((typeof seasonKitMod==='function'?seasonKitMod().critBonus:0)||0)+(starLv('golden_touch')*0.01);
+  const artisanM=kitMastery('artisan');
+  const artisanGolden=(bv().kit==='artisan'&&artisanM>=3&&bv().seasonClicks%(artisanM>=5?5:10)===0);
+  if(artisanGolden||critRoll<0.01+cb)critType=2;       // GOLDEN! 10x
   else if(critRoll<0.06+cb)critType=1;  // CRISPY! 3x
+  // Sugar Rush mastery: Lv3 crits hold the combo window 2s longer; Lv5 crits also +1 combo.
+  if(critType&&bv().kit==='sugar'){
+    const sm=kitMastery('sugar');
+    if(sm>=3)comboUntil+=2000;
+    if(sm>=5)combo+=1;
+  }
   const critMult=critType===2?10:critType===1?3:1;
   const gained=Math.round(base*critMult);
   bv().total+=gained; bv().lifetime+=gained; bv().clicks=(bv().clicks||0)+1;
@@ -2277,6 +2428,8 @@ let combo=0, comboUntil=0;
 // combo can climb past ×2, then a cooldown before it can spark again. ──
 const FRENZY_MS=8000, FRENZY_CD_MS=30000, FRENZY_MAX=5;
 let frenzyUntil=0, frenzyCooldownUntil=0;
+function frenzyMs(){return FRENZY_MS+4000*starLv('slow_burn')+1000*wishLv('frenzy');}
+function frenzyCooldownMs(){return Math.max(5000,FRENZY_CD_MS-8000*starLv('frenzy_fever'));}
 function frenzyCooldownLeft(){return Math.max(0,frenzyCooldownUntil-Date.now());}
 function frenzyMult(n){return Math.min(FRENZY_MAX,2+(n-COMBO_TIERS[COMBO_TIERS.length-1].min)*0.02);}
 function frenzyTier(n){const m=frenzyMult(n);return m>=4.5?{label:'INFERNO!',cls:'t5'}:m>=3.5?{label:'Blazing!',cls:'t4'}:m>=3?{label:'Searing!',cls:'t3'}:{label:'Tin Frenzy!',cls:'t3'};}
@@ -2304,11 +2457,12 @@ function bumpCombo(){
   if(combo>1&&comboTierIdx(combo)>prevTierIdx)doHaptic(false);
   // Top out the normal ladder to spark a Tin Frenzy (once its cooldown is up).
   if(!wasFrenzy && comboTierIdx(combo)===COMBO_TIERS.length-1 && now>=frenzyCooldownUntil){
-    frenzyUntil=now+FRENZY_MS;
+    const fms=frenzyMs();
+    frenzyUntil=now+fms;
     btStats().frenzies=(btStats().frenzies||0)+1;
     if(Sfx&&Sfx.sfxJackpot)Sfx.sfxJackpot();
     doHaptic(true); flashOverlay('rgba(255,120,40,.16)');
-    showToast('🔥 TIN FRENZY! Combo climbs to ×'+FRENZY_MAX+' for '+Math.round(FRENZY_MS/1000)+'s!','achievement');
+    showToast('🔥 TIN FRENZY! Combo climbs to ×'+FRENZY_MAX+' for '+Math.round(fms/1000)+'s!','achievement');
   }
   const inFrenzy=now<frenzyUntil;
   const baseIdx=comboTierIdx(combo);
@@ -2337,7 +2491,7 @@ function shakeStage(){
   pulse(_heroStage,[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-2px)'},{transform:'translateX(2px)'},{transform:'translateX(0)'}],{duration:300,easing:'ease'});
 }
 function endCombo(){
-  if(frenzyUntil){frenzyUntil=0;frenzyCooldownUntil=Date.now()+FRENZY_CD_MS;}
+  if(frenzyUntil){frenzyUntil=0;frenzyCooldownUntil=Date.now()+frenzyCooldownMs();}
   combo=0;
   if(_comboBadge)_comboBadge.classList.remove('show');
   _charSeats.forEach(s=>s.classList.remove('crew-happy'));
@@ -2378,7 +2532,7 @@ function comboFx(x,y,idx){
 setInterval(()=>{
   if(document.hidden)return;
   const now=Date.now();
-  if(frenzyUntil&&now>=frenzyUntil){frenzyUntil=0;frenzyCooldownUntil=now+FRENZY_CD_MS;if(combo>0)endCombo();showToast('⏳ Tin Frenzy fades… cooling down');}
+  if(frenzyUntil&&now>=frenzyUntil){frenzyUntil=0;frenzyCooldownUntil=now+frenzyCooldownMs();if(combo>0)endCombo();showToast('⏳ Tin Frenzy fades… cooling down');}
   if(combo<=0)return;
   if(now>=comboUntil){endCombo();return;}
   if(_comboBarFill)_comboBarFill.style.transform='scaleX('+Math.max(0,(comboUntil-now)/comboWindowMs()).toFixed(3)+')';
@@ -2412,10 +2566,12 @@ function rainCharBiscuits(emoji,color){
 // ══ CHARACTER TAPS ══
 document.querySelectorAll('.char-seat').forEach(el=>{
   let pressTimer,longPressed=false;
-  el.addEventListener('pointerdown',()=>{
-    if(longPressed){longPressed=false;return;}
+  const id=el.dataset.char;
+  el.setAttribute('role','button');
+  if(!el.hasAttribute('tabindex'))el.tabIndex=0;
+  if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Tap '+CHARACTERS[id].name+' for a treat');
+  const tapChar=()=>{
     Sfx.init();
-    const id=el.dataset.char;
     if(Date.now()<charReady[id])return;
     const char=CHARACTERS[id];
     const cdMult=(bv().charPerks&&bv().charPerks[id])?0.75:1;
@@ -2425,7 +2581,7 @@ document.querySelectorAll('.char-seat').forEach(el=>{
     if(typeof checkCharMilestone==='function')checkCharMilestone(id);
     // Character treats scale with the cafe - and double if you fed them today.
     const fed=fedTodayId()===id?2:1;
-    const gained=Math.max(char.biscuitValue*(bv().prestigeBonus||1), Math.ceil(productionRate*char.cooldown*0.15))*fed;
+    const gained=Math.max(char.biscuitValue*(bv().prestigeBonus||1), Math.ceil(productionRate*char.cooldown*0.15))*fed*(1+0.5*starLv('double_treat'));
     bv().total+=gained; bv().lifetime+=gained;
     el.classList.add('excited'); setTimeout(()=>el.classList.remove('excited'),500);
     const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -2436,14 +2592,24 @@ document.querySelectorAll('.char-seat').forEach(el=>{
     showToast(`${char.emoji} ${char.biscuitEmoji} ${char.biscuit}! +${fmt(gained)}`);
     trackDailyProgress('earn',gained); trackDailyProgress('char');
     updateHUD(); updateCooldownRings(); saveVault(); checkAchievements();
+  };
+  el.addEventListener('pointerdown',()=>{
+    if(longPressed){longPressed=false;return;}
+    tapChar();
+  });
+  el.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter'&&ev.key!==' '&&ev.key!=='Spacebar')return;
+    ev.preventDefault();
+    if(ev.repeat)return;
+    tapChar();
   });
   const armBio=char=>{longPressed=false;clearTimeout(pressTimer);pressTimer=setTimeout(()=>{longPressed=true;showBio(char);},600);};
   const disarmBio=()=>clearTimeout(pressTimer);
-  el.addEventListener('touchstart',()=>armBio(el.dataset.char));
+  el.addEventListener('touchstart',()=>armBio(id));
   el.addEventListener('touchmove',disarmBio);
   el.addEventListener('touchend',disarmBio);
   el.addEventListener('touchcancel',disarmBio);
-  el.addEventListener('mousedown',()=>armBio(el.dataset.char));
+  el.addEventListener('mousedown',()=>armBio(id));
   el.addEventListener('mouseup',disarmBio);
   el.addEventListener('mouseleave',disarmBio);
   el.addEventListener('contextmenu',ev=>ev.preventDefault());
@@ -2508,7 +2674,7 @@ function bulkCost(h,owned,qty,budget){
   let n=0,cost=0;
   const want=qty==='max'?Infinity:qty;
   while(n<want){
-    const step=Math.floor(h.baseCost*Math.pow(h.costMult+0.03,owned+n));
+    const step=helperUnitCost(h,owned+n);
     if(qty==='max'&&cost+step>budget)break;
     cost+=step; n++;
     if(n>=500)break;
@@ -2517,24 +2683,27 @@ function bulkCost(h,owned,qty,budget){
 }
 function renderHelpers(el){
   el.innerHTML='';
+  if(seasonCostMult()>1){
+    const note=document.createElement('p'); note.className='modal-sub'; note.style.marginBottom='6px';
+    note.textContent='Season '+(bv().prestige+1)+' prices: helpers and upgrades cost ×'+seasonCostMult().toFixed(1)+' this season.';
+    el.appendChild(note);
+  }
   const list=document.createElement('div'); list.className='helper-list';
   const budget=Math.floor(bv().total);
   HELPERS.forEach(h=>{
     if(h.prestige&&(bv().prestige||0)<h.prestige)return;
     const cnt=bv().helpers[h.id]||0;
-    let hm=1,gm=1;
+    let hm=1;
     for(const up of UPGRADES){
       if(up.type==='helper'&&up.target===h.id&&bv().upgrades.includes(up.id))hm*=up.mult;
-      else if(up.type==='global'&&bv().upgrades.includes(up.id))gm*=up.mult;
-      else if(up.type==='repeat_global'){const lvl=bv().repeatUpgrades?.[up.id]||0;if(lvl>0)gm*=Math.pow(up.mult,lvl);}
     }
     hm*=helperMsBoost(h.id);
     const isFeatured=h.id===getFeaturedHelper();
     if(isFeatured)hm*=1.5;
-    const eff=h.baseRate*hm*gm*(bv().prestigeBonus||1)*(1+(bv().legendary||0));
+    const eff=h.baseRate*hm*helperRateMult;
     const q=bulkCost(h,cnt,buyQty,budget);
     const showN=buyQty==='max'?Math.max(q.n,1):buyQty;
-    const showCost=(buyQty==='max'&&q.n===0)?Math.floor(h.baseCost*Math.pow(h.costMult+0.03,cnt)):q.cost;
+    const showCost=(buyQty==='max'&&q.n===0)?helperUnitCost(h,cnt):q.cost;
     const canAfford=buyQty==='max'?q.n>0:budget>=q.cost;
     const chLocked=activeChallenge()==='nohelpers';
     const bundleGain=eff*showN;
@@ -2569,24 +2738,28 @@ function renderHelpers(el){
 }
 function renderUpgrades(el){
   el.innerHTML='';
+  if(seasonCostMult()>1){
+    const note=document.createElement('p'); note.className='modal-sub'; note.style.marginBottom='6px';
+    note.textContent='Season '+(bv().prestige+1)+' prices: helpers and upgrades cost ×'+seasonCostMult().toFixed(1)+' this season.';
+    el.appendChild(note);
+  }
   const list=document.createElement('div'); list.className='upgrade-list';
   let lastGroup='';
   UPGRADES.forEach(up=>{
     if(up.prestige&&(bv().prestige||0)<up.prestige)return;
     if(up.group&&up.group!==lastGroup){lastGroup=up.group;const gh=document.createElement('div');gh.className='stats-section-title';gh.style.marginTop='12px';gh.textContent=up.group;list.appendChild(gh);}
     if(up.id==='faster_tap'&&!bv().upgrades.includes('auto_tap'))return;
-    const isRepeat=up.type==='repeat_click'||up.type==='repeat_global'||up.type==='repeat_offline'||up.type==='repeat_luck'||up.type==='repeat_auto_tap'||up.type==='repeat_pot';
-    if(isRepeat){
+    if(isRepeatUpgrade(up)){
       if(!bv().repeatUpgrades)bv().repeatUpgrades={};
       const lvl=bv().repeatUpgrades[up.id]||0;
-      const cost=Math.floor(up.cost*Math.pow(up.costMult,lvl));
+      const cost=upgradeCost(up,lvl);
       const canAfford=Math.floor(bv().total)>=cost;
       const row=document.createElement('div'); row.className='upgrade-row '+(canAfford?'affordable':'cant-afford');
       row.innerHTML=`<div class="upgrade-emoji">${up.emoji}</div><div class="upgrade-body"><div class="upgrade-name">${up.name} <span style="font-size:10px;color:var(--mint-deep);font-weight:800">REPEATABLE</span></div><div class="upgrade-desc">${up.desc}</div></div><div class="upgrade-cost ${canAfford?'':'too-much'}">🍪 ${fmt(cost)}</div>${lvl>0?`<div class="upgrade-lvl">Lv ${lvl}</div>`:''}`;
       onTap(row,e=>{
         if(!bv().repeatUpgrades)bv().repeatUpgrades={};
         const curLvl=bv().repeatUpgrades[up.id]||0;
-        const curCost=Math.floor(up.cost*Math.pow(up.costMult,curLvl));
+        const curCost=upgradeCost(up,curLvl);
         if(Math.floor(bv().total)<curCost)return;
         bv().total-=curCost; bv().repeatUpgrades[up.id]=(curLvl+1);
         Sfx.sfxPurchase(); buyFx(e.clientX,e.clientY);
@@ -2594,12 +2767,14 @@ function renderUpgrades(el){
       });
       list.appendChild(row);
     } else {
-      const bought=bv().upgrades.includes(up.id),canAfford=!bought&&Math.floor(bv().total)>=up.cost;
+      const upCost=upgradeCost(up,0);
+      const bought=bv().upgrades.includes(up.id),canAfford=!bought&&Math.floor(bv().total)>=upCost;
       const row=document.createElement('div'); row.className='upgrade-row '+(bought?'bought':canAfford?'affordable':'cant-afford');
-      row.innerHTML=`<div class="upgrade-emoji">${up.emoji}</div><div class="upgrade-body"><div class="upgrade-name">${up.name}</div><div class="upgrade-desc">${up.desc}</div></div><div class="upgrade-cost ${(!bought&&!canAfford)?'too-much':''}">🍪 ${fmt(up.cost)}</div>${bought?'<div class="upgrade-tick">✅</div>':''}`;
+      row.innerHTML=`<div class="upgrade-emoji">${up.emoji}</div><div class="upgrade-body"><div class="upgrade-name">${up.name}</div><div class="upgrade-desc">${up.desc}</div></div><div class="upgrade-cost ${(!bought&&!canAfford)?'too-much':''}">🍪 ${fmt(upCost)}</div>${bought?'<div class="upgrade-tick">✅</div>':''}`;
       if(!bought)onTap(row,e=>{
-        if(Math.floor(bv().total)<up.cost)return;
-        bv().total-=up.cost; bv().upgrades.push(up.id);
+        const curCost=upgradeCost(up,0);
+        if(Math.floor(bv().total)<curCost)return;
+        bv().total-=curCost; bv().upgrades.push(up.id);
         Sfx.sfxPurchase(); buyFx(e.clientX,e.clientY);
         recalc(); renderPanel(); showToast(up.emoji+' '+up.name+' unlocked!'); trackDailyProgress('buy'); saveVault(); checkAchievements();
       });
@@ -2612,10 +2787,11 @@ function renderUpgrades(el){
 // player's midnight, not UTC's.
 function localDateStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 // ══ AD-WATCH RESETS (daily / weekly / today's regular) ══
+function adsAvailable(){return typeof window.__btShowRewarded==='function';}
 function watchAdReset(label,fn){
+  if(!adsAvailable()){showToast('Reward ads are only available in the app.');return;}
   const go=()=>{fn();showToast('♻️ '+label+' reset! Fresh start granted.');Sfx.init();Sfx.sfxPurchase();};
-  if(typeof window.__btShowRewarded==='function')window.__btShowRewarded(go);
-  else go(); // web / dev fallback mirrors admob-boost behaviour
+  window.__btShowRewarded(go);
 }
 function bumpReroll(storeKey,periodKey){
   const s=bv()[storeKey]||(bv()[storeKey]={});
@@ -2658,7 +2834,7 @@ function getDailyChallenge(){
   return _dcCache;
 }
 function trackDailyProgress(key,amount=1){
-  if(key==='earn')try{trackSeasonal(amount);}catch{}
+  if(key==='earn')try{trackSeasonal(amount);}catch(e){console.warn('[seasonal] track failed',e);}
   const ch=getDailyChallenge();
   if(ch.key===key){
     if(!bv().dailyChallenge||bv().dailyChallenge.date!==ch.today){
@@ -2719,19 +2895,21 @@ function renderDaily(el){
       const dc2=bv().dailyChallenge;
       if(dc2.date!==ch.today||dc2.claimed||(dc2.progress||0)<ch.target)return;
       dc2.claimed=true;
-      bv().total+=ch.reward; bv().lifetime+=ch.reward;
+      bv().total+=ch.reward;
       showToast('🎉 Challenge complete! +'+fmt(ch.reward)+' 🍪','achievement');
       saveNow(); renderPanel(); updateHUD(); checkAchievements();
     });
     card.appendChild(btn);
   }
 
-  const adReset=document.createElement('button');
-  adReset.type='button';
-  adReset.className='ad-reset';
-  adReset.textContent='▶ Not feeling it? Watch an ad & reset';
-  onTap(adReset,()=>watchAdReset('Daily challenge',resetDailyChallenge));
-  card.appendChild(adReset);
+  if(adsAvailable()){
+    const adReset=document.createElement('button');
+    adReset.type='button';
+    adReset.className='ad-reset';
+    adReset.textContent='▶ Not feeling it? Watch an ad & reset';
+    onTap(adReset,()=>watchAdReset('Daily challenge',resetDailyChallenge));
+    card.appendChild(adReset);
+  }
 
   const howTitle=document.createElement('div');
   howTitle.style.cssText='font-family:Fraunces,serif;font-size:13px;font-weight:700;color:var(--cocoa-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px';
@@ -2800,7 +2978,7 @@ function spawnEvent(ev){
       startFrenzy('🔥 Baking Rush! 2x for 30 seconds!',30000);
     } else {
       const amount=ev.reward();
-      bv().total+=amount; bv().lifetime+=amount;
+      bv().total+=amount;
       updateHUD(); saveVault();
       showToast(ev.emoji+' +'+fmt(amount)+' biscuits!','achievement');
     }
@@ -2819,12 +2997,18 @@ setInterval(maybeSpawnEvent,90000); // check every 90s
 // production, plus a bonus lump if you tap the tin enough before it ends. One
 // per milestone per season, so it paces the climb instead of spamming.
 const RUSH_THRESHOLDS=[0.25,0.5,0.75], RUSH_MS=45000;
-let rushHourUntil=0,rushHourTaps=0,rushHourGoal=120,rushHourPaid=false;
+let rushHourUntil=0,rushHourTaps=0,rushHourGoal=120,rushHourPaid=false,rushHourWasOn=false;
 function rushHourActive(){return Date.now()<rushHourUntil;}
 function rushHourMult(){return rushHourActive()?3:1;}
 function rushMarks(){if(!bv().rushMarks)bv().rushMarks=[];return bv().rushMarks;}
 function checkRushHour(){
-  if(document.hidden||rushHourActive())return;
+  if(document.hidden)return;
+  // Recalculate on both edges of the burst: startRushHour used to leave the
+  // ×3 sitting un-applied until the next purchase, and the multiplier could
+  // linger after the 45s window had ended.
+  const on=rushHourActive();
+  if(rushHourWasOn&&!on){rushHourWasOn=false;recalc();updateHUD();updateRushBadge();}
+  if(on){rushHourWasOn=true;return;}
   const req=prestigeReq(); if(!req)return;
   const pct=(bv().lifetime||0)/req;
   for(const t of RUSH_THRESHOLDS)if(pct>=t&&!rushMarks().includes(t)){startRushHour(t);return;}
@@ -2832,11 +3016,13 @@ function checkRushHour(){
 function startRushHour(mark){
   rushMarks().push(mark);
   rushHourUntil=Date.now()+RUSH_MS; rushHourTaps=0; rushHourPaid=false; rushHourGoal=120;
+  rushHourWasOn=true;
   const st=btStats(); st.rushHours=(st.rushHours||0)+1;
   if(Sfx&&Sfx.sfxJackpot)Sfx.sfxJackpot();
   doHaptic(true);
   flashOverlay('rgba(255,120,40,.16)');
   showToast('🚦 RUSH HOUR! ×3 for '+Math.round(RUSH_MS/1000)+'s - tap '+rushHourGoal+' times for a bonus!','milestone');
+  recalc();
   updateRushBadge();
 }
 function rushTap(){
@@ -2845,7 +3031,7 @@ function rushTap(){
   if(!rushHourPaid&&rushHourTaps>=rushHourGoal){
     rushHourPaid=true;
     const amount=Math.max(Math.floor(clickPower*300),Math.floor(productionRate*600+5000));
-    bv().total+=amount; bv().lifetime+=amount;
+    bv().total+=amount;
     trackDailyProgress('earn',amount);
     showToast('🚦 Rush bonus! +'+fmt(amount)+' 🍪','milestone');
     if(Sfx&&Sfx.sfxAchievement)Sfx.sfxAchievement();
@@ -2929,11 +3115,12 @@ function renderStats(el){
   // ── Prestige panel + Season Stars ──
   const panelWrap=document.createElement('div');
   panelWrap.innerHTML=`
-    <div class="stats-section-title">⭐ Prestige</div>
+    <div class="stats-section-title">🌟 New Season</div>
     <div class="prestige-panel">
       <h3>🌟 New Tin${prestige>0?' (Season '+(prestige+1)+')':''}</h3>
       <p>Reset your biscuits and helpers for a permanent <strong>x${((bv().prestigeBonus||1)+0.25).toFixed(2)} production bonus</strong> forever.</p>
       <p style="font-size:11px;color:var(--rose-deep);font-weight:800;margin-bottom:6px">Current bonus: x${(bv().prestigeBonus||1).toFixed(2)} · Lifetime: ${fmt(bv().lifetime)} / ${fmt(prestigeReq())}</p>
+      <p style="font-size:11px;color:var(--cocoa-soft);margin:-2px 0 8px">Next season's helpers &amp; upgrades cost ×${(seasonCostMult()+SEASON_COST_RISE).toFixed(1)}.</p>
       <p style="font-size:12px;font-weight:800;color:var(--cocoa);margin-bottom:10px">🎒 Kit: ${seasonKit()?seasonKit().emoji+' '+esc(seasonKit().name):'none picked yet'}</p>
       <button class="prestige-btn" id="prestigeBtn" ${bv().lifetime>=prestigeReq()?'':'disabled'}>🌟 Start a New Season (+${2+starLv('star_magnet')+(activeChallenge()?2:0)}⭐)</button>
     </div>
@@ -2950,7 +3137,7 @@ function renderStats(el){
     <div class="prestige-panel" style="margin-top:8px">
       <h3>⚔️ Challenge Seasons <span style="font-size:11px;font-weight:700;color:var(--cocoa-soft)">(unlock at Season 3)</span></h3>
       <p style="margin-bottom:8px">Arm one before prestiging for extra stars and an exclusive cosmetic if you reach the next season.</p>
-      <div style="display:flex;gap:8px" id="chalRow"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="chalRow"></div>
     </div>`;
   el.appendChild(panelWrap);
   // Perk cards
@@ -2979,7 +3166,7 @@ function renderStats(el){
     const armed=pendingChallenge()===c.id;
     const b=document.createElement('button'); b.type='button';
     b.className='chal-chip'+((armed||inEffect)?' armed':'');
-    b.style.display='block';
+    b.style.display='block'; b.style.flex='1 1 45%'; b.style.minWidth='140px';
     const tag=inEffect?'<br><span style="color:var(--rose-deep)">▶ IN EFFECT THIS SEASON</span>':armed?'<br><span style="color:var(--rose-deep)">⚔️ ARMED FOR NEXT</span>':(locked?'<br>🔒 Season 3+':(pendingChallenge()?'<br>(another armed)':''));
     b.innerHTML=(armed||inEffect?'⚔️ ':'')+c.emoji+' <b>'+c.name+'</b>'+tag+'<br><span style="font-weight:700">'+c.desc+'</span>';
     b.title=c.desc+'\nReward: '+c.reward;
@@ -3052,9 +3239,9 @@ function renderStats(el){
         <div class="prestige-panel" style="margin-bottom:6px;padding:10px 12px">
           <div style="font-weight:900;font-size:15px;margin-bottom:4px">🌟 Season ${esc(String(entry.season))}</div>
           <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);gap:4px">
-            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${fmt(_num(entry.lifetime||0))}</div><div class="stat-card-label">Biscuits</div></div>
-            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${_num(entry.maxCombo||0)}</div><div class="stat-card-label">Best combo</div></div>
-            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${_num(entry.rushHours||0)}</div><div class="stat-card-label">Rush Hours</div></div>
+            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${fmt(entry.lifetime||0)}</div><div class="stat-card-label">Biscuits</div></div>
+            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${entry.maxCombo||0}</div><div class="stat-card-label">Best combo</div></div>
+            <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:13px">${entry.rushHours||0}</div><div class="stat-card-label">Rush Hours</div></div>
             <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:12px">${esc(kitLabel)}</div><div class="stat-card-label">Kit</div></div>
             <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:12px">${esc(topC)}</div><div class="stat-card-label">Top friend</div></div>
             <div class="stat-card" style="padding:6px 4px"><div class="stat-card-value" style="font-size:11px">${esc(ch)}</div><div class="stat-card-label">Challenge</div></div>
@@ -3077,9 +3264,11 @@ function renderKits(){
     const charId=typeof KIT_CHARS!=='undefined'?KIT_CHARS[k.id]:null;
     const charObj=charId?CHARACTERS[charId]:null;
     const charBadge=charObj?`<div style="font-size:11px;color:var(--cocoa-soft);margin-top:3px">${charObj.emoji} ${charObj.name}'s pick</div>`:'';
+    const ml=kitMastery(k.id), unlock=KIT_MASTERY_UNLOCK[k.id]||'', unlock5=KIT_MASTERY_UNLOCK5[k.id]||'';
+    const masteryBadge=`<div style="font-size:10.5px;color:var(--cocoa-soft);margin-top:4px;line-height:1.4">⭐ Mastery Lv ${ml}/${KIT_MASTERY_MAX}${ml>0?' · +'+Math.round(ml*KIT_MASTERY_PER_LEVEL*100)+'% output':''}<br>${ml>=3?'✓ ':'Lv3: '}${unlock}<br>${ml>=5?'✓ ':'Lv5: '}${unlock5}</div>`;
     const card=document.createElement('div');
     card.className='kit-card'+(pendingKit===k.id?' chosen':'');
-    card.innerHTML=`<div class="kit-emoji">${k.emoji}</div><div class="kit-name">${k.name}</div><div class="kit-desc">${k.desc}</div>${charBadge}`;
+    card.innerHTML=`<div class="kit-emoji">${k.emoji}</div><div class="kit-name">${k.name}</div><div class="kit-desc">${k.desc}</div>${charBadge}${masteryBadge}`;
     onTap(card,()=>{
       pendingKit=k.id;
       if(charId&&typeof KIT_CHAR_REACTIONS!=='undefined'){
@@ -3094,12 +3283,14 @@ function renderKits(){
 }
 function openPrestige(){
   if(bv().lifetime<prestigeReq()){showToast('🌱 Not ready for a new season yet - keep baking!');return;}
+  // Close whatever opened this (More, etc.) so the picker is the only dialog.
+  document.querySelectorAll('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));
   const enteringSeason=(bv().prestige||0)+2;
   const playedCh=activeChallenge(), nextCh=pendingChallenge();
   const starsEarned=2+starLv('star_magnet')+(playedCh?2:0);
   pendingKit=bv().kit||'classic';
   document.getElementById('prestigeSub').innerHTML=
-    `Starting <strong>Season ${enteringSeason}</strong> resets biscuits, helpers, upgrades and repeatable power boosts (away-storage upgrades are kept). You keep your permanent bonus (now <strong>x${((bv().prestigeBonus||1)+0.25).toFixed(2)}</strong>) and earn <strong>⭐ ${starsEarned}</strong>.`
+    `Starting <strong>Season ${enteringSeason}</strong> resets biscuits, helpers, upgrades and repeatable power boosts (away-storage upgrades and your Tin Selection are kept). You keep your permanent bonus (now <strong>x${((bv().prestigeBonus||1)+0.25).toFixed(2)}</strong>) and earn <strong>⭐ ${starsEarned}</strong>. Helpers and upgrades cost a little more each season.`
     +(playedCh?`<br><span style="color:var(--mint-deep);font-weight:800">Challenge reward: ${esc((CHALLENGES.find(c=>c.id===playedCh)||{}).reward||'')}</span>`:'')
     +(nextCh?`<br><span style="color:var(--rose-deep);font-weight:800">Next season: ${esc((CHALLENGES.find(c=>c.id===nextCh)||{}).name||'')} starts at once.</span>`:'')
     +'<br>Pick a Starter Kit to shape the run:';
@@ -3133,18 +3324,6 @@ function showSeasonRecap(kitId){
       </div>
       <div style="font-size:13px;text-align:center;color:var(--cocoa-soft);padding:4px 8px;line-height:1.5">${esc(topCharLine)}</div>`;
   }
-  // Save to season log before reset
-  if(!vault.seasonLog)vault.seasonLog=[];
-  vault.seasonLog.push({
-    season:seasonNum,
-    lifetime:Math.floor(bv().lifetime),
-    maxCombo:(vault.stats&&vault.stats.max_combo)||0,
-    rushHours:st.rushHours||0,
-    frenzies:st.frenzies||0,
-    kit:bv().kit||'classic',
-    challenge:ch||null,
-    topChar:topCharEntry&&topCharEntry[1]>0?topCharEntry[0]:null,
-  });
   document.getElementById('seasonRecapModal').classList.add('show');
   _pendingPrestigeKit=kitId;
 }
@@ -3154,6 +3333,8 @@ onTap(document.getElementById('seasonRecapConfirmBtn'),()=>{
   doHaptic(true);
   doPrestige(_pendingPrestigeKit);
   _pendingPrestigeKit=null;
+  // Return to the fresh season; never leave the old More panel lingering.
+  document.querySelectorAll('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));
 });
 function beginSeason(){
   document.getElementById('prestigeModal').classList.remove('show');
@@ -3170,26 +3351,57 @@ function doPrestige(kitId){
   // Recipe Keeper: hold onto your first click upgrade through the reset.
   let kept=null;
   if(starLv('keeper')>0){for(const up of UPGRADES){if(up.type==='click'&&bv().upgrades.includes(up.id)){kept=up.id;break;}}}
+  // The Tin Selection ("buy once, bonus forever") survives every New Season.
+  const keptSelection=bv().upgrades.filter(id=>{const u=UPGRADES.find(x=>x.id===id);return u&&u.type==='biscuit';});
+  // Kit Mastery: the kit you just played gains a level (Season 1 counts as Classic).
+  const playedKit=bv().kit||'classic';
+  if(!bv().kitMastery)bv().kitMastery={};
+  if(SEASON_KITS.some(k=>k.id===playedKit))bv().kitMastery[playedKit]=Math.min(KIT_MASTERY_MAX,(bv().kitMastery[playedKit]||0)+1);
+  // Season history is recorded only when the New Season actually starts, so
+  // opening the recap and backing out can no longer add phantom entries.
+  if(!vault.seasonLog)vault.seasonLog=[];
+  {
+    const _st=btStats();
+    const _top=Object.entries(bv().charTaps).sort((a,b)=>b[1]-a[1])[0];
+    vault.seasonLog.push({
+      season:(bv().prestige||0)+1,
+      lifetime:Math.floor(bv().lifetime),
+      maxCombo:(vault.stats&&vault.stats.max_combo)||0,
+      rushHours:_st.rushHours||0,
+      frenzies:_st.frenzies||0,
+      kit:playedKit,
+      challenge:playedCh||null,
+      topChar:_top&&_top[1]>0?_top[0]:null,
+    });
+    if(vault.seasonLog.length>50)vault.seasonLog=vault.seasonLog.slice(-50);
+  }
   bv().prestige=(bv().prestige||0)+1;
   bv().prestigeBonus=(bv().prestigeBonus||1)+0.25;
-  bv().total=0; bv().lifetime=0; bv().helpers={}; bv().upgrades=[]; bv().helpersOwned=0;
+  bv().total=0; bv().lifetime=0; bv().helpers={}; bv().upgrades=keptSelection.slice(); bv().helpersOwned=0;
   bv().seasonClicks=0;
   // Reset the power repeatables too, or each season snowballs into the next
   // (pacing sim: season 2 was ~5x faster than season 1). Away-storage repeats
   // are quality-of-life, so they survive.
   if(bv().repeatUpgrades)for(const k of Object.keys(bv().repeatUpgrades))if(k!=='pantry'&&k!=='big_pot')delete bv().repeatUpgrades[k];
-  if(kept)bv().upgrades.push(kept);
+  if(kept&&!bv().upgrades.includes(kept))bv().upgrades.push(kept);
   // Season Starter Kit (chosen in the New Season modal).
   bv().kit=(kitId&&SEASON_KITS.some(k=>k.id===kitId))?kitId:null;
+  // Classic Batch Lv3 mastery: start each classic season with the Tin Tapper.
+  if(bv().kit==='classic'&&kitMastery('classic')>=3&&!bv().upgrades.includes('auto_tap'))bv().upgrades.push('auto_tap');
   const K=seasonKit();
   if(K&&K.mod.startHelpers&&nextCh!=='nohelpers')for(const h in K.mod.startHelpers)bv().helpers[h]=(bv().helpers[h]||0)+K.mod.startHelpers[h];
+  // Classic Batch Lv5 mastery: 50 extra Cookie Jars and 15 extra Kettles.
+  if(bv().kit==='classic'&&kitMastery('classic')>=5&&nextCh!=='nohelpers'){
+    bv().helpers.oven=(bv().helpers.oven||0)+50;
+    bv().helpers.kettle=(bv().helpers.kettle||0)+15;
+  }
   if(starLv('warm_start')>0&&nextCh!=='nohelpers'){
     bv().helpers.oven=(bv().helpers.oven||0)+5*starLv('warm_start');
     bv().helpers.kettle=(bv().helpers.kettle||0)+starLv('warm_start');
   }
   // Season Journal resets with each new season.
   bv().journalClaimed=[];
-  bv().rushMarks=[]; rushHourUntil=0; // Rush Hours refresh each season
+  bv().rushMarks=[]; rushHourUntil=0; rushHourWasOn=false; // Rush Hours refresh each season
   // Challenge rewards + star payout - only for the challenge actually played.
   btStats().starsEarned=(btStats().starsEarned||0)+starsEarned;
   if(playedCh)grantChallengeRewards(playedCh);
@@ -3201,7 +3413,7 @@ function doPrestige(kitId){
   recalc(); renderPanel(); updateHUD();
   const kitName=K?(' · '+K.emoji+' '+K.name):'';
   showToast('🌟 Season '+enteringSeason+' begins! x'+bv().prestigeBonus.toFixed(2)+' bonus · +'+starsEarned+'⭐'+kitName,'achievement');
-  setTimeout(()=>showToast('✨ Spend your Season Stars in More → Prestige!','milestone'),3200);
+  setTimeout(()=>showToast('✨ Spend your Season Stars in More → New Season!','milestone'),3200);
   saveNow(); checkAchievements();
 }
 
@@ -3255,15 +3467,17 @@ function checkOffline(){
   const potHit=earned>pot; if(potHit)earned=pot;
   if(earned<1)return;
   bv().total+=earned; bv().lifetime+=earned;
+  trackDailyProgress('earn',earned);
   const h=Math.floor(eff/3600),m=Math.floor((eff%3600)/60);
   const capped=elapsed>=cap;
-  const note=potHit?`Your pot was full (holds ${fmt(pot)}) - a Bigger Pot upgrade would hold far more. 🍯`
+  const potMin=productionRate>0?Math.max(1,Math.round(pot/productionRate/60)):0;
+  const note=potHit?`Your away pot was full (holds ${fmt(pot)}, about ${potMin} min of baking). A Bigger Pot upgrade holds 5× more. 🍯`
     :capped?`Your pantry was full (holds ${offlineCapHours()}h) - a Bigger Pantry upgrade would hold more. ⚡`
-    :`(holds up to ${offlineCapHours()}h · ${fmt(pot)} biscuits)`;
+    :`(holds up to ${offlineCapHours()}h · ${fmt(pot)} biscuits, about ${potMin} min of baking)`;
   document.getElementById('offlineMsg').textContent=`You were away for ${h>0?h+'h '+m+'m':m+'m'} and your helpers kept baking at ${Math.round(OFFLINE_EFF*100)}%. ${note}`;
   document.getElementById('offlineAmount').textContent='+'+fmt(earned)+' 🍪';document.getElementById('offlineAmount').textContent='+'+fmt(earned)+' 🍪';
   document.getElementById('offlineModal').classList.add('show');
-  saveVault();
+  saveNow(); // persist lastSave with the grant so a quick close can't re-award it
 }
 onTap(document.getElementById('offlineCollect'),()=>{
   document.getElementById('offlineModal').classList.remove('show'); updateHUD(); popCount();
@@ -3272,6 +3486,16 @@ onTap(document.getElementById('offlineCollect'),()=>{
 // ══ WARM-RESUME EARNINGS ══
 // rAF pauses while the app is backgrounded, so tick() alone would silently
 // lose that time on mobile. Grant it here using the same rules as offline.
+// Short away periods (<60s) used to fall through the gap entirely, so every
+// tab switch or lock-screen cost up to a minute of output; now any gap counts.
+function grantAwayEarnings(awaySec){
+  if(!(awaySec>0)||productionRate<=0)return 0;
+  const cap=offlineCapHours()*3600,eff=Math.min(awaySec,cap);
+  const earned=Math.min(Math.floor(productionRate*eff*offlineEff()),offlinePot());
+  if(earned<1)return 0;
+  bv().total+=earned; bv().lifetime+=earned;
+  return earned;
+}
 let hiddenAtMs=0,musicWasPlaying=false;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
@@ -3286,11 +3510,8 @@ document.addEventListener('visibilitychange',()=>{
   lastTick=Date.now();
   if(musicWasPlaying&&vault.musicOn!==false){Sfx.startMusic();audioBtn.classList.add('active-audio');}
   musicWasPlaying=false;
-  if(away<60||productionRate<=0)return;
-  const cap=offlineCapHours()*3600,eff=Math.min(away,cap);
-  const earned=Math.min(Math.floor(productionRate*eff*offlineEff()),offlinePot());
+  const earned=grantAwayEarnings(away);
   if(earned<1)return;
-  bv().total+=earned; bv().lifetime+=earned;
   showToast('🌙 Your helpers baked +'+fmt(earned)+' 🍪 while you were away','milestone');
   trackDailyProgress('earn',earned);
   saveNow(); updateHUD();
@@ -3330,9 +3551,10 @@ function maybeRain(){
 let lastTapTime=0;
 function handleTinTap(x,y){
   const now=Date.now();if(now-lastTapTime<50)return;lastTapTime=now;
-  const wm=document.getElementById('welcomeModal'),tm=document.getElementById('tutorialModal');
-  if(wm&&wm.classList.contains('show'))wm.classList.remove('show');
-  else if(tm&&tm.classList.contains('show'))tm.classList.remove('show');
+  // Close only the topmost intro overlay, if a tap reaches the tin with one open.
+  const open=[...document.querySelectorAll('.modal-backdrop.show')];
+  const top=open[open.length-1];
+  if(top&&(top.id==='welcomeModal'||top.id==='tutorialModal'))top.classList.remove('show');
   try{doClick(x,y);}catch(e){console.warn('[tap] doClick failed',e);}
 }
 function attachTinHandlers(){
@@ -3349,22 +3571,36 @@ function attachTinHandlers(){
   // Do NOT call preventDefault() - doing so on Android suppresses click synthesis for other buttons
   tinBtn.addEventListener('pointerdown',e=>{onTap(e);});
   tinBtn.addEventListener('touchstart',e=>{onTap(e);},{passive:true});
-  // If welcome/tutorial is covering the tin, any tap on the overlay should also count as a bake + dismiss
+  // Keyboard: the tin is a role=button, so Enter/Space should bake too.
+  tinBtn.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;
+    e.preventDefault();
+    if(e.repeat)return;
+    const r=tinBtn.getBoundingClientRect();
+    handleTinTap(r.left+r.width/2,r.top+r.height/2);
+  });
+  const isTopIntro=m=>{
+    const open=document.querySelectorAll('.modal-backdrop.show');
+    return open.length>0&&open[open.length-1]===m;
+  };
+  // If welcome/tutorial is covering the tin, a tap on the topmost overlay counts as a bake + dismiss.
   ['welcomeModal','tutorialModal'].forEach(id=>{
     const m=document.getElementById(id);
     if(!m)return;
-    m.addEventListener('pointerdown',e=>{
-      if(!m.classList.contains('show'))return;
+    const dismiss=e=>{
+      if(!m.classList.contains('show')||!isTopIntro(m))return;
+      // Taps inside the dialog card belong to its own buttons/links; only a
+      // backdrop tap (or a data-close button) should dismiss the intro.
+      if(e.target.closest('.modal'))return;
       if(e.target.closest('[data-close]'))return;
       m.classList.remove('show');
-      handleTinTap(e.clientX,e.clientY);
-    });
-    m.addEventListener('touchstart',e=>{
-      if(!m.classList.contains('show'))return;
-      if(e.target.closest('[data-close]'))return;
-      m.classList.remove('show');
-      const t=e.touches&&e.touches[0];handleTinTap(t?t.clientX:e.clientX,t?t.clientY:e.clientY);
-    },{passive:true});
+      const now=Date.now();if(now-lastTapTime<50)return;lastTapTime=now;
+      const t=e.touches&&e.touches[0];
+      const x=t?t.clientX:e.clientX,y=t?t.clientY:e.clientY;
+      try{doClick(x,y);}catch(err){console.warn('[tap] doClick failed',err);}
+    };
+    m.addEventListener('pointerdown',dismiss);
+    m.addEventListener('touchstart',dismiss,{passive:true});
   });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attachTinHandlers);
@@ -3427,17 +3663,26 @@ function initVolumeSliders(){
   s.addEventListener('input',()=>{vault.sfxVol=+s.value;Sfx.setVolumes(m.value/100,s.value/100);saveVault();});
 }
 function AudioStartMusic(){Sfx.init();Sfx.startMusic();audioBtn.classList.add('active-audio');vault.musicOn=true;}
-onTap(document.getElementById('resetBtn'),()=>{
-  if(!confirm('Reset your bakery? This wipes ALL Biscuit Tin progress on this device: biscuits, helpers, upgrades, quests, story, secrets, prestige bonuses and Season Stars.\n\nPurchased styles, hats, trails and accessories are kept. Season Stars and their perks reset too - export a save code first if you might regret this.'))return;
-  if(!confirm('Really sure? This cannot be undone.'))return;
+function resetBakeryData(){
   vault.biscuit={...defaultVault().biscuit,lastSave:Date.now()};
   vault.achievements=(vault.achievements||[]).filter(id=>!id.startsWith('bt_'));
   vault.happiness=0;
   vault.crewEquipped={};                 // re-lock Crew Focus until re-earned
+  vault.stats={guests_served:0,max_combo:0,max_streak:0,guests_each:{}};
+  vault.btStats={found:0,lumps:0,gamblesWon:0,gamblesLost:0,bestLump:0,frenzies:0,recharges:0,rushHours:0,starsEarned:0};
+  vault.charMilestones={fox:[],tiger:[],turtle:[],axolotl:[]};
+  vault.seasonLog=[];
   delete vault.biscuit_last_daily;       // let today's daily bonus be claimed again
   delete vault.btSecrets; delete vault.btStorySeen; delete vault.btStarlit; delete vault.btTinSkin; delete vault.btWelcomed;
+  delete vault.btTutorialDone; delete vault.btHintDone; delete vault.comboHintSeen;
   try{localStorage.removeItem('bt_boost_until');}catch(e){}
-  saveNow(); location.reload();
+  saveNow();
+}
+onTap(document.getElementById('resetBtn'),()=>{
+  if(!confirm('Reset your bakery? This wipes ALL Biscuit Tin progress on this device: biscuits, helpers, upgrades, quests, story, secrets, New Season bonuses and Season Stars.\n\nPurchased styles, hats, trails and accessories are kept. Season Stars and their perks reset too - export a save code first if you might regret this.'))return;
+  if(!confirm('Really sure? This cannot be undone.'))return;
+  resetBakeryData();
+  location.reload();
 });
 
 // ══ BUY QUANTITY SELECTOR ══
@@ -3471,6 +3716,11 @@ document.addEventListener('keydown',e=>{
 
 // ══ QUEST LINE ══
 function hcount(){return Object.values(bv().helpers||{}).reduce((a,b)=>a+b,0);}
+// Helper-count quests can be reached at wildly different economy sizes, so
+// their payout scales with the season instead of handing out a fixed lump
+// (the old 40M-200B payouts jumped players several seasons ahead at once).
+function helperQuestReward(){return Math.max(1000,Math.floor(Math.min(bv().lifetime||0,prestigeReq())*0.01));}
+function questReward(q){const r=q&&q.reward;return Math.max(0,Math.floor(typeof r==='function'?r():r));}
 const QUESTLINE=[
   {id:'q1', emoji:'👆', name:'First Bakes',    desc:'Tap the tin 50 times',        goal:50,        cur:()=>bv().clicks||0,                                              reward:200},
   {id:'q2', emoji:'🤝', name:'A Little Help',  desc:'Hire your first helper',      goal:1,         cur:hcount,                                                          reward:400},
@@ -3482,19 +3732,25 @@ const QUESTLINE=[
   {id:'q8', emoji:'🏪', name:'Biscuit Bazaar', desc:'Bake 100,000 biscuits',       goal:100000,    cur:()=>Math.floor(bv().lifetime),                                   reward:30000},
   {id:'q9', emoji:'🌆', name:'Biscuit Town',   desc:'Have 40 helpers working',     goal:40,        cur:hcount,                                                          reward:80000},
   {id:'q10',emoji:'👑', name:'Biscuit Legend', desc:'Bake 1,000,000 biscuits',     goal:1000000,   cur:()=>Math.floor(bv().lifetime),                                   reward:200000},
-  {id:'q11',emoji:'⭐', name:'New Season',     desc:'Prestige for the first time', goal:1,         cur:()=>bv().prestige||0,                                            reward:500000},
+  {id:'q11',emoji:'⭐', name:'New Season',     desc:'Start your first New Season', goal:1,         cur:()=>bv().prestige||0,                                            reward:500000},
   {id:'q12',emoji:'🌌', name:'Cosmic Baker',   desc:'Bake 100,000,000 biscuits',   goal:100000000, cur:()=>Math.floor(bv().lifetime),                                   reward:5000000},
   {id:'q13',emoji:'🌠', name:'Galactic Batch', desc:'Bake 1,000,000,000 biscuits',  goal:1000000000,  cur:()=>Math.floor(bv().lifetime),                                 reward:15000000},
-  {id:'q14',emoji:'♻️', name:'Seasoned Baker', desc:'Prestige 3 times total',       goal:3,           cur:()=>bv().prestige||0,                                          reward:25000000},
+  {id:'q14',emoji:'♻️', name:'Seasoned Baker', desc:'Start 3 New Seasons total',    goal:3,           cur:()=>bv().prestige||0,                                          reward:25000000},
   {id:'q15',emoji:'👐', name:'Tap Marathon',   desc:'Tap the tin 5,000 times',      goal:5000,        cur:()=>bv().clicks||0,                                            reward:9000000},
-  {id:'q16',emoji:'🏙️', name:'Biscuit City',   desc:'Have 75 helpers working',      goal:75,          cur:hcount,                                                        reward:40000000},
+  {id:'q16',emoji:'🏙️', name:'Biscuit City',   desc:'Have 75 helpers working',      goal:75,          cur:hcount,                                                        reward:helperQuestReward},
   {id:'q17',emoji:'🌟', name:'Ten-Billion Club',desc:'Bake 10,000,000,000 biscuits', goal:10000000000, cur:()=>Math.floor(bv().lifetime),                                 reward:120000000},
-  {id:'q18',emoji:'🌈', name:'Forever Baker',  desc:'Prestige 5 times total',       goal:5,           cur:()=>bv().prestige||0,                                          reward:300000000},
+  {id:'q18',emoji:'🌈', name:'Forever Baker',  desc:'Start 5 New Seasons total',    goal:5,           cur:()=>bv().prestige||0,                                          reward:300000000},
   {id:'q19',emoji:'🪐', name:'Hundred-Billion', desc:'Bake 100,000,000,000 biscuits',goal:100000000000,cur:()=>Math.floor(bv().lifetime),                                 reward:1000000000},
-  {id:'q20',emoji:'🏗️', name:'Biscuit Nation', desc:'Have 150 helpers working',     goal:150,         cur:hcount,                                                        reward:500000000},
-  {id:'q21',emoji:'♾️', name:'Eternal Season',  desc:'Prestige 8 times total',       goal:8,           cur:()=>bv().prestige||0,                                          reward:2000000000},
+  {id:'q20',emoji:'🏗️', name:'Biscuit Nation', desc:'Have 150 helpers working',     goal:150,         cur:hcount,                                                        reward:helperQuestReward},
+  {id:'q21',emoji:'♾️', name:'Eternal Season',  desc:'Start 8 New Seasons total',    goal:8,           cur:()=>bv().prestige||0,                                          reward:2000000000},
   {id:'q22',emoji:'🌟', name:'Trillion Club',   desc:'Bake 1,000,000,000,000 biscuits',goal:1000000000000,cur:()=>Math.floor(bv().lifetime),                              reward:10000000000},
-  {id:'q23',emoji:'🎡', name:'Biscuit Planet',  desc:'Have 250 helpers working',     goal:250,         cur:hcount,                                                        reward:5000000000},
+  {id:'q23',emoji:'🎡', name:'Biscuit Planet',  desc:'Have 250 helpers working',     goal:250,         cur:hcount,                                                        reward:helperQuestReward},
+  {id:'q24',emoji:'🌌', name:'Biscuit Galaxy',  desc:'Bake 10,000,000,000,000 biscuits',goal:10000000000000,cur:()=>Math.floor(bv().lifetime),                                     reward:50000000000},
+  {id:'q25',emoji:'🎓', name:'Kit Collector',   desc:'Reach Starter Kit Mastery Lv3',   goal:3,            cur:()=>Math.max(0,...Object.values(bv().kitMastery||{}).map(n=>n||0)),   reward:()=>Math.max(1000000,Math.floor(prestigeReq()*0.01))},
+  {id:'q26',emoji:'🏘️', name:'Biscuit Cosmos',  desc:'Have 500 helpers working',        goal:500,          cur:hcount,                                                              reward:helperQuestReward},
+  {id:'q27',emoji:'🌟', name:'Season Master',   desc:'Start 20 New Seasons',            goal:20,           cur:()=>bv().prestige||0,                                                reward:1000000000000},
+  {id:'q28',emoji:'⏳', name:'Time Taster',     desc:'Own a Time-Bender Oven',          goal:1,            cur:()=>(bv().helpers.time_oven||0),                                      reward:()=>Math.max(1000000,Math.floor(prestigeReq()*0.01))},
+  {id:'q29',emoji:'🔆', name:'Big Bang Baker',  desc:'Own a Big Bang Bakery',           goal:1,            cur:()=>(bv().helpers.bigbang_oven||0),                                   reward:()=>Math.max(1000000,Math.floor(prestigeReq()*0.01))},
 ];
 function questsClaimed(){if(!bv().questsClaimed)bv().questsClaimed=[];return bv().questsClaimed;}
 function renderQuests(el){
@@ -3513,6 +3769,7 @@ function renderQuests(el){
     const cur=Math.min(q.cur(),q.goal);
     const pct=done?100:Math.min(100,Math.floor(cur/q.goal*100));
     const ready=!done&&cur>=q.goal;
+    const reward=questReward(q);
     const row=document.createElement('div');
     row.className='quest-row'+(done?' claimed':ready?' ready':'');
     row.innerHTML=`<div class="quest-emoji">${q.emoji}</div>
@@ -3522,7 +3779,7 @@ function renderQuests(el){
         <div class="quest-bar"><div class="quest-fill" style="width:${pct}%"></div></div>
         <div class="quest-prog">${done?'Complete!':fmt(cur)+' / '+fmt(q.goal)}</div>
       </div>
-      <div class="quest-right">${done?'<span class="quest-done">✅</span>':ready?`<button class="quest-claim" data-q="${q.id}">Claim<br>🍪 ${fmt(q.reward)}</button>`:`<span class="quest-reward">🍪 ${fmt(q.reward)}</span>`}</div>`;
+      <div class="quest-right">${done?'<span class="quest-done">✅</span>':ready?`<button class="quest-claim" data-q="${q.id}">Claim<br>🍪 ${fmt(reward)}</button>`:`<span class="quest-reward">🍪 ${fmt(reward)}</span>`}</div>`;
     list.appendChild(row);
   });
   el.appendChild(list);
@@ -3542,10 +3799,11 @@ function journalPoints(){
   return Math.min(JOURNAL_TIERS,Math.floor(Math.min(bv().lifetime,req)/req*JOURNAL_TIERS));
 }
 function journalReward(i){
-  // Total biscuit payouts across all 20 tiers ≈ 0.6× the season requirement - 
-  // a satisfying bonus, never a free season. Stars only at the half-way and
-  // final tiers so star income stays paced by prestiging.
-  return (i===10||i===20)?{type:'star'}:{type:'biscuits',amount:Math.floor(prestigeReq()*0.0025*(i+1))};
+  // Total biscuit payouts across all 20 tiers ≈ 0.24× the season requirement,
+  // paid into the tin only (not lifetime) - a satisfying spend bonus that can
+  // never push the season bar or unlock the next tier by itself. Stars only at
+  // the half-way and final tiers so star income stays paced by New Seasons.
+  return (i===10||i===20)?{type:'star'}:{type:'biscuits',amount:Math.floor(prestigeReq()*0.0012*(i+1))};
 }
 function renderJournal(el){
   if(!el)return;
@@ -3574,7 +3832,7 @@ function renderJournal(el){
     claimed.push(i);
     const r=journalReward(i);
     if(r.type==='star'){bv().stars=(bv().stars||0)+1;btStats().starsEarned=(btStats().starsEarned||0)+1;showToast('📒 Journal tier '+i+'! +1 ⭐ Season Star','achievement');}
-    else{bv().total+=r.amount;bv().lifetime+=r.amount;showToast('📒 Journal tier '+i+'! +'+fmt(r.amount)+' 🍪','achievement');}
+    else{bv().total+=r.amount;showToast('📒 Journal tier '+i+'! +'+fmt(r.amount)+' 🍪','achievement');}
     Sfx.init(); Sfx.sfxPurchase();
     saveNow(); updateHUD(); renderPanel(); checkAchievements();
   }));
@@ -3583,8 +3841,9 @@ function claimQuest(id){
   const q=QUESTLINE.find(x=>x.id===id);
   if(!q||questsClaimed().includes(id)||q.cur()<q.goal)return;
   questsClaimed().push(id);
-  bv().total+=q.reward; bv().lifetime+=q.reward;
-  Sfx.init(); showToast('📜 '+q.name+' complete! +'+fmt(q.reward)+' 🍪','milestone');
+  const reward=questReward(q);
+  bv().total+=reward;
+  Sfx.init(); showToast('📜 '+q.name+' complete! +'+fmt(reward)+' 🍪','milestone');
   updateHUD(); saveVault(); renderPanel(); updateQuestChip(); checkAchievements();
 }
 function updateQuestChip(){
@@ -3657,7 +3916,7 @@ function claimCrewQuest(cid){
   const chain=CHAR_QUESTS[cid],idx=charQuestIdx(cid),q=chain[idx];
   if(!q||q.cur()<q.goal)return;
   bv().charQuests[cid]=idx+1;
-  bv().total+=q.biscuits; bv().lifetime+=q.biscuits;
+  bv().total+=q.biscuits;
   const c=CHARACTERS[cid];
   if(q.trail){
     if(!vault.btOwnedTrails)vault.btOwnedTrails=['trail_none','trail_petal'];
@@ -3693,7 +3952,7 @@ function renderCrewQuests(el){
     const row=document.createElement('div');
     if(idx>=chain.length){
       row.className='quest-row claimed';
-      row.innerHTML=`<div class="quest-emoji">${c.emoji}</div><div class="quest-body"><div class="quest-name">${c.name}</div><div class="quest-desc">Story complete. ${c.name} bakes 25% faster for you. 💛</div></div><div class="quest-right"><span class="quest-done">✅</span></div>`;
+      row.innerHTML=`<div class="quest-emoji">${c.emoji}</div><div class="quest-body"><div class="quest-name">${c.name}</div><div class="quest-desc">Story complete. ${c.name} recharges 25% faster for you. 💛</div></div><div class="quest-right"><span class="quest-done">✅</span></div>`;
     }else{
       const q=chain[idx],cur=Math.min(q.cur(),q.goal),pct=Math.min(100,Math.floor(cur/q.goal*100)),ready=cur>=q.goal;
       const extra=q.perk?' + ⚡perk':q.trail?' + ✨trail':q.hat?' + 🎩hat':'';
@@ -3757,19 +4016,21 @@ function renderWeekly(el){
       if(!canClaim)return;
       if(!bv().weeklyChallenge||bv().weeklyChallenge.week!==wk.week)return;
       bv().weeklyChallenge.claimed=true;
-      bv().total+=wk.reward; bv().lifetime+=wk.reward;
+      bv().total+=wk.reward;
       showToast('🗓️ Weekly quest complete! +'+fmt(wk.reward)+' 🍪','achievement');
       saveNow(); renderPanel(); updateHUD(); checkAchievements();
     });
     card.appendChild(btn);
   }
-  const adReset=document.createElement('button');
-  adReset.type='button';
-  adReset.className='ad-reset';
-  adReset.style.marginTop='8px';
-  adReset.textContent='▶ Watch an ad & reroll this week';
-  onTap(adReset,()=>watchAdReset('Weekly challenge',resetWeeklyChallenge));
-  card.appendChild(adReset);
+  if(adsAvailable()){
+    const adReset=document.createElement('button');
+    adReset.type='button';
+    adReset.className='ad-reset';
+    adReset.style.marginTop='8px';
+    adReset.textContent='▶ Watch an ad & reroll this week';
+    onTap(adReset,()=>watchAdReset('Weekly challenge',resetWeeklyChallenge));
+    card.appendChild(adReset);
+  }
   el.appendChild(card);
 }
 
@@ -3822,7 +4083,7 @@ function claimSecretQuest(){
   const idx=secretQuestIdx(),q=SECRET_QUESTS[idx];
   if(!q||q.cur()<q.goal)return;
   bv().secretQuests=idx+1;
-  bv().total+=q.biscuits; bv().lifetime+=q.biscuits;
+  bv().total+=q.biscuits;
   if(q.starlit){vault.btStarlit=true; vault.btTinSkin='starlit'; applyTinSkin(); showToast('🌌 The STARLIT TIN awakens! (Swap skins in More)','achievement');}
   showToast('🤫 Whisper answered. +'+fmt(q.biscuits)+' 🍪','milestone');
   updateHUD(); saveVault(); renderPanel(); updateQuestChip();
@@ -3861,6 +4122,11 @@ const STORY=[
   {t:'The Fifth Chair',  when:()=>foundSecrets().includes('s_anniversary'), x:"A year, and a day. You came back on the very date it all began, and this time the fifth chair wasn't empty. Nobody made a fuss. Pip just poured a fifth cup of tea, the way he always somehow knew to. 'Took you long enough,' said Lumo, not looking up from his notebook, in the tone of someone who had been keeping the seat warm the whole time."},
   {t:'The Ledger',       when:()=>(bv().journalClaimed||[]).length>=20, x:"At the back of the tin they found a ledger nobody had written in, full of entries already made: every tier ticked, every reward claimed, in handwriting like small warm footprints. 'It was never a chore chart,' said Pip, embarrassed. 'It was a thank-you list.' Yours was at the top. It had been there since chapter one."},
   {t:'The Long Recipe',  when:()=>(bv().legendary||0)>=0.05, x:"The legendary biscuits were not luck. Lumo finally admitted what he'd known for seasons: each glowing crumb was a page of one enormous recipe, still baking itself somewhere under the floorboards. 'It finishes when it finishes,' he said. 'Recipes that matter take whole lifetimes. Keep us posted.'"},
+  {t:'Ten Seasons On',   when:()=>(bv().prestige||0)>=10, x:"Ten seasons in and the tin has outlasted three kettles, one wobbly shelf and a flood that stopped at the door. The crew no longer count the batches. They count the mornings. Somebody new always finds the light on."},
+  {t:'The Collector\'s Shelf', when:()=>typeof CUPBOARD_TINS!=='undefined'&&CUPBOARD_TINS.every(t=>(bv().cupboard||[]).includes(t.id)), x:"Every tin on the shelf had a story now, even the dented one from the very first morning. Pip dusted them one by one. 'We should get a bigger shelf,' he said, and Lumo wrote it down as an excellent idea."},
+  {t:'The Travelling Oven', when:()=>(bv().prestige||0)>=15, x:"The Time-Bender Oven arrived on a Tuesday, a week late and somehow also early. Lumo checked the clock twice. 'It baked tomorrow's batch yesterday,' said Pip, perfectly calm. Nobody could agree on what day the biscuits were from, so they ate them all and agreed they were excellent."},
+  {t:'Before the Beginning', when:()=>(bv().prestige||0)>=20, x:"Twenty seasons in, Ember asked the question nobody had asked: who left the tin under the floorboard? Echo said it had always been there. Lumo closed his notebook. 'We did,' he said. 'We just haven't finished doing it yet.' The tin hummed, content with that answer."},
+  {t:'One More Season',  when:()=>(bv().prestige||0)>=25, x:"Twenty-five seasons. The street had changed, the cafe next door had changed, and the tin still sat in the middle of the table exactly where it belonged. 'Same time next season?' asked Ember. 'Same time every season,' said Lumo, and closed his notebook for the night."},
 ];
 function renderStory(el){
   const title=document.createElement('div'); title.className='quest-section-title'; title.style.marginTop='16px'; title.textContent='📖 Opening the Cafe';
@@ -3918,7 +4184,7 @@ function buildDevReport(){
     `Season: ${bv().prestige} done (bonus x${(bv().prestigeBonus||1).toFixed(2)}) | Stars now: ${bv().stars||0} | earned ever: ${st.starsEarned||0}`,
    `Perks: ${perks}`,
    `Lifetime baked: ${fmt(bv().lifetime)} | Per sec: ${fmt(productionRate)} | Taps: ${fmt(bv().clicks||0)} (this season: ${fmt(bv().seasonClicks||0)})`,
-   `Next prestige at: ${fmt(prestigeReq())}`,
+   `Next New Season at: ${fmt(prestigeReq())}`,
    '',
    'RETENTION MARKERS  <-- the three numbers that matter',
    `Days playing: ${days} | Streak: ${bv().streak||0}/best ${bv().bestStreak||0} | Dailies claimed: ${bv().dailyCount||0}`,
@@ -4033,7 +4299,7 @@ function renderLifetimeStats(){
   const helpers=HELPERS.reduce((s,h)=>(s+(b.helpers[h.id]||0)),0);
   const upgCount=b.upgrades.length;
   const repCount=Object.values(b.repeatUpgrades||{}).reduce((s,v)=>s+v,0);
-  const achCount=(b.achievements||[]).length;
+  const achCount=(vault.achievements||[]).filter(id=>typeof id==='string'&&id.startsWith('bt_')).length;
   const jornCount=(b.journalClaimed||[]).length;
   const secs=(Date.now()-(b.lastSave||Date.now()))/1000;
   const saved=secs<60?secs+'s ago':secs<3600?Math.floor(secs/60)+'m ago':Math.floor(secs/3600)+'h ago';
@@ -4057,7 +4323,7 @@ function renderLifetimeStats(){
       <div class="stat-card"><div class="stat-card-value">${days}</div><div class="stat-card-label">📅 Days baking</div></div>
     </div>
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-card-value">${played<1?'<1':Math.round(played)}</div><div class="stat-card-label">⏱️ Hours played</div></div>
+      <div class="stat-card"><div class="stat-card-value">${played<1?'<1':Math.round(played)}</div><div class="stat-card-label">⏱️ Hours since first bake</div></div>
       <div class="stat-card"><div class="stat-card-value" style="font-size:13px">${fmt(b.bestSessionEarn||0)}</div><div class="stat-card-label">📈 Best session earn</div></div>
       <div class="stat-card"><div class="stat-card-value">${fmt(productionRate)}/s</div><div class="stat-card-label">🏭 Current output</div></div>
       <div class="stat-card"><div class="stat-card-value" style="font-size:13px">${saved}</div><div class="stat-card-label">💾 Last saved</div></div>
@@ -4074,7 +4340,7 @@ function renderLifetimeStats(){
         `🍪 Biscuit Tin - v${APP.version} build ${APP.build} "${APP.codename}"`,
         `Baked: ${fmt(bv().lifetime)} all-time · ${fmt(bv().total)} in tin · ${fmt(bv().clicks)} taps`,
         `Helpers: ${HELPERS.reduce((s,h)=>s+(bv().helpers[h.id]||0),0)} hired · ${fmt(productionRate)}/s`,
-        `Season: ${bv().prestige} prestige · ${bv().stars||0} stars · ${(bv().journalClaimed||[]).length}/20 journal`,
+        `Season: ${bv().prestige} New Seasons · ${bv().stars||0} stars · ${(bv().journalClaimed||[]).length}/20 journal`,
         `Treasures: ${st.found||0} caught · ${st.frenzies||0} frenzies · ${(1/treasureLuck()).toFixed(1)}x freq`,
         `Playing ${days2} day${days2===1?'':'s'} · Best session ${fmt(bv().bestSessionEarn||0)}`,
       ].join('\n');
@@ -4218,6 +4484,7 @@ const HAT_SHOP=[
   {id:'guest_crown',name:'Guest of Honour',cost:300000000000,prestige:25},
   {id:'candy_corn',name:'Candy Corn Cap',cost:350000, dateWindow:{startMD:'10-25',endMD:'11-01'}, dateLabel:'Available Oct 25 - Nov 1'},
   {id:'laurel',name:'Laurel Crown',cost:0,challenge:true},
+  {id:'mooncap',name:'Moon Cap',cost:0,challenge:true},
 ];
 const ACC_SHOP=[
   {id:'none',      name:'None',      cost:0},
@@ -4234,6 +4501,7 @@ const ACC_SHOP=[
   {id:'sparkle',   name:'Star Charm',cost:20000000, prestige:2},
   {id:'ring',      name:'Signet Ring',cost:45000000,prestige:2},
   {id:'trophy',    name:'Golden Whisk',cost:0,     challenge:true},
+  {id:'hourglass', name:'Hourglass Charm',cost:0, challenge:true},
 ];
 const TRAIL_SHOP=[
   {id:'trail_none', name:'None',    cost:0},
@@ -4411,6 +4679,11 @@ btnTap('skinBtn',()=>{
 });
 applyTinSkin();
 if(vault.btStorySeen===undefined)vault.btStorySeen=STORY.filter(s=>s.when()).length;
+// Snapshot the pre-daily state for onboarding. The tutorial gate used to read
+// lifetime at 1.5s, after checkDailyBonus() had already granted its day-one
+// streak gift (which used to add 50 lifetime and hid the whole tour). Bonus
+// gifts now only credit the tin, and the snapshot keeps the gate future-proof.
+const _bootLifetime=bv().lifetime||0, _bootClicks=bv().clicks||0;
 // First-launch welcome (brand-new bakers only; returning players never see it)
 if(!vault.btWelcomed){
   if(Math.floor(bv().lifetime)<10)document.getElementById('welcomeModal').classList.add('show');
@@ -4427,7 +4700,17 @@ const TUT_STEPS=[
   {emoji:'⭐',title:'That\'s the basics!',desc:'Stars, treasures and the Cupboard all await. Explore at your pace. 💛'},
   {emoji:'🚦',title:'Rush Hour & Seasons',desc:'Keep tapping to spark a RUSH HOUR ×3 burst. And each New Season you pick a Starter Kit that reshapes the whole run - try a different one every time!'},
 ];
-let tutStep=0;
+let tutStep=0,_tutCheck=null;
+function stopTutAuto(){if(_tutCheck){clearInterval(_tutCheck);_tutCheck=null;}}
+function startTutAuto(){
+  if(_tutCheck)return;
+  // auto-advance: hiring / upgrading completes the relevant step
+  _tutCheck=setInterval(()=>{
+    if(vault.btTutorialDone)return stopTutAuto();
+    if(tutStep===1&&Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=1)showTut(2);
+    if(tutStep===2&&bv().upgrades.length>=1)showTut(3);
+  },800);
+}
 function showTut(n){
   tutStep=n;
   const s=TUT_STEPS[n];
@@ -4437,26 +4720,29 @@ function showTut(n){
   document.getElementById('tutNext').textContent=n===TUT_STEPS.length-1?'Bake! 🍪':'Next →';
   document.getElementById('tutDots').textContent=TUT_STEPS.map((_,i)=>i===n?'●':'○').join('');
   document.getElementById('tutorialModal').classList.add('show');
+  startTutAuto();
 }
+let _tutTries=0;
 function maybeStartTutorial(){
-  if(vault.btTutorialDone||bv().lifetime>=50||bv().clicks>=20)return;
+  if(vault.btTutorialDone)return;
+  if(_bootLifetime>=50||_bootClicks>=20)return;
+  // Never stack the tour on top of the welcome modal; wait for it to close.
+  if(document.querySelector('.modal-backdrop.show')){
+    if(_tutTries++<75)setTimeout(maybeStartTutorial,400);
+    return;
+  }
   showTut(0);
 }
 btnTap('tutNext',()=>{
-  document.getElementById('tutorialModal').classList.remove('show');
-  if(tutStep<TUT_STEPS.length-1) setTimeout(()=>showTut(tutStep+1),300);
-  else {vault.btTutorialDone=true;saveVault();}
+  // Advance in place (no hide/re-show gap): closing the modal for 300ms let the
+  // queued streak popup jump in between tour steps and cover the tour.
+  if(tutStep<TUT_STEPS.length-1)showTut(tutStep+1);
+  else {document.getElementById('tutorialModal').classList.remove('show');vault.btTutorialDone=true;stopTutAuto();saveVault();}
 });
 btnTap('tutSkip',()=>{
   document.getElementById('tutorialModal').classList.remove('show');
-  vault.btTutorialDone=true;saveVault();
+  vault.btTutorialDone=true;stopTutAuto();saveVault();
 });
-// auto-advance: hiring / upgrading completes the relevant step
-const _tutCheck=setInterval(()=>{
-  if(vault.btTutorialDone)return clearInterval(_tutCheck);
-  if(tutStep===1 && Object.values(bv().helpers).reduce((a,b)=>a+b,0)>=1){document.getElementById('tutorialModal').classList.remove('show');setTimeout(()=>showTut(2),400);}
-  if(tutStep===2 && bv().upgrades.length>=1){document.getElementById('tutorialModal').classList.remove('show');setTimeout(()=>showTut(3),400);}
-},800);
 setTimeout(maybeStartTutorial,1500);
 updateQuestChip();
 // The top-bar prestige badge looked tappable - make it open the Prestige panel.
@@ -4473,11 +4759,13 @@ setInterval(()=>{
   updateQuestChip();
   updateButterChip();
   updateRegularChip();
+  updateAdvancedChips();
   updateHint();
   const unlockedCh=STORY.filter(s=>s.when()).length;
   if(unlockedCh>(vault.btStorySeen||0)){vault.btStorySeen=unlockedCh;showToast('📖 A new page of the cafe story!','achievement');saveVault();}
   if(!foundSecrets().includes('s_patience')&&Date.now()-lastAnyTap>600000&&!document.hidden)awardSecret('s_patience');
   checkTimeSecrets();
+  checkDailyBonus(); // roll the daily bonus/streak at local midnight without a restart
   checkAchievements();
 },2000);
 
@@ -4495,7 +4783,7 @@ function checkDailyBonus(){
   // (min 50 early game), building up to 7 days, so returning daily pays off.
   const perDay=Math.max(50,Math.floor(productionRate*60));
   const reward=perDay*Math.min(bv().streak,7);
-  bv().total+=reward; bv().lifetime+=reward;
+  bv().total+=reward;
   saveNow();
   showStreakPopup(bv().streak,reward);
   checkAchievements();
@@ -4511,9 +4799,11 @@ function showStreakPopup(streak,reward){
 // Show a launch-time popup only once the player has dealt with whatever modal
 // is already on screen (welcome, tutorial, offline earnings), so a streak
 // popup can never bury the new-player introduction.
-function showWhenClear(id,tries=60){
+function showWhenClear(id){
   const el=document.getElementById(id); if(!el)return;
-  if(document.querySelector('.modal-backdrop.show')){ if(tries>0)setTimeout(()=>showWhenClear(id,tries-1),400); return; }
+  // Wait as long as the player keeps a dialog open (the old 24s cap silently
+  // dropped the daily streak popup for anyone who read the tour slowly).
+  if(document.querySelector('.modal-backdrop.show')){ setTimeout(()=>showWhenClear(id),400); return; }
   el.classList.add('show');
 }
 
@@ -4530,7 +4820,8 @@ function scheduleTreasure(delayMs){
 function spawnTreasure(){
 scheduleTreasure();
 
-
+  // Quiet Bakery challenge: no treasure biscuits drift by all season.
+  if(activeChallenge()==='notreasure')return;
   if(treasureLive||document.hidden)return;
   if(bv().lifetime<150)return; // let brand-new bakers settle in first
   treasureLive=true;
@@ -4578,7 +4869,7 @@ function treasureReward(x,y){
 }
 function grantTreasureBiscuits(amount,x,y,isBet){
   const st=btStats();
-  bv().total+=amount; bv().lifetime+=amount;
+  bv().total+=amount;
   trackDailyProgress('earn',amount);
   if(!isBet)st.lumps=(st.lumps||0)+1;
   if(amount>(st.bestLump||0))st.bestLump=amount;
@@ -4602,7 +4893,11 @@ function resolveGamble(bet){
   document.getElementById('gambleModal').classList.remove('show');
   if(bet){
     if(Math.random()<ctx.winP){amount=ctx.safe*3;st.gamblesWon=(st.gamblesWon||0)+1;showToast('🎉 GAMBLE WON! Triple crumbs!','milestone');Sfx.sfxJackpot();}
-    else{amount=0;st.gamblesLost=(st.gamblesLost||0)+1;showToast('🎲 Gone to the wind... bold choice, though.');}
+    else{
+      st.gamblesLost=(st.gamblesLost||0)+1;
+      if(starLv('second_chance')>0){amount=Math.floor(ctx.safe*0.5);showToast('🎲 Gone to the wind... Second Chance recovers half!','milestone');}
+      else{amount=0;showToast('🎲 Gone to the wind... bold choice, though.');}
+    }
   } else {
     amount=ctx.safe;
   }
@@ -4646,8 +4941,13 @@ function renderCabinet(){
     onTap(btn,()=>feedFriend(cid));
     grid.appendChild(btn);
   });
-  document.getElementById('goldenBatchBtn').onclick=goldenBatch;
-  document.getElementById('harvestBtn').onclick=harvestButter;
+  const bindBtn=(id,fn)=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.onclick=fn;
+    el.onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;e.preventDefault();if(!e.repeat)fn();};
+  };
+  bindBtn('goldenBatchBtn',goldenBatch);
+  bindBtn('harvestBtn',harvestButter);
 }
 btnTap('butterChip',()=>{renderCabinet();document.getElementById('cabinetModal').classList.add('show');});
 setInterval(()=>{if(modalShown('cabinetModal'))renderCabinet();},1000);
@@ -4677,13 +4977,15 @@ function renderRegular(){
     onTap(b,()=>{claimRegular();renderRegular();});
     body.appendChild(b);
   }
-  const adReset=document.createElement('button');
-  adReset.type='button';
-  adReset.className='ad-reset';
-  adReset.style.marginTop=r.ready?'8px':'12px';
-  adReset.textContent='▶ Prefer a different customer? Watch an ad & reroll';
-  onTap(adReset,()=>watchAdReset('Today\'s Regular',()=>{resetRegularOrder();renderRegular();}));
-  body.appendChild(adReset);
+  if(adsAvailable()){
+    const adReset=document.createElement('button');
+    adReset.type='button';
+    adReset.className='ad-reset';
+    adReset.style.marginTop=r.ready?'8px':'12px';
+    adReset.textContent='▶ Prefer a different customer? Watch an ad & reroll';
+    onTap(adReset,()=>watchAdReset('Today\'s Regular',()=>{resetRegularOrder();renderRegular();}));
+    body.appendChild(adReset);
+  }
 }
 onTap(document.getElementById('regularChip'),()=>{renderRegular();document.getElementById('regularModal').classList.add('show');});
 
@@ -4691,6 +4993,17 @@ onTap(document.getElementById('regularChip'),()=>{renderRegular();document.getEl
 paintNotice();
 setInterval(paintNotice,45000);
 onTap(document.getElementById('noticeBoard'),()=>{const r=bv().regular;if(!(r&&r.claimed))paintNotice();});
+// ══ PROGRESSIVE DISCLOSURE: keep the first session simple ══
+// Butter and Today's Regular are slow-burn retention systems (8h pats, daily
+// orders). Hide their chips until the player has baked a little or started a
+// second season, so the opening HUD is just Quests + the tin.
+function advancedChipsUnlocked(){return (bv().prestige||0)>=1||(bv().lifetime||0)>=25000;}
+function updateAdvancedChips(){
+  const display=advancedChipsUnlocked()?'':'none';
+  ['butterChip','regularChip'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=display;});
+}
+updateAdvancedChips();
+
 // ══ PRODUCTION FLOW PARTICLES ══
 // When helpers are producing, small biscuit emojis float up from the scene.
 let lastProdParticle=0;
@@ -4741,13 +5054,51 @@ function updateHint(){
   else if(upgrades===0&&t>200) hint='⚡ Buy an upgrade to multiply your output!';
   else if(!bv().upgrades.includes('auto_tap')&&clicks>=200&&t>=3000) hint='🤖 Unlock the Tin Tapper in Upgrades!';
   else if(prestige===0&&lt>prestigeReq()*0.1) hint='🌟 You can start a New Season soon!';
-  else if(bv().stars>0&&!bv().starPerks?.eager_hands) hint='⭐ Spend Season Stars in More → Prestige!';
+  else if(bv().stars>0&&!bv().starPerks?.eager_hands) hint='⭐ Spend Season Stars in More → New Season!';
   else if(helpers>0&&helpers<5) hint='🏡 More helpers = more passive biscuits!';
   else if(upgrades>0&&upgrades<5) hint='⚡ Stack upgrades for exponential growth!';
   else if(bv().crits>=5) hint='💥 Lucky taps give CRISPY & GOLDEN crits!';
   else hint='';
   el.textContent=hint;
 }
+// ══ MODAL FOCUS MANAGEMENT ══
+// Keyboard users should land inside an opened dialog and stay inside it on Tab,
+// then return to whatever had focus when it closes.
+(function(){
+  const SEL='a[href],button,input,textarea,select,[tabindex]:not([tabindex="-1"])';
+  let lastFocused=null;
+  const focusables=m=>[...m.querySelectorAll(SEL)].filter(el=>!el.disabled&&el.getClientRects().length>0);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const open=[...document.querySelectorAll('.modal-backdrop.show')];
+    if(!open.length)return;
+    const m=open[open.length-1];
+    const f=focusables(m);
+    if(!f.length){e.preventDefault();return;}
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===first||!m.contains(document.activeElement))){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&(document.activeElement===last||!m.contains(document.activeElement))){e.preventDefault();first.focus();}
+  });
+  const obs=new MutationObserver(muts=>{
+    for(const mut of muts){
+      if(mut.attributeName!=='class')continue;
+      const el=mut.target;
+      if(el.classList.contains('show')){
+        lastFocused=document.activeElement;
+        setTimeout(()=>{
+          if(!el.classList.contains('show'))return;
+          const f=focusables(el);
+          if(f.length)f[0].focus();
+        },60);
+      } else if(lastFocused&&document.contains(lastFocused)){
+        try{lastFocused.focus();}catch(e){}
+        lastFocused=null;
+      }
+    }
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(m=>obs.observe(m,{attributes:true,attributeFilter:['class']}));
+})();
+
 recalc(); seedMilestones();
 checkOffline(); // before tick so lastSave is fresh
 bv().sessionStartEarn=bv().lifetime; // "best session" is measured from here
