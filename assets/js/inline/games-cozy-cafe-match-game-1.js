@@ -2205,23 +2205,7 @@ document.querySelectorAll('.modal-backdrop').forEach(bd => {
   });
 });
 
-// Escape key closes any open modal
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    const gift = $('giftModal');
-    const wasGift = gift && gift.classList.contains('show');
-    document.querySelectorAll('.modal-backdrop.show').forEach(bd => bd.classList.remove('show'));
-    if (wasGift) { const g = $('giftBtn'); if (g) g.focus(); }
-  }
-  if (e.key !== 'Tab') return;
-  const modal = document.querySelector('.modal-backdrop.show');
-  if (!modal) return;
-  const items = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null);
-  if (!items.length) return;
-  const first = items[0], last = items[items.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
+// Modal dialog semantics, focus trap and Escape handling are shared from assets/js/modal-a11y.js (loaded by game-shell.js).
 
 // ============ SEASONAL SYSTEM ============
 function getSeason() {

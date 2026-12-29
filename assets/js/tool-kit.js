@@ -260,8 +260,18 @@
     }
   }
 
+  function loadKioskMode() {
+    if (window.JVDSKiosk || document.getElementById('jvds-kiosk-script')) return;
+    var s = document.createElement('script');
+    s.id = 'jvds-kiosk-script';
+    s.src = '/assets/js/kiosk-mode.js';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function init() {
     applyAccessibility();
+    loadKioskMode();
     renderBadges();
     decorateHubCards();
     decorateGameCards();

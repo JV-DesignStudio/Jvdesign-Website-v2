@@ -121,11 +121,31 @@
     }
   }
 
+  function loadModalA11y() {
+    if (window.JVDSModalA11y || document.getElementById('jvds-modal-a11y-script')) return;
+    var s = document.createElement('script');
+    s.id = 'jvds-modal-a11y-script';
+    s.src = '/assets/js/modal-a11y.js';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function loadKioskMode() {
+    if (window.JVDSKiosk || document.getElementById('jvds-kiosk-script')) return;
+    var s = document.createElement('script');
+    s.id = 'jvds-kiosk-script';
+    s.src = '/assets/js/kiosk-mode.js';
+    s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function wire() {
     injectCss();
     ensureButton();
     ensureLauncher();
     enhanceControls();
+    loadModalA11y();
+    loadKioskMode();
     document.addEventListener('click', function (e) {
       if (navigator.webdriver) return; // let automation click start controls without changing layout
       if (document.documentElement.classList.contains('jvds-immersive')) return;
