@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jiN93c0lE2buuOeyeXpGNFmHj0DG0PToOI80PMrWj4A=' 'sha256-5evz4+/nSL0J3i7t6KZS2pskeIyRx23g5UiEu9KjXp8=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
-<meta name="description" content="Play Sky High, a fun free browser game by JVDesignStudio.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jiN93c0lE2buuOeyeXpGNFmHj0DG0PToOI80PMrWj4A=' 'sha256-80GxuWpUfAydrtfh/8VjlcAZZXYUE333hZCQ0UswYdk=' blob: https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; worker-src 'self' blob:; child-src 'self' blob:">
+<meta name="description" content="Play Sky High With Friends, a fun free browser game by JVDesignStudio.">
 <link rel="icon" href="../logo.png" type="image/png">
 <meta name="theme-color" content="#BC4749">
 <link rel="canonical" href="https://jvdesignstudio.co.uk/games/sky_high_with_friends.html">
     <meta name="robots" content="index, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-<title>Sky High: Free Browser Game | JVDesignStudio</title>
+<title>Sky High With Friends: Free Browser Game | JVDesignStudio</title>
 <style>
 
   /* ============================================================
@@ -96,6 +96,8 @@
   }
   .hud .pill.hud-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.12); }
   body[data-mode="playing"] .hud .pill.hud-btn { display: block; }
+  .hud .pill.dash-pill { display: none; color: var(--accent-3); }
+  body[data-dash="1"] .hud .pill.dash-pill { display: inline-block; }
 
   .overlay {
     position: fixed;
@@ -264,6 +266,32 @@
     align-items: center;
     gap: 7px;
     margin-top: 8px;
+  }
+  .mode-chip {
+    pointer-events: auto;
+    background: rgba(92, 219, 255, 0.12);
+    border: 1px solid var(--accent-3);
+    color: var(--accent-3);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  @media (hover:hover) { .mode-chip:hover { background: rgba(92, 219, 255, 0.22); } }
+  .mode-chip:active { transform: scale(0.94); }
+  .next-goal {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-3);
+    text-align: center;
+    min-height: 14px;
+    letter-spacing: 0.3px;
   }
 
   .menu-corner-grid {
@@ -1128,6 +1156,9 @@
 .lb-loading { text-align: center; padding: 24px; opacity: 0.5; font-size: 14px; }
 .lb-empty { text-align: center; padding: 20px; opacity: 0.5; font-size: 14px; }
 .lb-week { text-align: center; font-size: 11px; opacity: 0.5; margin-bottom: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+#leaderboard-panel { z-index: 20; }
+#nickname-prompt { z-index: 30; }
+button:focus-visible, input:focus-visible, .char-btn:focus-visible, .shop-item:focus-visible { outline: 3px solid var(--accent-3); outline-offset: 2px; }
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce){
@@ -1148,9 +1179,6 @@
   .panel-gear{width:44px;height:44px;}
 }
 
-
-body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-@media(max-width:760px){body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}}
 </style>
     <meta property="og:type"        content="website">
     <meta property="og:url"         content="https://jvdesignstudio.co.uk/games/sky_high_with_friends.html">
@@ -1222,7 +1250,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
 <div id="loading">
   <div class="loading-inner">
     <div class="loading-pet">🐢</div>
-    <div class="loading-title">Sky High</div>
+    <div class="loading-title">Sky High With Friends</div>
     <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
     <div class="loading-pct" id="loading-pct">0%</div>
   </div>
@@ -1244,7 +1272,8 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
     <div class="ftue-steps">
       <div class="ftue-step"><span class="ftue-icon">📱</span><span id="ftue-ctrl-text">Tilt to steer</span></div>
       <div class="ftue-step"><span class="ftue-icon">🦘</span><span>Land on platforms to jump</span></div>
-      <div class="ftue-step"><span class="ftue-icon">🪙</span><span>Collect coins & dodge wasps</span></div>
+      <div class="ftue-step"><span class="ftue-icon">🪙</span><span>Collect coins & dodge hazards</span></div>
+      <div class="ftue-step"><span class="ftue-icon">🎯</span><span>Land in the middle of a platform for a Perfect bonus</span></div>
     </div>
     <button class="btn" id="ftue-go">Got it - Play!</button>
   </div>
@@ -1276,7 +1305,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
 <div class="overlay hidden" id="leaderboard-panel">
   <div class="panel shop-panel" style="max-width:420px">
     <div class="shop-header">
-      <h2>Weekly Best</h2>
+      <h1>🏆 Weekly Board</h1>
     </div>
     <div class="lb-week" id="lb-week-label"></div>
     <div id="lb-list" class="lb-list"></div>
@@ -1292,13 +1321,14 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
 </div>
 
 <div id="wrap">
-  <canvas id="game" width="420" height="700" role="img" aria-label="Sky High game. Tilt your device to steer your character upward."></canvas>
+  <canvas id="game" width="420" height="700" role="img" aria-label="Sky High With Friends game. Steer your character upward using your chosen controls."></canvas>
 </div>
 <div id="touchBtns"><button class="tbtn" id="tbtnL" aria-label="Move left">◀</button><button class="tbtn" id="tbtnR" aria-label="Move right">▶</button></div>
 
 <div class="hud">
   <div class="pill"><span class="label">Height</span><span id="hud-height">0m</span></div>
   <div class="pill coins"><span class="label">Coins</span><span id="hud-coins">0</span></div>
+  <div class="pill dash-pill" id="hud-timer"><span class="label">Time</span><span id="hud-time">60s</span></div>
   <button class="pill hud-btn" id="pause-btn" aria-label="Pause game">⏸</button>
 </div>
 
@@ -1322,11 +1352,12 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
   </div>
 
   <div class="menu-title-wrap">
-    <h1 class="game-title">Sky High</h1>
+    <h1 class="game-title">Sky High With Friends</h1>
     <div class="title-under">
       <div class="event-banner menu-anim hidden" id="event-banner" style="animation-delay:.15s"></div>
       <div class="daily-mod-badge menu-anim" id="dailyModBadge" style="animation-delay:.2s"></div>
       <div class="streak-badge menu-anim" id="streak-badge" style="animation-delay:.26s">🔥 <span id="streak-num">0</span> day streak</div>
+      <button class="mode-chip menu-anim" id="dash-btn" aria-label="Start Sky Dash sixty second challenge">⚡ Sky Dash · 60s</button>
     </div>
   </div>
 
@@ -1341,6 +1372,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
     <div class="char-label menu-anim" style="animation-delay:.14s">Your jumper</div>
     <div class="char-row menu-anim" id="char-row" style="animation-delay:.18s"></div>
     <div class="char-unlock-hint" id="char-unlock-hint"></div>
+    <div class="next-goal" id="next-goal"></div>
     <button class="btn play-big menu-anim" id="play-btn" aria-label="Start playing" style="animation-delay:.08s">▶&nbsp; Play</button>
     <div class="menu-hint menu-anim" id="controls-hint" style="animation-delay:.4s">
       <span class="keys-hint"><span class="key">←</span><span class="key">→</span> / <span class="key">A</span><span class="key">D</span> steer · wraps around edges</span>
@@ -1379,7 +1411,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
 <!-- ===== GAME OVER ===== -->
 <div class="overlay hidden" id="gameover">
   <div class="panel">
-    <h2>You Fell!</h2>
+    <h2 id="go-title">You Fell!</h2>
     <div class="newbest-banner" id="go-newbest">⭐ NEW BEST! ⭐</div>
     <div class="stats">
       <div class="stat"><div class="v" id="go-height">0m</div><div class="l">Height</div></div>
@@ -1422,10 +1454,11 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
 <div class="overlay hidden" id="modchooser">
   <div class="panel">
     <h2>Choose a Sky</h2>
-    <p>Every run gets a twist - pick yours.</p>
+    <p>Pick the twist for this run. Skip to play today's sky.</p>
     <div class="mod-cards" id="mod-cards"></div>
     <div class="btn-row" style="margin-top: 16px;">
-      <button class="btn secondary small" id="mod-skip-btn">Plain Skies</button>
+      <button class="btn secondary small" id="mod-skip-btn">Skip - Today's Sky</button>
+      <button class="btn secondary small" id="mod-back-btn">Back</button>
     </div>
   </div>
 </div>
@@ -1454,7 +1487,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
       <button class="btn danger small" id="pz-quit-btn" aria-label="Quit to menu">Quit</button>
     </div>
     <div class="btn-row">
-      <button class="btn secondary small" id="pz-leaderboard-btn" aria-label="View weekly best">🏆 Weekly best</button>
+      <button class="btn secondary small" id="pz-leaderboard-btn" aria-label="View leaderboard">🏆 Leaderboard</button>
     </div>
   </div>
 </div>
@@ -1519,7 +1552,8 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
     </div>
 
     <div class="setting-row">
-      <span class="setting-label">Weekly board: <span style="color:var(--accent);font-weight:800">This device only</span></span>
+      <span class="setting-label">Board Name: <span id="settings-nick-label" style="color:var(--accent);font-weight:800">Not set</span></span>
+      <button class="toggle-btn" id="settings-nick-btn">Change</button>
     </div>
 
     <div class="setting-row">
@@ -1555,7 +1589,7 @@ body:has(#cookie-banner) #menu .menu-bottom{padding-bottom:calc(64px + env(safe-
    Version lives in /version.json (single source of truth) and is stamped
    here by release.mjs - `node release.mjs --notes "..."` does a full release.
    ============================================================================ */
-const GAME_VERSION = { v: '4.3', code: 18, date: '2026-11-04', codename: 'Clear Skies' };
+const GAME_VERSION = { v: '4.6', code: 21, date: '2026-12-29', codename: 'Friends in Action' };
 const GAME_VERSION_STR = 'v' + GAME_VERSION.v + (GAME_VERSION.codename ? ' "' + GAME_VERSION.codename + '" ' : ' ') + '(build ' + GAME_VERSION.code + ')';
 
 const canvas = document.getElementById('game');
@@ -1610,13 +1644,13 @@ function getDailyModifier() {
   return dailyPool[daysSinceEpochLocal() % dailyPool.length];
 }
 
-/* The modifier actually in effect for this run: the player's pre-run pick,
-   or today's daily modifier if they skipped the choice. Dedupes same id. */
+/* The modifier actually in effect for this run: the player's pre-run pick
+   replaces today's daily twist; skipping uses the daily twist. Weekly runs use
+   one fixed ruleset for everyone (no modifiers). */
 function activeModifiers() {
-  const list = [getDailyModifier()];
-  if (state.modifier) list.push(state.modifier);
-  const seen = new Set();
-  return list.filter(m => { if (!m || seen.has(m.id)) return false; seen.add(m.id); return true; });
+  if (state.weekly || state.dash) return [];
+  if (state.modifier) return [state.modifier];
+  return [getDailyModifier()];
 }
 function modMult(key) {
   let v = 1;
@@ -1629,17 +1663,17 @@ function modMult(key) {
 
 const CHARS = {
   turtle:  { body: '#4caf50', accent: '#2e7d32', eye: '#fff', iris: '#5d4037', name: 'Pip the Turtle',    emoji: '🐢', unlockM: 0,
-             perk: 'sturdy', perkName: 'Sturdy Shell', perkDesc: 'Hazards hit 50% softer' },
-  fox:     { body: '#8b5cf6', accent: '#4c1d95', eye: '#fff', iris: '#7c3aed', name: 'Lumo the Fox',      emoji: '🦊', unlockM: 750,
-             perk: 'speed',  perkName: 'Agile',       perkDesc: 'Sharper steering' },
-  tiger:   { body: '#ec4899', accent: '#831843', eye: '#fff', iris: '#be185d', name: 'Ember the Tiger',   emoji: '🐯', unlockM: 2500,
-             perk: 'spring', perkName: 'Big Bounce',  perkDesc: 'Springs launch 15% higher' },
-  axolotl: { body: '#f48fb1', accent: '#ad1457', eye: '#fff', iris: '#1a1a2e', name: 'Echo the Axolotl',  emoji: '🦎', unlockM: 4500,
-             perk: 'magnet', perkName: 'Magnetic',    perkDesc: 'Bigger coin reach, magnets last 2s longer' },
-  stardust:{ body: '#e0e7ff', accent: '#4338ca', eye: '#fff', iris: '#6d28d9', name: 'Stardust',           emoji: '✨', unlockM: 12000,
-             perk: 'celestial', perkName: 'Star Trail', perkDesc: 'Leaves a stardust trail · +10% coins', secret: true },
-  prism:    { body: '#c4b5fd', accent: '#5b21b6', eye: '#fff', iris: '#4c1d95', name: 'Prism',              emoji: '🔮', unlockM: 24000,
-             perk: 'prismatic', perkName: 'Prismatic', perkDesc: 'Rainbow trail · +15% coins', secret: true },
+             perk: 'sturdy', perkName: 'Sturdy Shell', perkDesc: 'Hazards knock you half as hard and you recover faster' },
+  fox:     { body: '#8b5cf6', accent: '#4c1d95', eye: '#fff', iris: '#7c3aed', name: 'Lumo the Fox',      emoji: '🦊', unlockM: 300,
+             perk: 'speed',  perkName: 'Agile',       perkDesc: 'Faster top speed and quicker steering' },
+  tiger:   { body: '#ec4899', accent: '#831843', eye: '#fff', iris: '#be185d', name: 'Ember the Tiger',   emoji: '🐯', unlockM: 700,
+             perk: 'spring', perkName: 'Big Bounce',  perkDesc: 'Springs launch 15% higher and give +2 coins' },
+  axolotl: { body: '#f48fb1', accent: '#ad1457', eye: '#fff', iris: '#1a1a2e', name: 'Echo the Axolotl',  emoji: '🦎', unlockM: 1200,
+             perk: 'magnet', perkName: 'Magnetic',    perkDesc: 'Starts with a short coin magnet; bigger reach' },
+  stardust:{ body: '#e0e7ff', accent: '#4338ca', eye: '#fff', iris: '#6d28d9', name: 'Stardust',           emoji: '✨', unlockM: 2000,
+             perk: 'celestial', perkName: 'Star Trail', perkDesc: 'Stardust trail, +10% coins and a gentle coin pull', secret: true },
+  prism:    { body: '#c4b5fd', accent: '#5b21b6', eye: '#fff', iris: '#4c1d95', name: 'Prism',              emoji: '🔮', unlockM: 3000,
+             perk: 'prismatic', perkName: 'Prismatic', perkDesc: 'Rainbow trail, +15% coins; every 5-coin combo adds +5', secret: true },
 };
 const CHAR_ORDER = ['turtle', 'fox', 'tiger', 'axolotl', 'stardust', 'prism'];
 function perkActive(p) {
@@ -1724,10 +1758,10 @@ const COSMETICS = {
    The long-term coin sink: each track has 5 levels, cost scales geometrically,
    and every level is felt in the run. */
 const UPGRADES = [
-  { id: 'coinValue',  name: 'Golden Touch',  icon: '🪙', desc: '+5% coin value per level',        max: 5, base: 60,  mult: 1.8, per: 0.05 },
-  { id: 'springBoost',name: 'Springy Soles', icon: '👟', desc: '+8% jump power per level',        max: 5, base: 80,  mult: 1.8, per: 0.08 },
-  { id: 'magnetTime', name: 'Magnet Master', icon: '🧲', desc: '+0.6s magnet duration per level', max: 5, base: 70,  mult: 1.8, per: 0.04 },
-  { id: 'luck',       name: 'Lucky Charm',   icon: '🍀', desc: '+12% power-up chance per level',  max: 5, base: 90,  mult: 1.8, per: 0.12 },
+  { id: 'coinValue',  name: 'Golden Touch',  icon: '🪙', desc: '+5% coin value per level',        max: 5, base: 45,  mult: 1.8, per: 0.05 },
+  { id: 'springBoost',name: 'Springy Soles', icon: '👟', desc: '+8% jump power per level',        max: 5, base: 60,  mult: 1.8, per: 0.08 },
+  { id: 'magnetTime', name: 'Magnet Master', icon: '🧲', desc: '+0.6s magnet duration per level', max: 5, base: 55,  mult: 1.8, per: 0.04 },
+  { id: 'luck',       name: 'Lucky Charm',   icon: '🍀', desc: '+12% power-up chance per level',  max: 5, base: 70,  mult: 1.8, per: 0.12 },
 ];
 function upgradeLevel(id) {
   return (save.upgrades && save.upgrades[id]) || 0;
@@ -1746,6 +1780,7 @@ function defaultSave() {
     bestHeight: 0,
     lifetimeCoins: 0,
     coins: 0,
+    nextRunBonus: 0,
     unlockedChars: ['turtle'],
     owned: { hat: ['none'], skin: ['default'], aura: ['none'] },
     equipped: {
@@ -1758,6 +1793,7 @@ function defaultSave() {
     },
     upgrades: { coinValue: 0, springBoost: 0, magnetTime: 0, luck: 0 },
     weeklyBest: { seed: 0, best: 0 },
+    dashBest: 0,
     missions: { date: null, best: {}, claimed: [] },
     achievements: [],
     xp: 0,
@@ -1772,7 +1808,7 @@ function defaultSave() {
     bestStreak: 0,
     // Daily wheel - reset each calendar day
     dailySpinDate: null,   // 'YYYY-MM-DD' of last spin (replaces old boolean dailySpin)
-    settings: { sound: true, music: true, controls: 'tilt', haptics: true, shake: true, particles: true, ghost: true, notifications: true },
+    settings: { sound: true, music: true, controls: 'tilt', haptics: true, shake: true, particles: true, ghost: true, notifications: false },
     firstPlayTs: Date.now(),
     tutorialDone: false,
     deviceId: null,
@@ -1780,6 +1816,8 @@ function defaultSave() {
   };
 }
 
+let saveLoadError = false;
+let persistWarned = false;
 let save = loadSave();
 
 function loadSave() {
@@ -1787,6 +1825,7 @@ function loadSave() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return defaultSave();
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad save shape');
     const def = defaultSave();
     return Object.assign(def, parsed, {
       owned: Object.assign(def.owned, parsed.owned || {}),
@@ -1797,6 +1836,7 @@ function loadSave() {
       missions: Object.assign(def.missions, parsed.missions || {}),
     });
   } catch (e) {
+    saveLoadError = true;
     console.warn('Save load failed', e);
     return defaultSave();
   }
@@ -1804,21 +1844,30 @@ function loadSave() {
 
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
-  catch (e) { console.warn('Save failed', e); }
-  try {
-    var arc = JSON.parse(localStorage.getItem('jvds_game_sky-high-with-friends') || '{}');
-    arc.highScore = Math.max(arc.highScore || 0, save.bestHeight || 0);
-    arc.best = arc.highScore;
-    arc.gamesPlayed = save._plays || arc.gamesPlayed || 0;
-    arc.xp = save.xp || 0;
-    arc.lastPlayed = new Date().toISOString();
-    localStorage.setItem('jvds_game_sky-high-with-friends', JSON.stringify(arc));
-  } catch (e) {}
+  catch (e) {
+    console.warn('Save failed', e);
+    if (!persistWarned) {
+      persistWarned = true;
+      showToast("Couldn't save progress on this device");
+    }
+  }
 }
 
 /* ══════════════════════════════════════════════════
    WEEKLY LEADERBOARD
    ══════════════════════════════════════════════════ */
+const LEADERBOARD_URL = 'https://sky-high-scores.jvdesignstudio.workers.dev';
+
+function lbDeviceId() {
+  if (save.deviceId) return save.deviceId;
+  save.deviceId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+  persist();
+  return save.deviceId;
+}
+
 function lbWeekLabel(seed) {
   // seed = YYYYWW, e.g. 202649 → "Week 49, 2026"
   const yr = Math.floor(seed / 100);
@@ -1826,21 +1875,38 @@ function lbWeekLabel(seed) {
   return `Week ${wk}, ${yr}`;
 }
 
-function lbSubmit() {
-  return Promise.resolve(null);
+function lbSubmit(weekSeed, heightM) {
+  if (!save.nickname) return Promise.resolve(null);
+  return fetch(LEADERBOARD_URL + '/score', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ weekSeed, heightM, deviceId: lbDeviceId(), name: save.nickname }),
+  }).then(r => r.json()).catch(() => null);
 }
 
-function lbFetch() {
-  return Promise.resolve(null);
+function lbFetch(weekSeed) {
+  return fetch(`${LEADERBOARD_URL}/scores?week=${weekSeed}&deviceId=${encodeURIComponent(lbDeviceId())}`)
+    .then(r => r.json()).catch(() => null);
 }
 
 /* Show nickname prompt.
    fromSettings = true → no skip, pre-fill current name, allow empty to opt-out */
 function showNicknamePrompt(fromSettings) {
   const overlay = document.getElementById('nickname-prompt');
-  const input   = document.getElementById('nickname-input');
   const msg     = document.getElementById('nick-prompt-msg');
-  const skipBtn = document.getElementById('nick-skip-btn');
+  // Clone every control each time so old listeners never stack
+  let input = document.getElementById('nickname-input');
+  const newInput = input.cloneNode(true);
+  input.replaceWith(newInput);
+  input = newInput;
+  let skipBtn = document.getElementById('nick-skip-btn');
+  const newSkip = skipBtn.cloneNode(true);
+  skipBtn.replaceWith(newSkip);
+  skipBtn = newSkip;
+  let saveBtn = document.getElementById('nick-save-btn');
+  const newSave = saveBtn.cloneNode(true);
+  saveBtn.replaceWith(newSave);
+  saveBtn = newSave;
 
   input.value = (save.nickname && save.nickname !== '') ? save.nickname : '';
 
@@ -1848,7 +1914,7 @@ function showNicknamePrompt(fromSettings) {
     msg.textContent = 'Change your leaderboard name. Leave blank to remove yourself from the board.';
     skipBtn.textContent = 'Cancel';
   } else {
-    msg.textContent = 'You made the weekly leaderboard! Enter a name to show up on it.';
+    msg.textContent = 'You made the weekly leaderboard! A name, height and random device ID go to the weekly board. Skip to stay off it.';
     skipBtn.textContent = 'Skip';
   }
 
@@ -1886,15 +1952,9 @@ function showNicknamePrompt(fromSettings) {
     }
   }
 
-  // Replace listeners each time to avoid stacking
-  const saveBtn = document.getElementById('nick-save-btn');
-  const newSave = saveBtn.cloneNode(true);
-  const newSkip = skipBtn.cloneNode(true);
-  saveBtn.replaceWith(newSave);
-  skipBtn.replaceWith(newSkip);
-  document.getElementById('nick-save-btn').addEventListener('click', () => { SFX.click(); onSave(); });
-  document.getElementById('nick-skip-btn').addEventListener('click', () => { SFX.click(); onSkip(); });
-  document.getElementById('nickname-input').addEventListener('keydown', e => {
+  saveBtn.addEventListener('click', () => { SFX.click(); onSave(); });
+  skipBtn.addEventListener('click', () => { SFX.click(); onSkip(); });
+  input.addEventListener('keydown', e => {
     if (e.key === 'Enter') { SFX.click(); onSave(); }
   });
 }
@@ -1914,20 +1974,71 @@ function showLeaderboard() {
   const myRank  = document.getElementById('lb-myrank');
   const joinDiv = document.getElementById('lb-join');
   const weekLbl = document.getElementById('lb-week-label');
-  const seed = weeklySeed();
-  const best = (save.weeklyBest && save.weeklyBest.seed === seed) ? save.weeklyBest.best : 0;
 
-  weekLbl.textContent = lbWeekLabel(seed);
-  list.innerHTML = best > 0
-    ? '<div class="lb-row me"><span class="lb-rank">1</span><span class="lb-name">You (this device)</span><span class="lb-score">' + Math.round(best) + 'm</span></div>'
-    : '<div class="lb-empty">No weekly run yet. Play the Weekly challenge to set a local best.</div>';
+  weekLbl.textContent = lbWeekLabel(weeklySeed());
+  list.innerHTML   = '<div class="lb-loading">Loading…</div>';
   myRank.classList.add('hidden');
   joinDiv.classList.add('hidden');
   panel.classList.remove('hidden');
+
+  lbFetch(weeklySeed()).then(data => {
+    list.innerHTML = '';
+
+    if (!data || !data.scores) {
+      list.innerHTML = '<div class="lb-empty">Could not load board - check your connection.</div>';
+      return;
+    }
+
+    if (data.scores.length === 0) {
+      list.innerHTML = '<div class="lb-empty">No scores yet this week - be the first!</div>';
+    } else {
+      const medals = ['🥇', '🥈', '🥉'];
+      for (const s of data.scores) {
+        const row = document.createElement('div');
+        row.className = 'lb-row' + (s.isMe ? ' me' : '');
+        const rankStr = s.rank <= 3 ? medals[s.rank - 1] : `#${s.rank}`;
+        const rankEl = document.createElement('span');
+        rankEl.className = 'lb-rank';
+        rankEl.textContent = rankStr;
+        const nameEl = document.createElement('span');
+        nameEl.className = 'lb-name';
+        nameEl.textContent = s.name + (s.isMe ? ' (you)' : '');
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'lb-score';
+        scoreEl.textContent = s.heightM + 'm';
+        row.append(rankEl, nameEl, scoreEl);
+        list.appendChild(row);
+      }
+    }
+
+    if (data.myRank && data.myRank > 10) {
+      myRank.textContent = `Your rank: #${data.myRank} of ${data.total}`;
+      myRank.classList.remove('hidden');
+    }
+
+    if (save.nickname === null) {
+      joinDiv.classList.remove('hidden');
+    }
+  });
 }
 
+/* Called at end of a weekly run if it's a new weekly best */
 function triggerLeaderboardFlow(heightM) {
-  if (heightM > 0) showToast('Weekly best: ' + Math.round(heightM) + 'm on this device.');
+  if (save.nickname === null) {
+    // First time: ask for a name after the game-over panel settles, but only
+    // if the player is still looking at that panel (not mid-retry).
+    setTimeout(() => {
+      if (state.mode === 'dead' && save.nickname === null) showNicknamePrompt(false);
+    }, 600);
+  } else if (save.nickname !== '') {
+    // Auto-submit silently, toast the rank
+    lbSubmit(weeklySeed(), heightM).then(result => {
+      if (result && result.rank) {
+        setTimeout(() => showToast(`🏆 You're #${result.rank} of ${result.total} this week!`), 800);
+      }
+    });
+  }
+  // nickname === '' means opted out - do nothing
 }
 
 /* ---------- Sound system ----------
@@ -2172,12 +2283,13 @@ function checkAchievements(runStats) {
    goals, evaluated when a run ends. Completing one auto-banks the coin
    reward - no claim button to forget. */
 const MISSIONS = [
-  { id: 'height',  icon: '⛰️', name: 'Sky Walker',   reward: 30, target: () => 300 + (daysSinceEpochLocal() % 3) * 300, value: r => r.heightM,        fmt: t => `Reach ${t}m in one run` },
-  { id: 'coins',   icon: '🪙', name: 'Coin Purse',   reward: 30, target: () => 20 + (daysSinceEpochLocal() % 3) * 10,   value: r => r.runCoins,       fmt: t => `Collect ${t} coins in one run` },
-  { id: 'near',    icon: '💨', name: 'Daredevil',    reward: 35, target: () => 3,  value: r => r.nearMisses,             fmt: () => 'Bank 3 near-misses in one run' },
-  { id: 'hits',    icon: '🛡️', name: 'Storm Rider',  reward: 35, target: () => 2,  value: r => r.hazardHits,             fmt: () => 'Survive 2 hazard hits in one run' },
-  { id: 'springs', icon: '🌀', name: 'Spring Loaded',reward: 25, target: () => 5,  value: r => r.springBounces,          fmt: () => 'Bounce on 5 springs in one run' },
-  { id: 'power',   icon: '🚀', name: 'Fully Loaded', reward: 30, target: () => 2,  value: r => r.powerupsGrabbed,        fmt: () => 'Grab 2 power-ups in one run' },
+  { id: 'height',  icon: '⛰️', name: 'Sky Walker',   reward: 40, target: () => 100 + (daysSinceEpochLocal() % 3) * 100, value: r => r.heightM,        fmt: t => `Reach ${t}m in one run` },
+  { id: 'coins',   icon: '🪙', name: 'Coin Purse',   reward: 40, target: () => 20 + (daysSinceEpochLocal() % 3) * 10,   value: r => r.runCoins,       fmt: t => `Collect ${t} coins in one run` },
+  { id: 'near',    icon: '💨', name: 'Daredevil',    reward: 45, target: () => 3,  value: r => r.nearMisses,             fmt: () => 'Bank 3 near-misses in one run' },
+  { id: 'shield',  icon: '🛡️', name: 'Shield Saver', reward: 50, target: () => 1,  value: r => r.shieldBlocks,           fmt: () => 'Block a hazard with a shield' },
+  { id: 'perfect', icon: '🎯', name: 'Bullseye',     reward: 45, target: () => 3,  value: r => r.perfectLandings,        fmt: () => 'Land 3 perfect platform jumps in one run' },
+  { id: 'springs', icon: '🌀', name: 'Spring Loaded',reward: 35, target: () => 5,  value: r => r.springBounces,          fmt: () => 'Bounce on 5 springs in one run' },
+  { id: 'power',   icon: '🚀', name: 'Fully Loaded', reward: 40, target: () => 2,  value: r => r.powerupsGrabbed,        fmt: () => 'Grab 2 power-ups in one run' },
 ];
 function todaysMissions() {
   const rand = mulberry32(daysSinceEpochLocal() + 7);
@@ -2202,6 +2314,8 @@ function evaluateMissions() {
     runCoins: state.runCoins,
     nearMisses: state.nearMisses,
     hazardHits: state.hazardHits,
+    shieldBlocks: state.shieldBlocks,
+    perfectLandings: state.perfectLandings,
     springBounces: state.springBounces,
     powerupsGrabbed: state.powerupsGrabbed,
   };
@@ -2339,18 +2453,22 @@ function getGhostPosAtFrame(f) {
 function getGhostPosAtFrame2(f) {
   if (!save.ghostRun2 || save.ghostRun2.length < 6) return null;
   const arr = save.ghostRun2;
-  let c = 0; while (c + 3 < arr.length && arr[c + 3] <= f) c += 3;
-  if (c + 3 >= arr.length) return null;
-  const f0 = arr[c], x0 = arr[c+1], y0 = arr[c+2], f1 = arr[c+3], x1 = arr[c+4], y1 = arr[c+5];
-  return { x: x0 + (x1-x0) * ((f-f0)/(f1-f0)), y: y0 + (y1-y0) * ((f-f0)/(f1-f0)) };
+  while (state.ghostCursor2 + 3 < arr.length && arr[state.ghostCursor2 + 3] <= f) state.ghostCursor2 += 3;
+  const i = state.ghostCursor2;
+  if (i + 3 >= arr.length) return null;
+  const f0 = arr[i], x0 = arr[i+1], y0 = arr[i+2], f1 = arr[i+3], x1 = arr[i+4], y1 = arr[i+5];
+  const t = (f - f0) / (f1 - f0);
+  return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t };
 }
 function getGhostPosAtFrame3(f) {
   if (!save.ghostRun3 || save.ghostRun3.length < 6) return null;
   const arr = save.ghostRun3;
-  let c = 0; while (c + 3 < arr.length && arr[c + 3] <= f) c += 3;
-  if (c + 3 >= arr.length) return null;
-  const f0 = arr[c], x0 = arr[c+1], y0 = arr[c+2], f1 = arr[c+3], x1 = arr[c+4], y1 = arr[c+5];
-  return { x: x0 + (x1-x0) * ((f-f0)/(f1-f0)), y: y0 + (y1-y0) * ((f-f0)/(f1-f0)) };
+  while (state.ghostCursor3 + 3 < arr.length && arr[state.ghostCursor3 + 3] <= f) state.ghostCursor3 += 3;
+  const i = state.ghostCursor3;
+  if (i + 3 >= arr.length) return null;
+  const f0 = arr[i], x0 = arr[i+1], y0 = arr[i+2], f1 = arr[i+3], x1 = arr[i+4], y1 = arr[i+5];
+  const t = (f - f0) / (f1 - f0);
+  return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t };
 }
 
 const state = {
@@ -2384,12 +2502,19 @@ const state = {
   bestBeaten: false,    // one-time NEW BEST fanfare per run
   magnetFrames: 0,
   lastZone: -1,
-  ghostCursor: 0,       // monotonic replay index for the ghost
+  ghostCursor: 0,       // monotonic replay index for the ghosts
+  ghostCursor2: 0,
+  ghostCursor3: 0,
   lastHudH: -1, lastHudC: -1, // last values pushed to the HUD DOM
   /* ── v1.1 additions ── */
   modifier: null,       // run modifier picked in the pre-run chooser
   weekly: false,        // weekly challenge mode
-  tower: null,          // prebuilt deterministic platform stack (weekly)
+  dash: false,          // Sky Dash 60-second mode
+  dashFrames: 0,
+  lastHudT: -1,
+  finishedTimeUp: false,
+  perfectLandings: 0,
+  tower: null,          // prebuilt deterministic platform stack (weekly / dash)
   towerIdx: 0,
   towerSeed: 0,
   nearMisses: 0,        // close calls this run → bonus XP at death
@@ -2397,8 +2522,10 @@ const state = {
   recordedRun: false,
   bank: null,           // snapshot of what a death banked (rolled back on continue)
   hazardHits: 0,
+  shieldBlocks: 0,
   springBounces: 0,
   powerupsGrabbed: 0,
+  lastBankedCoins: 0,
   deathTumble: 0,       // rotation angle for death tumble animation
   deathFallVy: 0,       // downward velocity during death tumble
   /* ── v4.1 expression system ── */
@@ -2416,6 +2543,7 @@ const state = {
 /* HUD elements cached once - update() used to re-query the DOM every frame */
 const hudHeightEl = document.getElementById('hud-height');
 const hudCoinsEl = document.getElementById('hud-coins');
+const hudTimeEl = document.getElementById('hud-time');
 
 /* ---------- Auto quality governor ----------
    Weak phones: drop render resolution before dropping frames. Steps the
@@ -2437,11 +2565,17 @@ function fpsTick(now) {
   fpsFrames = 0;
   fpsWindowStart = now;
   if (fps < 45 && qualityStep < DPR_STEPS.length - 1) {
-    qualityStep++;
+    const before = currentDpr();
     goodStreak = 0;
-    resize(); // re-applies the new DPR and rebuilds screen sprites
+    while (qualityStep < DPR_STEPS.length - 1 && currentDpr() === before) qualityStep++;
+    if (currentDpr() !== before) resize();
   } else if (fps > 57 && qualityStep > 0) {
-    if (++goodStreak >= 4) { qualityStep--; goodStreak = 0; resize(); }
+    if (++goodStreak >= 4) {
+      const before = currentDpr();
+      goodStreak = 0;
+      while (qualityStep > 0 && currentDpr() === before) qualityStep--;
+      if (currentDpr() !== before) resize();
+    }
   } else {
     goodStreak = 0;
   }
@@ -2454,18 +2588,21 @@ function fpsTick(now) {
    real cost to dodge around without being an instant fail state.
    Power-ups: jetpack (brief flight, ignores platforms) and shield (absorbs
    one hazard hit). Both spawn like coins, off the platform's surface. */
-const HAZARD_START_M = 500;
-const POWERUP_START_M = 200;
+const HAZARD_START_M = 300;
+const POWERUP_START_M = 150;
+const WEEKLY_VW = 420;               // virtual playfield width shared by seeded towers
+const WEEKLY_TOWER_COUNT = 4000;     // deterministic run-up to about 26,000m
+const DASH_SECONDS = 60;             // Sky Dash timed mode length
 
 const ZONES = [
   { name: 'Meadow',    minM: 0,    sky: ['#87ceeb', '#b3e5fc'], plat: '#66bb6a', platEdge: '#2e7d32' },
-  { name: 'Dusk',      minM: 1000, sky: ['#5d3a82', '#ff7043'], plat: '#8d6e63', platEdge: '#3e2723' },
-  { name: 'Night Sky', minM: 5000, sky: ['#0d0633', '#1a0a4a'], plat: '#7e57c2', platEdge: '#311b92' },
-  { name: 'Aurora',    minM: 8000, sky: ['#02131f', '#0b3d3b'], plat: '#26a69a', platEdge: '#004d40' },
-  { name: 'Cosmos',    minM: 12000, sky: ['#01010a', '#1a0a2e'], plat: '#7c4dff', platEdge: '#2a0a4a' },
-  { name: 'Void',      minM: 16000, sky: ['#000000', '#0d020d'], plat: '#1a1a2e', platEdge: '#000000' },
-  { name: 'Infinity',  minM: 20000, sky: ['#000000', '#1a0033'], plat: '#e0e7ff', platEdge: '#4338ca' },
-  { name: 'Infinite',  minM: 24000, sky: ['#000000', '#0a001a'], plat: '#fff', platEdge: '#e0e7ff' },
+  { name: 'Dusk',      minM: 300,  sky: ['#5d3a82', '#ff7043'], plat: '#8d6e63', platEdge: '#3e2723' },
+  { name: 'Night Sky', minM: 700,  sky: ['#0d0633', '#1a0a4a'], plat: '#7e57c2', platEdge: '#311b92' },
+  { name: 'Aurora',    minM: 1200, sky: ['#02131f', '#0b3d3b'], plat: '#26a69a', platEdge: '#004d40' },
+  { name: 'Cosmos',    minM: 2000, sky: ['#01010a', '#1a0a2e'], plat: '#7c4dff', platEdge: '#2a0a4a' },
+  { name: 'Void',      minM: 3000, sky: ['#000000', '#0d020d'], plat: '#1a1a2e', platEdge: '#000000' },
+  { name: 'Infinity',  minM: 4500, sky: ['#000000', '#1a0033'], plat: '#e0e7ff', platEdge: '#4338ca' },
+  { name: 'Infinite',  minM: 6000, sky: ['#000000', '#0a001a'], plat: '#fff', platEdge: '#e0e7ff' },
 ];
 
 function getZone(m) {
@@ -2509,7 +2646,12 @@ function isoWeek(d) {
 }
 function weeklySeed() {
   const d = new Date();
-  return d.getFullYear() * 100 + isoWeek(d);
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil((((t - yearStart) / 86400000) + 1) / 7);
+  return t.getUTCFullYear() * 100 + wk;
 }
 
 /* Vertical gap between platforms. Grows gently with altitude so deep runs
@@ -2521,10 +2663,11 @@ function gapFor(h, rand) {
   return 52 + rand() * (28 + Math.min(28, h / 150));
 }
 
-function makePlatform(y, rand, heightMOvr) {
+function makePlatform(y, rand, heightMOvr, worldW) {
   rand = rand || Math.random;
+  const vw = worldW || W;
   const w = 70;
-  const x = rand() * (W - w);
+  const x = rand() * (vw - w);
   const r = rand();
   const heightM = heightMOvr !== undefined ? heightMOvr : (state.heightM || 0);
 
@@ -2572,22 +2715,36 @@ function vanishingAlpha(plat) {
   return Math.max(0.1, (Math.sin(t * Math.PI) + 1) / 2);
 }
 
-function seedPlatforms(rand) {
+function weeklyPlatformToLocal(tp) {
+  const r = W / WEEKLY_VW;
+  const p = { ...tp };
+  p.x = tp.x * r;
+  p.w = tp.w * r;
+  if (tp.vx) p.vx = tp.vx * r;
+  if (tp.coinRow) p.coinRow = tp.coinRow.map(c => ({ ...c, ox: c.ox * r }));
+  if (tp.hazardSpec) p.hazardSpec = { ...tp.hazardSpec, ox: tp.hazardSpec.ox * r, vx: tp.hazardSpec.vx * r };
+  if (tp.powerupSpec) p.powerupSpec = { ...tp.powerupSpec };
+  return p;
+}
+
+function seedPlatforms(rand, startPx) {
   rand = rand || Math.random;
+  const shift = startPx || 0;
   state.platforms.length = 0;
   // Full-width grassy ground: the ground strip sprite spans the whole screen,
   // so collision must too (a narrow ground platform would let players fall
   // through visible grass at the very start of a run).
-  state.platforms.push({ x: 0, y: H - 60, w: W, h: 14, type: 'static', bounced: false, vx: 0, ground: true });
-  let y = H - 140;
+  state.platforms.push({ x: 0, y: H - 60 - shift, w: W, h: 14, type: 'static', bounced: false, vx: 0, ground: true });
+  const camTop = -shift;
+  let y = H - 140 - shift;
   let count = 0;
-  while (y > -200) {
+  while (y > camTop - 200) {
     let plat;
-    if (state.weekly && state.tower) {
-      // Weekly: the whole start of the run comes from the seeded tower - clone so mutations don't poison the tower
+    if ((state.weekly || state.dash) && state.tower) {
+      // Seeded modes: layout comes from the virtual-width tower, scaled to this screen
       const tplat = state.tower[state.towerIdx++];
       if (!tplat) break;
-      plat = { ...tplat, coinRow: tplat.coinRow ? tplat.coinRow.map(c => ({ ...c })) : undefined, hazardSpec: tplat.hazardSpec ? { ...tplat.hazardSpec } : undefined, powerupSpec: tplat.powerupSpec ? { ...tplat.powerupSpec } : undefined };
+      plat = weeklyPlatformToLocal(tplat);
       y = plat.y;
       state.platforms.push(plat);
       materializeSpawns(plat);
@@ -2606,9 +2763,9 @@ function seedPlatforms(rand) {
         for (let eci = 0; eci < en; eci++) plat.coinRow.push({ ox: (eci - (en - 1) / 2) * 16, oy: -28 });
         materializeSpawns(plat);
       }
-      y -= gapFor(0, rand);
+      y -= gapFor(state.heightM || 0, rand);
     } else {
-      plat = makePlatform(y, rand);
+      plat = makePlatform(y, rand, state.heightM || 0);
       attachSpawns(plat, state.heightM || 0, rand);
       materializeSpawns(plat);
       y -= gapFor(state.heightM || 0, rand);
@@ -2623,29 +2780,30 @@ function seedPlatforms(rand) {
    into live entities when the platform enters the world (materializeSpawns).
    The split is what makes the weekly tower possible: a tower built with a
    seeded RNG carries the same spawn data for every player. */
-function attachSpawns(plat, h, rand) {
+function attachSpawns(plat, h, rand, worldW) {
   rand = rand || Math.random;
+  const vw = worldW || W;
   const cx = plat.x + plat.w / 2;
-  if (rand() < 0.35 * modMult('coinMult')) {
+  if (rand() < 0.45) {
     const n = 3 + Math.floor(rand() * 3);
     plat.coinRow = [];
     for (let i = 0; i < n; i++) plat.coinRow.push({ ox: (i - (n - 1) / 2) * 16, oy: -28 });
   }
   if (h >= HAZARD_START_M) {
-    const chance = Math.min(0.25 * modMult('hazardMult'), ((h - HAZARD_START_M) / 9000) * modMult('hazardMult'));
+    const chance = Math.min(0.25 * modMult('hazardMult'), ((h - HAZARD_START_M) / 4500) * modMult('hazardMult'));
     if (rand() < chance) {
       const hr = rand();
       let kind = 'gust';
-      if (h > 1200 && hr < 0.30) kind = 'wasp';
-      else if (h > 2000 && hr < 0.60) kind = 'spike';
-      else if (h > 8000 && hr < 0.85) kind = 'comet';
-      else if (h > 16000 && hr < 0.95) kind = 'voidhole';
+      if (h > 600 && hr < 0.30) kind = 'wasp';
+      else if (h > 1000 && hr < 0.60) kind = 'spike';
+      else if (h > 2500 && hr < 0.85) kind = 'comet';
+      else if (h > 4500 && hr < 0.95) kind = 'voidhole';
       const isWasp = kind === 'wasp';
       const isSpike = kind === 'spike';
       const isComet = kind === 'comet';
       const isVoid = kind === 'voidhole';
       plat.hazardSpec = {
-        ox: 20 + rand() * (W - 40) - cx,
+        ox: 20 + rand() * (vw - 40) - cx,
         oy: -90 - rand() * 40,
         vx: isVoid ? 0 : (rand() < 0.5 ? -1 : 1) * (isWasp ? (1.4 + rand() * 1.0) : isComet ? (2.2 + rand() * 0.8) : (0.8 + rand() * 0.9)),
         kind: kind,
@@ -2693,20 +2851,31 @@ function materializeSpawns(plat) {
 }
 
 function buildWeeklyTower(count) {
-  const rand = mulberry32(weeklySeed());
+  return buildSeededTower(weeklySeed(), count);
+}
+function dashSeed() {
+  return daysSinceEpochLocal() + 500000;
+}
+function buildSeededTower(seed, count) {
+  const rand = mulberry32(seed);
   const tower = [];
   let y = H - 140;
   for (let i = 0; i < count; i++) {
     if (i < 4) {
-      // Same "find your feet" statics as a normal run, but seeded
+      // Same "find your feet" statics as a normal run, but seeded + virtual width
       const w = 70;
-      const plat = { x: rand() * (W - w), y, w, h: 14, type: 'static', bounced: false, vx: 0 };
+      const plat = { x: rand() * (WEEKLY_VW - w), y, w, h: 14, type: 'static', bounced: false, vx: 0 };
+      if (i >= 1) {
+        plat.coinRow = [];
+        const en = 3 + Math.floor(rand() * 2);
+        for (let eci = 0; eci < en; eci++) plat.coinRow.push({ ox: (eci - (en - 1) / 2) * 16, oy: -28 });
+      }
       tower.push(plat);
       y -= gapFor(0, rand);
     } else {
       const h = Math.max(0, Math.round((H - 120 - y) * PHYS.scoreScale));
-      const plat = makePlatform(y, rand, h);
-      attachSpawns(plat, h, rand);
+      const plat = makePlatform(y, rand, h, WEEKLY_VW);
+      attachSpawns(plat, h, rand, WEEKLY_VW);
       tower.push(plat);
       y -= gapFor(h, rand);
     }
@@ -2715,7 +2884,30 @@ function buildWeeklyTower(count) {
 }
 
 const keys = { left: false, right: false };
+function gameHotkeysBlocked() {
+  const el = document.activeElement;
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return true;
+  return ['nickname-prompt', 'leaderboard-panel', 'shop', 'settings', 'missions', 'achievements', 'modchooser', 'daily-wheel', 'ftue'].some(id => {
+    const n = document.getElementById(id);
+    return n && !n.classList.contains('hidden');
+  });
+}
 window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const closers = [
+      ['shop', closeShop],
+      ['settings', closeSettings],
+      ['missions', closeMissions],
+      ['achievements', closeAchievements],
+      ['modchooser', closeModChooser],
+      ['leaderboard-panel', () => { const b = document.getElementById('lb-close-btn'); if (b) b.click(); }],
+    ];
+    for (const [id, close] of closers) {
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains('hidden')) { e.preventDefault(); close(); return; }
+    }
+  }
+  if (gameHotkeysBlocked()) return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
@@ -2723,7 +2915,7 @@ window.addEventListener('keydown', e => {
     else if (state.mode === 'paused') resumeGame();
   }
   if ((e.key === 'r' || e.key === 'R') && state.mode === 'dead') {
-    startGame(state.weekly);
+    startGame(state.weekly, state.dash);
   }
   if ((e.key === 'q' || e.key === 'Q') && (state.mode === 'dead' || state.mode === 'paused')) {
     returnToMenu();
@@ -2733,26 +2925,30 @@ window.addEventListener('keyup', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.left = false; keys.right = false; } });
 
 /* ---------- Drag-anywhere steering ----------
-   A third control option alongside buttons and tilt: drag horizontally on
-   the canvas and the player follows your thumb. Relative deltas (not
-   absolute position) so the character never teleports under the finger.
-   Touches on the arrow buttons never reach the canvas (separate elements),
-   so both input styles can coexist. */
+   Touch drag is the active control when Controls is Drag, and the fallback
+   when tilt is unavailable or not responding. It must never be disabled just
+   because tilt hardware exists. Pointer drag handles mouse/trackpad only. */
 let dragId = null, dragLastX = 0;
+function touchDragActive() {
+  if (state.mode !== 'playing') return false;
+  const ctrl = save.settings.controls || 'tilt';
+  return ctrl === 'drag' || (ctrl === 'tilt' && !tilt.enabled);
+}
 canvas.addEventListener('touchstart', e => {
   const t = e.changedTouches[0];
   dragId = t.identifier;
   dragLastX = t.clientX;
+  if (touchDragActive()) dragActive = true;
 }, { passive: true });
 canvas.addEventListener('touchmove', e => {
   for (const t of e.changedTouches) {
     if (t.identifier !== dragId) continue;
     const dx = t.clientX - dragLastX;
     dragLastX = t.clientX;
-    // Tilt owns the steering when it's active; drag is the fallback
-    if (!tilt.enabled && state.mode === 'playing' && state.player && Math.abs(dx) > 0.3) {
+    if (touchDragActive() && state.player && Math.abs(dx) > 0.3) {
       const p = state.player;
       p.vx = Math.max(-PHYS.moveMax * 1.15, Math.min(PHYS.moveMax * 1.15, p.vx + dx * 0.24));
       if (dx > 0) p.facing = 1; else p.facing = -1;
@@ -2761,44 +2957,76 @@ canvas.addEventListener('touchmove', e => {
   e.preventDefault(); // no scroll/refresh gestures mid-run
 }, { passive: false });
 ['touchend', 'touchcancel'].forEach(ev =>
-  canvas.addEventListener(ev, () => { dragId = null; }, { passive: true }));
+  canvas.addEventListener(ev, () => { dragId = null; dragActive = false; }, { passive: true }));
 // Long-press on the canvas used to open the Android text-selection menu mid-run
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- Controls ----------
-   Mobile is tilt-first (Doodle Jump style). No on-screen buttons: tilt is
-   requested automatically the first time Play is tapped (inside that user
-   gesture, which is what iOS's permission prompt requires). Drag-anywhere
-   remains as a silent fallback when tilt is unavailable or denied, and the
-   keyboard still works on desktop. */
+   Tilt is the default on touch devices and is enabled inside the first Play
+   tap (iOS needs a user gesture for the permission prompt). Drag is always
+   available, and keyboard arrows/A-D work on desktop. */
 
 /* ---------- Tilt controls ----------
-   Uses DeviceOrientationEvent.gamma (left/right tilt in degrees).
-   iOS 13+ requires permission via user gesture.
-   Falls back gracefully, keyboard always works. */
+   Portrait uses DeviceOrientationEvent.gamma; landscape uses beta. A
+   no-event watchdog falls back to touch drag instead of leaving the player
+   stuck, and recalibration adopts whatever angle the player is holding. */
 const tilt = {
   enabled: false,
   permissionNeeded: false,
   value: 0,        // -1 (full left) to 1 (full right)
-  calibration: 0,  // gamma offset captured when enabled
+  calibration: 0,
+  needsCalibration: false,
+  gotEvent: false,
+  announced: false,
+  lastAngle: null,
+  failed: false,
+  watchdog: null,
 };
 
 function tiltSupported() {
   return typeof DeviceOrientationEvent !== 'undefined';
 }
 
+function screenAngle() {
+  if (screen.orientation && typeof screen.orientation.angle === 'number') {
+    return ((screen.orientation.angle % 360) + 360) % 360;
+  }
+  if (typeof window.orientation === 'number') return ((window.orientation % 360) + 360) % 360;
+  return 0;
+}
+
+function tiltRaw(e) {
+  const ang = screenAngle();
+  if (ang === 90 || ang === 270) {
+    if (typeof e.beta !== 'number') return null;
+    return ang === 90 ? e.beta : -e.beta;
+  }
+  return typeof e.gamma === 'number' ? e.gamma : null;
+}
+
 function handleOrientation(e) {
-  if (e.gamma == null) return;
-  // gamma: -90 (left) to 90 (right). Most natural play in landscape-ish portrait
-  // is around ±25°. Subtract calibration so "neutral" = however you were holding it.
-  const raw = e.gamma - tilt.calibration;
+  const raw = tiltRaw(e);
+  if (raw == null) return;
+  const ang = screenAngle();
+  if (tilt.lastAngle !== ang) { tilt.lastAngle = ang; tilt.needsCalibration = true; }
+  if (!tilt.gotEvent) {
+    tilt.gotEvent = true;
+    if (!tilt.announced) {
+      tilt.announced = true;
+      showToast('Tilt to steer - recalibrate anytime in Settings');
+    }
+  }
+  if (tilt.needsCalibration) { tilt.calibration = raw; tilt.needsCalibration = false; }
   const max = 25;
-  tilt.value = Math.max(-1, Math.min(1, raw / max));
+  tilt.value = Math.max(-1, Math.min(1, (raw - tilt.calibration) / max));
 }
 
 async function enableTilt() {
+  if (tilt.enabled) return true;
+  if (tilt.failed) return false;
   if (!tiltSupported()) {
-    showToast('Tilt not supported on this device');
+    tilt.failed = true;
+    showToast('Tilt not supported - drag the screen to steer');
     return false;
   }
   // iOS permission flow
@@ -2806,25 +3034,32 @@ async function enableTilt() {
     try {
       const res = await DeviceOrientationEvent.requestPermission();
       if (res !== 'granted') {
-        showToast('Tilt permission denied');
+        tilt.failed = true;
+        showToast('Tilt permission denied - drag the screen to steer');
         return false;
       }
     } catch (err) {
-      showToast('Could not enable tilt');
+      tilt.failed = true;
+      showToast('Could not enable tilt - drag the screen to steer');
       return false;
     }
   }
   window.addEventListener('deviceorientation', handleOrientation);
   tilt.enabled = true;
-  // Calibrate to current hold angle on first event
-  const calibrate = e => {
-    if (e.gamma != null) {
-      tilt.calibration = e.gamma;
-      window.removeEventListener('deviceorientation', calibrate);
+  tilt.needsCalibration = true;
+  tilt.gotEvent = false;
+  tilt.announced = false;
+  tilt.lastAngle = null;
+  tilt.value = 0;
+  clearTimeout(tilt.watchdog);
+  tilt.watchdog = setTimeout(() => {
+    if (tilt.enabled && !tilt.gotEvent) {
+      tilt.enabled = false;
+      tilt.failed = true;
+      window.removeEventListener('deviceorientation', handleOrientation);
+      showToast('Tilt not responding - drag the screen to steer');
     }
-  };
-  window.addEventListener('deviceorientation', calibrate);
-  showToast('Tilt to steer - recalibrate anytime in Settings');
+  }, 1600);
   return true;
 }
 
@@ -2834,33 +3069,29 @@ function isTouchDevice() {
 }
 
 // Hold the phone however is comfortable, then tilt left/right to steer
-let _recalListener = null;
 function recalibrateTilt() {
   tilt.calibration = 0;
-  if (_recalListener) window.removeEventListener('deviceorientation', _recalListener);
-  _recalListener = e => {
-    if (e.gamma != null) {
-      tilt.calibration = e.gamma;
-      window.removeEventListener('deviceorientation', _recalListener);
-      _recalListener = null;
-    }
-  };
-  window.addEventListener('deviceorientation', _recalListener);
+  tilt.needsCalibration = true;
+  tilt.value = 0;
   showToast('Tilt recalibrated - hold your phone comfortably');
 }
 
 // Called from the Play/Retry tap so iOS's permission prompt opens inside
-// the user gesture. Desktop browsers are skipped (no tilt hardware).
+// the user gesture. Only runs when Tilt is the chosen control.
 async function enableTiltForMobile() {
   if (!isTouchDevice() || tilt.enabled) return;
+  if ((save.settings.controls || 'tilt') !== 'tilt') return;
   const ok = await enableTilt();
   if (ok) {
-    document.getElementById('tilt-row').classList.remove('hidden');
-  } else {
-    showToast('Tilt unavailable - drag the screen to steer');
+    const row = document.getElementById('tilt-row');
+    if (row) row.classList.remove('hidden');
   }
 }
 document.getElementById('tilt-recal-btn').addEventListener('click', recalibrateTilt);
+
+function prefersReducedMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function spawnParticles(x, y, color, n = 6) {
   if (save.settings.particles===false) return;
@@ -2929,6 +3160,8 @@ function vib(pattern) {
 }
 
 function spawnTrailParticle() {
+  if (save.settings.particles===false) return;
+  if (state.particles.length >= MAX_PARTICLES) return;
   const p = state.player;
   const eq = save.equipped[state.character] || { hat: 'none', skin: 'default', aura: 'none' };
   const aura = COSMETICS.aura.find(a => a.id === eq.aura);
@@ -2953,6 +3186,17 @@ function update() {
   const p = state.player;
   state.gameTime++;
 
+  // Sky Dash: 60-second countdown; time up finishes the run cleanly
+  if (state.dash) {
+    state.dashFrames--;
+    const secs = Math.max(0, Math.ceil(state.dashFrames / 60));
+    if (secs !== state.lastHudT) {
+      state.lastHudT = secs;
+      hudTimeEl.textContent = secs + 's';
+    }
+    if (state.dashFrames <= 0) { die('time'); return; }
+  }
+
   // Screen shake decays here (not in render) so a paused frame never jitters.
   if (state.shakeMag > 0.2) {
     state.shakeX = (Math.random() * 2 - 1) * state.shakeMag;
@@ -2966,7 +3210,7 @@ function update() {
   if (state.gameTime % 30 === 0) musicZoneTick();
 
   // Movement: respect Settings → Controls choice
-  const maxV = PHYS.moveMax * (perkActive('speed') ? 1.12 : 1);
+  const maxV = PHYS.moveMax * (perkActive('speed') ? 1.18 : 1);
   const ctrl = save.settings.controls || 'tilt';
   if (ctrl === 'tilt' && tilt.enabled) {
     // Ease-in response curve: gentle at small tilts for fine control, full
@@ -2975,7 +3219,7 @@ function update() {
     const tv = tilt.value;
     const curved = Math.sign(tv) * Math.pow(Math.abs(tv), 1.35);
     const target = curved * maxV * modMult('frictionMult');
-    p.vx += (target - p.vx) * PHYS.steerLerp;
+    p.vx += (target - p.vx) * PHYS.steerLerp * (perkActive('speed') ? 1.45 : 1);
     if (tv < -0.05) p.facing = -1;
     else if (tv > 0.05) p.facing = 1;
   } else if (ctrl === 'drag') {
@@ -2984,16 +3228,16 @@ function update() {
     p.vx = Math.max(-maxV, Math.min(maxV, p.vx));
     if (p.vx < -0.05) p.facing = -1; else if (p.vx > 0.05) p.facing = 1;
   } else {
-    // buttons or keyboard fallback (also used when tilt not available)
+    // buttons, keyboard, or touch-drag fallback when tilt is not active
     if (keys.left)  { p.vx -= PHYS.moveAccel; p.facing = -1; }
     if (keys.right) { p.vx += PHYS.moveAccel; p.facing = 1; }
-    if (!keys.left && !keys.right) p.vx *= PHYS.friction * modMult('frictionMult');
+    if (!keys.left && !keys.right && !dragActive) p.vx *= PHYS.friction * modMult('frictionMult');
     p.vx = Math.max(-maxV, Math.min(maxV, p.vx));
   }
 
   if (state.jetpackFrames > 0) {
     state.jetpackFrames--;
-    p.vy = PHYS.jumpVel * 1.2;
+    p.vy = PHYS.jumpVel;
     if (state.jetpackFrames % 2 === 0) spawnParticles(p.x + p.w/2, p.y + p.h, '#ff7043', 3);
   } else {
     p.vy += PHYS.gravity * modMult('gravityMult');
@@ -3034,14 +3278,32 @@ function update() {
       const hit = p.x + p.w > plat.x && p.x < plat.x + plat.w && p.y + p.h > plat.y && prevBottom <= plat.y + 2;
       if (hit) {
         p.y = plat.y - p.h;
+        // Perfect landing: hit the middle of a platform once for a bonus coin
+        if (!plat.ground && !plat.perfectClaimed) {
+          const centerX = plat.x + plat.w / 2;
+          if (Math.abs((p.x + p.w / 2) - centerX) <= Math.min(14, plat.w * 0.22)) {
+            plat.perfectClaimed = true;
+            state.perfectLandings++;
+            state.runCoins++;
+            addText(centerX, plat.y - 12, 'PERFECT +1', { color: '#ffd23f', size: 12 });
+            spawnBurstParticles(centerX, plat.y - 4, ['#ffd23f', '#ffffff'], 6, { spread: 4, vyBase: -2, vySpread: 2, life: 0.7, shapes: ['star'], minSize: 1.5, sizeRange: 2 });
+            pulseEl(hudCoinsEl.parentElement);
+            SFX.near();
+          }
+        }
         const jumpPow = upgradeMult('springBoost', 0.08); // permanent Springy Soles
         if (plat.type === 'spring') {
-          // Tiger's Big Bounce perk stacks with the upgrade
+          // Ember's Big Bounce perk stacks with the upgrade and pays bonus coins
           p.vy = PHYS.jumpVel * 2.4 * jumpPow * (perkActive('spring') ? 1.15 : 1);
           p.squish = 1.4;
           state.springBounces++;
           addShake(2);
           spawnParticles(p.x + p.w/2, p.y + p.h, '#5cdbff', 12);
+          if (perkActive('spring')) {
+            state.runCoins += 2;
+            addText(p.x + p.w / 2, plat.y - 18, 'BIG BOUNCE +2', { color: '#ff8a65', size: 12 });
+            pulseEl(hudCoinsEl.parentElement);
+          }
           SFX.spring();
         } else if (plat.type === 'breakable') {
           p.vy = PHYS.jumpVel * jumpPow;
@@ -3080,11 +3342,11 @@ function update() {
 
   // Ghost recording
   // Stardust trail - respects particles toggle
-  if (save.settings.particles!==false && state.character === 'stardust' && state.gameTime % 3 === 0) {
+  if (save.settings.particles!==false && state.particles.length < MAX_PARTICLES && state.character === 'stardust' && state.gameTime % 3 === 0) {
     state.particles.push({ x: p.x + p.w/2 + (Math.random()-0.5)*6, y: p.y + p.h/2, vx:(Math.random()-0.5)*0.6, vy:0.8+Math.random()*0.8, life:0.7, color: Math.random()<0.5?'#a5b4fc':'#fde68a', shape:'circle', size:1.2+Math.random()*1.8, rot:0, rotV:0 });
   }
   // Prism rainbow trail
-  if (save.settings.particles!==false && state.character === 'prism' && state.gameTime % 2 === 0) {
+  if (save.settings.particles!==false && state.particles.length < MAX_PARTICLES && state.character === 'prism' && state.gameTime % 2 === 0) {
     const hues=['#ff0066','#ff9900','#ffd23f','#66dd44','#5cdbff','#9966ff'];
     state.particles.push({ x: p.x + p.w/2 + (Math.random()-0.5)*8, y: p.y + p.h/2, vx:(Math.random()-0.5)*0.8, vy:0.6+Math.random()*0.6, life:0.6, color: hues[Math.floor(Math.random()*hues.length)], shape:'diamond', size:1+Math.random()*2, rot:Math.random()*Math.PI, rotV:(Math.random()-0.5)*0.15 });
   }
@@ -3107,7 +3369,22 @@ function update() {
     }
   }
 
-  // Bubble's Magnetic perk: coins reach for the character, not the hitbox
+  // Stardust's Celestial perk: a gentle constant pull on nearby coins
+  if (perkActive('celestial')) {
+    for (const c of state.coins) {
+      if (c.collected) continue;
+      const dx = (p.x + p.w/2) - c.x;
+      const dy = (p.y + p.h/2) - c.y;
+      const d2 = dx*dx + dy*dy;
+      if (d2 < 70 * 70 && d2 > 1) {
+        const d = Math.sqrt(d2);
+        c.x += (dx / d) * 1.6;
+        c.y += (dy / d) * 1.6;
+      }
+    }
+  }
+
+  // Echo's Magnetic perk: coins reach for the character, not the hitbox
   const coinReach = 18 + (perkActive('magnet') ? 10 : 0);
 
   for (const c of state.coins) {
@@ -3123,6 +3400,12 @@ function update() {
       if (state.coinStreak >= 2) state.coinStreakFace = 20;
       spawnParticles(c.x, c.y, '#ffd23f', 8);
       addText(c.x, c.y - 12, '+1', { color: '#ffd23f', size: 13 });
+      // Prism's Prismatic perk: every 5-coin combo adds +5 coins
+      if (perkActive('prismatic') && state.coinStreak > 0 && state.coinStreak % 5 === 0) {
+        state.runCoins += 5;
+        addText(c.x, c.y - 26, 'PRISM +5', { color: '#c4b5fd', size: 14 });
+        spawnBurstParticles(c.x, c.y, ['#ff0066', '#ff9900', '#ffd23f', '#66dd44', '#5cdbff', '#9966ff'], 10, { spread: 6, vyBase: -2, vySpread: 4, life: 0.9, shapes: ['diamond', 'star'] });
+      }
       SFX.coin(state.coinStreak);
       pulseEl(hudCoinsEl.parentElement);
     }
@@ -3147,7 +3430,7 @@ function update() {
         if (d2 < (hz.r + 16)*(hz.r + 16)) {
           const soft = perkActive('sturdy') ? 0.5 : 1;
           p.vy = 5 * soft;
-          state.invulnFrames = 30;
+          state.invulnFrames = perkActive('sturdy') ? 45 : 30;
           state.hazardHits++;
           addShake(5);
           vib(40);
@@ -3183,6 +3466,7 @@ function update() {
           state.shieldActive = false;
           state.invulnFrames = 40;
           state.hazardHits++;
+          state.shieldBlocks++;
           spawnParticles(hz.x, hz.y, '#5cdbff', 10);
           addShake(3);
           addFlash('#5cdbff', 0.18);
@@ -3190,11 +3474,11 @@ function update() {
           SFX.shieldHit();
           addText(p.x + p.w/2, p.y - 14, '🛡️ Absorbed!', { color: '#5cdbff', size: 15 });
         } else {
-          // Pip's Sturdy Shell perk: hazards shove you down half as hard
+          // Pip's Sturdy Shell perk: half the shove and a longer recovery window
           const soft = perkActive('sturdy') ? 0.5 : 1;
           p.vy = 6 * soft;
           p.vx += (dx > 0 ? -3 : 3) * soft;
-          state.invulnFrames = 45;
+          state.invulnFrames = perkActive('sturdy') ? 68 : 45;
           state.hazardHits++;
           spawnParticles(hz.x, hz.y, '#ff6659', 10);
           addShake(6 * soft + 2);
@@ -3225,7 +3509,7 @@ function update() {
       vib(20);
       addShake(2);
       if (pu.type === 'jetpack') {
-        state.jetpackFrames = 150;
+        state.jetpackFrames = 75;
         spawnParticles(pu.x, pu.y, '#ff7043', 10);
         addText(pu.x, pu.y - 18, '🚀 Jetpack!', { color: '#ff7043', size: 17 });
       } else if (pu.type === 'magnet') {
@@ -3287,9 +3571,9 @@ function update() {
     let y = topMost - gapFor(state.heightM);
     while (y > state.cameraY - 400) {
       let newP;
-      if (state.weekly && state.tower && state.towerIdx < state.tower.length) {
+      if ((state.weekly || state.dash) && state.tower && state.towerIdx < state.tower.length) {
         const tp = state.tower[state.towerIdx++];
-        newP = { ...tp, coinRow: tp.coinRow ? tp.coinRow.map(c => ({ ...c })) : undefined, hazardSpec: tp.hazardSpec ? { ...tp.hazardSpec } : undefined, powerupSpec: tp.powerupSpec ? { ...tp.powerupSpec } : undefined };
+        newP = weeklyPlatformToLocal(tp);
         y = newP.y;
       } else {
         newP = makePlatform(y, Math.random, state.heightM);
@@ -5600,15 +5884,17 @@ function lighten(hex, amt) {
 }
 
 let starting = false;
-function startGame(weekly) {
+function startGame(weekly, dash) {
   if (starting && state.mode === 'playing') return;
   starting = true;
   setTimeout(() => { starting = false; }, 300);
   state.mode = 'playing';
   state.weekly = !!weekly;
+  state.dash = !!dash && !state.weekly;
   document.body.dataset.mode = 'playing';
+  document.body.dataset.dash = state.dash ? '1' : '0';
   updateControlMode();
-  state.modifier = state.pendingModifier || null;
+  state.modifier = (state.weekly || state.dash) ? null : (state.pendingModifier || null);
   state.player = makePlayer();
   state.coins.length = 0;
   state.hazards.length = 0;
@@ -5626,8 +5912,12 @@ function startGame(weekly) {
   state.nearMisses = 0;
   state.recordedRun = false;
   state.hazardHits = 0;
+  state.shieldBlocks = 0;
+  state.perfectLandings = 0;
   state.springBounces = 0;
   state.powerupsGrabbed = 0;
+  state.lastBankedCoins = 0;
+  dragActive = false;
   // Reset per-run feedback state
   state.deathTumble = 0;
   state.deathFallVy = 0;
@@ -5638,33 +5928,42 @@ function startGame(weekly) {
   state.coinStreak = 0; state.coinStreakTimer = 0;
   state.nextMilestone = MILESTONE_STEP;
   state.bestBeaten = false;
-  state.magnetFrames = 0;
-  state.lastZone = -1;
+  state.finishedTimeUp = false;
+  state.dashFrames = state.dash ? DASH_SECONDS * 60 : 0;
+  state.magnetFrames = perkActive('magnet') ? 180 : 0;
   state.ghostCursor = 0;
+  state.ghostCursor2 = 0;
+  state.ghostCursor3 = 0;
   state.lastHudH = -1; state.lastHudC = -1;
+  state.lastHudT = state.dash ? DASH_SECONDS : -1;
+  if (state.dash) hudTimeEl.textContent = DASH_SECONDS + 's';
 
-  if (state.weekly) {
-    // Same seed → same tower for everyone, all week
-    if (!state.tower || state.towerSeed !== weeklySeed()) {
-      state.tower = buildWeeklyTower(500);
-      state.towerSeed = weeklySeed();
+  // Head Start (or any future startM modifier) shifts the whole start layout up.
+  const startM = (state.weekly || state.dash) ? 0 : activeModifiers().reduce((a, m) => a + (m.startM || 0), 0);
+  const startPx = startM / PHYS.scoreScale;
+  state.heightM = startM;
+  state.zone = getZone(startM);
+  state.lastZone = state.zone;
+  state.cameraY = -startPx;
+  state.player.y = H - 120 - startPx;
+  state.highestY = state.player.y;
+  state.nextMilestone = startM > 0 ? Math.floor(startM / MILESTONE_STEP) * MILESTONE_STEP + MILESTONE_STEP : MILESTONE_STEP;
+  if (startM > 0) state.bestBeaten = state.heightM >= save.bestHeight;
+
+  if (state.weekly || state.dash) {
+    // Same seed + same ruleset -> same virtual tower for everyone (weekly or today's Dash)
+    const seed = state.weekly ? weeklySeed() : dashSeed();
+    if (!state.tower || state.towerSeed !== seed) {
+      state.tower = buildSeededTower(seed, WEEKLY_TOWER_COUNT);
+      state.towerSeed = seed;
     }
     state.towerIdx = 0;
   } else {
     state.tower = null;
+    state.towerSeed = 0;
   }
 
-  seedPlatforms(Math.random);
-
-  // Head Start modifier: score begins at altitude (milestones align to it)
-  const startM = activeModifiers().reduce((a, m) => a + (m.startM || 0), 0);
-  if (startM > 0) {
-    state.highestY = (H - 120) - startM / PHYS.scoreScale;
-    state.heightM = startM;
-    state.nextMilestone = Math.floor(startM / MILESTONE_STEP) * MILESTONE_STEP + MILESTONE_STEP;
-    // Don't fire the NEW BEST fanfare for altitude we didn't climb to
-    state.bestBeaten = state.heightM >= save.bestHeight || state.weekly;
-  }
+  seedPlatforms(Math.random, startPx);
 
   // Reset ghost recording
   ghostRecording = [];
@@ -5677,28 +5976,30 @@ function startGame(weekly) {
   }
   // 7-day chest
   if (streakResult.newDay && save.streak % 7 === 0 && save.streak > 0) {
-    const chestCoins = 500;
+    const chestCoins = 250;
     save.coins += chestCoins;
-    // random hat not owned
-    const allHats = COSMETICS.hat.filter(h=>h.id!=='none' && !save.owned.hat.includes(h.id));
-    if(allHats.length){ const pick=allHats[Math.floor(Math.random()*allHats.length)]; save.owned.hat.push(pick.id); showToast(`🎁 7-day chest! +${chestCoins} coins + ${pick.name}!`); } else showToast(`🎁 7-day chest! +${chestCoins} coins!`);
+    // random regular hat not owned (seasonal + level/achievement unlocks stay earned)
+    const allHats = COSMETICS.hat.filter(h => h.id !== 'none' && !h.eventId && !h.levelReq && !h.achievement && !save.owned.hat.includes(h.id));
+    if (allHats.length) { const pick = allHats[Math.floor(Math.random() * allHats.length)]; save.owned.hat.push(pick.id); showToast(`🎁 7-day chest! +${chestCoins} coins + ${pick.name}!`); } else showToast(`🎁 7-day chest! +${chestCoins} coins!`);
     persist(); try{ if(typeof gtag==='function') gtag('event','streak_chest', { streak: save.streak }); }catch(e){}
   }
 
-  // Run modifier badge
+  // Run modifier / mode badge
   const badge = document.getElementById('runmod-badge');
-  if (state.modifier) {
+  if (state.dash) {
+    badge.textContent = `⚡ Sky Dash · ${DASH_SECONDS}s`;
+    badge.classList.remove('hidden');
+  } else if (state.modifier) {
     badge.textContent = `${state.modifier.icon} ${state.modifier.name}`;
     badge.classList.remove('hidden');
   } else {
     badge.classList.add('hidden');
   }
 
-  document.getElementById('menu').classList.add('hidden');
-  document.getElementById('gameover').classList.add('hidden');
-  document.getElementById('shop').classList.add('hidden');
-  document.getElementById('pause').classList.add('hidden');
-  document.getElementById('modchooser').classList.add('hidden');
+  ['menu', 'gameover', 'shop', 'pause', 'modchooser', 'missions', 'achievements', 'settings', 'nickname-prompt', 'leaderboard-panel', 'daily-wheel', 'ftue'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
 
   requestWakeLock();
 }
@@ -5749,9 +6050,9 @@ function deathFxTick() {
     state.shakeX = 0; state.shakeY = 0;
   }
   if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - 0.045);
-  // Death tumble: player rotates and falls off screen
-  if (state.player) {
-    state.deathTumble += 0.12;
+  // Death tumble: player rotates and falls off screen (not on Dash time-up)
+  if (state.player && !state.finishedTimeUp) {
+    if (save.settings.shake !== false) state.deathTumble += 0.12;
     state.deathFallVy = (state.deathFallVy || 0) + 0.35;
     state.player.y += state.deathFallVy;
     state.player.vx *= 0.97;
@@ -5768,14 +6069,22 @@ function deathFxTick() {
   state.texts = state.texts.filter(tx => tx.life > 0);
 }
 
-function die() {
+function die(reason) {
+  const timeUp = reason === 'time';
+  state.finishedTimeUp = timeUp;
   state.mode = 'dead';
   document.body.dataset.mode = 'dead';
-  // Death feedback: shake + red flash + haptic before the panel slides in
-  addShake(9);
-  addFlash('#ff5252', 0.32);
-  vib([60, 40, 90]);
-  SFX.death();
+  // Feedback: gentle gold flash when Sky Dash time is up, normal tumble when falling
+  if (timeUp) {
+    addFlash('#ffd23f', 0.18);
+    vib(15);
+    SFX.milestone();
+  } else {
+    addShake(9);
+    addFlash('#ff5252', 0.32);
+    vib([60, 40, 90]);
+    SFX.death();
+  }
   releaseWakeLock();
   document.getElementById('runmod-badge').classList.add('hidden');
 
@@ -5790,6 +6099,7 @@ function die() {
   const streakMult = sk >= 14 ? 1.5 : sk >= 7 ? 1.3 : sk >= 5 ? 1.2 : sk >= 3 ? 1.1 : 1.0;
   coinMult *= streakMult;
   const bankedCoins = Math.round(state.runCoins * coinMult);
+  state.lastBankedCoins = bankedCoins;
   save.coins += bankedCoins;
   save.lifetimeCoins = (save.lifetimeCoins || 0) + state.runCoins;
 
@@ -5802,10 +6112,17 @@ function die() {
 
   let isNewBest;
   if (state.weekly) {
-    // Weekly runs compete on their own board - the all-time best is untouched
+    // Weekly runs keep their own board but still count for all-time best,
+    // character unlocks and height achievements.
     if (save.weeklyBest.seed !== weeklySeed()) save.weeklyBest = { seed: weeklySeed(), best: 0 };
     isNewBest = state.heightM > save.weeklyBest.best;
     if (isNewBest) save.weeklyBest.best = state.heightM;
+    if (state.heightM > save.bestHeight) save.bestHeight = state.heightM;
+  } else if (state.dash) {
+    // Sky Dash keeps its own daily best and also counts for all-time progress
+    isNewBest = state.heightM > (save.dashBest || 0);
+    if (isNewBest) save.dashBest = state.heightM;
+    if (state.heightM > save.bestHeight) save.bestHeight = state.heightM;
   } else {
     isNewBest = state.heightM > save.bestHeight;
     if (isNewBest) {
@@ -5842,7 +6159,6 @@ function die() {
     }
   }
 
-  save._plays = (save._plays || 0) + 1;
   persist();
   try{ if(typeof gtag==='function' && isNewBest) gtag('event','new_best', { height_m: save.bestHeight }); }catch(e){}
 
@@ -5866,22 +6182,27 @@ function die() {
     prism:['#c4b5fd','#ff0066','#ffd23f','#5cdbff'],
   };
   const dColors = charColors[state.character] || confettiColors;
-  spawnBurstParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, dColors, 16, {
-    spread: 7, vyBase: -3, vySpread: 5, life: 1.2,
-    shapes: ['circle', 'star', 'diamond'],
-    minSize: 2, sizeRange: 3,
-  });
+  if (!timeUp) {
+    spawnBurstParticles(state.player.x + state.player.w / 2, state.player.y + state.player.h / 2, dColors, 16, {
+      spread: 7, vyBase: -3, vySpread: 5, life: 1.2,
+      shapes: ['circle', 'star', 'diamond'],
+      minSize: 2, sizeRange: 3,
+    });
+  }
 
+  document.getElementById('go-title').textContent = timeUp ? "Time's Up!" : 'You Fell!';
   document.getElementById('go-height').textContent = state.heightM + 'm';
   document.getElementById('go-coins').textContent = state.runCoins;
   document.getElementById('go-best').textContent = (state.weekly
     ? (save.weeklyBest.seed === weeklySeed() ? save.weeklyBest.best : 0)
-    : save.bestHeight) + 'm';
+    : state.dash
+      ? (save.dashBest || 0)
+      : save.bestHeight) + 'm';
   // Numbers count up instead of appearing fully formed
   animateNumber(document.getElementById('go-height'), 0, state.heightM, 700, 'm');
   animateNumber(document.getElementById('go-coins'), 0, state.runCoins, 450, '');
-  document.getElementById('go-best-label').textContent = state.weekly ? 'Week Best' : 'Best';
-  document.getElementById('go-newbest').textContent = state.weekly ? '⭐ NEW WEEKLY BEST! ⭐' : '⭐ NEW BEST! ⭐';
+  document.getElementById('go-best-label').textContent = state.weekly ? 'Week Best' : state.dash ? 'Dash Best' : 'Best';
+  document.getElementById('go-newbest').textContent = state.weekly ? '⭐ NEW WEEKLY BEST! ⭐' : state.dash ? '⭐ NEW DASH BEST! ⭐' : '⭐ NEW BEST! ⭐';
 
   // XP bar on game-over
   const xpInfo = xpProgressInLevel(save.xp);
@@ -5917,7 +6238,11 @@ function die() {
 
 function returnToMenu() {
   state.mode = 'menu';
+  state.weekly = false;
+  state.dash = false;
+  state.finishedTimeUp = false;
   document.body.dataset.mode = 'menu';
+  document.body.dataset.dash = '0';
   // Menu backdrop is always the meadow, whatever altitude the run reached
   state.heightM = 0;
   state.zone = 0;
@@ -5960,14 +6285,35 @@ function pulseEl(el, cls = 'pulse') {
   el.classList.add(cls);
 }
 
+function updateControlsHint() {
+  const h = document.getElementById('controls-hint');
+  if (!h) return;
+  const ctrl = save.settings.controls || 'tilt';
+  if (ctrl === 'drag') {
+    h.innerHTML = '<span class="keys-hint">Hold and drag with the mouse to steer · wraps around edges</span><span class="touch-hint">Drag to steer · wraps around edges</span>';
+  } else if (ctrl === 'buttons') {
+    h.innerHTML = '<span class="keys-hint"><span class="key">←</span><span class="key">→</span> / <span class="key">A</span><span class="key">D</span> steer · wraps around edges</span><span class="touch-hint">Tap ◀ ▶ to steer · wraps around edges</span>';
+  } else {
+    h.innerHTML = '<span class="keys-hint"><span class="key">←</span><span class="key">→</span> / <span class="key">A</span><span class="key">D</span> steer · wraps around edges</span><span class="touch-hint">Tilt to steer · wraps around edges</span>';
+  }
+}
+
 function refreshMenu() {
   document.getElementById('menu-best').textContent = save.bestHeight + 'm';
   document.getElementById('menu-coins').textContent = save.coins;
-  // Daily wheel - show once per calendar day (dailySpinDate resets each day)
+  updateControlsHint();
+  // Daily wheel - once per calendar day, and only while the menu is actually on screen
   const _today = todayStr();
-  if(save.tutorialDone && save.dailySpinDate !== _today && !state._wheelShown){
-    state._wheelShown = true;
-    setTimeout(()=>{ showDailyWheel(); }, 800);
+  if(save.tutorialDone && save.dailySpinDate !== _today && state._wheelShownDate !== _today){
+    state._wheelShownDate = _today;
+    setTimeout(()=>{
+      const menu = document.getElementById('menu');
+      if(state.mode !== 'menu' || !menu || menu.classList.contains('hidden') || save.dailySpinDate === todayStr()) {
+        state._wheelShownDate = null;
+        return;
+      }
+      showDailyWheel();
+    }, 800);
   }
 
   // Active seasonal event banner
@@ -6043,17 +6389,27 @@ function refreshMenu() {
     hint.textContent = `Unlocks at ${c.unlockM}m · ${c.perkName}: ${c.perkDesc}`;
   }
 
+  // Next friend goal so new players always see a close target
+  const nextGoalEl = document.getElementById('next-goal');
+  if (nextGoalEl) {
+    const nextNonSecret = CHAR_ORDER.map(id => ({ id, c: CHARS[id] })).find(x => !save.unlockedChars.includes(x.id) && !x.c.secret);
+    const nextAny = nextNonSecret || CHAR_ORDER.map(id => ({ id, c: CHARS[id] })).find(x => !save.unlockedChars.includes(x.id));
+    if (nextAny) {
+      nextGoalEl.textContent = `Next friend: ${nextAny.c.secret ? 'a secret friend' : nextAny.c.name} at ${nextAny.c.unlockM}m`;
+    } else {
+      nextGoalEl.textContent = 'All six friends unlocked!';
+    }
+  }
+
+  const dashBtn = document.getElementById('dash-btn');
+  if (dashBtn) dashBtn.textContent = save.dashBest > 0 ? `⚡ Sky Dash · Best ${save.dashBest}m` : '⚡ Sky Dash · 60s';
+
   // Weekly challenge entry shows this week's best (span only - the button
   // is a corner tile: emoji + label)
   const wb = document.getElementById('weekly-btn');
   const wbLabel = wb.querySelector('span');
-  const ws = weeklySeed();
-  const wBest = save.weeklyBest.seed === ws ? save.weeklyBest.best : 0;
+  const wBest = save.weeklyBest.seed === weeklySeed() ? save.weeklyBest.best : 0;
   if (wbLabel) wbLabel.textContent = wBest > 0 ? wBest + 'm best' : 'Weekly';
-  if (save.weeklyBest.seed && save.weeklyBest.seed !== ws && !state._weeklyToastShown) {
-    state._weeklyToastShown = true;
-    setTimeout(() => showToast('🏔️ New week, new challenge!'), 600);
-  }
 }
 
 let shopTab = 'hat';
@@ -6339,7 +6695,7 @@ function drawShopPreview(canvas, charId, tab, item) {
 document.getElementById('play-btn').addEventListener('click', () => { initAudio(); enableTiltForMobile(); if(!save.tutorialDone){ showFTUE(); return; } openModChooser(false); });
 document.getElementById('shop-btn').addEventListener('click', () => { initAudio(); openShop(); });
 document.getElementById('shop-back-btn').addEventListener('click', closeShop);
-document.getElementById('retry-btn').addEventListener('click', () => { initAudio(); enableTiltForMobile(); startGame(state.weekly); });
+document.getElementById('retry-btn').addEventListener('click', () => { initAudio(); enableTiltForMobile(); startGame(state.weekly, state.dash); });
 document.getElementById('menu-btn').addEventListener('click', returnToMenu);
 document.getElementById('export-deaths-btn').addEventListener('click', () => {
   if (typeof SkyTelemetry === 'undefined') return;
@@ -6349,9 +6705,9 @@ document.getElementById('export-deaths-btn').addEventListener('click', () => {
   setTimeout(() => { if (btn) btn.textContent = '📊 Export Run Data'; }, 2000);
 });
 document.getElementById('share-btn').addEventListener('click', async () => {
-  const text = `I hit ${state.heightM}m with ${state.runCoins} coins in Sky High! Can you beat it?`;
+  const text = `I hit ${state.heightM}m with ${state.runCoins} coins in Sky High With Friends! Can you beat it?`;
   try{
-    if(navigator.share){ await navigator.share({ title: 'Sky High', text, url: location.href }); }
+    if(navigator.share){ await navigator.share({ title: 'Sky High With Friends', text, url: location.href }); }
     else if(navigator.clipboard){ await navigator.clipboard.writeText(text); showToast('Score copied!'); }
     else showToast(text);
   }catch(e){ showToast('Share cancelled'); }
@@ -6401,11 +6757,18 @@ document.getElementById('mod-skip-btn').addEventListener('click', () => {
   document.getElementById('modchooser').classList.add('hidden');
   startGame(chooserWeekly);
 });
+function closeModChooser() {
+  state.pendingModifier = null;
+  document.getElementById('modchooser').classList.add('hidden');
+  document.getElementById('menu').classList.remove('hidden');
+  refreshMenu();
+}
+document.getElementById('mod-back-btn').addEventListener('click', () => { SFX.click(); closeModChooser(); });
 
 /* ---------- Pause wiring ---------- */
-document.getElementById('pause-btn').addEventListener('click', () => { if (state.mode === 'paused') resumeGame(); else pauseGame(); });
+document.getElementById('pause-btn').addEventListener('click', pauseGame);
 document.getElementById('resume-btn').addEventListener('click', resumeGame);
-document.getElementById('pz-restart-btn').addEventListener('click', () => startGame(state.weekly));
+document.getElementById('pz-restart-btn').addEventListener('click', () => startGame(state.weekly, state.dash));
 document.getElementById('pz-quit-btn').addEventListener('click', quitToMenu);
 document.getElementById('pz-leaderboard-btn').addEventListener('click', showLeaderboard);
 document.getElementById('pause-sound-toggle').addEventListener('click', toggleSound);
@@ -6444,11 +6807,19 @@ document.getElementById('music-toggle').addEventListener('click', () => {
   if (music.enabled) SFX.click();
 });
 
-// Weekly challenge entry
+// Weekly challenge entry: one seeded course, one fixed ruleset (no modifiers)
 document.getElementById('weekly-btn').addEventListener('click', () => {
   initAudio();
+  if (!save.tutorialDone) { showFTUE(); return; }
   enableTiltForMobile();
-  openModChooser(true);
+  startGame(true);
+});
+// Sky Dash: 60-second daily seeded sprint (fixed rules, no modifiers)
+document.getElementById('dash-btn').addEventListener('click', () => {
+  initAudio();
+  if (!save.tutorialDone) { showFTUE(); return; }
+  enableTiltForMobile();
+  startGame(false, true);
 });
 
 document.querySelectorAll('.shop-tab').forEach(t => {
@@ -6461,15 +6832,21 @@ document.querySelectorAll('.shop-tab').forEach(t => {
 
 /* ---------- FTUE ---------- */
 let ftueTimer=null;
-// Reduced motion hint on first visit
-if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches && !save._rmHint){
-  setTimeout(()=>{ showToast('Reduced motion enabled - animations paused'); save._rmHint=true; persist(); },1200);
+// Reduced motion: apply gentle defaults once (settings remain user-changeable)
+if (prefersReducedMotion() && !save._rmApplied) {
+  save._rmApplied = true;
+  save.settings.shake = false;
+  save.settings.particles = false;
+  persist();
+  setTimeout(()=>{ showToast('Reduced motion on - shake and particles off (change in Settings)'); },1200);
 }
 function showFTUE(){
   const ftue=document.getElementById('ftue');
   const txt=document.getElementById('ftue-ctrl-text');
   const ctrl=save.settings.controls||'tilt';
-  txt.textContent = ctrl==='tilt' ? 'Tilt to steer' : ctrl==='drag' ? 'Drag to steer' : 'Use ◀ ▶ buttons to steer';
+  if (ctrl==='tilt') txt.textContent = isTouchDevice() ? 'Tilt to steer' : 'Use ← → or A / D to steer';
+  else if (ctrl==='drag') txt.textContent = isTouchDevice() ? 'Drag to steer' : 'Hold and drag with the mouse to steer';
+  else txt.textContent = isTouchDevice() ? 'Use ◀ ▶ buttons to steer' : 'Use ← → or ◀ ▶ to steer';
   ftue.classList.remove('hidden');
   clearTimeout(ftueTimer);
   ftueTimer=setTimeout(()=>{ if(!ftue.classList.contains('hidden')){ hideFTUE(true); openModChooser(false); } },10000);
@@ -6486,24 +6863,24 @@ document.getElementById('ftue-go').addEventListener('click', ()=>{ hideFTUE(); o
 // Streak-scaled wheel: 7+ days improves coin prizes by 50%, 14+ days doubles them
 function wheelCoinAmt(base){ const sk=save.streak||0; if(sk>=14) return base*2; if(sk>=7) return Math.round(base*1.5); return base; }
 const WHEEL_SEGMENTS = [
-  { label: '🪙 Coins',    weight: 30, grant: (s)=>{ const n=wheelCoinAmt(100); s.coins+=n; return n+' coins!'; }},
-  { label: '🪙🪙 Coins', weight: 22, grant: (s)=>{ const n=wheelCoinAmt(200); s.coins+=n; return n+' coins!'; }},
-  { label: '💰 Big Coins',weight: 8,  grant: (s)=>{ const n=wheelCoinAmt(500); s.coins+=n; return n+' coins!'; }},
-  { label: '⭐ XP Burst', weight: 12, grant: (s)=>{ const xp=save.streak>=7?300:200; s.xp+=xp; return '+'+xp+' XP!'; }},
+  { label: '🪙 Coins',    weight: 30, grant: (s)=>{ const n=wheelCoinAmt(60); s.coins+=n; return n+' coins!'; }},
+  { label: '🪙🪙 Coins', weight: 22, grant: (s)=>{ const n=wheelCoinAmt(120); s.coins+=n; return n+' coins!'; }},
+  { label: '💰 Big Coins',weight: 8,  grant: (s)=>{ const n=wheelCoinAmt(300); s.coins+=n; return n+' coins!'; }},
+  { label: '⭐ XP Burst', weight: 12, grant: (s)=>{ const xp=(save.streak||0)>=7?300:200; const lvl=awardXp(xp); return '+'+xp+' XP!'+(lvl?' Level '+lvl+'!':''); }},
   { label: '🎩 Hat',      weight: 10, grant: (s)=>{
-    const unh=COSMETICS.hat.filter(h=>h.id!=='none'&&!h.eventId&&!s.owned.hat.includes(h.id));
-    if(!unh.length){ const n=wheelCoinAmt(150); s.coins+=n; return n+' coins (all hats owned!)'; }
+    const unh=COSMETICS.hat.filter(h=>h.id!=='none'&&!h.eventId&&!h.levelReq&&!h.achievement&&!s.owned.hat.includes(h.id));
+    if(!unh.length){ const n=wheelCoinAmt(100); s.coins+=n; return n+' coins (no new hats left!)'; }
     const pick=unh[Math.floor(Math.random()*unh.length)];
     s.owned.hat.push(pick.id); return pick.name+'!';
   }},
-  { label: '🌈 Skin',     weight: 8, grant: (s)=>{
+  { label: '🌈 Skin',     weight: 8,  grant: (s)=>{
     const uns=COSMETICS.skin.filter(x=>!s.owned.skin.includes(x.id)&&x.price>0);
-    if(!uns.length){ const n=wheelCoinAmt(200); s.coins+=n; return n+' coins (all skins owned!)'; }
+    if(!uns.length){ const n=wheelCoinAmt(150); s.coins+=n; return n+' coins (no new skins left!)'; }
     const pick=uns[Math.floor(Math.random()*uns.length)];
     s.owned.skin.push(pick.id); return pick.name+'!';
   }},
   { label: '2x Next Run', weight: 7, grant: (s)=>{ s.nextRunBonus=2; return 'Double coins next run!'; }},
-  { label: '✨ Mystery',  weight: 5, grant: (s)=>{ const n=wheelCoinAmt(300); s.coins+=n; return n+' mystery coins!'; }},
+  { label: '✨ Mystery',  weight: 5, grant: (s)=>{ const n=wheelCoinAmt(200); s.coins+=n; return n+' mystery coins!'; }},
 ];
 let wheelSpinning=false;
 function showDailyWheel(){
@@ -6553,7 +6930,12 @@ function spinWheel(){
   const total=WHEEL_SEGMENTS.reduce((a,s)=>a+s.weight,0);
   let rand=Math.random()*total, acc=0, winIdx=0;
   for(let i=0;i<WHEEL_SEGMENTS.length;i++){ acc+=WHEEL_SEGMENTS[i].weight; if(rand<acc){ winIdx=i; break; } }
-  const totalAngle=Math.PI*2*5 + (Math.PI*2 - winIdx/WHEEL_SEGMENTS.length * Math.PI*2);
+  // Land the winning weighted slice's centre under the top arrow.
+  let before=0;
+  for(let i=0;i<winIdx;i++) before += WHEEL_SEGMENTS[i].weight/total*Math.PI*2;
+  const winSweep=WHEEL_SEGMENTS[winIdx].weight/total*Math.PI*2;
+  const targetMod=1.5*Math.PI - (before + winSweep/2);
+  const totalAngle=Math.PI*2*5 + (((targetMod % (Math.PI*2)) + Math.PI*2) % (Math.PI*2));
   let start=performance.now();
   function tick(now){
     const t=Math.min(1,(now-start)/2200);
@@ -6640,6 +7022,11 @@ document.querySelectorAll('#controls-seg .seg-btn').forEach(b=>{
     persist();
     refreshSettings();
     updateControlMode();
+    updateControlsHint();
+    if (b.dataset.val === 'tilt') {
+      tilt.failed = false;
+      enableTiltForMobile();
+    }
     SFX.click();
   });
 });
@@ -6659,9 +7046,18 @@ for(const id of ['haptics','shake','particles','ghost','notifications']){
 document.getElementById('reset-btn').addEventListener('click', () => {
   if (confirm('This will erase ALL progress, coins, cosmetics, and achievements. Are you sure?')) {
     localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem('jvds_game_sky-high-with-friends');
+    localStorage.removeItem('skyHighSquirt:telemetry:v1');
+    localStorage.removeItem('squirtNotify:lastEvent');
     save = defaultSave();
     sound.enabled = true;
+    music.enabled = save.settings.music !== false;
+    state.character = 'turtle';
+    state.pendingModifier = null;
+    state.tower = null;
+    state.towerSeed = 0;
+    state._wheelShownDate = null;
+    persistWarned = false;
+    saveLoadError = false;
     persist();
     showToast('Progress reset');
     closeSettings();
@@ -6715,7 +7111,14 @@ document.getElementById('lb-close-btn').addEventListener('click', () => {
   SFX.click();
   document.getElementById('leaderboard-panel').classList.add('hidden');
 });
-
+document.getElementById('lb-setname-btn').addEventListener('click', () => {
+  document.getElementById('leaderboard-panel').classList.add('hidden');
+  showNicknamePrompt(false);
+});
+document.getElementById('settings-nick-btn').addEventListener('click', () => {
+  document.getElementById('settings').classList.add('hidden');
+  showNicknamePrompt(true);
+});
 
 /* Fullscreen: the canvas backs the entire viewport. W/H become the CSS
    pixel size, the backing store scales by DPR (capped at 2x), and the
@@ -6806,10 +7209,8 @@ function dismissIntro() {
   const el = document.getElementById('intro');
   el.classList.add('gone');
   setTimeout(() => el.classList.add('hide'), 380);
-  if (document.body.dataset.mode === 'intro') {
-    document.body.dataset.mode = 'menu';
-    document.getElementById('menu').classList.remove('hidden');
-  }
+  document.body.dataset.mode = 'menu';
+  document.getElementById('menu').classList.remove('hidden');
   SFX.click();
 }
 document.getElementById('intro').addEventListener('pointerdown', () => { dismissIntro(); });
@@ -6850,8 +7251,13 @@ function skipToMenu() {
   dismissIntro();
 }
 
+document.querySelectorAll('.overlay').forEach(el => {
+  if (!el.hasAttribute('role')) el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+});
 document.body.dataset.mode = 'intro';
 refreshMenu();
+if (saveLoadError) setTimeout(() => showToast("Couldn't read saved progress - starting fresh"), 900);
 document.getElementById('intro-version').textContent = GAME_VERSION_STR;
 document.getElementById('settings-version').textContent = GAME_VERSION_STR;
 
