@@ -500,7 +500,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-game",
       "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.8.0 release notes, try the five-stage workshop and download the project.",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.12.0 release notes, try the five-stage workshop and download the project.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -1176,24 +1176,19 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "stormcrest-royale-advance",
-      "title": "Advance and debugging guides",
-      "desc": "The Crestfall Royale Godot 4 workshop advance guides: HUD and minimap code, gameplay feel, weapon tiers, world and rivals, online play and Echo debugging challenges.",
+      "id": "cozy-cove-inventory-daynight-godot",
+      "title": "Add Inventory and a Day/Night Cycle in Godot 4",
+      "desc": "Add an inventory and a day and night cycle to your cozy Godot 4 game for ages 8+: store caught fish in a dictionary, show them on a label, tick a day clock with a Timer and dim the scene with CanvasModulate.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "8+",
       "type": "workshop",
       "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/games/pips-cozy-cove.png",
+      "url": "/workshops/cozy-cove-inventory-daynight-godot.html",
+      "section": "workshops"
     },
     {
       "id": "godot-autoclicker-workshop",
@@ -1219,6 +1214,21 @@ window.JVDS_CONTENT = {
       }
     },
     {
+      "id": "cozy-cove-fishing-godot",
+      "title": "Build a Fishing Loop in Godot 4",
+      "desc": "Build a cozy fishing loop in Godot 4 for ages 8+: make a small state machine that casts, waits for a bite and reels in a catch, then feed a dictionary of fish by rarity. Free, no account.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/games/pips-cozy-cove.png",
+      "url": "/workshops/cozy-cove-fishing-godot.html",
+      "section": "workshops"
+    },
+    {
       "id": "godot-racing-workshop",
       "title": "Build a Racing Game in Godot: Free Beginner Tutorial",
       "desc": "Build a top-down racing game in Godot from scratch. Free step-by-step beginner tutorial for home and family, ages 5+ with a grown-up. No experience needed.",
@@ -1236,8 +1246,8 @@ window.JVDS_CONTENT = {
       "section": "workshops",
       "needs": "install",
       "alternative": {
-        "title": "Play a racing game in your browser",
-        "url": "/workshops/demos/archetype-racing.html"
+        "title": "Play Highway Dodge in your browser",
+        "url": "/games/highway-dodge.html"
       }
     },
     {
@@ -1256,30 +1266,6 @@ window.JVDS_CONTENT = {
       "themeColor": "#6b4fd8",
       "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
       "url": "/workshops/stormcrest-royale-workshop.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-labs",
-      "title": "Crestfall Royale Build Labs: Weapon, AI, Storm, Loot, Mastery and Lobby",
-      "desc": "Try six live browser labs for the Crestfall Royale Godot 4 workshop: weapon tuning, AI behaviour, storm simulator, loot designer, weapon mastery skins and classroom lobby. Ages 11+.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [
-        "simulator",
-        "obby",
-        "cozy-sim"
-      ],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-labs.html",
       "section": "workshops",
       "needs": "install",
       "alternative": {
@@ -1390,126 +1376,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "stormcrest-royale-stage-6",
-      "title": "Crestfall Royale Stage 6: Add Loot",
-      "desc": "Stage 6 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: Random weapons, ammo, healing and shields with five rarity colours, glowing beams, pickup prompts and a ranger backpack.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-6.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-7",
-      "title": "Crestfall Royale Stage 7: The Storm Is Coming",
-      "desc": "Stage 7 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A visible purple storm wall that shrinks over six stages, hurts everyone outside it, and shows both circles on the minimap.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-7.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-8",
-      "title": "Crestfall Royale Stage 8: Bring Everything Together",
-      "desc": "Stage 8 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: A full match from the main menu to victory or defeat: match states, HUD, pause, restart, settings, statistics and a tested browser export.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-8.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-stage-9",
-      "title": "Crestfall Royale Stage 9: Make It Yours",
-      "desc": "Stage 9 of the Crestfall Royale Godot 4 Battle Royale workshop for ages 11+: Change the island, weapons, rivals, loot, storm and style until the game is recognisably yours, then share it.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "11+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-stage-9.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-debug",
-      "title": "Echo's debugging challenges",
-      "desc": "Five real bugs from the build to diagnose, plus Lumo's rescue kit for common problems.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-debug.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
-      "id": "stormcrest-royale-advance-gameplay",
-      "title": "Gameplay feel, accessibility and player polish",
-      "desc": "Recoil patterns, headshot rewards, tier perks, sound, touch, gamepad, accessibility and player polish.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-gameplay.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "godot-gdscript-essentials",
       "title": "GDScript Essentials: Learn Before You Build",
       "desc": "Learn GDScript fundamentals before building Godot games. Variables, functions, control flow, objects and more. Free interactive course for ages 10+.",
@@ -1551,6 +1417,21 @@ window.JVDS_CONTENT = {
         "title": "Play the platformer in your browser",
         "url": "/workshops/godot-platformer-canvas.html"
       }
+    },
+    {
+      "id": "godot-fix-it-arc",
+      "title": "Godot 4 Fix-It Arc: Break It, Spot It, Repair It",
+      "desc": "A playable Godot 4 debugging arc for ages 10+: spot three real GDScript bugs, pick the fix and see why it works. Free, no account, runs in your browser.",
+      "engine": "Godot",
+      "difficulty": "beginner",
+      "ageRange": "10+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/godot-gdscript-essentials.webp",
+      "url": "/workshops/godot-fix-it-arc.html",
+      "section": "workshops"
     },
     {
       "id": "godot-creator-brief",
@@ -1617,26 +1498,6 @@ window.JVDS_CONTENT = {
       "legacyDuplicateOf": "course-platformer"
     },
     {
-      "id": "stormcrest-royale-advance-code",
-      "title": "Inside the finished code",
-      "desc": "HUD, minimap, settings and sound walkthroughs with real snippets and screenshots.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-code.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "godot-rally-workshop",
       "title": "Low-Poly Rally: Build a DiRT-Style 3D Rally Game in Godot",
       "desc": "Build a low-poly 3D rally racing game in Godot with DiRT-style cameras. Model the car in Blender, set up VehicleBody3D physics, add chase, bonnet and cockpit views, dynamic FOV, impact shake and stage timing. Free beginner workshop, ages 10+.",
@@ -1699,26 +1560,19 @@ window.JVDS_CONTENT = {
       "section": "workshops"
     },
     {
-      "id": "stormcrest-royale-advance-online",
-      "title": "Online play, modes and training",
-      "desc": "Website-only P2P lobby, PvP hits and respawns, duel arenas, co-op waves, scopes and training modes.",
+      "id": "pips-cozy-cove-track",
+      "title": "Pip's Cozy Cove: Build Your Own Cozy Mini-Games",
+      "desc": "Build your own cozy mini-games with Pip's Cozy Cove, a three-loop series for ages 8+. Make a fishing loop and an inventory with a day and night cycle in Godot 4, then add particle polish in JavaScript. Free, no account.",
       "engine": "Godot",
       "difficulty": "beginner",
-      "ageRange": "10+",
+      "ageRange": "8+",
       "type": "workshop",
-      "tags": [
-        "obby"
-      ],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-online.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#478cbf",
+      "cover": "/og/games/pips-cozy-cove.png",
+      "url": "/workshops/pips-cozy-cove-track.html",
+      "section": "workshops"
     },
     {
       "id": "godot-tutorial-workshop",
@@ -1803,26 +1657,6 @@ window.JVDS_CONTENT = {
       }
     },
     {
-      "id": "stormcrest-royale-advance-world",
-      "title": "World, rivals, loot and progression",
-      "desc": "Smarter rivals, weather, landmarks, vaulting, crates, cosmetics and weapon mastery.",
-      "engine": "Godot",
-      "difficulty": "beginner",
-      "ageRange": "10+",
-      "type": "workshop",
-      "tags": [],
-      "steps": 5,
-      "themeColor": "#6b4fd8",
-      "cover": "/assets/workshop-covers/stormcrest-royale-workshop.webp",
-      "url": "/workshops/stormcrest-royale-advance-world.html",
-      "section": "workshops",
-      "needs": "install",
-      "alternative": {
-        "title": "Play Crestfall Royale in your browser",
-        "url": "/workshops/demos/stormcrest-royale/index.html"
-      }
-    },
-    {
       "id": "godot-racing-workshop-2",
       "title": "Zoom Zoom! Part 2, Loops, Health & Explosions!",
       "desc": "Part 2 of the Zoom Zoom Godot racing workshop! Build a loop track, add checkpoints, lap counters, health, explosions, repair pickups and an AI opponent. Free beginner workshop, ages 7+ with a grown-up.",
@@ -1861,6 +1695,36 @@ window.JVDS_CONTENT = {
       "url": "/workshops/js-platformer-builder.html",
       "section": "workshops",
       "legacyDuplicateOf": "course-platformer"
+    },
+    {
+      "id": "card-game-design-workshop",
+      "title": "Design Your First Card Game: Episode 1 of 3",
+      "desc": "Episode 1 of 3 for ages 8+: pick a game recipe in Tabletop Studio, make six action cards in Trading Card Designer and play a test turn on the board. Free, no install.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 3,
+      "themeColor": "#f59e0b",
+      "cover": "/og/hub-tools.webp",
+      "url": "/workshops/card-game-design-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "tabletop-card-game-track",
+      "title": "Design, Print and Play Your First Card Game",
+      "desc": "A three-episode tabletop track for ages 8+: design a simple card game, print it on A4 card stock and playtest it with your family. Free, no install, no account needed.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 3,
+      "themeColor": "#f59e0b",
+      "cover": "/og/hub-tools.webp",
+      "url": "/workshops/tabletop-card-game-track.html",
+      "section": "workshops"
     },
     {
       "id": "js-breakout-workshop",
@@ -1957,6 +1821,54 @@ window.JVDS_CONTENT = {
       "url": "/workshops/js-snake-workshop.html",
       "section": "workshops",
       "legacyDuplicateOf": "course-snake"
+    },
+    {
+      "id": "card-game-playtest-workshop",
+      "title": "Playtest and Improve Your Card Game: Episode 3 of 3",
+      "desc": "Episode 3 of 3 for ages 8+: playtest your card game with family, use the playtest feedback sheet, change one rule and write a short rules card. Free, no install.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 3,
+      "themeColor": "#f59e0b",
+      "cover": "/og/hub-tools.webp",
+      "url": "/workshops/card-game-playtest-workshop.html",
+      "section": "workshops"
+    },
+    {
+      "id": "cozy-cove-particles-js",
+      "title": "Polish Your Cozy Game with Particles in JavaScript",
+      "desc": "Finish Pip's Cozy Cove for ages 8+: build a pooled particle system in JavaScript with requestAnimationFrame, delta time and reduced motion, then port the idea to Godot GPUParticles2D. Includes a live pond demo.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "animation",
+        "2d"
+      ],
+      "steps": 6,
+      "themeColor": "#4e7d80",
+      "cover": "/og/games/pips-cozy-cove.png",
+      "url": "/workshops/cozy-cove-particles-js.html",
+      "section": "workshops"
+    },
+    {
+      "id": "card-game-print-workshop",
+      "title": "Print Your Card Game: Episode 2 of 3",
+      "desc": "Episode 2 of 3 for ages 8+: print your card game on A4 card stock with the printable card pack, Print Sheet 9-up and Print HD at 300 DPI. Free, no install.",
+      "engine": "JavaScript",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 3,
+      "themeColor": "#f59e0b",
+      "cover": "/og/hub-tools.webp",
+      "url": "/workshops/card-game-print-workshop.html",
+      "section": "workshops"
     },
     {
       "id": "minecraft-custom-block-mod",
@@ -3303,6 +3215,53 @@ window.JVDS_CONTENT = {
       "legacyOverride": true
     },
     {
+      "id": "bambu-ready-desk-tidy",
+      "title": "Bambu-Ready Desk Tidy: Slice a Useful Print",
+      "desc": "Slice a desk tidy tray for ages 8+: use the ready STL or rebuild it in Tinkercad, check wall thickness and a brim for the corners, set 15 to 20% infill and read the print time in Bambu Studio.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#f2637a",
+      "cover": "/og/tinkercad-desk-organiser.webp",
+      "url": "/workshops/bambu-ready-desk-tidy.html",
+      "section": "workshops"
+    },
+    {
+      "id": "bambu-ready-fidget-spinner",
+      "title": "Bambu-Ready Fidget Spinner: Slicing for Smooth Spin",
+      "desc": "Slice a fidget spinner for ages 8+: use the ready STL or build it in Tinkercad, tune outer wall speed, 0.2 mm layers and 20% infill in Bambu Studio, and check the centre hole and bridges.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#f2637a",
+      "cover": "/og/tinkercad-ep1-spinner.webp",
+      "url": "/workshops/bambu-ready-fidget-spinner.html",
+      "section": "workshops"
+    },
+    {
+      "id": "bambu-ready-keyring",
+      "title": "Bambu-Ready Keyring: Slice Your First Print",
+      "desc": "Slice your first 3D print for ages 8+: open the ready keyring STL or rebuild it in Tinkercad, set up Bambu Studio for a Bambu Lab A1 mini and save a ready-to-slice file.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [
+        "3d"
+      ],
+      "steps": 6,
+      "themeColor": "#f2637a",
+      "cover": "/og/tinkercad-ep7-keychain.webp",
+      "url": "/workshops/bambu-ready-keyring.html",
+      "section": "workshops"
+    },
+    {
       "id": "tinkercad-ep7-keychain",
       "title": "Custom Name Keyring",
       "desc": "Design a personalized name keyring with your name in TinkerCAD. Free grown-up & child workshop. Ages 8+.",
@@ -3455,6 +3414,21 @@ window.JVDS_CONTENT = {
       "url": "/workshops/tinkercad-ep2-popit.html",
       "section": "workshops",
       "needs": "install"
+    },
+    {
+      "id": "tinkercad-bambu-track",
+      "title": "TinkerCAD to Bambu Studio: Three Ready-to-Slice Prints",
+      "desc": "A three-episode TinkerCAD to Bambu Studio track for ages 8+: open a ready STL or build it, slice it for a Bambu Lab A1 mini and save a print-ready file you can print at home.",
+      "engine": "TinkerCAD",
+      "difficulty": "beginner",
+      "ageRange": "8+",
+      "type": "workshop",
+      "tags": [],
+      "steps": 6,
+      "themeColor": "#f2637a",
+      "cover": "/og/tinkercad-maker-track.webp",
+      "url": "/workshops/tinkercad-bambu-track.html",
+      "section": "workshops"
     },
     {
       "id": "unity-breakout-workshop",
@@ -3835,8 +3809,20 @@ window.JVDS_CONTENT = {
       "desc": "Our biggest game: a post-apocalyptic roguelite. Survive the wasteland, fight through the biomes, mutate and push each run as deep as you can.",
       "kids": false,
       "age": "Ages 10-15",
-      "character": null,
-      "url": "/games/rustfall.html"
+      "character": "Ember",
+      "url": "/games/rustfall.html",
+      "status": "READY",
+      "difficulty": "Challenging",
+      "session": "5-10 min",
+      "controls": "Move, aim and fight with keyboard, mouse or touch",
+      "skills": "Risk and reward · Resource choices · Reflexes",
+      "objective": "Survive the wasteland, clear the biomes and push your run as deep as you can.",
+      "storyHook": "The wasteland is closing in and every run is a fight for one more night.",
+      "tip": "Spend mutagen early  -  the first biome is the cheapest place to power up.",
+      "workshop": {
+        "url": "/tools/gdd-builder.html",
+        "label": "Plan your own survival game"
+      }
     },
     {
       "id": "echo-flight",
@@ -3850,7 +3836,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 8-14",
       "character": "Echo",
-      "url": "/games/echos-flight.html"
+      "url": "/games/echos-flight.html",
+      "status": "READY",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Tap, click or press Space to swim upward",
+      "skills": "Timing · Rhythm · Focus",
+      "objective": "Swim through the coral gates, collect bubbles and beat your best score.",
+      "storyHook": "Echo is swimming the empty lagoon and the coral gates are the only way home.",
+      "tip": "Tap in rhythm with the gaps  -  steady beats carry you further than frantic tapping.",
+      "workshop": {
+        "url": "/workshops/scratch-catch-workshop.html",
+        "label": "Build a timing game in Scratch"
+      }
     },
     {
       "id": "nova-siege",
@@ -3863,8 +3861,20 @@ window.JVDS_CONTENT = {
       "desc": "A remastered retro pixel shooter: dodge the swarm, blast the galactic army, beat stage bosses, then bank credits to permanently upgrade your ship and unlock new hulls.",
       "kids": false,
       "age": "Ages 8-14",
-      "character": null,
-      "url": "/games/nova-siege.html"
+      "character": "Pip",
+      "url": "/games/nova-siege.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Drag to fly (auto-fire), or arrow keys",
+      "skills": "Reflexes · Resource planning · Upgrade strategy",
+      "objective": "Dodge the swarm, shoot the galactic army, and bank credits to upgrade your ship.",
+      "storyHook": "The Swarm is streaming out of the Nova gate and Pip needs a pilot: fly the defence ship and hold the line.",
+      "tip": "Save credits for the shield upgrade before buying a new hull.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own space shooter"
+      }
     },
     {
       "id": "arcane-citadel",
@@ -3877,8 +3887,20 @@ window.JVDS_CONTENT = {
       "desc": "Two ways to hold the Citadel with Ember: a Quick Night (three waves, then Malgrath) or a Deep Night (endless waves, a boss every five, the full upgrade shop).",
       "kids": false,
       "age": "Ages 10-15",
-      "character": null,
-      "url": "/games/arcane_citadel.html"
+      "character": "Ember",
+      "url": "/games/arcane_citadel.html",
+      "status": "READY",
+      "difficulty": "Challenging",
+      "session": "3-5 min",
+      "controls": "WASD or joystick to move, auto-aim spells",
+      "skills": "Strategy · Positioning · Upgrade planning",
+      "objective": "Hold three waves and defeat Malgrath, or push a Deep Night as far as you can.",
+      "storyHook": "Ember is holding the Citadel gate for one night and Malgrath is at the gate.",
+      "tip": "Upgrade one spell fully before spreading upgrades  -  a maxed fireball clears faster than three weak ones.",
+      "workshop": {
+        "url": "/tools/gdd-builder.html",
+        "label": "Plan a strategy game"
+      }
     },
     {
       "id": "tower-defence",
@@ -3891,8 +3913,20 @@ window.JVDS_CONTENT = {
       "desc": "Build a kingdom through the ages and hold back the endless night: place defenders, upgrade them and survive each wave.",
       "kids": false,
       "age": "Ages 9-15",
-      "character": null,
-      "url": "/games/tower-defence.html"
+      "character": "Ember",
+      "url": "/games/tower-defence.html",
+      "status": "READY",
+      "difficulty": "Medium",
+      "session": "5-10 min",
+      "controls": "Tap to place and upgrade your defenders",
+      "skills": "Planning · Resource management · Strategy",
+      "objective": "Build your defenders, survive the waves and hold the gate.",
+      "storyHook": "The endless night is at the gate and the kingdom needs a defender.",
+      "tip": "Place defenders where the path bends  -  they hit enemies twice as they turn the corner.",
+      "workshop": {
+        "url": "/tools/level-designer.html",
+        "label": "Design a tower defence level"
+      }
     },
     {
       "id": "ember-smash",
@@ -3905,8 +3939,20 @@ window.JVDS_CONTENT = {
       "desc": "Ember's brick breaker: slide the forge paddle, keep the spark alive and smash glowing bricks through six forges.",
       "kids": true,
       "age": "Ages 8-12",
-      "character": null,
-      "url": "/games/ember-smash.html"
+      "character": "Ember",
+      "url": "/games/ember-smash.html",
+      "status": "READY",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Move the paddle with the mouse, touch or arrow keys, click or Space to serve",
+      "skills": "Reflex · Bounce",
+      "objective": "Bounce the spark into every brick and clear all six forges.",
+      "storyHook": "Ember has fired up the brick forge and the spark is waiting on her paddle.",
+      "tip": "Aim for the corners first  -  clearing the edges opens up better bounce angles.",
+      "workshop": {
+        "url": "/workshops/scratch-catch-workshop.html",
+        "label": "Build a reflex game in Scratch"
+      }
     },
     {
       "id": "gem-match",
@@ -3919,8 +3965,20 @@ window.JVDS_CONTENT = {
       "desc": "A focused two-minute match-3 score attack: fire cascades, build bombs and wild gems, hit fever mode and push your best score as high as it goes.",
       "kids": false,
       "age": "Ages 7-13",
-      "character": null,
-      "url": "/games/gem_match.html"
+      "character": "Ember",
+      "url": "/games/gem_match.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "Under 5 min",
+      "controls": "Tap, click, or swipe adjacent gems to swap",
+      "skills": "Pattern matching · Combo planning · Fast decisions",
+      "objective": "Match three, trigger cascades and reach fever before the timer ends.",
+      "storyHook": "Ember has one short board to clear before the cafe crowd arrives.",
+      "tip": "Set up an L-shape swap before matching  -  it triggers a cascade that fills the fever meter fast.",
+      "workshop": {
+        "url": "/workshops/pico8-match3-workshop.html",
+        "label": "Build a match-3 game in PICO-8"
+      }
     },
     {
       "id": "highway-dodge",
@@ -3933,8 +3991,20 @@ window.JVDS_CONTENT = {
       "desc": "Swerve through oncoming traffic at high speed. There is always a gap, so chain near-misses for combo points, collect fuel and coins, then spend them on new cars and upgrades in the garage.",
       "kids": false,
       "age": "Ages 8-14",
-      "character": null,
-      "url": "/games/highway-dodge.html"
+      "character": "Ember",
+      "url": "/games/highway-dodge.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Swipe or arrow keys to change lanes",
+      "skills": "Reflexes · Risk-reward · Pattern reading",
+      "objective": "There is always a way through. Dodge the traffic, chain near-misses and bank coins.",
+      "storyHook": "Ember is on the highway and the traffic is getting heavier every second.",
+      "tip": "Stay in the middle lanes  -  you can dodge left or right, but the edges trap you.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a dodging game in Scratch"
+      }
     },
     {
       "id": "sky-high-friends",
@@ -3947,8 +4017,20 @@ window.JVDS_CONTENT = {
       "desc": "Solo sky-high climbing. Bounce Squirt the axolotl up the tower, ride gusts, grab coins and beat your best height.",
       "kids": false,
       "age": "Ages 8-14",
-      "character": null,
-      "url": "/games/sky_high_with_friends.html"
+      "character": "Echo",
+      "url": "/games/sky_high_with_friends.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Tilt or drag to steer",
+      "skills": "Timing · Coordination",
+      "objective": "Bounce and climb as high as you can, then beat your best height.",
+      "storyHook": "Squirt the axolotl is climbing the tower and Echo is cheering from the clouds.",
+      "tip": "Ride the wind gusts  -  they give free height without costing a bounce.",
+      "workshop": {
+        "url": "/workshops/scratch-platformer-workshop.html",
+        "label": "Build a platformer in Scratch"
+      }
     },
     {
       "id": "critter-whack",
@@ -3961,8 +4043,20 @@ window.JVDS_CONTENT = {
       "desc": "Read the ranger clue, then tap only the critters that fit the habitat, movement or behaviour. Quick sorting fun, but watch out for hazards.",
       "kids": true,
       "age": "Ages 5-9",
-      "character": null,
-      "url": "/games/critter-whack.html"
+      "character": "Echo",
+      "url": "/games/critter-whack.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Read ranger clues, tap matching critters, avoid hazards",
+      "skills": "Reaction · Sorting",
+      "objective": "Read the habitat clue and send each critter to the right place.",
+      "storyHook": "Echo is sorting the forest rescue and the wrong critter is the wrong home.",
+      "tip": "Read the whole clue before tapping  -  the second word often rules out look-alikes.",
+      "workshop": {
+        "url": "/workshops/scratch-clicker-workshop.html",
+        "label": "Build a fast-tap game"
+      }
     },
     {
       "id": "crossy-crew",
@@ -3975,8 +4069,20 @@ window.JVDS_CONTENT = {
       "desc": "Pip and Echo, brother and sister, lead the crew across busy roads and rushing rivers. Hop forward, dodge the traffic, ride the logs and see how far the crew can get.",
       "kids": true,
       "age": "Ages 6-12",
-      "character": null,
-      "url": "/games/crossy-crew.html"
+      "character": "Pip",
+      "url": "/games/crossy-crew.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Swipe, arrow keys or the on-screen D-pad to hop",
+      "skills": "Timing · Looking ahead · Quick decisions",
+      "objective": "Hop the crew forward, dodge the traffic and cross the rivers safely.",
+      "storyHook": "Pip and Echo, brother and sister, are leading the crew across the busy road and the traffic never stops.",
+      "tip": "Wait for two cars to pass together  -  the gap behind a pair is always wider.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a road-crossing game"
+      }
     },
     {
       "id": "lumo-hive",
@@ -3990,7 +4096,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 7-14",
       "character": "Lumo",
-      "url": "/games/lumo-hive.html"
+      "url": "/games/lumo-hive.html",
+      "status": "READY",
+      "difficulty": "Easy to learn, deep to master",
+      "session": "5-10 min",
+      "controls": "A/D or arrow keys to move, Space to shoot, and pick boons or turrets between waves",
+      "skills": "Target priority · Planning · Pattern reading",
+      "objective": "Break hive links, bank honey, draft boons and clear ten waves.",
+      "storyHook": "The Hive has linked its formations around the Logic Garden and Lumo is the last line of defence.",
+      "tip": "Focus on the linked clusters first  -  breaking links stops reinforcements from spawning.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own shooter"
+      }
     },
     {
       "id": "lumo-firefly",
@@ -4004,7 +4122,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 7-12",
       "character": "Lumo",
-      "url": "/games/lumo_firefly_night.html"
+      "url": "/games/lumo_firefly_night.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Drag or arrow keys to aim, tap/click/Space to launch, plus burst and slow pollen",
+      "skills": "Pattern spotting · Planning · Chain reactions",
+      "objective": "Match three or more, rescue fireflies and clear three boards, or survive an endless garden.",
+      "storyHook": "The night garden has gone dark and shadow rows are creeping toward Lumo's lantern.",
+      "tip": "Aim where two same-colour bubbles already touch  -  one more completes the match.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own match game"
+      }
     },
     {
       "id": "stardust-snake",
@@ -4017,7 +4147,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 6-12",
       "character": "Stardust",
-      "url": "/games/stardust-snake.html"
+      "url": "/games/stardust-snake.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Arrow keys or W A S D to steer, or swipe and tap the on-screen arrows",
+      "skills": "Planning · Hand-eye coordination · Patience",
+      "objective": "Steer the stardust trail into the fallen stars and grow your constellation.",
+      "storyHook": "Stardust leaves a trail of light in the empty sky and the fallen stars are the only glow left.",
+      "tip": "Hug the edge early so you have more open space for later turns.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a grid game in Scratch"
+      }
     },
     {
       "id": "pips-cozy-cove",
@@ -4030,7 +4172,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 6-12",
       "character": "Pip",
-      "url": "/games/pips-cozy-cove.html"
+      "url": "/games/pips-cozy-cove.html",
+      "status": "READY",
+      "difficulty": "Relaxing",
+      "session": "3-5 min",
+      "controls": "Flick up from the dock to cast (hold for more power). Tap or press Space to reel when the bobber dips, and swipe the fish direction to ease the line.",
+      "skills": "Patience · Timing · Focus",
+      "objective": "Cast, set the hook on a bite, then reel with care to fill the field guide.",
+      "storyHook": "Pip has found a quiet dock and a cove full of fish to meet and log.",
+      "tip": "Cast near the ripples  -  they mark where the rare fish are hiding.",
+      "workshop": {
+        "url": "/workshops/scratch-catch-workshop.html",
+        "label": "Build a catch game in Scratch"
+      }
     },
     {
       "id": "call-of-cards",
@@ -4042,8 +4196,20 @@ window.JVDS_CONTENT = {
       "desc": "A quick card duel: recruit companions, play tricks and hold 18 Power at the start of your turn, then storm the Fortress. Five to ten minutes, one crown.",
       "kids": true,
       "age": "Ages 8-14",
-      "character": null,
-      "url": "/games/call_of_the_cards.html"
+      "character": "Lumo",
+      "url": "/games/call_of_the_cards.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "5-10 min",
+      "controls": "Tap or click a card to play it, then press End Turn",
+      "skills": "Planning · Resource choices · Reading a board",
+      "objective": "Build 18 Power, hold it at the start of a turn, then storm the Fortress.",
+      "storyHook": "Lumo needs one fortress stormed and the Rival is already recruiting.",
+      "tip": "Save your removal cards for when the Rival plays a high-power companion.",
+      "workshop": {
+        "url": "/workshops/my-first-browser-game.html",
+        "label": "Build a card game in the browser"
+      }
     },
     {
       "id": "echo-casebook",
@@ -4056,7 +4222,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 8-14",
       "character": "Echo",
-      "url": "/games/echo-casebook.html"
+      "url": "/games/echo-casebook.html",
+      "status": "READY",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Tap or click clues to reveal them, tap suspects to clear them, then accuse the culprit",
+      "skills": "Deduction · Reading clues · Logic",
+      "objective": "Read the clues, clear the innocent suspects and accuse the culprit.",
+      "storyHook": "Echo has a stack of unsolved cases and every clue has to count.",
+      "tip": "Clear suspects early  -  fewer names on the board means each new clue narrows it faster.",
+      "workshop": {
+        "url": "/workshops/my-first-browser-game.html",
+        "label": "Build a mystery game in the browser"
+      }
     },
     {
       "id": "pips-bakery-empire",
@@ -4069,7 +4247,19 @@ window.JVDS_CONTENT = {
       "kids": true,
       "age": "Ages 8-14",
       "character": "Pip",
-      "url": "/games/pips-bakery-empire.html"
+      "url": "/games/pips-bakery-empire.html",
+      "status": "READY",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Tap a customer, then prep, bake, decorate and serve their order",
+      "skills": "Planning · Timing · Resource choices",
+      "objective": "Serve the morning queue and hit the shift goals before time runs out.",
+      "storyHook": "Pip's bakery has a queue at the door and the morning orders are already up.",
+      "tip": "Start the oven before you take the next order  -  baking runs in the background.",
+      "workshop": {
+        "url": "/workshops/scratch-clicker-workshop.html",
+        "label": "Build a service game in Scratch"
+      }
     },
     {
       "id": "dungeon-delve",
@@ -4081,7 +4271,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 8-12",
       "character": null,
-      "url": "/games/dungeon-delve.html"
+      "url": "/games/dungeon-delve.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Tap a room to step in. Each step costs one torch.",
+      "skills": "Logic · Route planning · Reading clues",
+      "objective": "Read the clues, find the key and reach the exit.",
+      "storyHook": null,
+      "tip": "Use Lumo's hint when two routes look equally safe.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a maze game in Scratch"
+      }
     },
     {
       "id": "stack-attack",
@@ -4093,7 +4295,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-10",
       "character": null,
-      "url": "/games/stack-attack.html"
+      "url": "/games/stack-attack.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "Under 5 min",
+      "controls": "Tap to drop a block. Read the clue before you drop.",
+      "skills": "Mental maths · Timing · Careful aiming",
+      "objective": "Build a 30-floor maths tower.",
+      "storyHook": null,
+      "tip": "Perfect drops earn repair beams, so wait for the right moment.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own stacking game"
+      }
     },
     {
       "id": "garden-defense",
@@ -4105,7 +4319,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 7-12",
       "character": "Lumo",
-      "url": "/games/garden-defense.html"
+      "url": "/games/garden-defense.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "5-10 min",
+      "controls": "Pick a plant, then tap a tile. Tap sun to collect it.",
+      "skills": "Planning · Timing · Resource choices",
+      "objective": "Plant defenders and hold five waves of garden pests.",
+      "storyHook": null,
+      "tip": "Collect sun early so you can place a second guard before wave two.",
+      "workshop": {
+        "url": "/tools/gdd-builder.html",
+        "label": "Plan your own defence game"
+      }
     },
     {
       "id": "pip_star_connect",
@@ -4117,7 +4343,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-10",
       "character": "Pip",
-      "url": "/games/pip_star_connect.html"
+      "url": "/games/pip_star_connect.html",
+      "status": "BETA",
+      "difficulty": "Relaxing",
+      "session": "3-5 min",
+      "controls": "Tap star 1, then follow the glowing stars in order.",
+      "skills": "Sequencing · Pattern reading · Focus",
+      "objective": "Trace Orion in order before the sky darkens.",
+      "storyHook": null,
+      "tip": "A clean trace with no wrong taps and no hints earns three stars.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own constellation puzzle"
+      }
     },
     {
       "id": "bubble-pop-galaxy",
@@ -4129,7 +4367,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 7-12",
       "character": null,
-      "url": "/games/bubble-pop-galaxy.html"
+      "url": "/games/bubble-pop-galaxy.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Tap a cluster of 2 or more matching bubbles.",
+      "skills": "Pattern matching · Planning · Combo planning",
+      "objective": "Light the Lantern Nebula in 14 moves.",
+      "storyHook": null,
+      "tip": "Big clusters make specials; chain them for stars.",
+      "workshop": {
+        "url": "/workshops/pico8-match3-workshop.html",
+        "label": "Build a match-3 game in PICO-8"
+      }
     },
     {
       "id": "paper-toss-deluxe",
@@ -4141,7 +4391,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 7-12",
       "character": null,
-      "url": "/games/paper-toss-deluxe.html"
+      "url": "/games/paper-toss-deluxe.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Drag from the paper ball and flick upward toward the bin.",
+      "skills": "Timing · Estimating angles · Patience",
+      "objective": "Score 300 in 8 throws.",
+      "storyHook": null,
+      "tip": "Curve the flick into the wind for a clean bonus.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own paper-toss game"
+      }
     },
     {
       "id": "lumo-dash",
@@ -4153,7 +4415,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-11",
       "character": "Lumo",
-      "url": "/games/lumo-dash.html"
+      "url": "/games/lumo-dash.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Space, Up or Tap to jump. Down or Swipe down to slide.",
+      "skills": "Timing · Quick decisions · Hand-eye coordination",
+      "objective": "Run as far as you can and collect stardust.",
+      "storyHook": null,
+      "tip": "Collect stardust to keep the glow alive.",
+      "workshop": {
+        "url": "/workshops/scratch-platformer-workshop.html",
+        "label": "Build a platformer in Scratch"
+      }
     },
     {
       "id": "little_steps",
@@ -4165,7 +4439,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 5-9",
       "character": null,
-      "url": "/games/little_steps.html"
+      "url": "/games/little_steps.html",
+      "status": "BETA",
+      "difficulty": "Relaxing",
+      "session": "3-5 min",
+      "controls": "Arrow keys, WASD, tap or swipe to move one step.",
+      "skills": "Route planning · Careful choices · Patience",
+      "objective": "Guide Pip through the trail to camp.",
+      "storyHook": null,
+      "tip": "Collect stars without stepping in puddles.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a maze game in Scratch"
+      }
     },
     {
       "id": "voidrush",
@@ -4178,7 +4464,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 8-14",
       "character": null,
-      "url": "/games/voidrush.html"
+      "url": "/games/voidrush.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "A/D or arrows steer. W/S or drag to fly high or skim low.",
+      "skills": "Reflexes · Risk and reward · Timing",
+      "objective": "Reach the Dawn Gate across five void sectors.",
+      "storyHook": null,
+      "tip": "Low flight builds risky score; climb before a storm.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own endless runner"
+      }
     },
     {
       "id": "dough-dash",
@@ -4190,7 +4488,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-11",
       "character": null,
-      "url": "/games/dough-dash.html"
+      "url": "/games/dough-dash.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Arrow keys, WASD, swipe or the on-screen pad.",
+      "skills": "Quick decisions · Route planning · Reflexes",
+      "objective": "Collect the order ingredients, then dive into the oven.",
+      "storyHook": null,
+      "tip": "Only ingredients on the order card score big.",
+      "workshop": {
+        "url": "/workshops/scratch-catch-workshop.html",
+        "label": "Build a catch game in Scratch"
+      }
     },
     {
       "id": "stardust-ruins",
@@ -4202,7 +4512,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-11",
       "character": "Stardust",
-      "url": "/games/stardust-ruins.html"
+      "url": "/games/stardust-ruins.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Watch the sequence, then tap the symbols in the same order.",
+      "skills": "Memory · Pattern spotting · Focus",
+      "objective": "Repeat each glowing sequence and clear the ruin.",
+      "storyHook": null,
+      "tip": "Say the symbols out loud while they glow to hold the order.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own memory game"
+      }
     },
     {
       "id": "tower-drop",
@@ -4214,7 +4536,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-12",
       "character": null,
-      "url": "/games/tower-drop.html"
+      "url": "/games/tower-drop.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Tap, click or press Space to drop the platform.",
+      "skills": "Timing · Accuracy · Patience",
+      "objective": "Build the tallest tower you can.",
+      "storyHook": null,
+      "tip": "Land dead centre to repair the tower and keep more width.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own stacking game"
+      }
     },
     {
       "id": "echo-fruit-catch",
@@ -4226,7 +4560,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 5-9",
       "character": "Echo",
-      "url": "/games/echo_fruit_catch.html"
+      "url": "/games/echo_fruit_catch.html",
+      "status": "BETA",
+      "difficulty": "Relaxing",
+      "session": "3-5 min",
+      "controls": "Move Echo left and right, then catch the fruit in the order card.",
+      "skills": "Sorting · Reaction · Left and right",
+      "objective": "Fill the picnic basket with the right fruit.",
+      "storyHook": null,
+      "tip": "Leave rocks and wrong fruit to fall into the grass.",
+      "workshop": {
+        "url": "/workshops/scratch-catch-workshop.html",
+        "label": "Build a catch game in Scratch"
+      }
     },
     {
       "id": "nibble-quest",
@@ -4238,7 +4584,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 7-11",
       "character": null,
-      "url": "/games/nibble-quest.html"
+      "url": "/games/nibble-quest.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "Arrow keys, WASD or the direction buttons to move one step.",
+      "skills": "Route planning · Reading a grid · Looking ahead",
+      "objective": "Collect the fruit in order and reach the gate.",
+      "storyHook": null,
+      "tip": "Leave yourself an exit before you turn into a corner.",
+      "workshop": {
+        "url": "/workshops/scratch-maze-workshop.html",
+        "label": "Build a route puzzle in Scratch"
+      }
     },
     {
       "id": "candy-kingdom",
@@ -4250,7 +4608,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 7-12",
       "character": null,
-      "url": "/games/candy_kingdom.html"
+      "url": "/games/candy_kingdom.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Read the clue, pick a hero, then roll the d6.",
+      "skills": "Reading clues · Decision making · Chance",
+      "objective": "Finish the short Candy Kingdom adventure.",
+      "storyHook": null,
+      "tip": "Match the clue to the hero's strongest stat to earn +1.",
+      "workshop": {
+        "url": "/tools/gdd-builder.html",
+        "label": "Plan a tabletop adventure"
+      }
     },
     {
       "id": "cozy-cafe-match",
@@ -4262,7 +4632,19 @@ window.JVDS_CONTENT = {
       "kids": false,
       "age": "Ages 6-11",
       "character": null,
-      "url": "/games/cozy-cafe-match-game.html"
+      "url": "/games/cozy-cafe-match-game.html",
+      "status": "BETA",
+      "difficulty": "Easy to learn",
+      "session": "3-5 min",
+      "controls": "Tap or click two neighbouring pieces to swap them.",
+      "skills": "Matching · Planning · Keeping calm",
+      "objective": "Serve each guest by matching the snacks they ask for.",
+      "storyHook": null,
+      "tip": "Swap near the centre early so falling pieces set up free matches.",
+      "workshop": {
+        "url": "/workshops/pico8-match3-workshop.html",
+        "label": "Build a match-3 game in PICO-8"
+      }
     }
   ],
   "tools": [
@@ -5940,9 +6322,9 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-26T13:01:37.000Z",
-    "workshops": 218,
-    "workshopPages": 227,
+    "generated": "2026-12-29T11:25:02.000Z",
+    "workshops": 220,
+    "workshopPages": 240,
     "games": 34,
     "tools": 59,
     "guides": 34,
@@ -5953,8 +6335,8 @@ window.JVDS_CONTENT = {
       "GDevelop": 6,
       "General": 39,
       "GML/GameMaker": 5,
-      "Godot": 33,
-      "JavaScript": 7,
+      "Godot": 26,
+      "JavaScript": 12,
       "Minecraft": 17,
       "PICO-8": 7,
       "Python": 9,
@@ -5962,7 +6344,7 @@ window.JVDS_CONTENT = {
       "Scratch": 8,
       "Stardew Valley": 14,
       "Terraria": 16,
-      "TinkerCAD": 11,
+      "TinkerCAD": 15,
       "Unity": 9,
       "Unreal": 10
     },

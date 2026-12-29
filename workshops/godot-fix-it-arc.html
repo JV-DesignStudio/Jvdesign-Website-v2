@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/js/theme-init.js"></script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#478cbf">
+<script defer src="../analytics-loader.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Godot 4 Fix-It Arc: Break It, Spot It, Repair It | JVDesignStudio</title>
+<meta name="description" content="A playable Godot 4 debugging arc for ages 10+: spot three real GDScript bugs, pick the fix and see why it works. Free, no account, runs in your browser.">
+<link rel="canonical" href="https://jvdesignstudio.co.uk/workshops/godot-fix-it-arc.html">
+<meta name="robots" content="index, follow">
+<meta name="jvds-engine" content="Godot">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JVDesignStudio">
+<meta property="og:url" content="https://jvdesignstudio.co.uk/workshops/godot-fix-it-arc.html">
+<meta property="og:title" content="Godot 4 Fix-It Arc: Break It, Spot It, Repair It">
+<meta property="og:description" content="Spot three real GDScript bugs, pick the fix and see why it works. A free Godot 4 debugging arc for ages 10+.">
+<meta property="og:image" content="https://jvdesignstudio.co.uk/og/godot-gdscript-essentials.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../logo.png" type="image/png">
+<!-- BUILD:head-icons -->
+<meta name="google-site-verification" content="jwJaMGai0fd2DP73YdS-jaJKeXt6NFBFXV__2jmNMhA">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Shared security fallbacks (A781): GitHub Pages ignores _headers, so every page
+     carries this meta CSP + referrer policy until hosting honours _headers.
+     Keep in sync with the Content-Security-Policy line in _headers, minus
+     frame-ancestors (browsers ignore that directive in <meta> and log noise). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://www.googletagmanager.com https://www.google-analytics.com https://subscribe-forms.beehiiv.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://placehold.co https://img.itch.zone https://img.youtube.com https://unavatar.io https://labs.phaser.io https://www.googletagmanager.com https://www.google-analytics.com; media-src 'self' blob:; connect-src 'self' blob: ws://localhost:8788 ws://127.0.0.1:8788 https://share.jvdesignstudio.co.uk wss://share.jvdesignstudio.co.uk https://www.google-analytics.com https://region1.google-analytics.com https://labs.phaser.io https://is.gd https://formspree.io https://subscribe-forms.beehiiv.com https://api.beehiiv.com; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://itch.io https://subscribe-forms.beehiiv.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://subscribe-forms.beehiiv.com; worker-src 'self' blob:; child-src 'self' blob: https://subscribe-forms.beehiiv.com">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<script defer src="/assets/js/ui-delegate.js"></script>
+<script defer src="/compat-badge.js"></script>
+<script defer src="/assets/js/tool-kit.js"></script>
+<!-- /BUILD:head-icons -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="../style-shared.css?v=17">
+<link rel="stylesheet" href="/style-mascots.css">
+<link rel="stylesheet" href="/assets/css/replacement-labs.css">
+<link rel="stylesheet" href="/assets/css/workshop-quality-standard.css">
+<link rel="stylesheet" href="/assets/css/godot-fix-it.css">
+</head>
+<body>
+<!-- BUILD:nav-content -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div id="jvds-announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/nav.js?v=20" defer></script>
+<header class="site-header" id="siteHeader">
+<div class="header-inner">
+ <a href="/" class="logo-link">
+  <img src="/logo.png" alt="JVDesignStudio" width="181" height="160" fetchpriority="high" decoding="async" data-fallback="https://placehold.co/38x38/403B33/F0EAD6?text=JV">
+ <span class="logo-name">JVDesignStudio</span>
+ </a>
+   <nav class="main-nav" id="mainNav" aria-label="Main">
+    <a href="/workshops/start-here.html" class="nav-link nav-link--start" data-page="start-here">Start Here</a>
+    <a href="/workshop" class="nav-link" data-page="workshop learn-hub learning-lab tiny-learners">Learn <img class="mascot-nav-badge" src="/assets/mascots/lumo-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/create" class="nav-link" data-page="create dev-tools freebies 3d-builders">Create <img class="mascot-nav-badge" src="/assets/mascots/ember-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+    <a href="/arcade.html" class="nav-link" data-page="games arcade">Play <span class="mascot-duo" aria-hidden="true"><img src="/assets/mascots/echo-badge.webp" alt="" loading="lazy" width="22" height="22"><img src="/assets/mascots/pip-badge.webp" alt="" loading="lazy" width="22" height="22"></span></a>
+    <a href="/books" class="nav-link" data-page="books">Read <img class="mascot-nav-badge" src="/assets/mascots/stardust-badge.webp" alt="" loading="lazy" width="22" height="22"></a>
+   <div class="nav-dropdown">
+    <button class="nav-link nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" id="moreDropdownBtn">More ▾</button>
+    <div class="nav-dropdown-menu" role="menu" aria-labelledby="moreDropdownBtn">
+     <div class="nav-menu-label" role="presentation">Your studio</div>
+     <a href="/me.html" class="nav-profile-chip" id="navProfileChip" role="menuitem">
+      <span class="nav-profile-icon" aria-hidden="true">&#9733;</span>
+      <span class="nav-profile-text">
+       <span class="nav-profile-label">My Studio</span>
+       <span class="nav-profile-meta"><span id="navProfileLevel">Lv 1</span> &middot; <span id="navProfileStreak">0</span> day streak</span>
+      </span>
+     </a>
+     <a href="/search" role="menuitem">Search</a>
+     <div class="nav-menu-label" role="presentation">Explore</div>
+     <a href="/workshop" role="menuitem">Workshops</a>
+     <a href="/create" role="menuitem">Tools</a>
+     <a href="/guides/" role="menuitem">Guides</a>
+     <a href="/pages/gallery.html" role="menuitem">Community Gallery</a>
+     <a href="/meet-the-crew.html" role="menuitem">Meet the Crew</a>
+     <div class="nav-menu-label" role="presentation">For grown-ups</div>
+     <a href="/newsletter.html" role="menuitem">Newsletter</a>
+     <a href="/about" role="menuitem">About the Studio</a>
+    </div>
+   </div>
+  </nav>
+ <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+ <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+</div>
+</header>
+<!-- /BUILD:nav-content -->
+<div class="series-strip"><span>🔧 Godot 4 · Fix-It Arc · Debugging · Ages 10+</span></div>
+<main id="main-content" class="rl-page">
+  <section class="rl-hero">
+    <p class="rl-kicker">Godot 4 debugging arc</p>
+    <h1>Godot 4 Fix-It Arc: Break It, Spot It, Repair It</h1>
+    <p>Debugging is a superpower. <strong>Pip</strong> says every bug you fix teaches you how your game really works. <strong>Lumo</strong> explains what each error means in plain words, and <strong>Echo</strong> helps you improve the script until the failure is gone. Read three broken GDScript snippets, spot the clue and pick the repair. Everything runs right here in your browser.</p>
+    <ul class="rl-pills">
+      <li class="rl-pill">Ages 10+</li>
+      <li class="rl-pill">Free</li>
+      <li class="rl-pill">No account</li>
+      <li class="rl-pill rl-pill--gold">Godot 4 · GDScript</li>
+    </ul>
+    <div class="rl-row">
+      <a class="rl-btn" href="#fixitApp">Open the Fix-It arena</a>
+      <a class="rl-btn rl-btn--ghost" href="engine-godot.html">Godot engine hub</a>
+    </div>
+  </section>
+
+<!-- WQS:START -->
+<section class="wqs" id="workshop-quality-standard" data-workshop-quality="godot-fix-it-arc" data-platform="desktop-install-required" data-reading-demand="Short sentences" data-typing-requirements="Types code" data-adult-support="A grown-up helps with the install" data-hardware-platform="Free Godot 4" aria-label="Parent badges and five character stages">
+  <div class="wqs-inner">
+    <div class="wqs-head">
+      <p class="wqs-kicker">Parent badges</p>
+      <p class="wqs-platform wqs-platform--desktop-install-required"><strong>Desktop Install Required</strong><span>Needs a free desktop app. Try the browser build or the Chromebook-friendly list if you cannot install it.</span></p>
+    </div>
+    <ul class="wqs-badges" aria-label="Four parent evaluation badges">
+      <li class="wqs-badge wqs-badge--reading"><span class="wqs-badge-label">Reading Demand</span><span class="wqs-badge-value">Short sentences</span></li>
+      <li class="wqs-badge wqs-badge--typing"><span class="wqs-badge-label">Typing Requirements</span><span class="wqs-badge-value">Types code</span></li>
+      <li class="wqs-badge wqs-badge--adult"><span class="wqs-badge-label">Recommended Adult Support</span><span class="wqs-badge-value">A grown-up helps with the install</span></li>
+      <li class="wqs-badge wqs-badge--platform"><span class="wqs-badge-label">Hardware/Platform Profile</span><span class="wqs-badge-value">Free Godot 4</span></li>
+    </ul>
+    <div class="wqs-stages">
+      <p class="wqs-stages-title">The five character stages</p>
+      <ol class="wqs-stage-list" aria-label="Five character stages">
+        <li class="wqs-stage" data-stage="see"><strong>1. See it</strong><span>Pip</span></li>
+        <li class="wqs-stage" data-stage="understand"><strong>2. Understand it</strong><span>Lumo</span></li>
+        <li class="wqs-stage" data-stage="build"><strong>3. Build it</strong><span>Ember</span></li>
+        <li class="wqs-stage" data-stage="fix"><strong>4. Fix it</strong><span>Echo</span></li>
+        <li class="wqs-stage" data-stage="own"><strong>5. Own it</strong><span>Stardust</span></li>
+      </ol>
+    </div>
+    <p class="wqs-note">Free self-guided creative resource for parents and young builders. <a href="/parents.html">Read the parent guide</a> or <a href="/pages/workshop.html?works-here=1">find Chromebook-friendly workshops</a>.</p>
+  </div>
+</section>
+<!-- WQS:END -->
+
+<!-- WS-OUTCOME:START -->
+<section class="ws-outcome" aria-labelledby="ws-outcome-title" data-workshop-outcome="godot-fix-it-arc">
+  <div class="ws-outcome-inner">
+    <p class="ws-outcome-kicker"><img src="/assets/mascots/lumo-badge.webp" alt="" width="22" height="22" loading="lazy"> Lumo's outcome check</p>
+    <h2 class="ws-outcome-title" id="ws-outcome-title">What you'll finish with</h2>
+    <dl class="ws-outcome-list">
+      <div class="ws-outcome-item"><dt>Your project</dt><dd>Godot 4 Fix-It Arc: Break It, Spot It, Repair It</dd></div>
+      <div class="ws-outcome-item"><dt>You'll learn</dt><dd>A playable Godot 4 debugging arc for ages 10+: spot three real GDScript bugs, pick the fix and see why it works.</dd></div>
+      <div class="ws-outcome-item"><dt>Finish with</dt><dd>a project that runs without errors</dd></div>
+      <div class="ws-outcome-item"><dt>Then extend it</dt><dd>breaking it on purpose and fixing it again</dd></div>
+    </dl>
+  </div>
+</section>
+<!-- WS-OUTCOME:END -->
+
+<!-- WS-RELEASE:START -->
+<section class="ws-release" aria-labelledby="ws-release-title" data-workshop-release="godot-fix-it-arc">
+  <div class="ws-release-inner">
+    <p class="ws-release-kicker">Stardust's five moves</p>
+    <h2 class="ws-release-title" id="ws-release-title">Don't just copy it. Own it.</h2>
+    <p class="ws-release-intro">Copying the finished code proves it runs. Explaining and changing it proves you understand it. Work through these five moves.</p>
+    <ol class="ws-release-stages">
+      <li class="ws-release-stage" data-stage="see">
+        <strong>1. See it <span>Pip</span></strong>
+        <span>Watch the finished build work before you type anything. Notice one thing it does that you want to keep. <a href="#wsFinish">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="understand">
+        <strong>2. Understand it <span>Lumo</span></strong>
+        <span>Read why the important lines are there before you copy them. If you can say what a line does in your own words, you understand it. <a href="gdscript-cheatsheet.html">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="build">
+        <strong>3. Build it <span>Ember</span></strong>
+        <span>Type or assemble the guided version yourself. Keep the reference solution closed unless a step stops you. <a href="#wsFinish">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="fix">
+        <strong>4. Fix it <span>Echo</span></strong>
+        <span>Try Echo's Debug It challenge. Find the bug from the clues before you open the answer. <a href="engine-godot.html#ws-debug-title">Open it</a></span>
+      </li>
+      <li class="ws-release-stage" data-stage="own">
+        <strong>5. Own it <span>Stardust</span></strong>
+        <span>Change one thing the guide never asked for: breaking it on purpose and fixing it again. If your version runs, it is yours. <a href="#ws-outcome-title">Open it</a></span>
+      </li>
+    </ol>
+  </div>
+</section>
+<!-- WS-RELEASE:END -->
+
+  <ul class="rl-standard" aria-label="The five moves you will use">
+    <li><span>1. See it</span><strong>Pip</strong><em>Play detective and spot the clue in the broken code.</em></li>
+    <li><span>2. Understand it</span><strong>Lumo</strong><em>Learn why the bug happens in plain words.</em></li>
+    <li><span>3. Build it</span><strong>Ember</strong><em>Try the repaired script in your own Godot scene.</em></li>
+    <li><span>4. Fix it</span><strong>Echo</strong><em>Pick the repair and check the failure is gone.</em></li>
+    <li><span>5. Own it</span><strong>Stardust</strong><em>Write your own broken snippet and challenge a friend.</em></li>
+  </ul>
+
+  <section class="rl-card" aria-labelledby="how-fixit-works">
+    <h2 id="how-fixit-works">How the Fix-It arena works</h2>
+    <p><strong>Pip says</strong> debugging is a superpower. Start by looking closely at the code and pressing Check the bug. <strong>Lumo</strong> explains what the checker found, <strong>Echo</strong> helps you choose the repair that really fixes it, and <strong>Ember</strong> shows how the repaired script looks when you take it into Godot.</p>
+    <p>Each card holds a short GDScript script. Press Check the bug to see the failure, then choose one of the three fixes. A correct fix replaces the code and clears the failure. A wrong fix gives you a gentle hint so you can try again. Your solved cards are saved on this device.</p>
+  </section>
+
+  <section class="fixit-arena" aria-labelledby="fixit-arena-title">
+    <h2 id="fixit-arena-title">The Fix-It arena</h2>
+    <p class="fixit-arena-intro">Three short challenges. Fix all three and you have practised the three bugs that trip up new Godot makers most often.</p>
+    <div id="fixitApp" data-fixit-app></div>
+    <noscript><p>Turn on JavaScript to play the Fix-It arena. The tips below still help you in Godot.</p></noscript>
+  </section>
+
+  <section class="rl-card" aria-labelledby="real-failures">
+    <h2 id="real-failures">Three real GDScript failures you will meet</h2>
+    <ul class="fixit-failure-list">
+      <li><strong>Null instance:</strong> a member variable grabs a child node before the scene is ready, so the reference is null. Lumo says add @onready so the node is found first.</li>
+      <li><strong>Bad signal connection:</strong> the code tries to connect a signal name that does not exist, or points at a function that is not in the script. Echo says match the signal and the function name exactly.</li>
+      <li><strong>Physics glitch:</strong> gravity is added as a raw number every physics frame, so the fall speed depends on how fast the computer runs. Ember says multiply by delta so every computer behaves the same way.</li>
+    </ul>
+  </section>
+
+  <div class="rl-grid">
+    <section class="rl-card fixit-lumo-tip" aria-labelledby="lumo-says-title">
+      <h2 id="lumo-says-title">Lumo says: read the error before you change the code</h2>
+      <p><strong>Lumo says:</strong> the error message is a clue, not a telling off. It names the thing that broke and usually the line it broke on. Read it once, point at the line, then change one thing. If the code still fails, undo that change and try the next idea. Finding the bug is the skill, and the fix is the easy part.</p>
+    </section>
+    <section class="rl-card fixit-echo-prompt" aria-labelledby="echo-prompt-title">
+      <h2 id="echo-prompt-title">Echo asks: what will you improve next?</h2>
+      <p><strong>Echo</strong> wants you to keep going after the three cards are fixed. Open one of your own Godot scripts, break one line on purpose, and see if you can spot the failure before Godot tells you. Then write down one thing you will check first the next time a script misbehaves.</p>
+    </section>
+  </div>
+
+  <section class="rl-card" aria-labelledby="godot-episodes">
+    <h2 id="godot-episodes">Keep debugging with Godot episodes</h2>
+    <p>Try these next when you want more practice in Godot 4:</p>
+    <ul>
+      <li><a href="godot-gdscript-essentials.html">GDScript Essentials</a> for the language basics behind every fix.</li>
+      <li><a href="godot-tutorial-workshop.html">Godot Tutorial Workshop</a> for a guided first project.</li>
+      <li><a href="space_invaders_tutorial.html">Space Invaders tutorial</a> for a full game build.</li>
+      <li><a href="godot-rally-workshop.html">Godot Rally Workshop</a> for physics and vehicle practice.</li>
+      <li><a href="engine-godot.html#ws-debug-title">Echo's Debug It challenge on the Godot hub</a> for another bug to solve.</li>
+      <li><a href="engine-godot.html">Godot engine hub</a> for every Godot workshop.</li>
+    </ul>
+  </section>
+
+  <!-- WS-NEXT:START -->
+  <nav class="next-route" aria-label="Next step" data-workshop-next="godot-fix-it-arc">
+    <a href="engine-godot.html" class="next-route-inner">
+      <span class="next-route-kicker">Up next in the series</span>
+      <div class="next-route-body">
+        <span class="next-route-title">Godot engine hub</span>
+        <span class="next-route-sub">Follow the full Godot ladder and try Echo's Debug It challenge</span>
+      </div>
+      <span class="next-route-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </nav>
+  <!-- WS-NEXT:END -->
+
+  <!-- WS-STUCK:START -->
+  <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="godot-fix-it-arc">
+    <div class="ws-stuck-inner">
+      <p class="ws-stuck-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's recovery check</p>
+      <h2 class="ws-stuck-title" id="ws-stuck-title">Stuck? Try this</h2>
+      <p class="ws-stuck-intro">These are the most common problems when debugging a Godot 4 script. Check the symptom, then try the fix.</p>
+      <details class="ws-stuck-item">
+        <summary>Godot says null instance and I cannot see why</summary>
+        <p><strong>What you'll see:</strong> The game stops with "Invalid access to property or key ... on a base object of type null instance".</p>
+        <p><strong>Fix:</strong> Look for a member variable that uses $NodeName or get_node() without @onready. Add @onready or move the lookup into _ready(), and check the node name matches the scene tree exactly.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>My button does nothing when I press it</summary>
+        <p><strong>What you'll see:</strong> The game runs but the connected function never fires, or Godot reports that the signal cannot be found.</p>
+        <p><strong>Fix:</strong> Use a real signal name such as pressed for a Button, and make sure the connected function is spelled the same as func _on_start() in the same script.</p>
+      </details>
+      <details class="ws-stuck-item">
+        <summary>My player falls way too fast or too slow</summary>
+        <p><strong>What you'll see:</strong> Gravity feels different on another computer, or the fall speed changes with the frame rate.</p>
+        <p><strong>Fix:</strong> In _physics_process(delta), multiply gravity by delta: velocity.y += 980 * delta. Then call move_and_slide() on its own, without velocity * delta inside the brackets.</p>
+      </details>
+      <p class="ws-stuck-note">Still stuck? Open the <a href="engine-godot.html#ws-debug-title">Godot hub Debug It challenge</a> or follow <a href="godot-gdscript-essentials.html">GDScript Essentials</a> for a refresher.</p>
+    </div>
+  </section>
+  <!-- WS-STUCK:END -->
+
+<!-- WS-FINISH:START -->
+<section class="ws-finish" id="wsFinish" aria-labelledby="ws-finish-title" data-workshop-finish="godot-fix-it-arc">
+  <div class="ws-finish-inner">
+    <p class="ws-finish-kicker"><img src="/assets/mascots/echo-badge.webp" alt="" width="22" height="22" loading="lazy"> Echo's finish line</p>
+    <h2 class="ws-finish-title" id="ws-finish-title">You're finished when...</h2>
+    <p class="ws-finish-condition">your build plays or downloads as a real project file.</p>
+    <p class="ws-finish-body">That is the proof you finished: the thing you made plays or opens outside this page. Save or download it, then show it to someone.</p>
+    <div class="ws-finish-actions">
+      <a class="ws-finish-next" href="engine-godot.html">Next step: All Godot workshops &rarr;</a>
+      <a class="ws-finish-progress" href="my-progress.html">See my progress</a>
+    </div>
+  </div>
+</section>
+<!-- WS-FINISH:END -->
+</main>
+<!-- BUILD:footer-content -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="footer-logo">JVDesignStudio</div>
+            <div class="footer-tagline">A free creative studio for young makers</div>
+            <p class="footer-blurb">Free, guided making for young creators: games, characters, stories and the skills behind them. Easy for families to start and easy to use at home.</p>
+            <div class="footer-newsletter">
+                <div class="footer-newsletter-label">Get studio news</div>
+                <p class="footer-newsletter-note">One email a week. No spam. Unsubscribe anytime.</p>
+                <a href="/newsletter.html#signup" class="footer-newsletter-cta">Sign up for the newsletter →</a>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <nav class="footer-col" aria-label="Studio">
+                <p class="footer-col-title" aria-hidden="true">Studio</p>
+                <a href="/workshops/start-here.html">Start Here</a>
+                <a href="/workshop">Learn</a>
+                <a href="/create">Create</a>
+                <a href="/arcade.html">Play</a>
+                <a href="/books">Read</a>
+            </nav>
+            <nav class="footer-col" aria-label="Community">
+                <p class="footer-col-title" aria-hidden="true">Community</p>
+                <a href="/me.html">My Studio</a>
+                <a href="/pages/gallery.html">Gallery</a>
+                <a href="/meet-the-crew.html">Meet the Crew</a>
+                <a href="/devlog">Dev Log</a>
+            </nav>
+            <nav class="footer-col" aria-label="Support">
+                <p class="footer-col-title" aria-hidden="true">Support</p>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/child-safety">Child Safety</a>
+                <a href="/trust">Trust and Data</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms-of-service">Terms</a>
+                <a href="/accessibility-statement">Accessibility</a>
+                <a href="#" data-cookie-settings>Cookie settings</a>
+            </nav>
+        </div>
+        <div class="footer-socials" aria-label="Social links">
+            <a href="https://discord.gg/wxbNQptdN" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/jv_design.studio/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@JV_DesignStudio" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://joshhyyy.itch.io/" target="_blank" rel="noopener noreferrer" aria-label="Itch.io">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.07 2.41 2.11 2.41 1.23 0 2.27-.963 2.27-2.22 0 1.257 .93 2.22 2.16 2.22 1.23 0 2.12-.963 2.12-2.22 0 1.257 1.07 2.22 2.3 2.22h.08c1.23 0 2.3-.963 2.3-2.22 0 1.257.89 2.22 2.12 2.22 1.23 0 2.16-.963 2.16-2.22 0 1.257 1.04 2.22 2.27 2.22 1.04 0 2.11-1.107 2.11-2.41V4.95c-.02-.622-2.08-2.99-3.13-3.612H3.13zm-.35 7.09c-.32.56-.88.92-1.53 1.07v10.97c0 1.16.56 2.2 2.4 2.2h16.72c1.84 0 2.4-1.04 2.4-2.2V9.498c-.65-.15-1.21-.51-1.53-1.07-.45.57-1.2.94-2.02.94-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.54-.35-2-.88a2.56 2.56 0 0 1-2 .88c-.82 0-1.57-.37-2.02-.94zM8.68 12.56h6.6v5.62h-6.6v-5.62z"/></svg>
+            </a>
+            <a href="https://buymeacoffee.com/jv_designstudio" target="_blank" rel="noopener noreferrer" aria-label="Buy Me a Coffee">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.5h16v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9zm16 1.5h2a2.5 2.5 0 0 1 0 5h-2v-5zM7.5 2c0 1.5-1.5 2-1.5 3.5h2C8 4 9.5 3.5 9.5 2h-2zm4 0c0 1.5-1.5 2-1.5 3.5h2C12 4 13.5 3.5 13.5 2h-2z"/></svg>
+            </a>
+        </div>
+        <p class="footer-copy">© <span id="footerYear">2026</span> JVDesignStudio. All rights reserved.</p>
+        <script src="/assets/js/inline/partials-footer-content-1.js"></script>
+    </div>
+</footer>
+<script src="/assets/js/inline/partials-footer-content-2.js"></script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="/assets/js/inline/partials-footer-content-3.js"></script>
+<script defer src="/cookie-consent.js"></script>
+<!-- /BUILD:footer-content -->
+<script defer src="/mascots.js"></script>
+<script defer src="/feedback-widget.js"></script>
+<script defer src="/jvds-funnel.js"></script>
+<script defer src="/assets/js/workshop-kit.js"></script>
+<script defer src="/assets/js/godot-fix-it.js"></script>
+</body>
+</html>

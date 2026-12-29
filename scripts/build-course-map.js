@@ -118,6 +118,12 @@ function readEdges() {
   const edges = [];
   files.forEach((file) => {
     const html = fs.readFileSync(path.join(WS_DIR, file), 'utf8');
+    // Retired and noindex pages keep their old WS-NEXT blocks, but they are not
+    // part of the catalogue, so they must not rebuild dead courses (A3923).
+    if (/<meta\s+name=["']robots["'][^>]*noindex/i.test(html)) return;
+    if (/id=["']jvds-retired-notice["']/i.test(html)) return;
+    if (/data-workshop-archived=["']true["']/i.test(html)) return;
+    if (/http-equiv=["']refresh["']/i.test(html)) return;
     const block = html.match(/<!-- WS-NEXT:START -->([\s\S]*?)<!-- WS-NEXT:END -->/);
     if (!block) return;
     const href = (block[1].match(/<a href="([^"]+)" class="next-route-inner"/) || [])[1];
