@@ -109,6 +109,8 @@ function generateWorkshops() {
 
     // A3924: archived tracks (noindex, nofollow + retire notice) stay on disk but leave the catalogue.
     if (/id=["']jvds-retired-notice["']/.test(html)) continue;
+    // Archived workshop pages stay on disk for old links but leave the catalogue.
+    if (/data-workshop-archived=["']true["']/i.test(html)) continue;
 
     // Skip non-workshop pages
     if (slug === 'my-progress') continue;
@@ -322,10 +324,12 @@ function generateGames() {
   };
 
   const enriched = games.map(g => {
-    let character = null;
-    const lower = (g.title + ' ' + g.id).toLowerCase();
-    for (const [key, val] of Object.entries(characterMap)) {
-      if (lower.includes(key)) { character = val.character; break; }
+    let character = g.character || null;
+    if (!character) {
+      const lower = (g.title + ' ' + g.id).toLowerCase();
+      for (const [key, val] of Object.entries(characterMap)) {
+        if (lower.includes(key)) { character = val.character; break; }
+      }
     }
 
     return {
@@ -340,7 +344,16 @@ function generateGames() {
       kids: g.kids || false,
       age: g.age || null,
       character,
-      url: `/games/${g.file}`
+      url: `/games/${g.file}`,
+      status: g.quality || (g.arcadeSession ? 'BETA' : null),
+      difficulty: g.difficulty || null,
+      session: g.session || g.arcadeSession || null,
+      controls: g.controls || null,
+      skills: g.learning || null,
+      objective: g.objective || null,
+      storyHook: g.storyHook || null,
+      tip: g.tip || null,
+      workshop: g.learnHref ? { url: g.learnHref, label: g.learnLabel || null } : null
     };
   });
 
