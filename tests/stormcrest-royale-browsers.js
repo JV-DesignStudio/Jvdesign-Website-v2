@@ -66,10 +66,10 @@ function check(name, ok, detail = '') {
       }));
       const shellHtml = await (await fetch(base + DEMO)).text();
       check(entry.name + ': canvas and shell load', loaded.canvas && loaded.fullscreenButton && loaded.audio && shellHtml.includes('id="load-note"'), JSON.stringify(loaded));
-      // Main menu Play button, then briefing Drop In button at 1280x720.
-      await page.mouse.click(640, 405);
+      // Main menu Deploy button, then briefing Drop In button at 1280x720.
+      await page.mouse.click(640, 372);
       await new Promise((r) => setTimeout(r, 1800));
-      await page.mouse.click(640, 331);
+      await page.mouse.click(588, 542);
       await new Promise((r) => setTimeout(r, 2200));
       const state = await page.evaluate(() => ({
         pointerLocked: document.pointerLockElement !== null,
@@ -120,9 +120,9 @@ function check(name, ok, detail = '') {
         return c && c.width > 0 && c.height > 0;
       }, { timeout: 60000 }).catch(() => {});
       await new Promise((r) => setTimeout(r, 11000));
-      await page.touchscreen.tap(422, 219);
+      await page.touchscreen.tap(422, 203);
       await new Promise((r) => setTimeout(r, 1800));
-      await page.touchscreen.tap(422, 179);
+      await page.touchscreen.tap(344, 295);
       await new Promise((r) => setTimeout(r, 2200));
       await page.touchscreen.touchStart(620, 190);
       await page.touchscreen.touchMove(680, 190);

@@ -55,7 +55,11 @@ function countGlob(dir) {
     if (base === 'games') {
       const {GAME_ORPHANS} = require('./lib/paths');
       const ignore = new Set(GAME_ORPHANS.map(p=> path.basename(p)));
-      return fs.readdirSync(dir).filter(f => f.endsWith('.html') && !f.endsWith('.bak.html') && !ignore.has(f)).length;
+      const entries = fs.readdirSync(dir);
+      const htmlFiles = entries.filter(f => f.endsWith('.html') && !f.endsWith('.bak.html') && !ignore.has(f));
+      const htmlSlugs = new Set(htmlFiles.map(f => f.replace('.html', '')));
+      const subdirGames = entries.filter(f => !f.endsWith('.html') && !htmlSlugs.has(f) && fs.statSync(path.join(dir, f)).isDirectory() && fs.existsSync(path.join(dir, f, 'index.html')) && !ignore.has(f));
+      return htmlFiles.length + subdirGames.length;
     }
     return fs.readdirSync(dir).filter(f => f.endsWith('.html')).length;
   } catch { return 0; }

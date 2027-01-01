@@ -6,18 +6,18 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8');
-const player = fs.readFileSync(path.join(SRC, 'scripts', 'player.gd'), 'utf8');
-const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8');
-const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
-const training = fs.readFileSync(path.join(SRC, 'scripts', 'training.gd'), 'utf8');
-const duel = fs.readFileSync(path.join(SRC, 'scripts', 'duel.gd'), 'utf8');
-const touch = fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8');
-const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
-const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
-const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
-const stage2 = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-stage-2.html'), 'utf8');
-const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
+const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8').replace(/\r\n/g, '\n');
+const player = fs.readFileSync(path.join(SRC, 'scripts', 'player.gd'), 'utf8').replace(/\r\n/g, '\n');
+const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8').replace(/\r\n/g, '\n');
+const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8').replace(/\r\n/g, '\n');
+const training = fs.readFileSync(path.join(SRC, 'scripts', 'training.gd'), 'utf8').replace(/\r\n/g, '\n');
+const duel = fs.readFileSync(path.join(SRC, 'scripts', 'duel.gd'), 'utf8').replace(/\r\n/g, '\n');
+const touch = fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').replace(/\r\n/g, '\n');
+const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8').replace(/\r\n/g, '\n');
+const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8').replace(/\r\n/g, '\n');
+const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8').replace(/\r\n/g, '\n');
+const stage2 = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-stage-2.html'), 'utf8').replace(/\r\n/g, '\n');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -41,8 +41,9 @@ check('main Settings has the Key bindings editor',
   main.includes('_refresh_keybind_buttons') && main.includes('func _input(event: InputEvent)') &&
   main.includes('Settings.set_key(_rebind_action, int(key.physical_keycode))'));
 check('HUD briefing, pause and gamepad map/pause controls are updated',
-  hud.includes('1-6 weapons | Q swap') && hud.includes('Ctrl/C crouch+slide') &&
-  hud.includes('D-pad up heal | down shield | left slide | right map | Start pause') &&
+  hud.includes('1-3 / wheel weapons') && hud.includes('C crouch/slide') &&
+  hud.includes('["M", "Map (D-pad >)"]') && hud.includes('["ESC", "Pause (Start)"]') &&
+  hud.includes('Gamepad & touch controls supported') &&
   hud.includes('JOY_BUTTON_DPAD_RIGHT') && hud.includes('JOY_BUTTON_START') && hud.includes('Settings.get_key("map")'));
 check('main How to Play lists keyboard, gamepad and touch controls',
   main.includes('Q  swap weapon') && main.includes('M  island map') && main.includes('Settings.CONTROL_HELP_GAMEPAD') &&

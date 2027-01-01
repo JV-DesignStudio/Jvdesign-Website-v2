@@ -7,6 +7,7 @@ class AudioEffects {
     this.audioContext = null;
     this.masterVolume = masterVolume;
     this.musicVolume = 1;   // separate music trim on top of master (0..1)
+    this.uiVolume = 0.9;    // menu / UI bus trim (separate from world SFX)
     this._sndWinStart = 0;  // sfx voice-rate limiter state
     this._sndWinCount = 0;
     this.maxSfxPerWindow = 16; // max one-shot starts per 100ms window
@@ -42,7 +43,24 @@ class AudioEffects {
     // Music sub-bus (drone + score) sits pre-send so mute/volume moves it alone.
     this.musicBus = ctx.createGain(); this.musicBus.gain.value = 0.0001;
     this.connectOut(this.musicBus);
+    // UI sub-bus: taps/success/error/pop route here so menu feedback can be
+    // balanced independently of weapon and world SFX.
+    this.uiBus = ctx.createGain(); this.uiBus.gain.value = this.uiVolume;
+    this.uiBus.connect(this.warmth);
     this._applyMusicGain(true);
+  }
+  setUiVolume(v) { this.uiVolume = Math.max(0, Math.min(1, v)); if (this.uiBus) this.uiBus.gain.value = this.uiVolume; }
+  connectUi(node) { if (this.uiBus) node.connect(this.uiBus); else this.connectOut(node); }
+  // Duck the music under boss stings / big hits, then ramp it back.
+  duckMusic(factor = 0.3, ms = 500) {
+    if (!this.musicBus || !this.audioContext) return;
+    const ctx = this.audioContext, now = ctx.currentTime;
+    const base = (this.musicMuted ? 0 : (this.musicVolume == null ? 1 : this.musicVolume)) * this.masterVolume * 0.5;
+    const target = Math.max(0.0001, base * Math.max(0, Math.min(1, factor)));
+    this.musicBus.gain.cancelScheduledValues(now);
+    this.musicBus.gain.setValueAtTime(Math.max(0.0001, this.musicBus.gain.value), now);
+    this.musicBus.gain.linearRampToValueAtTime(target, now + 0.05);
+    this.musicBus.gain.linearRampToValueAtTime(Math.max(0.0001, base), now + Math.max(0.12, (ms || 500) / 1000));
   }
   connectOut(node) {
     if (this.busDry) { node.connect(this.busDry); if (this.busWet) node.connect(this.busWet); }
@@ -120,7 +138,7 @@ class AudioEffects {
     const osc = this.audioContext.createOscillator();
     const gain = this.audioContext.createGain();
     osc.connect(gain);
-    this.connectOut(gain);
+    this.connectUi(gain);
     osc.frequency.value = pitch;
     osc.type = 'sine';
     gain.gain.setValueAtTime(0.3 * this.getVolume(), now);
@@ -136,7 +154,7 @@ class AudioEffects {
     const osc = this.audioContext.createOscillator();
     const gain = this.audioContext.createGain();
     osc.connect(gain);
-    this.connectOut(gain);
+    this.connectUi(gain);
     osc.frequency.setValueAtTime(pitch, now);
     osc.frequency.exponentialRampToValueAtTime(pitch * 1.5, now + 0.15);
     osc.type = 'sine';
@@ -224,7 +242,7 @@ class AudioEffects {
   }
 
   // Warm noise whoosh for flamethrower / fire weapons. Distinct from the
-  // sharp crack of a bullet - sounds like igniting fuel rather than a bang.
+  // sharp crack of a bullet  -  sounds like igniting fuel rather than a bang.
   playFlame() {
     if (!this.getContext() || !this.getVolume()) return;
     if (!this._sfxAllow()) return;
@@ -240,7 +258,7 @@ class AudioEffects {
     src.connect(lp); lp.connect(g); this.connectOut(g); src.start(now); src.stop(now + 0.19);
   }
 
-  // Smooth sine thump for orb / plasma projectiles - weighted and resonant,
+  // Smooth sine thump for orb / plasma projectiles  -  weighted and resonant,
   // very different from the crackle of a ballistic shot.
   playOrb() {
     if (!this.getContext() || !this.getVolume()) return;
@@ -255,7 +273,7 @@ class AudioEffects {
     osc.connect(g); this.connectOut(g); osc.start(now); osc.stop(now + 0.24);
   }
 
-  // Crackly electric snap for chain / tesla weapons - high-passed noise
+  // Crackly electric snap for chain / tesla weapons  -  high-passed noise
   // burst with a sharp sine sting, sounds like arcing electricity.
   playZap() {
     if (!this.getContext() || !this.getVolume()) return;
@@ -274,7 +292,7 @@ class AudioEffects {
     osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.11);
   }
 
-  // Sharp sawtooth pitch arc for the beam whip - a fast whooomp that
+  // Sharp sawtooth pitch arc for the beam whip  -  a fast whooomp that
   // reads as a close-range energy lash rather than a projectile.
   playWhip() {
     if (!this.getContext() || !this.getVolume()) return;
@@ -289,7 +307,7 @@ class AudioEffects {
     osc.connect(g); this.connectOut(g); osc.start(now); osc.stop(now + 0.23);
   }
 
-  // Heavy shotgun/cannon blast - deep filtered noise thump with a low sine boom.
+  // Heavy shotgun/cannon blast  -  deep filtered noise thump with a low sine boom.
   // Totally different character from a rifle: wide, bassy, authoritative.
   playHeavyShot() {
     if (!this.getContext() || !this.getVolume()) return;
@@ -308,8 +326,8 @@ class AudioEffects {
     osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.21);
   }
 
-  // Precision rifle crack - a tight high-velocity transient. Brief, punchy,
-  // directional - sounds like something moving very fast through air.
+  // Precision rifle crack  -  a tight high-velocity transient. Brief, punchy,
+  // directional  -  sounds like something moving very fast through air.
   playCrack() {
     if (!this.getContext() || !this.getVolume()) return;
     if (!this._sfxAllow()) return;
@@ -326,7 +344,7 @@ class AudioEffects {
     osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.06);
   }
 
-  // Melee swing whoosh - broad-band noise sweep tuned by weapon weight.
+  // Melee swing whoosh  -  broad-band noise sweep tuned by weapon weight.
   // weight < 1 = fast hiss (voltgauntlet, rustblade);
   // weight > 1.5 = slower deeper whoosh (warhammer, reaperscythe).
   playMeleeSwing(weight = 1.0) {
@@ -346,7 +364,7 @@ class AudioEffects {
     src.connect(hp); hp.connect(lp); lp.connect(g); this.connectOut(g); src.start(now); src.stop(now + dur + 0.01);
   }
 
-  // Melee impact thud - what you hear when the weapon connects with flesh.
+  // Melee impact thud  -  what you hear when the weapon connects with flesh.
   // Light hit = tight punch; heavy hit = dense low boom.
   playMeleeHit(heavy = false) {
     if (!this.getContext() || !this.getVolume()) return;
@@ -394,7 +412,7 @@ class AudioEffects {
     const osc = this.audioContext.createOscillator();
     const gain = this.audioContext.createGain();
     osc.connect(gain);
-    this.connectOut(gain);
+    this.connectUi(gain);
     osc.frequency.setValueAtTime(300, now);
     osc.frequency.exponentialRampToValueAtTime(150, now + 0.2);
     osc.type = 'sine';
@@ -411,7 +429,7 @@ class AudioEffects {
     const osc = this.audioContext.createOscillator();
     const gain = this.audioContext.createGain();
     osc.connect(gain);
-    this.connectOut(gain);
+    this.connectUi(gain);
     osc.frequency.setValueAtTime(400, now);
     osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
     osc.type = 'square';
@@ -443,6 +461,112 @@ class AudioEffects {
     const og = ctx.createGain();
     og.gain.setValueAtTime(0.16 * v, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
     osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.09);
+  }
+
+  // Fast metallic stutter for SMG / minigun / machine pistol  -  rapid high-pass
+  // noise chatter layered over a mid-range tick so full-auto reads as a
+  // continuous burst of mechanical energy, not a repeated single shot.
+  playBuzz(tone = 1) {
+    if (!this.getContext() || !this.getVolume()) return;
+    if (!this._sfxAllow()) return;
+    const ctx = this.audioContext, now = ctx.currentTime, v = this.getVolume();
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.04), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 0.5);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2800 * tone; bp.Q.value = 1.4;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.22 * v, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    src.connect(bp); bp.connect(ng); this.connectOut(ng); src.start(now); src.stop(now + 0.045);
+    const osc = ctx.createOscillator(); osc.type = 'square';
+    osc.frequency.setValueAtTime(580 * tone, now); osc.frequency.exponentialRampToValueAtTime(320 * tone, now + 0.035);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.09 * v, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.05);
+  }
+
+  // Tight 3-shot crack-pop for burst rifle / double barrel  -  a sharp transient
+  // with a slight tail. Sounds like a controlled mechanical double-tap, not a
+  // sustained fire. Single call; the burst clustering is visual.
+  playBurst() {
+    if (!this.getContext() || !this.getVolume()) return;
+    if (!this._sfxAllow()) return;
+    const ctx = this.audioContext, now = ctx.currentTime, v = this.getVolume();
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.055), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 0.6);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.32 * v, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    src.connect(ng); this.connectOut(ng); src.start(now); src.stop(now + 0.06);
+    const osc = ctx.createOscillator(), og = ctx.createGain();
+    osc.type = 'square'; osc.frequency.setValueAtTime(1100, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+    og.gain.setValueAtTime(0.18 * v, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.07);
+  }
+
+  // Mechanical tension-release twang for crossbow / glaive / returning weapons  - 
+  // a fast upward pitch sweep (the string), then a mid crack (the bolt leaving).
+  // Reads as a physical, non-gunpowder launch.
+  playTwang() {
+    if (!this.getContext() || !this.getVolume()) return;
+    if (!this._sfxAllow()) return;
+    const ctx = this.audioContext, now = ctx.currentTime, v = this.getVolume();
+    const osc = ctx.createOscillator(); osc.type = 'triangle';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.linearRampToValueAtTime(1600, now + 0.018);
+    osc.frequency.exponentialRampToValueAtTime(380, now + 0.09);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.28 * v, now + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(g); this.connectOut(g); osc.start(now); osc.stop(now + 0.13);
+    // body click  -  the release mechanism
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.018), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const clk = ctx.createBufferSource(); clk.buffer = buf;
+    const cg = ctx.createGain(); cg.gain.setValueAtTime(0.20 * v, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+    clk.connect(cg); this.connectOut(cg); clk.start(now); clk.stop(now + 0.02);
+  }
+
+  // Rocket / seeker whoosh  -  a rising noise sweep (the exhaust trail) followed
+  // by a low-end thump (the propellant kicking). Longer and more physical than
+  // a gunshot; sounds like something heavy being thrown with force.
+  playRocket() {
+    if (!this.getContext() || !this.getVolume()) return;
+    if (!this._sfxAllow()) return;
+    const ctx = this.audioContext, now = ctx.currentTime, v = this.getVolume();
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.18), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(380, now); lp.frequency.exponentialRampToValueAtTime(2200, now + 0.06); lp.frequency.exponentialRampToValueAtTime(600, now + 0.18);
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.24 * v, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    src.connect(lp); lp.connect(ng); this.connectOut(ng); src.start(now); src.stop(now + 0.19);
+    // propellant thump
+    const osc = ctx.createOscillator(), og = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+    og.gain.setValueAtTime(0.30 * v, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.20);
+  }
+
+  // Heavy pistol slug  -  a deep single thud with a long resonant tail.
+  // Slower attack and longer decay than playCrack; sounds authoritative and
+  // deliberate rather than snappy. For magnum / hand cannon / service pistol.
+  playSlug() {
+    if (!this.getContext() || !this.getVolume()) return;
+    if (!this._sfxAllow()) return;
+    const ctx = this.audioContext, now = ctx.currentTime, v = this.getVolume();
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.07), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.2);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.35 * v, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    src.connect(lp); lp.connect(ng); this.connectOut(ng); src.start(now); src.stop(now + 0.08);
+    const osc = ctx.createOscillator(), og = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+    og.gain.setValueAtTime(0.28 * v, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(og); this.connectOut(og); osc.start(now); osc.stop(now + 0.17);
   }
 
   /* ─── PROCEDURAL BACKGROUND MUSIC ───
@@ -717,7 +841,7 @@ class AudioEffects {
   }
   /* ─── MENU ARRANGEMENT ─── a slow ambient piece: two alternating chord pads
      under a sparse bell melody, no drums. Shares the biome's pitch world so it
-     still feels like the same wasteland - just quiet enough to think in.
+     still feels like the same wasteland  -  just quiet enough to think in.
      setMenuMood() nudges the voicing per screen (home/select/market/codex). */
   setMenuMood(mood) {
     const map = { home: 0, select: 1, market: 2, codex: 3 };
@@ -726,13 +850,13 @@ class AudioEffects {
   _menuStep(step, t) {
     const semi = this.biomeSemi || 0;
     const scale = this.biomeScale || [0, 2, 3, 5, 7, 9, 10];
-    // chord pad: one per 16 steps, alternating voicings - progression varies
+    // chord pad: one per 16 steps, alternating voicings  -  progression varies
     // subtly per screen so each menu has its own shade of calm.
     const PROGS = [
       [[0, 3, 7], [-3, 0, 4]],   // home
-      [[0, 4, 7], [-1, 2, 5]],   // character select - a little brighter
-      [[-5, 0, 3], [2, 5, 8]],   // black market - darker
-      [[0, 2, 7], [3, 7, 10]],   // codex - suspended, airy
+      [[0, 4, 7], [-1, 2, 5]],   // character select  -  a little brighter
+      [[-5, 0, 3], [2, 5, 8]],   // black market  -  darker
+      [[0, 2, 7], [3, 7, 10]],   // codex  -  suspended, airy
     ];
     const prog = PROGS[(this.menuVar || 0) % PROGS.length];
     if (step % 16 === 0) {
@@ -740,7 +864,7 @@ class AudioEffects {
       const dur = 16 * this._musicTempo;
       prog[ci].forEach(d => this._pad(110 * Math.pow(2, (semi + d) / 12), t, dur));
     }
-    // sparse bell melody - long decays, lots of silence between notes
+    // sparse bell melody  -  long decays, lots of silence between notes
     const bellP = (this.menuVar === 2 ? 0.62 : 0.5);
     if ((step === 4 || step === 11 || step === 19 || step === 26) && Math.random() < bellP) {
       const d2 = scale[Math.floor(Math.random() * scale.length)];

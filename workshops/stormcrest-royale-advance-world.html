@@ -196,10 +196,10 @@
           <figcaption>Press M for the full-screen map with landmarks, roads and storm rings.</figcaption>
         </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/map_overlay.gd (full-screen map)
-func toggle() -> void:
+func toggle() -&gt; void:
     set_open(not open)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/compass.gd (top-centre compass)
-func configure(game_ref) -> void:
+func configure(game_ref) -&gt; void:
     game = game_ref
     player = game.player
     world = game.world</code></pre></div>
@@ -208,40 +208,40 @@ func configure(game_ref) -> void:
         <h3>Local profile, daily contracts and medals</h3>
         <p>The Profile autoload saves levels, XP, lifetime matches, wins, kills, best placement, streaks and daily contracts in user://stormcrest_profile.cfg on this device only. Each result screen shows medals (Headhunter, Sharpshooter, Loot Goblin, Ice Skater, Close Call, Speed Runner and more), XP gained, level ups and completed daily contracts. The main menu shows your level, stats and today's three contracts so there is a reason to come back without an account.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/profile.gd (local profile and daily contracts)
-func record_event(stat: String, amount: float = 1.0) -> Array[String]:
+func record_event(stat: String, amount: float = 1.0) -&gt; Array[String]:
     ensure_daily()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (supply drop event)
-func _spawn_supply_drop() -> void:
+func _spawn_supply_drop() -&gt; void:
     _supply_dropped = true</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Weapon identity, auto ammo and a small backpack</h3>
         <p>Every weapon now has its own low-poly viewmodel and pickup model, plus a 2D HUD silhouette from <span class="br-inline">weapon_icon.gd</span> so you can tell the pistol, SMG, AR, shotgun and sniper apart immediately. Walking near ammo picks it up automatically. The backpack is deliberately small: three weapon slots, three bandages, two medkits and two shield potions, with the current weapons, consumables and ammo counts always visible on the HUD and in the Tab backpack.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/weapon_icon.gd (per-weapon HUD silhouette)
-func set_weapon(id: String, weapon_color: Color) -> void:</code></pre></div>
+func set_weapon(id: String, weapon_color: Color) -&gt; void:</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (small backpack)
 const MAX_SLOTS := 3</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (ammo auto-pickup)
-if loot.global_position.distance_squared_to(player.global_position) < 6.25:</code></pre></div>
+if loot.global_position.distance_squared_to(player.global_position) &lt; 6.25 and player.can_store_loot(loot):</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Cosmetic unlocks, warm-up range and coach marks</h3>
         <p>Banners unlock from levels and wins, hats unlock from levels and completed daily contracts, and two reticle palettes unlock with level and contract progress. The main menu shows your banner colour and equipment. A Warm-up Range button starts a short five-rival match with no storm so new learners can practise movement, aiming, sliding and looting. First-time coach marks step through move, look, shoot and loot during a normal match, and slow devices automatically lower the render scale instead of stuttering.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (unlockable cosmetics)
-func is_hat_unlocked(id: String) -> bool:</code></pre></div>
+func is_hat_unlocked(id: String) -&gt; bool:</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (warm-up range button)
-func _on_practice() -> void:</code></pre></div>
+func _on_practice() -&gt; void:</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (first-run coach marks)
-func _process_coach(delta: float) -> void:</code></pre></div>
+func _process_coach(delta: float) -&gt; void:</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Smarter rivals</h3>
         <p>Rivals now investigate nearby gunshots, prefer fresh landmarks, lead moving targets, fire automatic weapons in controlled bursts, and recover when their path gets stuck. Their perception, cover search, storm awareness and personality stats still come from the same enemy.gd state machine.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (AI investigates gunshots)
-func on_gunshot(origin: Vector3) -> void:
+func on_gunshot(origin: Vector3) -&gt; void:
     if not alive or state == "combat" or state == "retreat" or state == "storm":
         return
-    if global_position.distance_to(origin) &gt; 58.0:
+    if global_position.distance_to(origin) &gt; 58.0 * hearing:
         return
     investigate_pos = origin
     investigate_timer = 8.0
@@ -250,7 +250,7 @@ func on_gunshot(origin: Vector3) -> void:
     move_retarget_timer = 2.0
 
 
-func _update_investigate_state(delta: float) -> void:
+func _update_investigate_state(delta: float) -&gt; void:
     if target_visible and target != null and not _is_storm_escaping():
         state = "combat"
         return
@@ -259,22 +259,22 @@ func _update_investigate_state(delta: float) -> void:
         _pick_explore_target()
         return
     move_target = investigate_pos
-    if global_position.distance_to(investigate_pos) &lt; 2.6:
+    if inv_dist &lt; 2.6:
         investigate_timer = minf(investigate_timer, 1.4)
-    _move_toward_target(delta, float(stats["speed"]) * 1.08)</code></pre></div>
+    _move_toward_target(delta, float(stats["speed"]) * (0.62 if _sneak else 1.08))</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (gunshot alerts nearby rivals)
-func alert_enemies_to_gunshot(origin: Vector3) -> void:
+func alert_enemies_to_gunshot(origin: Vector3) -&gt; void:
     for e in enemies:
         if is_instance_valid(e) and e.alive and e.has_method("on_gunshot"):
             e.on_gunshot(origin)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (burst fire pause)
-_burst_pause = rng.randf_range(0.35, 0.7)</code></pre></div>
+_burst_pause = rng.randf_range(0.24, 0.5) if dist &lt; 22.0 else rng.randf_range(0.4, 0.75)</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>AI difficulty presets and squad pressure</h3>
         <p>Easy, Normal and Hard now change more than damage. Small reaction delays, engage range, squad sharing and late-game hunt pressure make each preset feel different. A rival in combat shares its target with nearby allies within 22 metres; those allies flank the sighting and join the fight, while rivals running from the storm ignore the call. When 9 or fewer rangers are alive, rivals hunt the nearest opponent, and a rival that has explored quietly for too long gets a hunt point so matches keep moving. Run <span class="br-inline">godot --headless --fixed-fps 60 --path . -s tests/ai_difficulty.gd</span> to check the presets and full matches on all three difficulties.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd
-func get_difficulty_scale() -> Dictionary:
+func get_difficulty_scale() -&gt; Dictionary:
 	match ai_difficulty:
 		"easy":
 			return {"accuracy": 0.72, "damage": 0.75, "fire_rate": 0.8, "speed": 0.9, "reaction": 1.15, "engage": 0.85, "squad": 0.45, "pressure": 0.75}
@@ -287,8 +287,8 @@ func get_difficulty_scale() -> Dictionary:
         <h3>World pass: spread spawns, survival AI and the Crestfall DMR</h3>
         <p>Farthest-point spawn selection spreads 31 to 61 rangers across the whole island instead of clustering them, and the first storm wait is 120 seconds. Rivals now start with a heal, search loose loot and unopened crates, rest and heal out of combat, and retreat behind cover earlier; up to 60 rivals can join a match. Ranger Camp adds a 15th landmark with roads to Storm Spire and Signal Station, and Breezy Bluff, Stonewater Quarry and Dewdrop Orchard bring the island to 18 landmarks, while barricades and hay bales add more cover across open ground. The new Crestfall DMR joins the arsenal as a heavy-ammo semi-auto rifle with its own viewmodel, HUD icon, sound and loot weight.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd
-const AI_COUNT := 60
-while chosen.size() < count and not points.is_empty():
+const AI_COUNT := 100
+while chosen.size() &lt; count and not start_pool.is_empty():
 	var best_nearest := -1.0
 # scripts/weapons.gd
 		"name": "Crestfall DMR",</code></pre></div>
@@ -298,16 +298,16 @@ while chosen.size() < count and not points.is_empty():
         <p>Each match now rolls one of four weather presets (Clear Skies, Golden Hour, Misty Dawn or Storm Front) that changes sky, sun, fog and ambient light, with matching particles (pollen, drifting leaves, mist motes or rain), storm lightning and looping rain/wind ambience. Lake Lumo has a walkable plank bridge to the shrine island, Driftwood Bay has a fishing pier and boats, houses have shelves and beds, and every landmark gets themed props such as market stalls, storage tanks, coops, log piles, a well, radar dish, crystals and standing stones. Gun feel gets per-weapon tracer colours and widths, sized muzzle flashes, distinct sound pitch, a scoped DMR view and a DMR ground model. Three attachment pickups (Extended Mag, Tactical Grip and Laser Sight) can drop as loot and affect all carried guns, with small visible parts on the viewmodel.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/world.gd
 const WEATHER_ORDER := ["clear", "golden", "misty", "stormy"]
-func _build_lake_bridge() -> void:
+func _build_lake_bridge() -&gt; void:
 # scripts/weapons.gd
 const ATTACHMENTS := {
-	"extended_mag": {"name": "Extended Mag", "color": Color(0.95, 0.78, 0.32)},</code></pre></div>
+	"extended_mag": {"name": "Extended Mag", "color": Color(0.95, 0.78, 0.32), "mag_mult": 1.5, "reload_mult": 1.2},</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Vaulting, automatic doors and searchable crates</h3>
         <p>Jump while moving toward a low obstacle to vault over crates, benches and low walls. House, warehouse and barn doors swing open automatically as a player or rival approaches. Loot crates are placed around the landmarks and can be searched with E to reveal an extra rarity boost item.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (vault low obstacles)
-func try_vault() -> bool:
+func try_vault() -&gt; bool:
     if _vault_active or not alive or not input_enabled or game == null or game.state != "playing" or not is_on_floor():
         return false
     var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
@@ -318,32 +318,32 @@ func try_vault() -> bool:
     if hit.is_empty() or float(hit["normal"].y) &gt; 0.35:
         return false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/door.gd (automatic swinging door)
-func _on_body_entered(body) -> void:
+func _on_body_entered(body) -&gt; void:
     if body.is_in_group("player") or body.is_in_group("enemy"):
         _inside += 1
         _set_open(true)
 
 
-func _on_body_exited(body) -> void:
+func _on_body_exited(body) -&gt; void:
     if body.is_in_group("player") or body.is_in_group("enemy"):
         _inside = maxi(0, _inside - 1)
         if _inside == 0:
             _close_delay = 0.45
 
 
-func _set_open(value: bool) -> void:
+func _set_open(value: bool) -&gt; void:
     _open = value
     _target_angle = 1.25 if value else 0.0
     _close_delay = 0.0</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/loot_crate.gd (searchable crate)
-func open(game_ref) -> bool:
+func open(game_ref, opener = null) -&gt; bool:
     if opened:
         return false
     opened = true
     _lid_target = -1.9
     if game_ref and game_ref.loot_manager:
         var data: Dictionary = game_ref.loot_manager.roll_loot(game_ref.rng, 1)
-        var away := Vector3(1.2, 0.1, 0.0)</code></pre></div>
+        var away := Vector3(1.2, 0.0, 0.0)</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Weapon mastery and skins</h3>
@@ -353,16 +353,16 @@ func open(game_ref) -> bool:
           <figcaption>Settings &gt; Cosmetics: pick a weapon, choose an unlocked skin and watch the mastery progress line.</figcaption>
         </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/weapons.gd (unlockable weapon skins)
-const SKIN_IDS := ["standard", "gilded", "crimson", "arctic", "storm"]
+const SKIN_IDS := ["standard", "gilded", "autumn", "emerald", "crystalline", "crimson", "digital", "sakura", "arctic", "toxic", "sunset", "storm", "obsidian", "champion", "headhunter", "vanguard", "voidwalker", "stormchaser", "cosmos"]
 const SKINS := {
     "standard": {"name": "Standard", "points": 0, "accent": null, "body": null},
-    "gilded": {"name": "Gilded", "points": 300, "accent": Color(1.0, 0.82, 0.3), "body": Color(0.34, 0.27, 0.16)},
-    "crimson": {"name": "Crimson Edge", "points": 800, "accent": Color(1.0, 0.3, 0.28), "body": Color(0.32, 0.14, 0.15)},
-    "arctic": {"name": "Arctic Camo", "points": 1500, "accent": Color(0.8, 0.95, 1.0), "body": Color(0.28, 0.38, 0.48)},
-    "storm": {"name": "Stormforged", "points": 2500, "accent": Color(0.72, 0.42, 1.0), "body": Color(0.22, 0.16, 0.34)},
+    "gilded": {"name": "Gilded", "points": 300, "accent": Color(1.0, 0.82, 0.3), "body": Color(0.34, 0.27, 0.16), "pattern": "stripes", "detail": Color(1.0, 0.96, 0.78)},
+    "crimson": {"name": "Crimson Edge", "points": 800, "accent": Color(1.0, 0.3, 0.28), "body": Color(0.32, 0.14, 0.15), "pattern": "stripes", "detail": Color(1.0, 0.82, 0.78)},
+    "arctic": {"name": "Arctic Camo", "points": 1500, "accent": Color(0.8, 0.95, 1.0), "body": Color(0.28, 0.38, 0.48), "pattern": "camo", "detail": Color(0.96, 0.99, 1.0)},
+    "storm": {"name": "Stormforged", "points": 2500, "accent": Color(0.72, 0.42, 1.0), "body": Color(0.22, 0.16, 0.34), "pattern": "stripes", "detail": Color(0.88, 0.76, 1.0)},
 }</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/profile.gd (weapon mastery level)
-func get_weapon_level(weapon_id: String) -> int:
+func get_weapon_level(weapon_id: String) -&gt; int:
     var pts := get_weapon_points(weapon_id)
     var level := 1
     for skin_id in Weapons.SKIN_IDS:

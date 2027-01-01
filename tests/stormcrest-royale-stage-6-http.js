@@ -51,7 +51,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           checkpoint: !!checkpoint && checkpoint.querySelectorAll('input[type="radio"]').length >= 3,
           download: !!document.querySelector('a[href="demos/stormcrest-royale/index.html"]'),
           progress: !!document.querySelector('[data-progress-count]'),
-          snippet: /"dmr": 12/.test(code),
+          snippet: /"dmr": 11/.test(code),
           duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           script: [...document.scripts].some((s) => (s.src || '').includes('assets/js/stormcrest-workshop.js'))

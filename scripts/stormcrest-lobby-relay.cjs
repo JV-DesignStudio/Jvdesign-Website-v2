@@ -27,6 +27,9 @@ const { WebSocketServer } = require('ws');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAX_ROOM_CLIENTS = 32;
+const GM_ACTIONS = ['cargo', 'beacon', 'storm_surge', 'reveal', 'lightning', 'supply_drop', 'undo'];
+const GM_COOLDOWN_MS = 3000;
+const DEFAULT_DATA_FILE = process.env.STORMCREST_RELAY_DATA || path.join(os.tmpdir(), 'stormcrest-relay-boards.json');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -73,14 +76,78 @@ function startRelay(opts) {
   const host = opts.host || process.env.STORMCREST_RELAY_HOST || '0.0.0.0';
   const quiet = !!opts.quiet;
   const rooms = new Map();
+  const dataFile = opts.dataFile === undefined ? DEFAULT_DATA_FILE : opts.dataFile;
+  let saved = {};
+  if (dataFile) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+      if (parsed && typeof parsed === 'object') saved = parsed;
+    } catch (e) {}
+  }
+
+  function persistBoards() {
+    if (!dataFile) return;
+    try {
+      const out = {};
+      for (const [code, entry] of Object.entries(saved)) {
+        const boards = (entry && entry.seedBoards) || {};
+        const points = (entry && entry.bracketPoints) || {};
+        if (Object.keys(boards).length || Object.keys(points).length) out[code] = entry;
+      }
+      fs.writeFileSync(dataFile, JSON.stringify(out));
+    } catch (e) {}
+  }
+
+  function remember(room) {
+    saved[room.code] = {
+      seedBoards: room.seedBoards, bracketPoints: room.bracketPoints,
+      bracketRound: room.bracketRound || 0, bracketRounds: room.bracketRounds || 3
+    };
+    persistBoards();
+  }
 
   function roomFor(code) {
     if (!rooms.has(code)) {
+      const prior = saved[code] || {};
       rooms.set(code, {
-        code, clients: new Map(), nextId: 1, hostId: null, status: 'lobby', seed: 0
+        code, clients: new Map(), nextId: 1, hostId: null, status: 'lobby', seed: 0,
+        bracketActive: false, bracketRound: prior.bracketRound || 0,
+        bracketRounds: prior.bracketRounds || 3, bracketComplete: false, bracketChampion: '',
+        bracketPoints: prior.bracketPoints || {}, seedBoards: prior.seedBoards || {},
+        gmLast: 0, nextTeam: 0
       });
     }
     return rooms.get(code);
+  }
+
+  function maybeAutoAdvanceBracket(room) {
+    if (!room.bracketActive || room.clients.size === 0) return false;
+    const allDone = [...room.clients.values()].every((p) => !!p.result);
+    if (!allDone) return false;
+    const rounds = Math.max(1, room.bracketRounds || 3);
+    const round = Math.max(1, room.bracketRound || 1);
+    if (round >= rounds) {
+      if (!room.bracketComplete) {
+        room.bracketComplete = true;
+        const top = bracketPointsList(room)[0];
+        room.bracketChampion = top ? top.name : '';
+        remember(room);
+        broadcast(room, {
+          type: 'bracket_done', round, champion: room.bracketChampion,
+          points: bracketPointsList(room)
+        });
+        broadcastState(room);
+      }
+      return true;
+    }
+    room.bracketRound = round + 1;
+    room.status = 'lobby';
+    room.seed = 0;
+    for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
+    remember(room);
+    broadcast(room, { type: 'reset', room: room.code, bracket: true, auto: true, round: room.bracketRound });
+    broadcastState(room);
+    return true;
   }
 
   function listStandings(room) {
@@ -89,9 +156,15 @@ function startRelay(opts) {
       .map((p) => ({
         id: p.id, name: p.name, placement: p.result.placement,
         kills: p.result.kills, damage: p.result.damage,
-        time: p.result.time, accuracy: p.result.accuracy, victory: p.result.victory
+        time: p.result.time, accuracy: p.result.accuracy, victory: p.result.victory,
+        seed: p.result.seed || 0
       }))
       .sort((a, b) => a.placement - b.placement || b.kills - a.kills);
+  }
+
+  function bracketPointsList(room) {
+    return Object.values(room.bracketPoints || {})
+      .sort((a, b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name));
   }
 
   function stateFor(room, viewer) {
@@ -99,11 +172,20 @@ function startRelay(opts) {
       type: 'state', room: room.code, you: viewer ? viewer.id : -1,
       hostId: room.hostId, status: room.status,
       players: [...room.clients.values()].map((p) => ({
-        id: p.id, name: p.name, character: p.character, look: p.look, hat: p.hat, banner: p.banner, hasResult: !!p.result, rematch: !!p.rematchVote
+        id: p.id, name: p.name, character: p.character, look: p.look, hat: p.hat, banner: p.banner,
+        team: p.team || 0, teamName: (p.team || 0) === 0 ? 'Red' : 'Blue',
+        hasResult: !!p.result, rematch: !!p.rematchVote
       })),
       standings: listStandings(room),
       rematchVotes: [...room.clients.values()].filter((p) => p.rematchVote).length,
-      rematchNeeded: Math.floor(room.clients.size / 2) + 1
+      rematchNeeded: Math.floor(room.clients.size / 2) + 1,
+      bracketActive: !!room.bracketActive,
+      bracketRound: room.bracketRound || 0,
+      bracketRounds: room.bracketRounds || 3,
+      bracketComplete: !!room.bracketComplete,
+      bracketChampion: room.bracketChampion || '',
+      bracketPoints: bracketPointsList(room),
+      seedBoards: room.seedBoards || {}
     };
   }
 
@@ -209,7 +291,9 @@ function startRelay(opts) {
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
-      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', banner: 'default', result: null, sync: null, rematchVote: false };
+      const team = room.nextTeam || 0;
+      room.nextTeam = team === 0 ? 1 : 0;
+      const player = { id: room.nextId++, name: 'Ranger', character: 'Ranger', look: 'classic', hat: 'auto', banner: 'default', team, result: null, sync: null, rematchVote: false };
       if (room.hostId == null) room.hostId = player.id;
       room.clients.set(ws, player);
       ws.room = room;
@@ -257,6 +341,60 @@ function startRelay(opts) {
             if (otherWs === ws || otherPlayer.id === player.id) continue;
             send(otherWs, Object.assign({ type: 'sync', id: player.id, name: player.name }, state));
           }
+        } else if (msg.type === 'gm') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can use Game Master' }); return; }
+          const action = cleanName(msg.action, '', 24).toLowerCase();
+          if (!GM_ACTIONS.includes(action)) return;
+          if (room.status !== 'playing') { send(ws, { type: 'error', message: 'Game Master runs during a match' }); return; }
+          const waitLeft = GM_COOLDOWN_MS - (Date.now() - (room.gmLast || 0));
+          if (waitLeft > 0) {
+            send(ws, { type: 'error', message: 'Game Master cooling down (' + Math.ceil(waitLeft / 1000) + 's)' });
+            return;
+          }
+          room.gmLast = Date.now();
+          broadcast(room, { type: 'gm', action, id: player.id, name: player.name }, ws);
+        } else if (msg.type === 'bracket_start') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can start the bracket' }); return; }
+          const rounds = Math.max(1, Math.min(9, Math.trunc(Number(msg.rounds)) || 3));
+          room.bracketActive = true;
+          room.bracketRound = 1;
+          room.bracketRounds = rounds;
+          room.bracketComplete = false;
+          room.bracketChampion = '';
+          room.bracketPoints = {};
+          for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
+          remember(room);
+          broadcast(room, { type: 'bracket', active: true, round: 1, rounds, points: [] });
+          broadcastState(room);
+        } else if (msg.type === 'bracket_next') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can advance the bracket' }); return; }
+          room.bracketActive = true;
+          room.bracketRound = Math.max(1, room.bracketRound || 0) + 1;
+          room.status = 'lobby';
+          room.seed = 0;
+          for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
+          remember(room);
+          broadcast(room, { type: 'reset', room: room.code, bracket: true, round: room.bracketRound });
+          broadcastState(room);
+        } else if (msg.type === 'boards_reset') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can clear the seed boards' }); return; }
+          room.seedBoards = {};
+          remember(room);
+          broadcast(room, { type: 'boards_reset' });
+          broadcastState(room);
+        } else if (msg.type === 'bracket_reset') {
+          if (player.id !== room.hostId) { send(ws, { type: 'error', message: 'Only the host can reset the bracket' }); return; }
+          room.bracketActive = false;
+          room.bracketRound = 0;
+          room.bracketComplete = false;
+          room.bracketChampion = '';
+          room.bracketPoints = {};
+          room.status = 'lobby';
+          room.seed = 0;
+          for (const p of room.clients.values()) { p.result = null; p.sync = null; p.rematchVote = false; }
+          remember(room);
+          broadcast(room, { type: 'bracket_reset', active: false, round: 0, points: [] });
+          broadcastState(room);
         } else if (msg.type === 'event') {
           if (room.status !== 'playing') return;
           const kind = cleanName(msg.event, '', 24);
@@ -276,16 +414,36 @@ function startRelay(opts) {
           };
           broadcast(room, ev, ws);
         } else if (msg.type === 'result') {
+          const resultSeed = Number.isFinite(Number(msg.seed)) && Number(msg.seed) > 0 ? Math.abs(Math.trunc(Number(msg.seed))) : (room.seed || 0);
           player.result = {
             placement: Math.max(1, Number(msg.placement) || 1),
             kills: Math.max(0, Number(msg.kills) || 0),
             damage: Math.max(0, Number(msg.damage) || 0),
             time: Math.max(0, Number(msg.time) || 0),
             accuracy: Math.max(0, Number(msg.accuracy) || 0),
-            victory: !!msg.victory
+            victory: !!msg.victory,
+            seed: resultSeed
           };
+          const boardRow = {
+            name: player.name, placement: player.result.placement, kills: player.result.kills,
+            damage: player.result.damage, time: player.result.time, accuracy: player.result.accuracy,
+            victory: player.result.victory, seed: resultSeed
+          };
+          if (!room.seedBoards[resultSeed]) room.seedBoards[resultSeed] = [];
+          room.seedBoards[resultSeed].push(boardRow);
+          room.seedBoards[resultSeed].sort((a, b) => a.placement - b.placement || b.kills - a.kills);
+          if (room.seedBoards[resultSeed].length > 100) room.seedBoards[resultSeed].length = 100;
+          if (room.bracketActive) {
+            if (!room.bracketPoints[player.name]) room.bracketPoints[player.name] = { name: player.name, points: 0, wins: 0, rounds: 0 };
+            const entry = room.bracketPoints[player.name];
+            entry.points += Math.max(1, room.clients.size - player.result.placement + 1);
+            if (player.result.victory) entry.wins += 1;
+            entry.rounds += 1;
+          }
+          remember(room);
           broadcast(room, { type: 'standings', standings: listStandings(room) });
           broadcastState(room);
+          maybeAutoAdvanceBracket(room);
         } else if (msg.type === 'rematch_vote') {
           if (room.status === 'lobby') return;
           player.rematchVote = true;

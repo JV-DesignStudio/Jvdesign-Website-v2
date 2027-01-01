@@ -216,31 +216,31 @@ LootManager (Node3D)
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/loot_manager.gd (rarity and item rolls)
 const RARITY_WEIGHTS := [44, 27, 16, 9, 4]
 const HIDDEN_RARITY_WEIGHTS := [14, 24, 28, 22, 12]
-const WEAPON_WEIGHTS := {"pistol": 18, "smg": 22, "ar": 22, "shotgun": 20, "sniper": 18, "dmr": 12}
-const AMMO_AMOUNTS := {"light": 36, "medium": 30, "shells": 8, "heavy": 6}
+const WEAPON_WEIGHTS := {"pistol": 18, "smg": 20, "ar": 20, "shotgun": 18, "sniper": 16, "dmr": 11, "burst": 13, "lmg": 7, "revolver": 10}
+const AMMO_AMOUNTS := {"light": 48, "medium": 40, "shells": 10, "heavy": 8}
 
-func _roll_item(rng: RandomNumberGenerator, tier: int) -&gt; Dictionary:
+func _roll_item(rng: RandomNumberGenerator, tier: int, radial: float = -1.0) -&gt; Dictionary:
     var kind_roll := rng.randf()
     var weapon_roll := rng.randf() * 100.0
-    var weights := HIDDEN_RARITY_WEIGHTS if tier &gt; 0 else RARITY_WEIGHTS
+    var weights: Array = rarity_weights_for_radius(tier, radial, rush)
     var rarity := _weighted_index(weights, rng.randf() * 100.0)
-    if kind_roll &lt; 0.3:
+    if kind_roll &lt; 0.26:
         var weapon_id := _weighted_key(WEAPON_WEIGHTS, rng.randf() * 100.0)
         return {
             "kind": "weapon", "weapon_id": weapon_id, "rarity": rarity,
             "display_name": Weapons.display_name(weapon_id, rarity),
         }
-    elif kind_roll &lt; 0.57:
+    elif kind_roll &lt; 0.61:
         var ammo_type: String = Weapons.get_def(_weighted_key(WEAPON_WEIGHTS, weapon_roll)).get("ammo", "light")
         var base: int = AMMO_AMOUNTS.get(ammo_type, 20)
         return {
             "kind": "ammo", "weapon_id": ammo_type, "rarity": rarity,
-            "amount": base + rng.randi_range(-2, 6),
+            "amount": base + rng.randi_range(0, 10),
             "display_name": Weapons.AMMO_NAMES.get(ammo_type, "Ammo"),
         }
-    elif kind_roll &lt; 0.7:
+    elif kind_roll &lt; 0.74:
         return {"kind": "health", "weapon_id": "", "rarity": rarity, "amount": 60, "display_name": "Medkit"}
-    elif kind_roll &lt; 0.83:
+    elif kind_roll &lt; 0.86:
         return {"kind": "bandage", "weapon_id": "", "rarity": rarity, "amount": 25, "display_name": "Bandage"}
     else:
         return {"kind": "shield", "weapon_id": "", "rarity": rarity, "amount": 50, "display_name": "Shield Potion"}</code></pre></div>
@@ -249,14 +249,14 @@ func _roll_item(rng: RandomNumberGenerator, tier: int) -&gt; Dictionary:
     var wid: String = loot.weapon_id
     var rarity: int = loot.rarity
     var def := Weapons.get_def(wid)
-    var entry := {"id": wid, "rarity": rarity, "mag": _mag_size(def, rarity)}
+    var entry := {"id": wid, "rarity": rarity, "mag": Weapons.mag_size(int(def["mag"]), rarity), "attachments": []}
     if slots.size() &lt; MAX_SLOTS:
         slots.append(entry)
         current_slot = slots.size() - 1
         message.emit("Picked up %s" % Weapons.display_name(wid, rarity), Weapons.rarity(rarity)["color"])
     else:
         slots[current_slot] = entry
-        message.emit("Swapped %s for %s" % [Weapons.get_def(str(replaced["id"]))["name"], Weapons.display_name(wid, rarity)], Weapons.rarity(rarity)["color"])
+        message.emit("Swapped %s for %s - dropped %s" % [Weapons.get_def(str(replaced["id"]))["name"], Weapons.display_name(wid, rarity), Weapons.get_def(str(replaced["id"]))["name"]], Weapons.rarity(rarity)["color"])
     reloading = false
     switch_timer = 0.32
     _rebuild_viewmodel()</code></pre></div>

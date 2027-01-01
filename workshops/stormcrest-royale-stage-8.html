@@ -251,9 +251,9 @@ func on_enemy_died(enemy, source) -&gt; void:
         elif source.get("display_name") != null:
             killer_text = str(source.display_name)
     if killer_text == "You":
-        hud.add_kill_feed("You eliminated %s" % ename)
+        Sound.play_caption("Eliminated %s - %d left" % [ename, enemies.size()], 1.4)
     else:
-        hud.add_kill_feed("%s eliminated %s" % [killer_text, ename])
+        hud.add_kill_event(killer_text, killer_col, ename, col, weapon_label, headshot_kill)
     if state == "playing" and enemies.is_empty():
         _end_match(true, "You")
 
@@ -271,7 +271,7 @@ func on_player_died(source) -&gt; void:
 if state == "playing":
     if _lock_grace &gt; 0.0:
         _lock_grace -= delta
-    elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode and not (hud != null and hud.is_inventory_open()):
+    elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not player.touch_mode and not _suppress_auto_pause and not (hud != null and hud.is_inventory_open()):
         toggle_pause()
 
 # Headless smoke test (run from the project folder):
@@ -315,7 +315,7 @@ if state == "playing":
   <a class="br-lesson-contents" href="stormcrest-royale-workshop.html#course-map">Contents</a>
   <a class="br-lesson-next" href="stormcrest-royale-stage-9.html">Next: Stage 9 &middot; Make It Yours &rarr;</a>
 </nav>
-<div class="br-callout see"><strong>1.12.0 profile, nemesis and readability</strong>Named rivals that knock you out become a persistent nemesis (135 HP, 8% sharper aim, retires after five unbeaten matches). The briefing previews the landing class and weather rule, the HUD carries a weather badge and drop-class tip, and the boat flow, comic ink pass and Settings.comic_ink toggle from 1.12.0 are live.</div>
+<div class="br-callout see"><strong>1.12.0 profile, nemesis and readability</strong>Named rivals that knock you out become a persistent nemesis (135 HP, 8% sharper aim, retires after five unbeaten matches). The briefing previews the landing class and weather rule, the HUD carries a weather badge and drop-class tip, and the drop ship flow, comic ink pass and Settings.comic_ink toggle from 1.12.0 are live (1.12.1 adds the skydive and island-wide hot drops).</div>
 <!-- WS-STUCK:START -->
 <section class="ws-stuck" aria-labelledby="ws-stuck-title" data-workshop-stuck="stormcrest-royale-workshop">
   <div class="ws-stuck-inner">

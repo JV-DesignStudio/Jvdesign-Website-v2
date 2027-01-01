@@ -55,6 +55,7 @@ async function probe(browser, width, height, label){
   page.on('response', r=>{ if(r.status()>=400 && r.url().startsWith('http://127.0.0.1:'+port)) bad.push('HTTP '+r.status()+' '+r.url()); });
 
   await page.setViewport({width, height, isMobile: width <= 480});
+  await page.evaluateOnNewDocument(()=>{ try{ localStorage.clear(); }catch(e){} });
   await page.goto('http://127.0.0.1:' + port + pagePath, {waitUntil:'load', timeout:30000});
   await delay(1000);
 
@@ -79,6 +80,16 @@ async function probe(browser, width, height, label){
     if(i) i.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
   });
   await delay(900);
+  // First launch opens How To Play behind the intro; close it like a player.
+  await page.evaluate(()=>{
+    const h=document.getElementById('howto-overlay');
+    if(h && !h.classList.contains('hidden')){
+      const b=h.querySelector('[data-on="closeHowTo"], button');
+      if(b) b.click();
+      else if(typeof closeHowTo==='function') closeHowTo();
+    }
+  });
+  await delay(200);
 
   // game-shell.js must NOT re-root the page. It used to pick <canvas id=game> as
   // the immersive root (z-index 99990), which covered Rustfall's own menus so a
@@ -116,7 +127,15 @@ async function probe(browser, width, height, label){
     };
   });
   await delay(900);
-  // First-run coach mark freezes the loop until dismissed.
+  // v12 first-run flow: choose a doctrine, then dismiss the first coach tip.
+  await page.evaluate(()=>{
+    const mo=document.getElementById('mutation-overlay');
+    if(mo && !mo.classList.contains('hidden')){
+      const b=mo.querySelector('#mutation-grid .shop-item, .shop-item');
+      if(b) b.click();
+    }
+  });
+  await delay(250);
   await page.evaluate(()=>{
     const c=document.getElementById('coach');
     if(c && !c.classList.contains('hidden')){

@@ -24,7 +24,7 @@ const PREFIX = LAB ? '' : 'StormcrestRoyale/';
 const LABEL = path.basename(ZIP);
 const JSZip = require(path.join(ROOT, 'assets', 'vendor', 'jszip', 'jszip.min.js'));
 
-const EXCLUDE_DIRS = new Set(['.godot', '.git', 'build', 'node_modules', '_map_backup_before_route_rework']);
+const EXCLUDE_DIRS = new Set(['.godot', '.git', 'build', 'node_modules', '_map_backup_before_route_rework', 'visual-baseline']);
 const EXCLUDE_FILES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);
 const FIXED_DATE = new Date('2026-01-01T00:00:00Z');
 

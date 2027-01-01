@@ -256,14 +256,14 @@ const DEFS := {
     "pistol": {
         "name": "Pepper Pistol",
         "damage": 21.0,
-        "range": 70.0,
+        "range": 38.0,
         "mag": 12,
         "fire_rate": 4.5,
-        "reload": 1.3,
+        "reload": 1.9,
         "recoil": 0.03,
         "spread": 0.012,
         "bloom": 0.8,
-        "falloff": 0.28,
+        "falloff": 0.55, "falloff_start": 0.35, "falloff_floor": 0.12,
         "pellets": 1,
         "auto": false,
         "ammo": "light",
@@ -273,14 +273,14 @@ const DEFS := {
     "ar": {
         "name": "Ranger AR",
         "damage": 24.0,
-        "range": 135.0,
+        "range": 102.0,
         "mag": 30,
         "fire_rate": 8.0,
-        "reload": 2.0,
+        "reload": 2.9,
         "recoil": 0.026,
         "spread": 0.014,
         "bloom": 0.55,
-        "falloff": 0.32,
+        "falloff": 0.5, "falloff_start": 0.5, "falloff_floor": 0.14,
         "pellets": 1,
         "auto": true,
         "ammo": "medium",
@@ -290,13 +290,13 @@ const DEFS := {
     # smg, shotgun and sniper follow the same pattern
 }</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (_fire)
-func _fire() -> void:
+func _fire() -&gt; void:
     if slots.is_empty():
         return
     var weapon := slots[current_slot]
     var def := _current_def()
-    if int(weapon["mag"]) <= 0:
-        Sound.play("click")
+    if int(weapon["mag"]) &lt;= 0:
+        Sound.play("click", -16.0, 1.3)
         start_reload()
         return
     var fire_rate: float = def["fire_rate"]
@@ -309,17 +309,17 @@ func _fire() -> void:
     last_hit_headshot = false
     var aim_basis := camera.global_transform.basis.orthonormalized()
     var origin := camera.global_position
-    var pellet_count := int(def["pellets"])
+    var pellet_count := 1 if shotgun_slug else int(shot_def["pellets"])
     for i in pellet_count:
         var scatter_angle := _rng.randf() * TAU
-        var scatter_radius := sqrt(_rng.randf()) * spread
+        var scatter_radius := sqrt(_rng.randf()) * pellet_spread
         var dir := (-aim_basis.z + aim_basis.x * cos(scatter_angle) * scatter_radius + aim_basis.y * sin(scatter_angle) * scatter_radius).normalized()
         var bullet = PROJECTILE_SCRIPT.new()
-        bullet.configure(game, self, origin, dir, bullet_speed, def, weapon, shot_id, float(def["range"]), i == 0)
+        bullet.configure(game, self, origin, dir, bullet_speed, shot_def, weapon, shot_id, float(shot_def["range"]), i == 0)
         game.add_child(bullet)
         bullet.global_position = origin</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (_finish_reload)
-func _finish_reload() -> void:
+func _finish_reload() -&gt; void:
     reloading = false
     var weapon := slots[current_slot]
     var def := _current_def()

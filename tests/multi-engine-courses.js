@@ -20,7 +20,8 @@ const config = JSON.parse(read('content/multi-engine-courses.json'));
 const entries = JSON.parse(read('content/workshops.json'));
 const byId = new Map(entries.map((e) => [e.id, e]));
 const hub = read('pages/workshop.html');
-const cat = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->'));
+const cardsSrc = read('assets/js/workshop-catalogue-cards.js');
+const cat = hub.slice(hub.indexOf('<!-- CATALOGUE:START -->'), hub.indexOf('<!-- CATALOGUE:END -->')) + '\n' + cardsSrc;
 
 ok('four multi-engine courses are configured', config.courses.length === 4,
   config.courses.map((c) => c.id).join(', '));

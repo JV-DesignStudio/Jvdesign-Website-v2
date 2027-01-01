@@ -6,13 +6,13 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const training = fs.readFileSync(path.join(SRC, 'scripts', 'training.gd'), 'utf8');
-const bot = fs.readFileSync(path.join(SRC, 'scripts', 'still_bot.gd'), 'utf8');
-const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
-const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
-const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
-const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
-const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
+const training = fs.readFileSync(path.join(SRC, 'scripts', 'training.gd'), 'utf8').replace(/\r\n/g, '\n');
+const bot = fs.readFileSync(path.join(SRC, 'scripts', 'still_bot.gd'), 'utf8').replace(/\r\n/g, '\n');
+const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8').replace(/\r\n/g, '\n');
+const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8').replace(/\r\n/g, '\n');
+const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8').replace(/\r\n/g, '\n');
+const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8').replace(/\r\n/g, '\n');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -38,7 +38,7 @@ check('firing range labels, HUD, reset and tracer call match the still bot',
   training.includes('FIRING RANGE') && training.includes('STILL BOT') && training.includes('"Still bot: %d HP"') &&
   training.includes('func spawn_tracer(from: Vector3, to: Vector3, _enemy_shot: bool = false, _weapon_id: String = "")') &&
   training.includes('for target in targets:\n\t\ttarget.reset_target()'));
-check('main menu opens the Firing Range', main.includes('_make_button("Firing Range"') && main.includes('range_button.pressed.connect(_on_target_range)') && main.includes('func _on_target_range'));
+check('main menu opens the Firing Range', main.includes('_make_simple_mode_button("Firing Range"') && main.includes('_on_target_range') && main.includes('func _on_target_range'));
 check('docs explain the still bot and the firing range',
   /STILL BOT/i.test(readme) && /Firing Range/i.test(readme) && /still bot/i.test(startHere) &&
   /Firing Range still bot/.test(notes) && /STILL BOT/i.test(advance) && /Firing Range/i.test(advance));

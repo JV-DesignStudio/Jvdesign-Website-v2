@@ -9,7 +9,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const WORKSPACE = path.resolve(ROOT, '..');
 const SRC = path.join(WORKSPACE, 'stormcrest-royale');
-const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
+const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8').replace(/\r\n/g, '\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -34,11 +34,11 @@ const notes = read('NOTES.md');
 const startHere = read('START_HERE.md');
 const changelog = read('CHANGELOG.md');
 
-check('game renamed to Crestfall Royale and version 1.6.0',
-  project.includes('config/name="Crestfall Royale"') && project.includes('config/version="1.6.0"') &&
-  read('VERSION').trim() === '1.6.0' && main.includes('_make_label("CRESTFALL ROYALE", 54') &&
+check('game renamed to Crestfall Royale and version 1.12.1',
+  project.includes('config/name="Crestfall Royale"') && project.includes('config/version="1.12.1"') &&
+  read('VERSION').trim() === '1.12.1' && main.includes('_make_label("CRESTFALL ROYALE", 54') &&
   hud.includes('_make_label("CRESTFALL ROYALE", 34') && /Crestfall Royale/.test(readme) && /Crestfall Royale/.test(startHere) &&
-  changelog.includes('## 1.3.1') && changelog.includes('## 1.3.2') && changelog.includes('## 1.6.0'));
+  changelog.includes('## 1.3.1') && changelog.includes('## 1.3.2') && changelog.includes('## 1.6.0') && changelog.includes('## 1.12.1'));
 
 check('main menu is simplified with a MORE MODES panel',
   main.includes('func _build_modes_menu()') && main.includes('MORE MODES  +') &&
@@ -102,11 +102,11 @@ check('docs and runtime test cover the overhaul',
 
 const demo = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html');
 check('browser demo shell is branded Crestfall Royale and built',
-  fs.existsSync(demo) && /<title>Crestfall Royale/.test(fs.readFileSync(demo, 'utf8')) &&
-  /Crestfall Royale requires JavaScript/.test(fs.readFileSync(demo, 'utf8')) &&
+  fs.existsSync(demo) && /<title>Crestfall Royale/.test(fs.readFileSync(demo, 'utf8').replace(/\r\n/g, '\n')) &&
+  /Crestfall Royale requires JavaScript/.test(fs.readFileSync(demo, 'utf8').replace(/\r\n/g, '\n')) &&
   fs.statSync(path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.pck')).size > 200000);
 
-const gamePage = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8');
+const gamePage = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8').replace(/\r\n/g, '\n');
 check('website game page uses the new name and version',
   /Crestfall Royale/.test(gamePage) && !/Stormcrest Royale/.test(gamePage) && gamePage.includes('Version 1.6.0') && gamePage.includes('MORE MODES'));
 

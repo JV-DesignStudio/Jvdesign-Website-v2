@@ -7,14 +7,14 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8');
-const touch = fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8');
-const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8');
-const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
-const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
-const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
-const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
-const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
+const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8').replace(/\r\n/g, '\n');
+const touch = fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').replace(/\r\n/g, '\n');
+const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8').replace(/\r\n/g, '\n');
+const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8').replace(/\r\n/g, '\n');
+const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8').replace(/\r\n/g, '\n');
+const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8').replace(/\r\n/g, '\n');
+const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8').replace(/\r\n/g, '\n');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 
 let failures = 0;
 function check(name, ok, detail = '') {
@@ -25,7 +25,7 @@ function check(name, ok, detail = '') {
 check('settings stores left-handed, compact HUD and HUD size', settings.includes('var left_handed := false') && settings.includes('var compact_hud := false') && settings.includes('var hud_scale := 1.0'));
 check('settings saves and loads the new options', settings.includes('config.set_value("controls", "left_handed"') && settings.includes('config.set_value("hud", "compact_hud"') && settings.includes('config.set_value("controls", "hud_scale"') && settings.includes('config.get_value("controls", "left_handed"'));
 check('settings exposes a touch layout scale helper', settings.includes('func touch_layout_scale') && settings.includes('if compact_hud'));
-check('touch controls mirror the stick and buttons for left-handed mode', touch.includes('func _look_region') && touch.includes('if Settings.left_handed') && touch.includes('Vector2(w - p.x, p.y)') && touch.includes('size.x - 110.0 * s'));
+check('touch controls mirror the stick and buttons for left-handed mode', touch.includes('func _look_region') && touch.includes('if Settings.left_handed') && touch.includes('Vector2(left + right - p.x, p.y)') && touch.includes('safe.end.x - 110.0 * s'));
 check('touch controls use HUD size and compact scaling', touch.includes('Settings.touch_layout_scale()') && touch.includes('var normal: Array[Dictionary]'));
 check('pause menu offers left-handed, compact HUD, HUD size and palette options', hud.includes('"Left-handed touch"') && hud.includes('"Compact HUD"') && hud.includes('"Touch HUD size"') && hud.includes('Frame rate cap') && main.includes('Reticle palette'));
 check('pause menu explains difficulty and updates live rivals', hud.includes('_difficulty_desc') && hud.includes('Settings.difficulty_label()') && hud.includes('e.reaction_scale') && hud.includes('e.squad_scale'));

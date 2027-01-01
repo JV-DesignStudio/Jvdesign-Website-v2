@@ -7,22 +7,22 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const player = fs.readFileSync(path.join(SRC, 'scripts', 'player.gd'), 'utf8');
-const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8');
-const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
-const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8');
-const minimap = fs.readFileSync(path.join(SRC, 'scripts', 'minimap.gd'), 'utf8');
-const mapOverlay = fs.readFileSync(path.join(SRC, 'scripts', 'map_overlay.gd'), 'utf8');
-const remote = fs.readFileSync(path.join(SRC, 'scripts', 'remote_ranger.gd'), 'utf8');
-const lobby = fs.readFileSync(path.join(SRC, 'scripts', 'classroom_lobby.gd'), 'utf8');
-const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
-const relay = fs.readFileSync(path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs'), 'utf8');
-const p2p = fs.readFileSync(path.join(SRC, 'tools', 'stormcrest-p2p.js'), 'utf8');
-const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8');
-const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
-const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
-const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
-const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
+const player = fs.readFileSync(path.join(SRC, 'scripts', 'player.gd'), 'utf8').replace(/\r\n/g, '\n');
+const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8').replace(/\r\n/g, '\n');
+const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8').replace(/\r\n/g, '\n');
+const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8').replace(/\r\n/g, '\n');
+const minimap = fs.readFileSync(path.join(SRC, 'scripts', 'minimap.gd'), 'utf8').replace(/\r\n/g, '\n');
+const mapOverlay = fs.readFileSync(path.join(SRC, 'scripts', 'map_overlay.gd'), 'utf8').replace(/\r\n/g, '\n');
+const remote = fs.readFileSync(path.join(SRC, 'scripts', 'remote_ranger.gd'), 'utf8').replace(/\r\n/g, '\n');
+const lobby = fs.readFileSync(path.join(SRC, 'scripts', 'classroom_lobby.gd'), 'utf8').replace(/\r\n/g, '\n');
+const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8').replace(/\r\n/g, '\n');
+const relay = fs.readFileSync(path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs'), 'utf8').replace(/\r\n/g, '\n');
+const p2p = fs.readFileSync(path.join(SRC, 'tools', 'stormcrest-p2p.js'), 'utf8').replace(/\r\n/g, '\n');
+const settings = fs.readFileSync(path.join(SRC, 'scripts', 'settings.gd'), 'utf8').replace(/\r\n/g, '\n');
+const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8').replace(/\r\n/g, '\n');
+const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8').replace(/\r\n/g, '\n');
+const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8').replace(/\r\n/g, '\n');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -77,8 +77,8 @@ check('full map gives landmarks bigger markers and readable labels plus gunfire 
 check('playtest pass keeps the ADS gun out of the view, adds touch pick up, smoother camera and AI heal/melee',
   player.includes('camera.top_level = true') && player.includes('Engine.get_physics_interpolation_fraction()') &&
   player.includes('return Vector3(0.33, -0.38, -0.76)') && player.includes('lerpf(1.0, 0.85, ads_t)') &&
-  fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').includes('const INTERACT := "interact"') &&
-  !fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').includes('"zoom"') &&
+  fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').replace(/\r\n/g, '\n').includes('const INTERACT := "interact"') &&
+  !fs.readFileSync(path.join(SRC, 'scripts', 'touch_controls.gd'), 'utf8').replace(/\r\n/g, '\n').includes('"zoom"') &&
   enemy.includes('func _melee_attack(tgt, dir: Vector3) -> void:') &&
   enemy.includes('func _use_heal_item() -> bool:') && enemy.includes('_retreat_healed = false') &&
   fs.existsSync(path.join(SRC, 'tests', 'feedback_pass.gd')));
@@ -145,11 +145,11 @@ check('online results return to the lobby, reset the room and local modes leave 
   hud.includes('Lobby.leave_room()') &&
   main.includes('func _leave_lobby_for_local() -> void:') &&
   main.includes('_leave_lobby_for_local()'));
-check('web defaults are lighter and capped at 60 FPS',
-  settings.includes('render_scale = 0.6') && settings.includes('if first_run:') &&
-  settings.includes('Engine.max_fps = 60') &&
-  settings.includes('viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)') &&
-  hud.includes('fps_now < 56.0') && hud.includes('_perf_steps < 6'));
+check('first-run defaults are lighter and the frame cap is wired',
+  settings.includes('render_scale = 0.65') && settings.includes('if first_run:') &&
+  settings.includes('Engine.max_fps = clampi(fps_limit, 0, 360)') &&
+  settings.includes('viewport.scaling_3d_scale = clampf(render_scale, 0.4, 1.0)') &&
+  hud.includes('fps_now < slow_threshold') && hud.includes('_perf_steps < 6'));
 check('docs describe the feel, map, minimap, gunfire dots and lobby improvements',
   /minimap/i.test(readme) && /gunfire/i.test(readme) && /slide/i.test(readme) &&
   /invite link/i.test(readme) && /PvP hit/i.test(readme) && !/wrangler|Durable Object/i.test(readme) &&

@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const read = (dir) => fs.readFileSync(path.join(SRC, dir), 'utf8');
+const read = (dir) => fs.readFileSync(path.join(SRC, dir), 'utf8').replace(/\r\n/g, '\n');
 const player = read('scripts/player.gd');
 const game = read('scripts/game.gd');
 const hud = read('scripts/hud.gd');
@@ -79,16 +79,16 @@ check('melee swing has a bigger lunge, arc and slash overlay',
 
 check('grenades bounce, explode and are thrown with keyboard, pad and touch',
   fs.existsSync(path.join(SRC, 'scripts', 'grenade.gd')) &&
-  player.includes('var grenades := 2') &&
+  player.includes('var grenades := 0') &&
   player.includes('func throw_grenade(cook_time: float = 0.0) -> bool:') &&
-  player.includes('game.spawn_grenade(start, self, throw_velocity)') &&
+  player.includes('game.spawn_grenade(start, self, throw_velocity') &&
   player.includes('elif key.physical_keycode == KEY_4:\n\t\t\tstart_grenade_cook()') &&
   player.includes('JOY_BUTTON_RIGHT_STICK') &&
   touch.includes('const GRENADE := "grenade"') && touch.includes('player.throw_grenade()') &&
   grenade.includes('func _physics_process(delta: float) -> void:') &&
   grenade.includes('game.explode_grenade(global_position, source)') &&
   game.includes('const GRENADE_SCRIPT = preload("res://scripts/grenade.gd")') &&
-  game.includes('func spawn_grenade(pos: Vector3, source, throw_velocity: Vector3, visual_only: bool = false, net_id: int = 0):') &&
+  game.includes('func spawn_grenade(pos: Vector3, source, throw_velocity: Vector3, visual_only: bool = false, net_id: int = 0, kind: String = "frag"):') &&
   game.includes('func explode_grenade(pos: Vector3, source) -> int:') &&
   game.includes('var max_damage := 120.0') && game.includes('var blast_radius := 9.5') &&
   lootManager.includes('"kind": "grenade"') && loot.includes('"grenade":'));

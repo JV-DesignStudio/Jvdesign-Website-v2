@@ -195,7 +195,7 @@
         <h3>HUD construction (scripts/hud.gd)</h3>
         <p>The HUD is one CanvasLayer with <span class="br-inline">process_mode = Node.PROCESS_MODE_ALWAYS</span> so pause buttons still work while the tree is frozen. <span class="br-inline">_build_hud()</span> creates top-left stat bars from the custom <span class="br-inline">StatBar</span> Control, top-centre storm labels, the top-right minimap panel, bottom-right weapon panel and bottom-left item hints. The pause menu now also includes live settings sliders so sensitivity, aim sensitivity, volume and render scale can be changed mid-match.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (stat bar and always-on layer)
-func _ready() -> void:
+func _ready() -&gt; void:
     layer = 10
     process_mode = Node.PROCESS_MODE_ALWAYS
     _root = Control.new()
@@ -204,10 +204,10 @@ func _ready() -> void:
     add_child(_root)
 
 class StatBar extends Control:
-    func _draw() -> void:
+    func _draw() -&gt; void:
         draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.13, 0.82))
-        var w := size.x * clampf(value, 0.0, 1.0)
-        if w > 0.0:
+        var w := size.x * shown
+        if w &gt; 0.0:
             draw_rect(Rect2(Vector2.ZERO, Vector2(w, size.y)), fill_color)</code></pre></div>
         <p>Each frame <span class="br-inline">_process()</span> copies the player and storm values into those controls. The F3 key toggles a small FPS and render-scale readout for checking performance on school laptops.</p>
       </article>
@@ -232,14 +232,14 @@ if storm:
         <h3>Settings autoload (scripts/settings.gd)</h3>
         <p><span class="br-inline">Settings</span> is an autoload, so both the main menu and the in-game pause menu read and write the same values. It stores mouse sensitivity, aim sensitivity, master volume, render scale, shadows, AI difficulty, the chosen character and the crosshair style and colour in <span class="br-inline">user://stormcrest_settings.cfg</span>. The character colours the first-person arms, HUD name tag and minimap arrow. <span class="br-inline">apply()</span> pushes the volume to the Master bus and the render scale to <span class="br-inline">Viewport.scaling_3d_scale</span>.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (saving and applying)
-func apply() -> void:
+func apply() -&gt; void:
     var master_index := AudioServer.get_bus_index("Master")
-    if master_index >= 0:
+    if master_index &gt;= 0:
         AudioServer.set_bus_volume_db(master_index, linear_to_db(clampf(master_volume, 0.001, 1.0)))
-        AudioServer.set_bus_mute(master_index, master_volume <= 0.001)
+        AudioServer.set_bus_mute(master_index, audio_muted or master_volume &lt;= 0.001)
     var viewport := get_viewport()
     if viewport:
-        viewport.scaling_3d_scale = clampf(render_scale, 0.45, 1.0)</code></pre></div>
+        viewport.scaling_3d_scale = clampf(render_scale, 0.4, 1.0)</code></pre></div>
         <p>Open the pause menu with Esc to see the same controls as live sliders. Lowering render scale to 50% or 70% is the quickest way to keep a shared laptop smooth.</p>
         <figure class="br-shot small">
           <img src="../assets/workshop-stormcrest/pause-settings.webp" alt="Pause menu with Resume, Restart Match, Main Menu and live settings sliders for mouse sensitivity, aim sensitivity, master volume and render scale plus AI difficulty" loading="lazy" decoding="async">
@@ -251,7 +251,7 @@ func apply() -> void:
         <h3>Sound pool (scripts/sound.gd)</h3>
         <p>Fourteen tiny synthesised WAV files are preloaded in a dictionary. Instead of creating a new player for every shot, <span class="br-inline">Sound</span> keeps fourteen <span class="br-inline">AudioStreamPlayer</span> nodes and cycles through them, so overlapping gunfire never cuts itself off. <span class="br-inline">play_weapon()</span> maps the weapon id to its sound and adds a small random pitch variation.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/sound.gd (pooled effects)
-func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
+func play(sound_name: String, volume_db := 0.0, pitch := 1.0) -&gt; void:
     if not SFX.has(sound_name):
         return
     if _players.is_empty():

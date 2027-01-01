@@ -193,8 +193,8 @@
         <p>A shot checks where the ray hit the rival. Above the shoulders is a headshot: 2x damage at Common up to 2.7x at Legendary, body hits deal full damage and leg hits deal 80%. Headshots add extra flinch and hit flash, pause a rival burst, show HEADSHOT! in the kill feed and earn headshot XP. Shots that hit the world play an impact sound and sometimes a ricochet instead of silence, and rivals flash bright when damaged so you can tell a hit landed.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (hit zones and wall impact sounds)
 var hit_offset: Vector3 = hit["position"] - collider.global_position
-var headshot: bool = collider.is_in_group("enemy") and hit_offset.y >= 1.5
-var legshot: bool = collider.is_in_group("enemy") and hit_offset.y < 0.72
+var headshot: bool = collider.is_in_group("enemy") and hit_offset.y &gt;= 1.5
+var legshot: bool = collider.is_in_group("enemy") and hit_offset.y &lt; 0.72
 var zone_mult := 1.0
 if headshot:
     zone_mult = Weapons.headshot_multiplier(int(weapon["rarity"]))
@@ -209,11 +209,11 @@ else:
 if impact_fx and game != null and game.has_method("spawn_impact_sparks"):
     game.spawn_impact_sparks(hit["position"], hit.get("normal", Vector3.UP))</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (hit flash)
-if _hit_flash > 0.0:
+if _hit_flash &gt; 0.0:
     _hit_flash = maxf(0.0, _hit_flash - delta)
     var glow := clampf(_hit_flash / 0.18, 0.0, 1.0)
     for mat in _visual_mats:
-        mat.emission_enabled = glow > 0.0
+        mat.emission_enabled = glow &gt; 0.0
         mat.emission = Color(1.0, 0.94, 0.8)
         mat.emission_energy_multiplier = glow * 2.4</code></pre></div>
       </article>
@@ -221,7 +221,7 @@ if _hit_flash > 0.0:
         <h3>Audio polish</h3>
         <p>New synthesised WAV sounds cover footsteps, wall impacts, ricochets, shield break, a low-health heartbeat, and a looping storm ambience. The ambience gets louder as the wall gets closer and plays through the same pooled Sound autoload as the guns. In the player script, a step timer plays footsteps only while moving on the floor.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/sound.gd (storm ambience loop)
-func set_storm_ambience(active: bool, intensity: float = 0.5) -> void:
+func set_storm_ambience(active: bool, intensity: float = 0.5) -&gt; void:
     if _ambience == null:
         return
     if active:
@@ -252,12 +252,12 @@ var base_fov := Settings.fov</code></pre></div>
 var to_src: Vector3 = player.last_hit_from.global_position - player.global_position
 var rel: float = wrapf(atan2(-to_src.x, -to_src.z) - float(player.yaw), -PI, PI)
 var arc_angle := -PI * 0.5 - rel
-draw_arc(c, arc_r, arc_angle - 0.24, arc_angle + 0.24, 18, Color(1.0, 0.25, 0.22, arc_alpha * 0.9), 7.0, true)
-var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.38, 0.3, a)</code></pre></div>
+draw_arc(c, arc_r, arc_angle - 0.24, arc_angle + 0.24, 18, col, 7.0, true)
+var hc := Color(1.0, 0.86, 0.25, a) if hit_headshot else Color(1.0, 0.44, 0.34, a)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/hud.gd (storm warning and low FPS hint)
 if _fps_visible and _fps_label:
-    _fps_label.text = "FPS %d  |  render %d%%  |  draws %d" % [int(Engine.get_frames_per_second()), int(round(Settings.render_scale * 100.0)), draws]
-if _low_fps_time > 1.0 and _perf_steps < 4:
+    _fps_label.text = "FPS %d  |  cap %s  |  render %d%%  |  draws %d" % [int(Engine.get_frames_per_second()), ("off" if Settings.fps_limit &lt;= 0 else str(Settings.fps_limit)), int(round(Settings.render_scale * 100.0)), draws]
+if _low_fps_time &gt; 0.8 and _perf_steps &lt; 6:
     _low_fps_noticed = true
     show_message("Running slow? Press Esc and lower Render scale", Color(1.0, 0.82, 0.4))
 _storm_warning.visible = outside_now</code></pre></div>
@@ -266,7 +266,7 @@ _storm_warning.visible = outside_now</code></pre></div>
         <h3>Touch controls on phones</h3>
         <p>Phones and tablets have no mouse or keyboard, so <span class="br-inline">scripts/touch_controls.gd</span> draws a left joystick, a right-side look pad and on-screen buttons. The first screen touch turns on touch mode: it writes movement into <span class="br-inline">touch_move</span>, sends drags to <span class="br-inline">apply_touch_look()</span>, and fires, aims, reloads, swaps, heals, shields, jumps and crouches through the same player methods as the keyboard. A small II button at the bottom centre opens the pause menu and settings. A first-run hint explains the stick, look drag and buttons. Touch look sensitivity, joystick dead zone and aim assist live in Settings, and the touch joystick respects the dead zone. On the web, mouse capture is skipped while touch mode is on so the game does not pause itself.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/touch_controls.gd (screen touches drive the same player)
-func _input(event: InputEvent) -> void:
+func _input(event: InputEvent) -&gt; void:
     if event is InputEventScreenTouch:
         var touch := event as InputEventScreenTouch
         if not active:
@@ -278,7 +278,7 @@ func _input(event: InputEvent) -> void:
         <h3>Gamepad support</h3>
         <p>Plug in a controller and the same player script polls it every physics frame. Left stick moves, right stick looks, triggers fire and aim, A jumps, X reloads, Y picks up loot, B swaps weapon, D-pad up heals and D-pad down drinks a shield. Edge checks stop a held button from repeating an action. Gamepad look sensitivity, stick dead zone and aim assist are settings too.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (gamepad polling)
-func _poll_gamepad(delta: float) -> void:
+func _poll_gamepad(delta: float) -&gt; void:
     var pads := Input.get_connected_joypads()
     if pads.is_empty():
         _joy_move = Vector2.ZERO</code></pre></div>
@@ -287,7 +287,7 @@ func _poll_gamepad(delta: float) -> void:
         <h3>A bigger island with up to 60 rivals and 160 loot spawns</h3>
         <p>The island now spans 140 metres with 18 landmarks, four walkable hills, up to 60 rivals, 160 loot spawns and extra open-world loot spots between the landmarks. The storm timings were compressed so action starts sooner. Rivals choose a landmark inside the safe zone about 60% of the time in <span class="br-inline">_pick_explore_target()</span>. Warehouses have overhead catwalks and rails, the barn has a loft, Signal Station has a radar dish, Driftwood Bay has a broken mast and Storm Spire has spiral steps. Town hall banners sway, clouds drift, the ocean and lake shimmer and the farm windmill turns.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (rivals head for landmarks)
-func _pick_explore_target() -> void:
+func _pick_explore_target() -&gt; void:
     move_retarget_timer = rng.randf_range(6.0, 12.0)
     if game == null or game.world == null:
         return</code></pre></div>
@@ -296,7 +296,7 @@ func _pick_explore_target() -> void:
         <h3>Character and crosshair polish</h3>
         <p>The settings menu shows a live character preview with their hat, highlights the chosen character and crosshair, dims the other choices and shows a Playing as label. Rivals also pick characters and hats from the same list. The chosen character colours the first-person arms, HUD name tag and minimap arrow, and winning a match unlocks the Champion character.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (selected choice highlight)
-func _refresh_choice_buttons() -> void:
+func _refresh_choice_buttons() -&gt; void:
     for i in _char_buttons.size():
         var unlocked: bool = Settings.is_character_unlocked(i)
     var selected: bool = unlocked and i == Settings.character_index</code></pre></div>
@@ -305,40 +305,40 @@ func _refresh_choice_buttons() -> void:
         <h3>Slide, hit zones and straight shooting</h3>
         <p>Sprinting and pressing Ctrl starts a short slide: the collision capsule shrinks, the camera rolls, the FOV widens and the viewmodel sweeps back. Shots now use a circular cone around the camera forward vector so they land where the crosshair points, with per-weapon spread, bloom, range falloff and head (1.75x), body (1.0x) and leg (0.8x) multipliers. Rivals have a larger body capsule plus a head SphereShape3D so shoulders and hats register cleanly.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (slide)
-func try_slide() -> bool:
+func try_slide() -&gt; bool:
     if not alive or not input_enabled or game == null or game.state != "playing":
         return false
-    if slide_timer > 0.0 or slide_cooldown > 0.0 or not is_on_floor():
+    if slide_timer &gt; 0.0 or slide_cooldown &gt; 0.0 or not is_on_floor():
         return false
     var horizontal := Vector2(velocity.x, velocity.z)
-    if horizontal.length() < SLIDE_MIN_SPEED and not sprinting:
+    if horizontal.length() &lt; SLIDE_MIN_SPEED and not sprinting:
         return false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (circular shot cone and hit zones)
 var scatter_angle := _rng.randf() * TAU
-var scatter_radius := sqrt(_rng.randf()) * spread
+var scatter_radius := sqrt(_rng.randf()) * pellet_spread
 var dir := (-aim_basis.z + aim_basis.x * cos(scatter_angle) * scatter_radius + aim_basis.y * sin(scatter_angle) * scatter_radius).normalized()
 var hit_offset: Vector3 = hit["position"] - collider.global_position
-var headshot: bool = collider.is_in_group("enemy") and hit_offset.y >= 1.5
-var legshot: bool = collider.is_in_group("enemy") and hit_offset.y < 0.72</code></pre></div>
+var headshot: bool = collider.is_in_group("enemy") and hit_offset.y &gt;= 1.5
+var legshot: bool = collider.is_in_group("enemy") and hit_offset.y &lt; 0.72</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>A living island and animated rivals</h3>
         <p>The roads have gravel shoulders and wheel ruts, with glowing lamp posts. Clouds, bushes and flowers use MultiMeshes so the extra detail stays cheap, benches and barrels break up the landmarks, houses have rugs and tables, and a windmill turns on the farm. Rivals now have animated legs and arms, an aim pose, weapon recoil and muzzle smoke.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/world.gd (windmill landmark detail)
-func _build_windmill(pos: Vector3) -> void:
+func _build_windmill(pos: Vector3) -&gt; void:
     var tower_col := Color(0.9, 0.86, 0.76)
     var roof_col := Color(0.84, 0.36, 0.3)
-    _cylinder(pos + Vector3(0, 4.0, 0), 1.6, 8.0, tower_col, true, 1.0, 0.0, 8)</code></pre></div>
+    _cylinder(pos + Vector3(0, 4.0, 0), 1.6, 8.0, tower_col, true, 1.0, 0.0, 8, false, 0.0, true)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (procedural rival animation)
-func _animate(delta: float) -> void:
+func _animate(delta: float) -&gt; void:
     var horizontal := Vector2(velocity.x, velocity.z).length()
-    var moving := horizontal > 0.35 and is_on_floor()</code></pre></div>
+    var moving := horizontal &gt; 0.35 and is_on_floor()</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Accessibility and controller tuning</h3>
         <p>Settings now stores touch and gamepad look sensitivity, stick dead zone, aim assist, screen shake, reduced motion, crosshair size, a reticle colour-blind palette, touch HUD size, a Compact HUD toggle and a left-handed touch layout. The pause panel explains the Easy, Normal and Hard AI presets, lists separate keyboard, controller and menu controls, and mirrors the touch stick and buttons when left-handed mode is on. Menus pass focus with the D-pad or left stick, A or Enter selects and B or Esc goes back, including the pause, briefing and result panels. Aim assist gently nudges the view toward a rival near the centre while aiming or firing on touch or gamepad. Reduced motion turns off screen shake and the heal/shield edge flashes and keeps the low-health vignette steady. The menu and pause panels scroll on small screens, and touch devices get a lower default render scale on first run.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/player.gd (aim assist)
-func _apply_aim_assist(delta: float) -> void:
+func _apply_aim_assist(delta: float) -&gt; void:
     if game == null or not is_instance_valid(game):
         return</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/settings.gd (accessibility settings)

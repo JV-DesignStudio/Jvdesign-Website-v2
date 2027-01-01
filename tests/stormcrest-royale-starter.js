@@ -45,7 +45,7 @@ function check(name, ok, detail = '') {
   check('page has five stages', (html.match(/class="step-card br-stage"/g) || []).length === 5);
   check('pages have six lab canvases', ['wpn-canvas', 'ai-canvas', 'storm-canvas', 'loot-canvas', 'mastery-canvas', 'lobby-canvas'].every((id) => html.includes('id="' + id + '"')));
   check('labs page adds weapon mastery and classroom lobby labs', html.includes('id="lab-mastery"') && html.includes('id="lab-lobby"') && html.includes('Weapon Mastery and Skin Picker') && html.includes('Classroom Lobby Simulator'));
-  check('advance page expands AI investigation and vault, door, crate examples', /func on_gunshot\(origin: Vector3\)/.test(html) && /alert_enemies_to_gunshot/.test(html) && /func try_vault\(\)/.test(html) && /func _on_body_entered\(body\)/.test(html) && /func open\(game_ref\)/.test(html));
+  check('advance page expands AI investigation and vault, door, crate examples', /func on_gunshot\(origin: Vector3\)/.test(html) && /alert_enemies_to_gunshot/.test(html) && /func try_vault\(\)/.test(html) && /func _on_body_entered\(body\)/.test(html) && /func open\(game_ref/.test(html));
   check('refreshed workshop screenshots exist', ['menu.webp', 'gameplay.webp', 'map.webp', 'lobby.webp', 'skins.webp'].every((f) => fs.existsSync(path.join(ROOT, 'assets', 'workshop-stormcrest', f)) && fs.statSync(path.join(ROOT, 'assets', 'workshop-stormcrest', f)).size > 5000));
   check('page has five debugging cards', (html.match(/class="dbg-card"/g) || []).length === 5);
   check('page has outcome, stuck and next blocks', html.includes('WS-OUTCOME:START') && html.includes('WS-STUCK:START') && html.includes('WS-NEXT:START') && html.includes('finishBanner'));

@@ -6,22 +6,22 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const loot = fs.readFileSync(path.join(SRC, 'scripts', 'loot.gd'), 'utf8');
-const lootManager = fs.readFileSync(path.join(SRC, 'scripts', 'loot_manager.gd'), 'utf8');
-const crate = fs.readFileSync(path.join(SRC, 'scripts', 'loot_crate.gd'), 'utf8');
-const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8');
-const world = fs.readFileSync(path.join(SRC, 'scripts', 'world.gd'), 'utf8');
-const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8');
-const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8');
-const minimap = fs.readFileSync(path.join(SRC, 'scripts', 'minimap.gd'), 'utf8');
-const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8');
-const lobby = fs.readFileSync(path.join(SRC, 'scripts', 'classroom_lobby.gd'), 'utf8');
-const relay = fs.readFileSync(path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs'), 'utf8');
-const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8');
-const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8');
-const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8');
-const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8')).join('\n');
-const pkg = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8');
+const loot = fs.readFileSync(path.join(SRC, 'scripts', 'loot.gd'), 'utf8').replace(/\r\n/g, '\n');
+const lootManager = fs.readFileSync(path.join(SRC, 'scripts', 'loot_manager.gd'), 'utf8').replace(/\r\n/g, '\n');
+const crate = fs.readFileSync(path.join(SRC, 'scripts', 'loot_crate.gd'), 'utf8').replace(/\r\n/g, '\n');
+const enemy = fs.readFileSync(path.join(SRC, 'scripts', 'enemy.gd'), 'utf8').replace(/\r\n/g, '\n');
+const world = fs.readFileSync(path.join(SRC, 'scripts', 'world.gd'), 'utf8').replace(/\r\n/g, '\n');
+const game = fs.readFileSync(path.join(SRC, 'scripts', 'game.gd'), 'utf8').replace(/\r\n/g, '\n');
+const hud = fs.readFileSync(path.join(SRC, 'scripts', 'hud.gd'), 'utf8').replace(/\r\n/g, '\n');
+const minimap = fs.readFileSync(path.join(SRC, 'scripts', 'minimap.gd'), 'utf8').replace(/\r\n/g, '\n');
+const main = fs.readFileSync(path.join(SRC, 'scripts', 'main.gd'), 'utf8').replace(/\r\n/g, '\n');
+const lobby = fs.readFileSync(path.join(SRC, 'scripts', 'classroom_lobby.gd'), 'utf8').replace(/\r\n/g, '\n');
+const relay = fs.readFileSync(path.join(ROOT, 'scripts', 'stormcrest-lobby-relay.cjs'), 'utf8').replace(/\r\n/g, '\n');
+const readme = fs.readFileSync(path.join(SRC, 'README.txt'), 'utf8').replace(/\r\n/g, '\n');
+const startHere = fs.readFileSync(path.join(SRC, 'START_HERE.md'), 'utf8').replace(/\r\n/g, '\n');
+const notes = fs.readFileSync(path.join(SRC, 'NOTES.md'), 'utf8').replace(/\r\n/g, '\n');
+const advance = ['stormcrest-royale-advance.html', 'stormcrest-royale-advance-code.html', 'stormcrest-royale-advance-gameplay.html', 'stormcrest-royale-advance-world.html', 'stormcrest-royale-advance-online.html', 'stormcrest-royale-advance-debug.html'].map((f) => fs.readFileSync(path.join(ROOT, 'workshops', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+const pkg = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8').replace(/\r\n/g, '\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -39,19 +39,19 @@ check('loot pickups share meshes/materials, skip shadows and cull with distance'
   loot.includes('mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF') &&
   loot.includes('func advance_animation(delta: float) -> void:') &&
   loot.includes('set_process(false)') &&
-  lootManager.includes('distance_squared_to(cam_pos) > 4900.0') &&
+  lootManager.includes('distance_squared_to(cam_pos) > 2500.0') &&
   loot.includes('ring_mi.visible = false'));
 check('loot crates idle without processing until opened', crate.includes('set_process(false)') && crate.includes('set_process(true)') && crate.includes('absf(_lid.rotation.x - _lid_target) < 0.01'));
 check('rivals merge meshes, cap materials, cull parts and update quality live',
   enemy.includes('static var _part_meshes: Dictionary = {}') &&
   enemy.includes('static var _weapon_mats: Dictionary = {}') &&
   enemy.includes('func _merge_visual_parts() -> void:') &&
-  enemy.includes('func _merge_group(root: Node3D) -> MeshInstance3D:') &&
+  enemy.includes('func _merge_group(root: Node3D, cache_key: String = "") -> MeshInstance3D:') &&
   enemy.includes('func refresh_quality() -> void:') &&
   enemy.includes('nav_agent.avoidance_enabled = Settings.quality > 0') &&
   enemy.includes('if game != null and game.get("enemies") != null:') &&
   enemy.includes('var dist_sq := global_position.distance_squared_to(loot.global_position)') &&
-  enemy.includes('var _lod_accum := 0.0') && enemy.includes('lod_interval = 0.05') && enemy.includes('return 60.0'));
+  enemy.includes('var _lod_accum := 0.0') && enemy.includes('lod_interval = 0.033') && enemy.includes('skip_animation = player_dist_sq > 6400.0'));
 check('world batches static meshes and controls shadow splits, distance and weather particles',
   world.includes('func _batch_static_meshes() -> void:') &&
   world.includes('static_batch_source_meshes += 1') &&
@@ -61,7 +61,7 @@ check('world batches static meshes and controls shadow splits, distance and weat
   world.includes('_sun.directional_shadow_max_distance = 52.0') &&
   world.includes('_sun.directional_shadow_max_distance = 74.0 if q == 1 else 96.0') &&
   world.includes('visible_instance_count = maxi(12, int(total * 0.35))') &&
-  world.includes('static_batch_chunks') && world.includes('STATIC_CHUNK_SIZE := 120.0') &&
+  world.includes('static_batch_chunks') && world.includes('STATIC_CHUNK_SIZE := 80.0') &&
   world.includes('var weather_interval: float = 0.066 if Settings.quality == 0 else 0.033'));
 check('game applies quality, reduces loot budget and stops copying loot every frame',
   game.includes('func apply_quality() -> void:') &&
@@ -71,15 +71,15 @@ check('game applies quality, reduces loot budget and stops copying loot every fr
   game.includes('for i in range(loot_nodes.size() - 1, -1, -1):') &&
   game.includes('_ammo_pickup_timer') &&
   !game.includes('loot_manager.loot_nodes.duplicate()'));
-check('HUD steps render scale down when FPS stays under 56 and quality reaches rivals',
-  hud.includes('fps_now < 56.0') && hud.includes('_low_fps_time > 0.8 and _perf_steps < 6') &&
+check('HUD steps render scale down when FPS stays under the slow threshold and quality reaches rivals',
+  hud.includes('fps_now < slow_threshold') && hud.includes('_low_fps_time > 0.8 and _perf_steps < 6') &&
   hud.includes('Settings.render_scale - 0.08') && hud.includes('Settings.foliage = false') &&
   hud.includes('func _apply_game_quality() -> void:') &&
   hud.includes('game.apply_quality()') && hud.includes('Performance mode: render %d%%') && hud.includes('RENDER_TOTAL_DRAW_CALLS_IN_FRAME'));
-check('main Low quality disables shadows and minimap redraws at 12.5 Hz',
+check('main Low quality disables shadows and minimap redraws at 10 Hz',
   main.includes('quality_option.add_item("Low (fast)")') &&
   main.includes('if index == 0:') && main.includes('Settings.shadows = false') &&
-  minimap.includes('_redraw_timer = 0.08') && minimap.includes('if not is_visible_in_tree():'));
+  minimap.includes('_redraw_timer = 0.1') && minimap.includes('if not is_visible_in_tree():'));
 check('relay injects the LAN origin for classroom class links',
   relay.includes('function lanScore(name, address)') &&
   relay.includes('out.sort((a, b) => lanScore(b.name, b.address) - lanScore(a.name, a.address))') &&

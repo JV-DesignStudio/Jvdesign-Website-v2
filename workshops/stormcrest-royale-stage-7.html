@@ -218,28 +218,28 @@ Minimap (Control)
         </div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/storm.gd (the six zones)
 const STAGES := [
-    {"wait": 120.0, "shrink": 40.0, "radius": 100.0, "dps": 1.0},
-    {"wait": 80.0, "shrink": 38.0, "radius": 72.0, "dps": 2.0},
-    {"wait": 65.0, "shrink": 32.0, "radius": 48.0, "dps": 4.0},
-    {"wait": 52.0, "shrink": 28.0, "radius": 30.0, "dps": 7.0},
-    {"wait": 40.0, "shrink": 24.0, "radius": 14.0, "dps": 12.0},
-    {"wait": 30.0, "shrink": 18.0, "radius": 4.0, "dps": 22.0},
+    {"wait": 120.0, "shrink": 50.0, "radius": 190.0, "dps": 1.0},
+    {"wait": 85.0, "shrink": 44.0, "radius": 140.0, "dps": 2.0},
+    {"wait": 70.0, "shrink": 38.0, "radius": 100.0, "dps": 4.0},
+    {"wait": 55.0, "shrink": 34.0, "radius": 68.0, "dps": 7.0},
+    {"wait": 42.0, "shrink": 28.0, "radius": 36.0, "dps": 12.0},
+    {"wait": 32.0, "shrink": 22.0, "radius": 10.0, "dps": 22.0},
 ]
 
-func _choose_next_safe_zone() -> void:
+func _choose_next_safe_zone() -&gt; void:
     var target_radius: float = STAGES[stage_index]["radius"]
     safe_radius = target_radius
     var max_offset := maxf(current_radius - target_radius - 4.0, 0.0)
     var angle := rng.randf_range(0.0, TAU)
     var dist := rng.randf_range(0.0, max_offset) * 0.85
     safe_center = current_center + Vector2(cos(angle), sin(angle)) * dist
-    if safe_center.length() + target_radius &gt; 130.0:
-        safe_center = safe_center.normalized() * maxf(130.0 - target_radius, 0.0)
+    if safe_center.length() + target_radius &gt; zone_limit:
+        safe_center = safe_center.normalized() * maxf(zone_limit - target_radius, 0.0)
 
-func is_outside(pos: Vector3) -> bool:
+func is_outside(pos: Vector3) -&gt; bool:
     return Vector2(pos.x, pos.z).distance_to(current_center) &gt; current_radius</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/storm.gd (damage and minimap)
-func _apply_storm_damage(delta: float) -> void:
+func _apply_storm_damage(delta: float) -&gt; void:
     if game == null or game.state != "playing":
         return
     if dps &lt;= 0.0:

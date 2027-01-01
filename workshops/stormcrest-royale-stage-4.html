@@ -308,7 +308,7 @@ func _perceive() -&gt; void:
         if should_engage and not _is_storm_escaping():
             if best != target:
                 target = best
-                reaction_timer = rng.randf_range(0.45, 0.95)
+                reaction_timer = rng.randf_range(0.35, 0.8) * reaction_scale
                 strafe_timer = rng.randf_range(0.8, 2.0)
             target_visible = true
             last_seen_pos = best.global_position
@@ -363,16 +363,16 @@ func _move_toward_target(delta: float, speed: float) -&gt; void:
           </ul>
         </details>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/enemy.gd (loot upgrades, movement and items)
-weapon = {"id": "pistol", "rarity": rng.randi_range(0, 1)}
+weapon = {"id": "", "rarity": 0, "attachments": []}
 var loot = _find_best_loot(search_radius)
 if new_score &gt; old_score + 0.3:
-    weapon = {"id": loot.weapon_id, "rarity": loot.rarity}
-if aid == "extended_mag" and not has_extended_mag:
-    has_extended_mag = true
+    weapon = {"id": loot.weapon_id, "rarity": loot.rarity, "attachments": []}
+if attachment_active(aid) or attachment_slots_full():
+    var aid := str(loot.weapon_id)
 func try_jump() -&gt; bool:
 func try_slide(dir: Vector3 = Vector3.ZERO) -&gt; bool:
 func try_vault() -&gt; bool:</code></pre></div>
-        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add up to 60 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals now start with a pistol, walk to better weapons and all five attachments (Extended Mag, Tactical Grip, Laser Sight, Muzzle Brake and Speed Loader), pick up healing and shield items, sprint on long runs, crouch to heal, jump, slide and vault low obstacles. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
+        <div class="br-test"><strong>Practical test:</strong> Add 3 rivals to your test scene and press F5. They should walk around, notice you, shoot (you take damage), reload, take cover and drop loot when defeated. Then add up to 60 rivals in stage 8. Watch two rivals meet each other: they should fight each other, not just you. Rivals now start unarmed like you, walk to better weapons and all five attachments (Extended Mag, Tactical Grip, Laser Sight, Muzzle Brake and Speed Loader), pick up healing and shield items, sprint on long runs, crouch to heal, jump, slide and vault low obstacles. Rivals use NavigationAgent3D avoidance so they do not bunch up, and the AI difficulty setting scales their accuracy, damage, fire rate and speed (including live from the pause menu).</div>
         <details class="br-debug"><summary>Debug it &middot; Echo: why does the rival stand still?</summary>
           <p><b>Symptom:</b> The rival spawns and looks around but never moves, even though the path exists.</p>
           <details><summary>Clue</summary><p>What value are you giving <span class="br-inline">nav_agent.target_position</span>? If it is set to the rival's own position, the path has zero length and the rival has nowhere to go.</p></details>

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, '..', 'stormcrest-royale');
-const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
+const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8').replace(/\r\n/g, '\n');
 let failures = 0;
 function check(name, ok, detail = '') {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' , ' + detail : ''));
@@ -101,19 +101,19 @@ check('COD-style backpack grid and nearby loot',
   hud.includes('NEARBY LOOT') && hud.includes('TAKE ALL') && hud.includes('_inventory_take_all_button') &&
   hud.includes('CLICK') && hud.includes('DROP'));
 
-check('version 1.6.0 and docs updated',
-  project.includes('config/version="1.6.0"') && read('VERSION').trim() === '1.6.0' &&
-  changelog.includes('## 1.6.0') && /Release 1\.5\.0/.test(notes) &&
+check('version 1.12.1 and docs updated',
+  project.includes('config/version="1.12.1"') && read('VERSION').trim() === '1.12.1' &&
+  changelog.includes('## 1.6.0') && changelog.includes('## 1.12.1') && /Release 1\.6\.0/.test(notes) &&
   /hold to aim the grenade arc/.test(readme) && /mantle ledges/i.test(readme) && /COD-style backpack/i.test(readme) &&
   fs.existsSync(path.join(SRC, 'tests', 'action_overhaul.gd')));
 
-const page = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8');
+const page = fs.readFileSync(path.join(ROOT, 'workshops', 'stormcrest-royale-game.html'), 'utf8').replace(/\r\n/g, '\n');
 check('game page carries 1.6.0 notes and new features',
   page.includes('Version 1.6.0') && /Crestfall Royale/.test(page) && !/Stormcrest Royale/.test(page) &&
   page.includes('Controls badges') && page.includes('COD-style backpack grid'));
 
 const demo = path.join(ROOT, 'workshops', 'demos', 'stormcrest-royale', 'index.html');
-check('web demo shell present', fs.existsSync(demo) && /<title>Crestfall Royale/.test(fs.readFileSync(demo, 'utf8')));
+check('web demo shell present', fs.existsSync(demo) && /<title>Crestfall Royale/.test(fs.readFileSync(demo, 'utf8').replace(/\r\n/g, '\n')));
 
 if (failures) { console.log('\n' + failures + ' FAILED for Crestfall Royale 1.3.1 action pass'); process.exit(1); }
 console.log('\nPASS: Crestfall Royale 1.3.1 controls, combat feel, audio, animation and COD backpack');

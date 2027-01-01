@@ -500,7 +500,7 @@ window.JVDS_CONTENT = {
     {
       "id": "stormcrest-royale-game",
       "title": "Crestfall Royale: Standalone Browser Battle Royale FPS",
-      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.12.0 release notes, try the five-stage workshop and download the project.",
+      "desc": "Crestfall Royale is a standalone low-poly browser Battle Royale FPS made in Godot 4. Play the demo, read the 1.12.7 release notes, try the five-stage workshop and download the project.",
       "engine": "General",
       "difficulty": "beginner",
       "ageRange": "10+",
@@ -3227,7 +3227,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#f2637a",
       "cover": "/og/tinkercad-desk-organiser.webp",
       "url": "/workshops/bambu-ready-desk-tidy.html",
-      "section": "workshops"
+      "section": "workshops",
+      "legacyOverride": true
     },
     {
       "id": "bambu-ready-fidget-spinner",
@@ -3242,7 +3243,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#f2637a",
       "cover": "/og/tinkercad-ep1-spinner.webp",
       "url": "/workshops/bambu-ready-fidget-spinner.html",
-      "section": "workshops"
+      "section": "workshops",
+      "legacyOverride": true
     },
     {
       "id": "bambu-ready-keyring",
@@ -3259,7 +3261,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#f2637a",
       "cover": "/og/tinkercad-ep7-keychain.webp",
       "url": "/workshops/bambu-ready-keyring.html",
-      "section": "workshops"
+      "section": "workshops",
+      "legacyOverride": true
     },
     {
       "id": "tinkercad-ep7-keychain",
@@ -3428,7 +3431,8 @@ window.JVDS_CONTENT = {
       "themeColor": "#f2637a",
       "cover": "/og/tinkercad-maker-track.webp",
       "url": "/workshops/tinkercad-bambu-track.html",
-      "section": "workshops"
+      "section": "workshops",
+      "legacyOverride": true
     },
     {
       "id": "unity-breakout-workshop",
@@ -3799,6 +3803,31 @@ window.JVDS_CONTENT = {
     }
   ],
   "games": [
+    {
+      "id": "cogfall",
+      "title": "Cogfall",
+      "tag": "Steampunk action-RPG · Vertical slice",
+      "emoji": "⚙️",
+      "category": "Showcase",
+      "bg": "linear-gradient(135deg,#0a141a,#5a3418)",
+      "desc": "Our steampunk action-RPG vertical slice in Godot 4: descend seven procedurally rolled Ruinworks sectors, break the warbands and bring the scrap home. Desktop browsers only (keyboard, mouse or gamepad  -  no touch controls yet).",
+      "kids": false,
+      "age": "Ages 12+",
+      "character": "Rivet",
+      "url": "/games/cogfall.html",
+      "status": "BETA",
+      "difficulty": "Challenging",
+      "session": "15-30 min",
+      "controls": "Keyboard + mouse, or gamepad (no touch yet)",
+      "skills": "Procedural worlds · Flow fields · Loot systems",
+      "objective": "Descend seven sectors, clear the warbands and bring the scrap back to the Waystation.",
+      "storyHook": "The Great Engine seized and the world imploded. Rivet is cutting a road home.",
+      "tip": "Open every chest, read every lore relic and find the secret pocket to CHART a sector  -  the payout funds the next descent.",
+      "workshop": {
+        "url": "/tools/gdd-builder.html",
+        "label": "Plan your own action-RPG"
+      }
+    },
     {
       "id": "rustfall",
       "title": "Rustfall",
@@ -4259,6 +4288,81 @@ window.JVDS_CONTENT = {
       "workshop": {
         "url": "/workshops/scratch-clicker-workshop.html",
         "label": "Build a service game in Scratch"
+      }
+    },
+    {
+      "id": "nova-siege-3d",
+      "title": "Nova Siege 3D",
+      "tag": "3D Space Shooter",
+      "emoji": "🛸",
+      "category": "Action",
+      "bg": "linear-gradient(135deg,#05070f,#1a3a7a)",
+      "desc": "A 3D remake of Nova Siege built in Godot: pick a hull, load your weapons in the hangar, then fly out and clear the swarm.",
+      "kids": false,
+      "age": "Ages 10-15",
+      "character": "Pip",
+      "url": "/games/nova-siege-3d/index.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "WASD or arrows to fly, Space or Shift to dodge, T toggles auto-fire, Esc or P pauses. Gamepad and touch supported.",
+      "skills": "Reflexes · Loadout choices · 3D spatial awareness",
+      "objective": "Clear the swarm, dodge the galactic army and push each run deeper.",
+      "storyHook": "The Nova gate has fallen and Pip needs a pilot - pick a hull, load the hangar and launch.",
+      "tip": "Pick the dodge hull on your first run - it forgives the swarm's opening volley.",
+      "workshop": {
+        "url": "/tools/arcade-game-maker.html",
+        "label": "Make your own space shooter"
+      }
+    },
+    {
+      "id": "stormcrest-royale",
+      "title": "Stormcrest Royale",
+      "tag": "Battle Royale FPS",
+      "emoji": "🌪️",
+      "category": "Action",
+      "bg": "linear-gradient(135deg,#0b1a2b,#4a6a8a)",
+      "desc": "A fast low-poly 3D Battle Royale FPS that runs in the browser: drop onto Crestfall Island, loot weapons and outlast the storm.",
+      "kids": false,
+      "age": "Ages 10-15",
+      "character": "Ember",
+      "url": "/games/stormcrest-royale.html",
+      "status": "BETA",
+      "difficulty": "Challenging",
+      "session": "5-10 min",
+      "controls": "WASD to move, mouse to aim, left click to fire, Space to jump. Gamepad supported.",
+      "skills": "Map awareness · Loadout choices · Decision under pressure",
+      "objective": "Loot, fight and outlast the storm - last squad standing wins.",
+      "storyHook": "The storm wall is closing on Crestfall Island and only one squad walks out.",
+      "tip": "Watch the storm timer - looting through the first ring is the best time to find kit.",
+      "workshop": {
+        "url": "/workshops/stormcrest-royale-workshop.html",
+        "label": "Build your own browser FPS"
+      }
+    },
+    {
+      "id": "low-poly-rally",
+      "title": "Low Poly Rally",
+      "tag": "Rally Racing",
+      "emoji": "🏎️",
+      "category": "Action",
+      "bg": "linear-gradient(135deg,#1a1208,#a06030)",
+      "desc": "A low-poly rally racer built in Godot: hustle through the stage, nail the apex and beat your best lap.",
+      "kids": false,
+      "age": "Ages 8-14",
+      "character": "Lumo",
+      "url": "/games/low-poly-rally.html",
+      "status": "BETA",
+      "difficulty": "Medium",
+      "session": "3-5 min",
+      "controls": "WASD or arrows to drive, Space to handbrake. Gamepad supported.",
+      "skills": "Timing · Control · Reading corners",
+      "objective": "Finish the stage clean and chase a better lap each run.",
+      "storyHook": "The rally clock is already running - find the rhythm on the stage.",
+      "tip": "Lift off the throttle before the apex - the car turns when it is not fighting for grip.",
+      "workshop": {
+        "url": "/workshops/godot-rally-workshop.html",
+        "label": "Build your own rally game in Godot"
       }
     },
     {
@@ -6322,10 +6426,10 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-29T11:25:02.000Z",
+    "generated": "2026-12-30T15:14:20.000Z",
     "workshops": 220,
     "workshopPages": 240,
-    "games": 34,
+    "games": 38,
     "tools": 59,
     "guides": 34,
     "books": 5,

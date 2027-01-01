@@ -198,7 +198,7 @@
           <figcaption>The Classroom Lobby screen before a seeded class match.</figcaption>
         </figure>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (join a room)
-func connect_room(code: String, display_name: String) -> void:
+func connect_room(code: String, display_name: String) -&gt; void:
     leave_room(false)
     room_code = code.strip_edges().to_upper()
     if not _room_code_valid(room_code):
@@ -207,19 +207,19 @@ func connect_room(code: String, display_name: String) -> void:
     if player_name == "":
         player_name = default_name()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (LAN-safe class share link)
-func share_origin() -> String:
+func share_origin() -&gt; String:
 return share_origin() + str(js.eval("location.pathname")) + "?room=" + room_code + relay_param
 # scripts/game.gd (quality changes reach the world and rivals)
-func apply_quality() -> void:
+func apply_quality() -&gt; void:
 for e in enemies:
 # scripts/world.gd (quality-aware shadows and weather)
-func refresh_quality() -> void:
+func refresh_quality() -&gt; void:
 _sun.shadow_enabled = Settings.shadows
 _apply_weather_quality()
 # scripts/loot.gd (shared pickup materials)
-func _shared_material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+func _shared_material(color: Color, roughness: float, metallic: float) -&gt; StandardMaterial3D:
 # scripts/classroom_lobby.gd (host starts shared seed)
-func start_lobby_match() -> bool:
+func start_lobby_match() -&gt; bool:
     if not connected or not is_host:
         return false
     var seed_value := int(hash("%s-%d-%d" % [room_code, Time.get_unix_time_from_system(), randi()]) &amp; 0x7fffffff)
@@ -256,7 +256,7 @@ viewmodel.scale = Vector3.ONE * view_scale</code></pre></div>
         <h3>Target Range training area</h3>
         <p>The Firing Range (Target Range) button opens a separate scene that is just you and a STILL BOT standing straight ahead. The bot never moves or shoots back, has body and head hitboxes, shows its HP on a nameplate, flashes when hit, goes down at zero health and respawns. Behind it are static targets at 10 m, 25 m and 50 m plus a sliding target. Ammo is unlimited, all six weapons are on the rack, and the HUD shows the still bot HP, damage, DPS, accuracy and headshots live. Press T to reset the stats, bot and targets.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (open the training scene)
-func _on_target_range() -> void:
+func _on_target_range() -&gt; void:
     Sound.play("click")
     if Lobby:
         Lobby.in_match = false
@@ -264,14 +264,14 @@ func _on_target_range() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     get_tree().change_scene_to_file(TRAINING_SCENE)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/training.gd (start the range)
-func start_training() -> void:
+func start_training() -&gt; void:
     state = "playing"
     _lock_grace = 0.5
     if _start_layer:
         _start_layer.visible = false</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/target.gd (target damage and respawn)
-func take_damage(amount: float, _source = null, _from_weapon: bool = true) -> void:
-    if _respawn > 0.0:
+func take_damage(amount: float, _source = null, _from_weapon: bool = true) -&gt; void:
+    if _respawn &gt; 0.0:
         return
     total_damage += amount
     hits += 1
@@ -287,18 +287,18 @@ var storm_speed := 1.0
 var match_seed := 0</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (bot count from the lobby)
 var bot_target := 5 if practice_mode else clampi(Settings.match_bot_count, 1, AI_COUNT)
-var loot_count := 96 if practice_mode else 160 + maxi(0, bot_target - 30)
+var loot_count := 110 if practice_mode else 200 + maxi(0, bot_target - 30)
 if not practice_mode and Settings.match_modifier == "loot_rush":
     loot_count = int(loot_count * 1.45)
 elif not practice_mode and Settings.match_modifier == "storm_rush":
     loot_count = int(loot_count * 1.15)
 loot_manager.spawn_all(world, rng, loot_count)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/storm.gd (scale wait and shrink time)
-func _wait(i: int) -> float:
+func _wait(i: int) -&gt; float:
     return float(STAGES[i]["wait"]) * _speed()
 
 
-func _shrink(i: int) -> float:
+func _shrink(i: int) -&gt; float:
     return float(STAGES[i]["shrink"]) * _speed()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/main.gd (start the local bot match)
 Settings.match_seed = parsed_seed
@@ -313,42 +313,42 @@ get_tree().change_scene_to_file(GAME_SCENE)</code></pre></div>
         <h3>Fair spawns</h3>
         <p>Spawns are no longer random clusters or a player spawn near the centre. The match builder uses farthest-point sampling: the player takes a random point, then each rival takes the point furthest from everyone already placed. 31 or 41 rangers therefore spread evenly across the whole island, with the first storm waiting 120 seconds so looting starts before the first fight. With a saved seed those positions repeat exactly.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (farthest-point spawn assignment)
-func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumberGenerator) -> Array[Vector3]:
+func _assign_spawns(spawn_list: Array[Vector3], count: int, random: RandomNumberGenerator) -&gt; Array[Vector3]:
     var points: Array[Vector3] = spawn_list.duplicate()
-    if points.is_empty() or count <= 0:
+    if points.is_empty() or count &lt;= 0:
         return []
     var chosen: Array[Vector3] = []
-    var start_pool: Array[Vector3] = []
-    for p in points:
-        var r := Vector2(p.x, p.z).length()
-        if r >= 18.0 and r <= 92.0:
+    var start_pool: Array[Vector3] = points.duplicate()
+    for p in start_pool:
+        var play_limit: float = float(world.get_play_radius()) if world != null and world.has_method("get_play_radius") else 250.0
+        if Vector2(p.x, p.z).length() &gt;= play_limit:
             start_pool.append(p)
-    if start_pool.is_empty():
-        start_pool = points
-    var first: Vector3 = start_pool[random.randi_range(0, start_pool.size() - 1)]
+    if player_pool.is_empty():
+        player_pool = start_pool
+    var first: Vector3 = player_pool[random.randi_range(0, player_pool.size() - 1)]
     chosen.append(first)
-    points.erase(first)
-    while chosen.size() < count and not points.is_empty():
+    start_pool.erase(first)
+    while chosen.size() &lt; count and not start_pool.is_empty():
         var best_idx := 0
         var best_score := -1.0
-        for i in points.size():
-            var p: Vector3 = points[i]
+        for i in start_pool.size():
+            var p: Vector3 = start_pool[i]
             var nearest := INF
             for c in chosen:
                 var d := Vector2(p.x - c.x, p.z - c.z).length()
-                if d < nearest:
+                if d &lt; nearest:
                     nearest = d
-            if nearest > best_score:
+            if nearest &gt; best_score:
                 best_score = nearest
                 best_idx = i
-        chosen.append(points.pop_at(best_idx))
+        chosen.append(start_pool.pop_at(best_idx))
     return chosen</code></pre></div>
       </article>
 <article class="br-walk-card">
         <h3>Training drills, lobby presets and live co-op rangers</h3>
         <p>The Target Range's 30 second drill scores damage plus 25 points per headshot and saves your best score in Settings. The Bot Lobby has quick presets (Standard, Quick Match, Duel, Lightning Storm and Long Storm) and the result screen shows the seed and rival count. In a Classroom Lobby match, each client sends a small sync packet over the room connection (P2P host-star or optional LAN relay) and the game draws classmates as named, animated remote ranger avatars with live positions, yaw, health and their chosen character colour. The Battle Royale HUD shows an ONLINE LOBBY card with the room, role and roster, and online friends appear by name on the full map and by colour on the minimap. The map now draws the organic coastline, shallows, biome washes, lake bridge, hill contours, shaped POI glyphs, a compass rose and a live stats header. The Classroom Lobby itself uses rounded status and room cards with Players and Class standings panels and a Copy Share Link button. Create Room and Join Room automatically fall back to Direct P2P on the public demo when no relay is running, and a dedicated Character / Loadout screen sets your name, character, outfit colour palette, hat, banner and weapon skins. Rival and remote player models gained extra armour, visor, glove and hat detail.</p>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/training.gd (timed drill)
-func start_drill() -> void:
+func start_drill() -&gt; void:
     reset_stats()
     _drill_active = true
     _drill_time_left = _drill_duration
@@ -357,21 +357,21 @@ func start_drill() -> void:
 const BOT_PRESETS := [
     {"id": "standard", "name": "Standard (30 rivals)", "bots": 30, "storm": 1.0, "difficulty": "normal"},</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/classroom_lobby.gd (live ranger sync)
-func send_sync(state: Dictionary) -> void:
+func send_sync(state: Dictionary) -&gt; void:
     if not connected or not in_match:
         return
     var msg: Dictionary = state.duplicate()
     msg["type"] = "sync"
     _send(msg)</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/remote_ranger.gd (remote avatar)
-func setup(name_text: String, color: Color, accent: Color = Color(0, 0, 0, 0), hat: String = "auto") -> void:
+func setup(name_text: String, color: Color, accent: Color = Color(0, 0, 0, 0), hat: String = "auto") -&gt; void:
     display_name = name_text
     _body_color = color
-    _accent = accent if accent.a > 0.0 else color
+    _accent = accent if accent.a &gt; 0.0 else color
     _hat_kind = hat if hat != "" and hat != "auto" else "cap"
     _build_body()</code></pre></div>
         <div class="br-code-wrap"><pre class="br-code"><code># scripts/game.gd (sync and draw remote avatars)
-func _update_remote_avatars(_delta: float) -> void:
+func _update_remote_avatars(_delta: float) -&gt; void:
     if Lobby == null:
         return
     var seen: Dictionary = {}</code></pre></div>
@@ -387,8 +387,8 @@ sprinting = not crouching and not sliding and (state == "storm" or state == "ret
 if slide_cooldown &lt;= 0.0 and rng.randf() &lt; delta * 0.45:
 try_slide(direction)
 "attachment":
-if aid == "extended_mag" and not has_extended_mag:
-has_extended_mag = true
+if attachment_active(aid) or attachment_slots_full():
+var aid := str(loot.weapon_id)
 </code></pre></div>
       </article>
 <article class="br-walk-card">
@@ -398,9 +398,9 @@ has_extended_mag = true
 var player_name := ""
 var look_palette := "classic"
 var loadout: Array[String] = ["pistol"]
-func is_look_palette_unlocked(id: String) -> bool:
+func is_look_palette_unlocked(id: String) -&gt; bool:
 # scripts/player.gd (pistol start, melee and updated controls)
-slots = [{"id": "pistol", "rarity": 0, "mag": 12}]
+slots = []
 var action := Settings.action_for_key(key.physical_keycode)
 "melee":
 try_melee()
