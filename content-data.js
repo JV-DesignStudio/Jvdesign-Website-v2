@@ -6426,7 +6426,7 @@ window.JVDS_CONTENT = {
     }
   ],
   "stats": {
-    "generated": "2026-12-30T15:14:20.000Z",
+    "generated": "2027-01-01T10:46:27.000Z",
     "workshops": 220,
     "workshopPages": 240,
     "games": 38,

@@ -91,9 +91,9 @@
 
   /* ── Difficulty badges on cards ── */
   var diffColors = {
-    beginner: { bg: 'rgba(34,197,94,.15)', border: 'rgba(34,197,94,.4)', color: '#16a34a', label: 'Beginner' },
-    intermediate: { bg: 'rgba(234,179,8,.15)', border: 'rgba(234,179,8,.4)', color: '#ca8a04', label: 'Intermediate' },
-    advanced: { bg: 'rgba(239,68,68,.15)', border: 'rgba(239,68,68,.4)', color: '#dc2626', label: 'Advanced' }
+    beginner: { bg: 'rgba(34,197,94,.15)', border: 'rgba(34,197,94,.4)', color: '#0d7a37', label: 'Beginner' },
+    intermediate: { bg: 'rgba(234,179,8,.15)', border: 'rgba(234,179,8,.4)', color: '#946306', label: 'Intermediate' },
+    advanced: { bg: 'rgba(239,68,68,.15)', border: 'rgba(239,68,68,.4)', color: '#b91c1c', label: 'Advanced' }
   };
   document.querySelectorAll('.course-card[data-difficulty]').forEach(function (card) {
     var d = card.dataset.difficulty;
